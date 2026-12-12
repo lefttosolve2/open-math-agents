@@ -2,14 +2,21 @@ import OMAStatements.S_oeis_a146123
 import Mathlib
 
 /-!
-Self-contained proof of oeis-a146123.
-Assembled under Apache-2.0 from:
-- Reduction oeis-a146123.R1 by @Mapika
-- Step oeis-a146123.R1.H1 by @k-sandhu
-- Step oeis-a146123.R1.H2 by @tarnhold (PR #123826)
+# Full assembly of the A146123 reduction tree
+
+Source: https://oeis.org/A146123
+Assembly: asternberg (Codex).
+The mathematical reduction and its proof are due to Mapika, PR #53167.
+The polynomiality argument is k-sandhu's merged H1 proof, PR #118402.
+The finite-count certificate is due to tarnhold, PR #123826, exact blob
+8944aa7569e1309cfb58ef6ebba67f339e28065b.
+This file assembles the complete original generating function and recurrence,
+including all donor proof text because submitted files cannot import proof files.
+The underlying contributions keep their attribution; no independent discovery
+or priority over those contributors is claimed.
 -/
 
-section ReductionR1
+
 /-!
 # The window-sum-four arrays of Hardin
 
@@ -740,9 +747,8 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a146123.main := by
 end
 
 end OMA.R_oeis_a146123_R1
-end ReductionR1
 
-section StepH1
+
 /-!
 Axis-compression proof of OMA.R_oeis_a146123_R1.H1.
 Adapts the support-rank gap-embedding framework from A146125/A146126
@@ -2670,7 +2676,7 @@ private theorem quartic_coefficients (P : ℚ[X]) (hd : P.natDegree ≤ 4) : ∀
 end A146123H1
 
 open A146123H1 in
-private theorem h1_solution : OMA.R_oeis_a146123_R1.H1 := by
+theorem FactoryA146123.h1 : OMA.R_oeis_a146123_R1.H1 := by
   let P := rankPolynomial
   refine ⟨P.coeff 4, P.coeff 3, P.coeff 2, P.coeff 1, P.coeff 0, ?_⟩
   intro n hn
@@ -2679,9 +2685,8 @@ private theorem h1_solution : OMA.R_oeis_a146123_R1.H1 := by
   rw [poly_eval_12 n hn, ← a_eq_patternCount n (by omega),
     SquareWindows.source_admissible_count hn] at ha
   exact ha
-end StepH1
 
-section StepH2
+
 namespace OeisA146123R1H2
 
 open Finset OMA.S_oeis_a146123
@@ -3768,54 +3773,35 @@ def q100 {α : Type} (xs : List (Nat × Nat)) (k : List (Nat × Nat) → α) : �
   | h :: t => k (h :: t)
 
 def pop64 (x : Nat) : Nat :=
-  q32 (x - ((x >>> 1) &&& 0x5555555555555555)) fun x1 =>
-  q32 ((x1 &&& 0x3333333333333333) + ((x1 >>> 2) &&& 0x3333333333333333)) fun x2 =>
-  q32 ((x2 + (x2 >>> 4)) &&& 0x0F0F0F0F0F0F0F0F) fun x3 =>
+  let x1 := x - ((x >>> 1) &&& 0x5555555555555555)
+  let x2 := (x1 &&& 0x3333333333333333) + ((x1 >>> 2) &&& 0x3333333333333333)
+  let x3 := (x2 + (x2 >>> 4)) &&& 0x0F0F0F0F0F0F0F0F
   ((x3 * 0x0101010101010101) >>> 56) &&& 0xFF
 
 def q75 (x : Nat) : Nat :=
-  q32 (x >>> 64) fun hi =>
-  match Nat.beq hi 0 with
+  match Nat.beq (x >>> 64) 0 with
   | true => pop64 x
-  | false =>
-    q32 (x &&& MASK64) fun lo =>
-    match Nat.beq lo 0 with
-    | true => pop64 hi
-    | false => pop64 lo + pop64 hi
-
-def ctz8 (x : Nat) : Nat :=
-  match Nat.beq (x &&& 0xF) 0 with
-  | true =>
-    match Nat.beq (x &&& 0x30) 0 with
-    | true => match Nat.beq (x &&& 0x40) 0 with | true => 7 | false => 6
-    | false => match Nat.beq (x &&& 0x10) 0 with | true => 5 | false => 4
-  | false =>
-    match Nat.beq (x &&& 0x3) 0 with
-    | true => match Nat.beq (x &&& 0x4) 0 with | true => 3 | false => 2
-    | false => match Nat.beq (x &&& 0x1) 0 with | true => 1 | false => 0
-
-def ctz16 (x base : Nat) : Nat :=
-  match Nat.beq (x &&& 0xFF) 0 with
-  | true => q32 (x >>> 8) fun hi => base + 8 + ctz8 hi
-  | false => base + ctz8 x
+  | false => pop64 (x &&& MASK64) + pop64 (x >>> 64)
 
 def ctz64 (x : Nat) : Nat :=
-  match Nat.beq (x &&& 0xFFFFFFFF) 0 with
-  | true =>
-    q32 (x >>> 32) fun hi =>
-    match Nat.beq (hi &&& 0xFFFF) 0 with
-    | true => q32 (hi >>> 16) fun h2 => ctz16 h2 48
-    | false => ctz16 hi 32
-  | false =>
-    match Nat.beq (x &&& 0xFFFF) 0 with
-    | true => q32 (x >>> 16) fun h2 => ctz16 h2 16
-    | false => ctz16 x 0
+  let n0 := match Nat.beq (x &&& 0xFFFFFFFF) 0 with | true => 32 | false => 0
+  let x1 := x >>> n0
+  let n1 := match Nat.beq (x1 &&& 0xFFFF) 0 with | true => 16 | false => 0
+  let x2 := x1 >>> n1
+  let n2 := match Nat.beq (x2 &&& 0xFF) 0 with | true => 8 | false => 0
+  let x3 := x2 >>> n2
+  let n3 := match Nat.beq (x3 &&& 0xF) 0 with | true => 4 | false => 0
+  let x4 := x3 >>> n3
+  let n4 := match Nat.beq (x4 &&& 3) 0 with | true => 2 | false => 0
+  let x5 := x4 >>> n4
+  let n5 := match Nat.beq (x5 &&& 1) 0 with | true => 1 | false => 0
+  n0 + n1 + n2 + n3 + n4 + n5
 
 def ctz128 (x : Nat) : Nat :=
-  q32 (x &&& MASK64) fun lo =>
+  let lo := x &&& MASK64
   match Nat.beq lo 0 with
   | false => ctz64 lo
-  | true => q32 (x >>> 64) fun hi => 64 + ctz64 hi
+  | true => 64 + ctz64 (x >>> 64)
 
 inductive q23 (α : Type) where
   | leaf : α → q23 α
@@ -3826,8 +3812,8 @@ def q23.get {α : Type} (dflt : α) : Nat → q23 α → Nat → α
   | 0, .node _ _, _ => dflt
   | d + 1, .node l r, idx =>
     match Nat.beq (idx &&& 1) 0 with
-    | true => q32 (idx >>> 1) fun idx1 => q23.get dflt d l idx1
-    | false => q32 (idx >>> 1) fun idx1 => q23.get dflt d r idx1
+    | true => q23.get dflt d l (idx >>> 1)
+    | false => q23.get dflt d r (idx >>> 1)
 
 def q59 {α : Type} (f : Nat → α) : Nat → Nat → Nat → q23 α
   | 0, base, _ => .leaf (f base)
@@ -3909,7 +3895,7 @@ lemma q23.get_buildArrTree {α : Type} (dflt : α) (f : Nat → α) (d base stri
     have hi0 : idx = 0 := by omega
     subst hi0; simp [q59, q23.get]
   | succ d ih =>
-    simp only [q59, q23.get, withNat_eq]
+    simp only [q59, q23.get]
     have hdiv : idx / 2 < 2 ^ d := by rw [Nat.pow_succ] at hidx; omega
     rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow _ 1]
     by_cases hm0 : idx % 2 = 0
@@ -4249,7 +4235,6 @@ lemma pop64_eq {x : ℕ} (hx : x < 2 ^ 64) : pop64 x = q3 64 x := by
   have s6 := q51 ⟨b6, hb6⟩; have s7 := q51 ⟨b7, hb7⟩
   dsimp only at s0 s1 s2 s3 s4 s5 s6 s7
   unfold pop64
-  simp only [withNat_eq]
   have hm55 : (0x5555555555555555 : ℕ) = pack8 0x55 0x55 0x55 0x55 0x55 0x55 0x55 0x55 := by decide
   have hm33 : (0x3333333333333333 : ℕ) = pack8 0x33 0x33 0x33 0x33 0x33 0x33 0x33 0x33 := by decide
   have hm0F : (0x0F0F0F0F0F0F0F0F : ℕ) = pack8 0x0F 0x0F 0x0F 0x0F 0x0F 0x0F 0x0F 0x0F := by decide
@@ -4341,6 +4326,7 @@ lemma pop64_eq {x : ℕ} (hx : x < 2 ^ 64) : pop64 x = q3 64 x := by
         Nat.mod_eq_of_lt htop]
     rw [e_b0, e_b1, e_b2, e_b3, e_b4, e_b5, e_b6, e_b7]
     ac_rfl
+  dsimp only
   rw [hx2, hx2_sum, hx3, hbit64]
   exact pack8_mul_sum s0.2.2.2.2.2.2 s1.2.2.2.2.2.2 s2.2.2.2.2.2.2 s3.2.2.2.2.2.2
     s4.2.2.2.2.2.2 s5.2.2.2.2.2.2 s6.2.2.2.2.2.2 s7.2.2.2.2.2.2
@@ -4355,7 +4341,6 @@ lemma pop128_eq {N x : ℕ} (hN : N ≤ 128) (hx : x < 2 ^ N) :
     omega
   rw [← hcard128, show (128 : ℕ) = 64 + 64 by rfl, q50]
   unfold q75
-  simp only [withNat_eq]
   have hsh : x >>> 64 = x / 2 ^ 64 := Nat.shiftRight_eq_div_pow x 64
   have hlo : x &&& MASK64 = x % 2 ^ 64 := by
     rw [show MASK64 = 2 ^ 64 - 1 by decide, Nat.and_two_pow_sub_one_eq_mod]
@@ -4374,16 +4359,7 @@ lemma pop128_eq {N x : ℕ} (hN : N ≤ 128) (hx : x < 2 ^ N) :
     have hdiv_lt : x / 2 ^ 64 < 2 ^ 64 :=
       Nat.div_lt_of_lt_mul (by rw [← pow_add]; exact hx128)
     dsimp only
-    cases hlo0 : Nat.beq (x &&& MASK64) 0 with
-    | true =>
-      have hxlo0 : x % 2 ^ 64 = 0 := by rw [← hlo]; exact Nat.eq_of_beq_eq_true hlo0
-      dsimp only
-      rw [hsh, hxlo0, pop64_eq hdiv_lt]
-      have hz : q3 64 0 = 0 := by simp [q3]
-      omega
-    | false =>
-      dsimp only
-      rw [hlo, hsh, pop64_eq (Nat.mod_lt x (by positivity)), pop64_eq hdiv_lt]
+    rw [hlo, hsh, pop64_eq (Nat.mod_lt x (by positivity)), pop64_eq hdiv_lt]
 
 
 def q86 : Nat := 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
@@ -4481,12 +4457,12 @@ def appendL {α : Type} : List α → List α → List α
   | [], ys => ys
   | x :: xs, ys => x :: appendL xs ys
 
-def q98 (w k l : Nat) : Nat → Nat → List Nat
+def q98 (w k l : Nat) : Nat → Nat → List (Nat × Nat)
   | 0, _ => []
   | wk + 1, wi =>
     let r0 := wi / 4
     let c0 := wi % 4
-    q62 w r0 c0 (3 + l) (3 + k) r0 0 :: q98 w k l wk (wi + 1)
+    (wi * 4, q62 w r0 c0 (3 + l) (3 + k) r0 0) :: q98 w k l wk (wi + 1)
 
 structure SWARCtx where
   h : Nat
@@ -4496,7 +4472,7 @@ structure SWARCtx where
   mode6 : Bool
   cellTree : q23 (Nat × Nat)
   winTree : q23 Nat
-  winList : List Nat
+  winList : List (Nat × Nat)
   reqMasks : List Nat
   allowR : List (Nat × Nat)
   allowD : List (Nat × Nat)
@@ -4509,13 +4485,14 @@ def q112 {α : Type} (l k : Nat) (mode6 : Bool) (cont : SWARCtx → α) : α :=
   q53 (0, 0) fvPair (q59 (q42 l k) 7 0 1) fun cTree =>
   let winFn := fun wi => q62 w (wi / 4) (wi % 4) (3 + l) (3 + k) (wi / 4) 0
   q53 0 fvNat (q59 winFn 4 0 1) fun wTree =>
-  withNatList (q98 w k l 16 0) fun wList =>
+  q100 (q98 w k l 16 0) fun wList =>
   withNatList (appendL (q87 w k 3) (q88 h w l 3)) fun rList =>
   q100 (q49 h w l notR (1 <<< (l + 1)) []) fun arList =>
+  q100 (q55 h w k allM (1 <<< (k + 1)) []) fun adList =>
   cont {
     h := h, w := w, allMask := allM, notRight6 := notR, mode6 := mode6,
     cellTree := cTree, winTree := wTree, winList := wList, reqMasks := rList,
-    allowR := arList, allowD := []
+    allowR := arList, allowD := adList
   }
 
 def q106 : Nat → Nat → q23 Nat → Nat → Nat
@@ -4524,30 +4501,22 @@ def q106 : Nat → Nat → q23 Nat → Nat → Nat
     match Nat.beq hit4 0 with
     | true => nf
     | false =>
-      q32 (hit4 &&& (hit4 - 1)) fun prev =>
-      q32 (ctz64 (hit4 - prev) >>> 2) fun wi =>
+      let prev := hit4 &&& (hit4 - 1)
+      let lsb := hit4 - prev
+      let wi := ctz64 lsb >>> 2
       q32 (nf ||| q23.get 0 4 winTree wi) fun nf1 =>
       q106 fuel prev winTree nf1
 
 def addCell {α : Type} (ctx : SWARCtx) (chosen forb wsum isoMask q lsb : Nat)
-    (cont : Nat → Nat → Nat → Nat → Bool → α) : α :=
-  match q23.get (0, 0) 7 ctx.cellTree q with
-  | (wq, nbm_q) =>
-    q32 (wsum + wq) fun nw =>
-    q32 (nw &&& q93 &&& (q93 ^^^ (wsum &&& q93))) fun hit4 =>
-    q32 (q106 16 hit4 ctx.winTree (forb ||| lsb)) fun nf =>
-    match Nat.beq (chosen &&& nbm_q) 0 with
-    | true =>
-      match Nat.beq (nbm_q &&& (ctx.allMask ^^^ nf)) 0 with
-      | true => cont 0 0 0 0 false
-      | false =>
-        q32 ((isoMask &&& (ctx.allMask ^^^ nbm_q)) ||| lsb) fun niso =>
-        q32 (chosen ||| lsb) fun nc =>
-        cont nc nf nw niso true
-    | false =>
-      q32 (isoMask &&& (ctx.allMask ^^^ nbm_q)) fun niso =>
-      q32 (chosen ||| lsb) fun nc =>
-      cont nc nf nw niso true
+    (cont : Nat → Nat → Nat → Nat → α) : α :=
+  let (wq, nbm_q) := q23.get (0, 0) 7 ctx.cellTree q
+  q32 (wsum + wq) fun nw =>
+  let hit4 := nw &&& q93 &&& (q93 ^^^ (wsum &&& q93))
+  q32 (q106 16 hit4 ctx.winTree (forb ||| lsb)) fun nf =>
+  let addIso := match Nat.beq (chosen &&& nbm_q) 0 with | true => lsb | false => 0
+  q32 ((isoMask &&& (ctx.allMask ^^^ nbm_q)) ||| addIso) fun niso =>
+  q32 (chosen ||| lsb) fun nc =>
+  cont nc nf nw niso
 
 def q64 (ctx : SWARCtx) (notForb : Nat) : Nat → Nat → Nat → Nat → Nat × Nat
   | 0, _, bestAv, bestLen => (bestAv, bestLen)
@@ -4555,21 +4524,20 @@ def q64 (ctx : SWARCtx) (notForb : Nat) : Nat → Nat → Nat → Nat → Nat ×
     match Nat.beq tmp 0 with
     | true => (bestAv, bestLen)
     | false =>
-      q32 (tmp &&& (tmp - 1)) fun prev =>
-      q32 (ctz128 (tmp - prev)) fun p =>
-      match q23.get (0, 0) 7 ctx.cellTree p with
-      | (_, nbm_p) =>
-        q32 (nbm_p &&& notForb) fun av =>
-        match Nat.beq av 0 with
-        | true => (0, 0)
+      let prev := tmp &&& (tmp - 1)
+      let p := ctz128 (tmp - prev)
+      let (_, nbm_p) := q23.get (0, 0) 7 ctx.cellTree p
+      q32 (nbm_p &&& notForb) fun av =>
+      match Nat.beq av 0 with
+      | true => (0, 0)
+      | false =>
+        match Nat.beq (av &&& (av - 1)) 0 with
+        | true => (av, 1)
         | false =>
-          match Nat.beq (av &&& (av - 1)) 0 with
-          | true => (av, 1)
-          | false =>
-            q32 (q75 av) fun c =>
-            match Nat.blt c bestLen with
-            | true => q64 ctx notForb fuel prev av c
-            | false => q64 ctx notForb fuel prev bestAv bestLen
+          q32 (q75 av) fun c =>
+          match Nat.blt c bestLen with
+          | true => q64 ctx notForb fuel prev av c
+          | false => q64 ctx notForb fuel prev bestAv bestLen
 
 def q73 (chosen notForb : Nat) : List Nat → Nat → Nat → Nat × Nat
   | [], bestAv, bestTake => (bestAv, bestTake)
@@ -4589,34 +4557,26 @@ def q73 (chosen notForb : Nat) : List Nat → Nat → Nat → Nat × Nat
           | true => q73 chosen notForb rest av c
           | false => q73 chosen notForb rest bestAv bestTake
 
-def q65 (notForb : Nat) : Nat → List Nat → Nat → Nat → Nat × Nat
-  | _, [], bestAv, bestTake => (bestAv, bestTake)
-  | ws, wm :: rest, bestAv, bestTake =>
-    match Nat.beq (ws &&& 4) 0 with
-    | false => q32 (ws >>> 4) fun ws1 => q65 notForb ws1 rest bestAv bestTake
+def q65 (notForb wsum : Nat) : List (Nat × Nat) → Nat → Nat → Nat × Nat
+  | [], bestAv, bestTake => (bestAv, bestTake)
+  | (sh, wm) :: rest, bestAv, bestTake =>
+    let cnt := (wsum >>> sh) &&& 15
+    match Nat.blt cnt 4 with
+    | false => q65 notForb wsum rest bestAv bestTake
     | true =>
-      q32 (4 - (ws &&& 3)) fun need =>
+      let need := 4 - cnt
       q32 (wm &&& notForb) fun av =>
-      match Nat.beq av 0 with
+      q32 (q75 av) fun c =>
+      match Nat.blt c need with
       | true => (0, 0)
       | false =>
-        match Nat.beq (av &&& (av - 1)) 0 with
-        | true =>
-          match Nat.beq need 1 with
-          | true => (av, 1)
-          | false => (0, 0)
+        q32 (c - need + 1) fun tk =>
+        match Nat.beq tk 1 with
+        | true => (av, 1)
         | false =>
-          q32 (q75 av) fun c =>
-          match Nat.blt c need with
-          | true => (0, 0)
-          | false =>
-            q32 (c - need + 1) fun tk =>
-            match Nat.beq tk 1 with
-            | true => (av, 1)
-            | false =>
-              match Nat.blt tk bestTake with
-              | true => q32 (ws >>> 4) fun ws1 => q65 notForb ws1 rest av tk
-              | false => q32 (ws >>> 4) fun ws1 => q65 notForb ws1 rest bestAv bestTake
+          match Nat.blt tk bestTake with
+          | true => q65 notForb wsum rest av tk
+          | false => q65 notForb wsum rest bestAv bestTake
 
 def q83 (chosen : Nat) : List Nat → Bool
   | [] => true
@@ -4632,65 +4592,41 @@ def q89 (h w chosen : Nat) : Bool :=
   let c3 := !(Nat.beq ((chosen >>> (h * w - 1)) &&& 1) 0 && Nat.beq ((chosen >>> (h * w - 2)) &&& 1) 1 && Nat.beq ((chosen >>> ((h - 1) * w - 1)) &&& 1) 1)
   c0 && c1 && c2 && c3
 
-def rowDpLoop (w rowMask : Nat) : Nat → Nat → Nat → Nat → Nat → Nat → Nat
-  | 0, _, _, _, dp0, dp1 => dp0 + dp1
-  | g + 1, d, u, b, dp0, dp1 =>
-    q32 (dp0 + dp1) fun ndp0 =>
-    q32 (d >>> w) fun d1 =>
-    q32 (u >>> w) fun u1 =>
-    q32 (b >>> w) fun b1 =>
-    match Nat.beq ((d ||| u) &&& rowMask) 0 with
-    | false => rowDpLoop w rowMask g d1 u1 b1 ndp0 0
+def q20 (w vpBase needV zc : Nat) : List (Nat × Nat) → Nat → Nat
+  | [], acc => acc
+  | (zr, ad) :: rest, acc =>
+    let vp := vpBase &&& ad
+    let hasV := vp ||| (vp <<< w)
+    match Nat.beq (needV &&& (needV ^^^ (needV &&& hasV))) 0 with
+    | false => q20 w vpBase needV zc rest acc
     | true =>
-      match Nat.beq (b &&& rowMask) 0 with
-      | false => q32 (dp0 <<< 768) fun ndp1 => rowDpLoop w rowMask g d1 u1 b1 ndp0 ndp1
-      | true => q32 (ndp0 <<< 768) fun ndp1 => rowDpLoop w rowMask g d1 u1 b1 ndp0 ndp1
+      match acc + (1 <<< (128 * (zr * 6 + zc))) with
+      | 0 => q20 w vpBase needV zc rest 0
+      | p + 1 => q20 w vpBase needV zc rest (p + 1)
 
-def rowDp (k1 w rowMask w2 w3 vpBase up allV needV : Nat) : Nat :=
-  match Nat.beq (needV &&& allV) needV with
-  | false => 0
-  | true =>
-    q32 (needV &&& (needV ^^^ (needV &&& up))) fun onlyDn =>
-    q32 (needV &&& (needV ^^^ (needV &&& vpBase))) fun onlyUp =>
-    q32 (needV &&& up &&& vpBase) fun bothUD =>
-    q32 (onlyDn >>> w2) fun d0 =>
-    q32 (onlyUp >>> w3) fun u0 =>
-    q32 (bothUD >>> w2) fun b0 =>
-    rowDpLoop w rowMask k1 d0 u0 b0 1 0
-
-def q36 (k1 w rowMask w2 w3 chosen vpBase up allV hpBase : Nat) : List (Nat × Nat) → Nat → Nat
+def q36 (w chosen vpBase hpBase : Nat) (allowD : List (Nat × Nat)) : List (Nat × Nat) → Nat → Nat
   | [], acc => acc
   | (zc, ar) :: rest, acc =>
-    q32 (hpBase &&& ar) fun hp =>
-    q32 (hp ||| (hp <<< 1)) fun hasH =>
+    let hp := hpBase &&& ar
+    let hasH := hp ||| (hp <<< 1)
     q32 (chosen &&& (chosen ^^^ (chosen &&& hasH))) fun needV =>
-    q32 (rowDp k1 w rowMask w2 w3 vpBase up allV needV) fun poly =>
-    match Nat.beq poly 0 with
-    | true => q36 k1 w rowMask w2 w3 chosen vpBase up allV hpBase rest acc
-    | false =>
-      q32 (acc + (poly <<< (128 * zc))) fun acc1 =>
-      q36 k1 w rowMask w2 w3 chosen vpBase up allV hpBase rest acc1
+    q32 (q20 w vpBase needV zc allowD acc) fun acc1 =>
+    q36 w chosen vpBase hpBase allowD rest acc1
 
 def q37 (ctx : SWARCtx) (chosen acc : Nat) : Nat :=
   match ctx.mode6 with
   | true =>
-    q32 (ctx.allMask ^^^ chosen) fun comp =>
-    q32 (comp &&& (comp >>> 6)) fun vp =>
-    q32 (comp &&& (comp >>> 1) &&& ctx.notRight6) fun hp =>
-    q32 (vp ||| (vp <<< 6) ||| hp ||| (hp <<< 1)) fun hasNb =>
+    let comp := ctx.allMask ^^^ chosen
+    let vp := comp &&& (comp >>> 6)
+    let hp := comp &&& (comp >>> 1) &&& ctx.notRight6
+    let hasNb := vp ||| (vp <<< 6) ||| hp ||| (hp <<< 1)
     match Nat.beq (comp &&& (comp ^^^ (comp &&& hasNb))) 0 with
     | true => match acc + 1 with | 0 => 0 | p + 1 => p + 1
     | false => acc
   | false =>
     q32 (chosen &&& (chosen >>> ctx.w)) fun vpBase =>
-    q32 (vpBase <<< ctx.w) fun up =>
-    q32 (up ||| vpBase) fun allV =>
     q32 (chosen &&& (chosen >>> 1)) fun hpBase =>
-    q32 (ctx.h - 5) fun k1 =>
-    q32 ((1 <<< ctx.w) - 1) fun rowMask =>
-    q32 (2 * ctx.w) fun w2 =>
-    q32 (3 * ctx.w) fun w3 =>
-    q36 k1 ctx.w rowMask w2 w3 chosen vpBase up allV hpBase ctx.allowR acc
+    q36 ctx.w chosen vpBase hpBase ctx.allowD ctx.allowR acc
 
 def q76 (ctx : SWARCtx) (step : Nat → Nat → Nat → Nat → Nat → Nat)
     (chosen wsum isoMask : Nat) : Nat → Nat → Nat → Nat → Nat
@@ -4699,18 +4635,13 @@ def q76 (ctx : SWARCtx) (step : Nat → Nat → Nat → Nat → Nat → Nat)
     match Nat.beq av 0 with
     | true => acc
     | false =>
-      q32 (av &&& (av - 1)) fun prev =>
+      let prev := av &&& (av - 1)
       q32 (av - prev) fun lsb =>
-      q32 (ctz128 lsb) fun q =>
-      addCell ctx chosen fcur wsum isoMask q lsb fun nc nf nw niso ok =>
-      match ok with
-      | false =>
-        q32 (fcur ||| lsb) fun nfcur =>
-        q76 ctx step chosen wsum isoMask k prev nfcur acc
-      | true =>
-        q32 (step nc nf nw niso acc) fun acc1 =>
-        q32 (fcur ||| lsb) fun nfcur =>
-        q76 ctx step chosen wsum isoMask k prev nfcur acc1
+      let q := ctz128 lsb
+      addCell ctx chosen fcur wsum isoMask q lsb fun nc nf nw niso =>
+      q32 (step nc nf nw niso acc) fun acc1 =>
+      q32 (fcur ||| lsb) fun nfcur =>
+      q76 ctx step chosen wsum isoMask k prev nfcur acc1
 
 def q56 (ctx : SWARCtx) : Nat → Nat → Nat → Nat → Nat → Nat → Nat
   | 0, _, _, _, _, acc => acc
@@ -5191,7 +5122,7 @@ def q19 (l k : Nat) (mode6 : Bool) : SWARCtx :=
     winList := q98 w k l 16 0,
     reqMasks := appendL (q87 w k 3) (q88 h w l 3),
     allowR := q49 h w l notR (1 <<< (l + 1)) [],
-    allowD := [] }
+    allowD := q55 h w k allM (1 <<< (k + 1)) [] }
 
 lemma withSWARCtx_eq {α : Type} (l k : Nat) (mode6 : Bool) (cont : SWARCtx → α) :
     q112 l k mode6 cont = cont (q19 l k mode6) := by
@@ -5221,50 +5152,48 @@ noncomputable def ValidSet (l k : ℕ) (mode6 : Bool) (chosen forb : ℕ) : Fins
   (range (2 ^ ((6 + k) * (6 + l)))).filter fun S =>
     q90 l k mode6 S ∧ (S &&& forb) = chosen
 
-private lemma subset_beq_eq (a b : ℕ) :
-    Nat.beq (a &&& b) a = Nat.beq (a &&& (a ^^^ (a &&& b))) 0 := by
-  by_cases h : a &&& b = a
-  · have h0 : a &&& (a ^^^ (a &&& b)) = 0 := by rw [h, Nat.xor_self, Nat.and_zero]
-    rw [h0, h, Nat.beq_refl]; rfl
-  · have h0 : a &&& (a ^^^ (a &&& b)) ≠ 0 := by
-      intro hz; apply h; apply Nat.eq_of_testBit_eq; intro i
-      have hi := congrArg (fun x => x.testBit i) hz
-      simp only [Nat.testBit_and, Nat.testBit_xor, Nat.zero_testBit] at hi ⊢
-      cases ha : a.testBit i <;> cases hb : b.testBit i <;> simp [ha, hb] at hi ⊢
-    cases hb1 : Nat.beq (a &&& b) a with
-    | true => exact absurd (Nat.eq_of_beq_eq_true hb1) h
-    | false =>
-      cases hb2 : Nat.beq (a &&& (a ^^^ (a &&& b))) 0 with
-      | true => exact absurd (Nat.eq_of_beq_eq_true hb2) h0
-      | false => rfl
+lemma evalAllowD_linear (w vpBase needV zc : ℕ) (list : List (Nat × Nat)) (acc : ℕ) :
+    q20 w vpBase needV zc list acc = acc + q20 w vpBase needV zc list 0 := by
+  induction list generalizing acc with
+  | nil => simp [q20]
+  | cons hd tl ih =>
+    rcases hd with ⟨zr, ad⟩
+    unfold q20
+    dsimp only
+    cases hbeq : Nat.beq (needV &&& (needV ^^^ (needV &&& ((vpBase &&& ad) ||| ((vpBase &&& ad) <<< w))))) 0 with
+    | false => exact ih acc
+    | true =>
+      dsimp only
+      have hm (x : ℕ) : (match x with
+          | 0 => q20 w vpBase needV zc tl 0
+          | p + 1 => q20 w vpBase needV zc tl (p + 1)) = q20 w vpBase needV zc tl x := by
+        cases x <;> rfl
+      rw [hm, hm, ih (acc + _), ih (0 + _)]
+      omega
 
-lemma evalAllowR_linear (k1 w rowMask w2 w3 chosen vpBase up allV hpBase : ℕ)
-    (list : List (Nat × Nat)) (acc : ℕ) :
-    q36 k1 w rowMask w2 w3 chosen vpBase up allV hpBase list acc =
-      acc + q36 k1 w rowMask w2 w3 chosen vpBase up allV hpBase list 0 := by
+lemma evalAllowR_linear (w chosen vpBase hpBase : ℕ) (allowD list : List (Nat × Nat)) (acc : ℕ) :
+    q36 w chosen vpBase hpBase allowD list acc =
+      acc + q36 w chosen vpBase hpBase allowD list 0 := by
   induction list generalizing acc with
   | nil => simp [q36]
   | cons hd tl ih =>
     rcases hd with ⟨zc, ar⟩
     simp only [q36, withNat_eq]
-    cases Nat.beq (rowDp k1 w rowMask w2 w3 vpBase up allV _) 0 with
-    | true => exact ih acc
-    | false =>
-      dsimp only
-      rw [ih (acc + _), ih (0 + _)]
-      omega
+    rw [ih (q20 _ _ _ _ _ acc), ih (q20 _ _ _ _ _ 0),
+      evalAllowD_linear _ _ _ _ _ acc]
+    omega
 
 lemma evalLeaf_linear (ctx : SWARCtx) (chosen acc : ℕ) :
     q37 ctx chosen acc = acc + q37 ctx chosen 0 := by
   unfold q37
   cases ctx.mode6 with
   | true =>
-    simp only [withNat_eq]
+    dsimp only
     generalize Nat.beq _ 0 = ok
     cases ok <;> simp
   | false =>
     simp only [withNat_eq]
-    exact evalAllowR_linear _ _ _ _ _ _ _ _ _ _ _ acc
+    exact evalAllowR_linear _ _ _ _ _ _ acc
 
 lemma ctz64_two_pow : ∀ b : Fin 64, ctz64 (1 <<< b.val) = b.val := by
   decide +kernel
@@ -5378,7 +5307,7 @@ lemma reqMasks_lt {l k : ℕ} {rm : ℕ} {mode6 : Bool} (hrm : rm ∈ (q19 l k m
 lemma winList_spec (l k : ℕ) :
     ∀ wk wi, wi + wk = 16 →
       q98 (6 + l) k l wk wi =
-        (List.range wk).map (fun t => q4 l k (wi + t)) := by
+        (List.range wk).map (fun t => ((wi + t) * 4, q4 l k (wi + t))) := by
   intro wk
   induction wk with
   | zero => simp [q98]
@@ -5395,14 +5324,11 @@ lemma addCell_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool}
     (hq : q < (6 + k) * (6 + l))
     (hfq : forb.testBit q = false) :
     let ctx := q19 l k mode6
-    addCell ctx chosen forb wsum isoMask q (1 <<< q) (fun nc nf nw niso ok =>
-      if ok then
-        q52 l k nc nf nw niso ∧
-        q3 ((6 + k) * (6 + l)) nc = q3 ((6 + k) * (6 + l)) chosen + 1 ∧
-        ValidSet l k mode6 nc nf =
-          (ValidSet l k mode6 chosen forb).filter (fun S => S.testBit q = true)
-      else
-        (ValidSet l k mode6 chosen forb).filter (fun S => S.testBit q = true) = ∅) := by
+    addCell ctx chosen forb wsum isoMask q (1 <<< q) (fun nc nf nw niso =>
+      q52 l k nc nf nw niso ∧
+      q3 ((6 + k) * (6 + l)) nc = q3 ((6 + k) * (6 + l)) chosen + 1 ∧
+      ValidSet l k mode6 nc nf =
+        (ValidSet l k mode6 chosen forb).filter (fun S => S.testBit q = true)) := by
   intro ctx
   unfold q52 at hinv
   dsimp only at hinv ⊢
@@ -5418,9 +5344,6 @@ lemma addCell_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool}
     have := q23.get_buildArrTree (0, 0) (q42 l k) 7 0 1 q (by omega)
     simpa [ctx, q19] using this
   rw [hget_cell]
-  have hcell_eta : q42 l k q = ((q42 l k q).1, (q42 l k q).2) := rfl
-  rw [hcell_eta]
-  dsimp only
   simp only [withNat_eq]
   let nc := chosen ||| (1 <<< q)
   have hnc_lt : nc < 2 ^ N := q16 fun i hi => by
@@ -5655,148 +5578,88 @@ lemma addCell_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool}
     unfold q52; dsimp only; rw [← hN_def]
     exact ⟨hnc_lt, hnf_lt, hsub_nc_nf, fun wi hwi => (hwin_nc wi hwi).2, hnw_eq, hwin4_nf,
       hniso_lt, hniso_tb⟩
-  have hvalid_eq : ValidSet l k mode6 nc nf =
-      (ValidSet l k mode6 chosen forb).filter (fun S => S.testBit q = true) := by
-    ext S
-    simp only [ValidSet, mem_filter, mem_range, ← hN_def]
-    refine ⟨?_, ?_⟩
-    · rintro ⟨hS_lt, hvalid, hS_nf⟩
-      refine ⟨⟨hS_lt, hvalid, ?_⟩, ?_⟩
-      · apply Nat.eq_of_testBit_eq; intro z
-        by_cases hz : z < N
-        · have hfb_nf : forb.testBit z = true → nf.testBit z = true := by
-            intro h1; rw [hnf_tb z]; exact Or.inl h1
-          by_cases hfz : forb.testBit z = true
-          · have hz_ne_q : q ≠ z := fun h => by rw [← h, hfq] at hfz; cases hfz
-            have h1 : (S &&& nf).testBit z = nc.testBit z := by rw [hS_nf]
-            rw [Nat.testBit_and, hfb_nf hfz, Bool.and_true] at h1
-            simp only [nc, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow,
-              decide_eq_false hz_ne_q, Bool.or_false] at h1
-            rw [Nat.testBit_and, hfz, Bool.and_true, h1]
-          · simp only [Bool.not_eq_true] at hfz
-            have hcz : chosen.testBit z = false := by
-              by_contra hct; simp only [Bool.not_eq_false] at hct
-              have : (chosen &&& forb).testBit z = true := by rw [hsub_cf]; exact hct
-              rw [Nat.testBit_and, hfz] at this; simp at this
-            rw [Nat.testBit_and, hfz, Bool.and_false, hcz]
-        · rw [Nat.testBit_and,
-            Nat.testBit_lt_two_pow (lt_of_lt_of_le hfb_lt (Nat.pow_le_pow_right (by omega) (by omega))),
-            Bool.and_false,
-            Nat.testBit_lt_two_pow (lt_of_lt_of_le hch_lt (Nat.pow_le_pow_right (by omega) (by omega)))]
-      · have h1 : (S &&& nf).testBit q = nc.testBit q := by rw [hS_nf]
-        have hnf_q : nf.testBit q = true := (hnf_tb q).mpr (Or.inr (Or.inl rfl))
-        have hnc_q : nc.testBit q = true := by
-          simp [nc, Nat.testBit_or, Nat.one_shiftLeft]
-        rw [Nat.testBit_and, hnf_q, Bool.and_true, hnc_q] at h1; exact h1
-    · rintro ⟨⟨hS_lt, hvalid, hS_fb⟩, hSq⟩
-      refine ⟨hS_lt, hvalid, ?_⟩
-      have hnc_sub_S : ∀ z < N, nc.testBit z = true → S.testBit z = true := by
-        intro z _ hnc_z
-        simp only [nc, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow,
-          Bool.or_eq_true, decide_eq_true_eq] at hnc_z
-        rcases hnc_z with hcz | rfl
-        · have h1 : (S &&& forb).testBit z = true := by rw [hS_fb]; exact hcz
-          rw [Nat.testBit_and] at h1; exact (Bool.and_eq_true _ _).mp h1 |>.1
-        · exact hSq
-      apply Nat.eq_of_testBit_eq; intro z
+  refine ⟨hinv_nc, hnc_card, ?_⟩
+  -- Finally prove ValidSet l k mode6 nc nf = (ValidSet l k mode6 chosen forb).filter (S.testBit q = true)
+  ext S
+  simp only [ValidSet, mem_filter, mem_range, ← hN_def]
+  refine ⟨?_, ?_⟩
+  · rintro ⟨hS_lt, hvalid, hS_nf⟩
+    refine ⟨⟨hS_lt, hvalid, ?_⟩, ?_⟩
+    · apply Nat.eq_of_testBit_eq; intro z
       by_cases hz : z < N
-      · rw [Nat.testBit_and]
-        cases hnf_z : nf.testBit z with
-        | false =>
-          rw [Bool.and_false, eq_comm, Bool.eq_false_iff]
-          intro hnc_z
-          have : (nc &&& nf).testBit z = true := by rw [hsub_nc_nf]; exact hnc_z
-          rw [Nat.testBit_and, hnf_z, Bool.and_false] at this; cases this
-        | true =>
-          simp only [Bool.and_true]
-          rw [hnf_tb z] at hnf_z
-          rcases hnf_z with hfz | rfl | ⟨wi, hwi, hnc4, _, hwm_z⟩
-          · have h1 : (S &&& forb).testBit z = chosen.testBit z := by rw [hS_fb]
-            rw [Nat.testBit_and, hfz, Bool.and_true] at h1
-            have hzq : q ≠ z := fun h => by rw [← h, hfq] at hfz; cases hfz
-            simp only [nc, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow,
-              decide_eq_false hzq, Bool.or_false]
-            exact h1
-          · simp [nc, Nat.testBit_or, Nat.one_shiftLeft, hSq]
-          · have hSw4 : q3 N (S &&& q4 l k wi) = 4 := by
-              have := hvalid.2.1 wi hwi; rwa [← hN_def] at this
-            have heq_wm : nc &&& q4 l k wi = S &&& q4 l k wi := by
-              apply eq_of_submask_of_bitCard_eq
-                (lt_of_le_of_lt Nat.and_le_left hnc_lt)
-                (lt_of_le_of_lt Nat.and_le_left hS_lt)
-              · intro j hj hnj
-                rw [Nat.testBit_and] at hnj ⊢
-                obtain ⟨h1, h2⟩ := (Bool.and_eq_true _ _).mp hnj
-                exact Bool.and_eq_true _ _ |>.mpr ⟨hnc_sub_S j hj h1, h2⟩
-              · omega
-            have h1 : (nc &&& q4 l k wi).testBit z = (S &&& q4 l k wi).testBit z := by
-              rw [heq_wm]
-            rw [Nat.testBit_and, Nat.testBit_and, hwm_z, Bool.and_true, Bool.and_true] at h1
-            exact h1.symm
-      · rw [Nat.testBit_and,
-          Nat.testBit_lt_two_pow (lt_of_lt_of_le hnf_lt (Nat.pow_le_pow_right (by omega) (by omega))),
-          Bool.and_false,
-          Nat.testBit_lt_two_pow (lt_of_lt_of_le hnc_lt (Nat.pow_le_pow_right (by omega) (by omega)))]
-  cases hch_nbm : Nat.beq (chosen &&& nbm_q) 0 with
-  | false =>
-    dsimp only
-    have hniso_eq : isoMask &&& (ctx.allMask ^^^ nbm_q) = niso := by
-      simp [niso, addIso, hch_nbm]
-    rw [hniso_eq]
-    exact ⟨hinv_nc, hnc_card, hvalid_eq⟩
-  | true =>
-    dsimp only
-    cases hdead : Nat.beq (nbm_q &&& (ctx.allMask ^^^ nf)) 0 with
-    | false =>
-      dsimp only
-      have hniso_eq : (isoMask &&& (ctx.allMask ^^^ nbm_q)) ||| (1 <<< q) = niso := by
-        simp [niso, addIso, hch_nbm]
-      rw [hniso_eq]
-      exact ⟨hinv_nc, hnc_card, hvalid_eq⟩
-    | true =>
-      dsimp only
-      rw [← hvalid_eq]
-      have hch_nbm0 : chosen &&& nbm_q = 0 := Nat.eq_of_beq_eq_true hch_nbm
-      have hdead0 : nbm_q &&& (ctx.allMask ^^^ nf) = 0 := Nat.eq_of_beq_eq_true hdead
-      refine eq_empty_iff_forall_notMem.mpr fun S hS => ?_
-      simp only [ValidSet, mem_filter, mem_range, ← hN_def] at hS
-      obtain ⟨_, hvalid, hS_nf⟩ := hS
-      have hSq : S.testBit q = true := by
-        have h1 : (S &&& nf).testBit q = nc.testBit q := by rw [hS_nf]
-        have hnf_q : nf.testBit q = true := (hnf_tb q).mpr (Or.inr (Or.inl rfl))
-        have hnc_q : nc.testBit q = true := by simp [nc, Nat.testBit_or, Nat.one_shiftLeft]
-        rw [Nat.testBit_and, hnf_q, Bool.and_true, hnc_q] at h1; exact h1
-      have hne : (S &&& nbmOf l k q) ≠ 0 := hvalid.2.2.1 q (by rw [← hN_def]; exact hq) hSq
-      apply hne
-      apply Nat.eq_of_testBit_eq; intro z
-      rw [Nat.zero_testBit]
-      change (S &&& nbm_q).testBit z = false
-      rw [Nat.testBit_and]
-      cases hnbz : nbm_q.testBit z with
-      | false => simp
-      | true =>
-        rw [Bool.and_true]
-        have hzN : z < N := by
-          have := hnbm_tb z; rw [hnbz] at this
-          exact (of_decide_eq_true this.symm).1
-        have hnfz : nf.testBit z = true := by
-          by_contra hnf_f; simp only [Bool.not_eq_true] at hnf_f
-          have h1 : (nbm_q &&& (ctx.allMask ^^^ nf)).testBit z = false := by rw [hdead0]; simp
-          rw [Nat.testBit_and, Nat.testBit_xor, hnbz, hallM_tb z, decide_eq_true hzN, hnf_f] at h1
-          simp at h1
-        have hSz_eq : S.testBit z = nc.testBit z := by
+      · have hfb_nf : forb.testBit z = true → nf.testBit z = true := by
+          intro h1; rw [hnf_tb z]; exact Or.inl h1
+        by_cases hfz : forb.testBit z = true
+        · have hz_ne_q : q ≠ z := fun h => by rw [← h, hfq] at hfz; cases hfz
           have h1 : (S &&& nf).testBit z = nc.testBit z := by rw [hS_nf]
-          simpa [Nat.testBit_and, hnfz] using h1
-        have hz_ne_q : q ≠ z := by
-          intro heq; subst heq
-          have hself : nbm_q.testBit q = false := by
-            rw [hnbm_tb q]; exact decide_eq_false (fun h => GridAdj_irrefl _ _ h.2)
-          rw [hself] at hnbz; cases hnbz
-        have hcz : chosen.testBit z = false := by
-          have h1 : (chosen &&& nbm_q).testBit z = false := by rw [hch_nbm0]; simp
-          simpa [Nat.testBit_and, hnbz] using h1
-        rw [hSz_eq]
-        simp [nc, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow, hz_ne_q, hcz]
+          rw [Nat.testBit_and, hfb_nf hfz, Bool.and_true] at h1
+          simp only [nc, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow,
+            decide_eq_false hz_ne_q, Bool.or_false] at h1
+          rw [Nat.testBit_and, hfz, Bool.and_true, h1]
+        · simp only [Bool.not_eq_true] at hfz
+          have hcz : chosen.testBit z = false := by
+            by_contra hct; simp only [Bool.not_eq_false] at hct
+            have : (chosen &&& forb).testBit z = true := by rw [hsub_cf]; exact hct
+            rw [Nat.testBit_and, hfz] at this; simp at this
+          rw [Nat.testBit_and, hfz, Bool.and_false, hcz]
+      · rw [Nat.testBit_and,
+          Nat.testBit_lt_two_pow (lt_of_lt_of_le hfb_lt (Nat.pow_le_pow_right (by omega) (by omega))),
+          Bool.and_false,
+          Nat.testBit_lt_two_pow (lt_of_lt_of_le hch_lt (Nat.pow_le_pow_right (by omega) (by omega)))]
+    · have h1 : (S &&& nf).testBit q = nc.testBit q := by rw [hS_nf]
+      have hnf_q : nf.testBit q = true := (hnf_tb q).mpr (Or.inr (Or.inl rfl))
+      have hnc_q : nc.testBit q = true := by
+        simp [nc, Nat.testBit_or, Nat.one_shiftLeft]
+      rw [Nat.testBit_and, hnf_q, Bool.and_true, hnc_q] at h1; exact h1
+  · rintro ⟨⟨hS_lt, hvalid, hS_fb⟩, hSq⟩
+    refine ⟨hS_lt, hvalid, ?_⟩
+    have hnc_sub_S : ∀ z < N, nc.testBit z = true → S.testBit z = true := by
+      intro z _ hnc_z
+      simp only [nc, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow,
+        Bool.or_eq_true, decide_eq_true_eq] at hnc_z
+      rcases hnc_z with hcz | rfl
+      · have h1 : (S &&& forb).testBit z = true := by rw [hS_fb]; exact hcz
+        rw [Nat.testBit_and] at h1; exact (Bool.and_eq_true _ _).mp h1 |>.1
+      · exact hSq
+    apply Nat.eq_of_testBit_eq; intro z
+    by_cases hz : z < N
+    · rw [Nat.testBit_and]
+      cases hnf_z : nf.testBit z with
+      | false =>
+        rw [Bool.and_false, eq_comm, Bool.eq_false_iff]
+        intro hnc_z
+        have : (nc &&& nf).testBit z = true := by rw [hsub_nc_nf]; exact hnc_z
+        rw [Nat.testBit_and, hnf_z, Bool.and_false] at this; cases this
+      | true =>
+        simp only [Bool.and_true]
+        rw [hnf_tb z] at hnf_z
+        rcases hnf_z with hfz | rfl | ⟨wi, hwi, hnc4, _, hwm_z⟩
+        · have h1 : (S &&& forb).testBit z = chosen.testBit z := by rw [hS_fb]
+          rw [Nat.testBit_and, hfz, Bool.and_true] at h1
+          have hzq : q ≠ z := fun h => by rw [← h, hfq] at hfz; cases hfz
+          simp only [Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow,
+            decide_eq_false hzq, Bool.or_false]
+          exact h1
+        · simp [Nat.testBit_or, Nat.one_shiftLeft, hSq]
+        · have hSw4 : q3 N (S &&& q4 l k wi) = 4 := by
+            have := hvalid.2.1 wi hwi; rwa [← hN_def] at this
+          have heq_wm : nc &&& q4 l k wi = S &&& q4 l k wi := by
+            apply eq_of_submask_of_bitCard_eq
+              (lt_of_le_of_lt Nat.and_le_left hnc_lt)
+              (lt_of_le_of_lt Nat.and_le_left hS_lt)
+            · intro j hj hnj
+              rw [Nat.testBit_and] at hnj ⊢
+              obtain ⟨h1, h2⟩ := (Bool.and_eq_true _ _).mp hnj
+              exact Bool.and_eq_true _ _ |>.mpr ⟨hnc_sub_S j hj h1, h2⟩
+            · omega
+          have h1 : (nc &&& q4 l k wi).testBit z = (S &&& q4 l k wi).testBit z := by
+            rw [heq_wm]
+          rw [Nat.testBit_and, Nat.testBit_and, hwm_z, Bool.and_true, Bool.and_true] at h1
+          exact h1.symm
+    · rw [Nat.testBit_and,
+        Nat.testBit_lt_two_pow (lt_of_lt_of_le hnf_lt (Nat.pow_le_pow_right (by omega) (by omega))),
+        Bool.and_false,
+        Nat.testBit_lt_two_pow (lt_of_lt_of_le hnc_lt (Nat.pow_le_pow_right (by omega) (by omega)))]
 
 /-! ### `q26` and `branchBits_spec` -/
 
@@ -5906,9 +5769,9 @@ lemma branchBits_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool
       dsimp only at hadd
       rw [← hN_def] at hadd
       let ctx := q19 l k mode6
-      have hadd_cont : ∀ (P : ℕ → ℕ → ℕ → ℕ → Bool → Prop) (f : ℕ → ℕ → ℕ → ℕ → Bool → ℕ),
+      have hadd_cont : ∀ (P : ℕ → ℕ → ℕ → ℕ → Prop) (f : ℕ → ℕ → ℕ → ℕ → ℕ),
           addCell ctx chosen forb wsum isoMask q (1 <<< q) P →
-          (∀ nc nf nw niso ok, P nc nf nw niso ok → f nc nf nw niso ok =
+          (∀ nc nf nw niso, P nc nf nw niso → f nc nf nw niso =
             acc + (∑ S ∈ (ValidSet l k mode6 chosen forb).filter (fun S => S.testBit q = true),
               q37 ctx S 0) +
             (∑ S ∈ (ValidSet l k mode6 chosen (forb ||| (1 <<< q))).filter
@@ -5919,13 +5782,8 @@ lemma branchBits_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool
             (∑ S ∈ (ValidSet l k mode6 chosen (forb ||| (1 <<< q))).filter
               (fun S => (S &&& q26 tk (av &&& (av - 1))) ≠ 0), q37 ctx S 0) := by
         intro P f hP hf
-        unfold addCell at hP ⊢
-        rcases hget : q23.get (0, 0) 7 ctx.cellTree q with ⟨wq, nbm_q⟩
-        simp only [hget, withNat_eq] at hP ⊢
-        cases h1 : Nat.beq (chosen &&& nbm_q) 0 <;> simp only [h1] at hP ⊢
-        · exact hf _ _ _ _ _ hP
-        · cases h2 : Nat.beq (nbm_q &&& (ctx.allMask ^^^ q106 16 _ ctx.winTree (forb ||| (1 <<< q)))) 0 <;>
-            simp only [h2] at hP ⊢ <;> exact hf _ _ _ _ _ hP
+        simp only [addCell, withNat_eq] at hP ⊢
+        exact hf _ _ _ _ hP
       have hinv_nfcur : q52 l k chosen (forb ||| (1 <<< q)) wsum isoMask := by
         unfold q52 at hinv ⊢; dsimp only at hinv ⊢; rw [← hN_def] at hinv ⊢
         obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hinv
@@ -6016,15 +5874,8 @@ lemma branchBits_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Bool
             · have : (S &&& q26 tk (av &&& (av - 1))).testBit z = false := by rw [h0]; simp
               rw [Nat.testBit_and] at this
               simp [hqz, this]
-      · intro nc nf nw niso ok hok
-        cases ok with
-        | false =>
-          dsimp only at hok ⊢
-          rw [ih hinv_nfcur hprev_disj hprev_ltN, hok, sum_empty, add_zero]
-        | true =>
-          dsimp only at hok ⊢
-          rcases hok with ⟨hinv1, hcard1, hv1⟩
-          rw [ih hinv_nfcur hprev_disj hprev_ltN, hstep nc nf nw niso acc hinv1 hcard1, hv1]
+      · intro nc nf nw niso ⟨hinv1, hcard1, hv1⟩
+        rw [ih hinv_nfcur hprev_disj hprev_ltN, hstep nc nf nw niso acc hinv1 hcard1, hv1]
 
 /-! ### `q28` and MRV selector specifications -/
 
@@ -6144,8 +5995,8 @@ lemma findIsoSWAR_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Boo
         have := q23.get_buildArrTree (0, 0) (q42 l k) 7 0 1 p (by omega)
         simpa [ctx, q19] using this
       dsimp only
-      simp only [withNat_eq]
       rw [← hp_def, hget_p]
+      simp only [withNat_eq]
       obtain ⟨_, hnbm_lt, _⟩ := q102 (l := l) (k := k) (by rw [← hN_def]; exact hpN)
       rw [← hN_def] at hnbm_lt
       obtain ⟨hav_lt, hav_disj, hav_inter⟩ :=
@@ -6335,101 +6186,62 @@ lemma findWinSWAR_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Boo
     have hle4 := hinv.2.2.2.1 wi hwi16
     have : q3 N (chosen &&& q4 l k wi) = 4 := by omega
     rw [this]
-  have hwlist_eq : ctx.winList = (List.range 16).map (fun wi => q4 l k wi) := by
+  have hwlist_eq : ctx.winList = (List.range 16).map (fun wi => (wi * 4, q4 l k wi)) := by
     have := winList_spec l k 16 0 rfl
     simpa [ctx, q19] using this
-  suffices haux : ∀ n wi0 bestAv bestTake, wi0 + n = 16 →
+  suffices haux : ∀ wlist bestAv bestTake,
+      (∀ p ∈ wlist, ∃ wi < 16, p = (wi * 4, q4 l k wi)) →
       (q28 l k mode6 chosen forb bestAv bestTake ∨
-        (bestTake = 999 ∧ ∃ wi, wi0 ≤ wi ∧ wi < 16 ∧
+        (bestTake = 999 ∧ ∃ wi < 16, (wi * 4, q4 l k wi) ∈ wlist ∧
           ((wsum >>> (wi * 4)) &&& 15) < 4)) →
-      let res := q65 notForb (wsum >>> (wi0 * 4))
-        ((List.range n).map (fun t => q4 l k (wi0 + t))) bestAv bestTake
+      let res := q65 notForb wsum wlist bestAv bestTake
       (res.2 = 0 ∧ ValidSet l k mode6 chosen forb = ∅) ∨
         q28 l k mode6 chosen forb res.1 res.2 by
-    have h0 := haux 16 0 avR tkR rfl (by
-      rcases hpreR with h999 | hgood
+    apply haux ctx.winList avR tkR
+    · intro p hp; rw [hwlist_eq, List.mem_map] at hp
+      obtain ⟨wi, hwi, rfl⟩ := hp
+      exact ⟨wi, List.mem_range.mp hwi, rfl⟩
+    · rcases hpreR with h999 | hgood
       · obtain ⟨wi, hwi, hlt4⟩ := hex_lt4
-        exact Or.inr ⟨h999, wi, Nat.zero_le _, hwi, hlt4⟩
-      · exact Or.inl hgood)
-    simpa [hwlist_eq] using h0
-  intro n
-  induction n with
-  | zero =>
-    intro wi0 bestAv bestTake hsum hpre
-    rcases hpre with hgood | ⟨_, wi, hge, hlt, _⟩
+        refine Or.inr ⟨h999, wi, hwi, ?_, hlt4⟩
+        rw [hwlist_eq]; exact List.mem_map_of_mem (List.mem_range.mpr hwi)
+      · exact Or.inl hgood
+  intro wlist
+  induction wlist with
+  | nil =>
+    intro bestAv bestTake _ hpre
+    rcases hpre with hgood | ⟨_, _, _, hmem, _⟩
     · exact Or.inr hgood
-    · omega
-  | succ n ih =>
-    intro wi0 bestAv bestTake hsum hpre
-    have hwi : wi0 < 16 := by omega
-    rw [List.range_succ_eq_map, List.map_cons, List.map_map]
-    have hrest_eq : ((List.range n).map ((fun t => q4 l k (wi0 + t)) ∘ Nat.succ)) =
-        (List.range n).map (fun t => q4 l k (wi0 + 1 + t)) := by
-      apply List.map_congr_left; intro t _
-      simp [Function.comp_apply, show wi0 + (t + 1) = wi0 + 1 + t by omega]
-    rw [hrest_eq, add_zero]
+    · simp at hmem
+  | cons hd rest ih =>
+    intro bestAv bestTake hmem_all hpre
+    rcases hd with ⟨sh, wm⟩
+    obtain ⟨wi, hwi, hpair⟩ := hmem_all (sh, wm) List.mem_cons_self
+    cases hpair
     unfold q65
     dsimp only
     simp only [withNat_eq]
-    have hws_next : (wsum >>> (wi0 * 4)) >>> 4 = wsum >>> ((wi0 + 1) * 4) := by
-      rw [← Nat.shiftRight_add]; congr 1; ring
-    set wi := wi0
     set cnt := (wsum >>> (wi * 4)) &&& 15 with hcnt_def
     have hcnt_eq : cnt = q3 N (chosen &&& q4 l k wi) := by
       have hex := q39 (W := 4) (M := 16)
         (f := fun m => q3 N (chosen &&& q4 l k m))
         (fun m hm => lt_of_le_of_lt (hinv.2.2.2.1 m hm) (by omega)) hwi
       simpa [cnt, hinv.2.2.2.2.1, mul_comm 4 wi, show (2 ^ 4 - 1 : ℕ) = 15 by decide] using hex
-    have hcnt_le4 : cnt ≤ 4 := by rw [hcnt_eq]; exact hinv.2.2.2.1 wi hwi
-    have hbit2_iff : ((wsum >>> (wi * 4)) &&& 4 = 0) ↔ cnt < 4 := by
-      have hcnt_tb2 : cnt.testBit 2 = (wsum >>> (wi * 4)).testBit 2 := by
-        simp [cnt, Nat.testBit_and, show (15 : ℕ).testBit 2 = true by decide]
-      have hlt4_tb2 : cnt < 4 ↔ cnt.testBit 2 = false := by
-        have hcases : cnt = 0 ∨ cnt = 1 ∨ cnt = 2 ∨ cnt = 3 ∨ cnt = 4 := by omega
-        rcases hcases with h | h | h | h | h <;> rw [h] <;> decide
-      rw [hlt4_tb2, hcnt_tb2]
-      constructor
-      · intro h0
-        have h1 : ((wsum >>> (wi * 4)) &&& 4).testBit 2 = false := by rw [h0]; simp
-        simpa [Nat.testBit_and, show (4 : ℕ).testBit 2 = true by decide] using h1
-      · intro hf
-        apply Nat.eq_of_testBit_eq; intro z
-        rw [Nat.testBit_and, Nat.zero_testBit]
-        by_cases hz : z = 2
-        · subst hz; simp [hf]
-        · have h4f : (4 : ℕ).testBit z = false := by
-            rw [show (4 : ℕ) = 2 ^ 2 by rfl, Nat.testBit_two_pow]
-            exact decide_eq_false (fun h => hz h.symm)
-          simp [h4f]
-    cases hbit4 : Nat.beq ((wsum >>> (wi * 4)) &&& 4) 0 with
+    cases hlt4_b : Nat.blt cnt 4 with
     | false =>
       dsimp only
-      have hge4 : 4 ≤ cnt := by
-        have hne := Nat.ne_of_beq_eq_false hbit4
-        by_contra hlt; exact hne (hbit2_iff.mpr (by omega))
-      rw [hws_next]
-      apply ih (wi + 1) bestAv bestTake (by omega)
-      rcases hpre with hgood | ⟨hb999, wi', hge', hlt', hlt4'⟩
+      have hge4 : 4 ≤ cnt := by simp [nat_blt_eq] at hlt4_b; exact hlt4_b
+      apply ih bestAv bestTake (fun p hp => hmem_all p (List.mem_cons_of_mem _ hp))
+      rcases hpre with hgood | ⟨hb999, wi', hwi', hmem', hlt4'⟩
       · exact Or.inl hgood
-      · by_cases heq : wi' = wi
-        · exfalso; rw [heq, ← hcnt_def] at hlt4'; omega
-        · exact Or.inr ⟨hb999, wi', by omega, hlt', hlt4'⟩
+      · simp only [List.mem_cons, Prod.mk.injEq] at hmem'
+        rcases hmem' with ⟨hsh_eq, _⟩ | hmem_rest
+        · have : wi' = wi := by omega
+          subst this; omega
+        · exact Or.inr ⟨hb999, wi', hwi', hmem_rest, hlt4'⟩
     | true =>
       dsimp only
-      have hcnt_lt4 : cnt < 4 := hbit2_iff.mp (Nat.eq_of_beq_eq_true hbit4)
-      have hand3_eq : ((wsum >>> (wi * 4)) &&& 3) = cnt := by
-        apply Nat.eq_of_testBit_eq; intro z
-        rw [Nat.testBit_and]
-        by_cases hz : z < 2
-        · have h3 : (3 : ℕ).testBit z = true := by interval_cases z <;> decide
-          have h15 : (15 : ℕ).testBit z = true := by interval_cases z <;> decide
-          simp [cnt, Nat.testBit_and, h3, h15]
-        · have h3 : (3 : ℕ).testBit z = false :=
-            Nat.testBit_lt_two_pow (lt_of_lt_of_le (show 3 < 2 ^ 2 by decide) (Nat.pow_le_pow_right (by omega) (by omega)))
-          have hc : cnt.testBit z = false :=
-            Nat.testBit_lt_two_pow (lt_of_lt_of_le (show cnt < 2 ^ 2 by omega) (Nat.pow_le_pow_right (by omega) (by omega)))
-          simp [h3, hc]
-      rw [hand3_eq]
+      have hcnt_lt4 : cnt < 4 := Nat.blt_eq.mp hlt4_b
       set av := q4 l k wi &&& notForb with hav_def
       have hwm_lt : q4 l k wi < 2 ^ N := by rw [hN_def]; exact winMask_lt hwi
       have hallM_tb : ∀ z, ctx.allMask.testBit z = decide (z < N) := by
@@ -6488,9 +6300,11 @@ lemma findWinSWAR_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Boo
               Nat.testBit_lt_two_pow (lt_of_lt_of_le hwm_lt (Nat.pow_le_pow_right (by omega) (by omega)))
             simp [av, Nat.testBit_and, hwm_z]
         rw [heq_or, bitCard_disjoint_or hdisj_or, ← hcnt_eq]
-      have h_empty : q3 N av < 4 - cnt → ValidSet l k mode6 chosen forb = ∅ := by
-        intro hc_lt
-        refine eq_empty_iff_forall_notMem.mpr fun S hS => ?_
+      cases hneed_b : Nat.blt (q75 av) (4 - cnt) with
+      | true =>
+        dsimp only
+        have hc_lt : q3 N av < 4 - cnt := by rw [← hpop]; exact Nat.blt_eq.mp hneed_b
+        refine Or.inl ⟨rfl, eq_empty_iff_forall_notMem.mpr fun S hS => ?_⟩
         have h4 : q3 N (S &&& q4 l k wi) = 4 := by
           simp only [ValidSet, mem_filter] at hS
           have := hS.2.1.2.1 wi hwi; rwa [← hN_def] at this
@@ -6498,104 +6312,66 @@ lemma findWinSWAR_spec {l k : ℕ} (hN : (6 + k) * (6 + l) ≤ 100) {mode6 : Boo
           bitCard_mono fun z _ hz => by rw [Nat.testBit_and] at hz; exact (Bool.and_eq_true _ _).mp hz |>.2
         have hsp := hS_split S hS
         omega
-      have h_good : 4 - cnt ≤ q3 N av → q28 l k mode6 chosen forb av (q3 N av - (4 - cnt) + 1) := by
-        intro hc_ge
-        refine ⟨by omega, by rw [← hN_def]; exact hav_lt, hav_disj, fun S hS h0 => ?_⟩
-        have h4 : q3 N (S &&& q4 l k wi) = 4 := by
-          simp only [ValidSet, mem_filter] at hS
-          have := hS.2.1.2.1 wi hwi; rwa [← hN_def] at this
-        have hsp := hS_split S hS
-        set tk0 := q3 N av - (4 - cnt) + 1
-        obtain ⟨_, htl_sub, htl_card⟩ := takeLsbs_spec (N := N) (by omega) hav_lt (tk := tk0)
-        let rem := av ^^^ q26 tk0 av
-        have hrem_disj : q26 tk0 av &&& rem = 0 := by
-          apply Nat.eq_of_testBit_eq; intro z
-          simp only [rem, Nat.testBit_and, Nat.testBit_xor, Nat.zero_testBit]
-          cases htz : (q26 tk0 av).testBit z with
-          | false => simp
-          | true => simp [htl_sub z htz]
-        have hav_or : av = q26 tk0 av ||| rem := by
-          apply Nat.eq_of_testBit_eq; intro z
-          simp only [rem, Nat.testBit_or, Nat.testBit_xor]
-          cases htz : (q26 tk0 av).testBit z with
-          | false => simp
-          | true => simp [htl_sub z htz]
-        have hcard_rem : q3 N av = q3 N (q26 tk0 av) + q3 N rem := by
-          conv_lhs => rw [hav_or]
-          exact bitCard_disjoint_or hrem_disj
-        have hSav_sub : q3 N (S &&& av) ≤ q3 N rem := by
-          apply bitCard_mono; intro z _ hz
-          rw [Nat.testBit_and] at hz
-          obtain ⟨hSz, havz⟩ := (Bool.and_eq_true _ _).mp hz
-          have hntz : (q26 tk0 av).testBit z = false := by
-            by_contra hct; simp only [Bool.not_eq_false] at hct
-            have : (S &&& q26 tk0 av).testBit z = true := by
-              rw [Nat.testBit_and, hSz, hct]; rfl
-            rw [h0] at this; simp at this
-          simp [rem, Nat.testBit_xor, havz, hntz]
-        omega
-      cases hav0_b : Nat.beq av 0 with
-      | true =>
-        have hav0 := Nat.eq_of_beq_eq_true hav0_b
-        exact Or.inl ⟨rfl, h_empty (by rw [hav0, q78]; omega)⟩
       | false =>
-        have hav0 := Nat.ne_of_beq_eq_false hav0_b
-        cases hpow2_b : Nat.beq (av &&& (av - 1)) 0 with
+        dsimp only
+        have hc_ge : 4 - cnt ≤ q3 N av := by
+          simp [nat_blt_eq, hpop] at hneed_b; omega
+        set tk := q75 av - (4 - cnt) + 1 with htk_def
+        have hgood_tk : q28 l k mode6 chosen forb av tk := by
+          refine ⟨by omega, by rw [← hN_def]; exact hav_lt, hav_disj, fun S hS h0 => ?_⟩
+          have h4 : q3 N (S &&& q4 l k wi) = 4 := by
+            simp only [ValidSet, mem_filter] at hS
+            have := hS.2.1.2.1 wi hwi; rwa [← hN_def] at this
+          have hsp := hS_split S hS
+          obtain ⟨_, htl_sub, htl_card⟩ := takeLsbs_spec (N := N) (by omega) hav_lt (tk := tk)
+          let rem := av ^^^ q26 tk av
+          have hrem_disj : q26 tk av &&& rem = 0 := by
+            apply Nat.eq_of_testBit_eq; intro z
+            simp only [rem, Nat.testBit_and, Nat.testBit_xor, Nat.zero_testBit]
+            cases htz : (q26 tk av).testBit z with
+            | false => simp
+            | true => simp [htl_sub z htz]
+          have hav_or : av = q26 tk av ||| rem := by
+            apply Nat.eq_of_testBit_eq; intro z
+            simp only [rem, Nat.testBit_or, Nat.testBit_xor]
+            cases htz : (q26 tk av).testBit z with
+            | false => simp
+            | true => simp [htl_sub z htz]
+          have hcard_rem : q3 N av = q3 N (q26 tk av) + q3 N rem := by
+            conv_lhs => rw [hav_or]
+            exact bitCard_disjoint_or hrem_disj
+          have hSav_sub : q3 N (S &&& av) ≤ q3 N rem := by
+            apply bitCard_mono; intro z _ hz
+            rw [Nat.testBit_and] at hz
+            obtain ⟨hSz, havz⟩ := (Bool.and_eq_true _ _).mp hz
+            have hntz : (q26 tk av).testBit z = false := by
+              by_contra hct; simp only [Bool.not_eq_false] at hct
+              have : (S &&& q26 tk av).testBit z = true := by
+                rw [Nat.testBit_and, hSz, hct]; rfl
+              rw [h0] at this; simp at this
+            simp [rem, Nat.testBit_xor, havz, hntz]
+          have htk_val : tk = q3 N av - (4 - cnt) + 1 := by rw [htk_def, hpop]
+          omega
+        cases htk1_b : Nat.beq tk 1 with
         | true =>
-          have hprev0 := Nat.eq_of_beq_eq_true hpow2_b
-          obtain ⟨_, _, htb_q, hprev, _⟩ :=
-            q110 hav0 (lt_of_lt_of_le hav_lt (Nat.pow_le_pow_right (by omega) (by omega)))
-          set q := ctz128 (av - (av &&& (av - 1)))
-          have hqN : q < N := by
-            by_contra hge
-            have := Nat.testBit_lt_two_pow (lt_of_lt_of_le hav_lt (Nat.pow_le_pow_right (by omega) (Nat.not_lt.mp hge)))
-            rw [this] at htb_q; cases htb_q
-          have hav_card1 : q3 N av = 1 := by
-            have := q95 hqN htb_q
-            rw [← hprev, hprev0, q78] at this
-            omega
-          cases hneed1 : Nat.beq (4 - cnt) 1 with
-          | true =>
-            have hn1 := Nat.eq_of_beq_eq_true hneed1
-            have hg := h_good (by omega)
-            rw [hav_card1, hn1] at hg
-            exact Or.inr hg
-          | false =>
-            have hn1 := Nat.ne_of_beq_eq_false hneed1
-            exact Or.inl ⟨rfl, h_empty (by omega)⟩
+          dsimp only
+          rw [Nat.eq_of_beq_eq_true htk1_b] at hgood_tk
+          exact Or.inr hgood_tk
         | false =>
-          cases hneed_b : Nat.blt (q75 av) (4 - cnt) with
+          dsimp only
+          cases hblt : Nat.blt tk bestTake with
           | true =>
             dsimp only
-            exact Or.inl ⟨rfl, h_empty (by rw [← hpop]; exact Nat.blt_eq.mp hneed_b)⟩
+            exact ih av tk (fun p hp => hmem_all p (List.mem_cons_of_mem _ hp)) (Or.inl hgood_tk)
           | false =>
             dsimp only
-            have hc_ge : 4 - cnt ≤ q3 N av := by
-              simp [nat_blt_eq, hpop] at hneed_b; omega
-            set tk := q75 av - (4 - cnt) + 1 with htk_def
-            have hgood_tk : q28 l k mode6 chosen forb av tk := by
-              rw [htk_def, hpop]; exact h_good hc_ge
-            cases htk1_b : Nat.beq tk 1 with
-            | true =>
-              dsimp only
-              rw [Nat.eq_of_beq_eq_true htk1_b] at hgood_tk
-              exact Or.inr hgood_tk
-            | false =>
-              dsimp only
-              cases hblt : Nat.blt tk bestTake with
-              | true =>
-                dsimp only
-                rw [hws_next]
-                exact ih (wi + 1) av tk (by omega) (Or.inl hgood_tk)
-              | false =>
-                dsimp only
-                rw [hws_next]
-                rcases hpre with hgood_best | ⟨hb999, _⟩
-                · exact ih (wi + 1) bestAv bestTake (by omega) (Or.inl hgood_best)
-                · exfalso
-                  have htk_le : tk ≤ 100 := by
-                    have := (q118 N av).trans hN; rw [htk_def, hpop]; omega
-                  simp [hb999, nat_blt_eq] at hblt; omega
+            rcases hpre with hgood_best | ⟨hb999, _⟩
+            · exact ih bestAv bestTake (fun p hp => hmem_all p (List.mem_cons_of_mem _ hp))
+                (Or.inl hgood_best)
+            · exfalso
+              have htk_le : tk ≤ 100 := by
+                have := (q118 N av).trans hN; rw [htk_def, hpop]; omega
+              simp [hb999, nat_blt_eq] at hblt; omega
 
 private lemma checkReqAll_spec (chosen : ℕ) (rlist : List Nat) :
     q83 chosen rlist = decide (∀ rm ∈ rlist, (chosen &&& rm) ≠ 0) := by
@@ -7029,7 +6805,6 @@ lemma evalLeaf_mode6 {S : ℕ} (hS : S < 2 ^ 36) :
       if ∀ q < 36, S.testBit q = false → ∃ p < 36, q35 6 q p ∧ S.testBit p = false
       then 1 else 0 := by
   unfold q37
-  simp only [withNat_eq]
   change (let comp := ((1 <<< 36) - 1) ^^^ S
     let vp := comp &&& (comp >>> 6)
     let hp6 := comp &&& (comp >>> 1) &&& q18 6 6 6 0
@@ -7248,6 +7023,15 @@ lemma testBit_allowRight (l k cg p : ℕ) :
   · rw [decide_eq_false hnr, Bool.false_and]
     symm; exact decide_eq_false (fun h => hnr ⟨h.1, h.2.1⟩)
 
+private lemma mkAllowDownList_eq (h w k allM n : ℕ) (acc : List (Nat × Nat)) :
+    q55 h w k allM n acc =
+      ((List.range n).map fun rg => (pop64 rg, q33 h w allM rg (k + 1) 0 0)) ++ acc := by
+  induction n generalizing acc with
+  | zero => simp [q55]
+  | succ n ih =>
+    rw [q55, ih, List.range_succ, List.map_append, List.map_singleton, List.append_assoc]
+    rfl
+
 private lemma mkAllowRightList_eq (h w l notR n : ℕ) (acc : List (Nat × Nat)) :
     q49 h w l notR n acc =
       ((List.range n).map fun cg => (pop64 cg, q29 h w notR cg (l + 1) 0 0)) ++ acc := by
@@ -7257,41 +7041,61 @@ private lemma mkAllowRightList_eq (h w l notR n : ℕ) (acc : List (Nat × Nat))
     rw [q49, ih, List.range_succ, List.map_append, List.map_singleton, List.append_assoc]
     rfl
 
-private lemma evalAllowR_append (k1 w rowMask w2 w3 chosen vpBase up allV hpBase : ℕ)
-    (l1 l2 : List (Nat × Nat)) (acc : ℕ) :
-    q36 k1 w rowMask w2 w3 chosen vpBase up allV hpBase (l1 ++ l2) acc =
-      q36 k1 w rowMask w2 w3 chosen vpBase up allV hpBase l2
-        (q36 k1 w rowMask w2 w3 chosen vpBase up allV hpBase l1 acc) := by
+private lemma evalAllowD_append (w vpBase needV zc : ℕ) (l1 l2 : List (Nat × Nat)) (acc : ℕ) :
+    q20 w vpBase needV zc (l1 ++ l2) acc =
+      q20 w vpBase needV zc l2 (q20 w vpBase needV zc l1 acc) := by
+  induction l1 generalizing acc with
+  | nil => rfl
+  | cons hd tl ih =>
+    rcases hd with ⟨zr, ad⟩
+    simp only [List.cons_append, q20]
+    cases Nat.beq (needV &&& (needV ^^^ (needV &&& ((vpBase &&& ad) ||| ((vpBase &&& ad) <<< w))))) 0 with
+    | false => exact ih acc
+    | true =>
+      cases acc + (1 <<< (128 * (zr * 6 + zc))) <;> exact ih _
+
+private lemma evalAllowR_append (w chosen vpBase hpBase : ℕ) (allowD l1 l2 : List (Nat × Nat)) (acc : ℕ) :
+    q36 w chosen vpBase hpBase allowD (l1 ++ l2) acc =
+      q36 w chosen vpBase hpBase allowD l2 (q36 w chosen vpBase hpBase allowD l1 acc) := by
   induction l1 generalizing acc with
   | nil => rfl
   | cons hd tl ih =>
     rcases hd with ⟨zc, ar⟩
     simp only [List.cons_append, q36, withNat_eq]
-    cases Nat.beq (rowDp k1 w rowMask w2 w3 vpBase up allV _) 0 with
-    | true => exact ih acc
-    | false => exact ih _
+    exact ih _
 
-private lemma evalAllowR_map_range (k1 w rowMask w2 w3 chosen vpBase up allV hpBase M : ℕ)
-    (f : ℕ → Nat × Nat) :
-    q36 k1 w rowMask w2 w3 chosen vpBase up allV hpBase ((List.range M).map f) 0 =
-      ∑ cg ∈ range M, q36 k1 w rowMask w2 w3 chosen vpBase up allV hpBase [f cg] 0 := by
+private lemma evalAllowD_map_range (w vpBase needV zc M : ℕ) (f : ℕ → Nat × Nat) :
+    q20 w vpBase needV zc ((List.range M).map f) 0 =
+      ∑ rg ∈ range M, q20 w vpBase needV zc [f rg] 0 := by
+  induction M with
+  | zero => simp [q20]
+  | succ M ih =>
+    rw [List.range_succ, List.map_append, List.map_singleton, evalAllowD_append,
+      evalAllowD_linear _ _ _ _ [f M], ih, sum_range_succ]
+
+private lemma evalAllowR_map_range (w chosen vpBase hpBase M : ℕ) (allowD : List (Nat × Nat)) (f : ℕ → Nat × Nat) :
+    q36 w chosen vpBase hpBase allowD ((List.range M).map f) 0 =
+      ∑ cg ∈ range M, q36 w chosen vpBase hpBase allowD [f cg] 0 := by
   induction M with
   | zero => simp [q36]
   | succ M ih =>
     rw [List.range_succ, List.map_append, List.map_singleton, evalAllowR_append,
-      evalAllowR_linear _ _ _ _ _ _ _ _ _ _ [f M], ih, sum_range_succ]
+      evalAllowR_linear _ _ _ _ _ [f M], ih, sum_range_succ]
 
 private lemma evalLeaf_skel_hleaf (l k S : ℕ) :
     q37 (q19 l k false) S 0 =
-      q36 (k + 1) (6 + l) ((1 <<< (6 + l)) - 1) (2 * (6 + l)) (3 * (6 + l)) S
-        (S &&& (S >>> (6 + l))) ((S &&& (S >>> (6 + l))) <<< (6 + l))
-        (((S &&& (S >>> (6 + l))) <<< (6 + l)) ||| (S &&& (S >>> (6 + l))))
-        (S &&& (S >>> 1))
+      q36 (6 + l) S (S &&& (S >>> (6 + l))) (S &&& (S >>> 1))
+        ((List.range (2 ^ (k + 1))).map fun rg =>
+          (pop64 rg, q33 (6 + k) (6 + l) ((1 <<< ((6 + k) * (6 + l))) - 1) rg (k + 1) 0 0))
         ((List.range (2 ^ (l + 1))).map fun cg =>
           (pop64 cg, q29 (6 + k) (6 + l) (q18 (6 + k) (6 + l) (6 + k) 0) cg (l + 1) 0 0)) 0 := by
-  have hk1 : (6 + k) - 5 = k + 1 := by omega
-  unfold q37
-  simp only [q19, withNat_eq, hk1, mkAllowRightList_eq, List.append_nil, Nat.one_shiftLeft (l + 1)]
+  change (q32 (S &&& (S >>> (6 + l))) fun vpBase =>
+    q32 (S &&& (S >>> 1)) fun hpBase =>
+    q36 (6 + l) S vpBase hpBase
+      (q55 (6 + k) (6 + l) k ((1 <<< ((6 + k) * (6 + l))) - 1) (1 <<< (k + 1)) [])
+      (q49 (6 + k) (6 + l) l (q18 (6 + k) (6 + l) (6 + k) 0) (1 <<< (l + 1)) []) 0) = _
+  rw [withNat_eq, withNat_eq, mkAllowDownList_eq, mkAllowRightList_eq,
+    List.append_nil, List.append_nil, Nat.one_shiftLeft (k + 1), Nat.one_shiftLeft (l + 1)]
 
 private lemma evalLeaf_skel_hok {l k S rg cg : ℕ} (hS : S < 2 ^ ((6 + k) * (6 + l))) :
     let ar := q29 (6 + k) (6 + l) (q18 (6 + k) (6 + l) (6 + k) 0) cg (l + 1) 0 0
@@ -7456,548 +7260,64 @@ private lemma stepA_pop {n x : ℕ} (hn : n ≤ 64) (hx : x < 2 ^ n) :
   rw [pop64_eq (lt_of_lt_of_le hx (Nat.pow_le_pow_right (by omega) hn)),
     bitCard_eq_of_lt hn hx]
 
-private def validRowGap (f1 f2 : ℕ → Prop) (m rg : ℕ) : Prop :=
-  ∀ g < m, (f1 g → rg.testBit g = false) ∧
-    (0 < g → f2 g → ¬(rg.testBit (g - 1) = true ∧ rg.testBit g = true))
+private lemma evalAllowD_singleton (w vpBase needV zc zr ad : ℕ) :
+    q20 w vpBase needV zc [(zr, ad)] 0 =
+      match Nat.beq (needV &&& (needV ^^^ (needV &&& ((vpBase &&& ad) ||| ((vpBase &&& ad) <<< w))))) 0 with
+      | false => 0
+      | true => 2 ^ (128 * (zr * 6 + zc)) := by
+  unfold q20
+  dsimp only
+  cases Nat.beq _ 0 with
+  | false => rfl
+  | true =>
+    dsimp only
+    rw [zero_add, Nat.one_shiftLeft]
+    generalize 2 ^ (128 * (zr * 6 + zc)) = x
+    cases x <;> rfl
 
 open Classical in
-private noncomputable def dpSum0 (f1 f2 : ℕ → Prop) (m : ℕ) : ℕ :=
-  ∑ rg ∈ range (2 ^ m),
-    if validRowGap f1 f2 m rg ∧ (m = 0 ∨ rg.testBit (m - 1) = false)
-    then 2 ^ (768 * q3 m rg) else 0
-
-open Classical in
-private noncomputable def dpSum1 (f1 f2 : ℕ → Prop) (m : ℕ) : ℕ :=
-  ∑ rg ∈ range (2 ^ m),
-    if validRowGap f1 f2 m rg ∧ 0 < m ∧ rg.testBit (m - 1) = true
-    then 2 ^ (768 * q3 m rg) else 0
-
-open Classical in
-private lemma dpSum_add (f1 f2 : ℕ → Prop) (m : ℕ) :
-    dpSum0 f1 f2 m + dpSum1 f1 f2 m =
-      ∑ rg ∈ range (2 ^ m), if validRowGap f1 f2 m rg then 2 ^ (768 * q3 m rg) else 0 := by
-  unfold dpSum0 dpSum1
-  rw [← sum_add_distrib]
-  refine sum_congr rfl fun rg _ => ?_
-  by_cases hv : validRowGap f1 f2 m rg
-  · cases m with
-    | zero => simp [hv]
-    | succ m =>
-      cases htb : rg.testBit m <;> simp [hv, htb]
-  · simp [hv]
-
-private lemma testBit_add_two_pow {m rg g : ℕ} (hrg : rg < 2 ^ m) :
-    (2 ^ m + rg).testBit g = if g = m then true else rg.testBit g := by
-  have heq : 2 ^ m + rg = rg ||| (1 <<< m) := by
-    rw [Nat.one_shiftLeft]
-    apply Nat.eq_of_testBit_eq; intro i
-    rw [Nat.testBit_or, Nat.testBit_two_pow]
-    have hadd : (2 ^ m + rg).testBit i =
-        if i < m then rg.testBit i else decide (i = m) := by
-      have hshift : (2 ^ m + rg) / 2 ^ i = if i < m then 2 ^ (m - i) + rg / 2 ^ i else if i = m then 1 else 0 := by
-        split_ifs with h1 h2
-        · have hpow : 2 ^ m = 2 ^ i * 2 ^ (m - i) := by rw [← pow_add, Nat.add_sub_cancel' (by omega)]
-          rw [hpow, Nat.mul_add_div (Nat.two_pow_pos i)]
-        · subst h2
-          rw [Nat.add_div_left _ (Nat.two_pow_pos i), Nat.div_eq_of_lt hrg]
-        · exact Nat.div_eq_of_lt (by
-            have hlt : 2 ^ m + rg < 2 ^ (m + 1) := by rw [Nat.pow_succ]; omega
-            exact lt_of_lt_of_le hlt (Nat.pow_le_pow_right (by omega) (by omega)))
-      rw [Nat.testBit_eq_decide_div_mod_eq, hshift]
-      split_ifs with h1 h2
-      · rw [Nat.testBit_eq_decide_div_mod_eq]
-        have heven : 2 ^ (m - i) % 2 = 0 := by
-          obtain ⟨d, hd⟩ : ∃ d, m - i = d + 1 := ⟨m - i - 1, by omega⟩
-          rw [hd, Nat.pow_succ]; omega
-        have hmod : (2 ^ (m - i) + rg / 2 ^ i) % 2 = (rg / 2 ^ i) % 2 := by omega
-        rw [hmod]
-      · simp [h2]
-      · simp [h2]
-    rw [hadd]
-    split_ifs with h1
-    · rw [decide_eq_false (by omega), Bool.or_false]
-    · have hrg0 : rg.testBit i = false :=
-        Nat.testBit_lt_two_pow (lt_of_lt_of_le hrg (Nat.pow_le_pow_right (by omega) (by omega)))
-      rw [hrg0, Bool.false_or]; exact decide_eq_decide.mpr eq_comm
-  rw [heq, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow]
-  split_ifs with hgm
-  · subst hgm; simp
-  · simp [Ne.symm hgm]
-
-private lemma bitCard_add_two_pow {m rg : ℕ} (hrg : rg < 2 ^ m) :
-    q3 (m + 1) (2 ^ m + rg) = q3 m rg + 1 := by
-  have heq : 2 ^ m + rg = rg ||| (1 <<< m) := by
-    apply Nat.eq_of_testBit_eq; intro g
-    rw [testBit_add_two_pow hrg, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow]
-    split_ifs with hgm
-    · subst hgm; simp
-    · simp [Ne.symm hgm]
-  rw [heq, q119 (Nat.lt_succ_self m) (Nat.testBit_lt_two_pow hrg), bitCard_eq_of_lt (Nat.le_succ m) hrg]
-
-open Classical in
-private lemma dpSum0_succ (f1 f2 : ℕ → Prop) (m : ℕ) :
-    dpSum0 f1 f2 (m + 1) = dpSum0 f1 f2 m + dpSum1 f1 f2 m := by
-  rw [dpSum_add, dpSum0, show 2 ^ (m + 1) = 2 ^ m + 2 ^ m by rw [Nat.pow_succ]; omega, sum_range_add]
-  have hzero : (∑ rg ∈ range (2 ^ m),
-      if validRowGap f1 f2 (m + 1) (2 ^ m + rg) ∧ (m + 1 = 0 ∨ (2 ^ m + rg).testBit m = false)
-      then 2 ^ (768 * q3 (m + 1) (2 ^ m + rg)) else 0) = 0 := by
-    refine sum_eq_zero fun rg hrg => ?_
-    have htb : (2 ^ m + rg).testBit m = true := by rw [testBit_add_two_pow (mem_range.mp hrg)]; simp
-    simp [htb]
-  rw [Nat.add_sub_cancel, hzero, add_zero]
-  refine sum_congr rfl fun rg hrg => ?_
-  have hlt := mem_range.mp hrg
-  have htb : rg.testBit m = false := Nat.testBit_lt_two_pow hlt
-  have hcard : q3 (m + 1) rg = q3 m rg := bitCard_eq_of_lt (Nat.le_succ m) hlt
-  have hvalid : validRowGap f1 f2 (m + 1) rg ↔ validRowGap f1 f2 m rg := by
-    constructor
-    · intro h g hg; exact h g (by omega)
-    · intro h g hg
-      by_cases hgm : g = m
-      · subst hgm; exact ⟨fun _ => htb, fun _ _ h2 => by rw [htb] at h2; exact Bool.false_ne_true h2.2⟩
-      · exact h g (by omega)
-  simp only [htb, or_true, and_true, hcard, hvalid]
-
-open Classical in
-private lemma dpSum1_succ (f1 f2 : ℕ → Prop) (m : ℕ) :
-    dpSum1 f1 f2 (m + 1) =
-      if f1 m then 0
-      else if f2 m then dpSum0 f1 f2 m <<< 768
-      else (dpSum0 f1 f2 m + dpSum1 f1 f2 m) <<< 768 := by
-  rw [dpSum1, show 2 ^ (m + 1) = 2 ^ m + 2 ^ m by rw [Nat.pow_succ]; omega, sum_range_add]
-  have hzero : (∑ rg ∈ range (2 ^ m),
-      if validRowGap f1 f2 (m + 1) rg ∧ 0 < m + 1 ∧ rg.testBit m = true
-      then 2 ^ (768 * q3 (m + 1) rg) else 0) = 0 := by
-    refine sum_eq_zero fun rg hrg => ?_
-    have htb : rg.testBit m = false := Nat.testBit_lt_two_pow (mem_range.mp hrg)
-    simp [htb]
-  rw [Nat.add_sub_cancel, hzero, zero_add]
-  have hterm : ∀ rg ∈ range (2 ^ m),
-      (if validRowGap f1 f2 (m + 1) (2 ^ m + rg) ∧ 0 < m + 1 ∧ (2 ^ m + rg).testBit m = true
-       then 2 ^ (768 * q3 (m + 1) (2 ^ m + rg)) else 0) =
-      (if ¬f1 m ∧ validRowGap f1 f2 m rg ∧ (0 < m → f2 m → rg.testBit (m - 1) = false)
-       then 2 ^ (768 * q3 m rg) else 0) * 2 ^ 768 := by
-    intro rg hrg
-    have hlt := mem_range.mp hrg
-    have htbm : (2 ^ m + rg).testBit m = true := by rw [testBit_add_two_pow hlt]; simp
-    have hcard : 2 ^ (768 * q3 (m + 1) (2 ^ m + rg)) = 2 ^ (768 * q3 m rg) * 2 ^ 768 := by
-      rw [bitCard_add_two_pow hlt, mul_add, mul_one, pow_add]
-    have hv_iff : validRowGap f1 f2 (m + 1) (2 ^ m + rg) ↔
-        ¬f1 m ∧ validRowGap f1 f2 m rg ∧ (0 < m → f2 m → rg.testBit (m - 1) = false) := by
-      constructor
-      · intro h
-        refine ⟨fun hf1 => (by have := (h m (by omega)).1 hf1; rw [htbm] at this; cases this),
-          fun g hg => ?_, fun hm hf2 => ?_⟩
-        · have hstep := h g (by omega)
-          have htg : (2 ^ m + rg).testBit g = rg.testBit g := by
-            rw [testBit_add_two_pow hlt, if_neg (by omega)]
-          have htg1 : 0 < g → (2 ^ m + rg).testBit (g - 1) = rg.testBit (g - 1) := fun _ => by
-            rw [testBit_add_two_pow hlt, if_neg (by omega)]
-          exact ⟨fun hf => by rw [← htg]; exact hstep.1 hf,
-            fun hg0 hf => by rw [← htg, ← htg1 hg0]; exact hstep.2 hg0 hf⟩
-        · have h2 := (h m (by omega)).2 hm hf2
-          have htg1 : (2 ^ m + rg).testBit (m - 1) = rg.testBit (m - 1) := by
-            rw [testBit_add_two_pow hlt, if_neg (by omega)]
-          rw [htg1, htbm] at h2
-          cases hprev : rg.testBit (m - 1) with
-          | false => rfl
-          | true => exact absurd ⟨hprev, rfl⟩ h2
-      · rintro ⟨hnf1, hv, hprev⟩ g hg
-        by_cases hgm : g = m
-        · rcases hgm.symm with rfl
-          refine ⟨fun hf1 => absurd hf1 hnf1, fun hm hf2 hboth => ?_⟩
-          have htg1 : (2 ^ m + rg).testBit (m - 1) = rg.testBit (m - 1) := by
-            rw [testBit_add_two_pow hlt, if_neg (by omega)]
-          rw [htg1, hprev hm hf2] at hboth
-          cases hboth.1
-        · have hstep := hv g (by omega)
-          have htg : (2 ^ m + rg).testBit g = rg.testBit g := by
-            rw [testBit_add_two_pow hlt, if_neg (by omega)]
-          have htg1 : 0 < g → (2 ^ m + rg).testBit (g - 1) = rg.testBit (g - 1) := fun _ => by
-            rw [testBit_add_two_pow hlt, if_neg (by omega)]
-          exact ⟨fun hf => by rw [htg]; exact hstep.1 hf,
-            fun hg0 hf => by rw [htg, htg1 hg0]; exact hstep.2 hg0 hf⟩
-    simp only [htbm, Nat.succ_pos, and_true, hcard, hv_iff]
-    split_ifs <;> simp
-  rw [sum_congr rfl hterm, ← sum_mul]
-  by_cases hf1 : f1 m
-  · rw [if_pos hf1]
-    simp [hf1]
-  · rw [if_neg hf1]
-    by_cases hf2 : f2 m
-    · rw [if_pos hf2, Nat.shiftLeft_eq, dpSum0]
-      congr 1
-      refine sum_congr rfl fun rg _ => ?_
-      have hcond : (¬f1 m ∧ validRowGap f1 f2 m rg ∧ (0 < m → f2 m → rg.testBit (m - 1) = false)) ↔
-          (validRowGap f1 f2 m rg ∧ (m = 0 ∨ rg.testBit (m - 1) = false)) := by
-        constructor
-        · rintro ⟨_, hv, hp⟩
-          refine ⟨hv, ?_⟩
-          by_cases hm0 : m = 0
-          · exact Or.inl hm0
-          · exact Or.inr (hp (by omega) hf2)
-        · rintro ⟨hv, hm0 | htb⟩
-          · exact ⟨hf1, hv, fun hm _ => by omega⟩
-          · exact ⟨hf1, hv, fun _ _ => htb⟩
-      simp only [hcond]
-    · rw [if_neg hf2, Nat.shiftLeft_eq, dpSum_add]
-      congr 1
-      refine sum_congr rfl fun rg _ => ?_
-      simp [hf1, hf2]
-
-open Classical in
-private lemma rowDpLoop_eq (w onlyDn onlyUp bothUD : ℕ) (n m : ℕ) :
-    let rowMask := (1 <<< w) - 1
-    let f1 := fun g => (((onlyDn >>> ((2 + g) * w)) ||| (onlyUp >>> ((3 + g) * w))) &&& rowMask) ≠ 0
-    let f2 := fun g => ((bothUD >>> ((2 + g) * w)) &&& rowMask) ≠ 0
-    rowDpLoop w rowMask n
-      (onlyDn >>> ((2 + m) * w)) (onlyUp >>> ((3 + m) * w)) (bothUD >>> ((2 + m) * w))
-      (dpSum0 f1 f2 m) (dpSum1 f1 f2 m) =
-    dpSum0 f1 f2 (m + n) + dpSum1 f1 f2 (m + n) := by
-  intro rowMask f1 f2
-  induction n generalizing m with
-  | zero => simp [rowDpLoop]
-  | succ n ih =>
-    unfold rowDpLoop
-    simp only [withNat_eq]
-    have hd : (onlyDn >>> ((2 + m) * w)) >>> w = onlyDn >>> ((2 + (m + 1)) * w) := by
-      rw [← Nat.shiftRight_add]; congr 1; ring
-    have hu : (onlyUp >>> ((3 + m) * w)) >>> w = onlyUp >>> ((3 + (m + 1)) * w) := by
-      rw [← Nat.shiftRight_add]; congr 1; ring
-    have hb : (bothUD >>> ((2 + m) * w)) >>> w = bothUD >>> ((2 + (m + 1)) * w) := by
-      rw [← Nat.shiftRight_add]; congr 1; ring
-    rw [hd, hu, hb]
-    have h0 : dpSum0 f1 f2 m + dpSum1 f1 f2 m = dpSum0 f1 f2 (m + 1) := (dpSum0_succ f1 f2 m).symm
-    cases hf1b : Nat.beq (((onlyDn >>> ((2 + m) * w)) ||| (onlyUp >>> ((3 + m) * w))) &&& rowMask) 0 with
-    | false =>
-      have hf1 : f1 m := Nat.ne_of_beq_eq_false hf1b
-      have h1 : (0 : ℕ) = dpSum1 f1 f2 (m + 1) := by rw [dpSum1_succ, if_pos hf1]
-      rw [h0, h1, ih (m + 1), show m + 1 + n = m + (n + 1) by omega]
-    | true =>
-      have hnf1 : ¬f1 m := fun h => h (Nat.eq_of_beq_eq_true hf1b)
-      cases hf2b : Nat.beq ((bothUD >>> ((2 + m) * w)) &&& rowMask) 0 with
-      | false =>
-        have hf2 : f2 m := Nat.ne_of_beq_eq_false hf2b
-        have h1 : dpSum0 f1 f2 m <<< 768 = dpSum1 f1 f2 (m + 1) := by
-          rw [dpSum1_succ, if_neg hnf1, if_pos hf2]
-        rw [h0, h1, ih (m + 1), show m + 1 + n = m + (n + 1) by omega]
-      | true =>
-        have hnf2 : ¬f2 m := fun h => h (Nat.eq_of_beq_eq_true hf2b)
-        have h1 : (dpSum0 f1 f2 m + dpSum1 f1 f2 m) <<< 768 = dpSum1 f1 f2 (m + 1) := by
-          rw [dpSum1_succ, if_neg hnf1, if_neg hnf2]
-        rw [h1, h0, ih (m + 1), show m + 1 + n = m + (n + 1) by omega]
-
-private lemma rowMask_ne_zero_iff (x s w : ℕ) :
-    ((x >>> s) &&& ((1 <<< w) - 1)) ≠ 0 ↔ ∃ c < w, x.testBit (s + c) = true := by
-  constructor
-  · intro hne
-    by_contra hall
-    push Not at hall
-    apply hne
-    apply Nat.eq_of_testBit_eq; intro c
-    rw [Nat.testBit_and, Nat.testBit_shiftRight, Nat.one_shiftLeft,
-      Nat.testBit_two_pow_sub_one, Nat.zero_testBit]
-    by_cases hc : c < w
-    · simp [hc, hall c hc]
-    · simp [hc]
-  · rintro ⟨c, hc, htb⟩ h0
-    have h1 : (((x >>> s) &&& ((1 <<< w) - 1))).testBit c = false := by rw [h0]; simp
-    rw [Nat.testBit_and, Nat.testBit_shiftRight, Nat.one_shiftLeft,
-      Nat.testBit_two_pow_sub_one, decide_eq_true hc, htb] at h1
-    cases h1
-
-private lemma validRowGap_iff_needV {l k S needV rg : ℕ}
-    (hS : S < 2 ^ ((6 + k) * (6 + l)))
-    (hneed_sub : ∀ q, needV.testBit q = true → S.testBit q = true) :
-    let w := 6 + l
-    let vpBase := S &&& (S >>> w)
-    let up := vpBase <<< w
-    let allV := up ||| vpBase
-    let onlyDn := needV &&& (needV ^^^ (needV &&& up))
-    let onlyUp := needV &&& (needV ^^^ (needV &&& vpBase))
-    let bothUD := needV &&& up &&& vpBase
-    let rowMask := (1 <<< w) - 1
-    let f1 := fun g => (((onlyDn >>> ((2 + g) * w)) ||| (onlyUp >>> ((3 + g) * w))) &&& rowMask) ≠ 0
-    let f2 := fun g => ((bothUD >>> ((2 + g) * w)) &&& rowMask) ≠ 0
-    let ad := q33 (6 + k) (6 + l) ((1 <<< ((6 + k) * (6 + l))) - 1) rg (k + 1) 0 0
-    (needV &&& allV = needV ∧ validRowGap f1 f2 (k + 1) rg) ↔
-      (needV &&& (needV ^^^ (needV &&& ((vpBase &&& ad) ||| ((vpBase &&& ad) <<< w))))) = 0 := by
-  intro w vpBase up allV onlyDn onlyUp bothUD rowMask f1 f2 ad
-  have hw_pos : 0 < w := by omega
-  have hneed_lt : ∀ q, needV.testBit q = true → q < (6 + k) * w := by
-    intro q hq
-    have hSq := hneed_sub q hq
-    by_contra hge
-    have := Nat.testBit_lt_two_pow (lt_of_lt_of_le hS (Nat.pow_le_pow_right (by omega) (Nat.not_lt.mp hge)))
-    rw [this] at hSq; cases hSq
-  have had_tb : ∀ u, ad.testBit u = decide (u < (6 + k) * w ∧
-      (2 ≤ u / w → u / w < 3 + k → rg.testBit (u / w - 2) = false)) :=
-    fun u => testBit_allowDown l k rg u
-  have hdiv_sub : ∀ q, w ≤ q → (q - w) / w = q / w - 1 := by
-    intro q hqw
-    have hdm := Nat.div_add_mod q w
-    have hmod := Nat.mod_lt q hw_pos
-    have hsub : q - w = w * (q / w - 1) + q % w := by
-      have h1 : 1 ≤ q / w := (Nat.le_div_iff_mul_le hw_pos).mpr (by omega)
-      have hle : w ≤ w * (q / w) := Nat.le_mul_of_pos_right w h1
-      have : w * (q / w - 1) + w = w * (q / w) := by rw [Nat.mul_sub_left_distrib, mul_one]; omega
-      omega
-    rw [hsub, Nat.mul_add_div hw_pos, Nat.div_eq_of_lt hmod, add_zero]
-  have hf1_iff : ∀ g, f1 g ↔
-      (∃ c < w, onlyDn.testBit ((2 + g) * w + c) = true) ∨
-      (∃ c < w, onlyUp.testBit ((3 + g) * w + c) = true) := by
-    intro g
-    have hdistrib : (((onlyDn >>> ((2 + g) * w)) ||| (onlyUp >>> ((3 + g) * w))) &&& rowMask) =
-        (((onlyDn >>> ((2 + g) * w)) &&& rowMask) ||| ((onlyUp >>> ((3 + g) * w)) &&& rowMask)) := by
-      apply Nat.eq_of_testBit_eq; intro i
-      simp only [Nat.testBit_and, Nat.testBit_or]
-      cases (onlyDn >>> ((2 + g) * w)).testBit i <;>
-        cases (onlyUp >>> ((3 + g) * w)).testBit i <;>
-        cases rowMask.testBit i <;> rfl
-    simp only [f1, hdistrib]
-    rw [show ∀ a b : ℕ, (a ||| b) ≠ 0 ↔ a ≠ 0 ∨ b ≠ 0 from fun a b => by
-      constructor
-      · intro h; by_contra h2; push Not at h2; exact h (by rw [h2.1, h2.2]; rfl)
-      · rintro (ha | hb) h0
-        · apply ha; apply Nat.eq_of_testBit_eq; intro i
-          have := congrArg (fun x => x.testBit i) h0
-          simp only [Nat.testBit_or, Nat.zero_testBit, Bool.or_eq_false_iff] at this
-          rw [Nat.zero_testBit]; exact this.1
-        · apply hb; apply Nat.eq_of_testBit_eq; intro i
-          have := congrArg (fun x => x.testBit i) h0
-          simp only [Nat.testBit_or, Nat.zero_testBit, Bool.or_eq_false_iff] at this
-          rw [Nat.zero_testBit]; exact this.2]
-    rw [rowMask_ne_zero_iff, rowMask_ne_zero_iff]
-  have hf2_iff : ∀ g, f2 g ↔ ∃ c < w, bothUD.testBit ((2 + g) * w + c) = true :=
-    fun g => rowMask_ne_zero_iff bothUD ((2 + g) * w) w
-  have hall_iff : needV &&& allV = needV ↔
-      ∀ q, needV.testBit q = true → up.testBit q = true ∨ vpBase.testBit q = true := by
-    constructor
-    · intro h q hq
-      have h1 : (needV &&& allV).testBit q = true := by rw [h]; exact hq
-      simpa [allV, Nat.testBit_and, Nat.testBit_or, hq] using h1
-    · intro h
-      apply Nat.eq_of_testBit_eq; intro q
-      rw [Nat.testBit_and]
-      cases hq : needV.testBit q with
-      | false => simp
-      | true =>
-        simp only [Bool.true_and, allV, Nat.testBit_or, Bool.or_eq_true]
-        exact h q hq
-  rw [q70, hall_iff]
-  constructor
-  · rintro ⟨hall, hv⟩ q hq
-    have hqN := hneed_lt q hq
-    have hq_eq : q = (q / w) * w + q % w := by have := Nat.div_add_mod q w; linarith
-    have hqm : q % w < w := Nat.mod_lt q hw_pos
-    rw [Nat.testBit_or, Nat.testBit_and, Nat.testBit_shiftLeft, Nat.testBit_and]
-    cases hup : up.testBit q with
-    | false =>
-      have hvp : vpBase.testBit q = true := (hall q hq).resolve_left (by simp [hup])
-      have hod : onlyDn.testBit q = true := by simp [onlyDn, hq, hup]
-      have had_q : ad.testBit q = true := by
-        rw [had_tb, decide_eq_true_iff]
-        refine ⟨hqN, fun hge hlt => ?_⟩
-        set g := q / w - 2
-        have hg : g < k + 1 := by omega
-        have hq_g : q = (2 + g) * w + q % w := by rw [show 2 + g = q / w by omega]; exact hq_eq
-        exact (hv g hg).1 ((hf1_iff g).mpr (Or.inl ⟨q % w, hqm, hq_g ▸ hod⟩))
-      simp only [vpBase, Nat.testBit_and] at hvp
-      simp only [hvp, had_q, Bool.and_true, Bool.true_or]
-    | true =>
-      have hup' : w ≤ q ∧ vpBase.testBit (q - w) = true := by
-        simpa [up, Nat.testBit_shiftLeft] using hup
-      cases hvp : vpBase.testBit q with
-      | false =>
-        have hou : onlyUp.testBit q = true := by simp [onlyUp, hq, hvp]
-        have had_qw : ad.testBit (q - w) = true := by
-          rw [had_tb, decide_eq_true_iff, hdiv_sub q hup'.1]
-          refine ⟨by omega, fun hge hlt => ?_⟩
-          set g := q / w - 3
-          have hg : g < k + 1 := by omega
-          have hq_g : q = (3 + g) * w + q % w := by rw [show 3 + g = q / w by omega]; exact hq_eq
-          have : q / w - 1 - 2 = g := by omega
-          rw [this]
-          exact (hv g hg).1 ((hf1_iff g).mpr (Or.inr ⟨q % w, hqm, hq_g ▸ hou⟩))
-        simp [hup'.1, hup'.2, had_qw]
-      | true =>
-        have hboth : bothUD.testBit q = true := by simp [bothUD, Nat.testBit_and, hq, hup, hvp]
-        by_cases hr1 : q / w < 2 ∨ 3 + k ≤ q / w
-        · have had_q : ad.testBit q = true := by
-            rw [had_tb, decide_eq_true_iff]
-            exact ⟨hqN, fun h1 h2 => by omega⟩
-          simp only [vpBase, Nat.testBit_and] at hvp
-          simp only [hvp, had_q, Bool.and_true, Bool.true_or]
-        · by_cases hr2 : q / w = 2
-          · have had_qw : ad.testBit (q - w) = true := by
-              rw [had_tb, decide_eq_true_iff, hdiv_sub q hup'.1]
-              exact ⟨by omega, fun h1 _ => by omega⟩
-            simp [hup'.1, hup'.2, had_qw]
-          · set g := q / w - 2
-            have hg0 : 0 < g := by omega
-            have hg : g < k + 1 := by omega
-            have hq_g : q = (2 + g) * w + q % w := by rw [show 2 + g = q / w by omega]; exact hq_eq
-            have hnotboth := (hv g hg).2 hg0 ((hf2_iff g).mpr ⟨q % w, hqm, hq_g ▸ hboth⟩)
-            cases hrg_g : rg.testBit g with
-            | false =>
-              have had_q : ad.testBit q = true := by
-                rw [had_tb, decide_eq_true_iff]
-                exact ⟨hqN, fun _ _ => hrg_g⟩
-              simp only [vpBase, Nat.testBit_and] at hvp
-              simp only [hvp, had_q, Bool.and_true, Bool.true_or]
-            | true =>
-              have hrg_g1 : rg.testBit (g - 1) = false := by
-                cases h1 : rg.testBit (g - 1) with
-                | false => rfl
-                | true => exact absurd ⟨h1, hrg_g⟩ hnotboth
-              have had_qw : ad.testBit (q - w) = true := by
-                rw [had_tb, decide_eq_true_iff, hdiv_sub q hup'.1]
-                refine ⟨by omega, fun _ _ => ?_⟩
-                rw [show q / w - 1 - 2 = g - 1 by omega]
-                exact hrg_g1
-              simp [hup'.1, hup'.2, had_qw]
-  · intro hall
-    refine ⟨fun q hq => ?_, fun g hg => ?_⟩
-    · have h1 := hall q hq
-      simp only [Nat.testBit_or, Nat.testBit_and, Nat.testBit_shiftLeft,
-        Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h1
-      rcases h1 with ⟨hvp, _⟩ | ⟨hqw, hvp, _⟩
-      · exact Or.inr hvp
-      · exact Or.inl (by simp [up, Nat.testBit_shiftLeft, hqw, hvp])
-    · refine ⟨fun hf1 => ?_, fun hg0 hf2 hboth => ?_⟩
-      · rcases (hf1_iff g).mp hf1 with ⟨c, hc, hod⟩ | ⟨c, hc, hou⟩
-        · set q := (2 + g) * w + c
-          have hqdiv : q / w = 2 + g := by
-            rw [show q = w * (2 + g) + c by ring, Nat.mul_add_div hw_pos, Nat.div_eq_of_lt hc, add_zero]
-          have hq : needV.testBit q = true := by
-            simp only [onlyDn, q92, Bool.and_eq_true] at hod; exact hod.1
-          have hup_f : up.testBit q = false := by
-            simp only [onlyDn, q92, Bool.and_eq_true, Bool.not_eq_true'] at hod; exact hod.2
-          have h1 := hall q hq
-          simp only [Nat.testBit_or, Nat.testBit_and, Nat.testBit_shiftLeft,
-            Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h1
-          rcases h1 with ⟨_, had_q⟩ | ⟨hqw, hvp_qw, _⟩
-          · rw [had_tb, decide_eq_true_iff, hqdiv] at had_q
-            have := had_q.2 (by omega) (by omega)
-            rwa [show 2 + g - 2 = g by omega] at this
-          · have hup_t : up.testBit q = true := by simp [up, Nat.testBit_shiftLeft, hqw, hvp_qw]
-            rw [hup_t] at hup_f; cases hup_f
-        · set q := (3 + g) * w + c
-          have hqw : w ≤ q := by dsimp [q]; nlinarith
-          have hqdiv : q / w = 3 + g := by
-            rw [show q = w * (3 + g) + c by ring, Nat.mul_add_div hw_pos, Nat.div_eq_of_lt hc, add_zero]
-          have hq : needV.testBit q = true := by
-            simp only [onlyUp, q92, Bool.and_eq_true] at hou; exact hou.1
-          have hvp_f : vpBase.testBit q = false := by
-            simp only [onlyUp, q92, Bool.and_eq_true, Bool.not_eq_true'] at hou; exact hou.2
-          have h1 := hall q hq
-          simp only [Nat.testBit_or, Nat.testBit_and, Nat.testBit_shiftLeft,
-            Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h1
-          rcases h1 with ⟨hvp_t, _⟩ | ⟨_, _, had_qw⟩
-          · rw [hvp_t] at hvp_f; cases hvp_f
-          · rw [had_tb, decide_eq_true_iff, hdiv_sub q hqw, hqdiv] at had_qw
-            have := had_qw.2 (by omega) (by omega)
-            rwa [show 3 + g - 1 - 2 = g by omega] at this
-      · obtain ⟨c, hc, hbud⟩ := (hf2_iff g).mp hf2
-        set q := (2 + g) * w + c
-        have hqw : w ≤ q := by dsimp [q]; nlinarith
-        have hqdiv : q / w = 2 + g := by
-          rw [show q = w * (2 + g) + c by ring, Nat.mul_add_div hw_pos, Nat.div_eq_of_lt hc, add_zero]
-        have hq : needV.testBit q = true := by
-          simp only [bothUD, Nat.testBit_and, Bool.and_eq_true] at hbud; exact hbud.1.1
-        have h1 := hall q hq
-        simp only [Nat.testBit_or, Nat.testBit_and, Nat.testBit_shiftLeft,
-          Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h1
-        rcases h1 with ⟨_, had_q⟩ | ⟨_, _, had_qw⟩
-        · rw [had_tb, decide_eq_true_iff, hqdiv] at had_q
-          have := had_q.2 (by omega) (by omega)
-          rw [show 2 + g - 2 = g by omega, hboth.2] at this; cases this
-        · rw [had_tb, decide_eq_true_iff, hdiv_sub q hqw, hqdiv] at had_qw
-          have := had_qw.2 (by omega) (by omega)
-          rw [show 2 + g - 1 - 2 = g - 1 by omega, hboth.1] at this; cases this
-
-open Classical in
-private lemma rowDp_eq_sum {l k S cg : ℕ} (hS : S < 2 ^ ((6 + k) * (6 + l))) :
-    let w := 6 + l
-    let vpBase := S &&& (S >>> w)
-    let up := vpBase <<< w
-    let allV := up ||| vpBase
+private lemma stepB_inner {l k S rg cg : ℕ} (hl : l ≤ 4) (hk : k ≤ 8)
+    (hS : S < 2 ^ ((6 + k) * (6 + l))) (hcg : cg < 2 ^ (l + 1)) (hrg : rg < 2 ^ (k + 1)) :
     let ar := q29 (6 + k) (6 + l) (q18 (6 + k) (6 + l) (6 + k) 0) cg (l + 1) 0 0
+    let ad := q33 (6 + k) (6 + l) ((1 <<< ((6 + k) * (6 + l))) - 1) rg (k + 1) 0 0
     let hp := (S &&& (S >>> 1)) &&& ar
     let hasH := hp ||| (hp <<< 1)
     let needV := S &&& (S ^^^ (S &&& hasH))
-    rowDp (k + 1) w ((1 <<< w) - 1) (2 * w) (3 * w) vpBase up allV needV =
-      ∑ rg ∈ range (2 ^ (k + 1)), if q48 l k S rg cg then 2 ^ (768 * q3 (k + 1) rg) else 0 := by
-  intro w vpBase up allV ar hp hasH needV
-  have hneed_sub : ∀ q, needV.testBit q = true → S.testBit q = true := by
-    intro q hq; simp only [needV, q92, Bool.and_eq_true] at hq; exact hq.1
-  unfold rowDp
-  cases hbeq : Nat.beq (needV &&& allV) needV with
+    q20 (6 + l) (S &&& (S >>> (6 + l))) needV (pop64 cg) [(pop64 rg, ad)] 0 =
+      q12 128 60 (skelPairTerm l k S rg cg) := by
+  intro ar ad hp hasH needV
+  have hzc_eq : pop64 cg = q3 (l + 1) cg := stepA_pop (by omega) hcg
+  have hzr_eq : pop64 rg = q3 (k + 1) rg := stepA_pop (by omega) hrg
+  have hslot_lt : q3 (k + 1) rg * 6 + q3 (l + 1) cg < 60 := by
+    have := q118 (k + 1) rg; have := q118 (l + 1) cg; omega
+  have hok_iff := evalLeaf_skel_hok (rg := rg) (cg := cg) hS
+  dsimp only at hok_iff
+  refine (?_ : _ = if q48 l k S rg cg then 2 ^ (128 * (q3 (k + 1) rg * 6 + q3 (l + 1) cg)) else 0).trans
+    (skelPairTerm_packSlots (W := 128) hslot_lt).symm
+  rw [evalAllowD_singleton, hzc_eq, hzr_eq]
+  cases hbeq : Nat.beq _ 0 with
   | false =>
-    have hne := Nat.ne_of_beq_eq_false hbeq
-    symm
-    refine sum_eq_zero fun rg _ => ?_
-    have hnot : ¬q48 l k S rg cg := by
-      intro hok
-      have h0 := (evalLeaf_skel_hok (rg := rg) (cg := cg) hS).mpr hok
-      have hv := (validRowGap_iff_needV (rg := rg) hS hneed_sub).mpr h0
-      exact hne hv.1
+    have hnot : ¬q48 l k S rg cg :=
+      fun h => Nat.ne_of_beq_eq_false hbeq (hok_iff.mpr h)
     rw [if_neg hnot]
   | true =>
-    have hall : needV &&& allV = needV := Nat.eq_of_beq_eq_true hbeq
-    simp only [withNat_eq]
-    set onlyDn := needV &&& (needV ^^^ (needV &&& up))
-    set onlyUp := needV &&& (needV ^^^ (needV &&& vpBase))
-    set bothUD := needV &&& up &&& vpBase
-    set rowMask := (1 <<< w) - 1
-    set f1 := fun g => (((onlyDn >>> ((2 + g) * w)) ||| (onlyUp >>> ((3 + g) * w))) &&& rowMask) ≠ 0
-    set f2 := fun g => ((bothUD >>> ((2 + g) * w)) &&& rowMask) ≠ 0
-    have hdp0 : dpSum0 f1 f2 0 = 1 := by simp [dpSum0, validRowGap, q78]
-    have hdp1 : dpSum1 f1 f2 0 = 0 := by simp [dpSum1]
-    have hloop := rowDpLoop_eq w onlyDn onlyUp bothUD (k + 1) 0
-    dsimp only at hloop
-    rw [hdp0, hdp1, add_zero, zero_add] at hloop
-    rw [hloop, dpSum_add]
-    refine sum_congr rfl fun rg _ => ?_
-    have hiff : validRowGap f1 f2 (k + 1) rg ↔ q48 l k S rg cg := by
-      have hok := evalLeaf_skel_hok (rg := rg) (cg := cg) hS
-      dsimp only at hok
-      have hv := validRowGap_iff_needV (rg := rg) hS hneed_sub
-      dsimp only at hv
-      exact ⟨fun h => hok.mp (hv.mp ⟨hall, h⟩), fun h => (hv.mpr (hok.mpr h)).2⟩
-    by_cases h : validRowGap f1 f2 (k + 1) rg
-    · rw [if_pos h, if_pos (hiff.mp h)]
-    · rw [if_neg h, if_neg (fun h' => h (hiff.mpr h'))]
+    have hok : q48 l k S rg cg := hok_iff.mp (Nat.eq_of_beq_eq_true hbeq)
+    rw [if_pos hok]
 
-open Classical in
 lemma evalLeaf_skel {l k S : ℕ} (hl : l ≤ 4) (hk : k ≤ 8) (hS : S < 2 ^ ((6 + k) * (6 + l))) :
     q37 (q19 l k false) S 0 = q12 128 60 (skelSlot l k S) := by
-  have h1 := (evalLeaf_skel_hleaf l k S).trans (evalAllowR_map_range _ _ _ _ _ _ _ _ _ _ _ _)
+  have h1 := (evalLeaf_skel_hleaf l k S).trans (evalAllowR_map_range _ _ _ _ _ _ _)
   have hsingle : ∀ cg ∈ range (2 ^ (l + 1)),
-      q36 (k + 1) (6 + l) ((1 <<< (6 + l)) - 1) (2 * (6 + l)) (3 * (6 + l)) S
-        (S &&& (S >>> (6 + l))) ((S &&& (S >>> (6 + l))) <<< (6 + l))
-        (((S &&& (S >>> (6 + l))) <<< (6 + l)) ||| (S &&& (S >>> (6 + l))))
-        (S &&& (S >>> 1))
+      q36 (6 + l) S (S &&& (S >>> (6 + l))) (S &&& (S >>> 1))
+        ((List.range (2 ^ (k + 1))).map fun rg =>
+          (pop64 rg, q33 (6 + k) (6 + l) ((1 <<< ((6 + k) * (6 + l))) - 1) rg (k + 1) 0 0))
         [(pop64 cg, q29 (6 + k) (6 + l) (q18 (6 + k) (6 + l) (6 + k) 0) cg (l + 1) 0 0)] 0 =
       q12 128 60 (fun m => ∑ rg ∈ range (2 ^ (k + 1)), skelPairTerm l k S rg cg m) := by
     intro cg hcg
-    have hzc_eq : pop64 cg = q3 (l + 1) cg := stepA_pop (by omega) (mem_range.mp hcg)
     simp only [q36, withNat_eq]
-    have hpoly : ∀ p : ℕ,
-        (match Nat.beq p 0 with | true => 0 | false => 0 + (p <<< (128 * pop64 cg))) =
-          p <<< (128 * pop64 cg) := by
-      intro p
-      cases hp : Nat.beq p 0 with
-      | true => rw [Nat.eq_of_beq_eq_true hp]; simp
-      | false => simp
-    rw [hpoly, rowDp_eq_sum (cg := cg) hS, Nat.shiftLeft_eq, sum_mul, hzc_eq]
-    refine (sum_congr rfl fun rg _ => ?_).trans (q121 128 60 _ _)
-    have hslot_lt : q3 (k + 1) rg * 6 + q3 (l + 1) cg < 60 := by
-      have := q118 (k + 1) rg; have := q118 (l + 1) cg; omega
-    rw [skelPairTerm_packSlots (W := 128) hslot_lt]
-    split_ifs with hok
-    · rw [← pow_add]; congr 1; ring
-    · simp
+    refine (evalAllowD_map_range _ _ _ _ _ _).trans ?_
+    exact (sum_congr rfl fun rg hrg =>
+      stepB_inner hl hk hS (mem_range.mp hcg) (mem_range.mp hrg)).trans (q121 128 60 _ _)
   exact h1.trans ((sum_congr rfl hsingle).trans (q121 128 60 _ _))
 
 open Classical in
@@ -9447,509 +8767,118 @@ theorem card_validH2_eq_fastCount {n : ℕ} (h6 : 6 ≤ n) (h16 : n ≤ 16) :
         h1x (by omega) rfl (by omega)]
 
 
+/- These certificates use ordinary definitions of propositions' proofs.
+   Lean elaborates their bodies synchronously, so independent, expensive
+   kernel decisions need not share the same memory budget at once.
+   Each equality is still checked separately with decide +kernel. -/
 def P : List (ℕ × ℕ) → ℕ
   | [] => 0
   | (i, v) :: t => (v <<< (128 * i)) + P t
 
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_6 : q117 = 540 := by decide +kernel
 
-def q76States (ctx : SWARCtx) (chosen wsum isoMask : Nat) : Nat → Nat → Nat → List (Nat × Nat × Nat × Nat)
-  | 0, _, _ => []
-  | k + 1, av, fcur =>
-    match Nat.beq av 0 with
-    | true => []
-    | false =>
-      q32 (av &&& (av - 1)) fun prev =>
-      q32 (av - prev) fun lsb =>
-      q32 (ctz128 lsb) fun q =>
-      addCell ctx chosen fcur wsum isoMask q lsb fun nc nf nw niso ok =>
-      match ok with
-      | false =>
-        q32 (fcur ||| lsb) fun nfcur =>
-        q76States ctx chosen wsum isoMask k prev nfcur
-      | true =>
-        q32 (fcur ||| lsb) fun nfcur =>
-        (nc, nf, nw, niso) :: q76States ctx chosen wsum isoMask k prev nfcur
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_0_0 : q7 0 0 = P [(0,668), (1,490), (6,490), (7,344)] := by decide +kernel
 
-def q56Children (ctx : SWARCtx) (chosen forb wsum isoMask : Nat) : List (Nat × Nat × Nat × Nat) :=
-  q32 (ctx.allMask ^^^ forb) fun notForb =>
-  match Nat.beq isoMask 0 with
-  | false =>
-    match q64 ctx notForb 16 isoMask 0 999 with
-    | (_, 0) => []
-    | (bAv, bLen) => q76States ctx chosen wsum isoMask bLen bAv forb
-  | true =>
-    match Nat.beq wsum q93 with
-    | true => []
-    | false =>
-      match q73 chosen notForb ctx.reqMasks 0 999 with
-      | (_, 0) => []
-      | (av1, 1) => q76States ctx chosen wsum isoMask 1 av1 forb
-      | (avR, tkR) =>
-        match q65 notForb wsum ctx.winList avR tkR with
-        | (_, 0) => []
-        | (bAv, bTk) => q76States ctx chosen wsum isoMask bTk bAv forb
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_0_1 : q7 0 1 = P [(0,1551), (1,1169), (6,1952), (7,1476), (12,510), (13,398)] := by decide +kernel
 
-def q7Sub (l k fuel c f w i : Nat) : Nat :=
-  q112 l k false fun ctx => q56 ctx fuel c f w i 0
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_0_2 : q7 0 2 = P [(0,2430), (1,1799), (6,4746), (7,3594), (12,2698), (13,2141), (18,382), (19,346)] := by decide +kernel
 
-def q7Kids (l k c f w i : Nat) : List (Nat × Nat × Nat × Nat) :=
-  q112 l k false fun ctx => q56Children ctx c f w i
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_0_3 : q7 0 3 = P [(0,2872), (1,2248), (6,7070), (7,5492), (12,5736), (13,4444), (18,1682), (19,1344), (24,144), (25,144)] := by decide +kernel
 
-private lemma q76_eq_sumStates (ctx : SWARCtx)
-    (step : Nat → Nat → Nat → Nat → Nat → Nat)
-    (hlin : ∀ c f w i a, step c f w i a = a + step c f w i 0)
-    (chosen wsum isoMask k av fcur acc : Nat) :
-    q76 ctx step chosen wsum isoMask k av fcur acc =
-      acc + ((q76States ctx chosen wsum isoMask k av fcur).map
-        fun s => step s.1 s.2.1 s.2.2.1 s.2.2.2 0).sum := by
-  induction k generalizing av fcur acc with
-  | zero => simp [q76, q76States]
-  | succ k ih =>
-    unfold q76 q76States
-    cases Nat.beq av 0 with
-    | true => simp
-    | false =>
-      simp only [withNat_eq]
-      unfold addCell
-      rcases q23.get (0, 0) 7 ctx.cellTree _ with ⟨wq, nbm_q⟩
-      simp only [withNat_eq]
-      cases Nat.beq (chosen &&& nbm_q) 0
-      · dsimp only
-        rw [ih _ _ _, hlin]
-        simp only [List.map_cons, List.sum_cons, add_assoc]
-      · dsimp only
-        cases Nat.beq (nbm_q &&& (ctx.allMask ^^^ q106 16 _ ctx.winTree (fcur ||| _))) 0
-        · dsimp only
-          rw [ih _ _ _, hlin]
-          simp only [List.map_cons, List.sum_cons, add_assoc]
-        · dsimp only
-          exact ih _ _ acc
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_0_4 : q7 0 4 = P [(0,2542), (1,2185), (6,7583), (7,6447), (12,7975), (13,6699), (18,3405), (19,2833), (24,507), (25,432), (30,36), (31,36)] := by decide +kernel
 
-private lemma q56_linear (ctx : SWARCtx) (fuel chosen forb wsum isoMask acc : Nat) :
-    q56 ctx fuel chosen forb wsum isoMask acc =
-      acc + q56 ctx fuel chosen forb wsum isoMask 0 := by
-  induction fuel generalizing chosen forb wsum isoMask acc with
-  | zero => simp [q56]
-  | succ fuel ih =>
-    simp only [q56, withNat_eq]
-    cases Nat.beq isoMask 0 with
-    | false =>
-      dsimp only
-      rcases q64 ctx (ctx.allMask ^^^ forb) 16 isoMask 0 999 with ⟨bAv, _ | n⟩
-      · simp
-      · simp only [q76_eq_sumStates ctx (q56 ctx fuel) ih, Nat.zero_add]
-    | true =>
-      dsimp only
-      cases Nat.beq wsum q93 with
-      | true =>
-        dsimp only
-        cases q83 chosen ctx.reqMasks && q89 ctx.h ctx.w chosen with
-        | false => simp
-        | true => exact evalLeaf_linear ctx chosen acc
-      | false =>
-        dsimp only
-        rcases q73 chosen (ctx.allMask ^^^ forb) ctx.reqMasks 0 999 with ⟨avR, _ | _ | tk2⟩
-        · simp
-        · simp only [q76_eq_sumStates ctx (q56 ctx fuel) ih, Nat.zero_add]
-        · rcases h65 : q65 (ctx.allMask ^^^ forb) wsum ctx.winList avR (tk2 + 1 + 1) with ⟨bAv, _ | n⟩
-          · simp only [h65, Nat.add_zero]
-          · simp only [h65, q76_eq_sumStates ctx (q56 ctx fuel) ih, Nat.zero_add]
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_0_5 : q7 0 5 = P [(0,1598), (1,1482), (6,5536), (7,5068), (12,7106), (13,6398), (18,3996), (19,3520), (24,828), (25,708)] := by decide +kernel
 
-private lemma q56_unfold_children (ctx : SWARCtx) (fuel chosen forb wsum isoMask : Nat)
-    (hne : isoMask ≠ 0 ∨ wsum ≠ q93) :
-    q56 ctx (fuel + 1) chosen forb wsum isoMask 0 =
-      ((q56Children ctx chosen forb wsum isoMask).map
-        fun s => q56 ctx fuel s.1 s.2.1 s.2.2.1 s.2.2.2 0).sum := by
-  simp only [q56, q56Children, withNat_eq]
-  cases hiso : Nat.beq isoMask 0 with
-  | false =>
-    dsimp only
-    rcases q64 ctx (ctx.allMask ^^^ forb) 16 isoMask 0 999 with ⟨bAv, _ | n⟩
-    · simp
-    · simp only [q76_eq_sumStates ctx (q56 ctx fuel) (q56_linear ctx fuel), Nat.zero_add]
-  | true =>
-    have hiso0 : isoMask = 0 := Nat.eq_of_beq_eq_true hiso
-    have hwne : wsum ≠ q93 := hne.resolve_left (by simp [hiso0])
-    have hw_f : Nat.beq wsum q93 = false := by
-      cases hb : Nat.beq wsum q93 with
-      | true => exact absurd (Nat.eq_of_beq_eq_true hb) hwne
-      | false => rfl
-    simp only [hw_f]
-    rcases q73 chosen (ctx.allMask ^^^ forb) ctx.reqMasks 0 999 with ⟨avR, _ | _ | tk2⟩
-    · simp
-    · simp only [q76_eq_sumStates ctx (q56 ctx fuel) (q56_linear ctx fuel), Nat.zero_add]
-    · rcases h65 : q65 (ctx.allMask ^^^ forb) wsum ctx.winList avR (tk2 + 1 + 1) with ⟨bAv, _ | n⟩
-      · simp only [h65, List.map_nil, List.sum_nil]
-      · simp only [h65, q76_eq_sumStates ctx (q56 ctx fuel) (q56_linear ctx fuel), Nat.zero_add]
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_0_6 : q7 0 6 = P [(0,776), (1,770), (6,3060), (7,3024), (12,4728), (13,4644), (18,3584), (19,3488), (24,1344), (25,1290), (30,204), (31,192)] := by decide +kernel
 
-private lemma q7Sub_eq_kids (l k fuel c f w i : Nat) (h : i ≠ 0 ∨ w ≠ q93) :
-    q7Sub l k (fuel + 1) c f w i =
-      ((q7Kids l k c f w i).map fun s => q7Sub l k fuel s.1 s.2.1 s.2.2.1 s.2.2.2).sum := by
-  unfold q7Sub q7Kids
-  simp only [withSWARCtx_eq]
-  exact q56_unfold_children (q19 l k false) fuel c f w i h
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_0_7 : q7 0 7 = P [(0,252), (1,252), (6,1008), (7,1008), (12,1512), (13,1512), (18,1008), (19,1008), (24,252), (25,252)] := by decide +kernel
 
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_0_8 : q7 0 8 = P [(0,90), (1,90), (6,450), (7,450), (12,900), (13,900), (18,900), (19,900), (24,450), (25,450), (30,90), (31,90)] := by decide +kernel
 
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_1_1 : q7 1 1 = P [(0,1438), (1,1736), (2,383), (6,1736), (7,2064), (8,462), (12,383), (13,462), (14,128)] := by decide +kernel
 
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_1_2 : q7 1 2 = P [(0,1035), (1,1350), (2,347), (6,1970), (7,2596), (8,722), (12,1091), (13,1426), (14,431), (18,156), (19,180), (20,56)] := by decide +kernel
 
-abbrev S := q7Sub
-structure B (p : Prop) : Type where
-  u : Unit
-  h : p
-def b {p : Prop} (h : p) : B p := ⟨(), h⟩
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_1_3 : q7 1 3 = P [(0,658), (1,850), (2,198), (6,1516), (7,1932), (8,440), (12,1100), (13,1350), (14,286), (18,260), (19,280), (20,44), (24,18), (25,12)] := by decide +kernel
 
-private inductive Q7List (l k fuel : Nat) : List (Nat × Nat × Nat × Nat) → Nat → Prop
-  | n : Q7List l k fuel [] 0
-  | c {c f w i v vs ks} (h : B (q7Sub l k fuel c f w i = v))
-      (ht : Q7List l k fuel ks vs) : Q7List l k fuel ((c, f, w, i) :: ks) (v + vs)
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_1_4 : q7 1 4 = P [(0,367), (1,524), (2,157), (6,1077), (7,1542), (8,465), (12,1095), (13,1566), (14,471), (18,427), (19,602), (20,175), (24,42), (25,54), (26,12)] := by decide +kernel
 
-private lemma Q7List.sum_eq {l k fuel ks v} (h : Q7List l k fuel ks v) :
-    (ks.map fun s => q7Sub l k fuel s.1 s.2.1 s.2.2.1 s.2.2.2).sum = v := by
-  induction h with
-  | n => rfl
-  | c h _ ih => simp [h.h, ih]
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_1_5 : q7 1 5 = P [(0,96), (1,132), (2,36), (6,308), (7,416), (8,108), (12,352), (13,460), (14,108), (18,164), (19,200), (20,36), (24,24), (25,24)] := by decide +kernel
 
-private lemma ci {l k fuel c f w i ks s v}
-    (hl : Q7List l k fuel ks s) (hk : q7Kids l k c f w i = ks) (hs : s = v)
-    (hi : i ≠ 0 := by decide) :
-    q7Sub l k (fuel + 1) c f w i = v := by
-  rw [q7Sub_eq_kids _ _ _ _ _ _ _ (Or.inl hi), hk, hl.sum_eq, hs]
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_1_6 : q7 1 6 = P [(0,34), (1,52), (2,18), (6,132), (7,204), (8,72), (12,192), (13,300), (14,108), (18,124), (19,196), (20,72), (24,30), (25,48), (26,18)] := by decide +kernel
 
-private lemma cw {l k fuel c f w i ks s v}
-    (hl : Q7List l k fuel ks s) (hk : q7Kids l k c f w i = ks) (hs : s = v)
-    (hw : w ≠ q93 := by decide) :
-    q7Sub l k (fuel + 1) c f w i = v := by
-  rw [q7Sub_eq_kids _ _ _ _ _ _ _ (Or.inr hw), hk, hl.sum_eq, hs]
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_1_7 : q7 1 7 = 0 := by decide +kernel
 
-def s0:B (q117=540):=b (by decide +kernel)
-theorem cert_6 : q117 = 540 := s0.h
-def s1:B (S 0 0 126 3 3 18 0=P [(0,184),(1,119),(6,145),(7,89)]):=b (by decide +kernel)
-def s2:B (S 0 0 126 65 67 65538 0=P [(0,113),(1,95),(6,69),(7,58)]):=b (by decide +kernel)
-def s3:B (S 0 0 127 1 1 1 1=P [(0,297),(1,214),(6,214),(7,147)]):=b (ci (.c s1 (.c s2 .n)) (by decide +kernel) (by decide +kernel))
-def s4:B (S 0 0 127 2 3 17 2=P [(0,109),(1,105),(6,64),(7,63)]):=b (by decide +kernel)
-def s5:B (S 0 0 127 4 7 273 4=P [(0,138),(1,90),(6,93),(7,53)]):=b (by decide +kernel)
-def s6:B (S 0 0 127 64 71 65537 64=P [(0,71),(1,46),(6,68),(7,46)]):=b (by decide +kernel)
-def s7:B (S 0 0 127 128 199 1114129 128=P [(0,36),(1,27),(6,34),(7,27)]):=b (by decide +kernel)
-def s8:B (S 0 0 127 256 455 17891601 256=P [(0,17),(1,8),(6,17),(7,8)]):=b (by decide +kernel)
-theorem cert_0_0 : q7 0 0 = P [(0,668), (1,490), (6,490), (7,344)] := cw (.c s3 (.c s4 (.c s5 (.c s6 (.c s7 (.c s8 .n)))))) (by decide +kernel) (by decide +kernel)
-def s9:B (S 0 1 126 266240 266240 281483566776322 0=P [(0,162),(1,125),(6,163),(7,129),(12,20),(13,20)]):=b (by decide +kernel)
-def s10:B (S 0 1 126 786432 790528 5066626891382802 0=P [(0,190),(1,141),(6,322),(7,249),(12,132),(13,108)]):=b (by decide +kernel)
-def s11:B (S 0 1 126 17039360 17567744 562958543486977 0=P [(0,117),(1,81),(6,105),(7,72)]):=b (by decide +kernel)
-def s12:B (S 0 1 127 262144 262144 281479271743489 262144=P [(0,469),(1,347),(6,590),(7,450),(12,152),(13,128)]):=b (ci (.c s9 (.c s10 (.c s11 .n))) (by decide +kernel) (by decide +kernel))
-def s13:B (S 0 1 126 532480 794624 4785220635197474 0=P [(0,167),(1,148),(6,176),(7,158),(12,33),(13,31)]):=b (by decide +kernel)
-def s14:B (S 0 1 126 1572864 1843200 81628988805611810 0=P [(0,134),(1,128),(6,241),(7,225),(12,107),(13,97)]):=b (by decide +kernel)
-def s15:B (S 0 1 126 34078720 35397632 9570295239278609 0=P [(0,112),(1,95),(6,95),(7,81)]):=b (by decide +kernel)
-def s16:B (S 0 1 127 524288 786432 4785147619639313 524288=P [(0,413),(1,371),(6,512),(7,464),(12,140),(13,128)]):=b (ci (.c s13 (.c s14 (.c s15 .n))) (by decide +kernel) (by decide +kernel))
-def s17:B (S 0 1 127 1048576 1835008 76843841185972497 1048576=P [(0,248),(1,146),(6,272),(7,124),(12,52)]):=b (by decide +kernel)
-def s18:B (S 0 1 127 2097152 3932160 1229501458975559952 2097152=P [(0,158),(1,108),(6,240),(7,178),(12,83),(13,71)]):=b (by decide +kernel)
-def s19:B (S 0 1 126 4259840 8192000 1225016482610553344 0=P [(0,66),(1,56),(6,83),(7,72),(12,21),(13,20)]):=b (by decide +kernel)
-def s20:B (S 0 1 126 12582912 16580608 2377936887688995072 0=P [(0,65),(1,51),(6,127),(7,102),(12,62),(13,51)]):=b (by decide +kernel)
-def s21:B (S 0 1 126 272629760 285016064 2449995581255323904 0=P [(0,40),(1,32),(6,40),(7,32)]):=b (by decide +kernel)
-def s22:B (S 0 1 127 4194304 8126464 1224997790627664128 4194304=P [(0,171),(1,139),(6,250),(7,206),(12,83),(13,71)]):=b (ci (.c s19 (.c s20 (.c s21 .n))) (by decide +kernel) (by decide +kernel))
-def s23:B (S 0 1 127 8388608 16515072 1152939097061330944 8388608=P [(0,92),(1,58),(6,88),(7,54)]):=b (by decide +kernel)
-theorem cert_0_1 : q7 0 1 = P [(0,1551), (1,1169), (6,1952), (7,1476), (12,510), (13,398)] := cw (.c s12 (.c s16 (.c s17 (.c s18 (.c s22 (.c s23 .n)))))) (by decide +kernel) (by decide +kernel)
-def s24:B (S 0 2 126 266240 266240 281483566776322 0=P [(0,115),(1,88),(6,188),(7,146),(12,82),(13,67),(18,9),(19,9)]):=b (by decide +kernel)
-def s25:B (S 0 2 126 786432 790528 5066626891382802 0=P [(0,342),(1,208),(6,755),(7,499),(12,510),(13,380),(18,97),(19,89)]):=b (by decide +kernel)
-def s26:B (S 0 2 126 17039360 17567744 562958543486978 0=P [(0,294),(1,199),(6,529),(7,366),(12,235),(13,167)]):=b (by decide +kernel)
-def s27:B (S 0 2 127 262144 262144 281479271743489 262144=P [(0,751),(1,495),(6,1472),(7,1011),(12,827),(13,614),(18,106),(19,98)]):=b (ci (.c s24 (.c s25 (.c s26 .n))) (by decide +kernel) (by decide +kernel))
-def s28:B (S 0 2 126 532480 794624 4785220635197474 0=P [(0,157),(1,135),(6,267),(7,233),(12,128),(13,116),(18,18),(19,18)]):=b (by decide +kernel)
-def s29:B (S 0 2 126 1572864 1843200 81628988805611810 0=P [(0,142),(1,137),(6,366),(7,352),(12,306),(13,293),(18,82),(19,78)]):=b (by decide +kernel)
-def s30:B (S 0 2 126 34078720 35397632 9570295239278626 0=P [(0,215),(1,186),(6,381),(7,330),(12,166),(13,144)]):=b (by decide +kernel)
-def s31:B (S 0 2 127 524288 786432 4785147619639313 524288=P [(0,514),(1,458),(6,1014),(7,915),(12,600),(13,553),(18,100),(19,96)]):=b (ci (.c s28 (.c s29 (.c s30 .n))) (by decide +kernel) (by decide +kernel))
-def s32:B (S 0 2 126 1064960 1851392 76845013729935906 0=P [(0,94),(1,67),(6,132),(7,95),(12,38),(13,28)]):=b (by decide +kernel)
-def s33:B (S 0 2 126 3145728 3948544 1306345300161532449 0=P [(0,102),(1,18),(6,209),(7,36),(12,123),(13,18),(18,16)]):=b (by decide +kernel)
-def s34:B (S 0 2 126 68157440 71057408 153687682371944994 0=P [(0,185),(1,157),(6,330),(7,282),(12,145),(13,125)]):=b (by decide +kernel)
-def s35:B (S 0 2 127 1048576 1835008 76843841185972497 1048576=P [(0,381),(1,242),(6,671),(7,413),(12,306),(13,171),(18,16)]):=b (ci (.c s32 (.c s33 (.c s34 .n))) (by decide +kernel) (by decide +kernel))
-def s36:B (S 0 2 127 2097152 3932160 1229501458975559952 2097152=P [(0,278),(1,240),(6,594),(7,522),(12,397),(13,357),(18,81),(19,75)]):=b (by decide +kernel)
-def s37:B (S 0 2 126 4259840 8192000 1225016482610553344 0=P [(0,83),(1,70),(6,157),(7,134),(12,89),(13,79),(18,15),(19,15)]):=b (by decide +kernel)
-def s38:B (S 0 2 126 12582912 16580608 2377936887688995072 0=P [(0,136),(1,82),(6,330),(7,226),(12,258),(13,206),(18,64),(19,62)]):=b (by decide +kernel)
-def s39:B (S 0 2 126 272629760 285016064 2449995581255328256 0=P [(0,103),(1,87),(6,182),(7,153),(12,79),(13,66)]):=b (by decide +kernel)
-def s40:B (S 0 2 127 4194304 8126464 1224997790627664128 4194304=P [(0,322),(1,239),(6,669),(7,513),(12,426),(13,351),(18,79),(19,77)]):=b (ci (.c s37 (.c s38 (.c s39 .n))) (by decide +kernel) (by decide +kernel))
-def s41:B (S 0 2 126 8519680 16646144 1152956689515814912 0=P [(0,46),(1,33),(6,74),(7,51),(12,28),(13,18)]):=b (by decide +kernel)
-def s42:B (S 0 2 125 545259521 553517057 2305878194122661889 1=P [(0,33),(1,19),(6,59),(7,34),(12,26),(13,15)]):=b (by decide +kernel)
-def s43:B (S 0 2 125 545259522 553517059 2305878194122661905 2=P [(0,20),(1,20),(6,33),(7,33),(12,13),(13,13)]):=b (by decide +kernel)
-def s44:B (S 0 2 125 545259524 553517063 2305878194122662161 4=P [(0,47),(1,29),(6,84),(7,54),(12,37),(13,25)]):=b (by decide +kernel)
-def s45:B (S 0 2 125 545259584 553517127 2305878194122727425 64=P [(0,12),(1,7),(6,24),(7,14),(12,12),(13,7)]):=b (by decide +kernel)
-def s46:B (S 0 2 125 545259648 553517255 2305878194123776017 128=P [(0,5),(1,5),(6,10),(7,10),(12,5),(13,5)]):=b (by decide +kernel)
-def s47:B (S 0 2 125 545259776 553517511 2305878194140553489 256=P [(0,16),(1,10),(6,32),(7,20),(12,16),(13,10)]):=b (by decide +kernel)
-def s48:B (S 0 2 125 545263616 553521607 2305878198417694721 4096=P [(0,1),(6,2),(12,1)]):=b (by decide +kernel)
-def s49:B (S 0 2 125 545267712 553529799 2305878267138220049 8192=P [(0,2),(1,2),(6,4),(7,4),(12,2),(13,2)]):=b (by decide +kernel)
-def s50:B (S 0 2 125 545275904 553546183 2305879366666625297 16384=P [(0,2),(6,4),(12,2)]):=b (by decide +kernel)
-def s51:B (S 0 2 126 545259520 553517056 2305878194122661888 0=P [(0,138),(1,92),(6,252),(7,169),(12,114),(13,77)]):=b (cw (.c s42 (.c s43 (.c s44 (.c s45 (.c s46 (.c s47 (.c s48 (.c s49 (.c s50 .n))))))))) (by decide +kernel) (by decide +kernel))
-def s52:B (S 0 2 127 8388608 16515072 1152939097061330944 8388608=P [(0,184),(1,125),(6,326),(7,220),(12,142),(13,95)]):=b (ci (.c s41 (.c s51 .n)) (by decide +kernel) (by decide +kernel))
-theorem cert_0_2 : q7 0 2 = P [(0,2430), (1,1799), (6,4746), (7,3594), (12,2698), (13,2141), (18,382), (19,346)] := cw (.c s27 (.c s31 (.c s35 (.c s36 (.c s40 (.c s52 .n)))))) (by decide +kernel) (by decide +kernel)
-def s53:B (S 0 3 126 266240 266240 281483566776322 0=P [(0,78),(1,63),(6,169),(7,137),(12,109),(13,90),(18,19),(19,17),(24,1),(25,1)]):=b (by decide +kernel)
-def s54:B (S 0 3 126 786432 790528 5066626891382802 0=P [(0,330),(1,214),(6,929),(7,626),(12,906),(13,648),(18,345),(19,274),(24,38),(25,38)]):=b (by decide +kernel)
-def s55:B (S 0 3 125 1090781184 1091309568 844437815230467 0=P [(0,44),(1,44),(6,97),(7,97),(12,66),(13,66),(18,13),(19,13)]):=b (by decide +kernel)
-def s56:B (S 0 3 125 2164523008 3238793216 5348106163126291 2147483648=P [(0,60),(1,57),(6,139),(7,128),(12,102),(13,89),(18,23),(19,18)]):=b (by decide +kernel)
-def s57:B (S 0 3 125 4312006656 7533760512 77406799729459475 4294967296=P [(0,46),(1,16),(6,111),(7,32),(12,85),(13,16),(18,20)]):=b (by decide +kernel)
-def s58:B (S 0 3 125 8606973952 16123695104 1230064417519046930 8589934592=P [(0,119),(1,98),(6,261),(7,212),(12,166),(13,130),(18,24),(19,16)]):=b (by decide +kernel)
-def s59:B (S 0 3 125 17196908544 33303564288 1225560749171151106 17179869184=P [(0,27),(1,20),(6,71),(7,52),(12,61),(13,44),(18,17),(19,12)]):=b (by decide +kernel)
-def s60:B (S 0 3 125 34376777728 67663302656 1153502055604817922 34359738368=P [(0,18),(1,9),(6,34),(7,18),(12,16),(13,9)]):=b (by decide +kernel)
-def s61:B (S 0 3 126 17039360 17567744 562958543486978 0=P [(0,314),(1,244),(6,713),(7,539),(12,496),(13,354),(18,97),(19,59)]):=b (cw (.c s55 (.c s56 (.c s57 (.c s58 (.c s59 (.c s60 .n)))))) (by decide +kernel) (by decide +kernel))
-def s62:B (S 0 3 127 262144 262144 281479271743489 262144=P [(0,722),(1,521),(6,1811),(7,1302),(12,1511),(13,1092),(18,461),(19,350),(24,39),(25,39)]):=b (ci (.c s53 (.c s54 (.c s61 .n))) (by decide +kernel) (by decide +kernel))
-def s63:B (S 0 3 126 532480 794624 4785220635197474 0=P [(0,105),(1,90),(6,234),(7,200),(12,163),(13,140),(18,37),(19,33),(24,3),(25,3)]):=b (by decide +kernel)
-def s64:B (S 0 3 126 1572864 1843200 81628988805611810 0=P [(0,188),(1,176),(6,567),(7,529),(12,606),(13,566),(18,263),(19,249),(24,36),(25,36)]):=b (by decide +kernel)
-def s65:B (S 0 3 126 34078720 35397632 9570295239278626 0=P [(0,291),(1,267),(6,647),(7,587),(12,435),(13,387),(18,79),(19,67)]):=b (by decide +kernel)
-def s66:B (S 0 3 127 524288 786432 4785147619639313 524288=P [(0,584),(1,533),(6,1448),(7,1316),(12,1204),(13,1093),(18,379),(19,349),(24,39),(25,39)]):=b (ci (.c s63 (.c s64 (.c s65 .n))) (by decide +kernel) (by decide +kernel))
-def s67:B (S 0 3 126 1064960 1851392 76845013729935906 0=P [(0,83),(1,50),(6,173),(7,100),(12,102),(13,54),(18,12),(19,4)]):=b (by decide +kernel)
-def s68:B (S 0 3 126 3145728 3948544 1306345300161532449 0=P [(0,126),(1,14),(6,335),(7,31),(12,292),(13,20),(18,83),(19,3)]):=b (by decide +kernel)
-def s69:B (S 0 3 126 68157440 71057408 153687682371944994 0=P [(0,235),(1,219),(6,521),(7,484),(12,345),(13,319),(18,59),(19,54)]):=b (by decide +kernel)
-def s70:B (S 0 3 127 1048576 1835008 76843841185972497 1048576=P [(0,444),(1,283),(6,1029),(7,615),(12,739),(13,393),(18,154),(19,61)]):=b (ci (.c s67 (.c s68 (.c s69 .n))) (by decide +kernel) (by decide +kernel))
-def s71:B (S 0 3 127 2097152 3932160 1229501458975559952 2097152=P [(0,403),(1,354),(6,1024),(7,909),(12,877),(13,793),(18,289),(19,271),(24,33),(25,33)]):=b (by decide +kernel)
-def s72:B (S 0 3 126 4259840 8192000 1225016482610553344 0=P [(0,79),(1,66),(6,185),(7,155),(12,136),(13,115),(18,33),(19,29),(24,3),(25,3)]):=b (by decide +kernel)
-def s73:B (S 0 3 126 12582912 16580608 2377936887688995072 0=P [(0,185),(1,114),(6,553),(7,367),(12,581),(13,422),(18,243),(19,199),(24,30),(25,30)]):=b (by decide +kernel)
-def s74:B (S 0 3 126 272629760 285016064 2449995581255328256 0=P [(0,197),(1,177),(6,441),(7,392),(12,298),(13,260),(18,54),(19,45)]):=b (by decide +kernel)
-def s75:B (S 0 3 127 4194304 8126464 1224997790627664128 4194304=P [(0,461),(1,357),(6,1179),(7,914),(12,1015),(13,797),(18,330),(19,273),(24,33),(25,33)]):=b (ci (.c s72 (.c s73 (.c s74 .n))) (by decide +kernel) (by decide +kernel))
-def s76:B (S 0 3 126 8519680 16646144 1152956689515814912 0=P [(0,48),(1,37),(6,101),(7,77),(12,58),(13,43),(18,5),(19,3)]):=b (by decide +kernel)
-def s77:B (S 0 3 125 1619001344 1627258880 2306159673394405377 1073741824=P [(0,44),(1,24),(6,107),(7,58),(12,84),(13,44),(18,21),(19,10)]):=b (by decide +kernel)
-def s78:B (S 0 3 125 2692743168 3774742528 2310663341742301201 2147483648=P [(0,29),(1,29),(6,71),(7,71),(12,56),(13,56),(18,14),(19,14)]):=b (by decide +kernel)
-def s79:B (S 0 3 125 4840226816 8069709824 2382722035308634385 4294967296=P [(0,105),(1,80),(6,223),(7,157),(12,134),(13,77),(18,16)]):=b (by decide +kernel)
-def s80:B (S 0 3 125 9135194112 16659644416 3535379653098221840 8589934592=P [(0,14),(1,12),(6,36),(7,32),(12,30),(13,28),(18,8),(19,8)]):=b (by decide +kernel)
-def s81:B (S 0 3 125 17725128704 33839513600 3530875984750326016 17179869184=P [(0,13),(1,13),(6,31),(7,31),(12,23),(13,23),(18,5),(19,5)]):=b (by decide +kernel)
-def s82:B (S 0 3 125 34904997888 68199251968 3458817291183992832 0=P [(0,5),(1,5),(6,10),(7,10),(12,5),(13,5)]):=b (by decide +kernel)
-def s83:B (S 0 3 126 545259520 553517056 2305878194122661888 0=P [(0,210),(1,163),(6,478),(7,359),(12,332),(13,233),(18,64),(19,37)]):=b (cw (.c s77 (.c s78 (.c s79 (.c s80 (.c s81 (.c s82 .n)))))) (by decide +kernel) (by decide +kernel))
-def s84:B (S 0 3 127 8388608 16515072 1152939097061330944 8388608=P [(0,258),(1,200),(6,579),(7,436),(12,390),(13,276),(18,69),(19,40)]):=b (ci (.c s76 (.c s83 .n)) (by decide +kernel) (by decide +kernel))
-theorem cert_0_3 : q7 0 3 = P [(0,2872), (1,2248), (6,7070), (7,5492), (12,5736), (13,4444), (18,1682), (19,1344), (24,144), (25,144)] := cw (.c s62 (.c s66 (.c s70 (.c s71 (.c s75 (.c s84 .n)))))) (by decide +kernel) (by decide +kernel)
-def s85:B (S 0 4 126 266240 266240 281483566776322 0=P [(0,37),(1,33),(6,105),(7,93),(12,101),(13,89),(18,35),(19,31),(24,2),(25,2)]):=b (by decide +kernel)
-def s86:B (S 0 4 126 786432 790528 5066626891382802 0=P [(0,217),(1,159),(6,723),(7,535),(12,878),(13,662),(18,464),(19,364),(24,101),(25,87),(30,9),(31,9)]):=b (by decide +kernel)
-def s87:B (S 0 4 125 1090781184 1091309568 844437815230467 0=P [(0,33),(1,33),(6,89),(7,89),(12,82),(13,82),(18,29),(19,29),(24,3),(25,3)]):=b (by decide +kernel)
-def s88:B (S 0 4 125 2164523008 3238793216 5348106163126291 2147483648=P [(0,73),(1,73),(6,201),(7,200),(12,187),(13,184),(18,63),(19,60),(24,4),(25,3)]):=b (by decide +kernel)
-def s89:B (S 0 4 125 4312006656 7533760512 77406799729459475 4294967296=P [(0,46),(1,34),(6,126),(7,84),(12,118),(13,66),(18,42),(19,16),(24,4)]):=b (by decide +kernel)
-def s90:B (S 0 4 125 8606973952 16123695104 1230064417519046930 8589934592=P [(0,130),(1,123),(6,384),(7,361),(12,385),(13,358),(18,138),(19,125),(24,7),(25,5)]):=b (by decide +kernel)
-def s91:B (S 0 4 125 17196908544 33303564288 1225560749171151106 17179869184=P [(0,11),(1,9),(6,36),(7,30),(12,42),(13,36),(18,20),(19,18),(24,3),(25,3)]):=b (by decide +kernel)
-def s92:B (S 0 4 125 34376777728 67663302656 1153502055604817922 34359738368=P [(0,32),(1,9),(6,90),(7,27),(12,84),(13,27),(18,26),(19,9)]):=b (by decide +kernel)
-def s93:B (S 0 4 126 17039360 17567744 562958543486978 0=P [(0,325),(1,281),(6,926),(7,791),(12,898),(13,753),(18,318),(19,257),(24,21),(25,14)]):=b (cw (.c s87 (.c s88 (.c s89 (.c s90 (.c s91 (.c s92 .n)))))) (by decide +kernel) (by decide +kernel))
-def s94:B (S 0 4 127 262144 262144 281479271743489 262144=P [(0,579),(1,473),(6,1754),(7,1419),(12,1877),(13,1504),(18,817),(19,652),(24,124),(25,103),(30,9),(31,9)]):=b (ci (.c s85 (.c s86 (.c s93 .n))) (by decide +kernel) (by decide +kernel))
-def s95:B (S 0 4 126 532480 794624 4785220635197474 0=P [(0,50),(1,46),(6,138),(7,126),(12,128),(13,116),(18,42),(19,38),(24,2),(25,2)]):=b (by decide +kernel)
-def s96:B (S 0 4 126 1572864 1843200 81628988805611810 0=P [(0,143),(1,138),(6,491),(7,470),(12,626),(13,593),(18,360),(19,337),(24,91),(25,85),(30,9),(31,9)]):=b (by decide +kernel)
-def s97:B (S 0 4 126 34078720 35397632 9570295239278626 0=P [(0,305),(1,290),(6,856),(7,809),(12,817),(13,766),(18,286),(19,265),(24,20),(25,18)]):=b (by decide +kernel)
-def s98:B (S 0 4 127 524288 786432 4785147619639313 524288=P [(0,498),(1,474),(6,1485),(7,1405),(12,1571),(13,1475),(18,688),(19,640),(24,113),(25,105),(30,9),(31,9)]):=b (ci (.c s95 (.c s96 (.c s97 .n))) (by decide +kernel) (by decide +kernel))
-def s99:B (S 0 4 127 1048576 1835008 76843841185972497 1048576=P [(0,395),(1,296),(6,1150),(7,830),(12,1153),(13,786),(18,436),(19,266),(24,38),(25,14)]):=b (by decide +kernel)
-def s100:B (S 0 4 127 2097152 3932160 1229501458975559952 2097152=P [(0,385),(1,357),(6,1171),(7,1084),(12,1274),(13,1178),(18,584),(19,541),(24,105),(25,99),(30,9),(31,9)]):=b (by decide +kernel)
-def s101:B (S 0 4 126 4259840 8192000 1225016482610553344 0=P [(0,40),(1,36),(6,113),(7,101),(12,108),(13,96),(18,37),(19,33),(24,2),(25,2)]):=b (by decide +kernel)
-def s102:B (S 0 4 126 12582912 16580608 2377936887688995072 0=P [(0,142),(1,99),(6,492),(7,355),(12,633),(13,480),(18,367),(19,300),(24,93),(25,85),(30,9),(31,9)]):=b (by decide +kernel)
-def s103:B (S 0 4 126 272629760 285016064 2449995581255328256 0=P [(0,234),(1,219),(6,654),(7,607),(12,622),(13,571),(18,218),(19,197),(24,16),(25,14)]):=b (by decide +kernel)
-def s104:B (S 0 4 127 4194304 8126464 1224997790627664128 4194304=P [(0,416),(1,354),(6,1259),(7,1063),(12,1363),(13,1147),(18,622),(19,530),(24,111),(25,101),(30,9),(31,9)]):=b (ci (.c s101 (.c s102 (.c s103 .n))) (by decide +kernel) (by decide +kernel))
-def s105:B (S 0 4 126 8519680 16646144 1152956689515814912 0=P [(0,25),(1,21),(6,70),(7,58),(12,65),(13,53),(18,20),(19,16)]):=b (by decide +kernel)
-def s106:B (S 0 4 125 1619001344 1627258880 2306159673394405377 1073741824=P [(0,55),(1,32),(6,153),(7,84),(12,145),(13,74),(18,51),(19,24),(24,4),(25,2)]):=b (by decide +kernel)
-def s107:B (S 0 4 125 2692743168 3774742528 2310663341742301201 2147483648=P [(0,33),(1,33),(6,86),(7,86),(12,77),(13,77),(18,28),(19,28),(24,4),(25,4)]):=b (by decide +kernel)
-def s108:B (S 0 4 125 4840226816 8069709824 2382722035308634385 4294967296=P [(0,120),(1,109),(6,350),(7,313),(12,344),(13,299),(18,118),(19,95),(24,4)]):=b (by decide +kernel)
-def s109:B (S 0 4 125 9135194112 16659644416 3535379653098221840 8589934592=P [(0,7),(1,7),(6,23),(7,23),(12,27),(13,27),(18,13),(19,13),(24,2),(25,2)]):=b (by decide +kernel)
-def s110:B (S 0 4 125 17725128704 33839513600 3530875984750326016 17179869184=P [(0,24),(1,24),(6,70),(7,70),(12,70),(13,70),(18,26),(19,26),(24,2),(25,2)]):=b (by decide +kernel)
-def s111:B (S 0 4 125 34904997888 68199251968 3458817291183992832 0=P [(0,5),(1,5),(6,12),(7,12),(12,9),(13,9),(18,2),(19,2)]):=b (by decide +kernel)
-def s112:B (S 0 4 126 545259520 553517056 2305878194122661888 0=P [(0,244),(1,210),(6,694),(7,588),(12,672),(13,556),(18,238),(19,188),(24,16),(25,10)]):=b (cw (.c s106 (.c s107 (.c s108 (.c s109 (.c s110 (.c s111 .n)))))) (by decide +kernel) (by decide +kernel))
-def s113:B (S 0 4 127 8388608 16515072 1152939097061330944 8388608=P [(0,269),(1,231),(6,764),(7,646),(12,737),(13,609),(18,258),(19,204),(24,16),(25,10)]):=b (ci (.c s105 (.c s112 .n)) (by decide +kernel) (by decide +kernel))
-theorem cert_0_4 : q7 0 4 = P [(0,2542), (1,2185), (6,7583), (7,6447), (12,7975), (13,6699), (18,3405), (19,2833), (24,507), (25,432), (30,36), (31,36)] := cw (.c s94 (.c s98 (.c s99 (.c s100 (.c s104 (.c s113 .n)))))) (by decide +kernel) (by decide +kernel)
-def s114:B (S 0 5 126 266240 266240 281483566776322 0=P [(0,9),(1,9),(6,31),(7,31),(12,39),(13,39),(18,21),(19,21),(24,4),(25,4)]):=b (by decide +kernel)
-def s115:B (S 0 5 126 786432 790528 5066626891382802 0=P [(0,104),(1,88),(6,410),(7,346),(12,606),(13,510),(18,398),(19,334),(24,98),(25,82)]):=b (by decide +kernel)
-def s116:B (S 0 5 126 17039360 17567744 562958543486978 0=P [(0,212),(1,195),(6,708),(7,638),(12,866),(13,758),(18,456),(19,382),(24,86),(25,67)]):=b (by decide +kernel)
-def s117:B (S 0 5 127 262144 262144 281479271743489 262144=P [(0,325),(1,292),(6,1149),(7,1015),(12,1511),(13,1307),(18,875),(19,737),(24,188),(25,153)]):=b (ci (.c s114 (.c s115 (.c s116 .n))) (by decide +kernel) (by decide +kernel))
-def s118:B (S 0 5 126 532480 794624 4785220635197474 0=P [(0,14),(1,14),(6,48),(7,48),(12,60),(13,60),(18,32),(19,32),(24,6),(25,6)]):=b (by decide +kernel)
-def s119:B (S 0 5 126 1572864 1843200 81628988805611810 0=P [(0,84),(1,84),(6,330),(7,330),(12,486),(13,486),(18,318),(19,318),(24,78),(25,78)]):=b (by decide +kernel)
-def s120:B (S 0 5 126 34078720 35397632 9570295239278626 0=P [(0,214),(1,210),(6,705),(7,689),(12,846),(13,822),(18,433),(19,417),(24,78),(25,74)]):=b (by decide +kernel)
-def s121:B (S 0 5 127 524288 786432 4785147619639313 524288=P [(0,312),(1,308),(6,1083),(7,1067),(12,1392),(13,1368),(18,783),(19,767),(24,162),(25,158)]):=b (ci (.c s118 (.c s119 (.c s120 .n))) (by decide +kernel) (by decide +kernel))
-def s122:B (S 0 5 127 1048576 1835008 76843841185972497 1048576=P [(0,236),(1,198),(6,803),(7,649),(12,1007),(13,773),(18,549),(19,391),(24,109),(25,69)]):=b (by decide +kernel)
-def s123:B (S 0 5 127 2097152 3932160 1229501458975559952 2097152=P [(0,255),(1,249),(6,886),(7,864),(12,1142),(13,1112),(18,646),(19,628),(24,135),(25,131)]):=b (by decide +kernel)
-def s124:B (S 0 5 126 4259840 8192000 1225016482610553344 0=P [(0,14),(1,14),(6,48),(7,48),(12,60),(13,60),(18,32),(19,32),(24,6),(25,6)]):=b (by decide +kernel)
-def s125:B (S 0 5 126 12582912 16580608 2377936887688995072 0=P [(0,82),(1,66),(6,324),(7,260),(12,480),(13,384),(18,316),(19,252),(24,78),(25,62)]):=b (by decide +kernel)
-def s126:B (S 0 5 126 272629760 285016064 2449995581255328256 0=P [(0,186),(1,182),(6,613),(7,597),(12,738),(13,714),(18,381),(19,365),(24,70),(25,66)]):=b (by decide +kernel)
-def s127:B (S 0 5 127 4194304 8126464 1224997790627664128 4194304=P [(0,282),(1,262),(6,985),(7,905),(12,1278),(13,1158),(18,729),(19,649),(24,154),(25,134)]):=b (ci (.c s124 (.c s125 (.c s126 .n))) (by decide +kernel) (by decide +kernel))
-def s128:B (S 0 5 126 8519680 16646144 1152956689515814912 0=P [(0,7),(1,7),(6,23),(7,23),(12,27),(13,27),(18,13),(19,13),(24,2),(25,2)]):=b (by decide +kernel)
-def s129:B (S 0 5 126 545259520 553517056 2305878194122661888 0=P [(0,181),(1,166),(6,607),(7,545),(12,749),(13,653),(18,401),(19,335),(24,78),(25,61)]):=b (by decide +kernel)
-def s130:B (S 0 5 127 8388608 16515072 1152939097061330944 8388608=P [(0,188),(1,173),(6,630),(7,568),(12,776),(13,680),(18,414),(19,348),(24,80),(25,63)]):=b (ci (.c s128 (.c s129 .n)) (by decide +kernel) (by decide +kernel))
-theorem cert_0_5 : q7 0 5 = P [(0,1598), (1,1482), (6,5536), (7,5068), (12,7106), (13,6398), (18,3996), (19,3520), (24,828), (25,708)] := cw (.c s117 (.c s121 (.c s122 (.c s123 (.c s127 (.c s130 .n)))))) (by decide +kernel) (by decide +kernel)
-def s131:B (S 0 6 126 266240 266240 281483566776322 0=P [(0,1),(1,1),(6,4),(7,4),(12,6),(13,6),(18,4),(19,4),(24,1),(25,1)]):=b (by decide +kernel)
-def s132:B (S 0 6 126 786432 790528 5066626891382802 0=P [(0,28),(1,28),(6,136),(7,136),(12,264),(13,264),(18,256),(19,256),(24,124),(25,124),(30,24),(31,24)]):=b (by decide +kernel)
-def s133:B (S 0 6 126 17039360 17567744 562958543486978 0=P [(0,114),(1,113),(6,433),(7,426),(12,633),(13,615),(18,441),(19,419),(24,145),(25,132),(30,18),(31,15)]):=b (by decide +kernel)
-def s134:B (S 0 6 127 262144 262144 281479271743489 262144=P [(0,143),(1,142),(6,573),(7,566),(12,903),(13,885),(18,701),(19,679),(24,270),(25,257),(30,42),(31,39)]):=b (ci (.c s131 (.c s132 (.c s133 .n))) (by decide +kernel) (by decide +kernel))
-def s135:B (S 0 6 127 524288 786432 4785147619639313 524288=P [(0,146),(1,146),(6,584),(7,584),(12,918),(13,918),(18,710),(19,710),(24,272),(25,272),(30,42),(31,42)]):=b (by decide +kernel)
-def s136:B (S 0 6 127 1048576 1835008 76843841185972497 1048576=P [(0,116),(1,112),(6,444),(7,422),(12,657),(13,609),(18,467),(19,415),(24,159),(25,131),(30,21),(31,15)]):=b (by decide +kernel)
-def s137:B (S 0 6 127 2097152 3932160 1229501458975559952 2097152=P [(0,132),(1,132),(6,526),(7,526),(12,825),(13,825),(18,639),(19,639),(24,247),(25,247),(30,39),(31,39)]):=b (by decide +kernel)
-def s138:B (S 0 6 127 4194304 8126464 1224997790627664128 4194304=P [(0,136),(1,136),(6,544),(7,544),(12,858),(13,858),(18,670),(19,670),(24,262),(25,262),(30,42),(31,42)]):=b (by decide +kernel)
-def s139:B (S 0 6 127 8388608 16515072 1152939097061330944 8388608=P [(0,103),(1,102),(6,389),(7,382),(12,567),(13,549),(18,397),(19,375),(24,134),(25,121),(30,18),(31,15)]):=b (by decide +kernel)
-theorem cert_0_6 : q7 0 6 = P [(0,776), (1,770), (6,3060), (7,3024), (12,4728), (13,4644), (18,3584), (19,3488), (24,1344), (25,1290), (30,204), (31,192)] := cw (.c s134 (.c s135 (.c s136 (.c s137 (.c s138 (.c s139 .n)))))) (by decide +kernel) (by decide +kernel)
-def s140:B (S 0 7 126 266240 266240 281483566776322 0=0):=b (by decide +kernel)
-def s141:B (S 0 7 126 786432 790528 5066626891382802 0=0):=b (by decide +kernel)
-def s142:B (S 0 7 126 17039360 17567744 562958543486978 0=P [(0,42),(1,42),(6,168),(7,168),(12,252),(13,252),(18,168),(19,168),(24,42),(25,42)]):=b (by decide +kernel)
-def s143:B (S 0 7 127 262144 262144 281479271743489 262144=P [(0,42),(1,42),(6,168),(7,168),(12,252),(13,252),(18,168),(19,168),(24,42),(25,42)]):=b (ci (.c s140 (.c s141 (.c s142 .n))) (by decide +kernel) (by decide +kernel))
-def s144:B (S 0 7 127 524288 786432 4785147619639313 524288=P [(0,42),(1,42),(6,168),(7,168),(12,252),(13,252),(18,168),(19,168),(24,42),(25,42)]):=b (by decide +kernel)
-def s145:B (S 0 7 127 1048576 1835008 76843841185972497 1048576=P [(0,42),(1,42),(6,168),(7,168),(12,252),(13,252),(18,168),(19,168),(24,42),(25,42)]):=b (by decide +kernel)
-def s146:B (S 0 7 127 2097152 3932160 1229501458975559952 2097152=P [(0,42),(1,42),(6,168),(7,168),(12,252),(13,252),(18,168),(19,168),(24,42),(25,42)]):=b (by decide +kernel)
-def s147:B (S 0 7 127 4194304 8126464 1224997790627664128 4194304=P [(0,42),(1,42),(6,168),(7,168),(12,252),(13,252),(18,168),(19,168),(24,42),(25,42)]):=b (by decide +kernel)
-def s148:B (S 0 7 127 8388608 16515072 1152939097061330944 8388608=P [(0,42),(1,42),(6,168),(7,168),(12,252),(13,252),(18,168),(19,168),(24,42),(25,42)]):=b (by decide +kernel)
-theorem cert_0_7 : q7 0 7 = P [(0,252), (1,252), (6,1008), (7,1008), (12,1512), (13,1512), (18,1008), (19,1008), (24,252), (25,252)] := cw (.c s143 (.c s144 (.c s145 (.c s146 (.c s147 (.c s148 .n)))))) (by decide +kernel) (by decide +kernel)
-def s149:B (S 0 8 126 266240 266240 281483566776322 0=0):=b (by decide +kernel)
-def s150:B (S 0 8 126 786432 790528 5066626891382802 0=0):=b (by decide +kernel)
-def s151:B (S 0 8 126 17039360 17567744 562958543486978 0=P [(0,15),(1,15),(6,75),(7,75),(12,150),(13,150),(18,150),(19,150),(24,75),(25,75),(30,15),(31,15)]):=b (by decide +kernel)
-def s152:B (S 0 8 127 262144 262144 281479271743489 262144=P [(0,15),(1,15),(6,75),(7,75),(12,150),(13,150),(18,150),(19,150),(24,75),(25,75),(30,15),(31,15)]):=b (ci (.c s149 (.c s150 (.c s151 .n))) (by decide +kernel) (by decide +kernel))
-def s153:B (S 0 8 127 524288 786432 4785147619639313 524288=P [(0,15),(1,15),(6,75),(7,75),(12,150),(13,150),(18,150),(19,150),(24,75),(25,75),(30,15),(31,15)]):=b (by decide +kernel)
-def s154:B (S 0 8 127 1048576 1835008 76843841185972497 1048576=P [(0,15),(1,15),(6,75),(7,75),(12,150),(13,150),(18,150),(19,150),(24,75),(25,75),(30,15),(31,15)]):=b (by decide +kernel)
-def s155:B (S 0 8 127 2097152 3932160 1229501458975559952 2097152=P [(0,15),(1,15),(6,75),(7,75),(12,150),(13,150),(18,150),(19,150),(24,75),(25,75),(30,15),(31,15)]):=b (by decide +kernel)
-def s156:B (S 0 8 127 4194304 8126464 1224997790627664128 4194304=P [(0,15),(1,15),(6,75),(7,75),(12,150),(13,150),(18,150),(19,150),(24,75),(25,75),(30,15),(31,15)]):=b (by decide +kernel)
-def s157:B (S 0 8 127 8388608 16515072 1152939097061330944 8388608=P [(0,15),(1,15),(6,75),(7,75),(12,150),(13,150),(18,150),(19,150),(24,75),(25,75),(30,15),(31,15)]):=b (by decide +kernel)
-theorem cert_0_8 : q7 0 8 = P [(0,90), (1,90), (6,450), (7,450), (12,900), (13,900), (18,900), (19,900), (24,450), (25,450), (30,90), (31,90)] := cw (.c s152 (.c s153 (.c s154 (.c s155 (.c s156 (.c s157 .n)))))) (by decide +kernel) (by decide +kernel)
-def s158:B (S 1 1 126 2113536 2113536 281483566776322 0=P [(0,138),(1,165),(2,31),(6,123),(7,142),(8,23),(12,2),(13,4),(14,2)]):=b (by decide +kernel)
-def s159:B (S 1 1 126 6291456 6307840 5066626891382802 0=P [(0,135),(1,146),(2,36),(6,233),(7,256),(8,72),(12,98),(13,110),(14,36)]):=b (by decide +kernel)
-def s160:B (S 1 1 126 270532608 274743296 562958543486977 0=P [(0,115),(1,129),(2,17),(6,108),(7,122),(8,17)]):=b (by decide +kernel)
-def s161:B (S 1 1 127 2097152 2097152 281479271743489 2097152=P [(0,388),(1,440),(2,84),(6,464),(7,520),(8,112),(12,100),(13,114),(14,38)]):=b (ci (.c s158 (.c s159 (.c s160 .n))) (by decide +kernel) (by decide +kernel))
-def s162:B (S 1 1 126 4227072 6324224 4785220635197474 0=P [(0,111),(1,140),(2,34),(6,102),(7,123),(8,26),(12,5),(13,7),(14,2)]):=b (by decide +kernel)
-def s163:B (S 1 1 126 12582912 14712832 81628988805611810 0=P [(0,79),(1,117),(2,38),(6,142),(7,218),(8,76),(12,63),(13,101),(14,38)]):=b (by decide +kernel)
-def s164:B (S 1 1 126 541065216 551583744 9570295239278609 0=P [(0,90),(1,105),(2,20),(6,86),(7,101),(8,20)]):=b (by decide +kernel)
-def s165:B (S 1 1 127 4194304 6291456 4785147619639313 4194304=P [(0,280),(1,362),(2,92),(6,330),(7,442),(8,122),(12,68),(13,108),(14,40)]):=b (ci (.c s162 (.c s163 (.c s164 .n))) (by decide +kernel) (by decide +kernel))
-def s166:B (S 1 1 127 8388608 14680064 76843841185972497 8388608=P [(0,233),(1,252),(2,38),(6,264),(7,266),(8,30),(12,53),(13,44)]):=b (by decide +kernel)
-def s167:B (S 1 1 127 16777216 31457280 1229782938247303441 16777216=P [(0,168),(1,252),(2,84),(6,204),(7,280),(8,76),(12,44),(13,44)]):=b (by decide +kernel)
-def s168:B (S 1 1 127 33554432 65011712 1229501458975559952 33554432=P [(0,114),(1,143),(2,31),(6,174),(7,226),(8,54),(12,63),(13,89),(14,26)]):=b (by decide +kernel)
-def s169:B (S 1 1 126 67633152 132644864 1225016482610553344 0=P [(0,51),(1,58),(2,12),(6,50),(7,51),(8,8),(12,4),(13,3),(14,1)]):=b (by decide +kernel)
-def s170:B (S 1 1 126 201326592 266862592 2377936887688995072 0=P [(0,66),(1,75),(2,23),(6,117),(7,135),(8,46),(12,51),(13,60),(14,23)]):=b (by decide +kernel)
-def s171:B (S 1 1 126 8657043456 8856797184 2449995581255323904 0=P [(0,37),(1,40),(2,6),(6,37),(7,40),(8,6)]):=b (by decide +kernel)
-def s172:B (S 1 1 127 67108864 132120576 1224997790627664128 67108864=P [(0,154),(1,173),(2,41),(6,204),(7,226),(8,60),(12,55),(13,63),(14,24)]):=b (ci (.c s169 (.c s170 (.c s171 .n))) (by decide +kernel) (by decide +kernel))
-def s173:B (S 1 1 126 135266304 267386880 1152956689515814912 0=P [(0,53),(1,62),(2,9),(6,48),(7,52),(8,4)]):=b (by decide +kernel)
-def s174:B (S 1 1 126 17314086912 17447256064 2305878194122657792 0=P [(0,48),(1,52),(2,4),(6,48),(7,52),(8,4)]):=b (by decide +kernel)
-def s175:B (S 1 1 127 134217728 266338304 1152939097061330944 134217728=P [(0,101),(1,114),(2,13),(6,96),(7,104),(8,8)]):=b (ci (.c s173 (.c s174 .n)) (by decide +kernel) (by decide +kernel))
-theorem cert_1_1 : q7 1 1 = P [(0,1438), (1,1736), (2,383), (6,1736), (7,2064), (8,462), (12,383), (13,462), (14,128)] := cw (.c s161 (.c s165 (.c s166 (.c s167 (.c s168 (.c s172 (.c s175 .n))))))) (by decide +kernel) (by decide +kernel)
-def s176:B (S 1 2 126 2113536 2113536 281483566776322 0=P [(0,55),(1,60),(2,5),(6,79),(7,87),(8,8),(12,25),(13,29),(14,4),(18,1),(19,2),(20,1)]):=b (by decide +kernel)
-def s177:B (S 1 2 126 6291456 6307840 5066626891382802 0=P [(0,110),(1,115),(2,18),(6,251),(7,261),(8,49),(12,185),(13,190),(14,44),(18,44),(19,44),(20,13)]):=b (by decide +kernel)
-def s178:B (S 1 2 126 270532608 274743296 562958543486978 0=P [(0,101),(1,140),(2,39),(6,170),(7,245),(8,75),(12,69),(13,105),(14,36)]):=b (by decide +kernel)
-def s179:B (S 1 2 127 2097152 2097152 281479271743489 2097152=P [(0,266),(1,315),(2,62),(6,500),(7,593),(8,132),(12,279),(13,324),(14,84),(18,45),(19,46),(20,14)]):=b (ci (.c s176 (.c s177 (.c s178 .n))) (by decide +kernel) (by decide +kernel))
-def s180:B (S 1 2 127 4194304 6291456 4785147619639313 4194304=P [(0,187),(1,250),(2,63),(6,334),(7,465),(8,131),(12,165),(13,247),(14,82),(18,18),(19,32),(20,14)]):=b (by decide +kernel)
-def s181:B (S 1 2 127 8388608 14680064 76843841185972497 8388608=P [(0,145),(1,179),(2,41),(6,268),(7,323),(8,76),(12,144),(13,158),(14,35),(18,21),(19,14)]):=b (by decide +kernel)
-def s182:B (S 1 2 127 16777216 31457280 1229782938247303441 16777216=P [(0,127),(1,217),(2,90),(6,265),(7,445),(8,180),(12,152),(13,242),(14,90),(18,14),(19,14)]):=b (by decide +kernel)
-def s183:B (S 1 2 127 33554432 65011712 1229501458975559952 33554432=P [(0,87),(1,121),(2,34),(6,181),(7,261),(8,80),(12,119),(13,179),(14,60),(18,25),(19,39),(20,14)]):=b (by decide +kernel)
-def s184:B (S 1 2 127 67108864 132120576 1224997790627664128 67108864=P [(0,134),(1,157),(2,35),(6,277),(7,322),(8,81),(12,176),(13,200),(14,60),(18,33),(19,35),(20,14)]):=b (by decide +kernel)
-def s185:B (S 1 2 126 135266304 267386880 1152956689515814912 0=P [(0,29),(1,30),(2,1),(6,45),(7,46),(8,1),(12,16),(13,16)]):=b (by decide +kernel)
-def s186:B (S 1 2 126 17314086912 17447256064 2305878194122661888 0=P [(0,60),(1,81),(2,21),(6,100),(7,141),(8,41),(12,40),(13,60),(14,20)]):=b (by decide +kernel)
-def s187:B (S 1 2 127 134217728 266338304 1152939097061330944 134217728=P [(0,89),(1,111),(2,22),(6,145),(7,187),(8,42),(12,56),(13,76),(14,20)]):=b (ci (.c s185 (.c s186 .n)) (by decide +kernel) (by decide +kernel))
-theorem cert_1_2 : q7 1 2 = P [(0,1035), (1,1350), (2,347), (6,1970), (7,2596), (8,722), (12,1091), (13,1426), (14,431), (18,156), (19,180), (20,56)] := cw (.c s179 (.c s180 (.c s181 (.c s182 (.c s183 (.c s184 (.c s187 .n))))))) (by decide +kernel) (by decide +kernel)
-def s188:B (S 1 3 126 2113536 2113536 281483566776322 0=P [(0,23),(1,27),(2,4),(6,45),(7,53),(8,8),(12,24),(13,28),(14,4),(18,2),(19,2)]):=b (by decide +kernel)
-def s189:B (S 1 3 126 6291456 6307840 5066626891382802 0=P [(0,41),(1,46),(2,7),(6,113),(7,126),(8,21),(12,110),(13,119),(14,21),(18,44),(19,43),(20,7),(24,6),(25,4)]):=b (by decide +kernel)
-def s190:B (S 1 3 126 270532608 274743296 562958543486978 0=P [(0,70),(1,89),(2,19),(6,151),(7,189),(8,38),(12,96),(13,115),(14,19),(18,15),(19,15)]):=b (by decide +kernel)
-def s191:B (S 1 3 127 2097152 2097152 281479271743489 2097152=P [(0,134),(1,162),(2,30),(6,309),(7,368),(8,67),(12,230),(13,262),(14,44),(18,61),(19,60),(20,7),(24,6),(25,4)]):=b (ci (.c s188 (.c s189 (.c s190 .n))) (by decide +kernel) (by decide +kernel))
-def s192:B (S 1 3 127 4194304 6291456 4785147619639313 4194304=P [(0,116),(1,148),(2,32),(6,258),(7,329),(8,71),(12,169),(13,215),(14,46),(18,27),(19,34),(20,7)]):=b (by decide +kernel)
-def s193:B (S 1 3 127 8388608 14680064 76843841185972497 8388608=P [(0,96),(1,117),(2,23),(6,223),(7,261),(8,46),(12,168),(13,179),(14,23),(18,45),(19,37),(24,4),(25,2)]):=b (by decide +kernel)
-def s194:B (S 1 3 127 16777216 31457280 1229782938247303441 16777216=P [(0,74),(1,112),(2,38),(6,197),(7,293),(8,96),(12,174),(13,252),(14,78),(18,53),(19,73),(20,20),(24,2),(25,2)]):=b (by decide +kernel)
-def s195:B (S 1 3 127 33554432 65011712 1229501458975559952 33554432=P [(0,62),(1,88),(2,26),(6,142),(7,199),(8,57),(12,103),(13,139),(14,36),(18,25),(19,30),(20,5),(24,2),(25,2)]):=b (by decide +kernel)
-def s196:B (S 1 3 127 67108864 132120576 1224997790627664128 67108864=P [(0,104),(1,130),(2,28),(6,233),(7,286),(8,61),(12,160),(13,186),(14,38),(18,35),(19,32),(20,5),(24,4),(25,2)]):=b (by decide +kernel)
-def s197:B (S 1 3 127 134217728 266338304 1152939097061330944 134217728=P [(0,72),(1,93),(2,21),(6,154),(7,196),(8,42),(12,96),(13,117),(14,21),(18,14),(19,14)]):=b (by decide +kernel)
-theorem cert_1_3 : q7 1 3 = P [(0,658), (1,850), (2,198), (6,1516), (7,1932), (8,440), (12,1100), (13,1350), (14,286), (18,260), (19,280), (20,44), (24,18), (25,12)] := cw (.c s191 (.c s192 (.c s193 (.c s194 (.c s195 (.c s196 (.c s197 .n))))))) (by decide +kernel) (by decide +kernel)
-def s198:B (S 1 4 127 2097152 2097152 281479271743489 2097152=P [(0,59),(1,82),(2,23),(6,170),(7,239),(8,69),(12,170),(13,241),(14,71),(18,66),(19,93),(20,27),(24,7),(25,9),(26,2)]):=b (by decide +kernel)
-def s199:B (S 1 4 127 4194304 6291456 4785147619639313 4194304=P [(0,63),(1,86),(2,23),(6,192),(7,261),(8,69),(12,201),(13,272),(14,71),(18,78),(19,105),(20,27),(24,6),(25,8),(26,2)]):=b (by decide +kernel)
-def s200:B (S 1 4 127 8388608 14680064 76843841185972497 8388608=P [(0,54),(1,75),(2,21),(6,154),(7,215),(8,61),(12,152),(13,211),(14,59),(18,58),(19,77),(20,19),(24,6),(25,6)]):=b (by decide +kernel)
-def s201:B (S 1 4 127 16777216 31457280 1229782938247303441 16777216=P [(0,48),(1,77),(2,29),(6,148),(7,233),(8,85),(12,162),(13,249),(14,87),(18,72),(19,107),(20,35),(24,10),(25,14),(26,4)]):=b (by decide +kernel)
-def s202:B (S 1 4 127 33554432 65011712 1229501458975559952 33554432=P [(0,40),(1,61),(2,21),(6,113),(7,176),(8,63),(12,112),(13,177),(14,65),(18,45),(19,70),(20,25),(24,6),(25,8),(26,2)]):=b (by decide +kernel)
-def s203:B (S 1 4 127 67108864 132120576 1224997790627664128 67108864=P [(0,64),(1,85),(2,21),(6,192),(7,255),(8,63),(12,196),(13,261),(14,65),(18,72),(19,97),(20,25),(24,4),(25,6),(26,2)]):=b (by decide +kernel)
-def s204:B (S 1 4 127 134217728 266338304 1152939097061330944 134217728=P [(0,39),(1,58),(2,19),(6,108),(7,163),(8,55),(12,102),(13,155),(14,53),(18,36),(19,53),(20,17),(24,3),(25,3)]):=b (by decide +kernel)
-theorem cert_1_4 : q7 1 4 = P [(0,367), (1,524), (2,157), (6,1077), (7,1542), (8,465), (12,1095), (13,1566), (14,471), (18,427), (19,602), (20,175), (24,42), (25,54), (26,12)] := cw (.c s198 (.c s199 (.c s200 (.c s201 (.c s202 (.c s203 (.c s204 .n))))))) (by decide +kernel) (by decide +kernel)
-def s205:B (S 1 5 127 2097152 2097152 281479271743489 2097152=P [(0,14),(1,18),(2,4),(6,43),(7,55),(8,12),(12,46),(13,58),(14,12),(18,19),(19,23),(20,4),(24,2),(25,2)]):=b (by decide +kernel)
-def s206:B (S 1 5 127 4194304 6291456 4785147619639313 4194304=P [(0,10),(1,14),(2,4),(6,36),(7,48),(8,12),(12,48),(13,60),(14,12),(18,28),(19,32),(20,4),(24,6),(25,6)]):=b (by decide +kernel)
-def s207:B (S 1 5 127 8388608 14680064 76843841185972497 8388608=P [(0,19),(1,23),(2,4),(6,60),(7,72),(8,12),(12,67),(13,79),(14,12),(18,30),(19,34),(20,4),(24,4),(25,4)]):=b (by decide +kernel)
-def s208:B (S 1 5 127 16777216 31457280 1229782938247303441 16777216=P [(0,18),(1,30),(2,12),(6,58),(7,94),(8,36),(12,66),(13,102),(14,36),(18,30),(19,42),(20,12),(24,4),(25,4)]):=b (by decide +kernel)
-def s209:B (S 1 5 127 33554432 65011712 1229501458975559952 33554432=P [(0,12),(1,16),(2,4),(6,35),(7,47),(8,12),(12,34),(13,46),(14,12),(18,11),(19,15),(20,4)]):=b (by decide +kernel)
-def s210:B (S 1 5 127 67108864 132120576 1224997790627664128 67108864=P [(0,12),(1,16),(2,4),(6,44),(7,56),(8,12),(12,60),(13,72),(14,12),(18,36),(19,40),(20,4),(24,8),(25,8)]):=b (by decide +kernel)
-def s211:B (S 1 5 127 134217728 266338304 1152939097061330944 134217728=P [(0,11),(1,15),(2,4),(6,32),(7,44),(8,12),(12,31),(13,43),(14,12),(18,10),(19,14),(20,4)]):=b (by decide +kernel)
-theorem cert_1_5 : q7 1 5 = P [(0,96), (1,132), (2,36), (6,308), (7,416), (8,108), (12,352), (13,460), (14,108), (18,164), (19,200), (20,36), (24,24), (25,24)] := cw (.c s205 (.c s206 (.c s207 (.c s208 (.c s209 (.c s210 (.c s211 .n))))))) (by decide +kernel) (by decide +kernel)
-def s212:B (S 1 6 127 2097152 2097152 281479271743489 2097152=P [(0,5),(1,7),(2,2),(6,19),(7,27),(8,8),(12,27),(13,39),(14,12),(18,17),(19,25),(20,8),(24,4),(25,6),(26,2)]):=b (by decide +kernel)
-def s213:B (S 1 6 127 4194304 6291456 4785147619639313 4194304=P [(0,2),(1,4),(2,2),(6,8),(7,16),(8,8),(12,12),(13,24),(14,12),(18,8),(19,16),(20,8),(24,2),(25,4),(26,2)]):=b (by decide +kernel)
-def s214:B (S 1 6 127 8388608 14680064 76843841185972497 8388608=P [(0,7),(1,9),(2,2),(6,27),(7,35),(8,8),(12,39),(13,51),(14,12),(18,25),(19,33),(20,8),(24,6),(25,8),(26,2)]):=b (by decide +kernel)
-def s215:B (S 1 6 127 16777216 31457280 1229782938247303441 16777216=P [(0,8),(1,14),(2,6),(6,32),(7,56),(8,24),(12,48),(13,84),(14,36),(18,32),(19,56),(20,24),(24,8),(25,14),(26,6)]):=b (by decide +kernel)
-def s216:B (S 1 6 127 33554432 65011712 1229501458975559952 33554432=P [(0,5),(1,7),(2,2),(6,19),(7,27),(8,8),(12,27),(13,39),(14,12),(18,17),(19,25),(20,8),(24,4),(25,6),(26,2)]):=b (by decide +kernel)
-def s217:B (S 1 6 127 67108864 132120576 1224997790627664128 67108864=P [(0,2),(1,4),(2,2),(6,8),(7,16),(8,8),(12,12),(13,24),(14,12),(18,8),(19,16),(20,8),(24,2),(25,4),(26,2)]):=b (by decide +kernel)
-def s218:B (S 1 6 127 134217728 266338304 1152939097061330944 134217728=P [(0,5),(1,7),(2,2),(6,19),(7,27),(8,8),(12,27),(13,39),(14,12),(18,17),(19,25),(20,8),(24,4),(25,6),(26,2)]):=b (by decide +kernel)
-theorem cert_1_6 : q7 1 6 = P [(0,34), (1,52), (2,18), (6,132), (7,204), (8,72), (12,192), (13,300), (14,108), (18,124), (19,196), (20,72), (24,30), (25,48), (26,18)] := cw (.c s212 (.c s213 (.c s214 (.c s215 (.c s216 (.c s217 (.c s218 .n))))))) (by decide +kernel) (by decide +kernel)
-def s219:B (S 1 7 127 2097152 2097152 281479271743489 2097152=0):=b (by decide +kernel)
-def s220:B (S 1 7 127 4194304 6291456 4785147619639313 4194304=0):=b (by decide +kernel)
-def s221:B (S 1 7 127 8388608 14680064 76843841185972497 8388608=0):=b (by decide +kernel)
-def s222:B (S 1 7 127 16777216 31457280 1229782938247303441 16777216=0):=b (by decide +kernel)
-def s223:B (S 1 7 127 33554432 65011712 1229501458975559952 33554432=0):=b (by decide +kernel)
-def s224:B (S 1 7 127 67108864 132120576 1224997790627664128 67108864=0):=b (by decide +kernel)
-def s225:B (S 1 7 127 134217728 266338304 1152939097061330944 134217728=0):=b (by decide +kernel)
-theorem cert_1_7 : q7 1 7 = 0 := cw (.c s219 (.c s220 (.c s221 (.c s222 (.c s223 (.c s224 (.c s225 .n))))))) (by decide +kernel) (by decide +kernel)
-def s226:B (S 2 2 127 16777216 16777216 281479271743489 16777216=P [(0,109),(1,221),(2,128),(3,16),(6,220),(7,459),(8,275),(9,36),(12,136),(13,292),(14,180),(15,24),(18,25),(19,54),(20,33),(21,4)]):=b (by decide +kernel)
-def s227:B (S 2 2 127 33554432 50331648 4785147619639313 33554432=P [(0,86),(1,177),(2,107),(3,16),(6,191),(7,399),(8,244),(9,36),(12,130),(13,276),(14,170),(15,24),(18,25),(19,54),(20,33),(21,4)]):=b (by decide +kernel)
-def s228:B (S 2 2 127 67108864 117440512 76843841185972497 67108864=P [(0,74),(1,148),(2,86),(3,12),(6,134),(7,274),(8,164),(9,24),(12,60),(13,126),(14,78),(15,12)]):=b (by decide +kernel)
-def s229:B (S 2 2 127 134217728 251658240 1229782938247303441 134217728=P [(0,57),(1,133),(2,95),(3,19),(6,131),(7,300),(8,207),(9,38),(12,91),(13,201),(14,129),(15,19),(18,17),(19,34),(20,17)]):=b (by decide +kernel)
-def s230:B (S 2 2 127 268435456 520093696 1229782938247303441 268435456=P [(0,38),(1,92),(2,72),(3,18),(6,75),(7,182),(8,143),(9,36),(12,37),(13,90),(14,71),(15,18)]):=b (by decide +kernel)
-def s231:B (S 2 2 127 536870912 1056964608 1229501458975559952 536870912=P [(0,61),(1,128),(2,79),(3,12),(6,142),(7,301),(8,187),(9,28),(12,104),(13,223),(14,139),(15,20),(18,23),(19,50),(20,31),(21,4)]):=b (by decide +kernel)
-def s232:B (S 2 2 127 1073741824 2130706432 1224997790627664128 1073741824=P [(0,59),(1,120),(2,73),(3,12),(6,139),(7,287),(8,176),(9,28),(12,103),(13,217),(14,134),(15,20),(18,23),(19,50),(20,31),(21,4)]):=b (by decide +kernel)
-def s233:B (S 2 2 127 2147483648 4278190080 1152939097061330944 2147483648=P [(0,46),(1,94),(2,56),(3,8),(6,81),(7,170),(8,105),(9,16),(12,35),(13,76),(14,49),(15,8)]):=b (by decide +kernel)
-theorem cert_2_2 : q7 2 2 = P [(0,530), (1,1113), (2,696), (3,113), (6,1113), (7,2372), (8,1501), (9,242), (12,696), (13,1501), (14,950), (15,145), (18,113), (19,242), (20,145), (21,16)] := cw (.c s226 (.c s227 (.c s228 (.c s229 (.c s230 (.c s231 (.c s232 (.c s233 .n)))))))) (by decide +kernel) (by decide +kernel)
-def s234:B (S 2 3 127 16777216 16777216 281479271743489 16777216=P [(0,38),(1,76),(2,42),(3,4),(6,82),(7,165),(8,91),(9,8),(12,53),(13,107),(14,58),(15,4),(18,11),(19,22),(20,11),(24,2),(25,4),(26,2)]):=b (by decide +kernel)
-def s235:B (S 2 3 127 33554432 50331648 4785147619639313 33554432=P [(0,31),(1,64),(2,37),(3,4),(6,69),(7,142),(8,81),(9,8),(12,47),(13,96),(14,53),(15,4),(18,11),(19,22),(20,11),(24,2),(25,4),(26,2)]):=b (by decide +kernel)
-def s236:B (S 2 3 127 67108864 117440512 76843841185972497 67108864=P [(0,35),(1,70),(2,39),(3,4),(6,72),(7,145),(8,81),(9,8),(12,40),(13,81),(14,45),(15,4),(18,3),(19,6),(20,3)]):=b (by decide +kernel)
-def s237:B (S 2 3 127 134217728 251658240 1229782938247303441 134217728=P [(0,29),(1,59),(2,31),(3,1),(6,84),(7,170),(8,88),(9,2),(12,85),(13,171),(14,87),(15,1),(18,34),(19,68),(20,34),(24,4),(25,8),(26,4)]):=b (by decide +kernel)
-def s238:B (S 2 3 127 268435456 520093696 1229782938247303441 268435456=P [(0,4),(1,9),(2,6),(3,1),(6,9),(7,20),(8,13),(9,2),(12,6),(13,13),(14,8),(15,1),(18,1),(19,2),(20,1)]):=b (by decide +kernel)
-def s239:B (S 2 3 127 536870912 1056964608 1229501458975559952 536870912=P [(0,34),(1,68),(2,38),(3,4),(6,73),(7,147),(8,82),(9,8),(12,47),(13,95),(14,52),(15,4),(18,10),(19,20),(20,10),(24,2),(25,4),(26,2)]):=b (by decide +kernel)
-def s240:B (S 2 3 127 1073741824 2130706432 1224997790627664128 1073741824=P [(0,29),(1,60),(2,35),(3,4),(6,64),(7,132),(8,76),(9,8),(12,43),(13,88),(14,49),(15,4),(18,10),(19,20),(20,10),(24,2),(25,4),(26,2)]):=b (by decide +kernel)
-def s241:B (S 2 3 127 2147483648 4278190080 1152939097061330944 2147483648=P [(0,34),(1,68),(2,38),(3,4),(6,69),(7,139),(8,78),(9,8),(12,37),(13,75),(14,42),(15,4),(18,2),(19,4),(20,2)]):=b (by decide +kernel)
-theorem cert_2_3 : q7 2 3 = P [(0,234), (1,474), (2,266), (3,26), (6,522), (7,1060), (8,590), (9,52), (12,358), (13,726), (14,394), (15,26), (18,82), (19,164), (20,82), (24,12), (25,24), (26,12)] := cw (.c s234 (.c s235 (.c s236 (.c s237 (.c s238 (.c s239 (.c s240 (.c s241 .n)))))))) (by decide +kernel) (by decide +kernel)
-def s242:B (S 2 4 127 16777216 16777216 281479271743489 16777216=P [(0,25),(1,53),(2,32),(3,4),(6,74),(7,158),(8,96),(9,12),(12,73),(13,157),(14,96),(15,12),(18,24),(19,52),(20,32),(21,4)]):=b (by decide +kernel)
-def s243:B (S 2 4 127 33554432 50331648 4785147619639313 33554432=P [(0,24),(1,52),(2,32),(3,4),(6,72),(7,156),(8,96),(9,12),(12,72),(13,156),(14,96),(15,12),(18,24),(19,52),(20,32),(21,4)]):=b (by decide +kernel)
-def s244:B (S 2 4 127 67108864 117440512 76843841185972497 67108864=P [(0,25),(1,53),(2,32),(3,4),(6,74),(7,158),(8,96),(9,12),(12,73),(13,157),(14,96),(15,12),(18,24),(19,52),(20,32),(21,4)]):=b (by decide +kernel)
-def s245:B (S 2 4 127 134217728 251658240 1229782938247303441 134217728=P [(0,10),(1,21),(2,12),(3,1),(6,30),(7,63),(8,36),(9,3),(12,30),(13,63),(14,36),(15,3),(18,10),(19,21),(20,12),(21,1)]):=b (by decide +kernel)
-def s246:B (S 2 4 127 268435456 520093696 1229782938247303441 268435456=P [(0,1),(1,3),(2,3),(3,1),(6,3),(7,9),(8,9),(9,3),(12,3),(13,9),(14,9),(15,3),(18,1),(19,3),(20,3),(21,1)]):=b (by decide +kernel)
-def s247:B (S 2 4 127 536870912 1056964608 1229501458975559952 536870912=P [(0,24),(1,51),(2,31),(3,4),(6,71),(7,152),(8,93),(9,12),(12,70),(13,151),(14,93),(15,12),(18,23),(19,50),(20,31),(21,4)]):=b (by decide +kernel)
-def s248:B (S 2 4 127 1073741824 2130706432 1224997790627664128 1073741824=P [(0,23),(1,50),(2,31),(3,4),(6,69),(7,150),(8,93),(9,12),(12,69),(13,150),(14,93),(15,12),(18,23),(19,50),(20,31),(21,4)]):=b (by decide +kernel)
-def s249:B (S 2 4 127 2147483648 4278190080 1152939097061330944 2147483648=P [(0,24),(1,51),(2,31),(3,4),(6,71),(7,152),(8,93),(9,12),(12,70),(13,151),(14,93),(15,12),(18,23),(19,50),(20,31),(21,4)]):=b (by decide +kernel)
-theorem cert_2_4 : q7 2 4 = P [(0,156), (1,334), (2,204), (3,26), (6,464), (7,998), (8,612), (9,78), (12,460), (13,994), (14,612), (15,78), (18,152), (19,330), (20,204), (21,26)] := cw (.c s242 (.c s243 (.c s244 (.c s245 (.c s246 (.c s247 (.c s248 (.c s249 .n)))))))) (by decide +kernel) (by decide +kernel)
-def s250:B (S 2 5 127 16777216 16777216 281479271743489 16777216=P [(0,2),(1,4),(2,2),(6,8),(7,16),(8,8),(12,12),(13,24),(14,12),(18,8),(19,16),(20,8),(24,2),(25,4),(26,2)]):=b (by decide +kernel)
-def s251:B (S 2 5 127 33554432 50331648 4785147619639313 33554432=P [(0,2),(1,4),(2,2),(6,8),(7,16),(8,8),(12,12),(13,24),(14,12),(18,8),(19,16),(20,8),(24,2),(25,4),(26,2)]):=b (by decide +kernel)
-def s252:B (S 2 5 127 67108864 117440512 76843841185972497 67108864=P [(0,2),(1,4),(2,2),(6,8),(7,16),(8,8),(12,12),(13,24),(14,12),(18,8),(19,16),(20,8),(24,2),(25,4),(26,2)]):=b (by decide +kernel)
-def s253:B (S 2 5 127 134217728 251658240 1229782938247303441 134217728=P [(0,6),(1,12),(2,6),(6,24),(7,48),(8,24),(12,36),(13,72),(14,36),(18,24),(19,48),(20,24),(24,6),(25,12),(26,6)]):=b (by decide +kernel)
-def s254:B (S 2 5 127 268435456 520093696 1229782938247303441 268435456=0):=b (by decide +kernel)
-def s255:B (S 2 5 127 536870912 1056964608 1229501458975559952 536870912=P [(0,2),(1,4),(2,2),(6,8),(7,16),(8,8),(12,12),(13,24),(14,12),(18,8),(19,16),(20,8),(24,2),(25,4),(26,2)]):=b (by decide +kernel)
-def s256:B (S 2 5 127 1073741824 2130706432 1224997790627664128 1073741824=P [(0,2),(1,4),(2,2),(6,8),(7,16),(8,8),(12,12),(13,24),(14,12),(18,8),(19,16),(20,8),(24,2),(25,4),(26,2)]):=b (by decide +kernel)
-def s257:B (S 2 5 127 2147483648 4278190080 1152939097061330944 2147483648=P [(0,2),(1,4),(2,2),(6,8),(7,16),(8,8),(12,12),(13,24),(14,12),(18,8),(19,16),(20,8),(24,2),(25,4),(26,2)]):=b (by decide +kernel)
-theorem cert_2_5 : q7 2 5 = P [(0,18), (1,36), (2,18), (6,72), (7,144), (8,72), (12,108), (13,216), (14,108), (18,72), (19,144), (20,72), (24,18), (25,36), (26,18)] := cw (.c s250 (.c s251 (.c s252 (.c s253 (.c s254 (.c s255 (.c s256 (.c s257 .n)))))))) (by decide +kernel) (by decide +kernel)
-def s258:B (S 2 6 127 16777216 16777216 281479271743489 16777216=0):=b (by decide +kernel)
-def s259:B (S 2 6 127 33554432 50331648 4785147619639313 33554432=0):=b (by decide +kernel)
-def s260:B (S 2 6 127 67108864 117440512 76843841185972497 67108864=0):=b (by decide +kernel)
-def s261:B (S 2 6 127 134217728 251658240 1229782938247303441 134217728=0):=b (by decide +kernel)
-def s262:B (S 2 6 127 268435456 520093696 1229782938247303441 268435456=0):=b (by decide +kernel)
-def s263:B (S 2 6 127 536870912 1056964608 1229501458975559952 536870912=0):=b (by decide +kernel)
-def s264:B (S 2 6 127 1073741824 2130706432 1224997790627664128 1073741824=0):=b (by decide +kernel)
-def s265:B (S 2 6 127 2147483648 4278190080 1152939097061330944 2147483648=0):=b (by decide +kernel)
-theorem cert_2_6 : q7 2 6 = 0 := cw (.c s258 (.c s259 (.c s260 (.c s261 (.c s262 (.c s263 (.c s264 (.c s265 .n)))))))) (by decide +kernel) (by decide +kernel)
-def s266:B (S 3 3 127 134217728 134217728 281479271743489 134217728=P [(0,9),(1,17),(2,8),(6,17),(7,32),(8,15),(12,8),(13,15),(14,7)]):=b (by decide +kernel)
-def s267:B (S 3 3 127 268435456 402653184 4785147619639313 268435456=P [(0,8),(1,16),(2,8),(6,16),(7,32),(8,16),(12,8),(13,16),(14,8)]):=b (by decide +kernel)
-def s268:B (S 3 3 127 536870912 939524096 76843841185972497 536870912=P [(0,9),(1,17),(2,8),(6,17),(7,32),(8,15),(12,8),(13,15),(14,7)]):=b (by decide +kernel)
-def s269:B (S 3 3 127 1073741824 2013265920 1229782938247303441 1073741824=P [(0,2),(1,6),(2,6),(3,2),(6,6),(7,18),(8,18),(9,6),(12,6),(13,18),(14,18),(15,6),(18,2),(19,6),(20,6),(21,2)]):=b (by decide +kernel)
-def s270:B (S 3 3 127 2147483648 4160749568 1229782938247303441 2147483648=P [(0,1),(1,3),(2,3),(3,1),(6,3),(7,9),(8,9),(9,3),(12,3),(13,9),(14,9),(15,3),(18,1),(19,3),(20,3),(21,1)]):=b (by decide +kernel)
-def s271:B (S 3 3 127 4294967296 8455716864 1229782938247303441 4294967296=P [(0,1),(1,3),(2,3),(3,1),(6,3),(7,9),(8,9),(9,3),(12,3),(13,9),(14,9),(15,3),(18,1),(19,3),(20,3),(21,1)]):=b (by decide +kernel)
-def s272:B (S 3 3 127 8589934592 17045651456 1229501458975559952 8589934592=P [(0,9),(1,17),(2,8),(6,17),(7,32),(8,15),(12,8),(13,15),(14,7)]):=b (by decide +kernel)
-def s273:B (S 3 3 127 17179869184 34225520640 1224997790627664128 17179869184=P [(0,8),(1,16),(2,8),(6,16),(7,32),(8,16),(12,8),(13,16),(14,8)]):=b (by decide +kernel)
-def s274:B (S 3 3 127 34359738368 68585259008 1152939097061330944 34359738368=P [(0,9),(1,17),(2,8),(6,17),(7,32),(8,15),(12,8),(13,15),(14,7)]):=b (by decide +kernel)
-theorem cert_3_3 : q7 3 3 = P [(0,56), (1,112), (2,60), (3,4), (6,112), (7,228), (8,128), (9,12), (12,60), (13,128), (14,80), (15,12), (18,4), (19,12), (20,12), (21,4)] := cw (.c s266 (.c s267 (.c s268 (.c s269 (.c s270 (.c s271 (.c s272 (.c s273 (.c s274 .n))))))))) (by decide +kernel) (by decide +kernel)
-def s275:B (S 3 4 127 134217728 134217728 281479271743489 134217728=P [(0,7),(1,14),(2,7),(6,20),(7,40),(8,20),(12,19),(13,38),(14,19),(18,6),(19,12),(20,6)]):=b (by decide +kernel)
-def s276:B (S 3 4 127 268435456 402653184 4785147619639313 268435456=P [(0,6),(1,12),(2,6),(6,18),(7,36),(8,18),(12,18),(13,36),(14,18),(18,6),(19,12),(20,6)]):=b (by decide +kernel)
-def s277:B (S 3 4 127 536870912 939524096 76843841185972497 536870912=P [(0,7),(1,14),(2,7),(6,20),(7,40),(8,20),(12,19),(13,38),(14,19),(18,6),(19,12),(20,6)]):=b (by decide +kernel)
-def s278:B (S 3 4 127 1073741824 2013265920 1229782938247303441 1073741824=0):=b (by decide +kernel)
-def s279:B (S 3 4 127 2147483648 4160749568 1229782938247303441 2147483648=0):=b (by decide +kernel)
-def s280:B (S 3 4 127 4294967296 8455716864 1229782938247303441 4294967296=0):=b (by decide +kernel)
-def s281:B (S 3 4 127 8589934592 17045651456 1229501458975559952 8589934592=P [(0,7),(1,14),(2,7),(6,20),(7,40),(8,20),(12,19),(13,38),(14,19),(18,6),(19,12),(20,6)]):=b (by decide +kernel)
-def s282:B (S 3 4 127 17179869184 34225520640 1224997790627664128 17179869184=P [(0,6),(1,12),(2,6),(6,18),(7,36),(8,18),(12,18),(13,36),(14,18),(18,6),(19,12),(20,6)]):=b (by decide +kernel)
-def s283:B (S 3 4 127 34359738368 68585259008 1152939097061330944 34359738368=P [(0,7),(1,14),(2,7),(6,20),(7,40),(8,20),(12,19),(13,38),(14,19),(18,6),(19,12),(20,6)]):=b (by decide +kernel)
-theorem cert_3_4 : q7 3 4 = P [(0,40), (1,80), (2,40), (6,116), (7,232), (8,116), (12,112), (13,224), (14,112), (18,36), (19,72), (20,36)] := cw (.c s275 (.c s276 (.c s277 (.c s278 (.c s279 (.c s280 (.c s281 (.c s282 (.c s283 .n))))))))) (by decide +kernel) (by decide +kernel)
-def s284:B (S 3 5 127 134217728 134217728 281479271743489 134217728=0):=b (by decide +kernel)
-def s285:B (S 3 5 127 268435456 402653184 4785147619639313 268435456=0):=b (by decide +kernel)
-def s286:B (S 3 5 127 536870912 939524096 76843841185972497 536870912=0):=b (by decide +kernel)
-def s287:B (S 3 5 127 1073741824 2013265920 1229782938247303441 1073741824=0):=b (by decide +kernel)
-def s288:B (S 3 5 127 2147483648 4160749568 1229782938247303441 2147483648=0):=b (by decide +kernel)
-def s289:B (S 3 5 127 4294967296 8455716864 1229782938247303441 4294967296=0):=b (by decide +kernel)
-def s290:B (S 3 5 127 8589934592 17045651456 1229501458975559952 8589934592=0):=b (by decide +kernel)
-def s291:B (S 3 5 127 17179869184 34225520640 1224997790627664128 17179869184=0):=b (by decide +kernel)
-def s292:B (S 3 5 127 34359738368 68585259008 1152939097061330944 34359738368=0):=b (by decide +kernel)
-theorem cert_3_5 : q7 3 5 = 0 := cw (.c s284 (.c s285 (.c s286 (.c s287 (.c s288 (.c s289 (.c s290 (.c s291 (.c s292 .n))))))))) (by decide +kernel) (by decide +kernel)
-def s293:B (S 4 4 127 1073741824 1073741824 281479271743489 1073741824=P [(0,6),(1,18),(2,18),(3,6),(6,18),(7,54),(8,54),(9,18),(12,18),(13,54),(14,54),(15,18),(18,6),(19,18),(20,18),(21,6)]):=b (by decide +kernel)
-def s294:B (S 4 4 127 2147483648 3221225472 4785147619639313 2147483648=P [(0,6),(1,18),(2,18),(3,6),(6,18),(7,54),(8,54),(9,18),(12,18),(13,54),(14,54),(15,18),(18,6),(19,18),(20,18),(21,6)]):=b (by decide +kernel)
-def s295:B (S 4 4 127 4294967296 7516192768 76843841185972497 4294967296=P [(0,6),(1,18),(2,18),(3,6),(6,18),(7,54),(8,54),(9,18),(12,18),(13,54),(14,54),(15,18),(18,6),(19,18),(20,18),(21,6)]):=b (by decide +kernel)
-def s296:B (S 4 4 127 8589934592 16106127360 1229782938247303441 8589934592=0):=b (by decide +kernel)
-def s297:B (S 4 4 127 17179869184 33285996544 1229782938247303441 17179869184=0):=b (by decide +kernel)
-def s298:B (S 4 4 127 34359738368 67645734912 1229782938247303441 34359738368=0):=b (by decide +kernel)
-def s299:B (S 4 4 127 68719476736 136365211648 1229782938247303441 68719476736=0):=b (by decide +kernel)
-def s300:B (S 4 4 127 137438953472 273804165120 1229501458975559952 137438953472=P [(0,6),(1,18),(2,18),(3,6),(6,18),(7,54),(8,54),(9,18),(12,18),(13,54),(14,54),(15,18),(18,6),(19,18),(20,18),(21,6)]):=b (by decide +kernel)
-def s301:B (S 4 4 127 274877906944 548682072064 1224997790627664128 274877906944=P [(0,6),(1,18),(2,18),(3,6),(6,18),(7,54),(8,54),(9,18),(12,18),(13,54),(14,54),(15,18),(18,6),(19,18),(20,18),(21,6)]):=b (by decide +kernel)
-def s302:B (S 4 4 127 549755813888 1098437885952 1152939097061330944 549755813888=P [(0,6),(1,18),(2,18),(3,6),(6,18),(7,54),(8,54),(9,18),(12,18),(13,54),(14,54),(15,18),(18,6),(19,18),(20,18),(21,6)]):=b (by decide +kernel)
-theorem cert_4_4 : q7 4 4 = P [(0,36), (1,108), (2,108), (3,36), (6,108), (7,324), (8,324), (9,108), (12,108), (13,324), (14,324), (15,108), (18,36), (19,108), (20,108), (21,36)] := cw (.c s293 (.c s294 (.c s295 (.c s296 (.c s297 (.c s298 (.c s299 (.c s300 (.c s301 (.c s302 .n)))))))))) (by decide +kernel) (by decide +kernel)
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_2_2 : q7 2 2 = P [(0,530), (1,1113), (2,696), (3,113), (6,1113), (7,2372), (8,1501), (9,242), (12,696), (13,1501), (14,950), (15,145), (18,113), (19,242), (20,145), (21,16)] := by decide +kernel
+
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_2_3 : q7 2 3 = P [(0,234), (1,474), (2,266), (3,26), (6,522), (7,1060), (8,590), (9,52), (12,358), (13,726), (14,394), (15,26), (18,82), (19,164), (20,82), (24,12), (25,24), (26,12)] := by decide +kernel
+
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_2_4 : q7 2 4 = P [(0,156), (1,334), (2,204), (3,26), (6,464), (7,998), (8,612), (9,78), (12,460), (13,994), (14,612), (15,78), (18,152), (19,330), (20,204), (21,26)] := by decide +kernel
+
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_2_5 : q7 2 5 = P [(0,18), (1,36), (2,18), (6,72), (7,144), (8,72), (12,108), (13,216), (14,108), (18,72), (19,144), (20,72), (24,18), (25,36), (26,18)] := by decide +kernel
+
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_2_6 : q7 2 6 = 0 := by decide +kernel
+
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_3_3 : q7 3 3 = P [(0,56), (1,112), (2,60), (3,4), (6,112), (7,228), (8,128), (9,12), (12,60), (13,128), (14,80), (15,12), (18,4), (19,12), (20,12), (21,4)] := by decide +kernel
+
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_3_4 : q7 3 4 = P [(0,40), (1,80), (2,40), (6,116), (7,232), (8,116), (12,112), (13,224), (14,112), (18,36), (19,72), (20,36)] := by decide +kernel
+
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_3_5 : q7 3 5 = 0 := by decide +kernel
+
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 400000000 in
+def cert_4_4 : q7 4 4 = P [(0,36), (1,108), (2,108), (3,36), (6,108), (7,324), (8,324), (9,108), (12,108), (13,324), (14,324), (15,108), (18,36), (19,108), (20,108), (21,36)] := by decide +kernel
+
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 400000000 in
@@ -9962,11 +8891,10 @@ theorem fastCount_table (n : Nat) (h6 : 6 ≤ n) (h16 : n ≤ 16) :
 
 end OeisA146123R1H2
 
-private theorem h2_solution : OMA.R_oeis_a146123_R1.H2 := by
+theorem FactoryA146123.h2 : OMA.R_oeis_a146123_R1.H2 := by
   intro n h6 h16
   exact (OeisA146123R1H2.card_validH2_eq_fastCount h6 h16).trans
     (OeisA146123R1H2.fastCount_table n h6 h16)
-end StepH2
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a146123.main :=
-  OMA.R_oeis_a146123_R1.main h1_solution h2_solution
+theorem OMA.solution : type_of% @OMA.S_oeis_a146123.main := by
+  exact OMA.R_oeis_a146123_R1.main FactoryA146123.h1 FactoryA146123.h2
