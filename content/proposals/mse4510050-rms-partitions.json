@@ -1,0 +1,18 @@
+{
+  "id": "mse4510050-rms-partitions",
+  "title": "An exact characterization of unique optimal blockwise RMS partitions",
+  "statement": "Let \\(p\\ge1\\) and \\(N\\ge2p\\) be integers. Split two real data sequences \\(a,b\\in[-1,1]^N\\) into corresponding contiguous blocks of length at least \\(p\\). For each block choose a single real coefficient \\(s\\) to minimize the squared residuals \\((a_i-sb_i)^2\\) on that block. The objective is the RMS of all the resulting residuals.\n\nProve that there is an optimal composition with every block of length at most \\(2p-1\\), and that these compositions are precisely those that occur as unique minimizers for some data. Show that longer blocks can occur in tied minimizers.",
+  "why_open": "The source conjectures the block-length range based on numerical evidence and asks for a proof or counterexample. It has no posted solution. Refinement proves the existence statement, while a construction with a positive fitting gap across omitted cuts gives the exact uniqueness criterion.",
+  "references": [
+    "https://math.stackexchange.com/questions/4510050"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Analysis"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "darthritis"
+  ],
+  "year": 2022
+}
