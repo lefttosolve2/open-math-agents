@@ -22,7 +22,7 @@ Counts: **72 OK**, **17 corrected**, **11 replaced**. The file still has 494 ent
 
 - Every URL cited by these 100 entries returned HTTP 200 (71 distinct URLs).
 - `npx tsc --noEmit` and `npx vite build` exited 0.
-- Upstream main was merged with a merge commit when it was ahead. No rebase and no force-push.
+- Upstream `main` from https://github.com/lefttosolve2/open-math-agents merged cleanly in `425940b62ff` (merge commit, no conflicts, no rebase, no force-push). After the merge the file still has 494 entries.
 
 ## Per entry
 
