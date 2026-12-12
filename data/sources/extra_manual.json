@@ -1,0 +1,26 @@
+[
+  {
+    "decl": "",
+    "kind": "unformalized",
+    "category": "unformalized",
+    "tags": [
+      "graph theory",
+      "graph labeling"
+    ],
+    "statement": "**Prime labelings of grid graphs.** A prime labeling of a graph with $N$ vertices assigns the labels $1, 2, \\ldots, N$ bijectively to its vertices so that any two adjacent vertices get coprime labels. Conjecture (Sundaram, Ponraj and Somasundaram, 2006): every planar grid graph $P_m \\times P_n$ has a prime labeling.\n\nKnown: ladders ($m = 2$, Dean; Ghorbani–Kamali), $P_p \\times P_n$ for a prime $p$ and $n \\le p$ (Sundaram et al.), and $p < n \\le p^2$ for an odd prime $p$ (Curran, 2022). The $3 \\times n$ case is known only conditionally (Ollis–Curran, assuming Goldbach and a strong Lemoine conjecture). Labelings have been found by computer search up to $115 \\times 115$.",
+    "lean": "",
+    "module": "",
+    "file": "",
+    "line": 0,
+    "prize": null,
+    "id": "grid-prime-labeling",
+    "title": "Prime labelings of grid graphs",
+    "source": "Graph labeling conjectures",
+    "fields": [
+      "Combinatorics"
+    ],
+    "ref": "https://doaj.org/article/10578f24d5c04c478dd8ff2110669f75",
+    "license": "Statement written for Left to Solve from the cited literature",
+    "difficulty": 70
+  }
+]

@@ -1,0 +1,308 @@
+{
+  "source_commit": "f078ffcfc46cf32ef63249b36589f9daf8669500",
+  "removed": [
+    "wp-arthur-s-conjectures",
+    "wp-beilinson-conjecture",
+    "wp-beilinson-s-conjectures-about-special-values-of-l-functions",
+    "wp-bloch-beilinson-conjectures",
+    "wp-bloch-kato-conjecture",
+    "wp-chern-s-conjecture-for-hypersurfaces-in-spheres-a-number-of-closely-related-conj",
+    "wp-chess",
+    "wp-deligne-conjecture",
+    "wp-eigenfunction",
+    "wp-euler-s-constant",
+    "wp-experimental-mathematics",
+    "wp-fontaine-mazur-conjecture",
+    "wp-gilbert-pollack-conjecture-on-the-steiner-ratio-of-the-euclidean-plane",
+    "wp-greenberg-s-conjectures",
+    "wp-journal-of-the-acm",
+    "wp-kalai-s-3d-conjecture",
+    "wp-landau-s-problems",
+    "wp-map-folding-various-problems-in-map-folding-and-stamp-folding",
+    "wp-mathematische-annalen",
+    "wp-mazur-s-conjectures",
+    "wp-mersenne-prime",
+    "wp-mnop-conjecture",
+    "wp-non-quadratic",
+    "wp-outer-billiard",
+    "wp-polignac-s-conjecture",
+    "wp-pollock-s-conjectures",
+    "wp-primes",
+    "wp-problems-associated-to-linnik-s-theorem",
+    "wp-problems-in-latin-squares-open-questions-concerning-latin-squares",
+    "wp-problems-in-loop-theory-and-quasigroup-theory-consider-generalizations-of-groups",
+    "wp-riemann-zeta-function",
+    "wp-ringel-kotzig-conjecture",
+    "wp-ropelength-problems",
+    "wp-second-hardy-littlewood-conjecture",
+    "wp-set",
+    "wp-sic-povm",
+    "wp-spherical",
+    "wp-standard-conjectures-on-algebraic-cycles",
+    "wp-stark-conjectures-including-brumer-stark-conjecture",
+    "wp-sudoku",
+    "wp-tic-tac-toe-variants",
+    "wp-toeplitz-conjecture",
+    "wp-wild-problems"
+  ],
+  "overrides": {
+    "wp-advances-in-mathematics": {
+      "statement": "Determine the structure of Keisler's order on countable complete first-order theories: $T_1 \\trianglelefteq T_2$ when every regular ultrafilter $D$ that saturates ultrapowers of models of $T_2$ (every $M^I/D$ is $|I|^+$-saturated) also saturates ultrapowers of models of $T_1$.",
+      "title": "Structure of Keisler's order",
+      "ref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Model_theory_and_formal_languages"
+    },
+    "wp-aec": {
+      "title": "Shelah's eventual categoricity conjecture for abstract elementary classes"
+    },
+    "wp-algebraically-closed": {
+      "title": "Is every infinite minimal field of characteristic zero algebraically closed?"
+    },
+    "wp-apex-graph": {
+      "statement": "Jørgensen's conjecture: every 6-vertex-connected $K_6$-minor-free graph is an apex graph, i.e. becomes planar after deleting a single vertex. Proved for all sufficiently large graphs by Kawarabayashi, Norine, Thomas and Wollan.",
+      "title": "Jørgensen's conjecture"
+    },
+    "wp-artin-conjecture-l-functions": {
+      "statement": "Artin's holomorphy conjecture: for a finite Galois extension $L/K$ of number fields and a nontrivial irreducible complex representation $\\rho$ of $\\operatorname{Gal}(L/K)$, the Artin L-function $L(s, \\rho, L/K)$, defined by its Euler product for $\\operatorname{Re} s > 1$, extends to an entire function. Known for one-dimensional representations and those induced from them, and for odd two-dimensional representations (via Serre's modularity conjecture).",
+      "ref": "https://en.wikipedia.org/wiki/Artin_L-function#The_Artin_conjecture"
+    },
+    "wp-bipartite-graph": {
+      "title": "Do crown graphs require the longest word-representants among bipartite graphs?",
+      "ref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Word-representation_of_graphs"
+    },
+    "wp-birch-and-swinnerton-dyer-conjecture": {
+      "statement": "For an elliptic curve $E$ over a number field $K$, the Hasse–Weil L-function $L(E, s)$ has order of vanishing at $s = 1$ equal to the rank $r$ of the Mordell–Weil group $E(K)$, the Tate–Shafarevich group is finite, and the leading coefficient $L^{(r)}(E, 1)/r!$ is given by the arithmetic invariants of $E$ (over ℚ: |Ш(E)| · Ω_E · Reg_E · ∏_p c_p / |E(ℚ)_tors|²). A Millennium Prize Problem; only special cases are proved."
+    },
+    "wp-birkhoff": {
+      "statement": "Birkhoff conjecture: if a billiard table is strictly convex and integrable, is its boundary necessarily an ellipse?",
+      "title": "Birkhoff conjecture on integrable billiards",
+      "ref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Dynamical_systems"
+    },
+    "wp-bochner-riesz-conjecture": {
+      "statement": "For $n \\ge 2$, $1 < p < \\infty$ and $\\delta > 0$, the Bochner–Riesz multiplier $(1 - |\\xi|^2)_+^\\delta$ is a bounded Fourier multiplier on $L^p(\\mathbb{R}^n)$ if and only if $\\delta > \\delta(p) = \\max(n|1/p - 1/2| - 1/2, 0)$. The condition is known to be necessary; the conjecture is proved for $n = 2$ and open for $n \\ge 3$. It implies the restriction conjecture, which implies the Kakeya maximal function and Kakeya dimension conjectures.",
+      "ref": "https://en.wikipedia.org/wiki/Bochner%E2%80%93Riesz_mean#Bochner%E2%80%93Riesz_conjecture"
+    },
+    "wp-bost-conjecture": {
+      "statement": "Bost conjecture, a specific case of the Farrell–Jones conjecture: for a countable discrete group $G$, the $\\ell^1$ assembly map $H^G_*(E_{\\mathcal{FIN}}(G), K^{top}_{\\ell^1}) \\to K_*(\\ell^1(G))$, from the equivariant K-homology of the classifying space for proper actions to the topological K-theory of the Banach algebra $\\ell^1(G)$, is an isomorphism. Composed with $K_*(\\ell^1(G)) \\to K_*(C^*_r(G))$ it gives the Baum–Connes assembly map."
+    },
+    "wp-brumer-stark-conjecture": {
+      "statement": "Let $K/k$ be an abelian extension of global fields with Galois group $G$, $S$ a set of places of $k$ containing the archimedean places and the ramified primes, $\\theta(s)$ the $S$-imprimitive equivariant Artin L-function and $W$ the number of roots of unity in $K$. For every nonzero fractional ideal $\\mathfrak{a}$ of $K$ there is an anti-unit $\\varepsilon$ (with $|\\varepsilon|_v = 1$ at every archimedean place $v$) such that $\\mathfrak{a}^{W\\theta(0)} = (\\varepsilon)$ and $K(\\varepsilon^{1/W})/k$ is abelian. Dasgupta and Kakde proved it away from 2 (2020); a full proof over $\\mathbb{Z}$ was announced in 2023."
+    },
+    "wp-categorical": {
+      "title": "Does categoricity of atomic models in every $\\aleph_n$ imply categoricity in every cardinal?"
+    },
+    "wp-chvatal-s-toughness-conjecture": {
+      "statement": "Chvátal's toughness conjecture: there is a number $t$ such that every $t$-tough graph is Hamiltonian. Chvátal's original guess $t = 2$ was disproved by Bauer, Broersma and Veldman (2000)."
+    },
+    "wp-complete-graph": {
+      "statement": "Delta-conjecture (1978): consider a complete graph $(V; E_1, \\dots, E_d)$ each edge of which is colored by one of $d$ colors such that there exists a triangle $\\Delta$ colored in three pairwise distinct colors. Then, in each chromatic component $(V, E_i), i = 1, \\dots, d$, one can choose a maximal independent vertex-set such that the intersection of the obtained $d$ sets is empty.",
+      "title": "Delta-conjecture on edge-coloured complete graphs",
+      "ref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Miscellaneous_graph_theory"
+    },
+    "wp-conference-graph": {
+      "title": "Existence of conference graphs"
+    },
+    "wp-conjecture": {
+      "statement": "Does there exist a graph $G$ such that the domination number, eternal domination number and clique covering number satisfy $\\gamma(G) = \\gamma_\\infty(G) < \\theta(G)$?",
+      "title": "γ–θ conjecture"
+    },
+    "wp-consistency": {
+      "title": "Consistency strength of strongly compact versus supercompact cardinals",
+      "ref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Set_theory"
+    },
+    "wp-crossing-number": {
+      "title": "Rectilinear crossing number and halving lines"
+    },
+    "wp-de-polignac-s-conjecture": {
+      "statement": "For every positive even number $n$ there are infinitely many prime gaps of size $n$: infinitely many pairs of consecutive primes $p < q$ with $q - p = n$ (de Polignac, 1849). $n = 2$ is the twin prime conjecture. Not known for any single $n$; Zhang, Maynard and Polymath showed that some gap of size at most 246 occurs infinitely often.",
+      "ref": "https://en.wikipedia.org/wiki/Polignac%27s_conjecture"
+    },
+    "wp-decidable": {
+      "title": "Decidability of the field of Laurent series over $\\mathbb{Z}_p$",
+      "ref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Model_theory_and_formal_languages"
+    },
+    "wp-existence-of-perfect-cuboids-and-associated-cuboid-conjectures": {
+      "statement": "Is there a perfect cuboid (perfect Euler brick): a rectangular box with integer edges $a, b, c$ whose face diagonals $\\sqrt{a^2+b^2}$, $\\sqrt{a^2+c^2}$, $\\sqrt{b^2+c^2}$ and space diagonal $\\sqrt{a^2+b^2+c^2}$ are all integers? None has been found and none has been ruled out.",
+      "title": "Existence of a perfect cuboid",
+      "ref": "https://en.wikipedia.org/wiki/Euler_brick#Perfect_cuboid"
+    },
+    "wp-first-move-advantage-in-chess": {
+      "statement": "What is the outcome of a game of chess in which both players play perfectly: a win for White, a win for Black, or a draw?",
+      "title": "Outcome of perfectly played chess"
+    },
+    "wp-first-order-theories": {
+      "title": "Shelah's main gap conjecture (uncountable theories, AECs, ℵ₁-saturated models)",
+      "ref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Model_theory_and_formal_languages"
+    },
+    "wp-frankl-conjecture": {
+      "statement": "For every finite union-closed family of sets (the union of any two members is a member) that contains a nonempty set, some element belongs to at least half of the sets in the family (Frankl, 1979).",
+      "title": "Frankl's union-closed sets conjecture",
+      "ref": "https://en.wikipedia.org/wiki/Union-closed_sets_conjecture"
+    },
+    "wp-furstenberg": {
+      "statement": "Furstenberg's conjecture: is every probability measure on the circle $\\mathbb{R}/\\mathbb{Z}$ that is invariant and ergodic for the joint action of $x \\mapsto 2x$ and $x \\mapsto 3x$ either Lebesgue measure or atomic? Rudolph (1990) proved it for measures of positive entropy.",
+      "title": "Furstenberg's ×2 ×3 conjecture",
+      "ref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Dynamical_systems"
+    },
+    "wp-generalized-continuum-hypothesis": {
+      "title": "Does GCH imply $\\diamondsuit(E^{\\lambda^+}_{\\operatorname{cf}(\\lambda)})$ for every singular cardinal $\\lambda$?",
+      "ref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Set_theory"
+    },
+    "wp-gold-partition-conjecture": {
+      "statement": "Peczarski's gold partition conjecture: in every finite partial order that is not a total order one can choose two comparisons, fixed in advance, such that if $t_i$ is the number of linear extensions remaining after $i$ of them, then $t_0 \\ge t_1 + t_2$ in each of the four possible outcomes. It implies the 1/3–2/3 conjecture."
+    },
+    "wp-goldberg-seymour-conjecture": {
+      "statement": "For every multigraph $G$, $\\chi'(G) \\le \\max(\\Delta(G) + 1, \\Gamma(G))$, where $\\chi'$ is the edge chromatic number, $\\Delta$ the maximum degree and $\\Gamma(G) = \\max \\lceil 2|E(H)| / (|V(H)| - 1) \\rceil$ over subgraphs $H$ with an odd number $\\ge 3$ of vertices. Proved by Chen, Jing and Zang (2019); Wikipedia lists it among the problems solved since 2015."
+    },
+    "wp-hales-jewett-theorem": {
+      "statement": "In the $n^d$ game (tic-tac-toe on an $n \\times \\cdots \\times n$ board in $d$ dimensions), given the width $n$, what is the smallest dimension $d$ such that the first player (X) has a winning strategy? Such a $d$ exists by the Hales–Jewett theorem.",
+      "title": "Smallest dimension for a first-player win in $n^d$ tic-tac-toe",
+      "ref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Combinatorial_games"
+    },
+    "wp-hodge-conjecture": {
+      "statement": "On a non-singular complex projective variety $X$, every rational cohomology class of type $(p, p)$, i.e. every class in $H^{2p}(X, \\mathbb{Q}) \\cap H^{p,p}(X)$, is a rational linear combination of classes of algebraic subvarieties of $X$. Partly resolved: proved for projective complex manifolds of dimension at most 3 and for various other classes; open in general."
+    },
+    "wp-hopf-conjecture": {
+      "statement": "A compact, even-dimensional Riemannian manifold with positive sectional curvature has positive Euler characteristic, and a compact $2d$-dimensional Riemannian manifold with negative sectional curvature has Euler characteristic of sign $(-1)^d$. Known in dimensions 2 and 4; open in even dimensions 6 and higher.",
+      "title": "Hopf conjecture on the sign of the Euler characteristic",
+      "ref": "https://en.wikipedia.org/wiki/Hopf_conjectures"
+    },
+    "wp-in-meissner-body": {
+      "statement": "Are the two Meissner tetrahedra the minimum-volume three-dimensional shapes of constant width? Bonnesen and Fenchel conjectured that they are; the conjecture is still open (Anciaux and Guilfoyle showed in 2011 that a minimizer consists of pieces of spheres and tubes over curves).",
+      "title": "Bonnesen–Fenchel conjecture on Meissner bodies",
+      "ref": "https://en.wikipedia.org/wiki/Reuleaux_tetrahedron#Meissner_bodies"
+    },
+    "wp-in-parallelohedron": {
+      "statement": "Voronoi's conjecture: every parallelohedron (a convex polytope with nonempty interior whose translates by a lattice tile $\\mathbb{R}^d$) is the image under an affine transformation of the Voronoi cell (Dirichlet–Voronoi domain) of a lattice. Listed under parallelohedra as: does every higher-dimensional tiling by translations of convex polytope tiles have an affine transformation taking it to a Voronoi diagram?",
+      "title": "Voronoi's conjecture on parallelohedra"
+    },
+    "wp-j-barwise": {
+      "title": "Decidability of the Borel monadic theory of the real order",
+      "ref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Model_theory_and_formal_languages"
+    },
+    "wp-journal-of-algebra": {
+      "statement": "Guralnick–Thompson conjecture on the composition factors of groups in genus-0 systems: for each genus $g$, only finitely many nonabelian simple groups other than alternating groups occur as composition factors of monodromy groups of genus-$g$ systems (tuples of permutations $x_1, \\dots, x_r$ with $x_1 \\cdots x_r = 1$ generating a transitive group and satisfying the Riemann–Hurwitz formula $\\sum_i \\operatorname{ind}(x_i) = 2(n + g - 1)$).",
+      "title": "Guralnick–Thompson conjecture",
+      "ref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Group_theory"
+    },
+    "wp-journal-of-combinatorial-theory": {
+      "statement": "The universality problem for C-free graphs: for which finite sets C of graphs does the class of C-free countable graphs have a universal member under strong embeddings?",
+      "title": "Universality problem for C-free graphs",
+      "ref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Model_theory_and_formal_languages"
+    },
+    "wp-keating-snaith-conjecture": {
+      "statement": "Keating–Snaith conjecture on the moments of the Riemann zeta function on the critical line: for every fixed $k > -1/2$, $\\frac{1}{T}\\int_0^T |\\zeta(1/2 + it)|^{2k}\\,dt \\sim a_k \\frac{G(k+1)^2}{G(2k+1)} (\\log T)^{k^2}$ as $T \\to \\infty$, where $G$ is the Barnes G-function and $a_k = \\prod_p (1 - 1/p)^{k^2} \\sum_{m \\ge 0} \\left(\\frac{\\Gamma(m+k)}{m!\\,\\Gamma(k)}\\right)^2 p^{-m}$ (from random matrix theory). Known for $k = 1$ (Hardy–Littlewood) and $k = 2$ (Ingham).",
+      "ref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Analytic_number_theory"
+    },
+    "wp-kung-traub-conjecture": {
+      "statement": "Kung–Traub conjecture on the optimal order of a multipoint iteration without memory: an iteration without memory that uses $n$ evaluations of the function or its derivatives per step has order of convergence at most $2^{n-1}$ (Kung and Traub, 1974).",
+      "ref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Analysis"
+    },
+    "wp-lenstra-pomerance-wagstaff-conjecture": {
+      "statement": "There are infinitely many Mersenne primes; more precisely, the number of Mersenne primes less than $x$ is asymptotic to $e^\\gamma \\cdot \\log_2 \\log_2 x$ (equivalently, the number of primes $p \\le y$ with $2^p - 1$ prime is asymptotic to $e^\\gamma \\log_2 y$).",
+      "ref": "https://en.wikipedia.org/wiki/Mersenne_conjectures#Lenstra%E2%80%93Pomerance%E2%80%93Wagstaff_conjecture"
+    },
+    "wp-lucas-wieferich-prime": {
+      "title": "Infinitely many Lucas–Wieferich primes for the pair (a, −1)?"
+    },
+    "wp-margulis": {
+      "statement": "Margulis's measure classification (measure rigidity) conjecture for diagonalizable actions of higher rank: if $A$ is a closed connected subgroup of a maximal $\\mathbb{R}$-split torus of a semisimple Lie group $G$ with $\\dim A \\ge 2$ and $\\Gamma \\subset G$ is a lattice, then every $A$-invariant ergodic probability measure on $G/\\Gamma$ is algebraic (homogeneous), unless the action essentially reduces to a rank-one action. Proved under a positive-entropy assumption by Einsiedler, Katok and Lindenstrauss.",
+      "title": "Margulis's measure classification conjecture",
+      "ref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Dynamical_systems"
+    },
+    "wp-marshall-hall-s-conjecture": {
+      "statement": "Hall's conjecture (weak form, Stark–Trotter): for every $\\varepsilon > 0$ there is a constant $c(\\varepsilon) > 0$ such that $|y^2 - x^3| > c(\\varepsilon)\\,|x|^{1/2 - \\varepsilon}$ for all integers $x, y$ with $y^2 \\ne x^3$. Marshall Hall's original form (1970), with exponent $1/2$ and an absolute constant, is no longer believed to be true.",
+      "ref": "https://en.wikipedia.org/wiki/Hall%27s_conjecture"
+    },
+    "wp-more-than-seven-faces": {
+      "title": "Polyhedra with more than seven mutually adjacent faces"
+    },
+    "wp-o-minimal": {
+      "title": "O-minimal structures with a trans-exponential function"
+    },
+    "wp-proof-theoretic-ordinal": {
+      "title": "Proof-theoretic ordinals of second-order arithmetic and ZFC"
+    },
+    "wp-quantum-unique-ergodicity-conjecture": {
+      "statement": "Rudnick–Sarnak quantum unique ergodicity conjecture on the distribution of large-frequency eigenfunctions of the Laplacian on a negatively-curved manifold: on a compact Riemannian manifold of negative sectional curvature, every sequence of $L^2$-normalized Laplace eigenfunctions $\\varphi_j$ with eigenvalues tending to infinity satisfies $|\\varphi_j|^2\\,d\\mathrm{vol} \\to d\\mathrm{vol}/\\mathrm{vol}(M)$ weakly (indeed their microlocal lifts converge to the Liouville measure): there is no exceptional subsequence. Proved by Lindenstrauss for Hecke eigenfunctions on arithmetic hyperbolic surfaces and by Holowinsky and Soundararajan for holomorphic Hecke eigenforms of increasing weight.",
+      "ref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Dynamical_systems"
+    },
+    "wp-reduct": {
+      "statement": "Thomas' conjecture: does a finitely presented homogeneous structure for a finite relational language have finitely many reducts?",
+      "title": "Thomas' conjecture on reducts of homogeneous structures"
+    },
+    "wp-representation": {
+      "title": "Graphs needing more than ⌊n/2⌋ copies of each letter in a word-representant"
+    },
+    "wp-rokhlin-s": {
+      "statement": "Rokhlin's multiple mixing problem (1949): is every strongly mixing measure-preserving transformation also strongly 3-mixing (and then mixing of all orders)? Known for rank-one transformations (Kalikow).",
+      "title": "Rokhlin's multiple mixing problem",
+      "ref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Dynamical_systems"
+    },
+    "wp-sarnak-conjecture": {
+      "statement": "Sarnak's Möbius disjointness conjecture: for every topological dynamical system $(X, T)$ ($X$ a compact metric space, $T$ continuous) of zero topological entropy, every continuous $f : X \\to \\mathbb{C}$ and every $x \\in X$, $\\frac{1}{N}\\sum_{n \\le N} \\mu(n) f(T^n x) \\to 0$ as $N \\to \\infty$, where $\\mu$ is the Möbius function. It follows from the Chowla conjecture.",
+      "ref": "https://en.wikipedia.org/wiki/List_of_conjectures"
+    },
+    "wp-simple-continued-fraction": {
+      "title": "Which irrational numbers have continued-fraction geometric means converging to Khinchin's constant?"
+    },
+    "wp-singular-cardinals-hypothesis": {
+      "statement": "If $\\aleph_\\omega$ is a strong limit cardinal, is $2^{\\aleph_\\omega} < \\aleph_{\\omega_1}$? The best known bound, $2^{\\aleph_\\omega} < \\aleph_{\\omega_4}$, was obtained by Shelah using his pcf theory.",
+      "title": "Is $2^{\\aleph_\\omega} < \\aleph_{\\omega_1}$ when $\\aleph_\\omega$ is a strong limit cardinal?"
+    },
+    "wp-sphere-packing": {
+      "statement": "Determine the maximal density of a packing of equal balls in $\\mathbb{R}^n$ for every dimension $n \\notin \\{1, 2, 3, 8, 24\\}$ (the only dimensions where it is known), and its asymptotic behavior as $n \\to \\infty$.",
+      "title": "Densest sphere packings in dimensions other than 1, 2, 3, 8 and 24"
+    },
+    "wp-strongly-regular": {
+      "title": "Strongly regular geodetic graphs"
+    },
+    "wp-supersingular-primes": {
+      "statement": "Lang and Trotter's conjecture on supersingular primes: for an elliptic curve $E$ over $\\mathbb{Q}$ without complex multiplication, the number of supersingular primes $p \\le X$ of $E$ (primes of good reduction with $a_p = 0$, i.e. $\\#E(\\mathbb{F}_p) = p + 1$) is within a constant multiple of $\\sqrt{X}/\\ln X$.",
+      "title": "Lang–Trotter conjecture on supersingular primes"
+    },
+    "wp-telescope-conjecture": {
+      "statement": "Ravenel's telescope conjecture, the last of Ravenel's conjectures in stable homotopy theory: for every prime $p$ and height $n \\ge 1$, the telescopic localization $L_{T(n)}$ agrees with the $K(n)$-localization $L_{K(n)}$; equivalently, for a finite $p$-local spectrum $F$ of type $n$ with a $v_n$ self-map $v$, the telescope $v^{-1}F$ is $K(n)$-local. True for $n = 1$; Burklund, Hahn, Levy and Schlank announced a disproof for $n \\ge 2$ in 2023."
+    },
+    "wp-torsion-conjecture": {
+      "statement": "For every number field $K$ and every $g \\ge 1$ there is a bound $B(K, g)$ such that every abelian variety $A$ of dimension $g$ over $K$ has at most $B(K, g)$ torsion points in $A(K)$; the stronger version asks for a bound depending only on $g$ and the degree $[K : \\mathbb{Q}]$. Partly resolved: proved for elliptic curves over number fields; the higher-dimensional abelian-variety case remains largely open."
+    },
+    "wp-types": {
+      "title": "Omitting countably many types: from a model of size $\\aleph_{\\omega_1}$ to one of size continuum?",
+      "ref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Model_theory_and_formal_languages"
+    },
+    "wp-unique-games-conjecture": {
+      "statement": "Khot's unique games conjecture (2002): for every sufficiently small $\\varepsilon, \\delta > 0$ there is a number of labels $k$ such that, for unique label cover instances with $k$ labels (each edge constraint a permutation of the labels), it is NP-hard to distinguish instances where a $1 - \\delta$ fraction of the constraints can be satisfied from instances where at most an $\\varepsilon$ fraction can."
+    },
+    "wp-varieties": {
+      "statement": "Zariski's multiplicity conjecture (1971) on the topological equisingularity and equimultiplicity of varieties at singular points: if two germs of complex hypersurfaces $(V, 0), (W, 0) \\subset (\\mathbb{C}^n, 0)$ are topologically equivalent (a homeomorphism of $(\\mathbb{C}^n, 0)$ maps one onto the other), do they have the same multiplicity? Known for plane curves.",
+      "title": "Zariski multiplicity conjecture",
+      "ref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Algebraic_geometry"
+    },
+    "wp-voronoi-diagram": {
+      "statement": "Voronoi's conjecture: does every higher-dimensional tiling by translations of convex polytope tiles have an affine transformation taking it to a Voronoi diagram (of a lattice)? Equivalently, is every parallelohedron an affine image of the Voronoi cell of a lattice?",
+      "title": "Voronoi's conjecture on translational tilings by convex polytopes"
+    },
+    "wp-weaire-phelan-structure": {
+      "statement": "The Kelvin problem: which partition of three-dimensional space into cells of equal volume has the least surface area per cell? Is the Weaire–Phelan structure (Weaire and Phelan, 1993), which beats Kelvin's bitruncated cubic honeycomb, optimal?",
+      "title": "Kelvin problem"
+    },
+    "wp-weight-monodromy-conjecture": {
+      "statement": "Deligne's weight–monodromy conjecture: for a proper smooth variety $X$ over a non-archimedean local field $K$ with finite residue field and a prime $\\ell$ different from the residue characteristic, the monodromy filtration on $H^i_{\\mathrm{et}}(X_{\\bar K}, \\mathbb{Q}_\\ell)$ is pure: its $k$-th graded piece is pure of weight $i + k$ (the monodromy and weight filtrations agree up to shift). Known in equal characteristic (Deligne), for $\\dim X \\le 2$ (Rapoport–Zink), and for set-theoretic complete intersections in toric varieties (Scholze).",
+      "ref": "https://en.wikipedia.org/wiki/List_of_conjectures"
+    },
+    "wp-what-is-the-largest-possible-pathwidth-of-an-vertex-cubic-graph": {
+      "title": "What is the largest possible pathwidth of an $n$-vertex cubic graph?"
+    },
+    "wp-woodin": {
+      "title": "Woodin's question: does GCH below a strongly compact cardinal imply GCH?",
+      "ref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics#Set_theory"
+    },
+    "wp-zauner-s-conjecture": {
+      "statement": "For every dimension $d \\ge 2$ there is a SIC-POVM in $\\mathbb{C}^d$ ($d^2$ unit vectors $\\psi_j$ with $|\\langle \\psi_j, \\psi_k \\rangle|^2 = 1/(d+1)$ for $j \\ne k$) that is an orbit of the Weyl–Heisenberg group $H_d$, with a fiducial vector that commutes with an element of the Jacobi group $H_d \\rtimes SL(2, \\mathbb{Z}_d)$ whose action on $H_d$ modulo its center has order three (Zauner symmetry). Exact solutions are known for all $d \\le 53$ and some larger $d$.",
+      "ref": "https://en.wikipedia.org/wiki/SIC-POVM#Zauner's_conjecture"
+    }
+  },
+  "held": {
+    "wp-closed-curve-problem": "Specify curvature, torsion and what counts as an explicit criterion before listing this as open. Compare Hwang (1981), https://doi.org/10.1090/S0002-9939-1981-0624931-0 and Grinevich–Schmidt (1997), https://arxiv.org/abs/dg-ga/9703020."
+  }
+}

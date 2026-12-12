@@ -36,6 +36,8 @@ jobs:
           node-version: 22
       - name: Verify group merge commits
         run: python3 -I tests/test_group_commits.py && python3 -I tests/test_group_receipt.py && python3 -I tests/test_publication_guard.py
+      - name: Wikipedia catalogue import
+        run: python3 -I tests/test_ingest_extra.py
       - name: Submission gate (lint)
         id: lint
         run: python3 -I tests/test_lint.py
