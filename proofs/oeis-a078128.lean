@@ -1,5 +1,5 @@
 import OMAStatements.S_oeis_a078128
-import Mathlib
+open Multiset
 
 namespace OMA.Helpers
 
@@ -7,28 +7,28 @@ open OMA.S_oeis_a078128
 
 /-- The partition of `n` with `x` parts equal to 8 and `y` parts equal to 27. -/
 def cubePart (n x y : ℕ) (h : 8 * x + 27 * y = n) : Nat.Partition n where
-  parts := Multiset.replicate x 8 + Multiset.replicate y 27
+  parts := replicate x 8 + replicate y 27
   parts_pos := by
     intro i hi
-    rw [Multiset.mem_add] at hi
+    rw [mem_add] at hi
     rcases hi with hi | hi
-    · rw [Multiset.eq_of_mem_replicate hi]; norm_num
-    · rw [Multiset.eq_of_mem_replicate hi]; norm_num
+    · rw [eq_of_mem_replicate hi]; norm_num
+    · rw [eq_of_mem_replicate hi]; norm_num
   parts_sum := by
-    simp only [Multiset.sum_add, Multiset.sum_replicate, smul_eq_mul]
+    simp only [sum_add, sum_replicate, smul_eq_mul]
     omega
 
 theorem cubePart_count (n x y : ℕ) (h : 8 * x + 27 * y = n) :
     (cubePart n x y h).parts.count 27 = y := by
-  simp [cubePart, Multiset.count_replicate]
+  simp [cubePart, count_replicate]
 
 theorem cubePart_cubes (n x y : ℕ) (h : 8 * x + 27 * y = n) :
     ∀ p ∈ (cubePart n x y h).parts, ∃ m : ℕ, 2 ≤ m ∧ p = m ^ 3 := by
   intro p hp
-  simp only [cubePart, Multiset.mem_add] at hp
+  simp only [cubePart, mem_add] at hp
   rcases hp with hp | hp
-  · exact ⟨2, le_rfl, by rw [Multiset.eq_of_mem_replicate hp]; norm_num⟩
-  · exact ⟨3, by norm_num, by rw [Multiset.eq_of_mem_replicate hp]; norm_num⟩
+  · exact ⟨2, le_rfl, by rw [eq_of_mem_replicate hp]; norm_num⟩
+  · exact ⟨3, by norm_num, by rw [eq_of_mem_replicate hp]; norm_num⟩
 
 end OMA.Helpers
 
