@@ -1,7 +1,12 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R1_H2_R2_H2_R1_H2_R1_H2_R2
 import Mathlib.Tactic
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 20000 in
+section
+open OMA.R_Erdos1052_erdos_1052_R2_H2_R1.Graham1052 (exists_prime_mod3)
 
-/-! The balance-factor lemmas are from @adammcarter's merged R1.H2.R1.
+/-! The balance-factor lemmas are from 's merged R1.H2.R1.
 Each finite certificate is evaluated by the Lean kernel. -/
 namespace BalanceFactors
 theorem S_mem {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
@@ -81,34 +86,6 @@ theorem facts {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p
     have h := (mul_dvd_mul hd (hd'.trans (Finset.dvd_prod_of_mem (fun p => p + 1) hp))).mul_left
       (2 ^ m + 1)
     rwa [← mul_assoc] at h
-
-theorem exists_prime_mod3 : ∀ N : ℕ, N % 3 = 2 → ∃ p, p.Prime ∧ p ∣ N ∧ p % 3 = 2 := by
-  intro N
-  induction N using Nat.strong_induction_on with
-  | _ N ih =>
-    intro hN
-    have hN1 : N ≠ 1 := by omega
-    have hq := Nat.minFac_prime hN1
-    have hqd := Nat.minFac_dvd N
-    have h3 : N.minFac % 3 ≠ 0 := by
-      intro h
-      have : 3 ∣ N := (Nat.dvd_of_mod_eq_zero h).trans hqd
-      omega
-    by_cases h2 : N.minFac % 3 = 2
-    · exact ⟨_, hq, hqd, h2⟩
-    · have h1 : N.minFac % 3 = 1 := by omega
-      obtain ⟨k, hk⟩ := hqd
-      have hk2 : k % 3 = 2 := by
-        have : (N.minFac * k) % 3 = 2 := by rw [← hk]; exact hN
-        rw [Nat.mul_mod, h1] at this
-        omega
-      have hklt : k < N := by
-        have := hq.two_le
-        have hk0 : 0 < k := by omega
-        calc k < N.minFac * k := by nlinarith
-          _ = N := hk.symm
-      obtain ⟨p, hp, hpd, hp2⟩ := ih k hklt hk2
-      exact ⟨p, hp, hpd.trans (Dvd.intro_left _ hk.symm), hp2⟩
 
 end BalanceFactors
 namespace SmallSquare
@@ -453,331 +430,132 @@ instance (b : ℕ) : Decidable (goodBlock b) := by unfold goodBlock; infer_insta
 end SmallSquare
 
 namespace SmallSquare
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_0 : goodBlock 0 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_1 : goodBlock 1 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_2 : goodBlock 2 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_3 : goodBlock 3 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_4 : goodBlock 4 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_5 : goodBlock 5 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_6 : goodBlock 6 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_7 : goodBlock 7 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_8 : goodBlock 8 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_9 : goodBlock 9 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_10 : goodBlock 10 := by decide +kernel
 end SmallSquare
 
 namespace SmallSquare
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_11 : goodBlock 11 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_12 : goodBlock 12 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_13 : goodBlock 13 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_14 : goodBlock 14 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_15 : goodBlock 15 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_16 : goodBlock 16 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_17 : goodBlock 17 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_18 : goodBlock 18 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_19 : goodBlock 19 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_20 : goodBlock 20 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_21 : goodBlock 21 := by decide +kernel
 end SmallSquare
 
 namespace SmallSquare
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_22 : goodBlock 22 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_23 : goodBlock 23 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_24 : goodBlock 24 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_25 : goodBlock 25 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_26 : goodBlock 26 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_27 : goodBlock 27 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_28 : goodBlock 28 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_29 : goodBlock 29 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_30 : goodBlock 30 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_31 : goodBlock 31 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_32 : goodBlock 32 := by decide +kernel
 end SmallSquare
 
 namespace SmallSquare
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_33 : goodBlock 33 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_34 : goodBlock 34 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_35 : goodBlock 35 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_36 : goodBlock 36 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_37 : goodBlock 37 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_38 : goodBlock 38 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_39 : goodBlock 39 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_40 : goodBlock 40 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_41 : goodBlock 41 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_42 : goodBlock 42 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_43 : goodBlock 43 := by decide +kernel
 end SmallSquare
 
 namespace SmallSquare
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_44 : goodBlock 44 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_45 : goodBlock 45 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_46 : goodBlock 46 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_47 : goodBlock 47 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_48 : goodBlock 48 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_49 : goodBlock 49 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_50 : goodBlock 50 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_51 : goodBlock 51 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_52 : goodBlock 52 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_53 : goodBlock 53 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_54 : goodBlock 54 := by decide +kernel
 end SmallSquare
 
 namespace SmallSquare
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_55 : goodBlock 55 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_56 : goodBlock 56 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_57 : goodBlock 57 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_58 : goodBlock 58 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_59 : goodBlock 59 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_60 : goodBlock 60 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_61 : goodBlock 61 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_62 : goodBlock 62 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_63 : goodBlock 63 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_64 : goodBlock 64 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_65 : goodBlock 65 := by decide +kernel
 end SmallSquare
 
 namespace SmallSquare
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_66 : goodBlock 66 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_67 : goodBlock 67 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_68 : goodBlock 68 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_69 : goodBlock 69 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_70 : goodBlock 70 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_71 : goodBlock 71 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_72 : goodBlock 72 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_73 : goodBlock 73 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_74 : goodBlock 74 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_75 : goodBlock 75 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_76 : goodBlock 76 := by decide +kernel
 end SmallSquare
 
 namespace SmallSquare
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_77 : goodBlock 77 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_78 : goodBlock 78 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_79 : goodBlock 79 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_80 : goodBlock 80 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_81 : goodBlock 81 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_82 : goodBlock 82 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_83 : goodBlock 83 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_84 : goodBlock 84 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_85 : goodBlock 85 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_86 : goodBlock 86 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_87 : goodBlock 87 := by decide +kernel
 end SmallSquare
 
 namespace SmallSquare
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_88 : goodBlock 88 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_89 : goodBlock 89 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_90 : goodBlock 90 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_91 : goodBlock 91 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_92 : goodBlock 92 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_93 : goodBlock 93 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_94 : goodBlock 94 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_95 : goodBlock 95 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_96 : goodBlock 96 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_97 : goodBlock 97 := by decide +kernel
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
 theorem cert_98 : ∀ i : Fin 16,16*98+i.val<1577 → goodAt (16*98+i.val) := by decide +kernel
 end SmallSquare
 
 namespace SmallSquare
-set_option maxHeartbeats 0 in
 theorem all_blocks (b : Fin 99) : ∀ i : Fin 16,16*b.val+i.val<1577 → goodAt (16*b.val+i.val) := by
   fin_cases b
   · exact fun i _ => cert_0 i

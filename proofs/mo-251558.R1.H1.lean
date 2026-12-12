@@ -2,7 +2,6 @@ import OMAReductions.R_mo_251558_R1
 import Mathlib
 
 -- Step mo-251558.R1.H1: hypothesis H1 of reduction mo-251558.R1 (the parity case)
--- Credit: @oceancheol
 
 /-!
 # The parity case of mo-251558 (step `mo-251558.R1.H1`)
@@ -583,13 +582,10 @@ theorem toggle_comm (H : SimpleGraph V) (a b : V) : toggle H a b = toggle H b a 
   ext x y
   simp only [toggle]
   rw [Sym2.eq_swap (a := a) (b := b)]
-  constructor
-  · rintro (h | ⟨h1, h2, h3⟩)
+  constructor <;> (
+    rintro (h | ⟨h1, h2, h3⟩)
     · exact Or.inl h
-    · exact Or.inr ⟨h1, h2, h3.symm⟩
-  · rintro (h | ⟨h1, h2, h3⟩)
-    · exact Or.inl h
-    · exact Or.inr ⟨h1, h2, h3.symm⟩
+    · exact Or.inr ⟨h1, h2, h3.symm⟩)
 
 theorem z2_a (x : ZMod 2) : x + 1 + 1 = x := by
   revert x

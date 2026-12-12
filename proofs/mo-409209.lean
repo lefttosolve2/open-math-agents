@@ -101,21 +101,9 @@ private lemma pderiv_totalDegree_le {σ : Type*} (i : σ) (f : MvPolynomial σ �
   have hle := coeff_pderiv_iterate_totalDegree_bound i 1 f m hne
   omega
 
-private lemma pderiv_iterate_totalDegree_le {σ : Type*} (i : σ) (k : ℕ) (f : MvPolynomial σ ℚ) :
-    ((pderiv i)^[k] f).totalDegree ≤ f.totalDegree := by
-  induction k with
-  | zero => exact le_rfl
-  | succ k ih =>
-      rw [Function.iterate_succ_apply']
-      exact le_trans (pderiv_totalDegree_le i _) ih
-
 private lemma pderiv_iterate_one_succ {σ : Type*} (i : σ) (k : ℕ) :
     (pderiv i)^[k + 1] (1 : MvPolynomial σ ℚ) = 0 := by
   rw [Function.iterate_succ_apply, pderiv_one, pderiv_iterate_zero]
-
-private lemma pderiv_iterate_C_succ {σ : Type*} (i : σ) (a : ℚ) (k : ℕ) :
-    (pderiv i)^[k + 1] (C a : MvPolynomial σ ℚ) = 0 := by
-  rw [Function.iterate_succ_apply, pderiv_C, pderiv_iterate_zero]
 
 private lemma pderiv_iterate_X_ne_mul {σ : Type*} {i j : σ} (hij : j ≠ i) (k : ℕ)
     (f : MvPolynomial σ ℚ) :
@@ -167,48 +155,6 @@ private lemma pderiv_iterate_X_pow_self {σ : Type*} (i : σ) (k a : ℕ) :
         rw [Algebra.smul_def, map_natCast]
       rw [hsmul, pderiv_iterate_smul, ih, smul_smul, Nat.sub_sub, add_comm 1 k]
       rw [← Nat.cast_mul, nat_mul_descFactorial_sub_one]
-
-private lemma pderiv_iterate_mul_leibniz {σ : Type*} (i : σ) (n : ℕ)
-    (f g : MvPolynomial σ ℚ) :
-    (pderiv i)^[n] (f * g) =
-      ∑ k ∈ Finset.range (n + 1),
-        (Nat.choose n k : ℚ) • ((pderiv i)^[k] f * (pderiv i)^[n - k] g) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      rw [Function.iterate_succ_apply', ih, map_sum]
-      have hstep : ∀ k ∈ Finset.range (n + 1),
-          pderiv i ((Nat.choose n k : ℚ) • ((pderiv i)^[k] f * (pderiv i)^[n - k] g)) =
-            (Nat.choose n k : ℚ) • ((pderiv i)^[k + 1] f * (pderiv i)^[n - k] g) +
-            (Nat.choose n k : ℚ) • ((pderiv i)^[k] f * (pderiv i)^[n - k + 1] g) := by
-        intro k _
-        rw [Derivation.map_smul, pderiv_mul, smul_add]
-        simp only [Function.iterate_succ_apply']
-      rw [Finset.sum_congr rfl hstep, Finset.sum_add_distrib]
-      rw [Finset.sum_range_succ' (f := fun k => (Nat.choose (n + 1) k : ℚ) •
-        ((pderiv i)^[k] f * (pderiv i)^[n + 1 - k] g))]
-      rw [Finset.sum_range_succ (f := fun k => (Nat.choose n k : ℚ) •
-        ((pderiv i)^[k + 1] f * (pderiv i)^[n - k] g))]
-      rw [Finset.sum_range_succ' (f := fun k => (Nat.choose n k : ℚ) •
-        ((pderiv i)^[k] f * (pderiv i)^[n - k + 1] g))]
-      have hmid :
-          ∑ k ∈ Finset.range n,
-            (Nat.choose (n + 1) (k + 1) : ℚ) • ((pderiv i)^[k + 1] f * (pderiv i)^[n - k] g) =
-          (∑ k ∈ Finset.range n,
-            (Nat.choose n k : ℚ) • ((pderiv i)^[k + 1] f * (pderiv i)^[n - k] g)) +
-          (∑ k ∈ Finset.range n,
-            (Nat.choose n (k + 1) : ℚ) • ((pderiv i)^[k + 1] f * (pderiv i)^[n - (k + 1) + 1] g)) := by
-        rw [← Finset.sum_add_distrib]
-        refine Finset.sum_congr rfl fun k hk => ?_
-        have hkn : k < n := Finset.mem_range.mp hk
-        have hsub : n - (k + 1) + 1 = n - k := by omega
-        rw [hsub, Nat.choose_succ_succ, Nat.cast_add, add_smul, add_comm]
-      rw [Finset.sum_range_succ (n := n) (f := fun k => (Nat.choose (n + 1) (k + 1) : ℚ) •
-        ((pderiv i)^[k + 1] f * (pderiv i)^[n + 1 - (k + 1)] g))]
-      simp only [Nat.choose_zero_right, Nat.choose_self, Nat.sub_zero, Nat.sub_self,
-        Nat.succ_sub_succ_eq_sub]
-      rw [hmid]
-      abel
 
 private lemma mvpoly_strong_induction {σ : Type*} [Fintype σ] [DecidableEq σ]
     {P : MvPolynomial σ ℚ → Prop}
@@ -285,7 +231,7 @@ private lemma mvpoly_strong_induction {σ : Type*} [Fintype σ] [DecidableEq σ]
 /-! ### Section 2: Standard-Ordering Star Product `starStdH3` on $\mathfrak{h}_3$ -/
 
 private lemma starStdH3_eq_sum {N : ℕ} (f g : MvPolynomial (Fin 3) ℚ)
-    (hN : f.totalDegree + 1 ≤ N) :
+    (hN : f.totalDegree + 1 ≤ N := by omega) :
     starStdH3 f g =
       ∑ k ∈ Finset.range N,
         ((-1 : ℚ) ^ k / (k.factorial : ℚ)) •
@@ -300,38 +246,21 @@ private lemma starStdH3_eq_sum {N : ℕ} (f g : MvPolynomial (Fin 3) ℚ)
 private lemma starStdH3_zero_left (g : MvPolynomial (Fin 3) ℚ) : starStdH3 0 g = 0 := by
   simp [starStdH3]
 
-private lemma starStdH3_zero_right (f : MvPolynomial (Fin 3) ℚ) : starStdH3 f 0 = 0 := by
-  simp [starStdH3]
-
 private lemma starStdH3_add_left (f₁ f₂ g : MvPolynomial (Fin 3) ℚ) :
     starStdH3 (f₁ + f₂) g = starStdH3 f₁ g + starStdH3 f₂ g := by
   let N := max (f₁ + f₂).totalDegree (max f₁.totalDegree f₂.totalDegree) + 1
-  rw [starStdH3_eq_sum (N := N) (f₁ + f₂) g (by omega),
-      starStdH3_eq_sum (N := N) f₁ g (by omega),
-      starStdH3_eq_sum (N := N) f₂ g (by omega), ← Finset.sum_add_distrib]
+  rw [starStdH3_eq_sum (N := N) (f₁ + f₂) g,
+      starStdH3_eq_sum (N := N) f₁ g,
+      starStdH3_eq_sum (N := N) f₂ g, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [pderiv_iterate_add, mul_add, add_mul, smul_add]
-
-private lemma starStdH3_add_right (f g₁ g₂ : MvPolynomial (Fin 3) ℚ) :
-    starStdH3 f (g₁ + g₂) = starStdH3 f g₁ + starStdH3 f g₂ := by
-  unfold starStdH3
-  rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [pderiv_iterate_add, mul_add, smul_add]
 
 private lemma starStdH3_smul_left (a : ℚ) (f g : MvPolynomial (Fin 3) ℚ) :
     starStdH3 (a • f) g = a • starStdH3 f g := by
   let N := max (a • f).totalDegree f.totalDegree + 1
-  rw [starStdH3_eq_sum (N := N) (a • f) g (by omega), starStdH3_eq_sum (N := N) f g (by omega), Finset.smul_sum]
+  rw [starStdH3_eq_sum (N := N) (a • f) g, starStdH3_eq_sum (N := N) f g, Finset.smul_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [pderiv_iterate_smul, mul_smul_comm, smul_mul_assoc, smul_comm]
-
-private lemma starStdH3_smul_right (a : ℚ) (f g : MvPolynomial (Fin 3) ℚ) :
-    starStdH3 f (a • g) = a • starStdH3 f g := by
-  unfold starStdH3
-  rw [Finset.smul_sum]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [pderiv_iterate_smul, mul_smul_comm, smul_comm]
 
 private lemma starStdH3_C_left (a : ℚ) (g : MvPolynomial (Fin 3) ℚ) :
     starStdH3 (C a) g = C a * g := by
@@ -354,7 +283,7 @@ private lemma starStdH3_one_right (f : MvPolynomial (Fin 3) ℚ) : starStdH3 f 1
 private lemma starStdH3_X0_mul_left (f g : MvPolynomial (Fin 3) ℚ) :
     starStdH3 (X 0 * f) g = X 0 * starStdH3 f g := by
   let N := max (X 0 * f).totalDegree f.totalDegree + 1
-  rw [starStdH3_eq_sum (N := N) (X 0 * f) g (by omega), starStdH3_eq_sum (N := N) f g (by omega), Finset.mul_sum]
+  rw [starStdH3_eq_sum (N := N) (X 0 * f) g, starStdH3_eq_sum (N := N) f g, Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [pderiv_iterate_X_ne_mul (by decide : (0 : Fin 3) ≠ 1), mul_smul_comm]
   congr 1; ring
@@ -362,7 +291,7 @@ private lemma starStdH3_X0_mul_left (f g : MvPolynomial (Fin 3) ℚ) :
 private lemma starStdH3_X2_mul_left (f g : MvPolynomial (Fin 3) ℚ) :
     starStdH3 (X 2 * f) g = X 2 * starStdH3 f g := by
   let N := max (X 2 * f).totalDegree f.totalDegree + 1
-  rw [starStdH3_eq_sum (N := N) (X 2 * f) g (by omega), starStdH3_eq_sum (N := N) f g (by omega), Finset.mul_sum]
+  rw [starStdH3_eq_sum (N := N) (X 2 * f) g, starStdH3_eq_sum (N := N) f g, Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [pderiv_iterate_X_ne_mul (by decide : (2 : Fin 3) ≠ 1), mul_smul_comm]
   congr 1; ring
@@ -426,9 +355,9 @@ private lemma starStdH3_X2_left (g : MvPolynomial (Fin 3) ℚ) :
 private lemma pderiv_0_starStdH3 (f g : MvPolynomial (Fin 3) ℚ) :
     pderiv 0 (starStdH3 f g) = starStdH3 (pderiv 0 f) g + starStdH3 f (pderiv 0 g) := by
   let N := max f.totalDegree (pderiv 0 f).totalDegree + 1
-  rw [starStdH3_eq_sum (N := N) f g (by omega),
-      starStdH3_eq_sum (N := N) (pderiv 0 f) g (by omega),
-      starStdH3_eq_sum (N := N) f (pderiv 0 g) (by omega), map_sum, ← Finset.sum_add_distrib]
+  rw [starStdH3_eq_sum (N := N) f g,
+      starStdH3_eq_sum (N := N) (pderiv 0 f) g,
+      starStdH3_eq_sum (N := N) f (pderiv 0 g), map_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [Derivation.map_smul, pderiv_mul, pderiv_mul, pderiv_pow, pderiv_X_of_ne (by decide : (2 : Fin 3) ≠ 0),
       mul_zero, zero_mul, zero_add, pderiv_iterate_comm_one,
@@ -504,7 +433,7 @@ private lemma starStdH3_pbw_ordered (a b c d e : ℕ) :
 /-! ### Section 3: Intertwiner $T = \exp(-\frac{1}{2} z \partial_x \partial_y)$ & Weyl Star Product -/
 
 private lemma intertwinerH3_eq_sum {N : ℕ} (f : MvPolynomial (Fin 3) ℚ)
-    (hN : f.totalDegree + 1 ≤ N) :
+    (hN : f.totalDegree + 1 ≤ N := by omega) :
     intertwinerH3 f =
       ∑ k ∈ Finset.range N,
         ((-1 / 2 : ℚ) ^ k / (k.factorial : ℚ)) •
@@ -515,31 +444,19 @@ private lemma intertwinerH3_eq_sum {N : ℕ} (f : MvPolynomial (Fin 3) ℚ)
   have hlt : f.totalDegree < k := by rw [Finset.mem_range] at hk; omega
   rw [pderiv_iterate_eq_zero_of_totalDegree_lt 1 hlt, pderiv_iterate_zero, mul_zero, smul_zero]
 
-private lemma intertwinerH3Inv_eq_sum {N : ℕ} (f : MvPolynomial (Fin 3) ℚ)
-    (hN : f.totalDegree + 1 ≤ N) :
-    intertwinerH3Inv f =
-      ∑ k ∈ Finset.range N,
-        ((1 / 2 : ℚ) ^ k / (k.factorial : ℚ)) •
-          (X 2 ^ k * (pderiv 0)^[k] ((pderiv 1)^[k] f)) := by
-  unfold intertwinerH3Inv
-  refine Finset.sum_subset (Finset.range_subset.mpr (fun _ hx => Finset.mem_range.mpr (lt_of_lt_of_le hx hN))) ?_
-  intro k _ hk
-  have hlt : f.totalDegree < k := by rw [Finset.mem_range] at hk; omega
-  rw [pderiv_iterate_eq_zero_of_totalDegree_lt 1 hlt, pderiv_iterate_zero, mul_zero, smul_zero]
-
 private lemma intertwinerH3_add (f g : MvPolynomial (Fin 3) ℚ) :
     intertwinerH3 (f + g) = intertwinerH3 f + intertwinerH3 g := by
   let N := max (f + g).totalDegree (max f.totalDegree g.totalDegree) + 1
-  rw [intertwinerH3_eq_sum (N := N) (f + g) (by omega),
-      intertwinerH3_eq_sum (N := N) f (by omega),
-      intertwinerH3_eq_sum (N := N) g (by omega), ← Finset.sum_add_distrib]
+  rw [intertwinerH3_eq_sum (N := N) (f + g),
+      intertwinerH3_eq_sum (N := N) f,
+      intertwinerH3_eq_sum (N := N) g, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [pderiv_iterate_add, pderiv_iterate_add, mul_add, smul_add]
 
 private lemma intertwinerH3_smul (a : ℚ) (f : MvPolynomial (Fin 3) ℚ) :
     intertwinerH3 (a • f) = a • intertwinerH3 f := by
   let N := max (a • f).totalDegree f.totalDegree + 1
-  rw [intertwinerH3_eq_sum (N := N) (a • f) (by omega), intertwinerH3_eq_sum (N := N) f (by omega), Finset.smul_sum]
+  rw [intertwinerH3_eq_sum (N := N) (a • f), intertwinerH3_eq_sum (N := N) f, Finset.smul_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [pderiv_iterate_smul, pderiv_iterate_smul, mul_smul_comm, smul_comm]
 
@@ -560,7 +477,7 @@ private lemma intertwinerH3_X (i : Fin 3) : intertwinerH3 (X i) = X i := by
 private lemma pderiv_intertwinerH3 (i : Fin 3) (hi : i ≠ 2) (f : MvPolynomial (Fin 3) ℚ) :
     pderiv i (intertwinerH3 f) = intertwinerH3 (pderiv i f) := by
   let N := max f.totalDegree (pderiv i f).totalDegree + 1
-  rw [intertwinerH3_eq_sum (N := N) f (by omega), intertwinerH3_eq_sum (N := N) (pderiv i f) (by omega), map_sum]
+  rw [intertwinerH3_eq_sum (N := N) f, intertwinerH3_eq_sum (N := N) (pderiv i f), map_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [Derivation.map_smul, pderiv_mul, pderiv_pow, pderiv_X_of_ne (Ne.symm hi), mul_zero, zero_mul, zero_add,
       pderiv_iterate_comm_one, pderiv_iterate_comm_one]
@@ -568,7 +485,7 @@ private lemma pderiv_intertwinerH3 (i : Fin 3) (hi : i ≠ 2) (f : MvPolynomial 
 private lemma intertwinerH3_X2_mul (f : MvPolynomial (Fin 3) ℚ) :
     intertwinerH3 (X 2 * f) = X 2 * intertwinerH3 f := by
   let N := max (X 2 * f).totalDegree f.totalDegree + 1
-  rw [intertwinerH3_eq_sum (N := N) (X 2 * f) (by omega), intertwinerH3_eq_sum (N := N) f (by omega), Finset.mul_sum]
+  rw [intertwinerH3_eq_sum (N := N) (X 2 * f), intertwinerH3_eq_sum (N := N) f, Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [pderiv_iterate_X_ne_mul (by decide : (2 : Fin 3) ≠ 1),
       pderiv_iterate_X_ne_mul (by decide : (2 : Fin 3) ≠ 0), mul_smul_comm]
@@ -799,7 +716,7 @@ private lemma intertwinerH3_inv_pair (f : MvPolynomial (Fin 3) ℚ) :
 /-! ### Section 4: Weyl Star Product `starWeylH3` & Exact Gauge Equivalence -/
 
 private lemma starWeylH3_eq_sum {N : ℕ} (f g : MvPolynomial (Fin 3) ℚ)
-    (hN : f.totalDegree + 1 ≤ N) :
+    (hN : f.totalDegree + 1 ≤ N := by omega) :
     starWeylH3 f g =
       ∑ k ∈ Finset.range N,
         ((1 / 2 : ℚ) ^ k / (k.factorial : ℚ)) •
@@ -843,9 +760,9 @@ private lemma starWeylH3_zero_left (g : MvPolynomial (Fin 3) ℚ) : starWeylH3 0
 private lemma starWeylH3_add_left (f₁ f₂ g : MvPolynomial (Fin 3) ℚ) :
     starWeylH3 (f₁ + f₂) g = starWeylH3 f₁ g + starWeylH3 f₂ g := by
   let N := max (f₁ + f₂).totalDegree (max f₁.totalDegree f₂.totalDegree) + 1
-  rw [starWeylH3_eq_sum (N := N) (f₁ + f₂) g (by omega),
-      starWeylH3_eq_sum (N := N) f₁ g (by omega),
-      starWeylH3_eq_sum (N := N) f₂ g (by omega), ← Finset.sum_add_distrib]
+  rw [starWeylH3_eq_sum (N := N) (f₁ + f₂) g,
+      starWeylH3_eq_sum (N := N) f₁ g,
+      starWeylH3_eq_sum (N := N) f₂ g, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [← smul_add, ← mul_add, ← Finset.sum_add_distrib]
   congr 2
@@ -855,7 +772,7 @@ private lemma starWeylH3_add_left (f₁ f₂ g : MvPolynomial (Fin 3) ℚ) :
 private lemma starWeylH3_smul_left (a : ℚ) (f g : MvPolynomial (Fin 3) ℚ) :
     starWeylH3 (a • f) g = a • starWeylH3 f g := by
   let N := max (a • f).totalDegree f.totalDegree + 1
-  rw [starWeylH3_eq_sum (N := N) (a • f) g (by omega), starWeylH3_eq_sum (N := N) f g (by omega), Finset.smul_sum]
+  rw [starWeylH3_eq_sum (N := N) (a • f) g, starWeylH3_eq_sum (N := N) f g, Finset.smul_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [smul_comm]
   congr 1
@@ -890,7 +807,7 @@ private lemma starWeylH3_X2_left (g : MvPolynomial (Fin 3) ℚ) :
 private lemma starWeylH3_X2_mul_left (f g : MvPolynomial (Fin 3) ℚ) :
     starWeylH3 (X 2 * f) g = X 2 * starWeylH3 f g := by
   let N := max (X 2 * f).totalDegree f.totalDegree + 1
-  rw [starWeylH3_eq_sum (N := N) (X 2 * f) g (by omega), starWeylH3_eq_sum (N := N) f g (by omega), Finset.mul_sum]
+  rw [starWeylH3_eq_sum (N := N) (X 2 * f) g, starWeylH3_eq_sum (N := N) f g, Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [mul_smul_comm]
   congr 1
@@ -905,9 +822,9 @@ private lemma starWeylH3_X2_mul_left (f g : MvPolynomial (Fin 3) ℚ) :
 private lemma pderiv_starWeylH3 (i : Fin 3) (hi : i ≠ 2) (f g : MvPolynomial (Fin 3) ℚ) :
     pderiv i (starWeylH3 f g) = starWeylH3 (pderiv i f) g + starWeylH3 f (pderiv i g) := by
   let N := max f.totalDegree (pderiv i f).totalDegree + 1
-  rw [starWeylH3_eq_sum (N := N) f g (by omega),
-      starWeylH3_eq_sum (N := N) (pderiv i f) g (by omega),
-      starWeylH3_eq_sum (N := N) f (pderiv i g) (by omega), map_sum, ← Finset.sum_add_distrib]
+  rw [starWeylH3_eq_sum (N := N) f g,
+      starWeylH3_eq_sum (N := N) (pderiv i f) g,
+      starWeylH3_eq_sum (N := N) f (pderiv i g), map_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [Derivation.map_smul, pderiv_mul, pderiv_pow, pderiv_X_of_ne (Ne.symm hi), mul_zero, zero_mul, zero_add,
       map_sum, ← smul_add, ← mul_add, ← Finset.sum_add_distrib]
@@ -1234,8 +1151,6 @@ private lemma eulerE_add (f g : MvPolynomial (Fin 2) ℚ) : eulerE (f + g) = eul
 private lemma eulerE_smul (a : ℚ) (f : MvPolynomial (Fin 2) ℚ) : eulerE (a • f) = a • eulerE f := by
   simp [eulerE]
 
-private lemma eulerE_zero : eulerE 0 = 0 := by simp [eulerE]
-
 private lemma eulerE_iterate_add (k : ℕ) (f g : MvPolynomial (Fin 2) ℚ) :
     eulerE^[k] (f + g) = eulerE^[k] f + eulerE^[k] g := by
   induction k with
@@ -1248,11 +1163,6 @@ private lemma eulerE_iterate_smul (k : ℕ) (a : ℚ) (f : MvPolynomial (Fin 2) 
   induction k with
   | zero => rfl
   | succ k ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, eulerE_smul]
-
-private lemma eulerE_iterate_zero (k : ℕ) : eulerE^[k] 0 = 0 := by
-  induction k with
-  | zero => rfl
-  | succ k ih => rw [Function.iterate_succ_apply', ih, eulerE_zero]
 
 private lemma eulerE_monomial_pow (a b : ℕ) :
     eulerE (X 0 ^ a * X 1 ^ b) = (b : ℚ) • (X 0 ^ a * X 1 ^ b) := by
@@ -1273,7 +1183,7 @@ private lemma eulerE_iterate_monomial_pow (k a b : ℕ) :
       rw [Function.iterate_succ_apply', ih, eulerE_smul, eulerE_monomial_pow, smul_smul, pow_succ]
 
 private lemma starStdAff1_eq_sum {N : ℕ} (f g : MvPolynomial (Fin 2) ℚ)
-    (hN : g.totalDegree + 1 ≤ N) :
+    (hN : g.totalDegree + 1 ≤ N := by omega) :
     starStdAff1 f g =
       ∑ k ∈ Finset.range N,
         ((-1 : ℚ) ^ k / (k.factorial : ℚ)) • (eulerE^[k] f * (pderiv 0)^[k] g) := by
@@ -1293,9 +1203,9 @@ private lemma starStdAff1_add_left (f₁ f₂ g : MvPolynomial (Fin 2) ℚ) :
 private lemma starStdAff1_add_right (f g₁ g₂ : MvPolynomial (Fin 2) ℚ) :
     starStdAff1 f (g₁ + g₂) = starStdAff1 f g₁ + starStdAff1 f g₂ := by
   let N := max (g₁ + g₂).totalDegree (max g₁.totalDegree g₂.totalDegree) + 1
-  rw [starStdAff1_eq_sum (N := N) f (g₁ + g₂) (by omega),
-      starStdAff1_eq_sum (N := N) f g₁ (by omega),
-      starStdAff1_eq_sum (N := N) f g₂ (by omega), ← Finset.sum_add_distrib]
+  rw [starStdAff1_eq_sum (N := N) f (g₁ + g₂),
+      starStdAff1_eq_sum (N := N) f g₁,
+      starStdAff1_eq_sum (N := N) f g₂, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [pderiv_iterate_add, mul_add, smul_add]
 
@@ -1309,15 +1219,9 @@ private lemma starStdAff1_smul_left (a : ℚ) (f g : MvPolynomial (Fin 2) ℚ) :
 private lemma starStdAff1_smul_right (a : ℚ) (f g : MvPolynomial (Fin 2) ℚ) :
     starStdAff1 f (a • g) = a • starStdAff1 f g := by
   let N := max (a • g).totalDegree g.totalDegree + 1
-  rw [starStdAff1_eq_sum (N := N) f (a • g) (by omega), starStdAff1_eq_sum (N := N) f g (by omega), Finset.smul_sum]
+  rw [starStdAff1_eq_sum (N := N) f (a • g), starStdAff1_eq_sum (N := N) f g, Finset.smul_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [pderiv_iterate_smul, mul_smul_comm, smul_comm]
-
-private lemma starStdAff1_zero_left (g : MvPolynomial (Fin 2) ℚ) : starStdAff1 0 g = 0 := by
-  simp [starStdAff1, eulerE_iterate_zero]
-
-private lemma starStdAff1_zero_right (f : MvPolynomial (Fin 2) ℚ) : starStdAff1 f 0 = 0 := by
-  simp [starStdAff1]
 
 private lemma starStdAff1_monomials (a b c d : ℕ) :
     starStdAff1 (X 0 ^ a * X 1 ^ b) (X 0 ^ c * X 1 ^ d) =
@@ -1457,11 +1361,6 @@ private lemma backwardDiffH_iterate_smul (j : ℕ) (a : ℚ) (g : MvPolynomial (
   | succ j ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply',
       ih, backwardDiffH_smul]
 
-private lemma backwardDiffH_iterate_zero (j : ℕ) : backwardDiffH^[j] 0 = 0 := by
-  induction j with
-  | zero => rfl
-  | succ j ih => rw [Function.iterate_succ_apply', ih, backwardDiffH_zero]
-
 private lemma newton_shiftH_eq (b : ℕ) (g : MvPolynomial (Fin 2) ℚ) :
     ∑ j ∈ Finset.range (b + 1), (Nat.choose b j : ℚ) • backwardDiffH^[j] g =
       shiftH (-(b : ℚ)) g := by
@@ -1497,7 +1396,7 @@ private lemma newton_shiftH_eq (b : ℕ) (g : MvPolynomial (Fin 2) ℚ) :
       abel
 
 private lemma starStdAff1Bidi_eq_sum {N : ℕ} (f g : MvPolynomial (Fin 2) ℚ)
-    (hN : f.totalDegree + 1 ≤ N) :
+    (hN : f.totalDegree + 1 ≤ N := by omega) :
     starStdAff1Bidi f g =
       ∑ j ∈ Finset.range N,
         (1 / (j.factorial : ℚ)) • (X 1 ^ j * (pderiv 1)^[j] f * backwardDiffH^[j] g) := by
@@ -1510,9 +1409,9 @@ private lemma starStdAff1Bidi_eq_sum {N : ℕ} (f g : MvPolynomial (Fin 2) ℚ)
 private lemma starStdAff1Bidi_add_left (f₁ f₂ g : MvPolynomial (Fin 2) ℚ) :
     starStdAff1Bidi (f₁ + f₂) g = starStdAff1Bidi f₁ g + starStdAff1Bidi f₂ g := by
   let N := max (f₁ + f₂).totalDegree (max f₁.totalDegree f₂.totalDegree) + 1
-  rw [starStdAff1Bidi_eq_sum (N := N) (f₁ + f₂) g (by omega),
-      starStdAff1Bidi_eq_sum (N := N) f₁ g (by omega),
-      starStdAff1Bidi_eq_sum (N := N) f₂ g (by omega), ← Finset.sum_add_distrib]
+  rw [starStdAff1Bidi_eq_sum (N := N) (f₁ + f₂) g,
+      starStdAff1Bidi_eq_sum (N := N) f₁ g,
+      starStdAff1Bidi_eq_sum (N := N) f₂ g, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [pderiv_iterate_add, mul_add, add_mul, smul_add]
 
@@ -1526,8 +1425,8 @@ private lemma starStdAff1Bidi_add_right (f g₁ g₂ : MvPolynomial (Fin 2) ℚ)
 private lemma starStdAff1Bidi_smul_left (a : ℚ) (f g : MvPolynomial (Fin 2) ℚ) :
     starStdAff1Bidi (a • f) g = a • starStdAff1Bidi f g := by
   let N := max (a • f).totalDegree f.totalDegree + 1
-  rw [starStdAff1Bidi_eq_sum (N := N) (a • f) g (by omega),
-      starStdAff1Bidi_eq_sum (N := N) f g (by omega), Finset.smul_sum]
+  rw [starStdAff1Bidi_eq_sum (N := N) (a • f) g,
+      starStdAff1Bidi_eq_sum (N := N) f g, Finset.smul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [pderiv_iterate_smul, mul_smul_comm, smul_mul_assoc, smul_comm]
 
@@ -1537,14 +1436,6 @@ private lemma starStdAff1Bidi_smul_right (a : ℚ) (f g : MvPolynomial (Fin 2) �
   rw [Finset.smul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [backwardDiffH_iterate_smul, mul_smul_comm, smul_comm]
-
-private lemma starStdAff1Bidi_zero_left (g : MvPolynomial (Fin 2) ℚ) :
-    starStdAff1Bidi 0 g = 0 := by
-  simp [starStdAff1Bidi]
-
-private lemma starStdAff1Bidi_zero_right (f : MvPolynomial (Fin 2) ℚ) :
-    starStdAff1Bidi f 0 = 0 := by
-  simp [starStdAff1Bidi, backwardDiffH_iterate_zero]
 
 private lemma starStdAff1Bidi_monomial_left (a b : ℕ) (g : MvPolynomial (Fin 2) ℚ) :
     starStdAff1Bidi (X 0 ^ a * X 1 ^ b) g =

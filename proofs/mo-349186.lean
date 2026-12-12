@@ -1,4 +1,6 @@
 import OMAStatements.S_mo_349186
+set_option maxHeartbeats 2000000 in
+section
 
 section
 open OMA.S_mo_349186
@@ -82,7 +84,6 @@ open OMA.S_mo_349186
 namespace Astra349186
 
 abbrev Address := ℕ × ℕ × ℕ × ℕ × ℕ
-def addr (e z j p n : ℕ) : Address := (e,z,j,p,n)
 def addrCode (q : Address) := Encodable.encode q
 def decodeAddr (v : ℕ) : Address :=
   let a := v.unpair
@@ -105,10 +106,6 @@ abbrev an (q : Address) := q.2.2.2.2
 def lowCode (e : ℕ) := addrCode (e,0,0,0,0)
 def highCode (e : ℕ) := addrCode (e,2,0,0,0)
 def markerCode (e j : ℕ) := addrCode (e,1,j,1,0)
-def bufCode (e j n : ℕ) := addrCode (e,1,j,0,n)
-def padCode (e j n : ℕ) := addrCode (e,1,j,2,n)
-def frontCode (e n : ℕ) := addrCode (e,0,0,0,n)
-
 def defaultPred (_e v : ℕ) : Bool :=
   let q := decodeAddr v
   ((az q == 0 || az q == 1 && ap q == 0) && decide (0 < an q)) ||
@@ -290,7 +287,6 @@ theorem compValidAddr (L : ComputableWellOrder) (k : Keep) (ck : Computable k) :
     (cOr (cOr (cAnd (z _ compAP 0) (ck.comp (compAE.pair (compAJ.pair compAN))))
       (cAnd (z _ compAP 1) (z _ compAN 0))) (z _ compAP 2)))
 
-set_option maxHeartbeats 2000000 in
 theorem compAddrBefore (L : ComputableWellOrder) : Computable₂ (addrBefore L.order) := by
   let left {f : Address → ℕ} (h : Computable f) : Computable (fun x : Address × Address => f x.1) := h.comp Computable.fst
   let right {f : Address → ℕ} (h : Computable f) : Computable (fun x : Address × Address => f x.2) := h.comp Computable.snd
@@ -360,93 +356,6 @@ theorem agrees_reachable {X : ComputableWellOrder} {A B : OrderData} {s} (hs : W
       exact hz1 _ (List.mem_cons_self ..)
   · exact (hs _ fh).2 endgame
 
-noncomputable def rank (A : ComputableWellOrder) (a : A.order.Domain) : Ordinal := by
-  letI := A.wellOrder
-  exact Ordinal.typein A.order.lt a
-
-theorem rank_lt (A : ComputableWellOrder) (a : A.order.Domain) : rank A a < A.orderType := by
-  letI := A.wellOrder
-  exact Ordinal.typein_lt_type _ _
-
-theorem rank_exists (A : ComputableWellOrder) {o : Ordinal} (h : o < A.orderType) :
-    ∃ a,rank A a = o := by
-  letI := A.wellOrder
-  exact Ordinal.typein_surj _ h
-
-theorem rank_lt_iff (A : ComputableWellOrder) (a b : A.order.Domain) :
-    rank A a < rank A b ↔ A.order.lt a b := by
-  letI := A.wellOrder
-  exact Ordinal.typein_lt_typein _
-
-def Permitted (X : ComputableWellOrder) (x : X.order.Domain) (h : History) :=
-  ∀ r∈h, ∃ y : X.order.Domain, y.val=r.1.1 ∧ rank X x < rank X y
-
-theorem permitted_move {X A B : ComputableWellOrder} {h : History} {x : X.order.Domain}
-    (p : Permitted X x h) (a : A.order.Domain) :
-    legalChallenge X.order A.order B.order h (x.val,true,a.val)=true := by
-  apply (legal_iff ..).mpr
-  refine ⟨x.property,fun r hr => ?_,a.property⟩
-  obtain ⟨y,hy,hlt⟩ := p r hr
-  rw [←hy]
-  exact (rank_lt_iff X x y).mp hlt
-
-theorem permitted_extend {X : ComputableWellOrder} {h : History} {x y : X.order.Domain}
-    (p : Permitted X x h) (lt : rank X y < rank X x) (side : Bool) (a b : ℕ) :
-    Permitted X y (((x.val,side,a),b)::h) := by
-  intro r hr
-  rcases List.mem_cons.mp hr with rfl|hr
-  · exact ⟨x,rfl,lt⟩
-  obtain ⟨z,e,hz⟩ := p r hr
-  exact ⟨z,e,lt.trans hz⟩
-
-theorem no_win_of_long_clock {X A B : ComputableWellOrder} (ba : B.orderType<A.orderType)
-    (bx : B.orderType<X.orderType) {s : History × Challenge → ℕ} :
-    ¬Winning X.order A.order B.order s := by
-  intro win
-  have impossible (b : B.order.Domain) : ∀ (h : History) (a : A.order.Domain) (x : X.order.Domain),
-      Follows X.order A.order B.order s h → Permitted X x h → rank X x = rank B b →
-      rank B b < rank A a →
-      (∃ r∈h, pairedElements r = (a.val,b.val)) → False := by
-    induction b using B.wellOrder.wf.induction with
-    | h b ih =>
-      intro h a x follows room hx mismatch ⟨r,hr,pr⟩
-      obtain ⟨a',ha'⟩ := rank_exists A ((rank_lt B b).trans ba)
-      let m : Challenge := (x.val,true,a'.val)
-      have legal : legalChallenge X.order A.order B.order h m=true := permitted_move room a'
-      have reply := (win _ follows).1 m legal
-      let b' : B.order.Domain := ⟨s (h,m),reply⟩
-      have follow' := Follows.next follows legal reply
-      have he := pair_ascent (agrees_reachable win follow') (m,b'.val) r
-        (List.mem_cons_self ..) (List.mem_cons_of_mem _ hr)
-      rw [pr] at he
-      change A.order.precedes (a'.val,a.val)=B.order.precedes (b'.val,b.val) at he
-      have hlt : B.order.lt b' b := by
-        change B.order.precedes _=true
-        rw [←he]
-        exact (rank_lt_iff A a' a).mp (by rw [ha']; exact mismatch)
-      have hbr := (rank_lt_iff B b' b).mpr hlt
-      obtain ⟨x',hx'⟩ := rank_exists X ((rank_lt B b').trans bx)
-      apply ih b' hlt _ a' x' follow' (permitted_extend room (by rw [hx',hx]; exact hbr) _ _ _) hx'
-        (by rw [ha']; exact hbr)
-      exact ⟨_,List.mem_cons_self ..,rfl⟩
-  obtain ⟨a,ha⟩ := rank_exists A ba
-  obtain ⟨x,hx⟩ := rank_exists X bx
-  have room : Permitted X x [] := by simp [Permitted]
-  let m : Challenge := (x.val,true,a.val)
-  have legal : legalChallenge X.order A.order B.order [] m=true := permitted_move room a
-  have reply := (win _ .start).1 m legal
-  let b : B.order.Domain := ⟨s ([],m),reply⟩
-  have follow' := Follows.next Follows.start legal reply
-  obtain ⟨x',hx'⟩ := rank_exists X ((rank_lt B b).trans bx)
-  apply impossible b _ a x' follow' (permitted_extend room (by rw [hx',hx]; exact rank_lt B b) _ _ _) hx'
-    (by rw [ha]; exact rank_lt B b)
-  exact ⟨_,List.mem_cons_self ..,rfl⟩
-
-theorem no_simplification_below_clock {X A : ComputableWellOrder} (h : A.orderType ≤ X.orderType) :
-    unsimplifiable X A := by
-  rintro ⟨B,hB,s,_,hw⟩
-  exact no_win_of_long_clock hB (hB.trans_le h) hw
-
 end Astra349186
 end
 
@@ -469,8 +378,8 @@ def natClock : ComputableWellOrder where
 
 abbrev Ready (c : ℕ) (h : History) := ∀ r∈h, c<r.1.1
 
-theorem ready_cons {d c : ℕ} {h : History} (hh : Ready c h) (hd : d<c)
-    (tag : Bool) (z r : ℕ) : Ready d (((c,tag,z),r)::h) := by
+theorem ready_cons {d c : ℕ} {h : History} (hh : Ready c h)
+    (tag : Bool) (z r : ℕ) (hd : d<c := by decide) : Ready d (((c,tag,z),r)::h) := by
   intro p hp
   rcases List.mem_cons.mp hp with rfl|hp
   · exact hd
@@ -535,7 +444,7 @@ theorem pred_synch {A B : OrderData} {s} (win : Winning natClock.order A B s)
     have pv := matched_a s h 1 v.val
     refine ⟨v',(matched_rel win fh' pv (matched_old p)).symm.trans hva,?_⟩
     intro u hu
-    obtain ⟨ha,fh''⟩ := stepB win fh' (ready_cons hc (by decide : 0<1) _ _ _) u
+    obtain ⟨ha,fh''⟩ := stepB win fh' (ready_cons hc _ _ _ (by decide : 0<1)) u
     have pu := matched_b s (play s h 1 true v.val) 0 u.val
     exact hv ⟨_,ha⟩ ⟨(matched_rel win fh'' (matched_old pv) pu).trans hu.1,
       (matched_rel win fh'' pu (matched_old (matched_old p))).trans hu.2⟩
@@ -545,7 +454,7 @@ theorem pred_synch {A B : OrderData} {s} (win : Winning natClock.order A B s)
     have pv := matched_b s h 1 v.val
     refine ⟨v',(matched_rel win fh' pv (matched_old p)).trans hvb,?_⟩
     intro u hu
-    obtain ⟨hb,fh''⟩ := stepA win fh' (ready_cons hc (by decide : 0<1) _ _ _) u
+    obtain ⟨hb,fh''⟩ := stepA win fh' (ready_cons hc _ _ _ (by decide : 0<1)) u
     have pu := matched_a s (play s h 1 false v.val) 0 u.val
     exact hv ⟨_,hb⟩ ⟨(matched_rel win fh'' (matched_old pv) pu).symm.trans hu.1,
       (matched_rel win fh'' pu (matched_old (matched_old p))).symm.trans hu.2⟩
@@ -616,17 +525,8 @@ theorem between_cell (L : ComputableWellOrder) (f : Keep) {e j p n t m : ℕ} {z
   have backward : L.order.precedes (z.2.2.1,j)=true := by grind
   exact asymmetry L hj hjz forward backward
 
-theorem front_pred (L : ComputableWellOrder) (f : Keep) (e n : ℕ) (hn : 0<n) :
-    hasPredQ L.order f (e,0,0,0,n) := by
-  refine ⟨(e,0,0,0,n-1),by simp [V,validAddr,ae,az,aj,ap,an],by simp [R,addrBefore,ae,az,aj,ap,an]; omega,?_⟩
-  intro z hz hh
-  obtain ⟨h1,h2⟩ := hh
-  rw [r_iff] at h1 h2
-  simp only [ae,az,aj,ap,an] at h1 h2
-  omega
-
 theorem cell_pred_same (L : ComputableWellOrder) (f : Keep) {e j p n : ℕ}
-    (hj : L.order.contains j=true) (hp : 0<n) (hv : V L.order f (e,1,j,p,n-1)) :
+    (hj : L.order.contains j=true) (hv : V L.order f (e,1,j,p,n-1)) (hp : 0<n := by omega) :
     hasPredQ L.order f (e,1,j,p,n) := by
   refine ⟨(e,1,j,p,n-1),hv,by simp [R,addrBefore,ae,az,aj,ap,an]; omega,?_⟩
   intro z hz ⟨hl,hr⟩
@@ -686,9 +586,7 @@ theorem buffer_zero_no_pred (L : ComputableWellOrder) (f : Keep) {e j : ℕ} :
     have hjq : L.order.contains q.2.2.1=true := by grind
     let z : Address := (e,1,q.2.2.1,2,an q+1)
     apply immediate z (by simp [z,V,validAddr,ae,az,aj,ap,an,hjq])
-    constructor
-    · rw [r_iff]; simp only [z,ae,az,aj,ap,an]; grind
-    · rw [r_iff]; simp only [z,ae,az,aj,ap,an]; grind
+    constructor <;> (rw [r_iff]; simp only [z,ae,az,aj,ap,an]; grind)
 
 end Astra349186
 end
@@ -703,16 +601,6 @@ def stage (e n : ℕ) : Option ℕ := evaln n (ofNat Nat.Partrec.Code e) e
 
 def keep (pred : ℕ → ℕ → Bool) (e j n : ℕ) : Bool :=
   (stage e n).elim true fun v => pred e v.unpair.2.unpair.2 || decide (j ≠ v.unpair.1)
-
-theorem keep_zero (pred : ℕ → ℕ → Bool) (e j : ℕ) : keep pred e j 0 = true := by simp [keep,stage,evaln]
-
-theorem keep_down {pred : ℕ → ℕ → Bool} {e j m n : ℕ} (le : m ≤ n) (h : keep pred e j n = true) :
-    keep pred e j m = true := by
-  cases hm : stage e m with
-  | none => simp [keep,hm]
-  | some v =>
-    have hn : stage e n = some v := evaln_mono le hm
-    simpa [keep,hm,hn] using h
 
 theorem keep_computable {pred : ℕ → ℕ → Bool} (hc : Computable₂ pred) :
     Computable (fun p : ℕ × ℕ × ℕ => keep pred p.1 p.2.1 p.2.2) := by
@@ -800,7 +688,7 @@ def crossReply (s : History × Challenge → ℕ) (lo hi mJ mK : ℕ) :=
 private theorem anchor_follows {A B : OrderData} {s} (win : Winning natClock.order A B s)
     (lo hi : A.Domain) : Follows natClock.order A B s (anchors s lo.val hi.val) := by
   have h0 : Ready 5 [] := by simp [Ready]
-  exact (stepA win (stepA win .start h0 lo).2 (ready_cons h0 (by decide : 4<5) _ _ _) hi).2
+  exact (stepA win (stepA win .start h0 lo).2 (ready_cons h0 _ _ _ (by decide : 4<5)) hi).2
 
 private theorem anchor_ready (s lo hi) : Ready 3 (anchors s lo hi) := by
   simp [Ready,anchors,play]
@@ -835,7 +723,7 @@ theorem cross_constraint {A B : OrderData} {s} (win : Winning natClock.order A B
   have hc : Ready 3 h := anchor_ready s lo.val hi.val
   have xj := stepA win anchor hc j
   have xk := stepA win anchor hc k
-  have roomk : Ready 2 (play s h 3 true k.val) := ready_cons hc (by decide) _ _ _
+  have roomk : Ready 2 (play s h 3 true k.val) := ready_cons hc _ _ _
   have cross := stepB win xk.2 roomk (⟨bj,xj.1⟩ : B.Domain)
   let lo' := reply s [] 5 true lo.val
   let hi' := reply s (play s [] 5 true lo.val) 4 true hi.val
@@ -846,8 +734,8 @@ theorem cross_constraint {A B : OrderData} {s} (win : Winning natClock.order A B
   have px : matched (play s (play s h 3 true k.val) 2 false bj) (crossReply s lo.val hi.val j.val k.val) bj := matched_b ..
   have logood := (matched_rel win xj.2 (matched_old plo) pj).symm.trans lj
   have higood := (matched_rel win xj.2 pj (matched_old phi)).symm.trans jh
-  have rj : Ready 1 (play s h 3 true j.val) := ready_cons hc (by decide) _ _ _
-  have rx : Ready 1 (play s (play s h 3 true k.val) 2 false bj) := ready_cons roomk (by decide) _ _ _
+  have rj : Ready 1 (play s h 3 true j.val) := ready_cons hc _ _ _
+  have rx : Ready 1 (play s (play s h 3 true k.val) 2 false bj) := ready_cons roomk _ _ _
   exact ⟨cross.1,(matched_rel win cross.2 (matched_old (matched_old plo)) px).trans logood,
     (matched_rel win cross.2 px (matched_old (matched_old phi))).trans higood,
     (matched_rel win cross.2 px (matched_old pk)).trans rev,
@@ -978,14 +866,14 @@ theorem stable_block {L : ComputableWellOrder} {e q p n : ℕ}
   · cases n with
     | zero => simp [defaultPred,decode_addr,az,ap,an,buffer_zero_no_pred L arenaKeep]
     | succ n =>
-      have hp := cell_pred_same L arenaKeep (e:=e) (p:=0) (n:=n+1) hq (by omega)
+      have hp := cell_pred_same L arenaKeep (e:=e) (p:=0) (n:=n+1) hq
         (by simp [V,validAddr,hq,inf])
       simp [defaultPred,decode_addr,az,ap,an,hp]
   · simp [defaultPred,decode_addr,az,ap,an,marker_inf L arenaKeep hq inf]
   · cases n with
     | zero => simp [defaultPred,decode_addr,az,ap,an,padding_zero_pred L arenaKeep hq]
     | succ n =>
-      have hp := cell_pred_same L arenaKeep (e:=e) (p:=2) (n:=n+1) hq (by omega)
+      have hp := cell_pred_same L arenaKeep (e:=e) (p:=2) (n:=n+1) hq
         (by simp [V,validAddr,hq])
       simp [defaultPred,decode_addr,az,ap,an,hp]
 
@@ -1367,10 +1255,10 @@ theorem diagonal_lower (L B : ComputableWellOrder)
 end Astra349186
 end
 
-
 section
 open OMA.S_mo_349186
 namespace Astra349186.Five
+open Astra349186 (PredAt)
 
 def fiveData : OrderData := ⟨fun n => decide (n<5),fun p => decide (p.1 < p.2)⟩
 def fiveClock : ComputableWellOrder where
@@ -1387,8 +1275,8 @@ def fiveClock : ComputableWellOrder where
 
 def Free (c : ℕ) (h : History) := c<5 ∧ Ready c h
 
-theorem free_cons {d c : ℕ} {h : History} (hh : Free c h) (hd : d<c)
-    (tag : Bool) (z r : ℕ) : Free d (((c,tag,z),r)::h) := by
+theorem free_cons {d c : ℕ} {h : History} (hh : Free c h)
+    (tag : Bool) (z r : ℕ) (hd : d<c := by decide) : Free d (((c,tag,z),r)::h) := by
   refine ⟨hd.trans hh.1,?_⟩
   intro p hp
   rcases List.mem_cons.mp hp with rfl|hp
@@ -1422,10 +1310,6 @@ theorem matched_rel {A B : OrderData} {s h a b a' b'} (win : Winning fiveClock.o
   obtain ⟨t,ht,et⟩ := q
   simpa [er,et] using pair_ascent (agrees_reachable win fh) r t hr ht
 
-def PredAt (A : OrderData) (a : ℕ) :=
-  ∃ v : A.Domain, A.precedes (v.val,a)=true ∧
-    ∀ u : A.Domain, ¬(A.precedes (v.val,u.val)=true ∧ A.precedes (u.val,a)=true)
-
 theorem pred_synch {A B : OrderData} {s} (win : Winning fiveClock.order A B s)
     {h a b} (fh : Follows fiveClock.order A B s h) (hc : Free 1 h) (p : matched h a b) :
     PredAt A a ↔ PredAt B b := by
@@ -1436,7 +1320,7 @@ theorem pred_synch {A B : OrderData} {s} (win : Winning fiveClock.order A B s)
     have pv := matched_a s h 1 v.val
     refine ⟨v',(matched_rel win fh' pv (matched_old p)).symm.trans hva,?_⟩
     intro u hu
-    obtain ⟨ha,fh''⟩ := stepB win fh' (free_cons hc (by decide : 0<1) _ _ _) u
+    obtain ⟨ha,fh''⟩ := stepB win fh' (free_cons hc _ _ _ (by decide : 0<1)) u
     have pu := matched_b s (play s h 1 true v.val) 0 u.val
     exact hv ⟨_,ha⟩ ⟨(matched_rel win fh'' (matched_old pv) pu).trans hu.1,
       (matched_rel win fh'' pu (matched_old (matched_old p))).trans hu.2⟩
@@ -1446,7 +1330,7 @@ theorem pred_synch {A B : OrderData} {s} (win : Winning fiveClock.order A B s)
     have pv := matched_b s h 1 v.val
     refine ⟨v',(matched_rel win fh' pv (matched_old p)).trans hvb,?_⟩
     intro u hu
-    obtain ⟨hb,fh''⟩ := stepA win fh' (free_cons hc (by decide : 0<1) _ _ _) u
+    obtain ⟨hb,fh''⟩ := stepA win fh' (free_cons hc _ _ _ (by decide : 0<1)) u
     have pu := matched_a s (play s h 1 false v.val) 0 u.val
     exact hv ⟨_,hb⟩ ⟨(matched_rel win fh'' (matched_old pv) pu).symm.trans hu.1,
       (matched_rel win fh'' pu (matched_old (matched_old p))).symm.trans hu.2⟩
@@ -1459,7 +1343,6 @@ def markImage (s : History × Challenge → ℕ) (lo hi m : ℕ) :=
 
 def crossReply (s : History × Challenge → ℕ) (lo hi mJ mK : ℕ) :=
   reply s (play s (anchors s lo hi) 3 true mK) 2 false (markImage s lo hi mJ)
-
 
 section
 variable {α : Type*} [Primcodable α] {s : History × Challenge → ℕ}
@@ -1535,13 +1418,13 @@ theorem simulation_event (L B : ComputableWellOrder) {s : History × Challenge �
       simpa [inspectMove,rr] using hv
     exact ⟨_,_,(reversed_iff ..).mp rr, freeze_of_output defaultPred (hp.symm ▸ ev)⟩
 
-
 end Astra349186.Five
 end
 
 section
 open OMA.S_mo_349186
 namespace Astra349186.Five
+open Astra349186 (PredAt)
 
 private theorem anchor_follows {A B : OrderData} {s} (win : Winning fiveClock.order A B s)
     (lo hi : A.Domain) : Follows fiveClock.order A B s (anchors s lo.val hi.val) := by
@@ -1570,7 +1453,7 @@ theorem cross_constraint {A B : OrderData} {s} (win : Winning fiveClock.order A 
   have hc : Free 3 h := anchor_ready s lo.val hi.val
   have xj := stepA win anchor hc j
   have xk := stepA win anchor hc k
-  have roomk : Free 2 (play s h 3 true k.val) := free_cons hc (by decide) _ _ _
+  have roomk : Free 2 (play s h 3 true k.val) := free_cons hc _ _ _
   have cross := stepB win xk.2 roomk (⟨bj,xj.1⟩ : B.Domain)
   let hi' := reply s [] 4 true hi.val
   have phi : matched h hi.val hi' := matched_a ..
@@ -1578,8 +1461,8 @@ theorem cross_constraint {A B : OrderData} {s} (win : Winning fiveClock.order A 
   have pk : matched (play s h 3 true k.val) k.val bk := matched_a ..
   have px : matched (play s (play s h 3 true k.val) 2 false bj) (crossReply s lo.val hi.val j.val k.val) bj := matched_b ..
   have higood := (matched_rel win xj.2 pj (matched_old phi)).symm.trans jh
-  have rj : Free 1 (play s h 3 true j.val) := free_cons hc (by decide) _ _ _
-  have rx : Free 1 (play s (play s h 3 true k.val) 2 false bj) := free_cons roomk (by decide) _ _ _
+  have rj : Free 1 (play s h 3 true j.val) := free_cons hc _ _ _
+  have rx : Free 1 (play s (play s h 3 true k.val) 2 false bj) := free_cons roomk _ _ _
   exact ⟨cross.1,
     (matched_rel win cross.2 px (matched_old (matched_old phi))).trans higood,
     (matched_rel win cross.2 px (matched_old pk)).trans rev,
@@ -1639,34 +1522,18 @@ theorem diagonal_lower (L B : ComputableWellOrder)
   obtain ⟨j,k,rev,fr⟩ := h (required_reversal win e small)
   exact arena_contradiction win rev fr
 
-
-theorem type_five : fiveClock.orderType = 5 := by
-  letI := fiveClock.wellOrder
-  let equiv : fiveClock.order.Domain ≃ Fin 5 :=
-    {toFun := fun a => ⟨a.val,of_decide_eq_true a.property⟩
-     invFun := fun i => ⟨i.val,decide_eq_true i.isLt⟩
-     left_inv := fun _ => rfl
-     right_inv := fun _ => rfl}
-  let rel : fiveClock.order.lt ≃r (fun a b : Fin 5 => a < b) :=
-    ⟨equiv,by intro a b; change (a.val<b.val) ↔ decide (a.val<b.val)=true; simp⟩
-  exact rel.ordinalType_congr.trans (Ordinal.type_fin 5)
-
 end Astra349186.Five
 end
 
 section
 open OMA.S_mo_349186
 namespace Astra349186.Five
+open Astra349186 (PredAt)
 
 theorem cofinal :
     ∀ b : Ordinal, b < churchKleene → ∃ B : ComputableWellOrder,
       b < B.orderType ∧ B.orderType < churchKleene ∧ unsimplifiable fiveClock B := by
   exact fixed_clock_reduction fiveClock (fun L => ⟨presentedArena L, fun B win => diagonal_lower L B win⟩)
-
-theorem five_exact : ∃ X : ComputableWellOrder, X.orderType = 5 ∧
-    ∀ b : Ordinal, b < churchKleene → ∃ B : ComputableWellOrder,
-      b < B.orderType ∧ B.orderType < churchKleene ∧ unsimplifiable X B :=
-  ⟨fiveClock,type_five,cofinal⟩
 
 end Astra349186.Five
 end

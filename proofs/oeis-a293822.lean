@@ -123,7 +123,7 @@ lemma const_of_fix (v : Fin 5 → ℕ) (k : Fin 5) (hk : k ≠ 0) (h : ∀ i, v 
     intro i; fin_cases i <;> simp <;> omega
 
 open Classical in
-lemma fix_k (n : ℕ) (hn : 1 ≤ n) (k : Fin 5) (hk : k ≠ 0) :
+lemma fix_k (n : ℕ) (hn : 1 ≤ n) (k : Fin 5) (hk : k ≠ 0 := by decide) :
     fixCount n (Multiplicative.ofAdd k) = if 5 ∣ n then 1 else 0 := by
   unfold fixCount
   have key : ∀ x : X n, (Multiplicative.ofAdd k : G) • x = x → ∀ i, 5 * x.1 i = n := by
@@ -172,9 +172,6 @@ lemma card_filter_prod {α β : Type*} (A : Finset α) (B : Finset β) (P : α �
     [DecidablePred P] : ((A ×ˢ B).filter P).card = ∑ a ∈ A, (B.filter (fun b => P (a, b))).card := by
   rw [card_filter, sum_product]
   simp only [card_filter]
-
-def D3N (s : ℕ) : Finset (ℕ × ℕ × ℕ) :=
-  (range (s + 1) ×ˢ range (s + 1) ×ˢ range (s + 1)).filter (fun t => t.1 + t.2.1 + t.2.2 ≤ s)
 
 def D4N (s : ℕ) : Finset (ℕ × ℕ × ℕ × ℕ) :=
   (range (s + 1) ×ˢ range (s + 1) ×ˢ range (s + 1) ×ˢ range (s + 1)).filter
@@ -363,8 +360,8 @@ lemma burnside (n : ℕ) (hn : 1 ≤ n) : Fintype.card (MulAction.orbitRel.Quoti
     (Fintype.sum_equiv Multiplicative.ofAdd _ _ (fun _ => rfl)).symm
   rw [hG] at hb
   simp only [hfix] at hb
-  rw [hsum, Fin.sum_univ_five, fix_zero_eq, fix_k n hn 1 (by decide), fix_k n hn 2 (by decide),
-    fix_k n hn 3 (by decide), fix_k n hn 4 (by decide)] at hb
+  rw [hsum, Fin.sum_univ_five, fix_zero_eq, fix_k n hn 1, fix_k n hn 2,
+    fix_k n hn 3, fix_k n hn 4] at hb
   change _ = Fintype.card (MulAction.orbitRel.Quotient G (X n)) * 5 at hb
   omega
 
@@ -432,7 +429,7 @@ lemma a_eq_F (N : ℕ) : (a N : ℚ) = F N := by
       rw [hM, e1, e2, e3, e4] at hq
       linear_combination hq / 120
 
-lemma F_val (p c : ℕ) (hc : 5 ≤ c) : F (10 * p + c) =
+lemma F_val (p c : ℕ) (hc : 5 ≤ c := by norm_num) : F (10 * p + c) =
     ((((10 * p + c : ℕ) : ℚ) - 1) * ((10 * p + c : ℕ) - 2) * ((10 * p + c : ℕ) - 3) * ((10 * p + c : ℕ) - 4)
       - 5 * (((5 * p + c / 2 : ℕ) : ℚ) * ((5 * p + c / 2 : ℕ) - 1) * ((5 * p + c / 2 : ℕ) - 2) *
         ((5 * p + c / 2 : ℕ) - 3)) + 96 * (if 5 ∣ 10 * p + c then 1 else 0)) / 120 := by
@@ -472,52 +469,52 @@ lemma F21 : F 21 = 759 := by norm_num [F]
 lemma F22 : F 22 = 867 := by norm_num [F]
 
 lemma rec0 (p : ℕ) : F (10 * p + 23) - 4 * F (10 * p + 21) + 6 * F (10 * p + 19) - F (10 * p + 18) - 4 * F (10 * p + 17) + 4 * F (10 * p + 16) + F (10 * p + 15) - 6 * F (10 * p + 14) + 4 * F (10 * p + 12) - F (10 * p + 10) = 0 := by
-  rw [F_val p 23 (by norm_num), F_val p 21 (by norm_num), F_val p 19 (by norm_num), F_val p 18 (by norm_num), F_val p 17 (by norm_num), F_val p 16 (by norm_num), F_val p 15 (by norm_num), F_val p 14 (by norm_num), F_val p 12 (by norm_num), F_val p 10 (by norm_num)]
+  rw [F_val p 23, F_val p 21, F_val p 19, F_val p 18, F_val p 17, F_val p 16, F_val p 15, F_val p 14, F_val p 12, F_val p 10]
   simp only [ite_ten, Nat.reduceDiv]
   norm_num <;> push_cast <;> ring
 
 lemma rec1 (p : ℕ) : F (10 * p + 24) - 4 * F (10 * p + 22) + 6 * F (10 * p + 20) - F (10 * p + 19) - 4 * F (10 * p + 18) + 4 * F (10 * p + 17) + F (10 * p + 16) - 6 * F (10 * p + 15) + 4 * F (10 * p + 13) - F (10 * p + 11) = 0 := by
-  rw [F_val p 24 (by norm_num), F_val p 22 (by norm_num), F_val p 20 (by norm_num), F_val p 19 (by norm_num), F_val p 18 (by norm_num), F_val p 17 (by norm_num), F_val p 16 (by norm_num), F_val p 15 (by norm_num), F_val p 13 (by norm_num), F_val p 11 (by norm_num)]
+  rw [F_val p 24, F_val p 22, F_val p 20, F_val p 19, F_val p 18, F_val p 17, F_val p 16, F_val p 15, F_val p 13, F_val p 11]
   simp only [ite_ten, Nat.reduceDiv]
   norm_num <;> push_cast <;> ring
 
 lemma rec2 (p : ℕ) : F (10 * p + 25) - 4 * F (10 * p + 23) + 6 * F (10 * p + 21) - F (10 * p + 20) - 4 * F (10 * p + 19) + 4 * F (10 * p + 18) + F (10 * p + 17) - 6 * F (10 * p + 16) + 4 * F (10 * p + 14) - F (10 * p + 12) = 0 := by
-  rw [F_val p 25 (by norm_num), F_val p 23 (by norm_num), F_val p 21 (by norm_num), F_val p 20 (by norm_num), F_val p 19 (by norm_num), F_val p 18 (by norm_num), F_val p 17 (by norm_num), F_val p 16 (by norm_num), F_val p 14 (by norm_num), F_val p 12 (by norm_num)]
+  rw [F_val p 25, F_val p 23, F_val p 21, F_val p 20, F_val p 19, F_val p 18, F_val p 17, F_val p 16, F_val p 14, F_val p 12]
   simp only [ite_ten, Nat.reduceDiv]
   norm_num <;> push_cast <;> ring
 
 lemma rec3 (p : ℕ) : F (10 * p + 26) - 4 * F (10 * p + 24) + 6 * F (10 * p + 22) - F (10 * p + 21) - 4 * F (10 * p + 20) + 4 * F (10 * p + 19) + F (10 * p + 18) - 6 * F (10 * p + 17) + 4 * F (10 * p + 15) - F (10 * p + 13) = 0 := by
-  rw [F_val p 26 (by norm_num), F_val p 24 (by norm_num), F_val p 22 (by norm_num), F_val p 21 (by norm_num), F_val p 20 (by norm_num), F_val p 19 (by norm_num), F_val p 18 (by norm_num), F_val p 17 (by norm_num), F_val p 15 (by norm_num), F_val p 13 (by norm_num)]
+  rw [F_val p 26, F_val p 24, F_val p 22, F_val p 21, F_val p 20, F_val p 19, F_val p 18, F_val p 17, F_val p 15, F_val p 13]
   simp only [ite_ten, Nat.reduceDiv]
   norm_num <;> push_cast <;> ring
 
 lemma rec4 (p : ℕ) : F (10 * p + 27) - 4 * F (10 * p + 25) + 6 * F (10 * p + 23) - F (10 * p + 22) - 4 * F (10 * p + 21) + 4 * F (10 * p + 20) + F (10 * p + 19) - 6 * F (10 * p + 18) + 4 * F (10 * p + 16) - F (10 * p + 14) = 0 := by
-  rw [F_val p 27 (by norm_num), F_val p 25 (by norm_num), F_val p 23 (by norm_num), F_val p 22 (by norm_num), F_val p 21 (by norm_num), F_val p 20 (by norm_num), F_val p 19 (by norm_num), F_val p 18 (by norm_num), F_val p 16 (by norm_num), F_val p 14 (by norm_num)]
+  rw [F_val p 27, F_val p 25, F_val p 23, F_val p 22, F_val p 21, F_val p 20, F_val p 19, F_val p 18, F_val p 16, F_val p 14]
   simp only [ite_ten, Nat.reduceDiv]
   norm_num <;> push_cast <;> ring
 
 lemma rec5 (p : ℕ) : F (10 * p + 28) - 4 * F (10 * p + 26) + 6 * F (10 * p + 24) - F (10 * p + 23) - 4 * F (10 * p + 22) + 4 * F (10 * p + 21) + F (10 * p + 20) - 6 * F (10 * p + 19) + 4 * F (10 * p + 17) - F (10 * p + 15) = 0 := by
-  rw [F_val p 28 (by norm_num), F_val p 26 (by norm_num), F_val p 24 (by norm_num), F_val p 23 (by norm_num), F_val p 22 (by norm_num), F_val p 21 (by norm_num), F_val p 20 (by norm_num), F_val p 19 (by norm_num), F_val p 17 (by norm_num), F_val p 15 (by norm_num)]
+  rw [F_val p 28, F_val p 26, F_val p 24, F_val p 23, F_val p 22, F_val p 21, F_val p 20, F_val p 19, F_val p 17, F_val p 15]
   simp only [ite_ten, Nat.reduceDiv]
   norm_num <;> push_cast <;> ring
 
 lemma rec6 (p : ℕ) : F (10 * p + 29) - 4 * F (10 * p + 27) + 6 * F (10 * p + 25) - F (10 * p + 24) - 4 * F (10 * p + 23) + 4 * F (10 * p + 22) + F (10 * p + 21) - 6 * F (10 * p + 20) + 4 * F (10 * p + 18) - F (10 * p + 16) = 0 := by
-  rw [F_val p 29 (by norm_num), F_val p 27 (by norm_num), F_val p 25 (by norm_num), F_val p 24 (by norm_num), F_val p 23 (by norm_num), F_val p 22 (by norm_num), F_val p 21 (by norm_num), F_val p 20 (by norm_num), F_val p 18 (by norm_num), F_val p 16 (by norm_num)]
+  rw [F_val p 29, F_val p 27, F_val p 25, F_val p 24, F_val p 23, F_val p 22, F_val p 21, F_val p 20, F_val p 18, F_val p 16]
   simp only [ite_ten, Nat.reduceDiv]
   norm_num <;> push_cast <;> ring
 
 lemma rec7 (p : ℕ) : F (10 * p + 30) - 4 * F (10 * p + 28) + 6 * F (10 * p + 26) - F (10 * p + 25) - 4 * F (10 * p + 24) + 4 * F (10 * p + 23) + F (10 * p + 22) - 6 * F (10 * p + 21) + 4 * F (10 * p + 19) - F (10 * p + 17) = 0 := by
-  rw [F_val p 30 (by norm_num), F_val p 28 (by norm_num), F_val p 26 (by norm_num), F_val p 25 (by norm_num), F_val p 24 (by norm_num), F_val p 23 (by norm_num), F_val p 22 (by norm_num), F_val p 21 (by norm_num), F_val p 19 (by norm_num), F_val p 17 (by norm_num)]
+  rw [F_val p 30, F_val p 28, F_val p 26, F_val p 25, F_val p 24, F_val p 23, F_val p 22, F_val p 21, F_val p 19, F_val p 17]
   simp only [ite_ten, Nat.reduceDiv]
   norm_num <;> push_cast <;> ring
 
 lemma rec8 (p : ℕ) : F (10 * p + 31) - 4 * F (10 * p + 29) + 6 * F (10 * p + 27) - F (10 * p + 26) - 4 * F (10 * p + 25) + 4 * F (10 * p + 24) + F (10 * p + 23) - 6 * F (10 * p + 22) + 4 * F (10 * p + 20) - F (10 * p + 18) = 0 := by
-  rw [F_val p 31 (by norm_num), F_val p 29 (by norm_num), F_val p 27 (by norm_num), F_val p 26 (by norm_num), F_val p 25 (by norm_num), F_val p 24 (by norm_num), F_val p 23 (by norm_num), F_val p 22 (by norm_num), F_val p 20 (by norm_num), F_val p 18 (by norm_num)]
+  rw [F_val p 31, F_val p 29, F_val p 27, F_val p 26, F_val p 25, F_val p 24, F_val p 23, F_val p 22, F_val p 20, F_val p 18]
   simp only [ite_ten, Nat.reduceDiv]
   norm_num <;> push_cast <;> ring
 
 lemma rec9 (p : ℕ) : F (10 * p + 32) - 4 * F (10 * p + 30) + 6 * F (10 * p + 28) - F (10 * p + 27) - 4 * F (10 * p + 26) + 4 * F (10 * p + 25) + F (10 * p + 24) - 6 * F (10 * p + 23) + 4 * F (10 * p + 21) - F (10 * p + 19) = 0 := by
-  rw [F_val p 32 (by norm_num), F_val p 30 (by norm_num), F_val p 28 (by norm_num), F_val p 27 (by norm_num), F_val p 26 (by norm_num), F_val p 25 (by norm_num), F_val p 24 (by norm_num), F_val p 23 (by norm_num), F_val p 21 (by norm_num), F_val p 19 (by norm_num)]
+  rw [F_val p 32, F_val p 30, F_val p 28, F_val p 27, F_val p 26, F_val p 25, F_val p 24, F_val p 23, F_val p 21, F_val p 19]
   simp only [ite_ten, Nat.reduceDiv]
   norm_num <;> push_cast <;> ring
 

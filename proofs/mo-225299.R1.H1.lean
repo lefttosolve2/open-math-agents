@@ -3,7 +3,6 @@ import OMAReductions.R_mo_225299_R1
 /-!
 # Lower-tail deviations for exponential weights on a branching tree
 
-Credit: @Interne52105110.
 
 Two independent subtrees give a two-block multiplication inequality. Padding
 by two root edges yields a subadditive sequence and hence a limiting exponent.
@@ -357,87 +356,11 @@ theorem exp_sum_int {Ω ι : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   rw [hi.mgf_sum hm s]
   exact prod_pos (fun i hin => mgf_pos (ht i hin))
 
-theorem dominated_exp_int {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    {X Y : Ω → ℝ} (hX : Measurable X) {t : ℝ} (ht : 0 ≤ t) (hXY : X ≤ᵐ[μ] Y)
-    (hy : Integrable (fun ω => exp (t * Y ω)) μ) :
-    Integrable (fun ω => exp (t * X ω)) μ := by
-  refine hy.mono_nonneg ((hX.const_mul t).exp.aestronglyMeasurable)
-    (Eventually.of_forall (fun _ => (exp_pos _).le)) ?_
-  filter_upwards [hXY] with ω hw using exp_monotone (mul_le_mul_of_nonneg_left hw ht)
-
-theorem cost_int {r t : ℝ} (hr : 0 < r) (ht : t < r) (z : Fin d) (n : ℕ) :
-    Integrable (fun w => exp (t * cost z n w)) (iid d (expMeasure r)) := by
-  let _ : IsProbabilityMeasure (expMeasure r) := isProbabilityMeasure_expMeasure hr
-  let P := iid d (expMeasure r)
-  have he (e : Edge d) : MeasurePreserving (fun w : Edge d → ℝ => w e) P (expMeasure r) :=
-    measurePreserving_eval_infinitePi _ _
-  have hind : iIndepFun (fun (e : Edge d) (w : Edge d → ℝ) => w e) P :=
-    iIndepFun_infinitePi (X := fun _ x => x) (fun _ => measurable_id)
-  obtain ⟨T,htree⟩ := candidates_nonempty z n
-  by_cases ht0 : 0 ≤ t
-  · apply dominated_exp_int (Y := (∑ e ∈ T, (fun w : Edge d → ℝ => w e)))
-      (continuous_cost z n).measurable ht0
-    · exact Eventually.of_forall (fun w => by simpa [Finset.sum_apply] using cost_le z htree w)
-    · apply exp_sum_int hind (fun e => measurable_pi_apply e)
-      intro e _
-      exact (he e).integrable_comp_of_integrable (exp_int hr ht)
-  · have hpos : ∀ᵐ w ∂P, ∀ e, 0 ≤ w e := ae_all_iff.mpr (fun e =>
-      (he e).quasiMeasurePreserving.ae (exp_ae_nonneg r))
-    apply (integrable_const (1 : ℝ)).mono_nonneg
-      (((continuous_cost z n).measurable.const_mul t).exp.aestronglyMeasurable)
-      (Eventually.of_forall (fun _ => (exp_pos _).le))
-    filter_upwards [hpos] with w hw
-    exact exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (le_of_not_ge ht0) (cost_nonneg z n hw))
-
-theorem deriv_F_zero {r : ℝ} (hr : 0 < r) (z : Fin d) (n : ℕ) :
-    HasDerivAt (F z (expMeasure r) n) (∫ w, cost z n w ∂iid d (expMeasure r)) 0 := by
-  let _ : IsProbabilityMeasure (expMeasure r) := isProbabilityMeasure_expMeasure hr
-  have hh : 0 ∈ interior (integrableExpSet (cost z n) (iid d (expMeasure r))) :=
-    mem_interior_iff_mem_nhds.mpr (mem_of_superset (Iio_mem_nhds hr) (fun t ht => cost_int hr ht z n))
-  unfold F
-  have hd := (analyticAt_cgf hh).differentiableAt.hasDerivAt
-  rw [deriv_cgf_zero hh] at hd
-  simpa using hd
-
 noncomputable def piece (z : Fin d) (sz : Fin d → ℕ) (i : Side d) (u : Source d) : ℝ :=
   term z sz i (u i)
 
 theorem measurable_piece (z : Fin d) (sz : Fin d → ℕ) (i : Side d) :
     Measurable (piece z sz i) := (term_continuous z sz i).measurable.comp (measurable_pi_apply i)
-
-theorem piece_left_mgf {r t : ℝ} (hr : 0 < r) (ht : t < r) (z j : Fin d) (sz : Fin d → ℕ) :
-    mgf (piece z sz (.inl j)) (sources d (expMeasure r)) t = r/(r-t) := by
-  let _ := isProbabilityMeasure_expMeasure hr
-  let ν := expMeasure r
-  have hp := (measurePreserving_eval_infinitePi (fun _ : Unit => ν) ()).comp
-    (measurePreserving_eval_infinitePi (fun i : Side d => Measure.infinitePi (fun _ : Domain i => ν))
-      (Sum.inl j))
-  exact (mgf_preserving hp measurable_id t).trans (exp_mgf hr ht)
-
-theorem piece_right_mgf {r t : ℝ} (hr : 0 < r) (z j : Fin d) (sz : Fin d → ℕ) :
-    mgf (piece z sz (.inr j)) (sources d (expMeasure r)) t =
-      mgf (cost z (sz j)) (iid d (expMeasure r)) t := by
-  let _ := isProbabilityMeasure_expMeasure hr
-  have hp := measurePreserving_eval_infinitePi
-    (fun i : Side d => Measure.infinitePi (fun _ : Domain i => expMeasure r)) (Sum.inr j)
-  exact mgf_preserving hp (continuous_cost z (sz j)).measurable t
-
-theorem pieces_cgf {r t : ℝ} (hr : 0 < r) (ht : t < r) (z : Fin d) (sz : Fin d → ℕ)
-    (S : Finset (Side d)) :
-    cgf (∑ i ∈ S, piece z sz i) (sources d (expMeasure r)) t =
-      ∑ i ∈ S, Sum.elim (fun _ => log (r/(r-t))) (fun j => F z (expMeasure r) (sz j) t) i := by
-  let _ := isProbabilityMeasure_expMeasure hr
-  have hi : iIndepFun (piece z sz) (sources d (expMeasure r)) := terms_independent z sz _
-  rw [hi.cgf_sum (t := t) (measurable_piece z sz)]
-  · apply sum_congr rfl
-    intro i hi
-    cases i with
-    | inl j => exact congrArg log (piece_left_mgf hr ht z j sz)
-    | inr j => exact congrArg log (piece_right_mgf hr z j sz)
-  · intro i hi; apply mgf_pos_iff.mp
-    cases i with
-    | inl j => rw [piece_left_mgf hr ht]; exact div_pos hr (sub_pos.mpr ht)
-    | inr j => rw [piece_right_mgf hr]; exact mgf_pos (cost_int hr ht _ _)
 
 end Branch225299
 end
@@ -1260,7 +1183,6 @@ private theorem truncation {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [
   rw [integral_add hf' hi2, integral_add (integrable_const (A*y)) hf,hh,
     integral_const_mul] at hu
   simpa using hu
-
 
 noncomputable def center (z : Fin d) (r : ℝ) : ℝ :=
   liminf (fun n : ℕ => ∫ w, cost z n w/(n:ℝ) ∂iid d (expMeasure r)) atTop

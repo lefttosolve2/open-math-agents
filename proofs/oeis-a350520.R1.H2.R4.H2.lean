@@ -1,13 +1,13 @@
 import OMAReductions.R_oeis_a350520_R1_H2_R4
 import Mathlib
+set_option maxHeartbeats 2000000 in
+section
 
 /-!
 Step oeis-a350520.R1.H2.R4.H2 (proverK1q).
 
 The parent statement `OMA.R_oeis_a350520_R1.H2` (a collision `f ∘ f = g ∘ g` of monic degree-`2^k`
 polynomials over `ZMod 2` with `f' ≠ 0` forces `f - g` to be constant) is proved in the merged root
-proof `proofs/oeis-a350520.lean` on main, as `h2_solution`, by @AAdityaisme (PR #184270), assembled
-there with reduction oeis-a350520.R1 by @darylmartis. Its section `StepH2` is copied below verbatim
 (credit to its authors).
 
 For `F = X^q + r` with `q = 2^k`, Frobenius gives `F ∘ F = X^(q^2) + r ∘ X^q + r ∘ F`, so equality
@@ -349,7 +349,6 @@ lemma hasse_top (P : (ZMod 2)[X]) (N : ℕ) (hP : P.Monic) (hPN : P.natDegree = 
   rw [← hPN, hasseDeriv_natDegree_eq_C, hP.leadingCoeff, natDegree_C]
   exact ⟨by simp, rfl⟩
 
-set_option maxHeartbeats 1000000 in
 /-- The top coefficient of `G(X^q + c X^p) - G(X^q)` for `G = P ∘ s ∘ P`. -/
 lemma three_layers (P s : (ZMod 2)[X]) (N k p q L' : ℕ) (I1 I2 : Finset ℕ)
     (hP : P.Monic) (hPN : P.natDegree = N) (hN : 1 ≤ N)
@@ -461,7 +460,6 @@ lemma three_layers (P s : (ZMod 2)[X]) (N k p q L' : ℕ) (I1 I2 : Finset ℕ)
           omega
     rw [key {N} hI3, Finset.sum_singleton]
 
-set_option maxHeartbeats 1000000 in
 /-- Lemma B: with a common upper slope below one, the two polynomials of a twisted collision
 attain it at the same orders. -/
 lemma lemmaB (P Q s : (ZMod 2)[X]) (e k p q : ℕ)
@@ -1013,7 +1011,6 @@ lemma vieta {K : Type*} [Field K] {G : Type*} [LinearOrderedCommGroupWithZero G]
     · exact lt_of_le_of_lt
         (pow_le_pow_left₀ zero_le ((v.map_sub _ _).trans (max_le le_rfl hle)) q) ha'
 
-set_option maxHeartbeats 1600000 in
 /-- Proposition 4.2 inside a valued algebraically closed field: the least common composite
 has slope strictly below the common upper slope of `P` and `Q`. -/
 theorem prop42_valued {K : Type*} [Field K] [Algebra (ZMod 2) K] [IsAlgClosed K] {G : Type*}
@@ -1247,7 +1244,6 @@ lemma lower_slope (a : (ZMod 2)[X]) (j0 p q : ℕ) (hdiv : ∀ d, 1 ≤ d → d 
   rw [hm, ← mul_assoc, mul_comm _ (j0 - k), mul_assoc]
   exact Nat.mul_le_mul_left _ (by omega)
 
-set_option maxHeartbeats 2000000 in
 /-- Theorem 1 for total degree a power of two, by induction on an upper bound of the slope. -/
 theorem twisted (K : ℕ) : ∀ bnd : ℕ, ∀ P Q s : (ZMod 2)[X], P.Monic → Q.Monic →
     P.natDegree = Q.natDegree → P.natDegree * s.natDegree = 2 ^ K →
@@ -1407,53 +1403,6 @@ theorem two_eq_zero : (2 : (ZMod 2)[X]) = 0 := by
      rw [show ((2 : ℕ) : ZMod 2) = 0 by decide, C_0] at h
      exact_mod_cast h)
 
-theorem comp_split (p q : (ZMod 2)[X]) :
-    (p^2 + X*q^2).comp (p^2 + X*q^2) =
-      (p.comp (p^2 + X*q^2) + p * q.comp (p^2 + X*q^2))^2 + X * (q * q.comp (p^2 + X*q^2))^2 := by
-  simp only [add_comp, pow_two, mul_comp, X_comp]
-  linear_combination (-(p.comp (p * p + X * (q * q))) * p * q.comp (p * p + X * (q * q))) * two_eq_zero
-
-theorem natDegree_split_zero {p q : (ZMod 2)[X]} (h : (p^2 + X*q^2).natDegree = 0) :
-    q = 0 ∧ p.natDegree = 0 := by
-  have dp : (p^2).natDegree = 2 * p.natDegree := natDegree_pow p 2
-  by_cases hq : q = 0
-  · subst hq
-    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, add_zero] at h
-    exact ⟨rfl, by omega⟩
-  · exfalso
-    have dq : (X*q^2).natDegree = 2*q.natDegree+1 := by
-      rw [natDegree_X_mul (pow_ne_zero _ hq), natDegree_pow]
-    rcases lt_or_gt_of_ne (show (p^2).natDegree ≠ (X*q^2).natDegree by omega) with lt | gt
-    · rw [natDegree_add_eq_right_of_natDegree_lt lt] at h
-      omega
-    · rw [natDegree_add_eq_left_of_natDegree_lt gt] at h
-      omega
-
-theorem split_props {a b : (ZMod 2)[X]} {k : ℕ} (ha : a.natDegree = 2^k) (hb0 : 0 < b.natDegree)
-    (hblt : b.natDegree < 2^k) :
-    (a^2 + X*b^2).Monic ∧ (a^2 + X*b^2).natDegree = 2^(k+1) ∧ (a^2 + X*b^2).derivative ≠ 0 := by
-  have hb : b ≠ 0 := by
-    rintro rfl
-    simp at hb0
-  have da : (a^2).natDegree = 2^(k+1) := by rw [natDegree_pow, ha, pow_succ]; ring
-  have db : (X*b^2).natDegree = 2*b.natDegree+1 := by
-    rw [natDegree_X_mul (pow_ne_zero _ hb), natDegree_pow]
-  have lt : (X*b^2).natDegree < (a^2).natDegree := by
-    rw [da, db, pow_succ]; omega
-  have deg : (a^2 + X*b^2).natDegree = 2^(k+1) := by
-    rw [natDegree_add_eq_left_of_natDegree_lt lt, da]
-  have ne : a^2 + X*b^2 ≠ 0 := by
-    intro h0
-    rw [h0, natDegree_zero] at deg
-    exact absurd deg.symm (by positivity)
-  refine ⟨OMA.R_oeis_a350520_R1.P_monic _ ne, deg, ?_⟩
-  have der : (a^2 + X*b^2).derivative = b^2 := by
-    have c2 : (C (2 : ZMod 2)) = 0 := by rw [show (2 : ZMod 2) = 0 by decide, C_0]
-    rw [derivative_add, derivative_mul, derivative_X, derivative_sq, derivative_sq, c2]
-    ring
-  rw [der]
-  exact pow_ne_zero _ hb
-
 end K1qStep
 
 namespace K1qX
@@ -1488,28 +1437,6 @@ theorem collide_X_pow_add {r s : (ZMod 2)[X]} {k : ℕ}
     (X^(2^k) + r).comp (X^(2^k) + r) = (X^(2^k) + s).comp (X^(2^k) + s) := by
   rw [comp_X_pow_add r k, comp_X_pow_add s k]
   linear_combination h + (r.comp (X^(2^k)) - s.comp (X^(2^k))) * K1qStep.two_eq_zero
-
-theorem comp_X_add_sq (p : (ZMod 2)[X]) :
-    (X + p^2).comp (X + p^2) = X + (p.comp (X + p^2) + p)^2 := by
-  simp only [add_comp, X_comp, pow_two, mul_comp]
-  linear_combination (-(p.comp (X + p * p)) * p) * K1qStep.two_eq_zero
-
-theorem X_add_sq_props {a : (ZMod 2)[X]} {k : ℕ} (ha : a.natDegree = 2^k) :
-    (X + a^2).Monic ∧ (X + a^2).natDegree = 2^(k+1) ∧ (X + a^2).derivative ≠ 0 := by
-  have da : (a^2).natDegree = 2^(k+1) := by rw [natDegree_pow, ha, pow_succ]; ring
-  have h2 : 2^1 ≤ 2^(k+1) := Nat.pow_le_pow_right (by decide) (by omega)
-  have lt : (X : (ZMod 2)[X]).natDegree < (a^2).natDegree := by
-    rw [da, natDegree_X]; rw [pow_one] at h2; omega
-  have deg : (X + a^2).natDegree = 2^(k+1) := by
-    rw [natDegree_add_eq_right_of_natDegree_lt lt, da]
-  have ne : X + a^2 ≠ 0 := by
-    intro h0
-    rw [h0, natDegree_zero] at deg
-    exact absurd deg.symm (by positivity)
-  refine ⟨OMA.R_oeis_a350520_R1.P_monic _ ne, deg, ?_⟩
-  have c2 : (C (2 : ZMod 2)) = 0 := by rw [show (2 : ZMod 2) = 0 by decide, C_0]
-  rw [derivative_add, derivative_X, derivative_sq, c2]
-  simp
 
 end K1qX
 

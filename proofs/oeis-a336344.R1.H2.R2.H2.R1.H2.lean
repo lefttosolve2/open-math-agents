@@ -1,9 +1,12 @@
 import OMAReductions.R_oeis_a336344_R1_H2_R2_H2_R1
 import Mathlib
+set_option maxHeartbeats 5000000 in
+section
+set_option maxRecDepth 40000 in
+section
 
 /-! Continued-fraction witnesses for the forty residue classes modulo 2048. -/
 
--- Credit: @josephabickel for the continued-fraction certificate method in the parent reduction.
 
 open OMA.S_oeis_a336344
 open OMA.R_oeis_a336344_R1 (terminal prepend)
@@ -28,8 +31,6 @@ private lemma certificate (qs : List ℕ) (hq : admissible qs) :
     | nil => simpa [fraction] using terminal q hq
     | cons r rest => exact prepend q hq.1 (ih hq.2)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family10 (t : ℕ) :
     1 ≤ (1024 * t + 2045) ∧ (1024 * t + 2045) ≤ (2048 * t + 4106) ∧ Nat.gcd (2048 * t + 4106) (1024 * t + 2045) = 1 ∧
     cfLen ((2048 * t + 4106) ^ 2) ((1024 * t + 2045) ^ 2) = 2 * cfLen (2048 * t + 4106) (1024 * t + 2045) := by
@@ -49,8 +50,6 @@ private lemma family10 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family26 (t : ℕ) :
     1 ≤ (1024 * t + 2053) ∧ (1024 * t + 2053) ≤ (2048 * t + 4122) ∧ Nat.gcd (2048 * t + 4122) (1024 * t + 2053) = 1 ∧
     cfLen ((2048 * t + 4122) ^ 2) ((1024 * t + 2053) ^ 2) = 2 * cfLen (2048 * t + 4122) (1024 * t + 2053) := by
@@ -70,8 +69,6 @@ private lemma family26 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family274 (t : ℕ) :
     1 ≤ (1024 * t + 1169) ∧ (1024 * t + 1169) ≤ (2048 * t + 2322) ∧ Nat.gcd (2048 * t + 2322) (1024 * t + 1169) = 1 ∧
     cfLen ((2048 * t + 2322) ^ 2) ((1024 * t + 1169) ^ 2) = 2 * cfLen (2048 * t + 2322) (1024 * t + 1169) := by
@@ -91,8 +88,6 @@ private lemma family274 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family322 (t : ℕ) :
     1 ≤ (1024 * t + 1177) ∧ (1024 * t + 1177) ≤ (2048 * t + 2370) ∧ Nat.gcd (2048 * t + 2370) (1024 * t + 1177) = 1 ∧
     cfLen ((2048 * t + 2370) ^ 2) ((1024 * t + 1177) ^ 2) = 2 * cfLen (2048 * t + 2370) (1024 * t + 1177) := by
@@ -112,8 +107,6 @@ private lemma family322 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family354 (t : ℕ) :
     1 ≤ (1024 * t + 2233) ∧ (1024 * t + 2233) ≤ (2048 * t + 4450) ∧ Nat.gcd (2048 * t + 4450) (1024 * t + 2233) = 1 ∧
     cfLen ((2048 * t + 4450) ^ 2) ((1024 * t + 2233) ^ 2) = 2 * cfLen (2048 * t + 4450) (1024 * t + 2233) := by
@@ -133,8 +126,6 @@ private lemma family354 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family610 (t : ℕ) :
     1 ≤ (1024 * t + 2345) ∧ (1024 * t + 2345) ≤ (2048 * t + 4706) ∧ Nat.gcd (2048 * t + 4706) (1024 * t + 2345) = 1 ∧
     cfLen ((2048 * t + 4706) ^ 2) ((1024 * t + 2345) ^ 2) = 2 * cfLen (2048 * t + 4706) (1024 * t + 2345) := by
@@ -154,8 +145,6 @@ private lemma family610 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family650 (t : ℕ) :
     1 ≤ (1024 * t + 1357) ∧ (1024 * t + 1357) ≤ (2048 * t + 2698) ∧ Nat.gcd (2048 * t + 2698) (1024 * t + 1357) = 1 ∧
     cfLen ((2048 * t + 2698) ^ 2) ((1024 * t + 1357) ^ 2) = 2 * cfLen (2048 * t + 2698) (1024 * t + 1357) := by
@@ -175,8 +164,6 @@ private lemma family650 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family674 (t : ℕ) :
     1 ≤ (1024 * t + 1369) ∧ (1024 * t + 1369) ≤ (2048 * t + 2722) ∧ Nat.gcd (2048 * t + 2722) (1024 * t + 1369) = 1 ∧
     cfLen ((2048 * t + 2722) ^ 2) ((1024 * t + 1369) ^ 2) = 2 * cfLen (2048 * t + 2722) (1024 * t + 1369) := by
@@ -196,8 +183,6 @@ private lemma family674 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family762 (t : ℕ) :
     1 ≤ (1024 * t + 1413) ∧ (1024 * t + 1413) ≤ (2048 * t + 2810) ∧ Nat.gcd (2048 * t + 2810) (1024 * t + 1413) = 1 ∧
     cfLen ((2048 * t + 2810) ^ 2) ((1024 * t + 1413) ^ 2) = 2 * cfLen (2048 * t + 2810) (1024 * t + 1413) := by
@@ -217,8 +202,6 @@ private lemma family762 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family770 (t : ℕ) :
     1 ≤ (1024 * t + 2441) ∧ (1024 * t + 2441) ≤ (2048 * t + 4866) ∧ Nat.gcd (2048 * t + 4866) (1024 * t + 2441) = 1 ∧
     cfLen ((2048 * t + 4866) ^ 2) ((1024 * t + 2441) ^ 2) = 2 * cfLen (2048 * t + 4866) (1024 * t + 2441) := by
@@ -238,8 +221,6 @@ private lemma family770 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family890 (t : ℕ) :
     1 ≤ (1024 * t + 1477) ∧ (1024 * t + 1477) ≤ (2048 * t + 2938) ∧ Nat.gcd (2048 * t + 2938) (1024 * t + 1477) = 1 ∧
     cfLen ((2048 * t + 2938) ^ 2) ((1024 * t + 1477) ^ 2) = 2 * cfLen (2048 * t + 2938) (1024 * t + 1477) := by
@@ -259,8 +240,6 @@ private lemma family890 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family962 (t : ℕ) :
     1 ≤ (1024 * t + 1513) ∧ (1024 * t + 1513) ≤ (2048 * t + 3010) ∧ Nat.gcd (2048 * t + 3010) (1024 * t + 1513) = 1 ∧
     cfLen ((2048 * t + 3010) ^ 2) ((1024 * t + 1513) ^ 2) = 2 * cfLen (2048 * t + 3010) (1024 * t + 1513) := by
@@ -280,8 +259,6 @@ private lemma family962 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family1090 (t : ℕ) :
     1 ≤ (1024 * t + 1577) ∧ (1024 * t + 1577) ≤ (2048 * t + 3138) ∧ Nat.gcd (2048 * t + 3138) (1024 * t + 1577) = 1 ∧
     cfLen ((2048 * t + 3138) ^ 2) ((1024 * t + 1577) ^ 2) = 2 * cfLen (2048 * t + 3138) (1024 * t + 1577) := by
@@ -301,8 +278,6 @@ private lemma family1090 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family1122 (t : ℕ) :
     1 ≤ (1024 * t + 1577) ∧ (1024 * t + 1577) ≤ (2048 * t + 3170) ∧ Nat.gcd (2048 * t + 3170) (1024 * t + 1577) = 1 ∧
     cfLen ((2048 * t + 3170) ^ 2) ((1024 * t + 1577) ^ 2) = 2 * cfLen (2048 * t + 3170) (1024 * t + 1577) := by
@@ -322,8 +297,6 @@ private lemma family1122 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family1186 (t : ℕ) :
     1 ≤ (1024 * t + 1625) ∧ (1024 * t + 1625) ≤ (2048 * t + 3234) ∧ Nat.gcd (2048 * t + 3234) (1024 * t + 1625) = 1 ∧
     cfLen ((2048 * t + 3234) ^ 2) ((1024 * t + 1625) ^ 2) = 2 * cfLen (2048 * t + 3234) (1024 * t + 1625) := by
@@ -343,8 +316,6 @@ private lemma family1186 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family1194 (t : ℕ) :
     1 ≤ (1024 * t + 1629) ∧ (1024 * t + 1629) ≤ (2048 * t + 3242) ∧ Nat.gcd (2048 * t + 3242) (1024 * t + 1629) = 1 ∧
     cfLen ((2048 * t + 3242) ^ 2) ((1024 * t + 1629) ^ 2) = 2 * cfLen (2048 * t + 3242) (1024 * t + 1629) := by
@@ -364,8 +335,6 @@ private lemma family1194 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family1218 (t : ℕ) :
     1 ≤ (1024 * t + 1625) ∧ (1024 * t + 1625) ≤ (2048 * t + 3266) ∧ Nat.gcd (2048 * t + 3266) (1024 * t + 1625) = 1 ∧
     cfLen ((2048 * t + 3266) ^ 2) ((1024 * t + 1625) ^ 2) = 2 * cfLen (2048 * t + 3266) (1024 * t + 1625) := by
@@ -385,8 +354,6 @@ private lemma family1218 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family1322 (t : ℕ) :
     1 ≤ (1024 * t + 1693) ∧ (1024 * t + 1693) ≤ (2048 * t + 3370) ∧ Nat.gcd (2048 * t + 3370) (1024 * t + 1693) = 1 ∧
     cfLen ((2048 * t + 3370) ^ 2) ((1024 * t + 1693) ^ 2) = 2 * cfLen (2048 * t + 3370) (1024 * t + 1693) := by
@@ -406,8 +373,6 @@ private lemma family1322 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family1514 (t : ℕ) :
     1 ≤ (1024 * t + 2813) ∧ (1024 * t + 2813) ≤ (2048 * t + 5610) ∧ Nat.gcd (2048 * t + 5610) (1024 * t + 2813) = 1 ∧
     cfLen ((2048 * t + 5610) ^ 2) ((1024 * t + 2813) ^ 2) = 2 * cfLen (2048 * t + 5610) (1024 * t + 2813) := by
@@ -427,8 +392,6 @@ private lemma family1514 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family1538 (t : ℕ) :
     1 ≤ (1024 * t + 1785) ∧ (1024 * t + 1785) ≤ (2048 * t + 3586) ∧ Nat.gcd (2048 * t + 3586) (1024 * t + 1785) = 1 ∧
     cfLen ((2048 * t + 3586) ^ 2) ((1024 * t + 1785) ^ 2) = 2 * cfLen (2048 * t + 3586) (1024 * t + 1785) := by
@@ -448,8 +411,6 @@ private lemma family1538 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family1730 (t : ℕ) :
     1 ≤ (1024 * t + 1881) ∧ (1024 * t + 1881) ≤ (2048 * t + 3778) ∧ Nat.gcd (2048 * t + 3778) (1024 * t + 1881) = 1 ∧
     cfLen ((2048 * t + 3778) ^ 2) ((1024 * t + 1881) ^ 2) = 2 * cfLen (2048 * t + 3778) (1024 * t + 1881) := by
@@ -469,8 +430,6 @@ private lemma family1730 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family1802 (t : ℕ) :
     1 ≤ (1024 * t + 1917) ∧ (1024 * t + 1917) ≤ (2048 * t + 3850) ∧ Nat.gcd (2048 * t + 3850) (1024 * t + 1917) = 1 ∧
     cfLen ((2048 * t + 3850) ^ 2) ((1024 * t + 1917) ^ 2) = 2 * cfLen (2048 * t + 3850) (1024 * t + 1917) := by
@@ -490,8 +449,6 @@ private lemma family1802 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family38 (t : ℕ) :
     1 ≤ (1024 * t + 2059) ∧ (1024 * t + 2059) ≤ (2048 * t + 4134) ∧ Nat.gcd (2048 * t + 4134) (1024 * t + 2059) = 1 ∧
     cfLen ((2048 * t + 4134) ^ 2) ((1024 * t + 2059) ^ 2) = 2 * cfLen (2048 * t + 4134) (1024 * t + 2059) := by
@@ -511,8 +468,6 @@ private lemma family38 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family166 (t : ℕ) :
     1 ≤ (1024 * t + 2123) ∧ (1024 * t + 2123) ≤ (2048 * t + 4262) ∧ Nat.gcd (2048 * t + 4262) (1024 * t + 2123) = 1 ∧
     cfLen ((2048 * t + 4262) ^ 2) ((1024 * t + 2123) ^ 2) = 2 * cfLen (2048 * t + 4262) (1024 * t + 2123) := by
@@ -532,8 +487,6 @@ private lemma family166 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family358 (t : ℕ) :
     1 ≤ (1024 * t + 1211) ∧ (1024 * t + 1211) ≤ (2048 * t + 2406) ∧ Nat.gcd (2048 * t + 2406) (1024 * t + 1211) = 1 ∧
     cfLen ((2048 * t + 2406) ^ 2) ((1024 * t + 1211) ^ 2) = 2 * cfLen (2048 * t + 2406) (1024 * t + 1211) := by
@@ -553,8 +506,6 @@ private lemma family358 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family390 (t : ℕ) :
     1 ≤ (1024 * t + 2251) ∧ (1024 * t + 2251) ≤ (2048 * t + 4486) ∧ Nat.gcd (2048 * t + 4486) (1024 * t + 2251) = 1 ∧
     cfLen ((2048 * t + 4486) ^ 2) ((1024 * t + 2251) ^ 2) = 2 * cfLen (2048 * t + 4486) (1024 * t + 2251) := by
@@ -574,8 +525,6 @@ private lemma family390 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family486 (t : ℕ) :
     1 ≤ (1024 * t + 1275) ∧ (1024 * t + 1275) ≤ (2048 * t + 2534) ∧ Nat.gcd (2048 * t + 2534) (1024 * t + 1275) = 1 ∧
     cfLen ((2048 * t + 2534) ^ 2) ((1024 * t + 1275) ^ 2) = 2 * cfLen (2048 * t + 2534) (1024 * t + 1275) := by
@@ -595,8 +544,6 @@ private lemma family486 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family614 (t : ℕ) :
     1 ≤ (1024 * t + 1339) ∧ (1024 * t + 1339) ≤ (2048 * t + 2662) ∧ Nat.gcd (2048 * t + 2662) (1024 * t + 1339) = 1 ∧
     cfLen ((2048 * t + 2662) ^ 2) ((1024 * t + 1339) ^ 2) = 2 * cfLen (2048 * t + 2662) (1024 * t + 1339) := by
@@ -616,8 +563,6 @@ private lemma family614 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family1542 (t : ℕ) :
     1 ≤ (1024 * t + 1803) ∧ (1024 * t + 1803) ≤ (2048 * t + 3590) ∧ Nat.gcd (2048 * t + 3590) (1024 * t + 1803) = 1 ∧
     cfLen ((2048 * t + 3590) ^ 2) ((1024 * t + 1803) ^ 2) = 2 * cfLen (2048 * t + 3590) (1024 * t + 1803) := by
@@ -637,8 +582,6 @@ private lemma family1542 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family1830 (t : ℕ) :
     1 ≤ (1024 * t + 1931) ∧ (1024 * t + 1931) ≤ (2048 * t + 3878) ∧ Nat.gcd (2048 * t + 3878) (1024 * t + 1931) = 1 ∧
     cfLen ((2048 * t + 3878) ^ 2) ((1024 * t + 1931) ^ 2) = 2 * cfLen (2048 * t + 3878) (1024 * t + 1931) := by
@@ -658,8 +601,6 @@ private lemma family1830 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family1958 (t : ℕ) :
     1 ≤ (1024 * t + 2011) ∧ (1024 * t + 2011) ≤ (2048 * t + 4006) ∧ Nat.gcd (2048 * t + 4006) (1024 * t + 2011) = 1 ∧
     cfLen ((2048 * t + 4006) ^ 2) ((1024 * t + 2011) ^ 2) = 2 * cfLen (2048 * t + 4006) (1024 * t + 2011) := by
@@ -679,8 +620,6 @@ private lemma family1958 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family158 (t : ℕ) :
     1 ≤ (1024 * t + 2119) ∧ (1024 * t + 2119) ≤ (2048 * t + 4254) ∧ Nat.gcd (2048 * t + 4254) (1024 * t + 2119) = 1 ∧
     cfLen ((2048 * t + 4254) ^ 2) ((1024 * t + 2119) ^ 2) = 2 * cfLen (2048 * t + 4254) (1024 * t + 2119) := by
@@ -700,8 +639,6 @@ private lemma family158 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family478 (t : ℕ) :
     1 ≤ (1024 * t + 1271) ∧ (1024 * t + 1271) ≤ (2048 * t + 2526) ∧ Nat.gcd (2048 * t + 2526) (1024 * t + 1271) = 1 ∧
     cfLen ((2048 * t + 2526) ^ 2) ((1024 * t + 1271) ^ 2) = 2 * cfLen (2048 * t + 2526) (1024 * t + 1271) := by
@@ -721,8 +658,6 @@ private lemma family478 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family510 (t : ℕ) :
     1 ≤ (1024 * t + 2311) ∧ (1024 * t + 2311) ≤ (2048 * t + 4606) ∧ Nat.gcd (2048 * t + 4606) (1024 * t + 2311) = 1 ∧
     cfLen ((2048 * t + 4606) ^ 2) ((1024 * t + 2311) ^ 2) = 2 * cfLen (2048 * t + 4606) (1024 * t + 2311) := by
@@ -742,8 +677,6 @@ private lemma family510 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family1022 (t : ℕ) :
     1 ≤ (1024 * t + 1543) ∧ (1024 * t + 1543) ≤ (2048 * t + 3070) ∧ Nat.gcd (2048 * t + 3070) (1024 * t + 1543) = 1 ∧
     cfLen ((2048 * t + 3070) ^ 2) ((1024 * t + 1543) ^ 2) = 2 * cfLen (2048 * t + 3070) (1024 * t + 1543) := by
@@ -763,8 +696,6 @@ private lemma family1022 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family1374 (t : ℕ) :
     1 ≤ (1024 * t + 1719) ∧ (1024 * t + 1719) ≤ (2048 * t + 3422) ∧ Nat.gcd (2048 * t + 3422) (1024 * t + 1719) = 1 ∧
     cfLen ((2048 * t + 3422) ^ 2) ((1024 * t + 1719) ^ 2) = 2 * cfLen (2048 * t + 3422) (1024 * t + 1719) := by
@@ -784,8 +715,6 @@ private lemma family1374 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family1438 (t : ℕ) :
     1 ≤ (1024 * t + 1751) ∧ (1024 * t + 1751) ≤ (2048 * t + 3486) ∧ Nat.gcd (2048 * t + 3486) (1024 * t + 1751) = 1 ∧
     cfLen ((2048 * t + 3486) ^ 2) ((1024 * t + 1751) ^ 2) = 2 * cfLen (2048 * t + 3486) (1024 * t + 1751) := by
@@ -805,8 +734,6 @@ private lemma family1438 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family1534 (t : ℕ) :
     1 ≤ (1024 * t + 1783) ∧ (1024 * t + 1783) ≤ (2048 * t + 3582) ∧ Nat.gcd (2048 * t + 3582) (1024 * t + 1783) = 1 ∧
     cfLen ((2048 * t + 3582) ^ 2) ((1024 * t + 1783) ^ 2) = 2 * cfLen (2048 * t + 3582) (1024 * t + 1783) := by
@@ -826,8 +753,6 @@ private lemma family1534 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family1694 (t : ℕ) :
     1 ≤ (1024 * t + 1863) ∧ (1024 * t + 1863) ≤ (2048 * t + 3742) ∧ Nat.gcd (2048 * t + 3742) (1024 * t + 1863) = 1 ∧
     cfLen ((2048 * t + 3742) ^ 2) ((1024 * t + 1863) ^ 2) = 2 * cfLen (2048 * t + 3742) (1024 * t + 1863) := by
@@ -847,8 +772,6 @@ private lemma family1694 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private lemma family1918 (t : ℕ) :
     1 ≤ (1024 * t + 1991) ∧ (1024 * t + 1991) ≤ (2048 * t + 3966) ∧ Nat.gcd (2048 * t + 3966) (1024 * t + 1991) = 1 ∧
     cfLen ((2048 * t + 3966) ^ 2) ((1024 * t + 1991) ^ 2) = 2 * cfLen (2048 * t + 3966) (1024 * t + 1991) := by
@@ -868,7 +791,6 @@ private lemma family1918 (t : ℕ) :
   ring_nf at h ⊢
   exact h
 
-set_option maxHeartbeats 5000000 in
 theorem OMA.solution : OMA.R_oeis_a336344_R1_H2_R2_H2_R1.H2 := by
   intro n hn ⟨w, hw, hmod⟩
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw

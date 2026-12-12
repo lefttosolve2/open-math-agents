@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a384267
 import Mathlib
+set_option maxHeartbeats 800000 in
+section
 
 /-!
 # A384267: Hanna's parity conjecture (C.1)
@@ -20,7 +22,6 @@ definitions is added.
 noncomputable section
 open PowerSeries
 open scoped BigOperators
-
 
 noncomputable section
 /- Escape audit unfinished: https://github.com/the-omega-institute/trureturing/issues/19951. -/
@@ -115,23 +116,6 @@ theorem generating_equation : constantCoeff generatingSeries = 1 ∧
   · ext i
     exact (generating_agree (i + 2) i (by omega)).trans
       (step_agree (generating_agree (i + 1)) i (by omega)).symm
-
-theorem generating_unique (B : PowerSeries ℤ) (h0 : constantCoeff B = 1)
-    (hB : B = strip3Series (1 + X * B ^ 3)) : B = generatingSeries := by
-  have h : ∀ n, Agree n B generatingSeries := by
-    intro n
-    induction n with
-    | zero => intro i hi; omega
-    | succ n ih =>
-      cases n with
-      | zero =>
-        intro i hi
-        have : i = 0 := by omega
-        simpa only [this, coeff_zero_eq_constantCoeff, generating_equation.1] using h0
-      | succ n =>
-        simpa only [step, ← hB, ← generating_equation.2] using step_agree ih
-  ext i
-  exact h (i + 1) i (by omega)
 
 private theorem map_strip3 (F : PowerSeries ℤ) :
     (strip3Series F).map (Int.castRingHom (ZMod 2)) =
@@ -385,18 +369,6 @@ theorem generating_equation : constantCoeff generatingSeries = 1 ∧
     (step_agree h0 (approximation_constant (i + 1))
       (generating_agree (i + 1)) i (by omega)).symm
 
-theorem generating_unique (B : PowerSeries ℤ) (h0 : constantCoeff B = 1)
-    (hB : B = absSeries (1 + X * invOfUnit (B ^ 2) 1)) : B = generatingSeries := by
-  have h : ∀ n, Agree n B generatingSeries := by
-    intro n
-    induction n with
-    | zero => intro i hi; omega
-    | succ n ih =>
-      have hs := step_agree h0 generating_equation.1 ih
-      simpa only [step, ← hB, ← generating_equation.2] using hs
-  ext i
-  exact h (i + 1) i (by omega)
-
 private theorem map_abs (F : PowerSeries ℤ) :
     (absSeries F).map (Int.castRingHom (ZMod 2)) = F.map (Int.castRingHom (ZMod 2)) := by
   ext n
@@ -447,7 +419,6 @@ private theorem cubic_unique (U V : PowerSeries (ZMod 2))
   apply hu.mul_left_cancel
   linear_combination hU - hV
 
-set_option maxHeartbeats 800000 in
 theorem mod_two_identity : generatingSeries.map (Int.castRingHom (ZMod 2)) =
     1 + X * expand 2 (by decide)
       (StripThreeTernaryCatalanParity.generatingSeries.map (Int.castRingHom (ZMod 2))) := by
@@ -476,12 +447,6 @@ theorem mod_two_identity : generatingSeries.map (Int.castRingHom (ZMod 2)) =
   change F = 1 + X * E
   linear_combination he - htwo
 
-theorem a_zero : a 0 = 1 := by
-  calc
-    a 0 = coeff 0 generatingSeries := (coeff_mk 0 a).symm
-    _ = constantCoeff generatingSeries := congrFun coeff_zero_eq_constantCoeff _
-    _ = 1 := generating_equation.1
-
 private theorem coprime (n : ℕ) (hn : 0 < n) : Nat.Coprime (3 * n - 1) n := by
   apply Nat.coprime_of_dvd'
   intro k _ hk hkn
@@ -504,7 +469,7 @@ theorem ternary_dvd (n : ℕ) (hn : 0 < n) :
   rw [← balance n hn]
   exact dvd_mul_right _ _
 
-private theorem quotient_balance (n : ℕ) (hn : 0 < n) :
+private theorem quotient_balance (n : ℕ) (hn : 0 < n := by omega) :
     n * (Nat.choose (3 * n - 1) n / (3 * n - 1)) =
       Nat.choose (3 * n - 2) (n - 1) := by
   apply Nat.mul_left_cancel (by omega : 0 < 3 * n - 1)
@@ -514,14 +479,6 @@ private theorem quotient_balance (n : ℕ) (hn : 0 < n) :
     _ = n * Nat.choose (3 * n - 1) n := by rw [Nat.mul_div_cancel' (ternary_dvd n hn)]
     _ = (3 * n - 1) * Nat.choose (3 * n - 2) (n - 1) := by
       rw [balance n hn, Nat.mul_comm]
-
-theorem ternary_div_odd (r : ℕ) :
-    Nat.choose (6 * r + 2) (2 * r + 1) / (6 * r + 2) =
-      Nat.choose (6 * r + 1) (2 * r) / (2 * r + 1) := by
-  apply Nat.eq_div_of_mul_eq_right (by omega)
-  simpa only [show 3 * (2 * r + 1) - 1 = 6 * r + 2 by omega,
-    show 3 * (2 * r + 1) - 2 = 6 * r + 1 by omega,
-    show 2 * r + 1 - 1 = 2 * r by omega] using quotient_balance (2 * r + 1) (by omega)
 
 private theorem lucas_two (n k : ℕ) :
     (Nat.choose n k : ZMod 2) =
@@ -538,7 +495,7 @@ private theorem odd_even_lucas (n k : ℕ) :
 private theorem quotient_odd_parity (r : ℕ) :
     (Nat.choose (6 * r + 2) (2 * r + 1) / (6 * r + 2) : ℕ) =
       (Nat.choose (3 * r) r : ZMod 2) := by
-  have hb := quotient_balance (2 * r + 1) (by omega)
+  have hb := quotient_balance (2 * r + 1)
   have hc := congrArg (Nat.cast : ℕ → ZMod 2) hb
   simp only [show 3 * (2 * r + 1) - 1 = 6 * r + 2 by omega,
     show 3 * (2 * r + 1) - 2 = 6 * r + 1 by omega,
