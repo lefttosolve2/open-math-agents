@@ -10,6 +10,7 @@ import OMAStatements.S_oeis_a174968
 namespace NeonProof
 
 open MeasureTheory Filter Topology
+open OMA.S_oeis_a174968
 
 /- Part 1: Theta functions and algebraic/modular identities -/
 
@@ -553,16 +554,16 @@ lemma θ3_exp_neg_pi_sq_eq_sqrt_two_mul_θ4 :
 noncomputable def q30 (a b : ℝ) : ℝ :=
   ∫ t : ℝ, (Real.sqrt ((t ^ 2 + a ^ 2) * (t ^ 2 + b ^ 2)))⁻¹
 
-lemma q31 (n : ℕ) : (0 : ℤ) ≤ OMA.S_oeis_a174968.theta3Coeff n := by
-  unfold OMA.S_oeis_a174968.theta3Coeff
+lemma q31 (n : ℕ) : (0 : ℤ) ≤ theta3Coeff n := by
+  unfold theta3Coeff
   split_ifs <;> norm_num
 
-lemma q32 : OMA.S_oeis_a174968.theta3Coeff 0 = 1 := by
-  simp [OMA.S_oeis_a174968.theta3Coeff]
+lemma q32 : theta3Coeff 0 = 1 := by
+  simp [theta3Coeff]
 
 lemma q33 {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) :
-    HasSum (fun n : ℕ => (OMA.S_oeis_a174968.theta3Coeff n : ℝ) * q ^ n) (θ3 q) := by
-  set f : ℕ → ℝ := fun n => (OMA.S_oeis_a174968.theta3Coeff n : ℝ) * q ^ n
+    HasSum (fun n : ℕ => (theta3Coeff n : ℝ) * q ^ n) (θ3 q) := by
+  set f : ℕ → ℝ := fun n => (theta3Coeff n : ℝ) * q ^ n
   have hsq_inj : Function.Injective (fun k : ℕ => k ^ 2) := by
     intro i j hij
     have : i * i = j * j := by simpa [sq] using hij
@@ -575,7 +576,7 @@ lemma q33 {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) :
     have hn0 : n ≠ 0 := by
       rintro rfl
       exact hn ⟨0, by ring⟩
-    simp [f, OMA.S_oeis_a174968.theta3Coeff, hn0, hnsq]
+    simp [f, theta3Coeff, hn0, hnsq]
   rw [← hsq_inj.hasSum_iff hsupport]
   have hcomp : (f ∘ fun k : ℕ => k ^ 2) = fun k : ℕ => if k = 0 then 1 else 2 * q ^ (k ^ 2) := by
     ext k
@@ -583,7 +584,7 @@ lemma q33 {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) :
     | zero => simp [f, q32]
     | succ k =>
       have hsq : IsSquare ((k + 1) ^ 2) := ⟨k + 1, by ring⟩
-      simp [f, OMA.S_oeis_a174968.theta3Coeff, hsq]
+      simp [f, theta3Coeff, hsq]
   rw [hcomp]
   have hsumm : Summable (fun k : ℕ => q ^ ((k + 1) ^ 2)) := by
     refine Summable.of_nonneg_of_le (fun k => pow_nonneg hq0 _) (fun k => ?_)
@@ -598,31 +599,31 @@ lemma q33 {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) :
 
 noncomputable def q34 : ℕ → ℝ
   | 0 => 1
-  | n + 1 => ∑ k : Fin (n + 1), q34 k.1 * (OMA.S_oeis_a174968.theta3Coeff (n + 1 - k.1) : ℝ)
+  | n + 1 => ∑ k : Fin (n + 1), q34 k.1 * (theta3Coeff (n + 1 - k.1) : ℝ)
 
 lemma q35 (m : ℕ) :
-    |(OMA.S_oeis_a174968.phiNeg m : ℝ)| = (OMA.S_oeis_a174968.theta3Coeff m : ℝ) := by
-  have h0 : (0 : ℝ) ≤ (OMA.S_oeis_a174968.theta3Coeff m : ℝ) := by
+    |(phiNeg m : ℝ)| = (theta3Coeff m : ℝ) := by
+  have h0 : (0 : ℝ) ≤ (theta3Coeff m : ℝ) := by
     exact_mod_cast q31 m
-  simp only [OMA.S_oeis_a174968.phiNeg, Int.cast_mul, Int.cast_pow, Int.cast_neg, Int.cast_one,
+  simp only [phiNeg, Int.cast_mul, Int.cast_pow, Int.cast_neg, Int.cast_one,
     abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul, abs_of_nonneg h0]
 
 lemma q36 (n : ℕ) :
-    0 ≤ q34 n ∧ |(OMA.S_oeis_a174968.inv n : ℝ)| ≤ q34 n := by
+    0 ≤ q34 n ∧ |(inv n : ℝ)| ≤ q34 n := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
     cases n with
     | zero =>
-      simp [q34, OMA.S_oeis_a174968.inv]
+      simp [q34, inv]
     | succ n =>
       constructor
       · simp only [q34]
         refine Finset.sum_nonneg (fun k _ => ?_)
         exact mul_nonneg (ih k.1 k.2).1 (by exact_mod_cast q31 _)
-      · simp only [q34, OMA.S_oeis_a174968.inv, Int.cast_neg, Int.cast_sum, Int.cast_mul, abs_neg]
+      · simp only [q34, inv, Int.cast_neg, Int.cast_sum, Int.cast_mul, abs_neg]
         refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
         refine Finset.sum_le_sum (fun k _ => ?_)
-        have hr4 : (0 : ℝ) ≤ (OMA.S_oeis_a174968.theta3Coeff (n + 1 - k.1) : ℝ) := by
+        have hr4 : (0 : ℝ) ≤ (theta3Coeff (n + 1 - k.1) : ℝ) := by
           exact_mod_cast q31 _
         rw [abs_mul, q35]
         exact mul_le_mul_of_nonneg_right (ih k.1 k.2).2 hr4
@@ -639,13 +640,13 @@ lemma θ3_exp_neg_pi_lt_two : θ3 (Real.exp (-Real.pi)) < 2 := by
   linarith
 
 lemma q37 :
-    Summable (fun n : ℕ => ‖(OMA.S_oeis_a174968.inv n : ℝ) * Real.exp (-Real.pi) ^ n‖) := by
+    Summable (fun n : ℕ => ‖(inv n : ℝ) * Real.exp (-Real.pi) ^ n‖) := by
   set x := Real.exp (-Real.pi)
   have hx0 : 0 ≤ x := (Real.exp_pos _).le
   have hx1 : x < 1 := q29.trans (by norm_num)
-  have hr4_has : HasSum (fun n : ℕ => (OMA.S_oeis_a174968.theta3Coeff n : ℝ) * x ^ n) (θ3 x) :=
+  have hr4_has : HasSum (fun n : ℕ => (theta3Coeff n : ℝ) * x ^ n) (θ3 x) :=
     q33 hx0 hx1
-  have hr4_shift : HasSum (fun m : ℕ => (OMA.S_oeis_a174968.theta3Coeff (m + 1) : ℝ) * x ^ (m + 1))
+  have hr4_shift : HasSum (fun m : ℕ => (theta3Coeff (m + 1) : ℝ) * x ^ (m + 1))
       (θ3 x - 1) := by
     have h := (hasSum_nat_add_iff' 1).2 hr4_has
     simp only [Finset.sum_range_one, q32, Int.cast_one, pow_zero, mul_one] at h
@@ -672,31 +673,31 @@ lemma q37 :
       have hdouble : ∑ n ∈ Finset.range N, q34 (n + 1) * x ^ (n + 1) ≤ S * P := by
         have hrew : ∑ n ∈ Finset.range N, q34 (n + 1) * x ^ (n + 1) =
             ∑ n ∈ Finset.range N, ∑ k ∈ Finset.range (n + 1),
-              (q34 k * x ^ k) * ((OMA.S_oeis_a174968.theta3Coeff (n + 1 - k) : ℝ) * x ^ (n + 1 - k)) := by
+              (q34 k * x ^ k) * ((theta3Coeff (n + 1 - k) : ℝ) * x ^ (n + 1 - k)) := by
           refine Finset.sum_congr rfl (fun n _ => ?_)
           simp only [q34]
-          rw [Fin.sum_univ_eq_sum_range (fun k => q34 k * (OMA.S_oeis_a174968.theta3Coeff (n + 1 - k) : ℝ)),
+          rw [Fin.sum_univ_eq_sum_range (fun k => q34 k * (theta3Coeff (n + 1 - k) : ℝ)),
             Finset.sum_mul]
           refine Finset.sum_congr rfl (fun k hk => ?_)
           have hkn : k ≤ n := Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)
           have hpow : x ^ k * x ^ (n + 1 - k) = x ^ (n + 1) := by
             rw [← pow_add]; congr 1; omega
-          calc q34 k * (OMA.S_oeis_a174968.theta3Coeff (n + 1 - k) : ℝ) * x ^ (n + 1)
-              = q34 k * (OMA.S_oeis_a174968.theta3Coeff (n + 1 - k) : ℝ) *
+          calc q34 k * (theta3Coeff (n + 1 - k) : ℝ) * x ^ (n + 1)
+              = q34 k * (theta3Coeff (n + 1 - k) : ℝ) *
                   (x ^ k * x ^ (n + 1 - k)) := by rw [hpow]
             _ = _ := by ring
         rw [hrew]
         set fB : ℕ → ℝ := fun k => q34 k * x ^ k
-        set fR : ℕ → ℝ := fun m => (OMA.S_oeis_a174968.theta3Coeff (m + 1) : ℝ) * x ^ (m + 1)
+        set fR : ℕ → ℝ := fun m => (theta3Coeff (m + 1) : ℝ) * x ^ (m + 1)
         have hsub : ∑ n ∈ Finset.range N, ∑ k ∈ Finset.range (n + 1),
-            fB k * ((OMA.S_oeis_a174968.theta3Coeff (n + 1 - k) : ℝ) * x ^ (n + 1 - k)) ≤
+            fB k * ((theta3Coeff (n + 1 - k) : ℝ) * x ^ (n + 1 - k)) ≤
             (∑ k ∈ Finset.range (N + 1), fB k) * (∑ m ∈ Finset.range N, fR m) := by
           rw [Finset.sum_mul_sum, ← Finset.sum_product', Finset.sum_sigma']
           set Dom := (Finset.range N).sigma (fun n => Finset.range (n + 1))
           set Cod := Finset.range (N + 1) ×ˢ Finset.range N
           set φ : (Σ _ : ℕ, ℕ) → ℕ × ℕ := fun p => (p.2, p.1 - p.2)
           have hmap : ∑ p ∈ Dom,
-              fB p.2 * ((OMA.S_oeis_a174968.theta3Coeff (p.1 + 1 - p.2) : ℝ) * x ^ (p.1 + 1 - p.2)) =
+              fB p.2 * ((theta3Coeff (p.1 + 1 - p.2) : ℝ) * x ^ (p.1 + 1 - p.2)) =
               ∑ q ∈ Dom.image φ, fB q.1 * fR q.2 := by
             rw [Finset.sum_image]
             · refine Finset.sum_congr rfl (fun p hp => ?_)
@@ -750,8 +751,8 @@ lemma q38 (k : ℕ) : ((-1 : ℝ)) ^ (k ^ 2) = q0 (k : ℤ) := by
     rw [e, q5]
 
 lemma q39 {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) :
-    HasSum (fun n : ℕ => (OMA.S_oeis_a174968.phiNeg n : ℝ) * q ^ n) (θ4 q) := by
-  set f : ℕ → ℝ := fun n => (OMA.S_oeis_a174968.phiNeg n : ℝ) * q ^ n
+    HasSum (fun n : ℕ => (phiNeg n : ℝ) * q ^ n) (θ4 q) := by
+  set f : ℕ → ℝ := fun n => (phiNeg n : ℝ) * q ^ n
   have hsq_inj : Function.Injective (fun k : ℕ => k ^ 2) := by
     intro i j hij
     have : i * i = j * j := by simpa [sq] using hij
@@ -764,17 +765,17 @@ lemma q39 {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) :
     have hn0 : n ≠ 0 := by
       rintro rfl
       exact hn ⟨0, by ring⟩
-    simp [f, OMA.S_oeis_a174968.phiNeg, OMA.S_oeis_a174968.theta3Coeff, hn0, hnsq]
+    simp [f, phiNeg, theta3Coeff, hn0, hnsq]
   rw [← hsq_inj.hasSum_iff hsupport]
   have hcomp : (f ∘ fun k : ℕ => k ^ 2) =
       fun k : ℕ => if k = 0 then 1 else 2 * (q0 (k : ℤ) * q ^ (k ^ 2)) := by
     ext k
     cases k with
-    | zero => simp [f, OMA.S_oeis_a174968.phiNeg, q32]
+    | zero => simp [f, phiNeg, q32]
     | succ k =>
       have hsq : IsSquare ((k + 1) ^ 2) := ⟨k + 1, by ring⟩
       have hs := q38 (k + 1)
-      simp only [f, Function.comp, OMA.S_oeis_a174968.phiNeg, OMA.S_oeis_a174968.theta3Coeff,
+      simp only [f, Function.comp, phiNeg, theta3Coeff,
         if_neg (show (k + 1) ^ 2 ≠ 0 by positivity), if_pos hsq, Int.cast_mul, Int.cast_pow,
         Int.cast_neg, Int.cast_one, Int.cast_ofNat, if_neg (show k + 1 ≠ 0 by omega), hs]
       ring
@@ -796,39 +797,39 @@ lemma q39 {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) :
   rw [← hasSum_nat_add_iff' 1]
   simpa using hhs
 
-lemma q40 : OMA.S_oeis_a174968.phiNeg 0 = 1 := by
-  simp [OMA.S_oeis_a174968.phiNeg, q32]
+lemma q40 : phiNeg 0 = 1 := by
+  simp [phiNeg, q32]
 
 lemma q41 {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) :
-    HasSum (fun n : ℕ => (OMA.S_oeis_a174968.phiSq n : ℝ) * x ^ n) (θ3 (x ^ 2)) := by
+    HasSum (fun n : ℕ => (phiSq n : ℝ) * x ^ n) (θ3 (x ^ 2)) := by
   have h := q33 (q := x ^ 2) (by positivity) (by nlinarith)
   have hinj : Function.Injective (fun m : ℕ => 2 * m) := fun a b hab => by simp at hab; omega
   have hsupp : ∀ n, n ∉ Set.range (fun m : ℕ => 2 * m) →
-      (OMA.S_oeis_a174968.phiSq n : ℝ) * x ^ n = 0 := by
+      (phiSq n : ℝ) * x ^ n = 0 := by
     intro n hn
     have hodd : n % 2 ≠ 0 := fun h0 => hn ⟨n / 2, by show 2 * (n / 2) = n; omega⟩
-    simp [OMA.S_oeis_a174968.phiSq, hodd]
+    simp [phiSq, hodd]
   rw [← hinj.hasSum_iff hsupp]
   convert h using 1
   ext m
-  simp only [Function.comp, OMA.S_oeis_a174968.phiSq]
+  simp only [Function.comp, phiSq]
   rw [if_pos (by omega), show 2 * m / 2 = m by omega, pow_mul]
 
 lemma q42 :
-    HasSum (fun k : ℕ => (OMA.S_oeis_a174968.A131126 k : ℝ) / Real.exp ((k : ℝ) * Real.pi))
+    HasSum (fun k : ℕ => (A131126 k : ℝ) / Real.exp ((k : ℝ) * Real.pi))
       ((1 + Real.sqrt 2) / 2) := by
   set x := Real.exp (-Real.pi)
   have hx0 : 0 ≤ x := (Real.exp_pos _).le
   have hx1 : x < 1 := q29.trans (by norm_num)
   have hx3 : x < 1 / 3 := q29.trans (by norm_num)
   -- the series of 1 / theta_4
-  have ha_norm : Summable (fun k : ℕ => ‖(OMA.S_oeis_a174968.inv k : ℝ) * x ^ k‖) :=
+  have ha_norm : Summable (fun k : ℕ => ‖(inv k : ℝ) * x ^ k‖) :=
     q37
-  have hp_has : HasSum (fun m : ℕ => (OMA.S_oeis_a174968.phiNeg m : ℝ) * x ^ m) (θ4 x) :=
+  have hp_has : HasSum (fun m : ℕ => (phiNeg m : ℝ) * x ^ m) (θ4 x) :=
     q39 hx0 hx1
-  have hp_norm : Summable (fun m : ℕ => ‖(OMA.S_oeis_a174968.phiNeg m : ℝ) * x ^ m‖) := by
-    have heq : (fun m : ℕ => ‖(OMA.S_oeis_a174968.phiNeg m : ℝ) * x ^ m‖) =
-        fun m => (OMA.S_oeis_a174968.theta3Coeff m : ℝ) * x ^ m := by
+  have hp_norm : Summable (fun m : ℕ => ‖(phiNeg m : ℝ) * x ^ m‖) := by
+    have heq : (fun m : ℕ => ‖(phiNeg m : ℝ) * x ^ m‖) =
+        fun m => (theta3Coeff m : ℝ) * x ^ m := by
       ext m
       rw [norm_mul, Real.norm_eq_abs, q35, Real.norm_eq_abs,
         abs_of_nonneg (pow_nonneg hx0 m)]
@@ -838,55 +839,55 @@ lemma q42 :
   rw [hp_has.tsum_eq] at hmul
   have hinner : ∀ n : ℕ,
       (∑ k ∈ Finset.range (n + 1),
-        ((OMA.S_oeis_a174968.inv k : ℝ) * x ^ k) *
-          ((OMA.S_oeis_a174968.phiNeg (n - k) : ℝ) * x ^ (n - k))) =
+        ((inv k : ℝ) * x ^ k) *
+          ((phiNeg (n - k) : ℝ) * x ^ (n - k))) =
       if n = 0 then 1 else 0 := by
     intro n
     cases n with
     | zero =>
-      simp [OMA.S_oeis_a174968.inv, q40]
+      simp [inv, q40]
     | succ n =>
       simp only [Nat.succ_ne_zero, ↓reduceIte]
       have hfactor : (∑ k ∈ Finset.range (n + 2),
-          ((OMA.S_oeis_a174968.inv k : ℝ) * x ^ k) *
-            ((OMA.S_oeis_a174968.phiNeg (n + 1 - k) : ℝ) * x ^ (n + 1 - k))) =
+          ((inv k : ℝ) * x ^ k) *
+            ((phiNeg (n + 1 - k) : ℝ) * x ^ (n + 1 - k))) =
           (∑ k ∈ Finset.range (n + 2),
-            (OMA.S_oeis_a174968.inv k : ℝ) * (OMA.S_oeis_a174968.phiNeg (n + 1 - k) : ℝ)) *
+            (inv k : ℝ) * (phiNeg (n + 1 - k) : ℝ)) *
             x ^ (n + 1) := by
         rw [Finset.sum_mul]
         refine Finset.sum_congr rfl (fun k hk => ?_)
         have hkn : k ≤ n + 1 := Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)
         have hpow : x ^ k * x ^ (n + 1 - k) = x ^ (n + 1) := by
           rw [← pow_add, Nat.add_sub_of_le hkn]
-        calc (OMA.S_oeis_a174968.inv k : ℝ) * x ^ k *
-              ((OMA.S_oeis_a174968.phiNeg (n + 1 - k) : ℝ) * x ^ (n + 1 - k))
-            = (OMA.S_oeis_a174968.inv k : ℝ) * (OMA.S_oeis_a174968.phiNeg (n + 1 - k) : ℝ) *
+        calc (inv k : ℝ) * x ^ k *
+              ((phiNeg (n + 1 - k) : ℝ) * x ^ (n + 1 - k))
+            = (inv k : ℝ) * (phiNeg (n + 1 - k) : ℝ) *
                 (x ^ k * x ^ (n + 1 - k)) := by ring
           _ = _ := by rw [hpow]
       rw [hfactor]
       have hzero : (∑ k ∈ Finset.range (n + 2),
-          (OMA.S_oeis_a174968.inv k : ℝ) * (OMA.S_oeis_a174968.phiNeg (n + 1 - k) : ℝ)) = 0 := by
+          (inv k : ℝ) * (phiNeg (n + 1 - k) : ℝ)) = 0 := by
         rw [Finset.sum_range_succ, Nat.sub_self, q40, Int.cast_one, mul_one]
-        simp only [OMA.S_oeis_a174968.inv, Int.cast_neg, Int.cast_sum, Int.cast_mul]
+        simp only [inv, Int.cast_neg, Int.cast_sum, Int.cast_mul]
         rw [Fin.sum_univ_eq_sum_range (fun k =>
-          (OMA.S_oeis_a174968.inv k : ℝ) * (OMA.S_oeis_a174968.phiNeg (n + 1 - k) : ℝ))]
+          (inv k : ℝ) * (phiNeg (n + 1 - k) : ℝ))]
         ring
       rw [hzero, zero_mul]
   have hrhs : (∑' n : ℕ, ∑ k ∈ Finset.range (n + 1),
-      ((OMA.S_oeis_a174968.inv k : ℝ) * x ^ k) *
-        ((OMA.S_oeis_a174968.phiNeg (n - k) : ℝ) * x ^ (n - k))) = 1 := by
+      ((inv k : ℝ) * x ^ k) *
+        ((phiNeg (n - k) : ℝ) * x ^ (n - k))) = 1 := by
     simp only [hinner, tsum_ite_eq]
   rw [hrhs] at hmul
   have h4pos : 0 < θ4 x := θ4_pos_of_lt_third hx0 hx3
-  have hinv : (∑' k : ℕ, (OMA.S_oeis_a174968.inv k : ℝ) * x ^ k) = 1 / θ4 x := by
+  have hinv : (∑' k : ℕ, (inv k : ℝ) * x ^ k) = 1 / θ4 x := by
     rw [eq_div_iff h4pos.ne']
     exact hmul
   -- the series of theta_3(q^2), and the product
   have hs_has := q41 hx0 hx1
-  have hs_norm : Summable (fun m : ℕ => ‖(OMA.S_oeis_a174968.phiSq m : ℝ) * x ^ m‖) := by
+  have hs_norm : Summable (fun m : ℕ => ‖(phiSq m : ℝ) * x ^ m‖) := by
     refine hs_has.summable.congr (fun m => ?_)
-    have h0 : (0 : ℝ) ≤ (OMA.S_oeis_a174968.phiSq m : ℝ) := by
-      unfold OMA.S_oeis_a174968.phiSq
+    have h0 : (0 : ℝ) ≤ (phiSq m : ℝ) := by
+      unfold phiSq
       split_ifs
       · exact_mod_cast q31 _
       · norm_num
@@ -895,11 +896,11 @@ lemma q42 :
   have hprod := tsum_mul_tsum_eq_tsum_sum_range_of_summable_norm hs_norm ha_norm
   have hprod_summ := summable_norm_sum_mul_range_of_summable_norm hs_norm ha_norm
   have hcoef : ∀ n : ℕ, (∑ k ∈ Finset.range (n + 1),
-      ((OMA.S_oeis_a174968.phiSq k : ℝ) * x ^ k) *
-        ((OMA.S_oeis_a174968.inv (n - k) : ℝ) * x ^ (n - k))) =
-      (OMA.S_oeis_a174968.A208850 n : ℝ) * x ^ n := by
+      ((phiSq k : ℝ) * x ^ k) *
+        ((inv (n - k) : ℝ) * x ^ (n - k))) =
+      (A208850 n : ℝ) * x ^ n := by
     intro n
-    simp only [OMA.S_oeis_a174968.A208850, Int.cast_sum, Int.cast_mul, Finset.sum_mul]
+    simp only [A208850, Int.cast_sum, Int.cast_mul, Finset.sum_mul]
     refine Finset.sum_congr rfl (fun k hk => ?_)
     have hkn : k ≤ n := Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)
     have hpow : x ^ k * x ^ (n - k) = x ^ n := by rw [← pow_add, Nat.add_sub_of_le hkn]
@@ -907,7 +908,7 @@ lemma q42 :
     ring
   simp only [hcoef] at hprod hprod_summ
   rw [hs_has.tsum_eq, hinv] at hprod
-  have ha_has : HasSum (fun n : ℕ => (OMA.S_oeis_a174968.A208850 n : ℝ) * x ^ n)
+  have ha_has : HasSum (fun n : ℕ => (A208850 n : ℝ) * x ^ n)
       (θ3 (x ^ 2) * (1 / θ4 x)) := by
     rw [hprod]
     exact hprod_summ.of_norm.hasSum
@@ -915,11 +916,11 @@ lemma q42 :
   have hsq := tsum_mul_tsum_eq_tsum_sum_range_of_summable_norm hprod_summ hprod_summ
   have hsq_summ := summable_norm_sum_mul_range_of_summable_norm hprod_summ hprod_summ
   have hcoef2 : ∀ n : ℕ, (∑ k ∈ Finset.range (n + 1),
-      ((OMA.S_oeis_a174968.A208850 k : ℝ) * x ^ k) *
-        ((OMA.S_oeis_a174968.A208850 (n - k) : ℝ) * x ^ (n - k))) =
-      (OMA.S_oeis_a174968.A131126 n : ℝ) * x ^ n := by
+      ((A208850 k : ℝ) * x ^ k) *
+        ((A208850 (n - k) : ℝ) * x ^ (n - k))) =
+      (A131126 n : ℝ) * x ^ n := by
     intro n
-    simp only [OMA.S_oeis_a174968.A131126, Int.cast_sum, Int.cast_mul, Finset.sum_mul]
+    simp only [A131126, Int.cast_sum, Int.cast_mul, Finset.sum_mul]
     refine Finset.sum_congr rfl (fun k hk => ?_)
     have hkn : k ≤ n := Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)
     have hpow : x ^ k * x ^ (n - k) = x ^ n := by rw [← pow_add, Nat.add_sub_of_le hkn]
@@ -927,7 +928,7 @@ lemma q42 :
     ring
   simp only [hcoef2] at hsq hsq_summ
   rw [ha_has.tsum_eq] at hsq
-  have hb_has : HasSum (fun n : ℕ => (OMA.S_oeis_a174968.A131126 n : ℝ) * x ^ n)
+  have hb_has : HasSum (fun n : ℕ => (A131126 n : ℝ) * x ^ n)
       ((θ3 (x ^ 2) * (1 / θ4 x)) * (θ3 (x ^ 2) * (1 / θ4 x))) := by
     rw [hsq]
     exact hsq_summ.of_norm.hasSum
@@ -943,8 +944,8 @@ lemma q42 :
     rw [e, h3sq]
     field_simp
     ring
-  have heq_fn : (fun k : ℕ => (OMA.S_oeis_a174968.A131126 k : ℝ) / Real.exp ((k : ℝ) * Real.pi)) =
-      fun k : ℕ => (OMA.S_oeis_a174968.A131126 k : ℝ) * x ^ k := by
+  have heq_fn : (fun k : ℕ => (A131126 k : ℝ) / Real.exp ((k : ℝ) * Real.pi)) =
+      fun k : ℕ => (A131126 k : ℝ) * x ^ k := by
     ext k
     simp only [x, ← Real.exp_nat_mul, div_eq_mul_inv, ← Real.exp_neg]
     congr 2

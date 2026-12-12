@@ -3,7 +3,7 @@ import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Ring
 
 /-!
-# Proof of `OMA.S_mo_478578.main`
+# Proof of `main`
 
 We prove `restrictedSum p a b c % 2 = parityFormula p a b c % 2` for every odd prime `p`
 and integers `a, b, c`:
@@ -20,6 +20,7 @@ and integers `a, b, c`:
 namespace Proof478578
 
 open Finset
+open OMA.S_mo_478578
 
 private lemma zmod2_sq (x : ZMod 2) : x ^ 2 = x := by
   rcases x with ⟨_ | _ | n, hn⟩
@@ -118,7 +119,7 @@ private lemma unrestricted_b (m : ℕ) :
     rfl
 
 private lemma unrestricted_sum_zmod2 {p : ℕ} (hp_odd : Odd p) (a b c : ℤ) :
-    ((∑ k ∈ Ico 1 p, ∑ j ∈ Ico 1 k, OMA.S_mo_478578.form a b c j k : ℤ) : ZMod 2) =
+    ((∑ k ∈ Ico 1 p, ∑ j ∈ Ico 1 k, form a b c j k : ℤ) : ZMod 2) =
       ((a * ((p / 2 : ℕ) : ℤ) ^ 2 + b * (((p / 2).choose 2 : ℕ) : ℤ) : ℤ) : ZMod 2) := by
   have hp_eq : 2 * (p / 2) + 1 = p := by
     have hmod := Nat.odd_iff.mp hp_odd
@@ -126,7 +127,7 @@ private lemma unrestricted_sum_zmod2 {p : ℕ} (hp_odd : Odd p) (a b c : ℤ) :
   conv_lhs => rw [← hp_eq]
   set m := p / 2
   push_cast
-  simp only [OMA.S_mo_478578.form]
+  simp only [form]
   push_cast
   have h1 : (∑ k ∈ Ico 1 (2 * m + 1), ∑ j ∈ Ico 1 k,
       ((a : ZMod 2) * (j : ZMod 2) ^ 2 + (b : ZMod 2) * (j : ZMod 2) * (k : ZMod 2) +
@@ -189,7 +190,7 @@ private lemma parityBucket_card {p r e f : ℕ} (hp : p.Prime) (hp_odd : Odd p)
     (((upperPairs p).filter
       (fun x : ℕ × ℕ => (p : ℤ) ∣ (x.2 : ℤ) - (r : ℤ) * (x.1 : ℤ) ∧
         x.2 % 2 = e ∧ x.1 % 2 = f)).card : ℤ) =
-      OMA.S_mo_478578.parityCount p r e f := by
+      parityCount p r e f := by
   have hp_pos : (0 : ℤ) < (p : ℤ) := by exact_mod_cast hp.pos
   have hd_pos : (0 : ℤ) < 2 * (p : ℤ) := by omega
   have hp_mod2 : p % 2 = 1 := Nat.odd_iff.mp hp_odd
@@ -232,7 +233,7 @@ private lemma parityBucket_card {p r e f : ℕ} (hp : p.Prime) (hp_odd : Odd p)
       omega
     · intro i _; rfl
   rw [h_reidx]
-  simp only [OMA.S_mo_478578.parityCount, OMA.S_mo_478578.floorSum]
+  simp only [parityCount, floorSum]
   rw [← sum_sub_distrib]
   refine sum_congr rfl fun i _ => ?_
   let k : ℕ := 2 * i + (2 - f)
@@ -417,10 +418,10 @@ private lemma parityBucket_card {p r e f : ℕ} (hp : p.Prime) (hp_odd : Odd p)
 private lemma fiber_sum_zmod2 {p : ℕ} (hp : p.Prime) (hp_odd : Odd p) (a b c : ℤ) (r : ℕ) :
     ((∑ x ∈ (upperPairs p).filter
         (fun x : ℕ × ℕ => (p : ℤ) ∣ (x.2 : ℤ) - (r : ℤ) * (x.1 : ℤ)),
-        OMA.S_mo_478578.form a b c x.2 x.1 : ℤ) : ZMod 2) =
-      ((a * OMA.S_mo_478578.parityCount p r 1 0 +
-        c * OMA.S_mo_478578.parityCount p r 0 1 +
-        (a + b + c) * OMA.S_mo_478578.parityCount p r 1 1 : ℤ) : ZMod 2) := by
+        form a b c x.2 x.1 : ℤ) : ZMod 2) =
+      ((a * parityCount p r 1 0 +
+        c * parityCount p r 0 1 +
+        (a + b + c) * parityCount p r 1 1 : ℤ) : ZMod 2) := by
   let B := (upperPairs p).filter
     (fun x : ℕ × ℕ => (p : ℤ) ∣ (x.2 : ℤ) - (r : ℤ) * (x.1 : ℤ))
   let B00 := B.filter (fun x : ℕ × ℕ => x.2 % 2 = 0 ∧ x.1 % 2 = 0)
@@ -442,11 +443,11 @@ private lemma fiber_sum_zmod2 {p : ℕ} (hp : p.Prime) (hp_odd : Odd p) (a b c :
   have hd11 : Disjoint (B00 ∪ B10 ∪ B01) B11 := by
     rw [disjoint_left]; intro x hx1 hx2
     simp only [B00, B10, B01, B11, mem_union, mem_filter] at hx1 hx2; omega
-  have hsum : (∑ x ∈ B, OMA.S_mo_478578.form a b c x.2 x.1) =
-      (∑ x ∈ B00, OMA.S_mo_478578.form a b c x.2 x.1) +
-      (∑ x ∈ B10, OMA.S_mo_478578.form a b c x.2 x.1) +
-      (∑ x ∈ B01, OMA.S_mo_478578.form a b c x.2 x.1) +
-      (∑ x ∈ B11, OMA.S_mo_478578.form a b c x.2 x.1) := by
+  have hsum : (∑ x ∈ B, form a b c x.2 x.1) =
+      (∑ x ∈ B00, form a b c x.2 x.1) +
+      (∑ x ∈ B10, form a b c x.2 x.1) +
+      (∑ x ∈ B01, form a b c x.2 x.1) +
+      (∑ x ∈ B11, form a b c x.2 x.1) := by
     rw [h_split, sum_union hd11, sum_union hd01, sum_union hd00_10]
   rw [hsum]
   push_cast
@@ -454,46 +455,46 @@ private lemma fiber_sum_zmod2 {p : ℕ} (hp : p.Prime) (hp_odd : Odd p) (a b c :
     intro n e hn
     have hmod : (n : ℕ) % 2 = e % 2 := by omega
     exact (ZMod.natCast_eq_natCast_iff' n e 2).mpr hmod
-  have hs00 : ((∑ x ∈ B00, OMA.S_mo_478578.form a b c x.2 x.1 : ℤ) : ZMod 2) = 0 := by
+  have hs00 : ((∑ x ∈ B00, form a b c x.2 x.1 : ℤ) : ZMod 2) = 0 := by
     push_cast
     refine sum_eq_zero fun x hx => ?_
     simp only [B00, mem_filter] at hx
-    simp only [OMA.S_mo_478578.form]
+    simp only [form]
     push_cast
     rw [hz_of_mod x.2 0 hx.2.1, hz_of_mod x.1 0 hx.2.2]
     norm_num
-  have hs10 : ((∑ x ∈ B10, OMA.S_mo_478578.form a b c x.2 x.1 : ℤ) : ZMod 2) =
+  have hs10 : ((∑ x ∈ B10, form a b c x.2 x.1 : ℤ) : ZMod 2) =
       (a : ZMod 2) * (B10.card : ZMod 2) := by
     push_cast
-    have : (∑ x ∈ B10, ((OMA.S_mo_478578.form a b c x.2 x.1 : ℤ) : ZMod 2)) =
+    have : (∑ x ∈ B10, ((form a b c x.2 x.1 : ℤ) : ZMod 2)) =
         ∑ _x ∈ B10, (a : ZMod 2) := by
       refine sum_congr rfl fun x hx => ?_
       simp only [B10, mem_filter] at hx
-      simp only [OMA.S_mo_478578.form]
+      simp only [form]
       push_cast
       rw [hz_of_mod x.2 1 hx.2.1, hz_of_mod x.1 0 hx.2.2]
       norm_num
     rw [this, sum_const, nsmul_eq_mul, mul_comm]
-  have hs01 : ((∑ x ∈ B01, OMA.S_mo_478578.form a b c x.2 x.1 : ℤ) : ZMod 2) =
+  have hs01 : ((∑ x ∈ B01, form a b c x.2 x.1 : ℤ) : ZMod 2) =
       (c : ZMod 2) * (B01.card : ZMod 2) := by
     push_cast
-    have : (∑ x ∈ B01, ((OMA.S_mo_478578.form a b c x.2 x.1 : ℤ) : ZMod 2)) =
+    have : (∑ x ∈ B01, ((form a b c x.2 x.1 : ℤ) : ZMod 2)) =
         ∑ _x ∈ B01, (c : ZMod 2) := by
       refine sum_congr rfl fun x hx => ?_
       simp only [B01, mem_filter] at hx
-      simp only [OMA.S_mo_478578.form]
+      simp only [form]
       push_cast
       rw [hz_of_mod x.2 0 hx.2.1, hz_of_mod x.1 1 hx.2.2]
       norm_num
     rw [this, sum_const, nsmul_eq_mul, mul_comm]
-  have hs11 : ((∑ x ∈ B11, OMA.S_mo_478578.form a b c x.2 x.1 : ℤ) : ZMod 2) =
+  have hs11 : ((∑ x ∈ B11, form a b c x.2 x.1 : ℤ) : ZMod 2) =
       ((a + b + c : ℤ) : ZMod 2) * (B11.card : ZMod 2) := by
     push_cast
-    have : (∑ x ∈ B11, ((OMA.S_mo_478578.form a b c x.2 x.1 : ℤ) : ZMod 2)) =
+    have : (∑ x ∈ B11, ((form a b c x.2 x.1 : ℤ) : ZMod 2)) =
         ∑ _x ∈ B11, ((a + b + c : ℤ) : ZMod 2) := by
       refine sum_congr rfl fun x hx => ?_
       simp only [B11, mem_filter] at hx
-      simp only [OMA.S_mo_478578.form]
+      simp only [form]
       push_cast
       rw [hz_of_mod x.2 1 hx.2.1, hz_of_mod x.1 1 hx.2.2]
       push_cast
@@ -503,38 +504,38 @@ private lemma fiber_sum_zmod2 {p : ℕ} (hp : p.Prime) (hp_odd : Odd p) (a b c :
     rfl
   push_cast at hs00 hs10 hs01 hs11
   rw [hs00, zero_add, hs10, hs01, hs11]
-  have hc10 : (B10.card : ℤ) = OMA.S_mo_478578.parityCount p r 1 0 := by
+  have hc10 : (B10.card : ℤ) = parityCount p r 1 0 := by
     have h := parityBucket_card (p := p) (r := r) (e := 1) (f := 0) hp hp_odd (by norm_num) (by norm_num)
     simpa [B10, B, filter_filter, and_assoc] using h
-  have hc01 : (B01.card : ℤ) = OMA.S_mo_478578.parityCount p r 0 1 := by
+  have hc01 : (B01.card : ℤ) = parityCount p r 0 1 := by
     have h := parityBucket_card (p := p) (r := r) (e := 0) (f := 1) hp hp_odd (by norm_num) (by norm_num)
     simpa [B01, B, filter_filter, and_assoc] using h
-  have hc11 : (B11.card : ℤ) = OMA.S_mo_478578.parityCount p r 1 1 := by
+  have hc11 : (B11.card : ℤ) = parityCount p r 1 1 := by
     have h := parityBucket_card (p := p) (r := r) (e := 1) (f := 1) hp hp_odd (by norm_num) (by norm_num)
     simpa [B11, B, filter_filter, and_assoc] using h
-  have hcast10 : (B10.card : ZMod 2) = (OMA.S_mo_478578.parityCount p r 1 0 : ZMod 2) := by
+  have hcast10 : (B10.card : ZMod 2) = (parityCount p r 1 0 : ZMod 2) := by
     simpa using congrArg (Int.cast (R := ZMod 2)) hc10
-  have hcast01 : (B01.card : ZMod 2) = (OMA.S_mo_478578.parityCount p r 0 1 : ZMod 2) := by
+  have hcast01 : (B01.card : ZMod 2) = (parityCount p r 0 1 : ZMod 2) := by
     simpa using congrArg (Int.cast (R := ZMod 2)) hc01
-  have hcast11 : (B11.card : ZMod 2) = (OMA.S_mo_478578.parityCount p r 1 1 : ZMod 2) := by
+  have hcast11 : (B11.card : ZMod 2) = (parityCount p r 1 1 : ZMod 2) := by
     simpa using congrArg (Int.cast (R := ZMod 2)) hc11
   rw [hcast10, hcast01, hcast11]
 
 private lemma excluded_sum_zmod2 {p : ℕ} (hp : p.Prime) (hp_odd : Odd p) (a b c : ℤ) :
-    ((∑ k ∈ Ico 1 p, ∑ j ∈ (Ico 1 k).filter (fun j : ℕ => (p : ℤ) ∣ OMA.S_mo_478578.form a b c j k),
-        OMA.S_mo_478578.form a b c j k : ℤ) : ZMod 2) =
-      ((∑ r ∈ OMA.S_mo_478578.slopes p a b c,
-        (a * OMA.S_mo_478578.parityCount p r 1 0 +
-         c * OMA.S_mo_478578.parityCount p r 0 1 +
-         (a + b + c) * OMA.S_mo_478578.parityCount p r 1 1) : ℤ) : ZMod 2) := by
+    ((∑ k ∈ Ico 1 p, ∑ j ∈ (Ico 1 k).filter (fun j : ℕ => (p : ℤ) ∣ form a b c j k),
+        form a b c j k : ℤ) : ZMod 2) =
+      ((∑ r ∈ slopes p a b c,
+        (a * parityCount p r 1 0 +
+         c * parityCount p r 0 1 +
+         (a + b + c) * parityCount p r 1 1) : ℤ) : ZMod 2) := by
   have : NeZero p := ⟨hp.ne_zero⟩
   let P := (upperPairs p).filter
-    (fun x : ℕ × ℕ => (p : ℤ) ∣ OMA.S_mo_478578.form a b c x.2 x.1)
-  have hP_sum : (∑ k ∈ Ico 1 p, ∑ j ∈ (Ico 1 k).filter (fun j : ℕ => (p : ℤ) ∣ OMA.S_mo_478578.form a b c j k),
-      OMA.S_mo_478578.form a b c j k) = ∑ x ∈ P, OMA.S_mo_478578.form a b c x.2 x.1 := by
+    (fun x : ℕ × ℕ => (p : ℤ) ∣ form a b c x.2 x.1)
+  have hP_sum : (∑ k ∈ Ico 1 p, ∑ j ∈ (Ico 1 k).filter (fun j : ℕ => (p : ℤ) ∣ form a b c j k),
+      form a b c j k) = ∑ x ∈ P, form a b c x.2 x.1 := by
     symm
     simp only [P, sum_filter]
-    rw [sum_upperPairs p (fun k j => if (p : ℤ) ∣ OMA.S_mo_478578.form a b c j k then OMA.S_mo_478578.form a b c j k else 0)]
+    rw [sum_upperPairs p (fun k j => if (p : ℤ) ∣ form a b c j k then form a b c j k else 0)]
   rw [hP_sum]
   let rOf : ℕ × ℕ → ℕ := fun x => ((x.2 : ZMod p) * (x.1 : ZMod p)⁻¹).val
   have hk_mul_inv : ∀ {k : ℕ}, 1 ≤ k → k < p → (k : ZMod p) * (k : ZMod p)⁻¹ = 1 := by
@@ -543,41 +544,41 @@ private lemma excluded_sum_zmod2 {p : ℕ} (hp : p.Prime) (hp_odd : Odd p) (a b 
       hp.coprime_iff_not_dvd.mpr (Nat.not_dvd_of_pos_of_lt hk1 hkp), Nat.cast_one]
   have hk_inv_mul : ∀ {k : ℕ}, 1 ≤ k → k < p → (k : ZMod p)⁻¹ * (k : ZMod p) = 1 :=
     fun hk1 hkp => (mul_comm _ _).trans (hk_mul_inv hk1 hkp)
-  have h_maps : ∀ x ∈ P, rOf x ∈ OMA.S_mo_478578.slopes p a b c := by
+  have h_maps : ∀ x ∈ P, rOf x ∈ slopes p a b c := by
     intro x hx
     simp only [P, mem_filter] at hx
     rcases hx with ⟨hxup, hdiv⟩
     have hmem : 1 ≤ x.2 ∧ x.2 < x.1 ∧ x.1 < p := mem_upperPairs.mp hxup
-    rw [OMA.S_mo_478578.slopes, mem_filter, mem_range]
+    rw [slopes, mem_filter, mem_range]
     refine ⟨ZMod.val_lt _, ?_⟩
     rw [← ZMod.intCast_zmod_eq_zero_iff_dvd] at hdiv ⊢
     have hr_cast : ((rOf x : ℕ) : ZMod p) = (x.2 : ZMod p) * (x.1 : ZMod p)⁻¹ :=
       ZMod.natCast_zmod_val _
     have hj_eq : (x.2 : ZMod p) = ((rOf x : ℕ) : ZMod p) * (x.1 : ZMod p) := by
       rw [hr_cast, mul_assoc, hk_inv_mul (by omega) hmem.2.2, mul_one]
-    have hmul : (x.1 : ZMod p) ^ 2 * (OMA.S_mo_478578.form a b c (rOf x) 1 : ZMod p) =
-        (OMA.S_mo_478578.form a b c x.2 x.1 : ZMod p) := by
-      simp only [OMA.S_mo_478578.form]
+    have hmul : (x.1 : ZMod p) ^ 2 * (form a b c (rOf x) 1 : ZMod p) =
+        (form a b c x.2 x.1 : ZMod p) := by
+      simp only [form]
       push_cast
       rw [hj_eq]
       ring
-    have hform_eq : (OMA.S_mo_478578.form a b c (rOf x) 1 : ZMod p) =
-        ((x.1 : ZMod p)⁻¹) ^ 2 * (OMA.S_mo_478578.form a b c x.2 x.1 : ZMod p) := by
+    have hform_eq : (form a b c (rOf x) 1 : ZMod p) =
+        ((x.1 : ZMod p)⁻¹) ^ 2 * (form a b c x.2 x.1 : ZMod p) := by
       rw [← hmul]
       calc
-        (OMA.S_mo_478578.form a b c (rOf x) 1 : ZMod p)
-          = ((x.1 : ZMod p)⁻¹ * (x.1 : ZMod p)) ^ 2 * (OMA.S_mo_478578.form a b c (rOf x) 1 : ZMod p) := by
+        (form a b c (rOf x) 1 : ZMod p)
+          = ((x.1 : ZMod p)⁻¹ * (x.1 : ZMod p)) ^ 2 * (form a b c (rOf x) 1 : ZMod p) := by
               rw [hk_inv_mul (by omega) hmem.2.2, one_pow, one_mul]
-        _ = ((x.1 : ZMod p)⁻¹) ^ 2 * ((x.1 : ZMod p) ^ 2 * (OMA.S_mo_478578.form a b c (rOf x) 1 : ZMod p)) := by ring
+        _ = ((x.1 : ZMod p)⁻¹) ^ 2 * ((x.1 : ZMod p) ^ 2 * (form a b c (rOf x) 1 : ZMod p)) := by ring
     rw [hform_eq, hdiv, mul_zero]
-  have h_fib := Finset.sum_fiberwise_of_maps_to h_maps (fun x => OMA.S_mo_478578.form a b c x.2 x.1)
+  have h_fib := Finset.sum_fiberwise_of_maps_to h_maps (fun x => form a b c x.2 x.1)
   rw [← h_fib]
   push_cast
   refine sum_congr rfl fun r hr => ?_
   have hfib_eq : P.filter (fun x => rOf x = r) =
       (upperPairs p).filter
         (fun x : ℕ × ℕ => (p : ℤ) ∣ (x.2 : ℤ) - (r : ℤ) * (x.1 : ℤ)) := by
-    rw [OMA.S_mo_478578.slopes, mem_filter, mem_range] at hr
+    rw [slopes, mem_filter, mem_range] at hr
     rcases hr with ⟨hrp, hr_dvd⟩
     ext x
     simp only [P, mem_filter]
@@ -597,11 +598,11 @@ private lemma excluded_sum_zmod2 {p : ℕ} (hp : p.Prime) (hp_odd : Odd p) (a b 
       have hj_eq : (x.2 : ZMod p) = (r : ZMod p) * (x.1 : ZMod p) := by
         push_cast at hdiv
         exact sub_eq_zero.mp hdiv
-      have hdiv_form : (p : ℤ) ∣ OMA.S_mo_478578.form a b c x.2 x.1 := by
+      have hdiv_form : (p : ℤ) ∣ form a b c x.2 x.1 := by
         rw [← ZMod.intCast_zmod_eq_zero_iff_dvd] at hr_dvd ⊢
-        have hmul : (OMA.S_mo_478578.form a b c x.2 x.1 : ZMod p) =
-            (x.1 : ZMod p) ^ 2 * (OMA.S_mo_478578.form a b c r 1 : ZMod p) := by
-          simp only [OMA.S_mo_478578.form]
+        have hmul : (form a b c x.2 x.1 : ZMod p) =
+            (x.1 : ZMod p) ^ 2 * (form a b c r 1 : ZMod p) := by
+          simp only [form]
           push_cast
           rw [hj_eq]
           ring
@@ -618,49 +619,49 @@ private lemma excluded_sum_zmod2 {p : ℕ} (hp : p.Prime) (hp_odd : Odd p) (a b 
 
 lemma main_proof :
     ∀ (p : ℕ) (a b c : ℤ), p.Prime → Odd p →
-      OMA.S_mo_478578.restrictedSum p a b c % 2 =
-        OMA.S_mo_478578.parityFormula p a b c % 2 := by
+      restrictedSum p a b c % 2 =
+        parityFormula p a b c % 2 := by
   intro p a b c hp hp_odd
   by_cases h_all : (p : ℤ) ∣ a ∧ (p : ℤ) ∣ b ∧ (p : ℤ) ∣ c
-  · have h_rhs : OMA.S_mo_478578.parityFormula p a b c = 0 := by
-      simp [OMA.S_mo_478578.parityFormula, h_all]
-    have h_lhs : OMA.S_mo_478578.restrictedSum p a b c = 0 := by
-      dsimp [OMA.S_mo_478578.restrictedSum]
+  · have h_rhs : parityFormula p a b c = 0 := by
+      simp [parityFormula, h_all]
+    have h_lhs : restrictedSum p a b c = 0 := by
+      dsimp [restrictedSum]
       refine sum_eq_zero fun k _ => sum_eq_zero fun j hj => ?_
       rw [mem_filter] at hj
       exfalso
       apply hj.2
-      dsimp [OMA.S_mo_478578.form]
+      dsimp [form]
       exact dvd_add (dvd_add (dvd_mul_of_dvd_left h_all.1 _) (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left h_all.2.1 _) _))
         (dvd_mul_of_dvd_left h_all.2.2 _)
     rw [h_lhs, h_rhs]
-  · change OMA.S_mo_478578.restrictedSum p a b c ≡ OMA.S_mo_478578.parityFormula p a b c [ZMOD (2 : ℕ)]
+  · change restrictedSum p a b c ≡ parityFormula p a b c [ZMOD (2 : ℕ)]
     rw [← ZMod.intCast_eq_intCast_iff]
-    have hsplit : (∑ k ∈ Ico 1 p, ∑ j ∈ Ico 1 k, OMA.S_mo_478578.form a b c j k) =
-        OMA.S_mo_478578.restrictedSum p a b c +
-        ∑ k ∈ Ico 1 p, ∑ j ∈ (Ico 1 k).filter (fun j : ℕ => (p : ℤ) ∣ OMA.S_mo_478578.form a b c j k),
-          OMA.S_mo_478578.form a b c j k := by
-      dsimp [OMA.S_mo_478578.restrictedSum]
+    have hsplit : (∑ k ∈ Ico 1 p, ∑ j ∈ Ico 1 k, form a b c j k) =
+        restrictedSum p a b c +
+        ∑ k ∈ Ico 1 p, ∑ j ∈ (Ico 1 k).filter (fun j : ℕ => (p : ℤ) ∣ form a b c j k),
+          form a b c j k := by
+      dsimp [restrictedSum]
       rw [← sum_add_distrib]
       refine sum_congr rfl fun k _ => ?_
       rw [add_comm]
       exact (sum_filter_add_sum_filter_not (Ico 1 k)
-        (fun j : ℕ => (p : ℤ) ∣ OMA.S_mo_478578.form a b c j k)
-        (fun j : ℕ => OMA.S_mo_478578.form a b c j k)).symm
+        (fun j : ℕ => (p : ℤ) ∣ form a b c j k)
+        (fun j : ℕ => form a b c j k)).symm
     have h_unr := unrestricted_sum_zmod2 hp_odd a b c
     have h_exc := excluded_sum_zmod2 hp hp_odd a b c
-    have h_pf : OMA.S_mo_478578.parityFormula p a b c =
+    have h_pf : parityFormula p a b c =
         a * ((p / 2 : ℕ) : ℤ) ^ 2 + b * (((p / 2).choose 2 : ℕ) : ℤ) -
-          (∑ r ∈ OMA.S_mo_478578.slopes p a b c,
-            (a * OMA.S_mo_478578.parityCount p r 1 0 +
-             c * OMA.S_mo_478578.parityCount p r 0 1 +
-             (a + b + c) * OMA.S_mo_478578.parityCount p r 1 1)) := by
-      simp [OMA.S_mo_478578.parityFormula, h_all]
+          (∑ r ∈ slopes p a b c,
+            (a * parityCount p r 1 0 +
+             c * parityCount p r 0 1 +
+             (a + b + c) * parityCount p r 1 1)) := by
+      simp [parityFormula, h_all]
     rw [h_pf]
-    have hsplit_cast : ((OMA.S_mo_478578.restrictedSum p a b c : ℤ) : ZMod 2) =
-        ((∑ k ∈ Ico 1 p, ∑ j ∈ Ico 1 k, OMA.S_mo_478578.form a b c j k : ℤ) : ZMod 2) -
-        ((∑ k ∈ Ico 1 p, ∑ j ∈ (Ico 1 k).filter (fun j : ℕ => (p : ℤ) ∣ OMA.S_mo_478578.form a b c j k),
-          OMA.S_mo_478578.form a b c j k : ℤ) : ZMod 2) := by
+    have hsplit_cast : ((restrictedSum p a b c : ℤ) : ZMod 2) =
+        ((∑ k ∈ Ico 1 p, ∑ j ∈ Ico 1 k, form a b c j k : ℤ) : ZMod 2) -
+        ((∑ k ∈ Ico 1 p, ∑ j ∈ (Ico 1 k).filter (fun j : ℕ => (p : ℤ) ∣ form a b c j k),
+          form a b c j k : ℤ) : ZMod 2) := by
       have := congrArg (Int.cast (R := ZMod 2)) hsplit
       push_cast at this ⊢
       exact eq_sub_of_add_eq this.symm

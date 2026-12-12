@@ -2,28 +2,29 @@ import OMAStatements.S_mo_327334
 
 open Filter
 open scoped Topology
+open OMA.S_mo_327334
 
-private lemma finiteProduct_nonneg (m J : ℕ) : 0 ≤ OMA.S_mo_327334.finiteProduct m J := by
-  unfold OMA.S_mo_327334.finiteProduct
+private lemma finiteProduct_nonneg (m J : ℕ) : 0 ≤ finiteProduct m J := by
+  unfold finiteProduct
   exact Finset.prod_nonneg (fun _ _ => sq_nonneg _)
 
-private lemma finiteProduct_le_one (m J : ℕ) : OMA.S_mo_327334.finiteProduct m J ≤ 1 := by
-  unfold OMA.S_mo_327334.finiteProduct
+private lemma finiteProduct_le_one (m J : ℕ) : finiteProduct m J ≤ 1 := by
+  unfold finiteProduct
   exact Finset.prod_le_one (fun _ _ => sq_nonneg _) (fun _ _ => Real.cos_sq_le_one _)
 
 private lemma finiteProduct_bddBelow (m : ℕ) :
-    BddBelow (Set.range (OMA.S_mo_327334.finiteProduct m)) :=
+    BddBelow (Set.range (finiteProduct m)) :=
   ⟨0, by rintro _ ⟨J, rfl⟩; exact finiteProduct_nonneg m J⟩
 
-private lemma finiteProduct_antitone (m : ℕ) : Antitone (OMA.S_mo_327334.finiteProduct m) := by
+private lemma finiteProduct_antitone (m : ℕ) : Antitone (finiteProduct m) := by
   refine antitone_nat_of_succ_le (fun J => ?_)
-  unfold OMA.S_mo_327334.finiteProduct
+  unfold finiteProduct
   rw [Finset.prod_range_succ]
   exact mul_le_of_le_one_right (Finset.prod_nonneg (fun _ _ => sq_nonneg _))
     (Real.cos_sq_le_one _)
 
 private lemma iInf_finiteProduct_nonneg (m : ℕ) :
-    0 ≤ ⨅ J : ℕ, OMA.S_mo_327334.finiteProduct m J :=
+    0 ≤ ⨅ J : ℕ, finiteProduct m J :=
   le_ciInf (fun J => finiteProduct_nonneg m J)
 
 private lemma cos_two_pi_div_three : Real.cos (2 * Real.pi / 3) = -(1 / 2) := by
@@ -64,8 +65,8 @@ private lemma cos_sq_sum_two_ge (θ : ℝ) :
   linarith
 
 private lemma finiteProduct_shift_three_pow (r q K : ℕ) :
-    OMA.S_mo_327334.finiteProduct (r + q * 3 ^ K) K = OMA.S_mo_327334.finiteProduct r K := by
-  unfold OMA.S_mo_327334.finiteProduct
+    finiteProduct (r + q * 3 ^ K) K = finiteProduct r K := by
+  unfold finiteProduct
   refine Finset.prod_congr rfl (fun j hj => ?_)
   have hjK : j + 1 ≤ K := Finset.mem_range.mp hj
   have hpow : (3 : ℝ) ^ K = (3 : ℝ) ^ (j + 1) * (3 : ℝ) ^ (K - (j + 1)) := by
@@ -81,15 +82,15 @@ private lemma finiteProduct_shift_three_pow (r q K : ℕ) :
   rw [harg, Real.cos_periodic.nat_mul]
 
 private lemma finiteProduct_succ_shift (r q K : ℕ) :
-    OMA.S_mo_327334.finiteProduct (r + q * 3 ^ K) (K + 1) =
-      OMA.S_mo_327334.finiteProduct r K *
+    finiteProduct (r + q * 3 ^ K) (K + 1) =
+      finiteProduct r K *
         Real.cos (2 * (r : ℝ) * Real.pi / (3 : ℝ) ^ (K + 1) + (q : ℝ) * (2 * Real.pi / 3)) ^ 2 := by
-  unfold OMA.S_mo_327334.finiteProduct
+  unfold finiteProduct
   rw [Finset.prod_range_succ]
   have hprefix :
       ∏ j ∈ Finset.range K,
         Real.cos (2 * ((r + q * 3 ^ K : ℕ) : ℝ) * Real.pi / (3 : ℝ) ^ (j + 1)) ^ 2 =
-      OMA.S_mo_327334.finiteProduct r K :=
+      finiteProduct r K :=
     finiteProduct_shift_three_pow r q K
   rw [hprefix]
   congr 1
@@ -103,33 +104,33 @@ private lemma finiteProduct_succ_shift (r q K : ℕ) :
   rw [harg]
 
 private lemma sum_finiteProduct_eq (k : ℕ) :
-    ∑ m ∈ Finset.range (3 ^ k), OMA.S_mo_327334.finiteProduct m k = (3 / 2 : ℝ) ^ k := by
+    ∑ m ∈ Finset.range (3 ^ k), finiteProduct m k = (3 / 2 : ℝ) ^ k := by
   induction k with
   | zero =>
-      simp [OMA.S_mo_327334.finiteProduct]
+      simp [finiteProduct]
   | succ k ih =>
       have h3 : 3 ^ (k + 1) = 3 ^ k + 3 ^ k + 3 ^ k := by ring
       rw [h3, Finset.sum_range_add, Finset.sum_range_add]
       simp_rw [← Finset.sum_add_distrib]
       have hterm : ∀ r ∈ Finset.range (3 ^ k),
-          OMA.S_mo_327334.finiteProduct r (k + 1) +
-            OMA.S_mo_327334.finiteProduct (3 ^ k + r) (k + 1) +
-            OMA.S_mo_327334.finiteProduct (3 ^ k + 3 ^ k + r) (k + 1) =
-          OMA.S_mo_327334.finiteProduct r k * (3 / 2) := by
+          finiteProduct r (k + 1) +
+            finiteProduct (3 ^ k + r) (k + 1) +
+            finiteProduct (3 ^ k + 3 ^ k + r) (k + 1) =
+          finiteProduct r k * (3 / 2) := by
         intro r _
-        have hr0 : OMA.S_mo_327334.finiteProduct r (k + 1) =
-            OMA.S_mo_327334.finiteProduct r k *
+        have hr0 : finiteProduct r (k + 1) =
+            finiteProduct r k *
               Real.cos (2 * (r : ℝ) * Real.pi / (3 : ℝ) ^ (k + 1)) ^ 2 := by
           have hz := finiteProduct_succ_shift r 0 k
           simpa using hz
-        have hr1 : OMA.S_mo_327334.finiteProduct (3 ^ k + r) (k + 1) =
-            OMA.S_mo_327334.finiteProduct r k *
+        have hr1 : finiteProduct (3 ^ k + r) (k + 1) =
+            finiteProduct r k *
               Real.cos (2 * (r : ℝ) * Real.pi / (3 : ℝ) ^ (k + 1) + 2 * Real.pi / 3) ^ 2 := by
           have ho := finiteProduct_succ_shift r 1 k
           rw [add_comm r (1 * 3 ^ k), one_mul] at ho
           simpa using ho
-        have hr2 : OMA.S_mo_327334.finiteProduct (3 ^ k + 3 ^ k + r) (k + 1) =
-            OMA.S_mo_327334.finiteProduct r k *
+        have hr2 : finiteProduct (3 ^ k + 3 ^ k + r) (k + 1) =
+            finiteProduct r k *
               Real.cos (2 * (r : ℝ) * Real.pi / (3 : ℝ) ^ (k + 1) + 4 * Real.pi / 3) ^ 2 := by
           have ht := finiteProduct_succ_shift r 2 k
           rw [show r + 2 * 3 ^ k = 3 ^ k + 3 ^ k + r by ring] at ht
@@ -141,21 +142,21 @@ private lemma sum_finiteProduct_eq (k : ℕ) :
         rw [hr0, hr1, hr2, ← mul_add, ← mul_add, hcos]
       calc
         ∑ r ∈ Finset.range (3 ^ k),
-            (OMA.S_mo_327334.finiteProduct r (k + 1) +
-              OMA.S_mo_327334.finiteProduct (3 ^ k + r) (k + 1) +
-              OMA.S_mo_327334.finiteProduct (3 ^ k + 3 ^ k + r) (k + 1))
-            = ∑ r ∈ Finset.range (3 ^ k), OMA.S_mo_327334.finiteProduct r k * (3 / 2) :=
+            (finiteProduct r (k + 1) +
+              finiteProduct (3 ^ k + r) (k + 1) +
+              finiteProduct (3 ^ k + 3 ^ k + r) (k + 1))
+            = ∑ r ∈ Finset.range (3 ^ k), finiteProduct r k * (3 / 2) :=
               Finset.sum_congr rfl hterm
-        _ = (∑ r ∈ Finset.range (3 ^ k), OMA.S_mo_327334.finiteProduct r k) * (3 / 2) := by
+        _ = (∑ r ∈ Finset.range (3 ^ k), finiteProduct r k) * (3 / 2) := by
               rw [← Finset.sum_mul]
         _ = (3 / 2 : ℝ) ^ k * (3 / 2) := by rw [ih]
         _ = (3 / 2 : ℝ) ^ (k + 1) := by rw [← pow_succ]
 
-private lemma energy_le (k : ℕ) : OMA.S_mo_327334.energy k ≤ (3 / 2 : ℝ) ^ k := by
-  unfold OMA.S_mo_327334.energy
+private lemma energy_le (k : ℕ) : energy k ≤ (3 / 2 : ℝ) ^ k := by
+  unfold energy
   calc
-    ∑ m ∈ Finset.range (3 ^ k), ⨅ J : ℕ, OMA.S_mo_327334.finiteProduct m J
-        ≤ ∑ m ∈ Finset.range (3 ^ k), OMA.S_mo_327334.finiteProduct m k := by
+    ∑ m ∈ Finset.range (3 ^ k), ⨅ J : ℕ, finiteProduct m J
+        ≤ ∑ m ∈ Finset.range (3 ^ k), finiteProduct m k := by
           refine Finset.sum_le_sum (fun m _ => ?_)
           exact ciInf_le (finiteProduct_bddBelow m) k
     _ = (3 / 2 : ℝ) ^ k := sum_finiteProduct_eq k
@@ -316,33 +317,33 @@ private lemma tail_prod_ge (n K M : ℕ) (hn : n < 2 * 3 ^ K) :
   exact mul_le_mul hprod_ge hfirst h0b (Finset.prod_nonneg (fun _ _ => sq_nonneg _))
 
 private lemma finiteProduct_tail_lower (n K J : ℕ) (hn : n < 2 * 3 ^ K) :
-    tailConst * OMA.S_mo_327334.finiteProduct n (K + 1) ≤ OMA.S_mo_327334.finiteProduct n J := by
+    tailConst * finiteProduct n (K + 1) ≤ finiteProduct n J := by
   by_cases hJ : J ≤ K + 1
-  · have hant : OMA.S_mo_327334.finiteProduct n (K + 1) ≤ OMA.S_mo_327334.finiteProduct n J :=
+  · have hant : finiteProduct n (K + 1) ≤ finiteProduct n J :=
       finiteProduct_antitone n hJ
-    have hnonneg : 0 ≤ OMA.S_mo_327334.finiteProduct n (K + 1) :=
+    have hnonneg : 0 ≤ finiteProduct n (K + 1) :=
       finiteProduct_nonneg n (K + 1)
     calc
-      tailConst * OMA.S_mo_327334.finiteProduct n (K + 1)
-          ≤ 1 * OMA.S_mo_327334.finiteProduct n (K + 1) :=
+      tailConst * finiteProduct n (K + 1)
+          ≤ 1 * finiteProduct n (K + 1) :=
             mul_le_mul_of_nonneg_right tailConst_le_one hnonneg
-      _ = OMA.S_mo_327334.finiteProduct n (K + 1) := one_mul _
-      _ ≤ OMA.S_mo_327334.finiteProduct n J := hant
+      _ = finiteProduct n (K + 1) := one_mul _
+      _ ≤ finiteProduct n J := hant
   · push Not at hJ
     obtain ⟨M, rfl⟩ : ∃ M, J = (K + 1) + (M + 1) := ⟨J - (K + 2), by omega⟩
     have hsplit :
-        OMA.S_mo_327334.finiteProduct n ((K + 1) + (M + 1)) =
-          OMA.S_mo_327334.finiteProduct n (K + 1) *
+        finiteProduct n ((K + 1) + (M + 1)) =
+          finiteProduct n (K + 1) *
             ∏ r ∈ Finset.range (M + 1),
               Real.cos (2 * (n : ℝ) * Real.pi / (3 : ℝ) ^ ((K + 1 + r) + 1)) ^ 2 := by
-      unfold OMA.S_mo_327334.finiteProduct
+      unfold finiteProduct
       exact Finset.prod_range_add _ (K + 1) (M + 1)
     rw [hsplit, mul_comm tailConst]
     exact mul_le_mul_of_nonneg_left (tail_prod_ge n K M hn) (finiteProduct_nonneg n (K + 1))
 
 private lemma iInf_finiteProduct_tail_lower (n K : ℕ) (hn : n < 2 * 3 ^ K) :
-    tailConst * OMA.S_mo_327334.finiteProduct n (K + 1) ≤
-      ⨅ J : ℕ, OMA.S_mo_327334.finiteProduct n J :=
+    tailConst * finiteProduct n (K + 1) ≤
+      ⨅ J : ℕ, finiteProduct n J :=
   le_ciInf (fun J => finiteProduct_tail_lower n K J hn)
 
 private noncomputable def lowerConst : ℝ := (tailConst / 2) * (2 / 3) ^ 2
@@ -353,52 +354,52 @@ private lemma lowerConst_pos : 0 < lowerConst := by
   positivity
 
 private lemma lower_le_energy (K : ℕ) :
-    lowerConst * (3 / 2 : ℝ) ^ (K + 2) ≤ OMA.S_mo_327334.energy (K + 2) := by
-  unfold OMA.S_mo_327334.energy
+    lowerConst * (3 / 2 : ℝ) ^ (K + 2) ≤ energy (K + 2) := by
+  unfold energy
   have hsub : 2 * 3 ^ K ≤ 3 ^ (K + 2) := by
     rw [pow_add]
     omega
   have hle_range :
-      ∑ n ∈ Finset.range (2 * 3 ^ K), ⨅ J : ℕ, OMA.S_mo_327334.finiteProduct n J ≤
-        ∑ n ∈ Finset.range (3 ^ (K + 2)), ⨅ J : ℕ, OMA.S_mo_327334.finiteProduct n J :=
+      ∑ n ∈ Finset.range (2 * 3 ^ K), ⨅ J : ℕ, finiteProduct n J ≤
+        ∑ n ∈ Finset.range (3 ^ (K + 2)), ⨅ J : ℕ, finiteProduct n J :=
     Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hsub)
       (fun n _ _ => iInf_finiteProduct_nonneg n)
   have hsplit :
-      ∑ n ∈ Finset.range (2 * 3 ^ K), ⨅ J : ℕ, OMA.S_mo_327334.finiteProduct n J =
+      ∑ n ∈ Finset.range (2 * 3 ^ K), ⨅ J : ℕ, finiteProduct n J =
         ∑ m ∈ Finset.range (3 ^ K),
-          ((⨅ J : ℕ, OMA.S_mo_327334.finiteProduct m J) +
-            (⨅ J : ℕ, OMA.S_mo_327334.finiteProduct (m + 3 ^ K) J)) := by
+          ((⨅ J : ℕ, finiteProduct m J) +
+            (⨅ J : ℕ, finiteProduct (m + 3 ^ K) J)) := by
     rw [two_mul, Finset.sum_range_add, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun m _ => ?_)
     rw [add_comm (3 ^ K) m]
   have hpair : ∀ m ∈ Finset.range (3 ^ K),
-      (tailConst / 2) * OMA.S_mo_327334.finiteProduct m K ≤
-        (⨅ J : ℕ, OMA.S_mo_327334.finiteProduct m J) +
-          (⨅ J : ℕ, OMA.S_mo_327334.finiteProduct (m + 3 ^ K) J) := by
+      (tailConst / 2) * finiteProduct m K ≤
+        (⨅ J : ℕ, finiteProduct m J) +
+          (⨅ J : ℕ, finiteProduct (m + 3 ^ K) J) := by
     intro m hm
     have hm_lt : m < 3 ^ K := Finset.mem_range.mp hm
-    have h0 : tailConst * OMA.S_mo_327334.finiteProduct m (K + 1) ≤
-        ⨅ J : ℕ, OMA.S_mo_327334.finiteProduct m J :=
+    have h0 : tailConst * finiteProduct m (K + 1) ≤
+        ⨅ J : ℕ, finiteProduct m J :=
       iInf_finiteProduct_tail_lower m K (by omega)
-    have h1 : tailConst * OMA.S_mo_327334.finiteProduct (m + 3 ^ K) (K + 1) ≤
-        ⨅ J : ℕ, OMA.S_mo_327334.finiteProduct (m + 3 ^ K) J :=
+    have h1 : tailConst * finiteProduct (m + 3 ^ K) (K + 1) ≤
+        ⨅ J : ℕ, finiteProduct (m + 3 ^ K) J :=
       iInf_finiteProduct_tail_lower (m + 3 ^ K) K (by omega)
-    have hs0 : OMA.S_mo_327334.finiteProduct m (K + 1) =
-        OMA.S_mo_327334.finiteProduct m K *
+    have hs0 : finiteProduct m (K + 1) =
+        finiteProduct m K *
           Real.cos (2 * (m : ℝ) * Real.pi / (3 : ℝ) ^ (K + 1)) ^ 2 := by
       have hz := finiteProduct_succ_shift m 0 K
       simpa using hz
-    have hs1 : OMA.S_mo_327334.finiteProduct (m + 3 ^ K) (K + 1) =
-        OMA.S_mo_327334.finiteProduct m K *
+    have hs1 : finiteProduct (m + 3 ^ K) (K + 1) =
+        finiteProduct m K *
           Real.cos (2 * (m : ℝ) * Real.pi / (3 : ℝ) ^ (K + 1) + 2 * Real.pi / 3) ^ 2 := by
       have ho := finiteProduct_succ_shift m 1 K
       simpa using ho
     have hcos := cos_sq_sum_two_ge (2 * (m : ℝ) * Real.pi / (3 : ℝ) ^ (K + 1))
-    have hprod_nn : 0 ≤ OMA.S_mo_327334.finiteProduct m K := finiteProduct_nonneg m K
+    have hprod_nn : 0 ≤ finiteProduct m K := finiteProduct_nonneg m K
     have hsum_pair :
-        (1 / 2 : ℝ) * OMA.S_mo_327334.finiteProduct m K ≤
-          OMA.S_mo_327334.finiteProduct m (K + 1) +
-            OMA.S_mo_327334.finiteProduct (m + 3 ^ K) (K + 1) := by
+        (1 / 2 : ℝ) * finiteProduct m K ≤
+          finiteProduct m (K + 1) +
+            finiteProduct (m + 3 ^ K) (K + 1) := by
       rw [hs0, hs1, ← mul_add]
       have hm := mul_le_mul_of_nonneg_left hcos hprod_nn
       linarith
@@ -408,17 +409,17 @@ private lemma lower_le_energy (K : ℕ) :
   have hsum_lower :
       (tailConst / 2) * (3 / 2 : ℝ) ^ K ≤
         ∑ m ∈ Finset.range (3 ^ K),
-          ((⨅ J : ℕ, OMA.S_mo_327334.finiteProduct m J) +
-            (⨅ J : ℕ, OMA.S_mo_327334.finiteProduct (m + 3 ^ K) J)) := by
+          ((⨅ J : ℕ, finiteProduct m J) +
+            (⨅ J : ℕ, finiteProduct (m + 3 ^ K) J)) := by
     calc
       (tailConst / 2) * (3 / 2 : ℝ) ^ K
-          = (tailConst / 2) * ∑ m ∈ Finset.range (3 ^ K), OMA.S_mo_327334.finiteProduct m K := by
+          = (tailConst / 2) * ∑ m ∈ Finset.range (3 ^ K), finiteProduct m K := by
             rw [sum_finiteProduct_eq]
-      _ = ∑ m ∈ Finset.range (3 ^ K), (tailConst / 2) * OMA.S_mo_327334.finiteProduct m K := by
+      _ = ∑ m ∈ Finset.range (3 ^ K), (tailConst / 2) * finiteProduct m K := by
             rw [Finset.mul_sum]
       _ ≤ ∑ m ∈ Finset.range (3 ^ K),
-            ((⨅ J : ℕ, OMA.S_mo_327334.finiteProduct m J) +
-              (⨅ J : ℕ, OMA.S_mo_327334.finiteProduct (m + 3 ^ K) J)) :=
+            ((⨅ J : ℕ, finiteProduct m J) +
+              (⨅ J : ℕ, finiteProduct (m + 3 ^ K) J)) :=
             Finset.sum_le_sum hpair
   have hconst : (tailConst / 2) * (3 / 2 : ℝ) ^ K = lowerConst * (3 / 2 : ℝ) ^ (K + 2) := by
     unfold lowerConst
@@ -428,11 +429,11 @@ private lemma lower_le_energy (K : ℕ) :
     lowerConst * (3 / 2 : ℝ) ^ (K + 2)
         = (tailConst / 2) * (3 / 2 : ℝ) ^ K := hconst.symm
     _ ≤ ∑ m ∈ Finset.range (3 ^ K),
-          ((⨅ J : ℕ, OMA.S_mo_327334.finiteProduct m J) +
-            (⨅ J : ℕ, OMA.S_mo_327334.finiteProduct (m + 3 ^ K) J)) := hsum_lower
-    _ = ∑ n ∈ Finset.range (2 * 3 ^ K), ⨅ J : ℕ, OMA.S_mo_327334.finiteProduct n J :=
+          ((⨅ J : ℕ, finiteProduct m J) +
+            (⨅ J : ℕ, finiteProduct (m + 3 ^ K) J)) := hsum_lower
+    _ = ∑ n ∈ Finset.range (2 * 3 ^ K), ⨅ J : ℕ, finiteProduct n J :=
           hsplit.symm
-    _ ≤ ∑ n ∈ Finset.range (3 ^ (K + 2)), ⨅ J : ℕ, OMA.S_mo_327334.finiteProduct n J :=
+    _ ≤ ∑ n ∈ Finset.range (3 ^ (K + 2)), ⨅ J : ℕ, finiteProduct n J :=
           hle_range
 
 theorem OMA.solution : type_of% @OMA.S_mo_327334.main := by
@@ -463,10 +464,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_327334.main := by
       (Real.log lowerConst / ((K + 2 : ℕ) : ℝ) + Real.log (3 / 2)) * ((K + 2 : ℕ) : ℝ)
           = Real.log lowerConst + ((K + 2 : ℕ) : ℝ) * Real.log (3 / 2) := by
             field_simp [hk_pos.ne']
-      _ ≤ Real.log (OMA.S_mo_327334.energy (K + 2)) := hlog
+      _ ≤ Real.log (energy (K + 2)) := hlog
   · refine Filter.eventually_atTop.mpr ⟨2, fun k hk => ?_⟩
     obtain ⟨K, rfl⟩ : ∃ K, k = K + 2 := ⟨k - 2, by omega⟩
-    have he_pos : 0 < OMA.S_mo_327334.energy (K + 2) := by
+    have he_pos : 0 < energy (K + 2) := by
       have hlow := lower_le_energy K
       have hc_pos : 0 < lowerConst * (3 / 2 : ℝ) ^ (K + 2) := by
         have h1 := lowerConst_pos
