@@ -1,5 +1,4 @@
 import OMAReductions.R_grid_prime_labeling_R1_H1_R1
-import Mathlib
 
 -- Step grid-prime-labeling.R1.H1.R1.H1
 -- Credit: @YevhenDiachenko0
@@ -85,73 +84,10 @@ lemma rangeOK_sound (a : ℕ) : ∀ len, rangeOK a len = true → ∀ i < len, w
     · exact h.1
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-theorem r0 : rangeOK (1 + 256 * 0) 256 = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-theorem r1 : rangeOK (1 + 256 * 1) 256 = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-theorem r2 : rangeOK (1 + 256 * 2) 256 = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-theorem r3 : rangeOK (1 + 256 * 3) 256 = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-theorem r4 : rangeOK (1 + 256 * 4) 256 = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-theorem r5 : rangeOK (1 + 256 * 5) 256 = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-theorem r6 : rangeOK (1 + 256 * 6) 256 = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-theorem r7 : rangeOK (1 + 256 * 7) 256 = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-theorem r8 : rangeOK (1 + 256 * 8) 256 = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-theorem r9 : rangeOK (1 + 256 * 9) 256 = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-theorem r10 : rangeOK (1 + 256 * 10) 256 = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-theorem r11 : rangeOK (1 + 256 * 11) 256 = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-theorem r12 : rangeOK (1 + 256 * 12) 256 = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-theorem r13 : rangeOK (1 + 256 * 13) 256 = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-theorem r14 : rangeOK (1 + 256 * 14) 256 = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
-theorem r15 : rangeOK (1 + 256 * 15) 256 = true := by decide
-
+set_option maxHeartbeats 64000000 in
 theorem chunks : ∀ j < 16, rangeOK (1 + 256 * j) 256 = true := by
   intro j hj
-  interval_cases j
-  exacts [r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15]
+  interval_cases j <;> decide
 
 theorem h1 : OMA.R_grid_prime_labeling_R1_H1_R1.H1 := by
   intro n hn0 hn
