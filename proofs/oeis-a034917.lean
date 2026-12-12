@@ -1,13 +1,20 @@
 import OMAStatements.S_oeis_a034917
 
--- n = 2: det >= -1 for persymmetric {-1,0,1} matrices (N 0 0 = N 1 1, so det = N 1 1^2 - N 0 1 * N 1 0),
--- attained by [[0,1],[1,0]], which has a zero entry.
+-- The order-two swap matrix attains the minimum and has a zero entry.
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/7e2233e221f062002bbe4773af570aa12a401177/proofs/oeis-a034917.lean (via LTS Wiki)
 open OMA.S_oeis_a034917 in
-theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a034917.main) := fun h => by
-  have hM : Adm 2 !![0, 1; 1, 0] := by constructor <;> intro i j <;> fin_cases i <;> fin_cases j <;> decide
-  have hd : (!![0, 1; 1, 0] : Matrix (Fin 2) (Fin 2) ℤ).det = -1 := by simp [Matrix.det_fin_two]
-  have hl : ∀ d ∈ {d : ℤ | ∃ N, Adm 2 N ∧ N.det = d}, -1 ≤ d := by
-    rintro _ ⟨N, hN, rfl⟩
-    rw [Matrix.det_fin_two, show N 0 0 = N 1 1 from hN.1 0 0]
-    rcases hN.2 0 1 with h1|h1|h1 <;> rcases hN.2 1 0 with h2|h2|h2 <;> simp [h1, h2] <;> nlinarith [sq_nonneg (N 1 1)]
-  exact h.1 2 (by decide) _ hM (by rw [a, le_antisymm (csInf_le ⟨-1, hl⟩ ⟨_, hM, hd⟩) (le_csInf ⟨_, _, hM, hd⟩ hl), hd, neg_neg]) 0 0 (by decide)
+theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a034917.main) := by
+  intro h
+  have adm : Adm 2 !![0,1;1,0] := by constructor <;> intro i j <;> fin_cases i <;> fin_cases j <;> decide
+  refine h.1 2 (by decide) _ adm ?_ 0 0 (by decide)
+  rw [a, neg_neg]
+  symm
+  apply IsLeast.csInf_eq
+  refine ⟨⟨_,adm,rfl⟩, ?_⟩
+  rintro _ ⟨M,hm,rfl⟩
+  simp only [Matrix.det_fin_two, show M 0 0 = M 1 1 from hm.1 0 0]
+  have := hm.2 0 1
+  have := hm.2 1 0
+  simp
+  have := mul_self_nonneg (M 1 1)
+  grind
