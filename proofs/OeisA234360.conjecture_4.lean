@@ -762,327 +762,496 @@ def checkDivChunk : Nat → List Nat → Bool
   | k, w :: ws =>
     (if w == 0 then inFermatBuckets k else divCheck k w) && checkDivChunk (k + 1) ws
 
-def divChunk_0 : List Nat := [
+private structure DivisorChunk (i : Nat) where
+  witnesses : List Nat
+  checked : checkDivChunk (i * 100 + 1) witnesses = true
+  length_eq : witnesses.length = min 100 (3995 - i * 100)
+
+-- Check each chunk independently before indexing them by the interval number.
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk0 : DivisorChunk 0 :=
+  ⟨[
   3, 0, 0, 3, 19, 5, 3, 7, 17, 3, 967, 64811, 3, 11, 7, 3, 41413, 17, 3, 19,
   5, 3, 11, 67, 3, 5, 73, 3, 7, 839, 13, 31, 0, 3, 17, 7, 3, 0, 19, 179,
   1723, 3023, 3, 7, 41, 3, 1773791, 71, 3, 7, 97, 3, 7, 19, 263, 5, 7, 3, 8221, 17,
   3, 23, 81649, 3, 167, 313, 5, 13, 19309, 3, 5, 17, 3, 73, 41, 3, 17, 7, 81129577, 6481,
   149, 3, 47, 49429, 3, 5, 6211, 3, 97, 8191, 15733, 7, 89, 3, 7, 13, 3, 97, 7, 3
-]
+], rfl, rfl⟩
 
-def divChunk_1 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk1 : DivisorChunk 1 :=
+  ⟨[
   5, 43, 3, 23, 13, 3, 67, 13163, 3, 109, 5, 3, 7, 7, 3, 7, 23, 3, 347, 7,
   3, 24631, 61, 3, 29, 5, 3, 127, 113, 3, 5, 0, 3, 7, 11, 13, 17, 0, 3, 23,
   5, 3, 113, 11, 3, 5, 5, 3, 7, 53, 137, 13, 191, 3, 7, 5, 3, 11, 0, 3,
   83, 7, 3, 241817, 238789, 3, 613, 29, 3, 373, 5, 3, 467, 31, 37, 5, 11, 3, 89, 11,
   3, 103, 7, 83, 757, 5, 3, 17, 1637, 3, 11, 349, 3, 16899041, 0, 3, 7, 67, 3, 0
-]
+], rfl, rfl⟩
 
-def divChunk_2 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk2 : DivisorChunk 2 :=
+  ⟨[
   103, 3, 491, 7, 3, 5, 80231, 3, 13, 73, 3, 47, 11, 3, 103, 5, 3, 7, 23, 3,
   7, 17, 3, 107, 7, 3, 179, 16729, 3, 1951, 17, 3, 7, 17, 3, 5, 19, 3, 7, 359,
   3, 23, 11, 3, 79, 5, 3, 0, 0, 3, 5, 55469, 3, 113, 23, 12589, 419, 19, 19, 7,
   5, 3, 929, 0, 3, 5, 7, 3, 13, 7, 135118913, 229589, 17, 3, 113, 11, 3, 40093, 0, 3,
   5, 7, 3, 0, 0, 3, 13, 7, 3, 11, 5, 3, 73, 313, 3, 5, 709, 3, 2843, 4603
-]
+], rfl, rfl⟩
 
-def divChunk_3 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk3 : DivisorChunk 3 :=
+  ⟨[
   3, 7, 257, 0, 0, 5, 5, 230729, 7, 3, 5, 701, 3, 29, 2897, 3, 43, 43, 3, 199,
   276251, 3, 7, 311, 3, 5, 8951, 3, 31, 7, 3, 9277, 70843, 3, 43207, 23, 3, 199, 0, 3,
   5, 53, 3, 7, 43, 3, 7, 167, 3, 0, 5, 971, 17, 7, 11, 0, 89, 3, 223, 163,
   3, 137, 83, 3, 7, 5, 0, 29, 701, 3, 5, 7, 3, 23, 59, 191, 31, 13, 3, 31,
   5, 3, 359, 850177, 3, 5, 6897929, 3, 97, 0, 11, 17, 7, 3, 907, 5, 3, 1879, 0, 3
-]
+], rfl, rfl⟩
 
-def divChunk_4 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk4 : DivisorChunk 4 :=
+  ⟨[
   5, 239, 3, 19, 141319, 3, 7, 2593, 3, 307, 5, 3, 61, 7, 173, 79, 2903, 3, 13, 0,
   3, 7, 15131, 11, 937, 5, 5, 7, 1409, 3, 5, 11, 3, 709, 7, 3, 277, 23, 0, 61,
   23, 3, 11, 461, 3, 5, 1429, 3, 7, 7, 23, 0, 179, 3, 17, 5, 3, 2663, 0, 3,
   17, 0, 3, 3583, 11, 3, 19, 3389, 3, 7, 2333, 3, 401, 11, 3, 11, 7, 3, 2089, 287919481,
   3, 0, 137, 3, 11, 5, 59, 11, 59219, 3, 5, 281, 3, 17, 13, 3, 47, 7, 1091, 3469
-]
+], rfl, rfl⟩
 
-def divChunk_5 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk5 : DivisorChunk 5 :=
+  ⟨[
   5, 3, 13, 109, 3, 5, 5, 3, 23, 157, 3, 7, 29, 3, 0, 0, 19, 23, 7, 3,
   5, 521, 3, 127, 383, 3, 821, 0, 3, 37, 109, 3, 7, 13, 11, 5, 12589, 3, 271, 7,
   3, 11, 4211, 3, 211, 31, 3, 347, 474137, 3, 0, 5, 3, 7, 1489, 3, 773, 67, 3, 397,
   7, 3, 0, 23, 3, 5, 167, 3, 251, 271, 3, 571, 11, 3, 7, 5, 3, 577, 1861, 3,
   5, 7, 3, 857, 67, 3, 53, 71, 3, 31, 19, 3, 101, 2161, 3, 7, 17, 3, 13, 60601
-]
+], rfl, rfl⟩
 
-def divChunk_6 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk6 : DivisorChunk 6 :=
+  ⟨[
   3, 4603, 7, 3, 0, 5, 1471, 43, 0, 3, 5, 0, 3, 23, 9544109, 3, 7, 7366379, 3, 7,
   17, 3, 307, 7, 3, 5, 5, 3, 163, 17, 3, 47, 1567333, 3, 47, 5, 3, 7, 263, 3,
   5, 412807, 3, 523, 7, 3, 19, 271, 3, 11, 379, 3, 3919, 0, 13, 5, 72341, 3, 7, 41,
   3, 349, 137, 61, 73, 5, 5, 119611, 140663, 3, 5, 43, 3, 59, 109, 3, 13, 0, 3650583691, 7,
   0, 3, 53, 839, 3, 5, 7, 3, 19, 7, 281, 69061, 653, 3, 397, 5, 3, 13, 37, 3
-]
+], rfl, rfl⟩
 
-def divChunk_7 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk7 : DivisorChunk 7 :=
+  ⟨[
   5, 151, 3, 19, 3209, 3, 11, 7, 3, 19, 5, 3, 888773, 19, 3, 17, 23, 3, 11, 0,
   3, 7, 7, 3, 7, 5, 29, 353, 7, 3, 73, 43, 3, 608483, 53, 3, 0, 26863, 1277, 0,
   5, 3, 7, 113, 3, 5, 5, 3, 23, 7, 3, 941, 1021, 3, 570781, 151, 3, 5881, 47, 13,
   5, 281, 3, 7, 0, 3, 17, 13, 3, 3505457, 5, 3, 0, 29, 3, 79, 13, 3, 172307, 599,
   3, 6288077, 31, 0, 7, 5, 3, 7, 0, 3, 5, 7, 3, 13, 11, 3, 587, 23, 3, 17
-]
+], rfl, rfl⟩
 
-def divChunk_8 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk8 : DivisorChunk 8 :=
+  ⟨[
   0, 3, 20483, 643, 3, 5, 17, 3, 109, 43, 0, 197, 7, 3, 11, 5, 3, 61, 113, 3,
   5, 31, 3, 83, 17191, 3, 7, 107, 3, 997, 11, 11, 13, 7, 0, 5, 19, 3, 0, 23,
   3, 0, 421, 3, 211, 5, 3, 7, 859, 3, 5, 23, 3, 13, 7, 22729481, 0, 461, 3, 95364179,
   5, 3, 0, 11, 3, 5, 227, 3, 7, 149, 3, 7, 43, 3, 0, 7, 3, 5197, 2832950551, 0,
   0, 71, 3, 13697, 67, 3, 23, 109, 3, 7, 5, 3, 29, 173, 3, 5, 7, 3, 109, 6133
-]
+], rfl, rfl⟩
 
-def divChunk_9 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk9 : DivisorChunk 9 :=
+  ⟨[
   3, 17, 103, 3, 7, 5, 3, 257, 19, 3, 7, 1166057, 3, 179, 2333, 3, 619, 7, 37, 4789,
   5, 3, 37197833, 1487, 3, 5, 11, 3, 61027, 4349, 619, 7, 23, 3, 883, 659, 3, 31, 7, 3,
   811, 7, 3, 691, 107, 3, 23, 97, 3, 13, 5, 5, 7, 7, 3, 5, 89, 3, 69233, 7,
   3, 31, 13, 3, 241, 5, 3, 7, 3761, 3, 5, 0, 3, 7, 11, 23, 90353, 53, 26357, 19,
   7, 3, 11, 0, 3, 5, 5, 3, 7, 52147, 3, 131, 29, 3, 7, 1033, 3, 7, 234681844433, 1931
-]
+], rfl, rfl⟩
 
-def divChunk_10 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk10 : DivisorChunk 10 :=
+  ⟨[
   5, 7, 3, 197, 0, 3, 17, 0, 3, 61, 5, 3, 23, 7321, 3, 5, 157, 3, 4799, 199,
   3, 17299, 7, 258031, 113, 7, 5, 13, 131, 3, 5, 5, 3, 277, 107, 3, 7, 17, 3, 7,
   2087, 3, 13, 7, 3, 5, 199, 3, 11, 0, 3, 7, 8693, 3, 12781, 547, 3, 7, 13, 3,
   5, 201121, 3, 532607, 7, 3, 1139557, 29, 3, 296990443, 5261, 3, 79, 29, 3, 3559, 1361, 3, 7, 48179,
   3, 0, 110603, 3, 379, 5, 3, 53, 13, 3, 5, 11, 3, 1565041, 59, 16759, 37057, 251, 3, 7
-]
+], rfl, rfl⟩
 
-def divChunk_11 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk11 : DivisorChunk 11 :=
+  ⟨[
   5, 3, 20749, 0, 3, 5, 7, 3, 0, 131, 17, 137, 907, 3, 17681, 2797, 3, 1381, 0, 71,
   5, 7, 3, 7, 359, 3, 1361, 7, 3, 19, 5, 3, 1284823, 13, 3, 5, 20886265511, 3, 337, 56667187,
   3, 7, 17, 0, 13, 5, 5, 31, 7, 3, 5, 156749, 3, 8893, 67, 3, 7, 28961, 3, 17,
   383, 3, 7, 0, 3, 5, 0, 3, 349, 7, 3, 191, 7, 3, 151, 5, 3, 43, 283207, 3,
   5, 19, 3, 7, 83, 3, 83, 46727, 3, 154097, 5, 3, 167, 7, 11, 31, 1787, 3, 1987, 17
-]
+], rfl, rfl⟩
 
-def divChunk_12 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk12 : DivisorChunk 12 :=
+  ⟨[
   3, 67061, 102769, 3, 7, 5, 203789, 17, 17, 3, 5, 7, 3, 23, 7, 3, 19, 569, 3, 23,
   5, 3, 13, 107, 3, 5, 521, 3, 523, 107, 23, 73, 7, 3, 953, 571, 3, 13, 63248719, 3,
   29, 17, 3, 0, 61, 3, 7, 313, 3, 79, 5, 3, 293, 7, 3, 5, 79, 3, 131, 173,
   3, 13, 3684047, 0, 19, 23, 5, 7, 587, 3, 5, 149, 3, 37, 7, 3, 47, 0, 13, 6944299,
   5, 3, 0, 13, 3, 5, 67, 3, 7, 7, 823, 7, 17, 3, 1678321, 5, 3, 641, 4903, 3
-]
+], rfl, rfl⟩
 
-def divChunk_13 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk13 : DivisorChunk 13 :=
+  ⟨[
   5, 11, 3, 7, 0, 3, 751, 19, 3, 7, 4783, 3, 7, 13, 73, 5, 7, 3, 80207, 479,
   3, 17, 4583, 3, 331, 5, 0, 41, 14021158891, 3, 5, 11, 3, 127, 23, 89, 19, 7, 383, 389,
   5, 3, 45817, 13, 3, 5, 167, 3, 31, 1009, 17, 7, 7, 3, 7, 5, 3, 103, 7, 57493,
   5, 7, 3, 79, 37, 3, 11, 4576889, 3, 23, 5, 3, 7, 7, 3, 5, 59, 3, 13, 7,
   3, 18313, 0, 13, 1627, 5, 3, 23, 83, 3, 5, 4177, 3, 7, 17, 3, 31, 11, 3, 179
-]
+], rfl, rfl⟩
 
-def divChunk_14 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk14 : DivisorChunk 14 :=
+  ⟨[
   5, 3, 373, 673, 3, 5, 191, 3, 7, 463, 3, 43, 3229, 3, 7, 17, 3, 13, 33617, 3,
   457, 7, 3, 0, 3313, 3, 331, 1272991, 3, 7, 5, 5, 853, 2057791, 3, 5, 2087, 3, 3733, 701,
   3, 11, 7, 3, 11, 5, 0, 47629, 881, 3, 103, 107, 3, 155181599, 11, 3, 7, 479, 285179, 3761,
   23, 3, 17, 7, 3, 5, 5, 3, 661, 13, 3, 2657, 2171203, 3, 17, 5, 3, 7, 787, 2341,
   7, 151, 3, 2617, 7, 3, 47331827, 911, 3, 23, 5, 3, 7, 0, 4397, 31, 11, 3, 7, 12713
-]
+], rfl, rfl⟩
 
-def divChunk_15 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk15 : DivisorChunk 15 :=
+  ⟨[
   3, 59, 23, 3, 47, 5, 3, 19, 101, 3, 5, 0, 3, 89, 5851, 3, 13, 41, 3, 7,
   37, 3, 71, 54131059, 3, 5, 7, 3, 233, 7, 29, 6582461, 48590551, 3, 7, 1120081, 3, 11909, 691, 3,
   5, 35550703, 3, 10687, 719, 3, 461, 7, 3, 463, 1831, 719, 193, 0, 3, 5, 0, 3, 19, 17,
   3, 7, 0, 3, 967, 5, 3, 17, 7, 3, 5, 397, 3, 11, 79, 3, 5512627, 0, 3, 353,
   5, 3, 7, 53, 3, 5, 5, 3, 83, 7, 3, 2536057, 23, 3, 345996271, 5, 5, 20871131, 0, 3
-]
+], rfl, rfl⟩
 
-def divChunk_16 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk16 : DivisorChunk 16 :=
+  ⟨[
   5, 13, 3, 7, 19, 3, 7, 509, 3, 137, 5, 3, 13, 7, 739, 5, 347, 3, 108541, 0,
   3, 23, 241, 167, 7, 5, 5, 31, 0, 3, 11, 7, 3, 181, 23, 3, 353, 0, 3, 11,
   17, 3, 877, 31, 3, 5, 1093, 3, 0, 359, 251, 193, 7, 3, 59, 0, 3, 937, 11783, 3,
   5, 0, 3, 19, 6203, 3, 7, 0, 3, 151, 5, 5, 11, 7, 3, 97, 179, 3, 19, 73,
   3, 31, 29, 3, 0, 5, 0, 7, 0, 3, 5, 19, 3, 233, 7, 43, 11, 43, 3, 1583
-]
+], rfl, rfl⟩
 
-def divChunk_17 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk17 : DivisorChunk 17 :=
+  ⟨[
   5, 3, 37, 13, 3, 5, 0, 3, 7, 315421, 11, 793553, 41759, 3, 19, 7, 3, 17, 22064993, 3,
   5, 1471, 3, 79, 113, 3, 2707, 599, 3, 7, 1151, 3, 23, 311, 3, 5, 7, 3, 11, 377339,
   3, 419, 23, 3, 139, 3050263, 5, 379, 1867, 3, 5, 5, 3, 0, 3739, 3, 5003, 7, 103, 59,
   239, 3, 79, 751, 3, 5, 137, 3, 43, 2347, 3, 7, 7, 3, 1872108663071, 5, 3, 347, 7, 3,
   71, 13, 3, 52697, 11, 3, 59, 6691, 11, 13, 23, 41, 7, 941, 101, 11, 1567, 3, 199, 7
-]
+], rfl, rfl⟩
 
-def divChunk_18 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk18 : DivisorChunk 18 :=
+  ⟨[
   3, 947, 0, 3, 0, 5, 3, 13, 157, 3, 419, 103, 3, 7, 9661, 37, 277, 193, 288767, 997201,
   7, 3, 17971, 839, 3, 5, 0, 3, 0, 31, 3, 0, 912763, 3, 7, 29, 3, 0, 281, 3,
   3391123, 7, 3, 151, 389, 3, 0, 569, 3, 0, 5, 3, 43, 17, 11, 5, 251, 3, 19889, 43,
   3, 13, 7, 3, 29, 5, 5, 13, 359, 3, 5, 3266491094561, 3, 3767, 673, 3, 7, 0, 3, 7,
   5, 3, 0, 7, 3, 5, 15139, 3, 2381, 23, 3, 212701, 11, 3, 107, 126457, 3, 7, 29, 3
-]
+], rfl, rfl⟩
 
-def divChunk_19 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk19 : DivisorChunk 19 :=
+  ⟨[
   5, 3619507, 3, 0, 7, 3, 13, 89, 3, 0, 1099741, 3, 43, 13, 33083, 31, 23, 3, 7, 269,
   3, 17, 19, 3, 0, 5, 3, 479, 1223, 3, 5, 26981, 3, 18448571, 19, 9479, 0, 13, 3, 7,
   5, 3, 7, 565661, 3, 5, 7, 3, 19, 0, 3, 139, 369168941, 3, 1618613, 43, 3, 31, 19, 2677,
   5, 7, 3, 13, 827, 3, 223, 7, 3, 113, 3084203, 3, 739, 3162839, 3, 5, 1097, 3, 43, 0,
   3, 7, 149, 3, 31, 659, 5, 3678517, 7, 3, 25111609, 19, 3, 23, 13, 3, 7, 13, 103, 880519
-]
+], rfl, rfl⟩
 
-def divChunk_20 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk20 : DivisorChunk 20 :=
+  ⟨[
   6079, 3, 7, 97, 3, 5, 0, 3, 139, 7, 0, 197, 1997, 3, 0, 31, 3, 103, 89, 3,
   19, 59, 3, 7, 13, 3, 0, 11, 3, 19, 5, 0, 677813, 7, 3, 5, 5457229, 3, 7, 20345293,
   3, 13, 9679, 3, 7, 5, 31, 121063, 419, 3, 5, 7, 3, 31, 13, 89, 13, 17, 3, 11519,
   5, 3, 680203, 19, 3, 5, 5, 3, 103, 1523, 3, 0, 7, 3, 17, 313, 3, 19, 6863, 3,
   0, 19, 3, 421, 401981, 3, 7, 37, 3, 883, 227, 3, 653, 7, 3, 5, 0, 3, 173, 185681
-]
+], rfl, rfl⟩
 
-def divChunk_21 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk21 : DivisorChunk 21 :=
+  ⟨[
   3, 23, 0, 0, 557, 5, 3, 7, 17, 3, 5, 103, 3, 137, 7, 3, 76713803, 19, 67, 13,
   0, 3, 569, 23, 3, 5, 1276049, 3, 7, 7, 0, 7, 13, 3, 773, 7, 3, 31817, 0, 3,
   79, 9721, 3, 17, 23, 3, 29, 19, 478791419, 7, 11, 3, 103, 13, 3, 421, 7, 3, 13, 79,
   3, 1538311, 0, 3, 107, 5, 17, 11, 47, 3, 5, 4937, 3, 0, 146921, 157, 107, 7, 3, 421,
   97, 3, 0, 11, 3, 5, 5, 3, 28669, 223, 3, 7, 61, 3, 9932207, 5, 3, 13, 7, 3
-]
+], rfl, rfl⟩
 
-def divChunk_22 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk22 : DivisorChunk 22 :=
+  ⟨[
   347, 7, 3, 163, 19, 3, 149, 0, 3, 64019279, 61, 3, 7, 1101058835941, 13, 23, 367, 3, 13, 7,
   3, 349471, 7, 186437, 5167, 11, 3, 7, 719, 3, 5, 5, 3, 7, 2013533, 3, 7, 0, 73, 67,
   7, 3, 19, 0, 3, 5, 11, 3, 7, 13, 29, 0, 77587, 3, 7, 5, 3, 47363, 821, 3,
   5, 7, 3, 89, 89, 3, 2176877, 61403, 3, 23, 5, 167, 0, 673, 241, 5, 19, 3, 0, 37,
   3, 3137, 7, 3, 109, 5, 3, 541, 19, 3, 5, 4603517, 3, 823, 31, 3, 7, 0, 281, 29
-]
+], rfl, rfl⟩
 
-def divChunk_23 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk23 : DivisorChunk 23 :=
+  ⟨[
   5, 3, 2080961, 7, 3, 5, 47, 3, 557, 83, 3, 7, 17, 3, 13, 617, 3, 7, 19, 17,
   5, 103, 3, 71601259, 7, 3, 29, 73, 3, 0, 26111, 3, 57037, 0, 11, 5, 743, 3, 7, 88936577,
   3, 283, 571, 0, 10605227, 5, 3, 0, 0, 3, 5, 0, 3, 5441, 11, 3, 11, 44729, 3, 7,
   0, 3, 137, 18913, 3, 5, 7, 3, 37, 0, 11, 463, 157667, 3, 929, 2381, 3, 397, 0, 3,
   5, 7, 3, 7, 199, 3, 29, 7, 3, 409, 1531, 3, 79, 23, 3, 5, 0, 3, 11, 241
-]
+], rfl, rfl⟩
 
-def divChunk_24 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk24 : DivisorChunk 24 :=
+  ⟨[
   3, 7, 0, 3, 0, 5, 3, 13, 7, 3, 2531, 983, 3, 907297, 2621, 3, 151, 139, 17, 19,
   0, 3, 7, 0, 3, 5, 5, 3, 1009741, 7, 0, 13, 23, 3, 9613, 3863, 3, 59009, 17, 3,
   5, 41, 3, 7, 11, 3, 7, 157, 3, 0, 5, 3, 1583, 467, 173, 5, 5936509, 3, 0, 151,
   3, 19, 11677, 3, 7, 7, 5, 11, 0, 3, 5, 7, 3, 61, 23, 3, 175519, 3559, 3, 7,
   5, 3, 17, 0, 3, 5, 23, 3, 7, 23, 3, 13, 7, 3, 4472113, 29, 3, 11, 0, 3
-]
+], rfl, rfl⟩
 
-def divChunk_25 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk25 : DivisorChunk 25 :=
+  ⟨[
   17, 41, 3, 59, 0, 3, 7, 23740743787, 3, 13, 523, 37, 83, 7, 11, 5, 71, 3, 19, 271,
   3, 173, 6368053, 3, 13, 5, 13, 7, 0, 3, 1673279, 29, 3, 17, 7, 3, 53, 0, 43, 13,
   43, 3, 29, 0, 3, 5, 5, 3, 7, 389, 131, 4813, 19, 3, 0, 7, 3, 31, 45994001, 113,
   29, 6566407, 3, 7, 59, 3, 41, 17, 3, 7, 20100877, 3, 10137329, 257, 53, 17, 7, 3, 251, 79,
   3, 181, 0, 3, 19, 5, 3, 23, 8123, 3, 5, 281, 3, 28621, 79, 3, 131, 7, 563851, 11
-]
+], rfl, rfl⟩
 
-def divChunk_26 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk26 : DivisorChunk 26 :=
+  ⟨[
   73, 3, 113, 1621, 3, 5, 0, 3, 16127, 11, 3, 7, 304069, 3, 7, 757, 3, 769, 7, 3,
   5, 15817, 3, 1222513, 2383, 3, 13, 0, 3, 29, 9211117, 5, 7, 375227, 3, 7, 2857, 3, 53, 7,
   3, 379, 367, 3, 1129, 5, 3, 547, 331, 3, 5, 241, 3, 7, 397, 3, 281, 57689, 3, 302971,
   7, 3, 53, 254675541464977, 3, 5, 5, 3, 7, 17, 5737, 154247, 67, 3, 7, 1523, 3, 7, 24469, 0,
   29, 7, 3, 2693, 11, 3, 11, 19, 3, 266993, 103, 3, 61, 48017, 47, 5, 37, 3, 11, 23
-]
+], rfl, rfl⟩
 
-def divChunk_27 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk27 : DivisorChunk 27 :=
+  ⟨[
   3, 37, 7, 139, 19, 5, 5, 45281, 87313, 3, 5, 5, 3, 19, 0, 3, 7, 7, 6089, 1258469,
   431, 3, 79060427, 7, 3, 5, 53, 3, 317, 59, 3, 131, 683, 3, 173, 0, 3, 7, 773, 3,
   7, 467, 3, 13, 7, 3, 73, 7, 3, 29, 5, 3, 7, 2161, 3, 19, 13, 3, 7, 29,
   3, 0, 41, 3, 179, 5, 31189, 23, 443, 3, 5, 42719, 3, 3209, 11, 3, 1753, 0, 3, 7,
   5, 3, 13, 593, 3, 5, 7, 3, 17, 0, 3, 673, 5124754247, 3, 7, 5, 3, 13, 0, 580231
-]
+], rfl, rfl⟩
 
-def divChunk_28 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk28 : DivisorChunk 28 :=
+  ⟨[
   5, 311, 3, 6912539, 45267359, 3, 23, 7, 3, 821, 11, 3, 0, 97, 3, 5, 11, 3, 0, 73,
   3, 7, 7, 0, 7, 5, 5, 257, 7, 3, 5, 23, 3, 1991929, 71, 3, 349, 23, 3, 17,
   5, 3, 7, 8863, 3, 5, 29, 3, 8119651, 7, 3, 367, 101, 3, 31563127, 0, 3, 107747, 1301, 3,
   23, 8193907, 3, 7, 1709, 3, 608213, 643, 3, 23, 7, 5, 17980103, 7, 31, 5, 1787, 3, 239, 709,
   3, 1783, 47, 3, 7, 5, 3, 3023, 193, 3, 5, 7, 3, 29, 53, 3, 55579, 43, 3, 13
-]
+], rfl, rfl⟩
 
-def divChunk_29 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk29 : DivisorChunk 29 :=
+  ⟨[
   5, 3, 0, 823841, 3, 5, 5, 3, 0, 67, 0, 41, 7, 3, 773, 11, 3, 0, 11, 3,
   7, 257, 3, 29, 17, 3, 7, 17, 3, 1069, 5, 3, 19, 7, 5879, 0, 23, 3, 31, 19,
   3, 7, 199, 3, 17, 79, 5, 7, 29, 3, 5, 5, 3, 1097, 7, 3, 53, 5591, 4561, 13,
   5, 3, 317, 37, 3, 5, 311, 3, 7, 7, 3, 4591, 13, 3, 911, 5, 3, 1361, 71, 3,
   5, 1279, 3, 11, 0, 3, 71, 733, 3, 7, 5, 59, 17, 19, 3, 103, 7, 3, 1879, 23
-]
+], rfl, rfl⟩
 
-def divChunk_30 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk30 : DivisorChunk 30 :=
+  ⟨[
   3, 0, 19, 3, 318289, 5, 2676481039, 31, 3251, 3, 5, 419, 3, 7, 3919, 113, 13, 7, 3, 0,
   5, 3, 991, 71551, 3, 2377, 5, 3, 23, 71, 11, 7, 373, 3, 2063, 5, 5, 0, 7, 7003943,
   5, 7, 3, 8957771, 193, 3, 7, 11, 3, 11, 101, 3, 7, 7, 3, 5, 0, 3, 103, 7,
   3, 307, 53, 11, 457, 5, 3, 29, 59, 3, 31, 11, 3, 7, 23, 3, 67, 17, 197, 283,
   7, 3, 100517, 0, 3, 5, 0, 3, 0, 13, 67, 11, 0, 3, 7, 5, 3, 0, 479, 3
-]
+], rfl, rfl⟩
 
-def divChunk_31 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk31 : DivisorChunk 31 :=
+  ⟨[
   5, 7, 3, 19, 0, 3, 991, 101, 3, 0, 193, 5, 811, 1259, 5584421, 7, 41, 3, 7, 3083,
   3, 521, 7, 3, 131, 5, 3, 11, 168179471, 3, 5, 23, 3, 13, 0, 23, 7, 418459, 17, 0,
   5, 3, 11827, 7, 3, 5, 13, 3, 0, 211, 3, 239, 23, 3, 13, 0, 3, 7, 149, 6311,
   5717, 109, 3, 6197, 7, 3, 0, 29, 3, 0, 131, 3, 53, 4219, 11, 5, 336792431, 3, 7, 23,
   3, 31, 17, 3, 73, 5, 5, 0, 26423, 3, 5, 397, 3, 11, 4572679, 3, 17, 31, 3, 7
-]
+], rfl, rfl⟩
 
-def divChunk_32 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk32 : DivisorChunk 32 :=
+  ⟨[
   0, 3, 7, 0, 3, 5, 7, 3, 181, 7, 23689, 59, 113, 3, 911, 5, 3, 7576761697, 1301, 3,
   5, 167, 3, 61, 487, 3, 13, 7, 3, 26597, 5, 19, 163, 19, 3, 733, 0, 3, 103, 0,
   3, 7, 17, 3, 7, 5, 367, 577, 7, 3, 28081667, 6761, 3, 4569811, 17, 3, 31, 36497, 41, 857,
   0, 3, 7, 7511341, 3, 5, 107, 3, 107, 7, 167, 42160578301, 7, 3, 15076931, 929, 3, 23, 0, 653,
   1831, 23, 3, 7, 79, 3, 379, 0, 3, 13567, 5, 3, 73, 7, 3, 5, 53, 3, 7, 115987
-]
+], rfl, rfl⟩
 
-def divChunk_33 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk33 : DivisorChunk 33 :=
+  ⟨[
   3, 47, 11, 0, 7, 5, 5, 7, 89, 3, 5, 7, 3, 4621, 2213, 3, 17, 2089, 3, 7,
   13931, 3, 11, 421, 3, 5, 43, 3, 107, 19, 3, 0, 7, 3, 11339921, 23, 3, 0, 59, 3,
   5, 31, 3, 41, 569, 3, 7, 24103, 3, 131, 279329, 3, 47, 7, 41, 37, 71, 3, 359, 19,
   3, 0, 6938081, 3, 593, 5, 0, 7, 47, 3, 5, 25178053, 3, 565069, 7, 17, 103, 11, 127, 0,
   5, 3, 7, 137, 3, 5, 17, 3, 7, 47, 6282607, 7, 19, 3, 19157, 7, 3, 367, 3850254251, 3
-]
+], rfl, rfl⟩
 
-def divChunk_34 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk34 : DivisorChunk 34 :=
+  ⟨[
   47, 13, 3, 421, 47, 3, 755767, 353, 3, 7, 307, 3, 41, 89, 3, 5, 7, 3, 41, 7,
   3, 23, 2311, 3, 7, 5, 5, 0, 59, 3, 7, 5, 3, 26813, 11, 3, 59, 7, 3, 19,
   59, 3, 1867, 31431319, 3, 5, 11, 3, 1381451, 19, 431, 7, 23, 3, 11, 120163, 3, 11, 7, 3,
   13, 83, 3, 191, 103, 3, 63533, 73, 76521223, 127, 5, 11, 7, 7, 183191443, 5, 11, 3, 4877, 7,
   3, 151, 0, 3, 23, 5, 3, 7, 29, 3, 5, 2239, 3, 7, 17, 17, 7, 337, 23, 13
-]
+], rfl, rfl⟩
 
-def divChunk_35 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk35 : DivisorChunk 35 :=
+  ⟨[
   7, 3, 17, 29, 3, 5, 5, 3, 3659, 11, 193272613931, 5, 11, 3, 7, 5, 3, 7, 0, 1621,
   5, 7, 3, 0, 571, 3, 277, 23, 3, 23559896237, 61, 3, 52163, 787, 428349707, 5, 2381, 3, 2549, 89,
   3, 41, 7, 0, 23, 5, 3, 67, 58111, 3, 5, 557, 3, 17, 13, 3, 7, 409, 349, 1117,
   89, 3, 1759, 7, 3, 5, 4957, 3, 31531, 31, 3, 7, 23, 3, 0, 778559, 3, 7, 373, 3,
   10957, 0, 3, 47, 7, 3, 3469, 17, 3, 29, 5, 3, 179, 499, 3, 29423, 31, 3, 7, 311
-]
+], rfl, rfl⟩
 
-def divChunk_36 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk36 : DivisorChunk 36 :=
+  ⟨[
   3, 13, 617, 3, 43, 5, 3, 2017, 83, 3, 11, 14879, 3, 7, 11, 8059, 94304237, 0, 0, 7,
   5, 3, 7, 23, 3, 5, 7, 3, 127, 7, 21943, 45971021, 2843, 3, 23, 97, 11, 439, 167, 43,
   5, 7, 3, 7, 19, 3, 173, 7, 3, 137, 0, 3, 1249, 13, 7, 0, 2273071, 3, 19, 479749,
   3, 7, 62633, 233, 293, 307, 5, 181, 7, 3, 5, 5, 3, 151, 56843, 3, 7, 19, 3, 643,
   53, 3, 7, 0, 3, 5, 383, 3, 11, 7, 11, 244479580159, 13, 3, 13, 1091, 3, 7, 0, 3
-]
+], rfl, rfl⟩
 
-def divChunk_37 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk37 : DivisorChunk 37 :=
+  ⟨[
   0, 1378561, 3, 7, 92669, 3, 17, 41, 3, 67, 5, 3, 0, 7, 4517, 19, 540948349, 3, 11, 17837,
   3, 109, 283, 3, 7, 5, 0, 9349, 97, 3, 5, 7, 3, 13, 241, 23244427, 479263, 419, 3, 1733,
   5, 3, 613, 67, 3, 5, 5, 3, 7, 64871, 3, 11, 7, 3, 0, 73, 3, 17, 0, 3,
   0, 23, 3, 29, 11, 3, 7, 131, 3, 349, 59, 3, 41, 7, 13, 5, 89, 3, 0, 131,
   3, 19, 0, 40059919, 11, 5, 5, 7, 107, 3, 1609, 34110283, 3, 0, 7, 3, 503, 7, 17, 171403
-]
+], rfl, rfl⟩
 
-def divChunk_38 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk38 : DivisorChunk 38 :=
+  ⟨[
   53, 3, 131, 23, 3, 5, 743, 3, 7, 7, 3, 224211223, 1399, 3, 4957, 5, 3, 146617, 59, 3,
   37, 23, 3, 7, 0, 3, 14843, 0, 3, 7, 17, 5, 7, 151, 11, 281357, 7, 3, 179, 13,
   3, 127, 199, 3, 233, 5, 0, 29, 4973, 3, 7, 61, 3, 27793, 17, 681409, 13, 7, 2791, 73,
   5, 3, 17, 83, 3, 5, 5, 3, 0, 41, 1583, 7, 11, 3, 7, 23, 4397, 109, 7, 13,
   5, 7, 3, 593, 138661, 3, 23993, 109, 3, 23, 359, 3, 7, 17, 1889, 5, 13, 3, 23, 7
-]
+], rfl, rfl⟩
 
-def divChunk_39 : List Nat := [
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+private def chunk39 : DivisorChunk 39 :=
+  ⟨[
   3, 19, 0, 1307, 23, 19, 3, 67, 59, 3, 5, 5, 3, 7, 1741, 3, 0, 15354643, 227, 11,
   7, 3, 1288697, 275963, 3, 5, 41, 3, 7, 11, 47, 37, 44111, 3, 7, 329591329, 3, 29, 103, 3,
   41, 7, 3, 12095741401, 718657, 3, 1543, 13, 7, 2860457, 61169, 11, 11, 293, 701, 7, 8761, 3, 12781, 419,
   3, 23, 7, 3, 15725191, 5, 29, 13, 23, 3, 79, 43, 3, 13, 29, 51043907, 7, 7, 1601, 4111,
   5, 3, 827, 7, 3, 11, 5, 3, 41, 8867, 7, 5, 184969, 19, 89
-]
+], rfl, rfl⟩
 
-/- ### Section 5: Parallel kernel rfl verification (32 Fermat buckets + 40 Div chunks) -/
+private theorem divChunk_exists (i : Fin 40) : Nonempty (DivisorChunk i.val) := by
+  fin_cases i
+  · exact ⟨chunk0⟩
+  · exact ⟨chunk1⟩
+  · exact ⟨chunk2⟩
+  · exact ⟨chunk3⟩
+  · exact ⟨chunk4⟩
+  · exact ⟨chunk5⟩
+  · exact ⟨chunk6⟩
+  · exact ⟨chunk7⟩
+  · exact ⟨chunk8⟩
+  · exact ⟨chunk9⟩
+  · exact ⟨chunk10⟩
+  · exact ⟨chunk11⟩
+  · exact ⟨chunk12⟩
+  · exact ⟨chunk13⟩
+  · exact ⟨chunk14⟩
+  · exact ⟨chunk15⟩
+  · exact ⟨chunk16⟩
+  · exact ⟨chunk17⟩
+  · exact ⟨chunk18⟩
+  · exact ⟨chunk19⟩
+  · exact ⟨chunk20⟩
+  · exact ⟨chunk21⟩
+  · exact ⟨chunk22⟩
+  · exact ⟨chunk23⟩
+  · exact ⟨chunk24⟩
+  · exact ⟨chunk25⟩
+  · exact ⟨chunk26⟩
+  · exact ⟨chunk27⟩
+  · exact ⟨chunk28⟩
+  · exact ⟨chunk29⟩
+  · exact ⟨chunk30⟩
+  · exact ⟨chunk31⟩
+  · exact ⟨chunk32⟩
+  · exact ⟨chunk33⟩
+  · exact ⟨chunk34⟩
+  · exact ⟨chunk35⟩
+  · exact ⟨chunk36⟩
+  · exact ⟨chunk37⟩
+  · exact ⟨chunk38⟩
+  · exact ⟨chunk39⟩
+
+/- ### Section 5: Kernel verification of the Fermat buckets -/
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 2000000 in
@@ -1212,166 +1381,6 @@ set_option maxRecDepth 4096 in
 set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_31_ok : fermatBucket_31.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_0_ok : checkDivChunk 1 divChunk_0 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_1_ok : checkDivChunk 101 divChunk_1 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_2_ok : checkDivChunk 201 divChunk_2 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_3_ok : checkDivChunk 301 divChunk_3 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_4_ok : checkDivChunk 401 divChunk_4 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_5_ok : checkDivChunk 501 divChunk_5 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_6_ok : checkDivChunk 601 divChunk_6 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_7_ok : checkDivChunk 701 divChunk_7 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_8_ok : checkDivChunk 801 divChunk_8 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_9_ok : checkDivChunk 901 divChunk_9 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_10_ok : checkDivChunk 1001 divChunk_10 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_11_ok : checkDivChunk 1101 divChunk_11 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_12_ok : checkDivChunk 1201 divChunk_12 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_13_ok : checkDivChunk 1301 divChunk_13 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_14_ok : checkDivChunk 1401 divChunk_14 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_15_ok : checkDivChunk 1501 divChunk_15 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_16_ok : checkDivChunk 1601 divChunk_16 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_17_ok : checkDivChunk 1701 divChunk_17 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_18_ok : checkDivChunk 1801 divChunk_18 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_19_ok : checkDivChunk 1901 divChunk_19 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_20_ok : checkDivChunk 2001 divChunk_20 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_21_ok : checkDivChunk 2101 divChunk_21 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_22_ok : checkDivChunk 2201 divChunk_22 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_23_ok : checkDivChunk 2301 divChunk_23 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_24_ok : checkDivChunk 2401 divChunk_24 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_25_ok : checkDivChunk 2501 divChunk_25 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_26_ok : checkDivChunk 2601 divChunk_26 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_27_ok : checkDivChunk 2701 divChunk_27 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_28_ok : checkDivChunk 2801 divChunk_28 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_29_ok : checkDivChunk 2901 divChunk_29 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_30_ok : checkDivChunk 3001 divChunk_30 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_31_ok : checkDivChunk 3101 divChunk_31 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_32_ok : checkDivChunk 3201 divChunk_32 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_33_ok : checkDivChunk 3301 divChunk_33 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_34_ok : checkDivChunk 3401 divChunk_34 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_35_ok : checkDivChunk 3501 divChunk_35 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_36_ok : checkDivChunk 3601 divChunk_36 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_37_ok : checkDivChunk 3701 divChunk_37 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_38_ok : checkDivChunk 3801 divChunk_38 = true := rfl
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private theorem divChunk_39_ok : checkDivChunk 3901 divChunk_39 = true := rfl
-
 /- ### Section 6: Combining buckets, chunks, boundary cases, and main disproof -/
 
 private lemma fermatBuckets_all_ok : fermatBuckets.all (fun b => b.all fermat2Fail) = true := by
@@ -1410,131 +1419,17 @@ private lemma checkDivChunk_sound :
       have hlen' : (k0 + 1) + ws.length ≤ 3996 := by simp at hlen; omega
       exact checkDivChunk_sound ws (k0 + 1) k htail (by omega) hlen' hk1' hk2'
 
-private lemma disp (n : Nat) {ws : List Nat} {k0 k : Nat} (h : checkDivChunk k0 ws = true)
-    (hk : 1 ≤ k0 ∧ k0 + n ≤ 3996 ∧ k0 ≤ k ∧ k < k0 + n) (hl : ws.length = n := by decide +kernel) :
-    ¬ Nat.Prime (k * (k + 1) ^ ((3998 - k).totient / 2) - 1) :=
-  by subst hl; exact checkDivChunk_sound ws k0 k h hk.1 hk.2.1 hk.2.2.1 hk.2.2.2
-
 private lemma not_prime_all_range (k : Nat) (hk1 : 1 ≤ k) (hk2 : k ≤ 3995) :
     ¬ Nat.Prime (k * (k + 1) ^ ((3998 - k).totient / 2) - 1) := by
-  if h0 : k ≤ 100 then
-    exact disp 100 divChunk_0_ok (by omega)
-  else
-  if h1 : k ≤ 200 then
-    exact disp 100 divChunk_1_ok (by omega)
-  else
-  if h2 : k ≤ 300 then
-    exact disp 100 divChunk_2_ok (by omega)
-  else
-  if h3 : k ≤ 400 then
-    exact disp 100 divChunk_3_ok (by omega)
-  else
-  if h4 : k ≤ 500 then
-    exact disp 100 divChunk_4_ok (by omega)
-  else
-  if h5 : k ≤ 600 then
-    exact disp 100 divChunk_5_ok (by omega)
-  else
-  if h6 : k ≤ 700 then
-    exact disp 100 divChunk_6_ok (by omega)
-  else
-  if h7 : k ≤ 800 then
-    exact disp 100 divChunk_7_ok (by omega)
-  else
-  if h8 : k ≤ 900 then
-    exact disp 100 divChunk_8_ok (by omega)
-  else
-  if h9 : k ≤ 1000 then
-    exact disp 100 divChunk_9_ok (by omega)
-  else
-  if h10 : k ≤ 1100 then
-    exact disp 100 divChunk_10_ok (by omega)
-  else
-  if h11 : k ≤ 1200 then
-    exact disp 100 divChunk_11_ok (by omega)
-  else
-  if h12 : k ≤ 1300 then
-    exact disp 100 divChunk_12_ok (by omega)
-  else
-  if h13 : k ≤ 1400 then
-    exact disp 100 divChunk_13_ok (by omega)
-  else
-  if h14 : k ≤ 1500 then
-    exact disp 100 divChunk_14_ok (by omega)
-  else
-  if h15 : k ≤ 1600 then
-    exact disp 100 divChunk_15_ok (by omega)
-  else
-  if h16 : k ≤ 1700 then
-    exact disp 100 divChunk_16_ok (by omega)
-  else
-  if h17 : k ≤ 1800 then
-    exact disp 100 divChunk_17_ok (by omega)
-  else
-  if h18 : k ≤ 1900 then
-    exact disp 100 divChunk_18_ok (by omega)
-  else
-  if h19 : k ≤ 2000 then
-    exact disp 100 divChunk_19_ok (by omega)
-  else
-  if h20 : k ≤ 2100 then
-    exact disp 100 divChunk_20_ok (by omega)
-  else
-  if h21 : k ≤ 2200 then
-    exact disp 100 divChunk_21_ok (by omega)
-  else
-  if h22 : k ≤ 2300 then
-    exact disp 100 divChunk_22_ok (by omega)
-  else
-  if h23 : k ≤ 2400 then
-    exact disp 100 divChunk_23_ok (by omega)
-  else
-  if h24 : k ≤ 2500 then
-    exact disp 100 divChunk_24_ok (by omega)
-  else
-  if h25 : k ≤ 2600 then
-    exact disp 100 divChunk_25_ok (by omega)
-  else
-  if h26 : k ≤ 2700 then
-    exact disp 100 divChunk_26_ok (by omega)
-  else
-  if h27 : k ≤ 2800 then
-    exact disp 100 divChunk_27_ok (by omega)
-  else
-  if h28 : k ≤ 2900 then
-    exact disp 100 divChunk_28_ok (by omega)
-  else
-  if h29 : k ≤ 3000 then
-    exact disp 100 divChunk_29_ok (by omega)
-  else
-  if h30 : k ≤ 3100 then
-    exact disp 100 divChunk_30_ok (by omega)
-  else
-  if h31 : k ≤ 3200 then
-    exact disp 100 divChunk_31_ok (by omega)
-  else
-  if h32 : k ≤ 3300 then
-    exact disp 100 divChunk_32_ok (by omega)
-  else
-  if h33 : k ≤ 3400 then
-    exact disp 100 divChunk_33_ok (by omega)
-  else
-  if h34 : k ≤ 3500 then
-    exact disp 100 divChunk_34_ok (by omega)
-  else
-  if h35 : k ≤ 3600 then
-    exact disp 100 divChunk_35_ok (by omega)
-  else
-  if h36 : k ≤ 3700 then
-    exact disp 100 divChunk_36_ok (by omega)
-  else
-  if h37 : k ≤ 3800 then
-    exact disp 100 divChunk_37_ok (by omega)
-  else
-  if h38 : k ≤ 3900 then
-    exact disp 100 divChunk_38_ok (by omega)
-  else
-    exact disp 95 divChunk_39_ok (by omega)
+  let i : Fin 40 := ⟨(k - 1) / 100, by omega⟩
+  obtain ⟨chunk⟩ := divChunk_exists i
+  have bounds : 1 ≤ i.val * 100 + 1 ∧ i.val * 100 + 1 + chunk.witnesses.length ≤ 3996 ∧
+      i.val * 100 + 1 ≤ k ∧ k < i.val * 100 + 1 + chunk.witnesses.length := by
+    rw [chunk.length_eq]
+    dsimp [i]
+    rw [min_def]
+    split_ifs <;> omega
+  exact checkDivChunk_sound _ _ _ chunk.checked bounds.1 bounds.2.1 bounds.2.2.1 bounds.2.2.2
 
 private lemma not_sq_3997 (r : Nat) : r ^ 2 ≠ 3997 := by
   intro h
