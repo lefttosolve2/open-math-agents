@@ -156,7 +156,7 @@ theorem odd_fifteen_line_cases (A : Incidence)
     (rows : ∀ l, (line A l).card = 11)
     (columns : ∀ p, (through A p).card = 11)
     (rowPairs : ∀ l m, l ≠ m → ∃! p, A l p = true ∧ A m p = true)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, A l p = true ∧ A l q = true)
+    (q2 : ∀ p q, p ≠ q → ∃! l, A l p = true ∧ A l q = true)
     (T : Finset (Fin 111)) (size : T.card = 15) (odd : ∀ m, (T ∩ line A m).card % 2 = 1)
     (l : Fin 111) :
     let k := (T ∩ line A l).card
@@ -180,7 +180,7 @@ theorem odd_fifteen_line_cases (A : Incidence)
       simp [U,Finset.mem_symmDiff,Finset.mem_sdiff,Finset.mem_inter]
       tauto
     rw [identical,Finset.card_sdiff,rows]
-  have bound := even_support_line_bound A columns columnPairs U even l
+  have bound := even_support_line_bound A columns q2 U even l
   rw [on_old] at bound
   have kOdd : k % 2 = 1 := hodd
   change k = 1 ∨ k = 3 ∨ k = 5
@@ -196,7 +196,7 @@ theorem odd_fifteen_line_cases (A : Incidence)
     have on_m : p ∈ U ∩ line A m := Finset.mem_inter.mpr ⟨hp,
       Finset.mem_filter.mpr ⟨Finset.mem_univ _,(Finset.mem_filter.mp hm).2⟩⟩
     have positive := Finset.card_pos.mpr ⟨p,on_m⟩
-    have impossible := even_support_line_bound A columns columnPairs U even m
+    have impossible := even_support_line_bound A columns q2 U even m
     omega
 
 end OrderTenSymmetricSupport
@@ -206,34 +206,34 @@ open scoped BigOperators
 
 namespace OrderTen
 
-def pointsOnLine (incidence : Fin 111 → Fin 111 → Bool) (S : Finset (Fin 111)) (l : Fin 111) :
+def pointsOnLine (q1 : Fin 111 → Fin 111 → Bool) (S : Finset (Fin 111)) (l : Fin 111) :
     Finset (Fin 111) :=
-  S.filter fun p => incidence l p = true
+  S.filter fun p => q1 l p = true
 
-lemma sum_pointsOnLine (incidence : Fin 111 → Fin 111 → Bool)
-    (columnSize : ∀ p, (Finset.univ.filter fun l => incidence l p = true).card = 11)
+lemma sum_pointsOnLine (q1 : Fin 111 → Fin 111 → Bool)
+    (q3 : ∀ p, (Finset.univ.filter fun l => q1 l p = true).card = 11)
     (S : Finset (Fin 111)) :
-    (∑ l, (pointsOnLine incidence S l).card) = S.card * 11 := by
+    (∑ l, (pointsOnLine q1 S l).card) = S.card * 11 := by
   calc
-    _ = ∑ l : Fin 111, ∑ p ∈ S, if incidence l p = true then (1 : ℕ) else 0 := by
+    _ = ∑ l : Fin 111, ∑ p ∈ S, if q1 l p = true then (1 : ℕ) else 0 := by
       apply Finset.sum_congr rfl
       intro l _
       rw [← Finset.sum_filter]
       simp [pointsOnLine]
-    _ = ∑ p ∈ S, (Finset.univ.filter fun l => incidence l p = true).card := by
+    _ = ∑ p ∈ S, (Finset.univ.filter fun l => q1 l p = true).card := by
       rw [Finset.sum_comm]
       apply Finset.sum_congr rfl
       intro p _
       rw [← Finset.sum_filter]
       simp
-    _ = _ := by simp [columnSize]
+    _ = _ := by simp [q3]
 
 -- Distinct lines through a point must meet a set that avoids that point in distinct points.
-lemma pencil_bound (incidence : Fin 111 → Fin 111 → Bool)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+lemma pencil_bound (q1 : Fin 111 → Fin 111 → Bool)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (p : Fin 111) (L S : Finset (Fin 111)) (outside : p ∉ S)
-    (through : ∀ l ∈ L, incidence l p = true)
-    (meets : ∀ l ∈ L, ∃ q ∈ S, incidence l q = true) : L.card ≤ S.card := by
+    (through : ∀ l ∈ L, q1 l p = true)
+    (meets : ∀ l ∈ L, ∃ q ∈ S, q1 l q = true) : L.card ≤ S.card := by
   classical
   have choiceSet (l : ↥L) := meets l l.property
   choose q in_S on_l using choiceSet
@@ -242,7 +242,7 @@ lemma pencil_bound (incidence : Fin 111 → Fin 111 → Bool)
     intro l m same
     have same_point : q l = q m := congrArg Subtype.val same
     have distinct : p ≠ q l := fun h => outside (h.symm ▸ in_S l)
-    obtain ⟨line, _, unique⟩ := columnPairs p (q l) distinct
+    obtain ⟨line, _, unique⟩ := q2 p (q l) distinct
     apply Subtype.ext
     exact (unique l ⟨through l l.property, on_l l⟩).trans
       (unique m ⟨through m m.property, by rw [same_point]; exact on_l m⟩).symm
@@ -253,19 +253,19 @@ end OrderTen
 
 namespace OrderTenCaseShapes
 
-lemma sum_ordered_pairs (incidence : Fin 111 → Fin 111 → Bool)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+lemma sum_ordered_pairs (q1 : Fin 111 → Fin 111 → Bool)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) :
-    (∑ l, (OrderTen.pointsOnLine incidence S l).offDiag.card) = S.offDiag.card := by
+    (∑ l, (OrderTen.pointsOnLine q1 S l).offDiag.card) = S.offDiag.card := by
   classical
-  have on_line (l : Fin 111) : (OrderTen.pointsOnLine incidence S l).offDiag =
-      S.offDiag.filter (fun pq => incidence l pq.1 = true ∧ incidence l pq.2 = true) := by
+  have on_line (l : Fin 111) : (OrderTen.pointsOnLine q1 S l).offDiag =
+      S.offDiag.filter (fun pq => q1 l pq.1 = true ∧ q1 l pq.2 = true) := by
     ext pq
     simp only [Finset.mem_offDiag, OrderTen.pointsOnLine, Finset.mem_filter]
     tauto
   calc
     _ = ∑ l : Fin 111, ∑ pq ∈ S.offDiag,
-        if incidence l pq.1 = true ∧ incidence l pq.2 = true then (1 : ℕ) else 0 := by
+        if q1 l pq.1 = true ∧ q1 l pq.2 = true then (1 : ℕ) else 0 := by
       apply Finset.sum_congr rfl
       intro l _
       rw [on_line, ← Finset.sum_filter]
@@ -274,8 +274,8 @@ lemma sum_ordered_pairs (incidence : Fin 111 → Fin 111 → Bool)
       rw [Finset.sum_comm]
       apply Finset.sum_congr rfl
       intro pq member
-      obtain ⟨l, on_both, unique⟩ := columnPairs pq.1 pq.2 (Finset.mem_offDiag.mp member).2.2
-      have lines : (Finset.univ.filter (fun k => incidence k pq.1 = true ∧ incidence k pq.2 = true)) =
+      obtain ⟨l, on_both, unique⟩ := q2 pq.1 pq.2 (Finset.mem_offDiag.mp member).2.2
+      have lines : (Finset.univ.filter (fun k => q1 k pq.1 = true ∧ q1 k pq.2 = true)) =
           {l} := by
         ext k
         simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
@@ -284,19 +284,19 @@ lemma sum_ordered_pairs (incidence : Fin 111 → Fin 111 → Bool)
       simp
     _ = _ := by simp
 
-def linesWithIntersection (incidence : Fin 111 → Fin 111 → Bool) (S : Finset (Fin 111)) (k : ℕ) :
-    Finset (Fin 111) := Finset.univ.filter fun l => (OrderTen.pointsOnLine incidence S l).card = k
+def linesWithIntersection (q1 : Fin 111 → Fin 111 → Bool) (S : Finset (Fin 111)) (k : ℕ) :
+    Finset (Fin 111) := Finset.univ.filter fun l => (OrderTen.pointsOnLine q1 S l).card = k
 
-def atPoint (incidence : Fin 111 → Fin 111 → Bool) (p : Fin 111) : Finset (Fin 111) :=
-  Finset.univ.filter fun l => incidence l p = true
+def atPoint (q1 : Fin 111 → Fin 111 → Bool) (p : Fin 111) : Finset (Fin 111) :=
+  Finset.univ.filter fun l => q1 l p = true
 
-lemma sum_pencil_avoiding_center (incidence : Fin 111 → Fin 111 → Bool)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+lemma sum_pencil_avoiding_center (q1 : Fin 111 → Fin 111 → Bool)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (p : Fin 111) (not_center : p ∉ S) :
-    (∑ l ∈ atPoint incidence p, (OrderTen.pointsOnLine incidence S l).card) = S.card := by
+    (∑ l ∈ atPoint q1 p, (OrderTen.pointsOnLine q1 S l).card) = S.card := by
   classical
   calc
-    _ = ∑ l ∈ atPoint incidence p, ∑ q ∈ S, if incidence l q = true then (1 : ℕ) else 0 := by
+    _ = ∑ l ∈ atPoint q1 p, ∑ q ∈ S, if q1 l q = true then (1 : ℕ) else 0 := by
       apply Finset.sum_congr rfl
       intro l _
       rw [← Finset.sum_filter]
@@ -306,8 +306,8 @@ lemma sum_pencil_avoiding_center (incidence : Fin 111 → Fin 111 → Bool)
       apply Finset.sum_congr rfl
       intro q hq
       have distinct : p ≠ q := fun equal => not_center (equal.symm ▸ hq)
-      obtain ⟨l, on_both, unique⟩ := columnPairs p q distinct
-      have one_line : (atPoint incidence p).filter (fun k => incidence k q = true) = {l} := by
+      obtain ⟨l, on_both, unique⟩ := q2 p q distinct
+      have one_line : (atPoint q1 p).filter (fun k => q1 k q = true) = {l} := by
         ext k
         simp only [atPoint, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
         exact ⟨unique k, fun eq => eq.symm ▸ on_both⟩
@@ -317,24 +317,24 @@ lemma sum_pencil_avoiding_center (incidence : Fin 111 → Fin 111 → Bool)
 
 
 
-lemma fifteen_point_line_counts (incidence : Fin 111 → Fin 111 → Bool)
-    (columnSize : ∀ p, (Finset.univ.filter fun l => incidence l p = true).card = 11)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+lemma fifteen_point_line_counts (q1 : Fin 111 → Fin 111 → Bool)
+    (q3 : ∀ p, (Finset.univ.filter fun l => q1 l p = true).card = 11)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (size : S.card = 15)
-    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine incidence S l).card
+    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine q1 S l).card
       k = 1 ∨ k = 3 ∨ k = 5) :
-    (linesWithIntersection incidence S 1).card = 90 ∧
-      (linesWithIntersection incidence S 3).card = 15 ∧
-      (linesWithIntersection incidence S 5).card = 6 := by
-  let k := fun l => (OrderTen.pointsOnLine incidence S l).card
-  let n := fun j => (linesWithIntersection incidence S j).card
+    (linesWithIntersection q1 S 1).card = 90 ∧
+      (linesWithIntersection q1 S 3).card = 15 ∧
+      (linesWithIntersection q1 S 5).card = 6 := by
+  let k := fun l => (OrderTen.pointsOnLine q1 S l).card
+  let n := fun j => (linesWithIntersection q1 S j).card
   have points : (∑ l, k l) = 165 := by
-    change (∑ l, (OrderTen.pointsOnLine incidence S l).card) = _
-    rw [OrderTen.sum_pointsOnLine incidence columnSize, size]
+    change (∑ l, (OrderTen.pointsOnLine q1 S l).card) = _
+    rw [OrderTen.sum_pointsOnLine q1 q3, size]
   have pairs : (∑ l, (k l*k l - k l)) = 210 := by
     calc
-      _ = ∑ l, (OrderTen.pointsOnLine incidence S l).offDiag.card := by simp only [k, Finset.offDiag_card]
-      _ = S.offDiag.card := sum_ordered_pairs incidence columnPairs S
+      _ = ∑ l, (OrderTen.pointsOnLine q1 S l).offDiag.card := by simp only [k, Finset.offDiag_card]
+      _ = S.offDiag.card := sum_ordered_pairs q1 q2 S
       _ = _ := by rw [Finset.offDiag_card, size]
   have countIndicator (j : ℕ) : (∑ l : Fin 111, if k l = j then (1 : ℕ) else 0) = n j := by
     rw [← Finset.sum_filter]
@@ -360,47 +360,47 @@ lemma fifteen_point_line_counts (incidence : Fin 111 → Fin 111 → Bool)
   change n 1 = 90 ∧ n 3 = 15 ∧ n 5 = 6
   omega
 
-lemma sum_restricted_incidence (incidence : Fin 111 → Fin 111 → Bool)
+lemma sum_restricted_incidence (q1 : Fin 111 → Fin 111 → Bool)
     (L S : Finset (Fin 111)) :
-    (∑ p ∈ S, (OrderTen.pointsOnLine (Function.swap incidence) L p).card) =
-      ∑ l ∈ L, (OrderTen.pointsOnLine incidence S l).card := by
+    (∑ p ∈ S, (OrderTen.pointsOnLine (Function.swap q1) L p).card) =
+      ∑ l ∈ L, (OrderTen.pointsOnLine q1 S l).card := by
   calc
-    _ = ∑ p ∈ S, ∑ l ∈ L, if incidence l p = true then (1 : ℕ) else 0 :=
-      Finset.sum_congr rfl (fun p _ => (Finset.sum_boole (fun l => incidence l p = true) L).symm)
-    _ = ∑ l ∈ L, ∑ p ∈ S, if incidence l p = true then (1 : ℕ) else 0 := Finset.sum_comm
-    _ = _ := Finset.sum_congr rfl (fun l _ => Finset.sum_boole (fun p => incidence l p = true) S)
+    _ = ∑ p ∈ S, ∑ l ∈ L, if q1 l p = true then (1 : ℕ) else 0 :=
+      Finset.sum_congr rfl (fun p _ => (Finset.sum_boole (fun l => q1 l p = true) L).symm)
+    _ = ∑ l ∈ L, ∑ p ∈ S, if q1 l p = true then (1 : ℕ) else 0 := Finset.sum_comm
+    _ = _ := Finset.sum_congr rfl (fun l _ => Finset.sum_boole (fun p => q1 l p = true) S)
 
 -- Each support point is the intersection of two of the six five-secants.
-lemma fifteen_point_heavy_incidence (incidence : Fin 111 → Fin 111 → Bool)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, incidence l p = true ∧ incidence m p = true)
-    (columnSize : ∀ p, (atPoint incidence p).card = 11)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+lemma fifteen_point_heavy_incidence (q1 : Fin 111 → Fin 111 → Bool)
+    (rowPairs : ∀ l m, l ≠ m → ∃! p, q1 l p = true ∧ q1 m p = true)
+    (q3 : ∀ p, (atPoint q1 p).card = 11)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (size : S.card = 15)
-    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine incidence S l).card
+    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine q1 S l).card
       k = 1 ∨ k = 3 ∨ k = 5) (p : Fin 111) (hp : p ∈ S) :
-    (OrderTen.pointsOnLine (Function.swap incidence)
-      (linesWithIntersection incidence S 5) p).card = 2 := by
-  let L := linesWithIntersection incidence S 5
-  let d := fun q => (OrderTen.pointsOnLine (Function.swap incidence) L q).card
-  have six : L.card = 6 := (fifteen_point_line_counts incidence columnSize columnPairs S size lineCases).2.2
+    (OrderTen.pointsOnLine (Function.swap q1)
+      (linesWithIntersection q1 S 5) p).card = 2 := by
+  let L := linesWithIntersection q1 S 5
+  let d := fun q => (OrderTen.pointsOnLine (Function.swap q1) L q).card
+  have six : L.card = 6 := (fifteen_point_line_counts q1 q3 q2 S size lineCases).2.2
   have line_sum : (∑ q ∈ S, d q) = 30 := by
     dsimp only [d]
     rw [sum_restricted_incidence]
     have each (l : Fin 111) (hl : l ∈ L) :
-        (OrderTen.pointsOnLine incidence S l).card = 5 :=
+        (OrderTen.pointsOnLine q1 S l).card = 5 :=
       (Finset.mem_filter.mp hl).2
     rw [Finset.sum_congr rfl each]
     simp [six]
   have pair_sum : (∑ q ∈ S,
-      (OrderTen.pointsOnLine (Function.swap incidence) L q).offDiag.card) ≤ 30 := by
+      (OrderTen.pointsOnLine (Function.swap q1) L q).offDiag.card) ≤ 30 := by
     calc
-      _ ≤ ∑ q : Fin 111, (OrderTen.pointsOnLine (Function.swap incidence) L q).offDiag.card :=
+      _ ≤ ∑ q : Fin 111, (OrderTen.pointsOnLine (Function.swap q1) L q).offDiag.card :=
         Finset.sum_le_sum_of_subset (Finset.subset_univ _)
-      _ = L.offDiag.card := sum_ordered_pairs (Function.swap incidence) rowPairs L
+      _ = L.offDiag.card := sum_ordered_pairs (Function.swap q1) rowPairs L
       _ = _ := by rw [Finset.offDiag_card, six]
   have square_sum : (∑ q ∈ S, d q * d q) ≤ 60 := by
     have identity (q : Fin 111) :
-        (OrderTen.pointsOnLine (Function.swap incidence) L q).offDiag.card + d q = d q * d q := by
+        (OrderTen.pointsOnLine (Function.swap q1) L q).offDiag.card + d q = d q * d q := by
       rw [Finset.offDiag_card]
       change d q * d q - d q + d q = d q * d q
       exact Nat.sub_add_cancel (by nlinarith [sq_nonneg (d q - 1)])
@@ -422,23 +422,23 @@ lemma fifteen_point_heavy_incidence (incidence : Fin 111 → Fin 111 → Bool)
   simp only [← Finset.mul_sum, line_sum, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, size] at sum_strict
   omega
 
-lemma outside_fifteen_point_heavy_incidence (incidence : Fin 111 → Fin 111 → Bool)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, incidence l p = true ∧ incidence m p = true)
-    (columnSize : ∀ p, (atPoint incidence p).card = 11)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+lemma outside_fifteen_point_heavy_incidence (q1 : Fin 111 → Fin 111 → Bool)
+    (rowPairs : ∀ l m, l ≠ m → ∃! p, q1 l p = true ∧ q1 m p = true)
+    (q3 : ∀ p, (atPoint q1 p).card = 11)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (size : S.card = 15)
-    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine incidence S l).card
+    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine q1 S l).card
       k = 1 ∨ k = 3 ∨ k = 5) (p : Fin 111) (hp : p ∉ S) :
-    (OrderTen.pointsOnLine (Function.swap incidence)
-      (linesWithIntersection incidence S 5) p).card ≤ 1 := by
-  let L := linesWithIntersection incidence S 5
-  let pairs := fun q => (OrderTen.pointsOnLine (Function.swap incidence) L q).offDiag.card
-  have six : L.card = 6 := (fifteen_point_line_counts incidence columnSize columnPairs S size lineCases).2.2
+    (OrderTen.pointsOnLine (Function.swap q1)
+      (linesWithIntersection q1 S 5) p).card ≤ 1 := by
+  let L := linesWithIntersection q1 S 5
+  let pairs := fun q => (OrderTen.pointsOnLine (Function.swap q1) L q).offDiag.card
+  have six : L.card = 6 := (fifteen_point_line_counts q1 q3 q2 S size lineCases).2.2
   have all : (∑ q, pairs q) = 30 := by
-    rw [show (∑ q, pairs q) = L.offDiag.card from sum_ordered_pairs (Function.swap incidence) rowPairs L,
+    rw [show (∑ q, pairs q) = L.offDiag.card from sum_ordered_pairs (Function.swap q1) rowPairs L,
       Finset.offDiag_card, six]
   have in_support (q : Fin 111) (hq : q ∈ S) : pairs q = 2 := by
-    have degrees := fifteen_point_heavy_incidence incidence rowPairs columnSize columnPairs S size lineCases q hq
+    have degrees := fifteen_point_heavy_incidence q1 rowPairs q3 q2 S size lineCases q hq
     dsimp only [pairs, L]
     rw [Finset.offDiag_card, degrees]
   have sum_support : (∑ q ∈ S, pairs q) = 30 := by
@@ -447,43 +447,43 @@ lemma outside_fifteen_point_heavy_incidence (incidence : Fin 111 → Fin 111 →
   have bound := Finset.sum_le_sum_of_subset (Finset.subset_univ (insert p S)) (f := pairs)
   rw [Finset.sum_insert hp, sum_support, all] at bound
   have vanished : pairs p = 0 := by omega
-  change (OrderTen.pointsOnLine (Function.swap incidence) L p).offDiag.card = 0 at vanished
+  change (OrderTen.pointsOnLine (Function.swap q1) L p).offDiag.card = 0 at vanished
   rw [Finset.offDiag_card] at vanished
-  let d := (OrderTen.pointsOnLine (Function.swap incidence) L p).card
+  let d := (OrderTen.pointsOnLine (Function.swap q1) L p).card
   change d * d - d = 0 at vanished
   change d ≤ 1
   by_contra! large
   have grew : d * 2 ≤ d * d := Nat.mul_le_mul_left d large
   omega
 
-def outsideHeavyPoints (incidence : Fin 111 → Fin 111 → Bool) (S : Finset (Fin 111)) :
+def outsideHeavyPoints (q1 : Fin 111 → Fin 111 → Bool) (S : Finset (Fin 111)) :
     Finset (Fin 111) :=
   (Finset.univ \ S).filter fun p =>
-    (OrderTen.pointsOnLine (Function.swap incidence) (linesWithIntersection incidence S 5) p).card = 1
+    (OrderTen.pointsOnLine (Function.swap q1) (linesWithIntersection q1 S 5) p).card = 1
 
 -- A light line has four outside heavy points, a medium line has none,
 -- and a heavy line has six.
-theorem fifteen_point_block_sizes (incidence : Fin 111 → Fin 111 → Bool)
-    (rowSize : ∀ l, (Finset.univ.filter fun p => incidence l p = true).card = 11)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, incidence l p = true ∧ incidence m p = true)
-    (columnSize : ∀ p, (atPoint incidence p).card = 11)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+theorem fifteen_point_block_sizes (q1 : Fin 111 → Fin 111 → Bool)
+    (rowSize : ∀ l, (Finset.univ.filter fun p => q1 l p = true).card = 11)
+    (rowPairs : ∀ l m, l ≠ m → ∃! p, q1 l p = true ∧ q1 m p = true)
+    (q3 : ∀ p, (atPoint q1 p).card = 11)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (size : S.card = 15)
-    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine incidence S l).card
+    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine q1 S l).card
       k = 1 ∨ k = 3 ∨ k = 5) (l : Fin 111) :
-    let k := (OrderTen.pointsOnLine incidence S l).card
-    let b := (OrderTen.pointsOnLine incidence (outsideHeavyPoints incidence S) l).card
+    let k := (OrderTen.pointsOnLine q1 S l).card
+    let b := (OrderTen.pointsOnLine q1 (outsideHeavyPoints q1 S) l).card
     (k = 1 ∧ b = 4) ∨ (k = 3 ∧ b = 0) ∨ (k = 5 ∧ b = 6) := by
   classical
   intro k b
-  let L := linesWithIntersection incidence S 5
-  let d := fun q => (OrderTen.pointsOnLine (Function.swap incidence) L q).card
-  let B := outsideHeavyPoints incidence S
-  let M := Finset.univ.filter fun p => incidence l p = true
+  let L := linesWithIntersection q1 S 5
+  let d := fun q => (OrderTen.pointsOnLine (Function.swap q1) L q).card
+  let B := outsideHeavyPoints q1 S
+  let M := Finset.univ.filter fun p => q1 l p = true
   have inside (q : Fin 111) (hq : q ∈ S) : d q = 2 :=
-    fifteen_point_heavy_incidence incidence rowPairs columnSize columnPairs S size lineCases q hq
+    fifteen_point_heavy_incidence q1 rowPairs q3 q2 S size lineCases q hq
   have outside (q : Fin 111) (hq : q ∉ S) : d q ≤ 1 :=
-    outside_fifteen_point_heavy_incidence incidence rowPairs columnSize columnPairs S size lineCases q hq
+    outside_fifteen_point_heavy_incidence q1 rowPairs q3 q2 S size lineCases q hq
   have B_mem (q : Fin 111) : q ∈ B ↔ q ∉ S ∧ d q = 1 := by
     simp [B, outsideHeavyPoints, d, L]
   have point (q : Fin 111) :
@@ -504,23 +504,23 @@ theorem fifteen_point_block_sizes (incidence : Fin 111 → Fin 111 → Bool)
     have two (q : Fin 111) : (if q ∈ S then 2 else 0 : ℕ) = 2 * (if q ∈ S then 1 else 0) := by
       split_ifs <;> simp
     simp only [two, ← Finset.mul_sum, Finset.sum_boole]
-    have filter (T : Finset (Fin 111)) : M.filter (· ∈ T) = OrderTen.pointsOnLine incidence T l := by
+    have filter (T : Finset (Fin 111)) : M.filter (· ∈ T) = OrderTen.pointsOnLine q1 T l := by
       ext q
       simp [M, OrderTen.pointsOnLine, and_comm]
     rw [filter, filter]
     rfl
-  have six : L.card = 6 := (fifteen_point_line_counts incidence columnSize columnPairs S size lineCases).2.2
-  have meet (m : Fin 111) (different : m ≠ l) : (OrderTen.pointsOnLine incidence M m).card = 1 := by
+  have six : L.card = 6 := (fifteen_point_line_counts q1 q3 q2 S size lineCases).2.2
+  have meet (m : Fin 111) (different : m ≠ l) : (OrderTen.pointsOnLine q1 M m).card = 1 := by
     obtain ⟨p, hp, unique⟩ := rowPairs m l different
-    have singleton : OrderTen.pointsOnLine incidence M m = {p} := by
+    have singleton : OrderTen.pointsOnLine q1 M m = {p} := by
       ext q
       simp only [OrderTen.pointsOnLine, M, Finset.mem_filter, Finset.mem_univ, true_and,
-        Finset.mem_singleton, and_comm (a := incidence l q = true)]
+        Finset.mem_singleton, and_comm (a := q1 l q = true)]
       exact ⟨unique q, fun eq => eq.symm ▸ hp⟩
     rw [singleton]
     simp
-  have swapped : (∑ q ∈ M, d q) = ∑ m ∈ L, (OrderTen.pointsOnLine incidence M m).card :=
-    sum_restricted_incidence incidence L M
+  have swapped : (∑ q ∈ M, d q) = ∑ m ∈ L, (OrderTen.pointsOnLine q1 M m).card :=
+    sum_restricted_incidence q1 L M
   have heavy_iff : l ∈ L ↔ k = 5 := by simp [L, linesWithIntersection, k]
   have nonheavy (h : k ≠ 5) : 2 * k + b = 6 := by
     rw [← moment, swapped]
@@ -539,33 +539,33 @@ theorem fifteen_point_block_sizes (incidence : Fin 111 → Fin 111 → Bool)
     change k = 5 at heavy
     refine ⟨heavy, ?_⟩
     have in_L := heavy_iff.mpr heavy
-    have rest : (∑ m ∈ L.erase l, (OrderTen.pointsOnLine incidence M m).card) = 5 := by
+    have rest : (∑ m ∈ L.erase l, (OrderTen.pointsOnLine q1 M m).card) = 5 := by
       rw [Finset.sum_congr rfl (fun m hm => meet m (Finset.mem_erase.mp hm).1)]
       simp [Finset.card_erase_of_mem in_L, six]
-    have same : OrderTen.pointsOnLine incidence M l = M := by
+    have same : OrderTen.pointsOnLine q1 M l = M := by
       ext q
       simp [OrderTen.pointsOnLine, M]
     rw [← Finset.sum_erase_add _ _ in_L, rest, same] at swapped
     have M_size : M.card = 11 := rowSize l
     omega
 
-theorem fifteen_point_support_labels (incidence : Fin 111 → Fin 111 → Bool)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, incidence l p = true ∧ incidence m p = true)
-    (columnSize : ∀ p, (atPoint incidence p).card = 11)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+theorem fifteen_point_support_labels (q1 : Fin 111 → Fin 111 → Bool)
+    (rowPairs : ∀ l m, l ≠ m → ∃! p, q1 l p = true ∧ q1 m p = true)
+    (q3 : ∀ p, (atPoint q1 p).card = 11)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (size : S.card = 15)
-    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine incidence S l).card
+    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine q1 S l).card
       k = 1 ∨ k = 3 ∨ k = 5) :
-    let L := linesWithIntersection incidence S 5
+    let L := linesWithIntersection q1 S 5
     ∃ relabel : S ≃ ↥(L.powersetCard 2), ∀ (p : S) (l : Fin 111),
-      l ∈ (relabel p).val ↔ l ∈ L ∧ incidence l p.val = true := by
+      l ∈ (relabel p).val ↔ l ∈ L ∧ q1 l p.val = true := by
   classical
   intro L
-  let d := fun q => OrderTen.pointsOnLine (Function.swap incidence) L q
+  let d := fun q => OrderTen.pointsOnLine (Function.swap q1) L q
   have in_targets (p : S) : d p.val ∈ L.powersetCard 2 := by
     apply Finset.mem_powersetCard.mpr
     refine ⟨Finset.filter_subset _ _, ?_⟩
-    exact fifteen_point_heavy_incidence incidence rowPairs columnSize columnPairs S size
+    exact fifteen_point_heavy_incidence q1 rowPairs q3 q2 S size
       lineCases p.val p.property
   let f : S → ↥(L.powersetCard 2) := fun p => ⟨d p.val, in_targets p⟩
   have injective : Function.Injective f := by
@@ -581,7 +581,7 @@ theorem fifteen_point_support_labels (incidence : Fin 111 → Fin 111 → Bool)
     apply Subtype.ext
     exact (unique p.val ⟨(Finset.mem_filter.mp on_l).2, (Finset.mem_filter.mp on_m).2⟩).trans
       (unique q.val ⟨(Finset.mem_filter.mp q_l).2, (Finset.mem_filter.mp q_m).2⟩).symm
-  have six : L.card = 6 := (fifteen_point_line_counts incidence columnSize columnPairs S size lineCases).2.2
+  have six : L.card = 6 := (fifteen_point_line_counts q1 q3 q2 S size lineCases).2.2
   have cards : Fintype.card S = Fintype.card ↥(L.powersetCard 2) := by
     rw [Fintype.card_coe, Fintype.card_coe, Finset.card_powersetCard, six, size]
     decide
@@ -596,68 +596,68 @@ open Finset
 
 namespace OrderTenCaseShapes
 
-def supportDegree (incidence : Fin 111 → Fin 111 → Bool) (S : Finset (Fin 111))
+def supportDegree (q1 : Fin 111 → Fin 111 → Bool) (S : Finset (Fin 111))
     (k : ℕ) (p : Fin 111) : Finset (Fin 111) :=
-  OrderTen.pointsOnLine (Function.swap incidence) (linesWithIntersection incidence S k) p
+  OrderTen.pointsOnLine (Function.swap q1) (linesWithIntersection q1 S k) p
 
-lemma mem_supportDegree {incidence : Fin 111 → Fin 111 → Bool} {S : Finset (Fin 111)}
+lemma mem_supportDegree {q1 : Fin 111 → Fin 111 → Bool} {S : Finset (Fin 111)}
     {k : ℕ} {p l : Fin 111} :
-    l ∈ supportDegree incidence S k p ↔
-      (OrderTen.pointsOnLine incidence S l).card = k ∧ incidence l p = true := by
+    l ∈ supportDegree q1 S k p ↔
+      (OrderTen.pointsOnLine q1 S l).card = k ∧ q1 l p = true := by
   unfold supportDegree
   rw [OrderTen.pointsOnLine, Finset.mem_filter]
   unfold linesWithIntersection
   rw [Finset.mem_filter]
   simp
 
-lemma sum_pencil_containing_center (incidence : Fin 111 → Fin 111 → Bool)
-    (columnSize : ∀ p, (atPoint incidence p).card = 11)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+lemma sum_pencil_containing_center (q1 : Fin 111 → Fin 111 → Bool)
+    (q3 : ∀ p, (atPoint q1 p).card = 11)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (p : Fin 111) (inside : p ∈ S) :
-    (∑ l ∈ atPoint incidence p, (OrderTen.pointsOnLine incidence S l).card) = S.card + 10 := by
-  have without := sum_pencil_avoiding_center incidence columnPairs (S.erase p) p (by simp)
+    (∑ l ∈ atPoint q1 p, (OrderTen.pointsOnLine q1 S l).card) = S.card + 10 := by
+  have without := sum_pencil_avoiding_center q1 q2 (S.erase p) p (by simp)
   rw [Finset.card_erase_of_mem inside] at without
-  have split (l : Fin 111) (hl : l ∈ atPoint incidence p) :
-      (OrderTen.pointsOnLine incidence S l).card =
-        (OrderTen.pointsOnLine incidence (S.erase p) l).card + 1 := by
-    have member : p ∈ OrderTen.pointsOnLine incidence S l :=
+  have split (l : Fin 111) (hl : l ∈ atPoint q1 p) :
+      (OrderTen.pointsOnLine q1 S l).card =
+        (OrderTen.pointsOnLine q1 (S.erase p) l).card + 1 := by
+    have member : p ∈ OrderTen.pointsOnLine q1 S l :=
       Finset.mem_filter.mpr ⟨inside, (Finset.mem_filter.mp hl).2⟩
-    have same : OrderTen.pointsOnLine incidence (S.erase p) l =
-        (OrderTen.pointsOnLine incidence S l).erase p := by
+    have same : OrderTen.pointsOnLine q1 (S.erase p) l =
+        (OrderTen.pointsOnLine q1 S l).erase p := by
       ext q
       simp [OrderTen.pointsOnLine, and_assoc]
     rw [same, Finset.card_erase_of_mem member]
     have := Finset.card_pos.mpr ⟨p, member⟩
     omega
   calc
-    _ = ∑ l ∈ atPoint incidence p, ((OrderTen.pointsOnLine incidence (S.erase p) l).card + 1) :=
+    _ = ∑ l ∈ atPoint q1 p, ((OrderTen.pointsOnLine q1 (S.erase p) l).card + 1) :=
       Finset.sum_congr rfl split
     _ = _ := by
       rw [Finset.sum_add_distrib, without]
-      simp only [Finset.sum_const, nsmul_eq_mul, mul_one, columnSize]
+      simp only [Finset.sum_const, nsmul_eq_mul, mul_one, q3]
       have := Finset.card_pos.mpr ⟨p, inside⟩
       omega
 
-lemma fifteen_point_degrees (incidence : Fin 111 → Fin 111 → Bool)
-    (columnSize : ∀ p, (atPoint incidence p).card = 11)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+lemma fifteen_point_degrees (q1 : Fin 111 → Fin 111 → Bool)
+    (q3 : ∀ p, (atPoint q1 p).card = 11)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (size : S.card = 15)
-    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine incidence S l).card
+    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine q1 S l).card
       k = 1 ∨ k = 3 ∨ k = 5) (p : Fin 111) :
-    let c := fun k => (supportDegree incidence S k p).card
+    let c := fun k => (supportDegree q1 S k p).card
     (if p ∈ S then c 3 + 2 * c 5 = 7 else c 3 + 2 * c 5 = 2) ∧
       c 1 + c 3 + c 5 = 11 := by
   classical
   intro c
-  let L := atPoint incidence p
-  let k := fun l => (OrderTen.pointsOnLine incidence S l).card
-  have card_L : L.card = 11 := columnSize p
+  let L := atPoint q1 p
+  let k := fun l => (OrderTen.pointsOnLine q1 S l).card
+  have card_L : L.card = 11 := q3 p
   have indicator (j : ℕ) : (∑ l ∈ L, if k l = j then (1 : ℕ) else 0) = c j := by
-    have filtered : L.filter (fun l => k l = j) = supportDegree incidence S j p := by
+    have filtered : L.filter (fun l => k l = j) = supportDegree q1 S j p := by
       ext l
       rw [Finset.mem_filter, mem_supportDegree]
-      change (l ∈ Finset.univ.filter (fun m => incidence m p = true) ∧ k l = j) ↔
-        (k l = j ∧ incidence l p = true)
+      change (l ∈ Finset.univ.filter (fun m => q1 m p = true) ∧ k l = j) ↔
+        (k l = j ∧ q1 l p = true)
       simp [and_comm]
     rw [Finset.sum_boole, filtered]
     rfl
@@ -675,148 +675,148 @@ lemma fifteen_point_degrees (incidence : Fin 111 → Fin 111 → Bool)
   refine ⟨?_, partition.symm⟩
   by_cases hp : p ∈ S
   · rw [if_pos hp]
-    have eq := sum_pencil_containing_center incidence columnSize columnPairs S p hp
+    have eq := sum_pencil_containing_center q1 q3 q2 S p hp
     change (∑ l ∈ L, k l) = S.card + 10 at eq
     omega
   · rw [if_neg hp]
-    have eq := sum_pencil_avoiding_center incidence columnPairs S p hp
+    have eq := sum_pencil_avoiding_center q1 q2 S p hp
     change (∑ l ∈ L, k l) = S.card at eq
     omega
 
-def exteriorPoints (incidence : Fin 111 → Fin 111 → Bool) (S : Finset (Fin 111)) :
+def exteriorPoints (q1 : Fin 111 → Fin 111 → Bool) (S : Finset (Fin 111)) :
     Finset (Fin 111) :=
-  Finset.univ.filter fun p => (supportDegree incidence S 5 p).card = 0
+  Finset.univ.filter fun p => (supportDegree q1 S 5 p).card = 0
 
-lemma exterior_has_two_medium_lines (incidence : Fin 111 → Fin 111 → Bool)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, incidence l p = true ∧ incidence m p = true)
-    (columnSize : ∀ p, (atPoint incidence p).card = 11)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+lemma exterior_has_two_medium_lines (q1 : Fin 111 → Fin 111 → Bool)
+    (rowPairs : ∀ l m, l ≠ m → ∃! p, q1 l p = true ∧ q1 m p = true)
+    (q3 : ∀ p, (atPoint q1 p).card = 11)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (size : S.card = 15)
-    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine incidence S l).card
-      k = 1 ∨ k = 3 ∨ k = 5) (p : Fin 111) (hp : p ∈ exteriorPoints incidence S) :
-    p ∉ S ∧ (supportDegree incidence S 3 p).card = 2 := by
-  have zero : (supportDegree incidence S 5 p).card = 0 := (Finset.mem_filter.mp hp).2
+    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine q1 S l).card
+      k = 1 ∨ k = 3 ∨ k = 5) (p : Fin 111) (hp : p ∈ exteriorPoints q1 S) :
+    p ∉ S ∧ (supportDegree q1 S 3 p).card = 2 := by
+  have zero : (supportDegree q1 S 5 p).card = 0 := (Finset.mem_filter.mp hp).2
   have out : p ∉ S := by
     intro in_S
-    have two : (supportDegree incidence S 5 p).card = 2 :=
-      fifteen_point_heavy_incidence incidence rowPairs columnSize columnPairs S size lineCases p in_S
+    have two : (supportDegree q1 S 5 p).card = 2 :=
+      fifteen_point_heavy_incidence q1 rowPairs q3 q2 S size lineCases p in_S
     omega
-  have degrees := (fifteen_point_degrees incidence columnSize columnPairs S size lineCases p).1
+  have degrees := (fifteen_point_degrees q1 q3 q2 S size lineCases p).1
   rw [if_neg out] at degrees
   dsimp only at degrees
   rw [zero] at degrees
   exact ⟨out, by omega⟩
 
-lemma medium_has_no_outside_heavy (incidence : Fin 111 → Fin 111 → Bool)
-    (rowSize : ∀ l, (Finset.univ.filter fun p => incidence l p = true).card = 11)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, incidence l p = true ∧ incidence m p = true)
-    (columnSize : ∀ p, (atPoint incidence p).card = 11)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+lemma medium_has_no_outside_heavy (q1 : Fin 111 → Fin 111 → Bool)
+    (rowSize : ∀ l, (Finset.univ.filter fun p => q1 l p = true).card = 11)
+    (rowPairs : ∀ l m, l ≠ m → ∃! p, q1 l p = true ∧ q1 m p = true)
+    (q3 : ∀ p, (atPoint q1 p).card = 11)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (size : S.card = 15)
-    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine incidence S l).card
+    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine q1 S l).card
       k = 1 ∨ k = 3 ∨ k = 5)
-    (m p : Fin 111) (medium : (OrderTen.pointsOnLine incidence S m).card = 3)
-    (on_m : incidence m p = true) (hp : p ∉ S) :
-    p ∈ exteriorPoints incidence S := by
-  have le : (supportDegree incidence S 5 p).card ≤ 1 :=
-    outside_fifteen_point_heavy_incidence incidence rowPairs columnSize columnPairs S size lineCases p hp
-  have zero : (supportDegree incidence S 5 p).card = 0 := by
+    (m p : Fin 111) (medium : (OrderTen.pointsOnLine q1 S m).card = 3)
+    (on_m : q1 m p = true) (hp : p ∉ S) :
+    p ∈ exteriorPoints q1 S := by
+  have le : (supportDegree q1 S 5 p).card ≤ 1 :=
+    outside_fifteen_point_heavy_incidence q1 rowPairs q3 q2 S size lineCases p hp
+  have zero : (supportDegree q1 S 5 p).card = 0 := by
     by_contra h
-    have one : (supportDegree incidence S 5 p).card = 1 := by omega
-    have member : p ∈ outsideHeavyPoints incidence S :=
+    have one : (supportDegree q1 S 5 p).card = 1 := by omega
+    have member : p ∈ outsideHeavyPoints q1 S :=
       Finset.mem_filter.mpr ⟨Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hp⟩, one⟩
     have pos := Finset.card_pos.mpr
-      (show (OrderTen.pointsOnLine incidence (outsideHeavyPoints incidence S) m).Nonempty from
+      (show (OrderTen.pointsOnLine q1 (outsideHeavyPoints q1 S) m).Nonempty from
         ⟨p, Finset.mem_filter.mpr ⟨member, on_m⟩⟩)
-    have block := fifteen_point_block_sizes incidence rowSize rowPairs columnSize columnPairs S size lineCases m
-    change ((OrderTen.pointsOnLine incidence S m).card = 1 ∧ _) ∨
-      ((OrderTen.pointsOnLine incidence S m).card = 3 ∧ _) ∨
-      ((OrderTen.pointsOnLine incidence S m).card = 5 ∧ _) at block
+    have block := fifteen_point_block_sizes q1 rowSize rowPairs q3 q2 S size lineCases m
+    change ((OrderTen.pointsOnLine q1 S m).card = 1 ∧ _) ∨
+      ((OrderTen.pointsOnLine q1 S m).card = 3 ∧ _) ∨
+      ((OrderTen.pointsOnLine q1 S m).card = 5 ∧ _) at block
     rcases block with ⟨h, _⟩ | ⟨_, h⟩ | ⟨h, _⟩ <;> omega
   exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, zero⟩
 
-lemma medium_matches_heavy_lines (incidence : Fin 111 → Fin 111 → Bool)
-    (rowSize : ∀ l, (Finset.univ.filter fun p => incidence l p = true).card = 11)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, incidence l p = true ∧ incidence m p = true)
-    (columnSize : ∀ p, (atPoint incidence p).card = 11)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+lemma medium_matches_heavy_lines (q1 : Fin 111 → Fin 111 → Bool)
+    (rowSize : ∀ l, (Finset.univ.filter fun p => q1 l p = true).card = 11)
+    (rowPairs : ∀ l m, l ≠ m → ∃! p, q1 l p = true ∧ q1 m p = true)
+    (q3 : ∀ p, (atPoint q1 p).card = 11)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (size : S.card = 15)
-    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine incidence S l).card
+    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine q1 S l).card
       k = 1 ∨ k = 3 ∨ k = 5)
-    (m l : Fin 111) (m_size : (OrderTen.pointsOnLine incidence S m).card = 3)
-    (l_size : (OrderTen.pointsOnLine incidence S l).card = 5) :
-    ∃! p, p ∈ S ∧ incidence m p = true ∧ incidence l p = true := by
+    (m l : Fin 111) (m_size : (OrderTen.pointsOnLine q1 S m).card = 3)
+    (l_size : (OrderTen.pointsOnLine q1 S l).card = 5) :
+    ∃! p, p ∈ S ∧ q1 m p = true ∧ q1 l p = true := by
   have different : m ≠ l := by intro eq; rw [eq, l_size] at m_size; omega
   obtain ⟨p, meets, unique⟩ := rowPairs m l different
   have in_S : p ∈ S := by
     by_contra hp
-    have out := medium_has_no_outside_heavy incidence rowSize rowPairs columnSize columnPairs
+    have out := medium_has_no_outside_heavy q1 rowSize rowPairs q3 q2
       S size lineCases m p m_size meets.1 hp
-    have zero : (supportDegree incidence S 5 p).card = 0 := (Finset.mem_filter.mp out).2
+    have zero : (supportDegree q1 S 5 p).card = 0 := (Finset.mem_filter.mp out).2
     have pos := Finset.card_pos.mpr ⟨l, mem_supportDegree.mpr ⟨l_size, meets.2⟩⟩
     omega
   exact ⟨p, ⟨in_S, meets⟩, fun q h => unique q h.2⟩
 
-lemma light_pencil_card (incidence : Fin 111 → Fin 111 → Bool)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, incidence l p = true ∧ incidence m p = true)
-    (columnSize : ∀ p, (atPoint incidence p).card = 11)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+lemma light_pencil_card (q1 : Fin 111 → Fin 111 → Bool)
+    (rowPairs : ∀ l m, l ≠ m → ∃! p, q1 l p = true ∧ q1 m p = true)
+    (q3 : ∀ p, (atPoint q1 p).card = 11)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (size : S.card = 15)
-    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine incidence S l).card
+    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine q1 S l).card
       k = 1 ∨ k = 3 ∨ k = 5) (p : Fin 111) (hp : p ∈ S) :
-    (supportDegree incidence S 1 p).card = 6 := by
-  have heavy : (supportDegree incidence S 5 p).card = 2 :=
-    fifteen_point_heavy_incidence incidence rowPairs columnSize columnPairs S size lineCases p hp
-  have counts := fifteen_point_degrees incidence columnSize columnPairs S size lineCases p
+    (supportDegree q1 S 1 p).card = 6 := by
+  have heavy : (supportDegree q1 S 5 p).card = 2 :=
+    fifteen_point_heavy_incidence q1 rowPairs q3 q2 S size lineCases p hp
+  have counts := fifteen_point_degrees q1 q3 q2 S size lineCases p
   dsimp only at counts
   rw [if_pos hp] at counts
   omega
 
-lemma light_support_singleton (incidence : Fin 111 → Fin 111 → Bool) (S : Finset (Fin 111))
-    {l p : Fin 111} (hp : p ∈ S) (light : l ∈ supportDegree incidence S 1 p) :
-    OrderTen.pointsOnLine incidence S l = {p} := by
+lemma light_support_singleton (q1 : Fin 111 → Fin 111 → Bool) (S : Finset (Fin 111))
+    {l p : Fin 111} (hp : p ∈ S) (light : l ∈ supportDegree q1 S 1 p) :
+    OrderTen.pointsOnLine q1 S l = {p} := by
   obtain ⟨card, on_line⟩ := mem_supportDegree.mp light
   obtain ⟨q, eq⟩ := Finset.card_eq_one.mp card
-  have mem : p ∈ OrderTen.pointsOnLine incidence S l := Finset.mem_filter.mpr ⟨hp, on_line⟩
+  have mem : p ∈ OrderTen.pointsOnLine q1 S l := Finset.mem_filter.mpr ⟨hp, on_line⟩
   rw [eq, Finset.mem_singleton] at mem
   rwa [mem]
 
-lemma light_meets_medium_away_from_secant (incidence : Fin 111 → Fin 111 → Bool)
-    (rowSize : ∀ l, (Finset.univ.filter fun p => incidence l p = true).card = 11)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, incidence l p = true ∧ incidence m p = true)
-    (columnSize : ∀ p, (atPoint incidence p).card = 11)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+lemma light_meets_medium_away_from_secant (q1 : Fin 111 → Fin 111 → Bool)
+    (rowSize : ∀ l, (Finset.univ.filter fun p => q1 l p = true).card = 11)
+    (rowPairs : ∀ l m, l ≠ m → ∃! p, q1 l p = true ∧ q1 m p = true)
+    (q3 : ∀ p, (atPoint q1 p).card = 11)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (size : S.card = 15)
-    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine incidence S l).card
+    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine q1 S l).card
       k = 1 ∨ k = 3 ∨ k = 5)
-    (p l m : Fin 111) (hp : p ∈ S) (light : l ∈ supportDegree incidence S 1 p)
-    (medium : (OrderTen.pointsOnLine incidence S m).card = 3)
-    (avoids_secant : incidence m p = false) :
-    ∃! q, q ∈ exteriorPoints incidence S ∧ incidence l q = true ∧ incidence m q = true := by
+    (p l m : Fin 111) (hp : p ∈ S) (light : l ∈ supportDegree q1 S 1 p)
+    (medium : (OrderTen.pointsOnLine q1 S m).card = 3)
+    (avoids_secant : q1 m p = false) :
+    ∃! q, q ∈ exteriorPoints q1 S ∧ q1 l q = true ∧ q1 m q = true := by
   have l_card := (mem_supportDegree.mp light).1
   have different : l ≠ m := by intro eq; rw [eq, medium] at l_card; omega
   obtain ⟨q, both, unique⟩ := rowPairs l m different
   have outside : q ∉ S := by
     intro in_S
-    have member : q ∈ OrderTen.pointsOnLine incidence S l := Finset.mem_filter.mpr ⟨in_S, both.1⟩
-    rw [light_support_singleton incidence S hp light, Finset.mem_singleton] at member
+    have member : q ∈ OrderTen.pointsOnLine q1 S l := Finset.mem_filter.mpr ⟨in_S, both.1⟩
+    rw [light_support_singleton q1 S hp light, Finset.mem_singleton] at member
     rw [member, avoids_secant] at both
     exact Bool.noConfusion both.2
-  exact ⟨q, ⟨medium_has_no_outside_heavy incidence rowSize rowPairs columnSize columnPairs
+  exact ⟨q, ⟨medium_has_no_outside_heavy q1 rowSize rowPairs q3 q2
     S size lineCases m q medium both.2 outside, both⟩, fun r h => unique r h.2⟩
 
-lemma light_star_avoids_secant_medium (incidence : Fin 111 → Fin 111 → Bool)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, incidence l p = true ∧ incidence m p = true)
-    (columnSize : ∀ p, (atPoint incidence p).card = 11)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+lemma light_star_avoids_secant_medium (q1 : Fin 111 → Fin 111 → Bool)
+    (rowPairs : ∀ l m, l ≠ m → ∃! p, q1 l p = true ∧ q1 m p = true)
+    (q3 : ∀ p, (atPoint q1 p).card = 11)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (size : S.card = 15)
-    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine incidence S l).card
+    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine q1 S l).card
       k = 1 ∨ k = 3 ∨ k = 5)
-    (p l q m : Fin 111) (hp : p ∈ S) (light : l ∈ supportDegree incidence S 1 p)
-    (hq : q ∈ exteriorPoints incidence S) (on_l : incidence l q = true)
-    (on_m : m ∈ supportDegree incidence S 3 q) :
-    incidence m p = false := by
-  have q_out := (exterior_has_two_medium_lines incidence rowPairs columnSize columnPairs
+    (p l q m : Fin 111) (hp : p ∈ S) (light : l ∈ supportDegree q1 S 1 p)
+    (hq : q ∈ exteriorPoints q1 S) (on_l : q1 l q = true)
+    (on_m : m ∈ supportDegree q1 S 3 q) :
+    q1 m p = false := by
+  have q_out := (exterior_has_two_medium_lines q1 rowPairs q3 q2
     S size lineCases q hq).1
   obtain ⟨l_card, at_p⟩ := mem_supportDegree.mp light
   obtain ⟨m_card, at_q⟩ := mem_supportDegree.mp on_m
@@ -826,52 +826,52 @@ lemma light_star_avoids_secant_medium (incidence : Fin 111 → Fin 111 → Bool)
   have eq := (unique q ⟨on_l, at_q⟩).trans (unique p ⟨at_p, by simpa using both⟩).symm
   exact q_out (eq.symm ▸ hp)
 
-lemma every_eligible_exterior_point_is_in_one_star (incidence : Fin 111 → Fin 111 → Bool)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, incidence l p = true ∧ incidence m p = true)
-    (columnSize : ∀ p, (atPoint incidence p).card = 11)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+lemma every_eligible_exterior_point_is_in_one_star (q1 : Fin 111 → Fin 111 → Bool)
+    (rowPairs : ∀ l m, l ≠ m → ∃! p, q1 l p = true ∧ q1 m p = true)
+    (q3 : ∀ p, (atPoint q1 p).card = 11)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (size : S.card = 15)
-    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine incidence S l).card
+    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine q1 S l).card
       k = 1 ∨ k = 3 ∨ k = 5)
-    (p q : Fin 111) (hp : p ∈ S) (hq : q ∈ exteriorPoints incidence S)
-    (eligible : ∀ m ∈ supportDegree incidence S 3 q, incidence m p = false) :
-    ∃! l, l ∈ supportDegree incidence S 1 p ∧ incidence l q = true := by
-  have outside := (exterior_has_two_medium_lines incidence rowPairs columnSize columnPairs
+    (p q : Fin 111) (hp : p ∈ S) (hq : q ∈ exteriorPoints q1 S)
+    (eligible : ∀ m ∈ supportDegree q1 S 3 q, q1 m p = false) :
+    ∃! l, l ∈ supportDegree q1 S 1 p ∧ q1 l q = true := by
+  have outside := (exterior_has_two_medium_lines q1 rowPairs q3 q2
     S size lineCases q hq).1
   have different : p ≠ q := fun eq => outside (eq ▸ hp)
-  obtain ⟨l, meets, unique⟩ := columnPairs p q different
-  have light : (OrderTen.pointsOnLine incidence S l).card = 1 := by
+  obtain ⟨l, meets, unique⟩ := q2 p q different
+  have light : (OrderTen.pointsOnLine q1 S l).card = 1 := by
     rcases lineCases l with h | h | h
     · exact h
     · have eq := eligible l (mem_supportDegree.mpr ⟨h, meets.2⟩)
       rw [eq] at meets
       exact Bool.noConfusion meets.1
     · have pos := Finset.card_pos.mpr
-        (show (supportDegree incidence S 5 q).Nonempty from ⟨l, mem_supportDegree.mpr ⟨h, meets.2⟩⟩)
-      have zero : (supportDegree incidence S 5 q).card = 0 := (Finset.mem_filter.mp hq).2
+        (show (supportDegree q1 S 5 q).Nonempty from ⟨l, mem_supportDegree.mpr ⟨h, meets.2⟩⟩)
+      have zero : (supportDegree q1 S 5 q).card = 0 := (Finset.mem_filter.mp hq).2
       omega
   exact ⟨l, ⟨mem_supportDegree.mpr ⟨light, meets.1⟩, meets.2⟩,
     fun m hm => unique m ⟨(mem_supportDegree.mp hm.1).2, hm.2⟩⟩
 
-def mediumLabel (incidence : Fin 111 → Fin 111 → Bool) (S : Finset (Fin 111)) (m : Fin 111) :
+def mediumLabel (q1 : Fin 111 → Fin 111 → Bool) (S : Finset (Fin 111)) (m : Fin 111) :
     Finset (Finset (Fin 111)) :=
-  (OrderTen.pointsOnLine incidence S m).image (supportDegree incidence S 5)
+  (OrderTen.pointsOnLine q1 S m).image (supportDegree q1 S 5)
 
 def isPerfectMatching (L : Finset (Fin 111)) (M : Finset (Finset (Fin 111))) : Prop :=
   M.card = 3 ∧ (∀ e ∈ M, e ⊆ L ∧ e.card = 2) ∧
     ∀ l ∈ L, ∃! e, e ∈ M ∧ l ∈ e
 
-lemma support_labels_injective (incidence : Fin 111 → Fin 111 → Bool)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, incidence l p = true ∧ incidence m p = true)
-    (columnSize : ∀ p, (atPoint incidence p).card = 11)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+lemma support_labels_injective (q1 : Fin 111 → Fin 111 → Bool)
+    (rowPairs : ∀ l m, l ≠ m → ∃! p, q1 l p = true ∧ q1 m p = true)
+    (q3 : ∀ p, (atPoint q1 p).card = 11)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (size : S.card = 15)
-    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine incidence S l).card
+    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine q1 S l).card
       k = 1 ∨ k = 3 ∨ k = 5) :
-    Set.InjOn (supportDegree incidence S 5) (S : Set (Fin 111)) := by
+    Set.InjOn (supportDegree q1 S 5) (S : Set (Fin 111)) := by
   obtain ⟨equiv, agreement⟩ :=
-    fifteen_point_support_labels incidence rowPairs columnSize columnPairs S size lineCases
-  have same (p : S) : (equiv p).val = supportDegree incidence S 5 p.val := by
+    fifteen_point_support_labels q1 rowPairs q3 q2 S size lineCases
+  have same (p : S) : (equiv p).val = supportDegree q1 S 5 p.val := by
     ext l
     rw [agreement p l]
     unfold supportDegree OrderTen.pointsOnLine
@@ -885,19 +885,19 @@ lemma support_labels_injective (incidence : Fin 111 → Fin 111 → Bool)
     exact eq
   exact congrArg Subtype.val (equiv.injective labels)
 
-lemma medium_label_is_matching (incidence : Fin 111 → Fin 111 → Bool)
-    (rowSize : ∀ l, (Finset.univ.filter fun p => incidence l p = true).card = 11)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, incidence l p = true ∧ incidence m p = true)
-    (columnSize : ∀ p, (atPoint incidence p).card = 11)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+lemma medium_label_is_matching (q1 : Fin 111 → Fin 111 → Bool)
+    (rowSize : ∀ l, (Finset.univ.filter fun p => q1 l p = true).card = 11)
+    (rowPairs : ∀ l m, l ≠ m → ∃! p, q1 l p = true ∧ q1 m p = true)
+    (q3 : ∀ p, (atPoint q1 p).card = 11)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (size : S.card = 15)
-    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine incidence S l).card
+    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine q1 S l).card
       k = 1 ∨ k = 3 ∨ k = 5)
-    (m : Fin 111) (m_size : (OrderTen.pointsOnLine incidence S m).card = 3) :
-    isPerfectMatching (linesWithIntersection incidence S 5) (mediumLabel incidence S m) := by
-  let labels := supportDegree incidence S 5
-  let points := OrderTen.pointsOnLine incidence S m
-  have inj := support_labels_injective incidence rowPairs columnSize columnPairs S size lineCases
+    (m : Fin 111) (m_size : (OrderTen.pointsOnLine q1 S m).card = 3) :
+    isPerfectMatching (linesWithIntersection q1 S 5) (mediumLabel q1 S m) := by
+  let labels := supportDegree q1 S 5
+  let points := OrderTen.pointsOnLine q1 S m
+  have inj := support_labels_injective q1 rowPairs q3 q2 S size lineCases
   have card : (points.image labels).card = 3 := by
     rw [Finset.card_image_of_injOn]
     · exact m_size
@@ -906,12 +906,12 @@ lemma medium_label_is_matching (incidence : Fin 111 → Fin 111 → Bool)
   refine ⟨card, ?_, ?_⟩
   · intro e he
     obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp he
-    exact ⟨Finset.filter_subset _ _, fifteen_point_heavy_incidence incidence rowPairs
-      columnSize columnPairs S size lineCases p (Finset.mem_filter.mp hp).1⟩
+    exact ⟨Finset.filter_subset _ _, fifteen_point_heavy_incidence q1 rowPairs
+      q3 q2 S size lineCases p (Finset.mem_filter.mp hp).1⟩
   · intro l hl
-    have heavy : (OrderTen.pointsOnLine incidence S l).card = 5 := (Finset.mem_filter.mp hl).2
-    obtain ⟨p, ⟨in_S, on_m, on_l⟩, unique⟩ := medium_matches_heavy_lines incidence rowSize rowPairs
-      columnSize columnPairs S size lineCases m l m_size heavy
+    have heavy : (OrderTen.pointsOnLine q1 S l).card = 5 := (Finset.mem_filter.mp hl).2
+    obtain ⟨p, ⟨in_S, on_m, on_l⟩, unique⟩ := medium_matches_heavy_lines q1 rowSize rowPairs
+      q3 q2 S size lineCases m l m_size heavy
     refine ⟨labels p, ⟨Finset.mem_image.mpr ⟨p, Finset.mem_filter.mpr ⟨in_S, on_m⟩, rfl⟩,
       mem_supportDegree.mpr ⟨heavy, on_l⟩⟩, ?_⟩
     intro e ⟨he, le⟩
@@ -919,19 +919,19 @@ lemma medium_label_is_matching (incidence : Fin 111 → Fin 111 → Bool)
     obtain ⟨in_S, on_m⟩ := Finset.mem_filter.mp hq
     exact congrArg labels (unique q ⟨in_S, on_m, (mem_supportDegree.mp le).2⟩)
 
-lemma support_point_of_pair (incidence : Fin 111 → Fin 111 → Bool)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, incidence l p = true ∧ incidence m p = true)
-    (columnSize : ∀ p, (atPoint incidence p).card = 11)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+lemma support_point_of_pair (q1 : Fin 111 → Fin 111 → Bool)
+    (rowPairs : ∀ l m, l ≠ m → ∃! p, q1 l p = true ∧ q1 m p = true)
+    (q3 : ∀ p, (atPoint q1 p).card = 11)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (size : S.card = 15)
-    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine incidence S l).card
+    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine q1 S l).card
       k = 1 ∨ k = 3 ∨ k = 5)
-    (e : Finset (Fin 111)) (contained : e ⊆ linesWithIntersection incidence S 5)
+    (e : Finset (Fin 111)) (contained : e ⊆ linesWithIntersection q1 S 5)
     (card : e.card = 2) :
-    ∃ p ∈ S, supportDegree incidence S 5 p = e := by
+    ∃ p ∈ S, supportDegree q1 S 5 p = e := by
   obtain ⟨equiv, agreement⟩ :=
-    fifteen_point_support_labels incidence rowPairs columnSize columnPairs S size lineCases
-  let edges : ↥((linesWithIntersection incidence S 5).powersetCard 2) :=
+    fifteen_point_support_labels q1 rowPairs q3 q2 S size lineCases
+  let edges : ↥((linesWithIntersection q1 S 5).powersetCard 2) :=
     ⟨e, Finset.mem_powersetCard.mpr ⟨contained, card⟩⟩
   let p := equiv.symm edges
   refine ⟨p.val, p.property, ?_⟩
@@ -984,47 +984,47 @@ lemma perfect_matchings_share_two_pairs (L : Finset (Fin 111))
     exact rest.symm ▸ in_N
   · rw [hM.1, hN.1]
 
-lemma matching_is_medium_label (incidence : Fin 111 → Fin 111 → Bool)
-    (rowSize : ∀ l, (Finset.univ.filter fun p => incidence l p = true).card = 11)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, incidence l p = true ∧ incidence m p = true)
-    (columnSize : ∀ p, (atPoint incidence p).card = 11)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+lemma matching_is_medium_label (q1 : Fin 111 → Fin 111 → Bool)
+    (rowSize : ∀ l, (Finset.univ.filter fun p => q1 l p = true).card = 11)
+    (rowPairs : ∀ l m, l ≠ m → ∃! p, q1 l p = true ∧ q1 m p = true)
+    (q3 : ∀ p, (atPoint q1 p).card = 11)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (size : S.card = 15)
-    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine incidence S l).card
+    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine q1 S l).card
       k = 1 ∨ k = 3 ∨ k = 5)
-    (M : Finset (Finset (Fin 111))) (matching : isPerfectMatching (linesWithIntersection incidence S 5) M) :
-    ∃ m, (OrderTen.pointsOnLine incidence S m).card = 3 ∧ mediumLabel incidence S m = M := by
+    (M : Finset (Finset (Fin 111))) (matching : isPerfectMatching (linesWithIntersection q1 S 5) M) :
+    ∃ m, (OrderTen.pointsOnLine q1 S m).card = 3 ∧ mediumLabel q1 S m = M := by
   classical
   obtain ⟨a, aM, b, bM, different⟩ := Finset.one_lt_card.mp (by rw [matching.1]; decide)
-  have point (e : Finset (Fin 111)) (he : e ∈ M) : ∃ p ∈ S, supportDegree incidence S 5 p = e :=
-    support_point_of_pair incidence rowPairs columnSize columnPairs S size lineCases e
+  have point (e : Finset (Fin 111)) (he : e ∈ M) : ∃ p ∈ S, supportDegree q1 S 5 p = e :=
+    support_point_of_pair q1 rowPairs q3 q2 S size lineCases e
       (matching.2.1 e he).1 (matching.2.1 e he).2
   obtain ⟨p, in_S, p_eq⟩ := point a aM
   obtain ⟨q, q_in_S, q_eq⟩ := point b bM
   have pq : p ≠ q := by intro eq; apply different; rw [← p_eq, ← q_eq, eq]
-  obtain ⟨m, on_both, _⟩ := columnPairs p q pq
-  have p_mem : p ∈ OrderTen.pointsOnLine incidence S m := Finset.mem_filter.mpr ⟨in_S, on_both.1⟩
-  have q_mem : q ∈ OrderTen.pointsOnLine incidence S m := Finset.mem_filter.mpr ⟨q_in_S, on_both.2⟩
-  have card : (OrderTen.pointsOnLine incidence S m).card = 3 := by
+  obtain ⟨m, on_both, _⟩ := q2 p q pq
+  have p_mem : p ∈ OrderTen.pointsOnLine q1 S m := Finset.mem_filter.mpr ⟨in_S, on_both.1⟩
+  have q_mem : q ∈ OrderTen.pointsOnLine q1 S m := Finset.mem_filter.mpr ⟨q_in_S, on_both.2⟩
+  have card : (OrderTen.pointsOnLine q1 S m).card = 3 := by
     rcases lineCases m with h | h | h
     · exact (pq (Finset.card_le_one.mp (by omega) p p_mem q q_mem)).elim
     · exact h
-    · have ml : m ∈ linesWithIntersection incidence S 5 :=
+    · have ml : m ∈ linesWithIntersection q1 S 5 :=
         Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩
       obtain ⟨e, _, unique⟩ := matching.2.2 m ml
       have at_a : m ∈ a := p_eq ▸ mem_supportDegree.mpr ⟨h, on_both.1⟩
       have at_b : m ∈ b := q_eq ▸ mem_supportDegree.mpr ⟨h, on_both.2⟩
       exact (different ((unique a ⟨aM, at_a⟩).trans (unique b ⟨bM, at_b⟩).symm)).elim
-  have m_matching := medium_label_is_matching incidence rowSize rowPairs columnSize columnPairs
+  have m_matching := medium_label_is_matching q1 rowSize rowPairs q3 q2
     S size lineCases m card
   exact ⟨m, card, perfect_matchings_share_two_pairs _ _ _ m_matching matching a b different
     (Finset.mem_image.mpr ⟨p, p_mem, p_eq⟩)
     (Finset.mem_image.mpr ⟨q, q_mem, q_eq⟩) aM bM⟩
 
-lemma medium_label_membership (incidence : Fin 111 → Fin 111 → Bool) (S : Finset (Fin 111))
-    (inj : Set.InjOn (supportDegree incidence S 5) (S : Set (Fin 111)))
+lemma medium_label_membership (q1 : Fin 111 → Fin 111 → Bool) (S : Finset (Fin 111))
+    (inj : Set.InjOn (supportDegree q1 S 5) (S : Set (Fin 111)))
     (m p : Fin 111) (hp : p ∈ S) :
-    supportDegree incidence S 5 p ∈ mediumLabel incidence S m ↔ incidence m p = true := by
+    supportDegree q1 S 5 p ∈ mediumLabel q1 S m ↔ q1 m p = true := by
   constructor
   · intro mem
     obtain ⟨q, hq, same⟩ := Finset.mem_image.mp mem
@@ -1033,46 +1033,46 @@ lemma medium_label_membership (incidence : Fin 111 → Fin 111 → Bool) (S : Fi
   · intro on_m
     exact Finset.mem_image.mpr ⟨p, Finset.mem_filter.mpr ⟨hp, on_m⟩, rfl⟩
 
-lemma medium_labels_injective (incidence : Fin 111 → Fin 111 → Bool)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, incidence l p = true ∧ incidence m p = true)
+lemma medium_labels_injective (q1 : Fin 111 → Fin 111 → Bool)
+    (rowPairs : ∀ l m, l ≠ m → ∃! p, q1 l p = true ∧ q1 m p = true)
     (S : Finset (Fin 111))
-    (inj : Set.InjOn (supportDegree incidence S 5) (S : Set (Fin 111))) :
-    Set.InjOn (mediumLabel incidence S) (linesWithIntersection incidence S 3 : Set (Fin 111)) := by
+    (inj : Set.InjOn (supportDegree q1 S 5) (S : Set (Fin 111))) :
+    Set.InjOn (mediumLabel q1 S) (linesWithIntersection q1 S 3 : Set (Fin 111)) := by
   intro l hl m _ equal
   by_contra neq
   obtain ⟨p, hp, q, hq, different⟩ := Finset.one_lt_card.mp
-    (show 1 < (OrderTen.pointsOnLine incidence S l).card by
-      have size : (OrderTen.pointsOnLine incidence S l).card = 3 := (Finset.mem_filter.mp hl).2
+    (show 1 < (OrderTen.pointsOnLine q1 S l).card by
+      have size : (OrderTen.pointsOnLine q1 S l).card = 3 := (Finset.mem_filter.mp hl).2
       rw [size]; decide)
   obtain ⟨r, _, unique⟩ := rowPairs l m neq
-  have both (s : Fin 111) (hs : s ∈ OrderTen.pointsOnLine incidence S l) :
-      incidence l s = true ∧ incidence m s = true := by
+  have both (s : Fin 111) (hs : s ∈ OrderTen.pointsOnLine q1 S l) :
+      q1 l s = true ∧ q1 m s = true := by
     obtain ⟨in_S, on_l⟩ := Finset.mem_filter.mp hs
-    have label := (medium_label_membership incidence S inj l s in_S).2 on_l
+    have label := (medium_label_membership q1 S inj l s in_S).2 on_l
     rw [equal] at label
-    exact ⟨on_l, (medium_label_membership incidence S inj m s in_S).1 label⟩
+    exact ⟨on_l, (medium_label_membership q1 S inj m s in_S).1 label⟩
   exact different ((unique p (both p hp)).trans (unique q (both q hq)).symm)
 
-def exteriorLabel (incidence : Fin 111 → Fin 111 → Bool) (S : Finset (Fin 111)) (q : Fin 111) :
+def exteriorLabel (q1 : Fin 111 → Fin 111 → Bool) (S : Finset (Fin 111)) (q : Fin 111) :
     Finset (Finset (Finset (Fin 111))) :=
-  (supportDegree incidence S 3 q).image (mediumLabel incidence S)
+  (supportDegree q1 S 3 q).image (mediumLabel q1 S)
 
 def isExteriorLabel (L : Finset (Fin 111)) (C : Finset (Finset (Finset (Fin 111)))) : Prop :=
   C.card = 2 ∧ (∀ M ∈ C, isPerfectMatching L M) ∧
     ∀ M ∈ C, ∀ N ∈ C, M ≠ N → Disjoint M N
 
-lemma exterior_has_valid_label (incidence : Fin 111 → Fin 111 → Bool)
-    (rowSize : ∀ l, (Finset.univ.filter fun p => incidence l p = true).card = 11)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, incidence l p = true ∧ incidence m p = true)
-    (columnSize : ∀ p, (atPoint incidence p).card = 11)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+lemma exterior_has_valid_label (q1 : Fin 111 → Fin 111 → Bool)
+    (rowSize : ∀ l, (Finset.univ.filter fun p => q1 l p = true).card = 11)
+    (rowPairs : ∀ l m, l ≠ m → ∃! p, q1 l p = true ∧ q1 m p = true)
+    (q3 : ∀ p, (atPoint q1 p).card = 11)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (size : S.card = 15)
-    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine incidence S l).card
-      k = 1 ∨ k = 3 ∨ k = 5) (q : Fin 111) (hq : q ∈ exteriorPoints incidence S) :
-    isExteriorLabel (linesWithIntersection incidence S 5) (exteriorLabel incidence S q) := by
-  have injectLabels := support_labels_injective incidence rowPairs columnSize columnPairs S size lineCases
-  have inj := medium_labels_injective incidence rowPairs S injectLabels
-  obtain ⟨out, degree⟩ := exterior_has_two_medium_lines incidence rowPairs columnSize columnPairs
+    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine q1 S l).card
+      k = 1 ∨ k = 3 ∨ k = 5) (q : Fin 111) (hq : q ∈ exteriorPoints q1 S) :
+    isExteriorLabel (linesWithIntersection q1 S 5) (exteriorLabel q1 S q) := by
+  have injectLabels := support_labels_injective q1 rowPairs q3 q2 S size lineCases
+  have inj := medium_labels_injective q1 rowPairs S injectLabels
+  obtain ⟨out, degree⟩ := exterior_has_two_medium_lines q1 rowPairs q3 q2
     S size lineCases q hq
   refine ⟨?_, ?_, ?_⟩
   · unfold exteriorLabel
@@ -1081,7 +1081,7 @@ lemma exterior_has_valid_label (incidence : Fin 111 → Fin 111 → Bool)
     exact inj (Finset.mem_filter.mp hm).1 (Finset.mem_filter.mp hn).1
   · intro M hM
     obtain ⟨m, hm, rfl⟩ := Finset.mem_image.mp hM
-    exact medium_label_is_matching incidence rowSize rowPairs columnSize columnPairs S size lineCases
+    exact medium_label_is_matching q1 rowSize rowPairs q3 q2 S size lineCases
       m (mem_supportDegree.mp hm).1
   · intro M hM N hN different
     obtain ⟨m, hm, rfl⟩ := Finset.mem_image.mp hM
@@ -1092,40 +1092,40 @@ lemma exterior_has_valid_label (incidence : Fin 111 → Fin 111 → Bool)
     intro e em en
     obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp em
     obtain ⟨pS, at_m⟩ := Finset.mem_filter.mp hp
-    have at_n := (medium_label_membership incidence S injectLabels n p pS).1 en
+    have at_n := (medium_label_membership q1 S injectLabels n p pS).1 en
     have eq := (unique p ⟨at_m, at_n⟩).trans
       (unique q ⟨(mem_supportDegree.mp hm).2, (mem_supportDegree.mp hn).2⟩).symm
     exact out (eq ▸ pS)
 
-lemma valid_exterior_label_occurs (incidence : Fin 111 → Fin 111 → Bool)
-    (rowSize : ∀ l, (Finset.univ.filter fun p => incidence l p = true).card = 11)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, incidence l p = true ∧ incidence m p = true)
-    (columnSize : ∀ p, (atPoint incidence p).card = 11)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+lemma valid_exterior_label_occurs (q1 : Fin 111 → Fin 111 → Bool)
+    (rowSize : ∀ l, (Finset.univ.filter fun p => q1 l p = true).card = 11)
+    (rowPairs : ∀ l m, l ≠ m → ∃! p, q1 l p = true ∧ q1 m p = true)
+    (q3 : ∀ p, (atPoint q1 p).card = 11)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (size : S.card = 15)
-    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine incidence S l).card
+    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine q1 S l).card
       k = 1 ∨ k = 3 ∨ k = 5)
-    (C : Finset (Finset (Finset (Fin 111)))) (valid : isExteriorLabel (linesWithIntersection incidence S 5) C) :
-    ∃ q ∈ exteriorPoints incidence S, exteriorLabel incidence S q = C := by
+    (C : Finset (Finset (Finset (Fin 111)))) (valid : isExteriorLabel (linesWithIntersection q1 S 5) C) :
+    ∃ q ∈ exteriorPoints q1 S, exteriorLabel q1 S q = C := by
   obtain ⟨M, N, different, label⟩ := Finset.card_eq_two.mp valid.1
-  obtain ⟨m, m_medium, lm⟩ := matching_is_medium_label incidence rowSize rowPairs columnSize columnPairs
+  obtain ⟨m, m_medium, lm⟩ := matching_is_medium_label q1 rowSize rowPairs q3 q2
     S size lineCases M (valid.2.1 M (by simp [label]))
-  obtain ⟨n, n_medium, ln⟩ := matching_is_medium_label incidence rowSize rowPairs columnSize columnPairs
+  obtain ⟨n, n_medium, ln⟩ := matching_is_medium_label q1 rowSize rowPairs q3 q2
     S size lineCases N (valid.2.1 N (by simp [label]))
   have mn : m ≠ n := by intro e; apply different; rw [← lm, ← ln, e]
   obtain ⟨q, both, _⟩ := rowPairs m n mn
   have outside : q ∉ S := by
     intro in_S
     have disj := valid.2.2 M (by simp [label]) N (by simp [label]) different
-    have lm_mem : supportDegree incidence S 5 q ∈ M :=
+    have lm_mem : supportDegree q1 S 5 q ∈ M :=
       lm ▸ Finset.mem_image.mpr ⟨q, Finset.mem_filter.mpr ⟨in_S, both.1⟩, rfl⟩
-    have ln_mem : supportDegree incidence S 5 q ∈ N :=
+    have ln_mem : supportDegree q1 S 5 q ∈ N :=
       ln ▸ Finset.mem_image.mpr ⟨q, Finset.mem_filter.mpr ⟨in_S, both.2⟩, rfl⟩
     exact Finset.disjoint_left.mp disj lm_mem ln_mem
-  have is_out := medium_has_no_outside_heavy incidence rowSize rowPairs columnSize columnPairs
+  have is_out := medium_has_no_outside_heavy q1 rowSize rowPairs q3 q2
     S size lineCases m q m_medium both.1 outside
   refine ⟨q, is_out, ?_⟩
-  have q_valid := exterior_has_valid_label incidence rowSize rowPairs columnSize columnPairs
+  have q_valid := exterior_has_valid_label q1 rowSize rowPairs q3 q2
     S size lineCases q is_out
   apply Eq.symm
   apply Finset.eq_of_subset_of_card_le
@@ -1136,24 +1136,24 @@ lemma valid_exterior_label_occurs (incidence : Fin 111 → Fin 111 → Bool)
     · exact Finset.mem_image.mpr ⟨n, mem_supportDegree.mpr ⟨n_medium, both.2⟩, ln⟩
   · rw [valid.1, q_valid.1]
 
-lemma exterior_labels_injective (incidence : Fin 111 → Fin 111 → Bool)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, incidence l p = true ∧ incidence m p = true)
-    (columnSize : ∀ p, (atPoint incidence p).card = 11)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+lemma exterior_labels_injective (q1 : Fin 111 → Fin 111 → Bool)
+    (rowPairs : ∀ l m, l ≠ m → ∃! p, q1 l p = true ∧ q1 m p = true)
+    (q3 : ∀ p, (atPoint q1 p).card = 11)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (size : S.card = 15)
-    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine incidence S l).card
+    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine q1 S l).card
       k = 1 ∨ k = 3 ∨ k = 5) :
-    Set.InjOn (exteriorLabel incidence S) (exteriorPoints incidence S : Set (Fin 111)) := by
-  have inj := medium_labels_injective incidence rowPairs S
-    (support_labels_injective incidence rowPairs columnSize columnPairs S size lineCases)
+    Set.InjOn (exteriorLabel q1 S) (exteriorPoints q1 S : Set (Fin 111)) := by
+  have inj := medium_labels_injective q1 rowPairs S
+    (support_labels_injective q1 rowPairs q3 q2 S size lineCases)
   intro p hp q _ labels
-  have p_degree := (exterior_has_two_medium_lines incidence rowPairs columnSize columnPairs
+  have p_degree := (exterior_has_two_medium_lines q1 rowPairs q3 q2
     S size lineCases p hp).2
   obtain ⟨m, hm, n, hn, different⟩ := Finset.one_lt_card.mp
-    (show 1 < (supportDegree incidence S 3 p).card by rw [p_degree]; decide)
+    (show 1 < (supportDegree q1 S 3 p).card by rw [p_degree]; decide)
   obtain ⟨r, _, unique⟩ := rowPairs m n different
-  have on_q (m : Fin 111) (hm : m ∈ supportDegree incidence S 3 p) : incidence m q = true := by
-    have member : mediumLabel incidence S m ∈ exteriorLabel incidence S p :=
+  have on_q (m : Fin 111) (hm : m ∈ supportDegree q1 S 3 p) : q1 m q = true := by
+    have member : mediumLabel q1 S m ∈ exteriorLabel q1 S p :=
       Finset.mem_image.mpr ⟨m, hm, rfl⟩
     rw [labels] at member
     obtain ⟨l, hl, eq⟩ := Finset.mem_image.mp member
@@ -1172,44 +1172,44 @@ def HasStarCover : Prop :=
       (∀ e C, isExteriorLabel L C → (∀ M ∈ C, e.val ∉ M) → ∃! i, C ∈ stars e i) ∧
       ∀ e f, e ≠ f → ∀ i j, (stars e i ∩ stars f j).card ≤ 1
 
-theorem fifteen_point_configuration_has_star_cover (incidence : Fin 111 → Fin 111 → Bool)
-    (rowSize : ∀ l, (Finset.univ.filter fun p => incidence l p = true).card = 11)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, incidence l p = true ∧ incidence m p = true)
-    (columnSize : ∀ p, (atPoint incidence p).card = 11)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+theorem fifteen_point_configuration_has_star_cover (q1 : Fin 111 → Fin 111 → Bool)
+    (rowSize : ∀ l, (Finset.univ.filter fun p => q1 l p = true).card = 11)
+    (rowPairs : ∀ l m, l ≠ m → ∃! p, q1 l p = true ∧ q1 m p = true)
+    (q3 : ∀ p, (atPoint q1 p).card = 11)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (size : S.card = 15)
-    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine incidence S l).card
+    (lineCases : ∀ l, let k := (OrderTen.pointsOnLine q1 S l).card
       k = 1 ∨ k = 3 ∨ k = 5) :
     HasStarCover := by
   classical
-  let L := linesWithIntersection incidence S 5
+  let L := linesWithIntersection q1 S 5
   let E := ↥(L.powersetCard 2)
-  have six : L.card = 6 := (fifteen_point_line_counts incidence columnSize columnPairs S size lineCases).2.2
-  have vertices (e : E) : ∃ p ∈ S, supportDegree incidence S 5 p = e.val := by
+  have six : L.card = 6 := (fifteen_point_line_counts q1 q3 q2 S size lineCases).2.2
+  have vertices (e : E) : ∃ p ∈ S, supportDegree q1 S 5 p = e.val := by
     obtain ⟨inside, card⟩ := Finset.mem_powersetCard.mp e.property
-    exact support_point_of_pair incidence rowPairs columnSize columnPairs S size lineCases e.val inside card
+    exact support_point_of_pair q1 rowPairs q3 q2 S size lineCases e.val inside card
   choose point point_mem point_label using vertices
-  let light (e : E) : Fin 6 ≃ ↥(supportDegree incidence S 1 (point e)) :=
+  let light (e : E) : Fin 6 ≃ ↥(supportDegree q1 S 1 (point e)) :=
     Fintype.equivOfCardEq (by
       rw [Fintype.card_fin, Fintype.card_coe,
-        light_pencil_card incidence rowPairs columnSize columnPairs S size lineCases (point e) (point_mem e)])
+        light_pencil_card q1 rowPairs q3 q2 S size lineCases (point e) (point_mem e)])
   let star := fun (e : E) (i : Fin 6) =>
-    (OrderTen.pointsOnLine incidence (exteriorPoints incidence S) (light e i).val).image
-      (exteriorLabel incidence S)
+    (OrderTen.pointsOnLine q1 (exteriorPoints q1 S) (light e i).val).image
+      (exteriorLabel q1 S)
   have in_star (e : E) (i : Fin 6) (C : Finset (Finset (Finset (Fin 111)))) :
-      C ∈ star e i ↔ ∃ q ∈ exteriorPoints incidence S,
-        incidence (light e i).val q = true ∧ exteriorLabel incidence S q = C := by
+      C ∈ star e i ↔ ∃ q ∈ exteriorPoints q1 S,
+        q1 (light e i).val q = true ∧ exteriorLabel q1 S q = C := by
     simp only [star, Finset.mem_image, OrderTen.pointsOnLine, Finset.mem_filter]
     tauto
-  have point_inj := support_labels_injective incidence rowPairs columnSize columnPairs S size lineCases
-  have med_inj := medium_labels_injective incidence rowPairs S point_inj
-  have ext_inj := exterior_labels_injective incidence rowPairs columnSize columnPairs S size lineCases
+  have point_inj := support_labels_injective q1 rowPairs q3 q2 S size lineCases
+  have med_inj := medium_labels_injective q1 rowPairs S point_inj
+  have ext_inj := exterior_labels_injective q1 rowPairs q3 q2 S size lineCases
   have med_at (e : E) (m : Fin 111) :
-      e.val ∈ mediumLabel incidence S m ↔ incidence m (point e) = true := by
+      e.val ∈ mediumLabel q1 S m ↔ q1 m (point e) = true := by
     rw [← point_label e]
-    exact medium_label_membership incidence S point_inj m (point e) (point_mem e)
-  have med_label_iff (q m : Fin 111) (hm : (OrderTen.pointsOnLine incidence S m).card = 3) :
-      mediumLabel incidence S m ∈ exteriorLabel incidence S q ↔ incidence m q = true := by
+    exact medium_label_membership q1 S point_inj m (point e) (point_mem e)
+  have med_label_iff (q m : Fin 111) (hm : (OrderTen.pointsOnLine q1 S m).card = 3) :
+      mediumLabel q1 S m ∈ exteriorLabel q1 S q ↔ q1 m q = true := by
     constructor
     · intro h
       obtain ⟨r, r_mem, labels⟩ := Finset.mem_image.mp h
@@ -1222,38 +1222,38 @@ theorem fifteen_point_configuration_has_star_cover (incidence : Fin 111 → Fin 
   · intro e i C hC
     obtain ⟨q, in_C, on_light, label⟩ := (in_star e i C).mp hC
     rw [← label]
-    refine ⟨exterior_has_valid_label incidence rowSize rowPairs columnSize columnPairs S size lineCases q in_C, ?_⟩
+    refine ⟨exterior_has_valid_label q1 rowSize rowPairs q3 q2 S size lineCases q in_C, ?_⟩
     intro M hM
     obtain ⟨m, m_mem, rfl⟩ := Finset.mem_image.mp hM
-    have avoids := light_star_avoids_secant_medium incidence rowPairs columnSize columnPairs S size
+    have avoids := light_star_avoids_secant_medium q1 rowPairs q3 q2 S size
       lineCases (point e) (light e i).val q m (point_mem e) (light e i).property in_C on_light m_mem
     simp [med_at, avoids]
   · intro e i M hM avoids
-    obtain ⟨m, hm, rfl⟩ := matching_is_medium_label incidence rowSize rowPairs columnSize columnPairs
+    obtain ⟨m, hm, rfl⟩ := matching_is_medium_label q1 rowSize rowPairs q3 q2
       S size lineCases M hM
-    have not_on_m : incidence m (point e) = false := by
+    have not_on_m : q1 m (point e) = false := by
       rw [med_at] at avoids
-      cases bit : incidence m (point e) <;> simp_all
+      cases bit : q1 m (point e) <;> simp_all
     obtain ⟨q, ⟨q_mem, q_light, q_medium⟩, unique⟩ :=
-      light_meets_medium_away_from_secant incidence rowSize rowPairs columnSize columnPairs S size
+      light_meets_medium_away_from_secant q1 rowSize rowPairs q3 q2 S size
         lineCases (point e) (light e i).val m (point_mem e) (light e i).property hm not_on_m
-    refine ⟨exteriorLabel incidence S q, ⟨(in_star e i _).mpr ⟨q, q_mem, q_light, rfl⟩,
+    refine ⟨exteriorLabel q1 S q, ⟨(in_star e i _).mpr ⟨q, q_mem, q_light, rfl⟩,
       (med_label_iff q m hm).mpr q_medium⟩, ?_⟩
     intro C' ⟨star_mem, m_mem⟩
     obtain ⟨q', q'_out, q'_light, rfl⟩ := (in_star e i C').mp star_mem
-    exact congrArg (exteriorLabel incidence S) (unique q' ⟨q'_out, q'_light,
+    exact congrArg (exteriorLabel q1 S) (unique q' ⟨q'_out, q'_light,
       (med_label_iff q' m hm).mp m_mem⟩)
   · intro e C valid no_e
-    obtain ⟨q, q_mem, rfl⟩ := valid_exterior_label_occurs incidence rowSize rowPairs columnSize
-      columnPairs S size lineCases C valid
-    have eligible (m : Fin 111) (hm : m ∈ supportDegree incidence S 3 q) :
-        incidence m (point e) = false := by
-      have h := no_e (mediumLabel incidence S m) (Finset.mem_image.mpr ⟨m, hm, rfl⟩)
+    obtain ⟨q, q_mem, rfl⟩ := valid_exterior_label_occurs q1 rowSize rowPairs q3
+      q2 S size lineCases C valid
+    have eligible (m : Fin 111) (hm : m ∈ supportDegree q1 S 3 q) :
+        q1 m (point e) = false := by
+      have h := no_e (mediumLabel q1 S m) (Finset.mem_image.mpr ⟨m, hm, rfl⟩)
       rw [med_at] at h
-      cases bit : incidence m (point e) <;> simp_all
-    obtain ⟨l, ⟨l_mem, at_l⟩, unique⟩ := every_eligible_exterior_point_is_in_one_star incidence
-      rowPairs columnSize columnPairs S size lineCases (point e) q (point_mem e) q_mem eligible
-    let l' : ↥(supportDegree incidence S 1 (point e)) := ⟨l, l_mem⟩
+      cases bit : q1 m (point e) <;> simp_all
+    obtain ⟨l, ⟨l_mem, at_l⟩, unique⟩ := every_eligible_exterior_point_is_in_one_star q1
+      rowPairs q3 q2 S size lineCases (point e) q (point_mem e) q_mem eligible
+    let l' : ↥(supportDegree q1 S 1 (point e)) := ⟨l, l_mem⟩
     let i := (light e).symm l'
     have i_line : (light e i).val = l := congrArg Subtype.val ((light e).apply_symm_apply l')
     refine ⟨i, (in_star e i _).mpr ⟨q, q_mem, i_line.symm ▸ at_l, rfl⟩, ?_⟩
@@ -1268,10 +1268,10 @@ theorem fifteen_point_configuration_has_star_cover (incidence : Fin 111 → Fin 
     let m := (light f j).val
     have line_ne : l ≠ m := by
       intro equal
-      have l_s := light_support_singleton incidence S (point_mem e) (light e i).property
-      have m_s := light_support_singleton incidence S (point_mem f) (light f j).property
-      change OrderTen.pointsOnLine incidence S l = {point e} at l_s
-      change OrderTen.pointsOnLine incidence S m = {point f} at m_s
+      have l_s := light_support_singleton q1 S (point_mem e) (light e i).property
+      have m_s := light_support_singleton q1 S (point_mem f) (light f j).property
+      change OrderTen.pointsOnLine q1 S l = {point e} at l_s
+      change OrderTen.pointsOnLine q1 S m = {point f} at m_s
       rw [equal, m_s] at l_s
       have eq : point e = point f := (Finset.singleton_inj.mp l_s).symm
       apply different
@@ -1280,13 +1280,13 @@ theorem fifteen_point_configuration_has_star_cover (incidence : Fin 111 → Fin 
     apply Finset.card_le_one.mpr
     intro C hC D hD
     have common (A : Finset (Finset (Finset (Fin 111)))) (hA : A ∈ star e i ∩ star f j) :
-        A = exteriorLabel incidence S z := by
+        A = exteriorLabel q1 S z := by
       obtain ⟨A_l, A_m⟩ := Finset.mem_inter.mp hA
       obtain ⟨q, q_mem, q_l, q_eq⟩ := (in_star e i A).mp A_l
       obtain ⟨r, r_mem, r_m, r_eq⟩ := (in_star f j A).mp A_m
       have qr := ext_inj q_mem r_mem (q_eq.trans r_eq.symm)
       have qz := unique q ⟨q_l, qr.symm ▸ r_m⟩
-      exact q_eq.symm.trans (congrArg (exteriorLabel incidence S) qz)
+      exact q_eq.symm.trans (congrArg (exteriorLabel q1 S) qz)
     exact (common C hC).trans (common D hD).symm
 
 end OrderTenCaseShapes
@@ -1294,36 +1294,36 @@ end OrderTenCaseShapes
 -- The line counts force the six heavy lines to determine the labels for the
 
 
-theorem six_secant_star_cover (incidence : Fin 111 → Fin 111 → Bool)
-    (rows : ∀ l, (Finset.univ.filter fun p => incidence l p = true).card = 11)
-    (columns : ∀ p, (Finset.univ.filter fun l => incidence l p = true).card = 11)
-    (rowPairs : ∀ l m, l ≠ m → ∃! p, incidence l p = true ∧ incidence m p = true)
-    (columnPairs : ∀ p q, p ≠ q → ∃! l, incidence l p = true ∧ incidence l q = true)
+theorem six_secant_star_cover (q1 : Fin 111 → Fin 111 → Bool)
+    (rows : ∀ l, (Finset.univ.filter fun p => q1 l p = true).card = 11)
+    (columns : ∀ p, (Finset.univ.filter fun l => q1 l p = true).card = 11)
+    (rowPairs : ∀ l m, l ≠ m → ∃! p, q1 l p = true ∧ q1 m p = true)
+    (q2 : ∀ p q, p ≠ q → ∃! l, q1 l p = true ∧ q1 l q = true)
     (S : Finset (Fin 111)) (size : S.card = 16)
-    (even : ∀ l, 2 ∣ (S.filter fun p => incidence l p = true).card)
-    (l : Fin 111) (six : (S.filter fun p => incidence l p = true).card = 6) :
+    (even : ∀ l, 2 ∣ (S.filter fun p => q1 l p = true).card)
+    (l : Fin 111) (six : (S.filter fun p => q1 l p = true).card = 6) :
     OrderTenCaseShapes.HasStarCover := by
   have sizeOn (U : Finset (Fin 111)) (r : Fin 111) :
-      (U.filter fun p => incidence r p = true) = U ∩ OrderTenSymmetricSupport.line incidence r :=
-    OrderTenSymmetricSupport.filter_in_line incidence U r
-  have parity (r : Fin 111) : 2 ∣ (S ∩ OrderTenSymmetricSupport.line incidence r).card := by
+      (U.filter fun p => q1 r p = true) = U ∩ OrderTenSymmetricSupport.line q1 r :=
+    OrderTenSymmetricSupport.filter_in_line q1 U r
+  have parity (r : Fin 111) : 2 ∣ (S ∩ OrderTenSymmetricSupport.line q1 r).card := by
     rw [← sizeOn]
     exact even r
-  have witness : (S ∩ OrderTenSymmetricSupport.line incidence l).card = 6 := by
+  have witness : (S ∩ OrderTenSymmetricSupport.line q1 l).card = 6 := by
     rw [← sizeOn]
     exact six
   obtain ⟨T,cardT,odd⟩ :=
-    OrderTenSymmetricSupport.six_secant_gives_odd_fifteen incidence rows rowPairs S size parity l witness
-  apply OrderTenCaseShapes.fifteen_point_configuration_has_star_cover incidence rows rowPairs
-    columns columnPairs T cardT
+    OrderTenSymmetricSupport.six_secant_gives_odd_fifteen q1 rows rowPairs S size parity l witness
+  apply OrderTenCaseShapes.fifteen_point_configuration_has_star_cover q1 rows rowPairs
+    columns q2 T cardT
   intro r
-  have cases := OrderTenSymmetricSupport.odd_fifteen_line_cases incidence rows columns rowPairs
-    columnPairs T cardT odd r
+  have cases := OrderTenSymmetricSupport.odd_fifteen_line_cases q1 rows columns rowPairs
+    q2 T cardT odd r
   simpa only [OrderTen.pointsOnLine, sizeOn] using cases
 
 end
 
 theorem OMA.solution : OMA.R_Erdos723_erdos_723_variants_leq_11_R1_H2_R1_H3_R1_H3_R1.H1 := by
-  intro incidence rows columns rowPairs columnPairs S size even long
+  intro q1 rows columns rowPairs q2 S size even long
   obtain ⟨l, six⟩ := long
-  exact six_secant_star_cover incidence rows columns rowPairs columnPairs S size even l six
+  exact six_secant_star_cover q1 rows columns rowPairs q2 S size even l six
