@@ -1,8 +1,6 @@
 import OMAStatements.S_mo_68586
-import Mathlib
 
-theorem OMA.solution : type_of% @OMA.S_mo_68586.main := by
-  intro I Baire Banach H metric X Y tx ty mx my h i
-  letI : MetricSpace X := TopologicalSpace.metrizableSpaceMetric X
-  letI : MetricSpace Y := TopologicalSpace.metrizableSpaceMetric Y
-  exact metric X Y h i
+theorem OMA.solution : type_of% @OMA.S_mo_68586.main := fun _ _ _ m X Y _ _ _ _ h i =>
+  letI := TopologicalSpace.metrizableSpaceMetric X
+  letI := TopologicalSpace.metrizableSpaceMetric Y
+  m X Y h i
