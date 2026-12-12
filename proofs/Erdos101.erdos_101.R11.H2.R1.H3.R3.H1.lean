@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos101_erdos_101_R11_H2_R1_H3_R3
+open Finset
 
 -- Step Erdos101.erdos_101.R11.H2.R1.H3.R3.H1: hypothesis H1 of reduction Erdos101.erdos_101.R11.H2.R1.H3.R3
 -- Credit: @josusanmartin
@@ -31,16 +32,16 @@ lemma oma_w31_inj_count {α : Type*} (Z F : Finset α) (hFZ : F ⊆ Z) (hF : F.c
 lemma oma_w31_fiber_one {α : Type*} (f : α → Fin 4) (F : Finset α) (hF : F.card = 4)
     (hinj : Set.InjOn f F) (i : Fin 4) : (F.filter (fun x => f x = i)).card = 1 := by
   classical
-  have him : F.image f = Finset.univ := by
-    apply Finset.eq_univ_of_card
-    rw [Finset.card_image_of_injOn hinj, hF]
+  have him : F.image f = univ := by
+    apply eq_univ_of_card
+    rw [card_image_of_injOn hinj, hF]
     simp
-  have hi : i ∈ F.image f := by rw [him]; exact Finset.mem_univ i
-  obtain ⟨x, hx, hfx⟩ := Finset.mem_image.mp hi
-  rw [Finset.card_eq_one]
+  have hi : i ∈ F.image f := by rw [him]; exact mem_univ i
+  obtain ⟨x, hx, hfx⟩ := mem_image.mp hi
+  rw [card_eq_one]
   refine ⟨x, ?_⟩
   ext y
-  simp only [Finset.mem_filter, Finset.mem_singleton]
+  simp only [mem_filter, mem_singleton]
   constructor
   · rintro ⟨hy, hfy⟩
     exact hinj hy hx (hfy.trans hfx.symm)
@@ -50,7 +51,7 @@ lemma oma_w31_fiber_one {α : Type*} (f : α → Fin 4) (F : Finset α) (hF : F.
 lemma oma_w31_rainbow {α : Type*} {_ : DecidableEq α} (Z : Finset α) (Q : Finset (Finset α))
     (hQ : ∀ F ∈ Q, F ⊆ Z ∧ F.card = 4) :
     ∃ (Zp : Fin 4 → Finset α) (Q' : Finset (Finset α)), (∀ i, Zp i ⊆ Z) ∧ Q' ⊆ Q ∧
-      Finset.univ.biUnion Zp = Z ∧ (∀ i j, i ≠ j → Disjoint (Zp i) (Zp j)) ∧
+      univ.biUnion Zp = Z ∧ (∀ i j, i ≠ j → Disjoint (Zp i) (Zp j)) ∧
       3 * Q.card ≤ 32 * Q'.card ∧ ∀ F ∈ Q', ∀ i : Fin 4, (F ∩ Zp i).card = 1 := by
   classical
   let ext : (Z → Fin 4) → α → Fin 4 := fun g x => if h : x ∈ Z then g ⟨x, h⟩ else 0
@@ -60,15 +61,15 @@ lemma oma_w31_rainbow {α : Type*} {_ : DecidableEq α} (Z : Finset α) (Q : Fin
     rcases Q.eq_empty_or_nonempty with hQe | ⟨F0, hF0⟩
     · exact ⟨fun _ => 0, by simp [hQe]⟩
     have hZ4 : 4 ≤ Z.card := by
-      rw [← (hQ F0 hF0).2]; exact Finset.card_le_card (hQ F0 hF0).1
+      rw [← (hQ F0 hF0).2]; exact card_le_card (hQ F0 hF0).1
     have hcount : ∀ F ∈ Q, 24 * 4 ^ (Z.card - 4) ≤
-        (Finset.univ.filter (fun g : Z → Fin 4 => R g F)).card := by
+        (univ.filter (fun g : Z → Fin 4 => R g F)).card := by
       intro F hF
       obtain ⟨hFZ, hF4⟩ := hQ F hF
       rw [← oma_w31_inj_count Z F hFZ hF4, Fintype.card_subtype]
-      apply Finset.card_le_card
+      apply card_le_card
       intro g hg
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hg ⊢
+      simp only [mem_filter, mem_univ, true_and] at hg ⊢
       intro i
       have hinj : Set.InjOn (ext g) F := by
         intro x hx y hy hxy
@@ -81,7 +82,7 @@ lemma oma_w31_rainbow {α : Type*} {_ : DecidableEq α} (Z : Finset α) (Q : Fin
       have hfib := oma_w31_fiber_one (ext g) F hF4 hinj i
       have heq : F ∩ Zp g i = F.filter (fun x => ext g x = i) := by
         ext x
-        simp only [Finset.mem_inter, Finset.mem_filter, Zp]
+        simp only [mem_inter, mem_filter, Zp]
         constructor
         · rintro ⟨h1, _, h3⟩; exact ⟨h1, h3⟩
         · rintro ⟨h1, h3⟩; exact ⟨h1, hFZ h1, h3⟩
@@ -89,18 +90,18 @@ lemma oma_w31_rainbow {α : Type*} {_ : DecidableEq α} (Z : Finset α) (Q : Fin
     have hsum : Q.card * (24 * 4 ^ (Z.card - 4)) ≤
         ∑ g : Z → Fin 4, (Q.filter (R g)).card := by
       calc Q.card * (24 * 4 ^ (Z.card - 4)) = ∑ F ∈ Q, 24 * 4 ^ (Z.card - 4) := by simp
-        _ ≤ ∑ F ∈ Q, (Finset.univ.filter (fun g : Z → Fin 4 => R g F)).card :=
-          Finset.sum_le_sum hcount
+        _ ≤ ∑ F ∈ Q, (univ.filter (fun g : Z → Fin 4 => R g F)).card :=
+          sum_le_sum hcount
         _ = ∑ F ∈ Q, ∑ g : Z → Fin 4, if R g F then 1 else 0 := by
-          simp [Finset.card_filter]
-        _ = ∑ g : Z → Fin 4, ∑ F ∈ Q, if R g F then 1 else 0 := Finset.sum_comm
+          simp [card_filter]
+        _ = ∑ g : Z → Fin 4, ∑ F ∈ Q, if R g F then 1 else 0 := sum_comm
         _ = ∑ g : Z → Fin 4, (Q.filter (R g)).card := by
-          simp [Finset.card_filter]
+          simp [card_filter]
     by_contra hno
     push_neg at hno
     have hlt : ∑ g : Z → Fin 4, 32 * (Q.filter (R g)).card < ∑ _g : Z → Fin 4, 3 * Q.card :=
-      Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty (fun g _ => hno g)
-    rw [← Finset.mul_sum, Finset.sum_const, Finset.card_univ, Fintype.card_fun,
+      sum_lt_sum_of_nonempty univ_nonempty (fun g _ => hno g)
+    rw [← mul_sum, sum_const, card_univ, Fintype.card_fun,
       Fintype.card_fin, smul_eq_mul] at hlt
     have hZc : Fintype.card Z = Z.card := Fintype.card_coe Z
     rw [hZc] at hlt
@@ -111,20 +112,20 @@ lemma oma_w31_rainbow {α : Type*} {_ : DecidableEq α} (Z : Finset α) (Q : Fin
     have := Nat.mul_le_mul_left 32 hsum
     nlinarith
   obtain ⟨g, hg⟩ := key
-  refine ⟨Zp g, Q.filter (R g), fun i => Finset.filter_subset _ _, Finset.filter_subset _ _,
+  refine ⟨Zp g, Q.filter (R g), fun i => filter_subset _ _, filter_subset _ _,
     ?_, ?_, hg, ?_⟩
   · ext x
-    simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Zp, Finset.mem_filter]
+    simp only [mem_biUnion, mem_univ, true_and, Zp, mem_filter]
     constructor
     · rintro ⟨i, hx, _⟩; exact hx
     · intro hx; exact ⟨ext g x, hx, rfl⟩
   · intro i j hij
-    rw [Finset.disjoint_left]
+    rw [disjoint_left]
     intro x hx hy
-    simp only [Zp, Finset.mem_filter] at hx hy
+    simp only [Zp, mem_filter] at hx hy
     exact hij (hx.2.symm.trans hy.2)
   · intro F hF
-    exact (Finset.mem_filter.mp hF).2
+    exact (mem_filter.mp hF).2
 
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R11_H2_R1_H3_R3.H1 := by
   intro Z Q hQ
