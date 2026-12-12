@@ -1,4 +1,5 @@
 import OMAReductions.R_SumnerUniversalTournamentConjecture_sumner_conjecture_R2
+open Finset
 
 -- Step SumnerUniversalTournamentConjecture.sumner_conjecture.R2.H1: hypothesis H1 of reduction SumnerUniversalTournamentConjecture.sumner_conjecture.R2
 
@@ -7,14 +8,14 @@ import OMAReductions.R_SumnerUniversalTournamentConjecture_sumner_conjecture_R2
 theorem OMA.exists_large_outdeg {V : Type} [Fintype V] [DecidableEq V] (G : Digraph V)
     [DecidableRel G.Adj] (hG : G.IsTournament) (n : ℕ) (hn : 2 ≤ n)
     (hV : Fintype.card V = 2 * n - 2) :
-    ∃ v : V, n - 1 ≤ (Finset.univ.filter (fun w => G.Adj v w)).card := by
+    ∃ v : V, n - 1 ≤ (univ.filter (fun w => G.Adj v w)).card := by
   by_contra hcon
   simp only [not_exists, not_le] at hcon
   set N := Fintype.card V with hN
-  have hpt : ∀ v : V, (Finset.univ.filter (fun w => G.Adj v w)).card
-      + (Finset.univ.filter (fun w => G.Adj w v)).card = N - 1 := by
+  have hpt : ∀ v : V, (univ.filter (fun w => G.Adj v w)).card
+      + (univ.filter (fun w => G.Adj w v)).card = N - 1 := by
     intro v
-    rw [Finset.card_filter, Finset.card_filter, ← Finset.sum_add_distrib]
+    rw [card_filter, card_filter, ← sum_add_distrib]
     have : ∀ w : V, ((if G.Adj v w then 1 else 0) + (if G.Adj w v then 1 else 0) : ℕ)
         = if w ≠ v then 1 else 0 := by
       intro w
@@ -29,21 +30,21 @@ theorem OMA.exists_large_outdeg {V : Type} [Fintype V] [DecidableEq V] (G : Digr
             by_contra h'
             exact h (h2.mpr h')
           simp [h, this, hw]
-    rw [Finset.sum_congr rfl (fun w _ => this w), ← Finset.card_filter, Finset.filter_ne',
-      Finset.card_erase_of_mem (Finset.mem_univ v), Finset.card_univ]
-  have hsym : ∑ v : V, (Finset.univ.filter (fun w => G.Adj w v)).card
-      = ∑ v : V, (Finset.univ.filter (fun w => G.Adj v w)).card := by
-    simp only [Finset.card_filter]
-    exact Finset.sum_comm
-  have htot : ∑ v : V, ((Finset.univ.filter (fun w => G.Adj v w)).card
-      + (Finset.univ.filter (fun w => G.Adj w v)).card) = N * (N - 1) := by
-    rw [Finset.sum_congr rfl (fun v _ => hpt v), Finset.sum_const, Finset.card_univ, smul_eq_mul]
-  rw [Finset.sum_add_distrib, hsym] at htot
-  have hle : ∑ v : V, (Finset.univ.filter (fun w => G.Adj v w)).card ≤ N * (n - 2) := by
-    have := Finset.sum_le_card_nsmul (Finset.univ : Finset V)
-      (fun v => (Finset.univ.filter (fun w => G.Adj v w)).card) (n - 2)
+    rw [sum_congr rfl (fun w _ => this w), ← card_filter, filter_ne',
+      card_erase_of_mem (mem_univ v), card_univ]
+  have hsym : ∑ v : V, (univ.filter (fun w => G.Adj w v)).card
+      = ∑ v : V, (univ.filter (fun w => G.Adj v w)).card := by
+    simp only [card_filter]
+    exact sum_comm
+  have htot : ∑ v : V, ((univ.filter (fun w => G.Adj v w)).card
+      + (univ.filter (fun w => G.Adj w v)).card) = N * (N - 1) := by
+    rw [sum_congr rfl (fun v _ => hpt v), sum_const, card_univ, smul_eq_mul]
+  rw [sum_add_distrib, hsym] at htot
+  have hle : ∑ v : V, (univ.filter (fun w => G.Adj v w)).card ≤ N * (n - 2) := by
+    have := sum_le_card_nsmul (univ : Finset V)
+      (fun v => (univ.filter (fun w => G.Adj v w)).card) (n - 2)
       (fun v _ => by have := hcon v; omega)
-    simpa [Finset.card_univ] using this
+    simpa [card_univ] using this
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
   have hN2 : N = 2 * m + 2 := by omega
   rw [hN2] at htot hle
@@ -59,16 +60,16 @@ theorem OMA.embeds_outstar {W : Type} [Fintype W] [DecidableEq W] (D : Digraph W
     (hV : Fintype.card V = 2 * n - 2) : SumnerUniversalTournamentConjecture.Embeds D G := by
   classical
   obtain ⟨v, hv⟩ := OMA.exists_large_outdeg G hG n hn hV
-  set S := Finset.univ.filter (fun w => G.Adj v w) with hS
+  set S := univ.filter (fun w => G.Adj v w) with hS
   have hcard : Fintype.card {w : W // w ≠ c} ≤ Fintype.card S := by
-    rw [Fintype.card_subtype, Finset.filter_ne', Finset.card_erase_of_mem (Finset.mem_univ c),
-      Finset.card_univ, hW, Fintype.card_coe]
+    rw [Fintype.card_subtype, filter_ne', card_erase_of_mem (mem_univ c),
+      card_univ, hW, Fintype.card_coe]
     exact hv
   obtain ⟨g⟩ := Function.Embedding.nonempty_of_card_le hcard
   let f : W → V := fun w => if h : w = c then v else (g ⟨w, h⟩).1
   have hfadj : ∀ w (h : w ≠ c), G.Adj v (f w) := by
     intro w h
-    have := (Finset.mem_filter.mp (g ⟨w, h⟩).2).2
+    have := (mem_filter.mp (g ⟨w, h⟩).2).2
     simpa [f, h] using this
   refine ⟨⟨f, ?_⟩, ?_⟩
   · intro a b hab
