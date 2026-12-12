@@ -3,8 +3,6 @@ import Mathlib
 
 -- Problem: c1^2 > 2 c2 for complete intersection surfaces (MathOverflow 217459, comments)
 -- Credit: @yhay81
--- 2 h₂ = s² + ∑ dᵢ² and 2 C(n+1,2) = (n+1) n give c₁² - 2c₂ = (n+1-∑dᵢ²) D with D > 0;
--- ∑ dᵢ² = n - 2 if all dᵢ = 1 and ≥ n + 1 otherwise.
 
 namespace OMA.S_mo_217459.Pf
 
@@ -52,36 +50,22 @@ theorem OMA.solution : type_of% @OMA.S_mo_217459.main := by
   refine ⟨hid, ?_⟩
   have hD : (0 : ℤ) < ∏ i, (d i : ℤ) :=
     Finset.prod_pos fun i _ => by have := hd i; positivity
-  have hiff : 2 * c2 n d < c1sq n d ↔ ∑ i, (d i : ℤ) ^ 2 < (n : ℤ) + 1 := by
-    constructor
-    · intro h
-      have : 0 < ((n : ℤ) + 1 - ∑ i, (d i : ℤ) ^ 2) * ∏ i, (d i : ℤ) := by linarith
-      have := (pos_of_mul_pos_left this hD.le)
-      linarith
-    · intro h
-      have : 0 < ((n : ℤ) + 1 - ∑ i, (d i : ℤ) ^ 2) * ∏ i, (d i : ℤ) :=
-        mul_pos (by linarith) hD
-      linarith
-  rw [hiff]
+  rw [← sub_pos, hid, mul_pos_iff_of_pos_right hD, sub_pos]
   constructor
   · intro h
-    by_contra hne
-    push Not at hne
-    obtain ⟨j, hj⟩ := hne
-    have hj2 : 2 ≤ d j := by have := hd j; omega
-    have hle : ∀ i ∈ (Finset.univ : Finset (Fin (n - 2))),
-        (1 : ℤ) + (if i = j then 3 else 0) ≤ (d i : ℤ) ^ 2 := by
-      intro i _
-      by_cases hij : i = j
-      · subst hij; simp; nlinarith
-      · simp [hij]; have := hd i; nlinarith
-    have hs := Finset.sum_le_sum hle
-    rw [Finset.sum_add_distrib, Finset.sum_ite_eq'] at hs
-    simp at hs
-    have : ((n - 2 : ℕ) : ℤ) = (n : ℤ) - 2 := by push_cast [Nat.cast_sub hn]; ring
-    linarith
+    by_contra hc
+    push Not at hc
+    obtain ⟨j, hj⟩ := hc
+    have hj2 : (2 : ℤ) ≤ d j := by have := hd j; omega
+    have hge := Finset.single_le_sum (f := fun i => (d i : ℤ) ^ 2 - 1)
+      (fun i _ => by have := hd i; nlinarith) (Finset.mem_univ j)
+    rw [Finset.sum_sub_distrib] at hge
+    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one] at hge
+    have hcard : ((n - 2 : ℕ) : ℤ) = (n : ℤ) - 2 := by push_cast [Nat.cast_sub hn]; ring
+    rw [hcard] at hge
+    nlinarith
   · intro h
-    have : ∑ i, (d i : ℤ) ^ 2 = ∑ _i : Fin (n - 2), (1 : ℤ) :=
+    have hq : ∑ i, (d i : ℤ) ^ 2 = ∑ _i : Fin (n - 2), (1 : ℤ) :=
       Finset.sum_congr rfl fun i _ => by rw [h i]; norm_num
-    rw [this]
+    rw [hq]
     simp
