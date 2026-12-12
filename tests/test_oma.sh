@@ -208,6 +208,16 @@ order_case() {  # id: a fresh checked proof and lease, empty logs
   : > "$GH_LOG"; : > "$MOCK_LOG"; : > "$PENDING_LOG"
 }
 export PENDING_REPLY="$T/pending.json"
+# Truncating a long step id can leave an invalid ref. Only those names need a fallback.
+prefix=$(printf 'a%.0s' {1..79})
+for long_id in "$prefix.R1.H1" "$prefix.R2.H1" "${prefix:0:75}.lock.R1" "$prefix-x"; do
+  order_case "$long_id"
+  OUT=$(tools/oma.sh submit "$id" 2>&1); RC=$?
+  ref=$(awk '$0 == "--head" { getline; sub(/^[^:]*:/, ""); print; exit }' "$GH_LOG")
+  check "submit: long id uses a valid branch with just its checked file ($id)" \
+    '[ $RC -eq 0 ] && grep -qxF "$id" "$GH_LOG" && git check-ref-format "refs/heads/$ref" && [ "$(git --git-dir="$T/origin.git" diff --name-only main "$ref")" = "$file" ]'
+  if [[ $id == "$prefix-x" ]]; then check "submit: valid truncated name unchanged" '[ "$ref" = "oma/$prefix-" ]'; fi
+done
 order_case ord-other; order_reply "$file" 555 Someone-Else
 OUT=$(PENDING_MODE=reply tools/oma.sh submit "$id" 2>&1); RC=$?
 check "order: an earlier open pull request of another author keeps the file out" \
