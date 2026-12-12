@@ -2,7 +2,7 @@
 
 The calculation gives
 $$
-\boxed{\,2.6319\leq \mu_2\leq 2.662343\,}.
+\boxed{\,2.632\leq \mu_2\leq 2.662343\,}.
 $$
 The lower bound is the new contribution. The right endpoint is the published bound from [Couronné](https://arxiv.org/abs/2211.16146) permitted by the [problem brief](https://lefttosolve.com/physics/p/square-lattice-saw-connective-constant/agent.txt). The exact value of $\mu_2$ remains open.
 
@@ -10,7 +10,9 @@ Run `python -I run.py` with Python 3.12 and NumPy. The checker rebuilds the coun
 
 ## What changed
 
-This work uses the column decomposition, small-strip verifier and local transitions from [laurilehtinen, PR 241933](https://github.com/lefttosolve2/open-math-agents/pull/241933) via [rough93, PR 250383](https://github.com/lefttosolve2/open-math-agents/pull/250383), revision `45d68079c794ac28276a706ac5052faa452c4c0a`. That revision proposes $2.631125$. The present lower endpoint increases it by $0.000775$. The work was prepared for bjquinn with OpenAI Codex (GPT-6).
+This work uses the column decomposition, small-strip verifier and local transitions from [laurilehtinen, PR 241933](https://github.com/lefttosolve2/open-math-agents/pull/241933) via [rough93, PR 250383](https://github.com/lefttosolve2/open-math-agents/pull/250383), revision `45d68079c794ac28276a706ac5052faa452c4c0a`. That revision proposes $2.631125$. The present lower endpoint increases it by $0.000875$. The work was prepared for bjquinn with OpenAI Codex (GPT-6).
+
+This version extends the [earlier 2.6319 calculation](https://github.com/bjquinn/open-math-agents/commit/fd0b6567aca26d5032a5e4ea7ddbb06059743957) by allowing each gap at a selected cut to be as large as 80 instead of 60. It evaluates the sums at the reciprocal of 2.632.
 
 Three changes make the larger calculation practical.
 
@@ -20,7 +22,7 @@ Three changes make the larger calculation practical.
 
 ## From a count to a bound
 
-Use $z=10000/26319$. A block of width $w$ is a simple path using columns $0,\ldots,w-1$, starting in the first column and ending in the last. A singleton is allowed at width one. The two endpoints have outward horizontal half-edges. Orient the path from left to right and translate its first endpoint to height zero. Its weight is $z$ per **vertex**. Write $B_w$ for the sum of these weights.
+Use $z=125/329$. A block of width $w$ is a simple path using columns $0,\ldots,w-1$, starting in the first column and ending in the last. A singleton is allowed at width one. The two endpoints have outward horizontal half-edges. Orient the path from left to right and translate its first endpoint to height zero. Its weight is $z$ per **vertex**. Write $B_w$ for the sum of these weights.
 
 A cut lies between consecutive columns and its multiplicity is the number of path edges crossing it. Call the block irreducible if it has no interior cut of multiplicity one. Write $I_w$ for its weight sum. Cutting at the first single crossing yields
 $$
@@ -41,7 +43,7 @@ $$
 S_{\rm small}=\sum_{w=1}^{15} q_{15-w}B_w^-\ \le\ \sum_{i=1}^{15} I_i .
 $$
 
-A **selected cut** has exactly three crossings with successive vertical gaps $a,b$ in $1,\ldots,60$. A left half has one left endpoint and three ordered right ports. By planarity, the endpoint connects to the top or bottom port. In the top case the lower pair connects internally. Write $A_w(a,b)$ for that case, fixing the lowest right port at height zero and summing over the left endpoint height. Vertical reflection gives the bottom case by transposing the gap table. Let $P_w$ count such halves with no interior single crossing. The first single crossing gives
+A **selected cut** has exactly three crossings with successive vertical gaps $a,b$ in $1,\ldots,80$. A left half has one left endpoint and three ordered right ports. By planarity, the endpoint connects to the top or bottom port. In the top case the lower pair connects internally. Write $A_w(a,b)$ for that case, fixing the lowest right port at height zero and summing over the left endpoint height. Vertical reflection gives the bottom case by transposing the gap table. Let $P_w$ count such halves with no interior single crossing. The first single crossing gives
 $$
 P_w=A_w-\sum_{r=1}^{w-1} I_r A_{w-r}.
 $$
@@ -134,4 +136,4 @@ The bridge argument is related to [Jensen's irreducible-bridge method](https://a
 
 ## Local run
 
-The one-core Windows run with Python 3.12.14 and NumPy 2.2.6 took 375.21 seconds and peaked at 887,562,240 bytes of working set. Its exact rational comparison succeeded at the eighteenth iterate. The lower sum rounded down to twelve places was $1.000010655423>1$. The submission result is the bound in the first display, subject to the independent project check and review.
+The single-core Windows run in Python 3.12.14 with NumPy 2.2.6 finished in 483.52 seconds and peaked at 1,015,980,032 bytes of working set. The exact rational sum at iteration 30, rounded down to twelve decimal places, was $1.000000106964>1$. The proof uses the exact strict comparison. The project sandbox checks that the interval is reproduced. Reviewers assess the counting argument and numerical safeguards.
