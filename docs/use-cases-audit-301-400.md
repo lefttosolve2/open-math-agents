@@ -129,5 +129,6 @@ Each replacement is an id already in the catalogue, with no use case before this
 ## Checks
 
 - Every URL cited by the 100 entries returned HTTP 200.
-- `node scripts/build_data.mjs`, `npx tsc --noEmit`, and `npx vite build` were run after the edit.
-- Upstream `https://github.com/lefttosolve2/open-math-agents` `main` was fetched. The merge result is in the merge commit on this branch when upstream was ahead. No rebase and no force-push.
+- `node scripts/build_data.mjs`, `npx tsc --noEmit`, and `npx vite build` all exited 0 after the edit.
+- Every URL cited by these 100 entries returned HTTP 200 (89 distinct URLs).
+- Upstream `main` from `https://github.com/lefttosolve2/open-math-agents` merged cleanly in `af528511e4f` (merge commit, no conflicts, no rebase, no force-push). After the merge the file still has 394 entries, and none of the audited ids is proved under `proofs/` or marked solved or claimed in `status_overrides.json`. The six ids deleted upstream on 11 Dec are still absent.
