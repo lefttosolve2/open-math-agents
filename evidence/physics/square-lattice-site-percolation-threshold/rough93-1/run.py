@@ -42,8 +42,8 @@ def require(cond, msg):
 # PART 1: EXACT RATIONAL LOWER BOUND (p_c^site(Z^2) >= 0.560508)
 # =============================================================================
 
-LOWER_STR = "0.560508088"
-UPPER_STR = "0.612018"
+LOWER_STR = "0.56050809008"
+UPPER_STR = "0.612017"
 
 # Active lower-bound certificate parameters (all remaining (j=0) minority
 # retention factors w00, h00, w10, h10, w20, h20 equal 1).
@@ -314,7 +314,7 @@ def verify_lower_bound():
 
 Q0_NUM = 5000001
 Q0_DEN = 10000000
-P_NUM = 612018
+P_NUM = 612017
 P_DEN = 1000000
 HALF_DEN = 100000000
 
