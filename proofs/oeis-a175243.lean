@@ -10,17 +10,12 @@ private lemma exists_root (m : ℕ) :
     ∃ r : ℝ, r ≠ 0 ∧ r + r⁻¹ = (m : ℝ) + 2 := by
   let a : ℝ := 1 + (m : ℝ) / 2
   have ha : 1 ≤ a := by dsimp [a]; linarith [Nat.cast_nonneg (α := ℝ) m]
-  have hsq := Real.sq_sqrt (show 0 ≤ a ^ 2 - 1 by nlinarith)
-  have hp : (a + Real.sqrt (a ^ 2 - 1)) * (a - Real.sqrt (a ^ 2 - 1)) = 1 := by
-    nlinarith
-  have hr : a + Real.sqrt (a ^ 2 - 1) ≠ 0 := left_ne_zero_of_mul_eq_one hp
-  refine ⟨_, hr, ?_⟩
-  have hinv : (a + Real.sqrt (a ^ 2 - 1))⁻¹ = a - Real.sqrt (a ^ 2 - 1) := by
-    apply mul_left_cancel₀ hr
-    rw [mul_inv_cancel₀ hr, hp]
-  rw [hinv]
-  dsimp [a]
-  ring
+  have hs := Real.sq_sqrt (show 0 ≤ a ^ 2 - 1 by nlinarith)
+  have h : (a + √(a^2-1)) * (a - √(a^2-1)) = 1 := by nlinarith
+  exact ⟨_, left_ne_zero_of_mul_eq_one h, by
+    rw [inv_eq_of_mul_eq_one_right h]
+    dsimp [a]
+    ring⟩
 
 private lemma chebyshev_value {m : ℕ} {r : ℝ} (hr : r ≠ 0)
     (ht : r + r⁻¹ = (m : ℝ) + 2) (n : ℕ) :
@@ -42,14 +37,6 @@ private lemma rootTrace_eq {m : ℕ} {r : ℝ} (hr : r ≠ 0)
 
 private noncomputable def quadratic (t : ℤ) : ℤ[X] := X ^ 2 - C t * X + 1
 
-private lemma quadratic_monic (t : ℤ) : (quadratic t).Monic := by
-  unfold quadratic
-  monicity!
-
-private lemma quadratic_degree (t : ℤ) : (quadratic t).natDegree = 2 := by
-  unfold quadratic
-  compute_degree!
-
 -- Each quadratic supplies the next pair of conjugate powers.
 private noncomputable def rootProduct (m : ℕ) : ℕ → ℤ[X]
   | 0 => X - 1
@@ -65,9 +52,9 @@ private lemma rootProduct_spec (m s : ℕ) :
       compute_degree!
   | succ s ih =>
     obtain ⟨hm, hd⟩ := ih
-    refine ⟨hm.mul (quadratic_monic _), ?_⟩
-    rw [rootProduct, natDegree_mul hm.ne_zero (quadratic_monic _).ne_zero, hd, quadratic_degree]
-    omega
+    have hq : (quadratic (rootTrace m (s+1))).Monic := by unfold quadratic; monicity!
+    have hq' : (quadratic (rootTrace m (s+1))).natDegree = 2 := by unfold quadratic; compute_degree!
+    exact ⟨hm.mul hq, by rw [rootProduct, hm.natDegree_mul, hd, hq'] <;> first | exact hq | omega⟩
 
 private lemma eval_quadratic {t : ℤ} {u v : ℝ} (hs : (t : ℝ) = u + v)
     (hp : u * v = 1) (x : ℝ) :
@@ -107,36 +94,30 @@ private lemma double_root {q : ℤ[X]} {x : ℝ}
     (hx : q.eval₂ (Int.castRingHom ℝ) x = 0) (hd : (q ^ 2).natDegree ≠ 0) (n : ℕ) :
     recurrence (q ^ 2) n (fun j => (j : ℝ) * x ^ j) = 0 := by
   let p := q ^ 2
-  let castInt := Int.castRingHom ℝ
-  have hp : p.eval₂ castInt x = 0 := by simp [p, castInt, eval₂_pow, hx]
-  have hder : (p.derivative * X).eval₂ castInt x = 0 := by
-    simp [p, castInt, pow_two, derivative_mul, eval₂_mul, hx]
-  have hbound : (p.derivative * X).natDegree < p.natDegree + 1 := by
-    have h := natDegree_mul_le (p := p.derivative) (q := (X : ℤ[X]))
-    have h' := natDegree_derivative_lt (p := p) hd
-    rw [natDegree_X] at h
-    omega
+  have hp : p.eval₂ (Int.castRingHom ℝ) x = 0 := by simp [p, eval₂_pow, hx]
+  have hder : (p.derivative * X).eval₂ (Int.castRingHom ℝ) x = 0 := by
+    simp [p, pow_two, derivative_mul, eval₂_mul, hx]
+  have hb : (p.derivative * X).natDegree < p.natDegree + 1 := by
+    exact (natDegree_mul_le.trans_lt (by simpa using Nat.succ_lt_succ (natDegree_derivative_lt (p := p) hd)))
   have hc (i : ℕ) : (p.derivative * X).coeff i = p.coeff i * (i : ℤ) := by
-    cases i with
-    | zero => simp
-    | succ i => simp [coeff_mul_X, coeff_derivative]
+    cases i <;> simp [coeff_mul_X, coeff_derivative]
   rw [eval₂_eq_sum_range] at hp
-  rw [eval₂_eq_sum_range' castInt hbound x] at hder
-  simp only [castInt, hc, map_mul, Int.coe_castRingHom, Int.cast_natCast] at hder
-  simp only [castInt, Int.coe_castRingHom] at hp
+  rw [eval₂_eq_sum_range' _ hb] at hder
+  simp only [Int.coe_castRingHom, hc, Int.cast_mul, Int.cast_natCast] at hp hder
   change (∑ i ∈ Finset.range (p.natDegree + 1), (p.coeff i : ℝ) *
     ((↑(n + i) : ℝ) * x ^ (n + i))) = 0
   calc
-    _ = x ^ n * ((n : ℝ) * (∑ i ∈ Finset.range (p.natDegree + 1),
-          (p.coeff i : ℝ) * x ^ i) + ∑ i ∈ Finset.range (p.natDegree + 1),
-          (p.coeff i : ℝ) * (i : ℝ) * x ^ i) := by
-        simp only [Finset.mul_sum, mul_add, ← Finset.sum_add_distrib]
-        apply Finset.sum_congr rfl
-        intro i _
-        push_cast
-        rw [pow_add]
-        ring
-    _ = 0 := by rw [hp, hder]; ring
+  _ = x^n * ((n : ℝ) * (∑ i ∈ Finset.range (p.natDegree+1), (p.coeff i : ℝ) * x^i) +
+      ∑ i ∈ Finset.range (p.natDegree+1), (p.coeff i : ℝ) * (i : ℝ) * x^i) := by
+    simp only [Finset.mul_sum, mul_add, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    push_cast
+    rw [pow_add]
+    ring
+  _ = 0 := by
+    rw [hp, hder]
+    ring
 
 -- Multiplication by the Chebyshev expression shifts k up or down by one.
 private noncomputable def mode (r : ℝ) (k : ℤ) (d n : ℕ) : ℝ :=
@@ -159,11 +140,9 @@ private lemma recurrence_mode {m : ℕ} {r : ℝ} (hr : r ≠ 0)
       rw [natDegree_pow, (rootProduct_spec m s).2]
       omega
     have h := rootProduct_vanishes hr ht s k (by omega) (by omega)
-    have hzero : mode r k 0 = fun j : ℕ => (j : ℝ) * (r ^ k) ^ j := by
-      funext j
-      simp [mode]
-    rw [hzero]
-    exact double_root h hd n
+    convert double_root h hd n using 2
+    funext j
+    simp [mode]
   | succ d ih =>
     rw [mode_succ hr, map_sub, map_add, map_smul,
       ih (k + 1) (by omega) (by omega), ih (k - 1) (by omega) (by omega),

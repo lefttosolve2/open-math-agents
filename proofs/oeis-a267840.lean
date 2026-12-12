@@ -261,7 +261,7 @@ lemma card_cover {β : Type*} [DecidableEq β] (U : Finset β) :
         · exact Or.inl hxA
         · exact Or.inr (Or.inl ⟨hx, hxA⟩)
     · intro B hB
-      simp only [coe_filter, Set.mem_ofPred_eq, mem_coe, mem_powerset] at hB
+      simp only [coe_filter, Set.mem_ofPred_eq, mem_powerset] at hB
       obtain ⟨hBU, hAB⟩ := hB
       ext x
       simp only [mem_union, mem_sdiff, mem_inter]
@@ -462,51 +462,18 @@ lemma six_a (n : ℕ) : 6 * (a n : ℚ) = (w 3 n : ℚ) - 3 * (w 1 n : ℚ) + 2 
 lemma w_succ (c k : ℕ) : (w c (k + 2) : ℚ) = w c (k + 1) + c * (k + 1) * w c k := by
   rw [w]; push_cast; ring
 
-theorem solution_main : ∀ n : ℕ, 6 ≤ n →
-    ((n : ℤ) - 4) * ((n : ℤ) - 2) * (a n : ℤ) =
-      3 * ((n : ℤ) ^ 2 - 5 * n + 5) * (a (n - 1) : ℤ)
-      + ((n : ℤ) - 1) * (4 * (n : ℤ) ^ 2 - 27 * n + 41) * (a (n - 2) : ℤ)
-      - ((n : ℤ) - 2) * ((n : ℤ) - 1) * (8 * (n : ℤ) - 29) * (a (n - 3) : ℤ)
-      - ((n : ℤ) - 3) * ((n : ℤ) - 2) * ((n : ℤ) - 1) * (3 * (n : ℤ) - 16) * (a (n - 4) : ℤ)
-      + 3 * ((n : ℤ) - 4) * ((n : ℤ) - 3) * ((n : ℤ) - 2) * ((n : ℤ) - 1) * (a (n - 5) : ℤ) := by
+theorem solution_main : type_of% @OMA.S_oeis_a267840.main := by
   intro n hn
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
-  have e1 : m + 6 - 1 = m + 5 := by omega
-  have e2 : m + 6 - 2 = m + 4 := by omega
-  have e3 : m + 6 - 3 = m + 3 := by omega
-  have e4 : m + 6 - 4 = m + 2 := by omega
-  have e5 : m + 6 - 5 = m + 1 := by omega
-  rw [e1, e2, e3, e4, e5]
-  have key : ∀ k, (a k : ℚ) = ((w 3 k : ℚ) - 3 * (w 1 k : ℚ) + 2) / 6 := by
-    intro k; have := six_a k; linarith
-  have goalQ : (((m + 6 : ℕ) : ℚ) - 4) * (((m + 6 : ℕ) : ℚ) - 2) * (a (m + 6) : ℚ) =
-      3 * (((m + 6 : ℕ) : ℚ) ^ 2 - 5 * ((m + 6 : ℕ) : ℚ) + 5) * (a (m + 5) : ℚ)
-      + (((m + 6 : ℕ) : ℚ) - 1) * (4 * ((m + 6 : ℕ) : ℚ) ^ 2 - 27 * ((m + 6 : ℕ) : ℚ) + 41)
-        * (a (m + 4) : ℚ)
-      - (((m + 6 : ℕ) : ℚ) - 2) * (((m + 6 : ℕ) : ℚ) - 1) * (8 * ((m + 6 : ℕ) : ℚ) - 29)
-        * (a (m + 3) : ℚ)
-      - (((m + 6 : ℕ) : ℚ) - 3) * (((m + 6 : ℕ) : ℚ) - 2) * (((m + 6 : ℕ) : ℚ) - 1)
-        * (3 * ((m + 6 : ℕ) : ℚ) - 16) * (a (m + 2) : ℚ)
-      + 3 * (((m + 6 : ℕ) : ℚ) - 4) * (((m + 6 : ℕ) : ℚ) - 3) * (((m + 6 : ℕ) : ℚ) - 2)
-        * (((m + 6 : ℕ) : ℚ) - 1) * (a (m + 1) : ℚ) := by
-    rw [key, key, key, key, key, key]
-    have r6 := w_succ 3 (m + 4)
-    have r5 := w_succ 3 (m + 3)
-    have r4 := w_succ 3 (m + 2)
-    have r3 := w_succ 3 (m + 1)
-    have s6 := w_succ 1 (m + 4)
-    have s5 := w_succ 1 (m + 3)
-    have s4 := w_succ 1 (m + 2)
-    have s3 := w_succ 1 (m + 1)
-    simp only [show m + 4 + 2 = m + 6 from rfl, show m + 4 + 1 = m + 5 from rfl,
-      show m + 3 + 2 = m + 5 from rfl, show m + 3 + 1 = m + 4 from rfl,
-      show m + 2 + 2 = m + 4 from rfl, show m + 2 + 1 = m + 3 from rfl,
-      show m + 1 + 2 = m + 3 from rfl, show m + 1 + 1 = m + 2 from rfl] at r6 r5 r4 r3 s6 s5 s4 s3
-    rw [r6, r5, r4, r3, s6, s5, s4, s3]
-    push_cast
-    ring
-  have := goalQ
-  exact_mod_cast this
+  obtain ⟨m, rfl⟩ : ∃ m, n=m+6 := ⟨n-6, by omega⟩
+  apply (show Function.Injective (Int.cast : ℤ → ℚ) from Int.cast_injective)
+  push_cast
+  have key (k : ℕ) : (a k : ℚ) = ((w 3 k : ℚ) - 3 * (w 1 k : ℚ) + 2)/6 := by
+    linarith [six_a k]
+  simp only [key]
+  have r (c k : ℕ) := w_succ c (m+k)
+  rw [r 3 4, r 3 3, r 3 2, r 3 1, r 1 4, r 1 3, r 1 2, r 1 1]
+  push_cast
+  ring
 
 end OMA.S_oeis_a267840
 
