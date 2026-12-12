@@ -722,133 +722,81 @@ lemma pattern : ∑ c : Fin 3, G c * Om Rc G 6 c = ((1 : ℕ) : M) * (G 1 ^ 0 * 
 
 end Levels
 
+lemma eval {P : Prop}
+    (h : P := by
+      rw [Mc_closed _ _ _ (by norm_num) (by norm_num) hn]
+      simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, choose_div,
+        Finset.prod_range_succ, Finset.prod_range_zero, Nat.factorial]
+      push_cast
+      ring) : P := h
+
 lemma M_1_1 (n : ℕ) (hn : 1 ≤ n) :
     (Mc 1 1 n : ℚ) = (n : ℚ) := by
-  rw [Mc_closed 1 1 n (by norm_num) (by norm_num) hn]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, choose_div,
-    Finset.prod_range_succ, Finset.prod_range_zero, Nat.factorial]
-  push_cast
-  ring
+  exact eval
 
 lemma M_1_2 (n : ℕ) (hn : 1 ≤ n) :
     (Mc 1 2 n : ℚ) = 1 / 2 * (n : ℚ) ^ 2 - 1 / 2 * (n : ℚ) := by
-  rw [Mc_closed 1 2 n (by norm_num) (by norm_num) hn]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, choose_div,
-    Finset.prod_range_succ, Finset.prod_range_zero, Nat.factorial]
-  push_cast
-  ring
+  exact eval
 
 lemma M_1_3 (n : ℕ) (hn : 1 ≤ n) :
     (Mc 1 3 n : ℚ) = 1 / 6 * (n : ℚ) ^ 3 - 1 / 2 * (n : ℚ) ^ 2 + 1 / 3 * (n : ℚ) := by
-  rw [Mc_closed 1 3 n (by norm_num) (by norm_num) hn]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, choose_div,
-    Finset.prod_range_succ, Finset.prod_range_zero, Nat.factorial]
-  push_cast
-  ring
+  exact eval
 
 lemma M_1_4 (n : ℕ) (hn : 1 ≤ n) :
     (Mc 1 4 n : ℚ) = 1 / 24 * (n : ℚ) ^ 4 - 1 / 4 * (n : ℚ) ^ 3 + 11 / 24 * (n : ℚ) ^ 2
       - 1 / 4 * (n : ℚ) := by
-  rw [Mc_closed 1 4 n (by norm_num) (by norm_num) hn]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, choose_div,
-    Finset.prod_range_succ, Finset.prod_range_zero, Nat.factorial]
-  push_cast
-  ring
+  exact eval
 
 lemma M_2_1 (n : ℕ) (hn : 1 ≤ n) :
     (Mc 2 1 n : ℚ) = 1 / 2 * (n : ℚ) ^ 2 - 1 / 2 * (n : ℚ) := by
-  rw [Mc_closed 2 1 n (by norm_num) (by norm_num) hn]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, choose_div,
-    Finset.prod_range_succ, Finset.prod_range_zero, Nat.factorial]
-  push_cast
-  ring
+  exact eval
 
 lemma M_2_2 (n : ℕ) (hn : 1 ≤ n) :
     (Mc 2 2 n : ℚ) = 2 / 3 * (n : ℚ) ^ 3 + 1 / 3 * (n : ℚ) := by
-  rw [Mc_closed 2 2 n (by norm_num) (by norm_num) hn]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, choose_div,
-    Finset.prod_range_succ, Finset.prod_range_zero, Nat.factorial]
-  push_cast
-  ring
+  exact eval
 
 lemma M_2_3 (n : ℕ) (hn : 1 ≤ n) :
     (Mc 2 3 n : ℚ) = 11 / 24 * (n : ℚ) ^ 4 - 1 / 4 * (n : ℚ) ^ 3 + 1 / 24 * (n : ℚ) ^ 2
       - 1 / 4 * (n : ℚ) := by
-  rw [Mc_closed 2 3 n (by norm_num) (by norm_num) hn]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, choose_div,
-    Finset.prod_range_succ, Finset.prod_range_zero, Nat.factorial]
-  push_cast
-  ring
+  exact eval
 
 lemma M_2_4 (n : ℕ) (hn : 1 ≤ n) :
     (Mc 2 4 n : ℚ) = 13 / 60 * (n : ℚ) ^ 5 - 5 / 12 * (n : ℚ) ^ 4 + 1 / 12 * (n : ℚ) ^ 3
       - 1 / 12 * (n : ℚ) ^ 2 + 1 / 5 * (n : ℚ) := by
-  rw [Mc_closed 2 4 n (by norm_num) (by norm_num) hn]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, choose_div,
-    Finset.prod_range_succ, Finset.prod_range_zero, Nat.factorial]
-  push_cast
-  ring
+  exact eval
 
 lemma M_3_1 (n : ℕ) (hn : 1 ≤ n) :
     (Mc 3 1 n : ℚ) = 1 / 6 * (n : ℚ) ^ 3 - 1 / 2 * (n : ℚ) ^ 2 + 1 / 3 * (n : ℚ) := by
-  rw [Mc_closed 3 1 n (by norm_num) (by norm_num) hn]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, choose_div,
-    Finset.prod_range_succ, Finset.prod_range_zero, Nat.factorial]
-  push_cast
-  ring
+  exact eval
 
 lemma M_3_2 (n : ℕ) (hn : 1 ≤ n) :
     (Mc 3 2 n : ℚ) = 11 / 24 * (n : ℚ) ^ 4 - 1 / 4 * (n : ℚ) ^ 3 + 1 / 24 * (n : ℚ) ^ 2
       - 1 / 4 * (n : ℚ) := by
-  rw [Mc_closed 3 2 n (by norm_num) (by norm_num) hn]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, choose_div,
-    Finset.prod_range_succ, Finset.prod_range_zero, Nat.factorial]
-  push_cast
-  ring
+  exact eval
 
 lemma M_3_3 (n : ℕ) (hn : 1 ≤ n) :
     (Mc 3 3 n : ℚ) = 11 / 20 * (n : ℚ) ^ 5 + 1 / 4 * (n : ℚ) ^ 3 + 1 / 5 * (n : ℚ) := by
-  rw [Mc_closed 3 3 n (by norm_num) (by norm_num) hn]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, choose_div,
-    Finset.prod_range_succ, Finset.prod_range_zero, Nat.factorial]
-  push_cast
-  ring
+  exact eval
 
 lemma M_3_4 (n : ℕ) (hn : 1 ≤ n) :
     (Mc 3 4 n : ℚ) = 151 / 360 * (n : ℚ) ^ 6 - 1 / 6 * (n : ℚ) ^ 5 + 5 / 72 * (n : ℚ) ^ 4
       - 1 / 6 * (n : ℚ) ^ 3 + 1 / 90 * (n : ℚ) ^ 2 - 1 / 6 * (n : ℚ) := by
-  rw [Mc_closed 3 4 n (by norm_num) (by norm_num) hn]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, choose_div,
-    Finset.prod_range_succ, Finset.prod_range_zero, Nat.factorial]
-  push_cast
-  ring
+  exact eval
 
 lemma M_4_1 (n : ℕ) (hn : 1 ≤ n) :
     (Mc 4 1 n : ℚ) = 1 / 24 * (n : ℚ) ^ 4 - 1 / 4 * (n : ℚ) ^ 3 + 11 / 24 * (n : ℚ) ^ 2
       - 1 / 4 * (n : ℚ) := by
-  rw [Mc_closed 4 1 n (by norm_num) (by norm_num) hn]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, choose_div,
-    Finset.prod_range_succ, Finset.prod_range_zero, Nat.factorial]
-  push_cast
-  ring
+  exact eval
 
 lemma M_4_2 (n : ℕ) (hn : 1 ≤ n) :
     (Mc 4 2 n : ℚ) = 13 / 60 * (n : ℚ) ^ 5 - 5 / 12 * (n : ℚ) ^ 4 + 1 / 12 * (n : ℚ) ^ 3
       - 1 / 12 * (n : ℚ) ^ 2 + 1 / 5 * (n : ℚ) := by
-  rw [Mc_closed 4 2 n (by norm_num) (by norm_num) hn]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, choose_div,
-    Finset.prod_range_succ, Finset.prod_range_zero, Nat.factorial]
-  push_cast
-  ring
+  exact eval
 
 lemma M_4_3 (n : ℕ) (hn : 1 ≤ n) :
     (Mc 4 3 n : ℚ) = 151 / 360 * (n : ℚ) ^ 6 - 1 / 6 * (n : ℚ) ^ 5 + 5 / 72 * (n : ℚ) ^ 4
       - 1 / 6 * (n : ℚ) ^ 3 + 1 / 90 * (n : ℚ) ^ 2 - 1 / 6 * (n : ℚ) := by
-  rw [Mc_closed 4 3 n (by norm_num) (by norm_num) hn]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, choose_div,
-    Finset.prod_range_succ, Finset.prod_range_zero, Nat.factorial]
-  push_cast
-  ring
+  exact eval
 
 /-- Hardin's polynomial, for n ≥ 1. -/
 theorem poly (n : ℕ) (hn : 1 ≤ n) : (a n : ℚ) = 151 / 180 * (n : ℚ) ^ 6 + 163 / 15 * (n : ℚ) ^ 5
