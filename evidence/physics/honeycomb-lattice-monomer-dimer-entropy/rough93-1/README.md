@@ -4,12 +4,12 @@ For the free brick-wall honeycomb rectangles in the problem, the entropy per ver
 
 ```text
 0.5817003663795695659623630759134246122742584843313226795462524310316519268206187853839241445819578104190322757888225044997839774684374
-0.5817003663795695659623630759134246122742584843313226795462524310316519268206187853839241445819578104190384332612087152583052651467272
+0.5817003663795695659623630759134246122742584843313226795462524310316519268206187853839241445819578104190379041389028852679617745516369
 ```
 
-The enclosure has width about 6.1574723862e-105. A cyclic matrix-product vector of bond dimension 196 gives the bulk lower bound. Its residual gives upper bounds at several cylinder widths, and the checker takes the least verified upper endpoint.
+The enclosure has width about 5.6283500804e-105. A cyclic matrix-product vector of bond dimension 196 gives the bulk lower bound. Its residual gives the upper bound from a cylinder of 184 cells, using the eight-row torus moment.
 
-This contribution adapts [PR 222235 by stalkermustang](https://github.com/lefttosolve2/open-math-agents/pull/222235), commit 1737f6a5262e6a0c7c76ea9459618f34f70f9bce (Apache-2.0). Job 809 reproduced both endpoints in 202 seconds in the network-disabled sandbox on compute-01.
+This contribution adapts [PR 222235 by stalkermustang](https://github.com/lefttosolve2/open-math-agents/pull/222235), commit 1737f6a5262e6a0c7c76ea9459618f34f70f9bce (Apache-2.0). Job 961 reproduced both endpoints in 216 seconds in the network-disabled sandbox on compute-01.
 
 ## Row transfer and the bulk limit
 
@@ -60,13 +60,13 @@ The verifier uses the lower endpoint for $s$ and the upper endpoint for $d$. Cau
 
 Cyclically shifting both masks preserves $R$. Cyclically reordering the site matrices in the trace gives $R^{\mathsf T}(a,b)=R(a,\operatorname{shift}(b))$ for an appropriate one-place shift. Consequently $R$ is symmetric on the subspace invariant under translations by one two-site cell. The trial vector belongs to this subspace. The positive Perron eigenvector of $R$ is translation invariant by uniqueness, also solves the transposed problem, and has eigenvalue $\lambda=\sigma_1(R)$ since it is positive for $Q$.
 
-The checker uses $k=3$ and tests $m$ in {160, 168, 176, 184, 192, 200, 204, 208}. The squared singular values of $R$ are the eigenvalues of $Q$. The integer $Z=\operatorname{tr}(Q^k)$ counts the matchings on the torus with $2k$ rows and $2m$ columns. To evaluate $Z$ cheaply, transfer in the perpendicular direction. A column consists of $k$ disjoint vertical pairs. Its incoming and outgoing horizontal masks must be disjoint. When both masks of a pair are empty, a vertical dimer supplies a second choice. The pair transfer in binary mask order is
+The checker uses $k=4$ and $m=184$. The squared singular values of $R$ are the eigenvalues of $Q$. The integer $Z=\operatorname{tr}(Q^k)$ counts the matchings on the torus with $2k$ rows and $2m$ columns. To evaluate $Z$ cheaply, transfer in the perpendicular direction. A column consists of $k$ disjoint vertical pairs. Its incoming and outgoing horizontal masks must be disjoint. When both masks of a pair are empty, a vertical dimer supplies a second choice. The pair transfer in binary mask order is
 
 $$
 K=\begin{pmatrix}2&1&1&1\\1&0&1&0\\1&1&0&0\\1&0&0&0\end{pmatrix}.
 $$
 
-The two column transfers are $E=K^{\otimes k}$ and $O$, its conjugate by a one-bit cyclic permutation of the $2k$ sites. Thus $Z=\operatorname{tr}((EO)^m)$, evaluated with 64-by-64 integer matrices.
+The two column transfers are $E=K^{\otimes k}$ and $O$, its conjugate by a one-bit cyclic permutation of the $2k$ sites. Thus $Z=\operatorname{tr}((EO)^m)$, evaluated with 256-by-256 integer matrices.
 
 Let $\theta=N_m/D_m$ with verified bounds $\theta_l\le\theta\le\theta_u$. The verifier finds the least positive integer $j$ on the grid with denominator 1048576 for which $Z<\theta_l^{2k}+(j\theta_l/1048576)^{2k}$. It uses an exact integer bisection that starts with a verified upper grid point. Write $\beta=j\theta_l/1048576$.
 

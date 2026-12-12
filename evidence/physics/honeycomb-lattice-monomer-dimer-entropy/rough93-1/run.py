@@ -280,7 +280,7 @@ def format_decimal(x, up, places):
 
 
 def bound():
-    k = 3
+    k = 4
     a = read_witness()
     site = np.array([[[1, 1], [1, 0]], [[1, 0], [0, 0]]], dtype=object)
     # A row acting on a cyclic matrix-product vector gives another such vector.
@@ -315,7 +315,7 @@ def bound():
         require(lower < upper, "empty interval")
         return upper
     best = None
-    for cells in (160, 168, 176, 184, 192, 200, 204, 208):
+    for cells in (184,):
         try:
             upper = upper_at(cells)
         except ArithmeticError as error:
