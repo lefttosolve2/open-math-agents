@@ -214,7 +214,9 @@ class PendingIndexTest(unittest.TestCase):
             self.db.execute("INSERT INTO file_titles VALUES(?,?,?)", (1, row["headRefOid"], "id"))
         self.db.close()
         self.db = index.open_index(self.db_path, "example/test")
-        api = Mock(remaining=1000)
+        # The current worker backfills missing queue-kind metadata when budget permits.
+        # Until that lookup, legacy rows cannot assert a verified file.
+        api = Mock(remaining=119)
         index.refresh_file_titles(self.db, api)
         api.files.assert_not_called()
         self.assertEqual(self.rows()[0]["title"], "id")

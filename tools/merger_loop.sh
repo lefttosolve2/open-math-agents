@@ -99,7 +99,7 @@ if [ -z "${MERGER_RESUME:-}" ] && [ -n "${GITHUB_RUN_ID:-}" ]; then
     TKO=$(cat base/tools/merger_takeover 2>/dev/null | tr -cd '0-9'); TKO=${TKO:-0}
     OSTART=$(printf '%s' "$OLDEST" | cut -f2)
     [[ "$OSTART" > "$MINE" ]] && break                          # the others started after this one: this one works
-    LEFT=$(( $(date -u -d "$OSTART" +%s) + ${MERGER_SECONDS:-20400} + 300 - $(date -u +%s) ))
+    LEFT=$(( $(date -u -d "$OSTART" +%s) + ${MERGER_SECONDS:-20100} + 300 - $(date -u +%s) ))
     OTHERS=$(awk -F'\t' -v me="$GITHUB_RUN_ID" -v o="$OSTART" -v m="$MINE" '$1 != me && $2 > o && $2 < m' mergers.tsv | wc -l)
     # a takeover asked on main (tools/merger_takeover, a unix time): a merger started before it stops at its next
     # pass, and a job started after it waits on standby for that instead of leaving
@@ -120,12 +120,14 @@ if [ -n "${MERGER_RESUME:-}" ]; then
   echo "merger: resumed on version $SELF_SHA"
 else
   : > "$ROOT/watch.txt"; : > "$ROOT/prev_inprog.tsv"
-  START=$(date -u +%s); END=$(( START + ${MERGER_SECONDS:-20400} ))   # 5 h 40 min, under the 6 h job limit
+  # 5 h 35 min: the job limit (355 min) less one worker limit (1200 s, the verdict_one.sh timeout below), so the last
+  # worker started before END still ends, and the final checkpoint is still saved, before GitHub stops the job.
+  START=$(date -u +%s); END=$(( START + ${MERGER_SECONDS:-20100} ))
   BPID=""; LAST_BACKLOG=0; LAST_SCAN=0
 fi
 # START stays the actual takeover time for the discovery window. Cap only the
 # shutdown deadline, including one inherited from an older dispatcher.
-JOB_END=$(( MERGER_JOB_START + ${MERGER_SECONDS:-20400} ))
+JOB_END=$(( MERGER_JOB_START + ${MERGER_SECONDS:-20100} ))
 if (( END > JOB_END )); then END=$JOB_END; fi
 echo "merger: job deadline $(date -u -d "@$END" +%FT%TZ)"
 touch "$ROOT/queue.tsv"
@@ -265,6 +267,37 @@ restart_drain() {
 }
 iso() { date -u -d "@$1" +%Y-%m-%dT%H:%M:%SZ; }
 nap() { local S=$1 L=$(( END - $(date -u +%s) )); [ "$S" -gt "$L" ] && S=$L; [ "$S" -gt 0 ] && sleep "$S"; return 0; }
+writer_requested() {
+  local control="$ROOT/base/.github/merger-dedicated-writer" mode slots expiry width extra
+  [[ -r $control ]] && read -r mode slots expiry width extra < "$control" && [[ $mode == use ]] || return 1
+  [[ $expiry == pr-* ]] || return 0  # Existing absolute controls are validated by the publisher.
+  [[ $expiry =~ ^pr-([1-9][0-9]*)$ && -z $extra ]] || return 1
+  local pr=${expiry#pr-} cache="$ROOT/writer-$expiry.until" until
+  if [[ ! -s $cache ]]; then
+    # Every runner derives the same end from the merge into main, including after a lost checkpoint.
+    until=$(GH_TOKEN="$GH_TOKEN_BASE" timeout -k 2 10 "$GH_BIN" api "repos/$REPO/pulls/$pr" --jq \
+      'select(.merged == true and .base.ref == "main") | (.merged_at | fromdateiso8601) + 3600') || return 1
+    [[ $until =~ ^[1-9][0-9]{9}$ ]] || return 1
+    printf '%s\n' "$until" > "$cache.new" && mv "$cache.new" "$cache" || return 1
+    echo "merger: one-hour writer trial for PR #$pr ends at Unix time $until"
+  fi
+  read -r until < "$cache" && [[ $until =~ ^[1-9][0-9]{9}$ ]] && (( $(date +%s) < until ))
+}
+# A worker that failed on its own account counts towards its row's retry back-off (tools/merger_turn.py recover):
+# "<count> <epoch>" in review-rows/.fails/<row>. Waiting for the filing order or an older writer, and a group push
+# deferred for everyone, are not the row's failures and do not count.
+note_review_failure() {  # $1 row key, $2 worker log
+  local rows=${ORDER_ROWS:-$ROOT/review-rows} f n=0 at
+  [[ -e $rows/$1 ]] || return 0
+  if grep -qE ' orderstop=|waiting for an older checked writer|durable group publication not confirmed|writer cooldown' "$2" 2>/dev/null; then
+    return 0
+  fi
+  f=$rows/.fails/$1
+  read -r n at 2>/dev/null < "$f" || n=0
+  [[ $n =~ ^[0-9]{1,6}$ ]] || n=0
+  mkdir -p "$rows/.fails" && printf '%s %s\n' "$((n + 1))" "$(date -u +%s)" > "$f.tmp" && mv -f "$f.tmp" "$f" || :
+}
+
 configure_durable_writer() {
   local owner delay=2
   # A failed lookup says nothing about prior ownership. Retry within the
@@ -284,8 +317,7 @@ configure_durable_writer() {
   fi
   # An in-place restart can inherit the flag from a retired publisher.
   export OMA_DEDICATED_WRITER_STORE=0
-  if [[ -n ${OMA_WRITER_PG_URL:-} ]] &&
-     { [[ -n $owner ]] || grep -qE '^use ' "$ROOT/base/.github/merger-dedicated-writer" 2>/dev/null; }; then
+  if [[ -n ${OMA_WRITER_PG_URL:-} && ( -n $owner || ${WRITER_REQUESTED:-0} == 1 ) ]]; then
     export OMA_DEDICATED_WRITER_STORE=1
   fi
 }
@@ -353,7 +385,11 @@ state_save() {
   if [[ -f "$ROOT/writer-decisions.log" ]]; then
     tail -n 2048 "$ROOT/writer-decisions.log" > "$D/writer-decisions.log" || return 1
   else : > "$D/writer-decisions.log" || return 1; fi
-  T=$(for F in queue.tsv done.list remerge.tsv rejected.txt credit_retry.txt credit_tries.txt credit_backfill.state writer-receipt.cursor writer-turns.tsv flaghold.tsv saved vlog.txt status.txt writer-decisions.log; do
+  # The last scan records which earlier review held each checked PR.
+  if [[ -f "$ROOT/writer-selection.json" ]]; then
+    cp "$ROOT/writer-selection.json" "$D/writer-selection.json" || return 1
+  else : > "$D/writer-selection.json" || return 1; fi
+  T=$(for F in queue.tsv done.list remerge.tsv rejected.txt credit_retry.txt credit_tries.txt credit_backfill.state writer-receipt.cursor writer-turns.tsv flaghold.tsv saved vlog.txt status.txt writer-decisions.log writer-selection.json; do
         printf '100644 blob %s\t%s\n' "$($G hash-object -w "$D/$F")" "$F"; done | $G mktree) || return 0
   C=$($G -c user.name=oma-merger -c user.email=oma-merger@users.noreply.github.com commit-tree "$T" -m "merger state") || return 0
   timeout 60 $G push -q --force origin "$C:refs/heads/merger-state" 2>/dev/null && echo "merger: state saved ($(wc -l < "$D/queue.tsv") queued)"
@@ -432,7 +468,7 @@ budget() {  # never let the repository run dry: other jobs (checks, deploys) nee
     free=$(review_disk_free) || free=""
     # Fetched objects accumulate even in already allocated slots. Leave room
     # for a checkout refresh and the 3 GiB reserve before issuing extra work.
-    if [[ $free =~ ^[0-9]+$ ]] && (( free >= SZ + 3072 )); then disk_ok=1; fi
+    if [[ $free =~ ^[0-9]+$ ]] && (( free >= $(review_copy_need "$TARGET_SLOTS") + 3072 )); then disk_ok=1; fi
     echo "$(date -u +%H:%M:%S) review disk: ${free:-unknown} MB free, checkout budget $MAXS" >> "$ROOT/merger_out.txt"
   fi
   echo "budget: core $rem, graphql $grem, queue $(wc -l < "$ROOT/queue.tsv"), busy slots $(cat "$ROOT/busy" 2>/dev/null || echo ?)/$TARGET_SLOTS, verdicts in 10 min $(awk -v t=$(( $(date -u +%s) - 600 )) '$1 >= t' "$ROOT/verdicts.log" 2>/dev/null | wc -l)"
@@ -528,8 +564,32 @@ budget() {  # never let the repository run dry: other jobs (checks, deploys) nee
   printf '%s\n' "$CAP" > "$ROOT/slots_cap.new" && mv "$ROOT/slots_cap.new" "$ROOT/slots_cap"; PREV_REM=$rem; PREV_T=$NOWB; PREV_RESET=$reset
 }
 refresh() {  # main moved on (merges): pull it; each verdict slot's copy is synced when the slot next starts (sync_slot)
-  ( flock -w 300 7 || exit 1
-    git -C "$ROOT/base" fetch -q --depth 1 origin main && git -C "$ROOT/base" reset -q --hard FETCH_HEAD; git -C "$ROOT/base" clean -fdq
+  # --try: give up at once (return 3) while base.lock is held, so the dispatcher does not wait behind a slot copy or the
+  # backlog copy (11 Dec: 12 dispatcher freezes of 28-202 s in 30 min, no review admitted meanwhile).
+  # Returns 0 once main is fetched and checked out, 1 when the lock wait timed out, 2 when the fetch or reset failed.
+  local rc=0 wait=${MERGER_REFRESH_LOCK_WAIT:-300}
+  [[ $wait =~ ^[0-9]{1,4}$ ]] && wait=$(( 10#$wait )) || wait=300
+  ( if [[ ${1:-} == --try ]]; then flock -n 7 || exit 3; else flock -w "$wait" 7 || exit 1; fi
+    # Bounded: a hung fetch held base.lock (and the dispatcher) for minutes. TERM first: git removes its own lock files
+    # on TERM; KILL only if it is still there 30 s later. A lock file this fetch would need that is older than 10
+    # minutes is stale (the writers that can hold these files outside this lock are bounded well under that:
+    # receipt recovery's fetch <= 48 s, the state push 60 s; the rest run under this lock), so a killed fetch cannot wedge every later one ("shallow.lock exists") and every slot copy.
+    frc=0
+    timeout -k 30 "${MERGER_REFRESH_FETCH_TIMEOUT:-90}" git -C "$ROOT/base" fetch -q --depth 1 origin main || frc=$?
+    if (( frc == 0 )); then
+      git -C "$ROOT/base" reset -q --hard FETCH_HEAD || frc=2
+    else
+      echo "$(date -u +%H:%M:%S) refresh: fetch of main failed (exit $frc), base kept at $(git -C "$ROOT/base" rev-parse --short HEAD 2>/dev/null)" >> "$ROOT/merger_out.txt"
+    fi
+    if (( frc != 0 )); then
+      for stale in shallow.lock packed-refs.lock index.lock refs/remotes/origin/main.lock; do
+        if [[ -n $(find "$ROOT/base/.git/$stale" -maxdepth 0 -type f -mmin +10 2>/dev/null) ]]; then
+          rm -f -- "$ROOT/base/.git/$stale" &&
+            echo "$(date -u +%H:%M:%S) refresh: removed a stale $stale (older than 10 min)" >> "$ROOT/merger_out.txt"
+        fi
+      done
+    fi
+    git -C "$ROOT/base" clean -fdq
     # 29 Nov: two mergers died of a full disk after 4-5 h. Shallow fetches every pass pile up packs and reflog entries,
     # and every slot rsyncs this .git, so prune it every 20 minutes (under base.lock: no slot copy runs meanwhile;
     # packs hard-linked into slots by seed_review_packs keep their own link).
@@ -539,19 +599,62 @@ refresh() {  # main moved on (merges): pull it; each verdict slot's copy is sync
       date -u +%s > "$ROOT/base_gc_at"
       echo "$(date -u +%H:%M:%S) base gc: $(du -sm "$ROOT/base/.git" | cut -f1) MB, $(df -Pm "$ROOT" | awk 'NR==2{print $4}') MB free" >> "$ROOT/merger_out.txt"
     fi
-  ) 7> "$ROOT/base.lock"
+    (( frc == 0 )) || exit 2
+  ) 7> "$ROOT/base.lock" || rc=$?
+  (( rc != 3 )) || return 3
   BASE_REV=$(git -C "$ROOT/base" rev-parse HEAD 2>/dev/null || date +%s%N)
   TOOLS_REV=$(review_tools_rev "$ROOT/base" || git -C "$ROOT/base" rev-parse HEAD:tools 2>/dev/null || echo "$BASE_REV")
   use_reviewed_checkout_revision
   load_held_batch_rows
   load_manual_pr_holds
+  WRITER_REQUESTED=0
+  if [[ -n ${OMA_WRITER_PG_URL:-} ]] && writer_requested; then WRITER_REQUESTED=1; fi
+  return "$rc"
 }
-declare -A SYNCED=() SYNCED_AT=() SYNC_RETRY=() SYNC_PIDS=() SYNC_REVS=()
+# The dispatcher's refresh: skipped (retried in 5 s) while base.lock is busy, and new slot copies wait meanwhile (from
+# the third skip) so the lock frees soon; it waits for the lock as before only once main has not been read for
+# MERGER_REFRESH_FORCE seconds (default 600). A failed refresh (lock wait or fetch) is retried with backoff
+# (30 s doubling to 300 s) and does not count as a read of main. LAST_REFRESH is stamped when a refresh succeeds.
+REFRESH_RETRY_AT=0 REFRESH_SKIPPED=0 REFRESH_FAILS=0 REFRESH_YIELD=0
+dispatcher_refresh() {
+  local force=${MERGER_REFRESH_FORCE:-600} rc=0 back
+  [[ $force =~ ^[0-9]{1,5}$ ]] && force=$(( 10#$force )) || force=600
+  if (( NOW - LAST_REFRESH >= force )); then
+    (( LAST_REFRESH == 0 )) ||
+      echo "$(date -u +%H:%M:%S) refresh: main not read for $(( NOW - LAST_REFRESH ))s, waiting for base.lock" >> "$ROOT/merger_out.txt"
+    refresh || rc=$?
+  else
+    refresh --try || rc=$?
+  fi
+  if (( rc == 3 )); then
+    REFRESH_RETRY_AT=$(( NOW + 5 )); REFRESH_SKIPPED=$(( REFRESH_SKIPPED + 1 ))
+    (( REFRESH_SKIPPED < 3 )) || REFRESH_YIELD=1   # new slot copies wait (ready_review_slot) until the lock is taken
+    return 1
+  fi
+  REFRESH_YIELD=0   # the lock was taken (or its wait timed out): slot copies go on, whatever the fetch did
+  if (( rc != 0 )); then
+    REFRESH_FAILS=$(( REFRESH_FAILS + 1 )); back=$(( 30 << (REFRESH_FAILS < 5 ? REFRESH_FAILS - 1 : 4) ))
+    (( back <= 300 )) || back=300
+    REFRESH_RETRY_AT=$(( $(date -u +%s) + back ))
+    echo "$(date -u +%H:%M:%S) refresh: failed (code $rc), retried in ${back}s" >> "$ROOT/merger_out.txt"
+    return 1
+  fi
+  if (( REFRESH_SKIPPED )); then
+    echo "$(date -u +%H:%M:%S) refresh: base.lock was busy, ${REFRESH_SKIPPED} tries skipped without waiting" >> "$ROOT/merger_out.txt"
+  fi
+  REFRESH_SKIPPED=0 REFRESH_FAILS=0
+  LAST_REFRESH=$(date -u +%s)
+  return 0
+}
+declare -A SYNCED=() SYNCED_AT=() SYNC_RETRY=() SYNC_PIDS=() SYNC_REVS=() SYNC_NEED=()
 COLD_SYNC=""
-sync_slot() {
+sync_slot() {  # $1 slot, $2 MiB this copy was admitted at (review_copy_need; a full copy without it)
   ( flock -s -w 300 7 || exit 1
-    # A waiting copy can acquire the lock after free space has changed.
-    review_disk_fits "$SZ" && copy_review_checkout "$1"
+    # A waiting copy can acquire the lock after free space or the sparse policy has changed. A copy that now costs
+    # more than it was admitted at gives up (the dispatcher admits it again at the new price).
+    local need admitted=${2:-$SZ}; need=$(review_copy_need "$1") && [[ $need =~ ^[0-9]+$ ]] || need=$SZ
+    (( need <= admitted )) || { echo "merger: slot $1 copy now costs $need MiB (admitted at $admitted), retrying" >&2; exit 1; }
+    review_disk_fits "$admitted" && copy_review_checkout "$1" "$admitted"
   ) 7> "$ROOT/base.lock" || return 1
 }
 # GitHub limits a filtered Actions listing to 1,000 runs even when it
@@ -689,7 +792,19 @@ publish_pending() {  # the open pull requests, by problem id (their title), to t
     open_all.jsonl | jq -s '.' > open_prs.json || return 1
   local QUEUED RUNNING PERHOUR
   jq -c --slurpfile rej st_rejected.json --slurpfile chk st_checking.json --slurpfile ver st_verdict.json --slurpfile why st_reasons.json "$PID"'
+    def kind:
+      if (.kind | type) == "string" and ((.kind == "proof") or (.kind == "disproof") or (.kind == "statement") or (.kind == "reduction") or (.kind == "step")) then .kind
+      else
+        (.title | ascii_downcase) as $t
+        | if ($t | test("^(statement|formalize)[[:space:]]*:")) then "statement"
+          elif ($t | test("^(reduction|reduce)[[:space:]]*:")) then "reduction"
+          elif ($t | test("^step[[:space:]]*:")) then "step"
+          elif ($t | test("^disproof[[:space:]]*:")) then "disproof"
+          elif ($t | test("^proof[[:space:]]*:")) then "proof"
+          else null end
+      end;
     (.number|tostring) as $key | {pr: .number, id: pid, by: .by, since: .created_at} +
+    (if kind == null then {} else {kind: kind} end) +
     (if .matchEvidence then {matchEvidence} else {} end) +
     (if $chk[0][$key] then {st: "checking"} elif $ver[0][$key] then {st: "verdict"}
      elif $rej[0][$key] then {st: "rejected"} + ($why[0][$key] // {})
@@ -737,6 +852,17 @@ site_hold_save() {
   fi
   return 0
 }
+pin_batch_verdict() {
+  local dir=$1 id=$2 head=$3 when=$4 pr=$5
+  # Both mergers can read the locked ticket. The worker below consumes this very
+  # snapshot even if the poller replaces the batch artifact after admission.
+  jq -ces --arg id "$id" --arg head "$head" --arg when "$when" --arg pr "$pr" --slurpfile current "$dir/verdict.json" '
+    select(length == 1) | .[0] |
+    select(.batch == {id:$id,pr:($pr|tonumber),head:$head,checked_at:$when} and .verdict == "accepted" and
+      (.problem | type == "string" and length > 0) and
+      ($current | length) == 1 and del(.batch) == $current[0])' \
+    "$dir/order.json" >&"$ORDER_FD" 2>/dev/null || :
+}
 verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot, $7 conclusion, $8 title, $9 mode
   local ID="$1" SHA="$2" ATT="$3" URL="$4" OLD="$5" B="$ROOT/base_$6" W="$ROOT/work_$6" CONC="$7" TITLE="$8" MODE="${9:-}" PR
   rm -rf "$W" && mkdir -p "$W" && ln -s "$B" "$W/base" || return 1
@@ -781,11 +907,16 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
       printf '%s\n' '{"verdict":"accepted","reason":""}' > "$W/artifact/verdict.json" || return 1
   elif [ "$MODE" = batch ]; then
     # a batch checker verdict, read from a trusted batch-check run by tools/batch_verdicts.sh (attempt 3: never re-run)
-    if [ ! -s "$ROOT/batch/$ID/verdict.json" ]; then
+    if [[ -n ${OMA_ORDER_TICKET:-} && -s $OMA_ORDER_TICKET ]]; then
+      # Use the same snapshot that allowed other problems past this lease.
+      mkdir -p "$W/artifact" && cp -- "$OMA_ORDER_TICKET" "$W/artifact/verdict.json" &&
+        jq -er '.batch.pr' "$W/artifact/verdict.json" > "$W/artifact/pr.txt" || return 1
+    elif [ ! -s "$ROOT/batch/$ID/verdict.json" ]; then
       missing_batch_verdict "$ID" "$SHA" "$ATT" "$URL" "$TITLE"   # tools/merger_order.sh: retry, acknowledge or release
       return 0
+    else
+      cp -r "$ROOT/batch/$ID" "$W/artifact" || return 1
     fi
-    cp -r "$ROOT/batch/$ID" "$W/artifact" || return 1
   elif ! gh run download "$ID" --repo "$REPO" -n verdict -D "$W/artifact" >/dev/null 2>&1; then
     # not finished yet (left the in-progress list for a re-run or a queue) or no artifact: look again later, twice at
     # most (an artifact that is gone stays gone; the batch checker answers that head instead)
@@ -856,7 +987,7 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
   fi
   local VT0; VT0=$(date +%s)
   ( cd "$W" && VERDICT_MODE="$MODE" OMA_GONE_DIR="$ROOT/gone-prs" RELINT="$W/relint.json" RUN_ID="$ID" RUN_ATTEMPT="$ATT" HEAD_SHA="$SHA" RUN_URL="$URL" REMERGE="$RM" \
-      OMA_SITE_YIELD_DIR="$ROOT/siteyield" timeout 900 bash "$B/tools/verdict_one.sh" ) > "$W/log.txt" 2>&1
+      OMA_SITE_YIELD_DIR="$ROOT/siteyield" timeout 1200 bash "$B/tools/verdict_one.sh" ) > "$W/log.txt" 2>&1
   local RC=$? SUM VT; VT=$(( $(date +%s) - VT0 ))
   # GitHub health for the dispatcher's back-off (tools/merger_backoff.sh)
   if declare -F github_backoff_record >/dev/null; then github_backoff_record "$RC" "$W/log.txt" || true; fi
@@ -905,6 +1036,7 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
   # check eligible instead of silently retiring that backup when it gets a slot.
   if [[ $RC != 0 && ! -s "$W/reason.txt" && ! -e "$W/remerge.flag" && ! -e "$W/rerun.flag" ]]; then
     ORDER_RETRY=1
+    note_review_failure "$ID.$ATT" "$W/log.txt"
     echo "$(date -u +%H:%M:%S) #$PR run $ID.$ATT: worker failed before a decision, retained for retry" >> "$ROOT/vlog.txt"
   elif [[ ! -e "$W/remerge.flag" && ! -e "$W/rerun.flag" ]]; then
     touch "$ROOT/done/pr.$PR.$SHA" || { ORDER_RETRY=1; return 1; }
@@ -912,10 +1044,11 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
   fi
   git -C "$B" clean -fdq -- proofs reductions statements 2>/dev/null || true
 }
-refresh
+refresh   # LAST_REFRESH stays 0: the first pass refreshes again and sees a new merger_loop.sh at once
 configure_durable_writer || exit 1
 if [[ -z ${MERGER_RESUME:-} ]]; then
   state_load || { echo "merger: checkpoint restore failed, leaving saved state intact" >&2; exit 1; }
+  rm -f /tmp/oma-last-group-push.ordinary || exit 1
   # A previous runner can have published after its last checkpoint. Start the
   # spacing clock after we have exclusive ownership, even if it died on push.
   if [[ -r "$ROOT/base/.github/merger-writer-handoff" || -s "$ROOT/writer-receipt.cursor" ]]; then
@@ -943,19 +1076,41 @@ SZ=$(du -sm "$ROOT/base" 2>/dev/null | cut -f1); SZ=$(( ${SZ:-500} + 20 ))
 HAVE=$(ls -d "$ROOT"/base_* 2>/dev/null | wc -l); FREE=$(review_disk_free) || FREE=""
 MAXS=$(( (${FREE:-0} + HAVE * SZ - 3072) / SZ )); [ "$MAXS" -lt 1 ] && MAXS=1
 # Sparse slot copies leave proofs/ out: count them at their real size (see review_slot_budget).
+# A new sparse slot copy at its real size (proofs/ left out), with review_slot_budget's 25% growth allowance.
+SPARSE_SZ=$(du -sm --exclude="$ROOT/base/proofs" "$ROOT/base" 2>/dev/null | cut -f1)
+if [[ $SPARSE_SZ =~ ^[1-9][0-9]*$ ]] && (( (SPARSE_SZ + 20) * 5 / 4 < SZ )); then SPARSE_SZ=$(( (SPARSE_SZ + 20) * 5 / 4 )); else SPARSE_SZ=$SZ; fi
 SPARSE_MAXS=$(review_slot_budget "$ROOT/base" "${FREE:-0}" "$SZ") && (( SPARSE_MAXS > MAXS )) && {
   echo "merger: disk for $SPARSE_MAXS sparse slots (full-copy estimate $MAXS)"; MAXS=$SPARSE_MAXS; }
 [ "$SLOTS" -gt "$MAXS" ] && { echo "merger: disk for $MAXS slots only (copy of main ${SZ} MB, ${FREE} MB free)"; SLOTS=$MAXS; }
 echo "merger: $SLOTS slots"
-start_durable_writer() {
-  local dir="$ROOT/writer-private" tmp
-  [[ ${OMA_DEDICATED_WRITER_STORE:-} == 1 && -n ${OMA_WRITER_PG_URL:-} ]] || return 0
+prepare_writer_checkout() {
+  local dir=$1 tmp
   if [[ ! -d $dir/base/.git ]]; then
     review_disk_fits "$SZ" || return 1
     tmp=$(mktemp -d "$ROOT/writer-copy.XXXXXXXX") || return 1
-    if ! ( flock -s -w 20 7 && cp -a "$ROOT/base" "$tmp/base" ) 7>>"$ROOT/base.lock" || ! mv "$tmp" "$dir"; then
+    if ! (
+      mkdir -p "$tmp/base" || exit 1
+      ( flock -s -w 20 7 && cp -a "$ROOT/base/.git" "$tmp/base/.git" ) 7>>"$ROOT/base.lock" || exit 1
+      # Build a new index on this filesystem. Copying a populated index and its
+      # worktree invalidates the recorded file stats for the entire proof tree.
+      rm -f -- "$tmp/base/.git/index" "$tmp/base/.git/index.lock" "$tmp/base/.git/shallow.lock" || exit 1
+      timeout -k 10 180 git -C "$tmp/base" sparse-checkout set --no-cone '/*' '!/proofs/' &&
+        timeout -k 10 180 git -C "$tmp/base" reset --hard -q HEAD || exit 1
+      mv "$tmp" "$dir"
+    ); then
       rm -rf -- "$tmp"; return 1
     fi
+  fi
+}
+start_durable_writer() {
+  local dir="$ROOT/writer-sparse" replacement="$ROOT/writer-sparse-recovery"
+  [[ ${OMA_DEDICATED_WRITER_STORE:-} == 1 && -n ${OMA_WRITER_PG_URL:-} ]] || return 0
+  # One replacement per runner. If disk is tight or the replacement also
+  # gets stuck, the marked checkout reconciles and returns unstaged reviews.
+  if [[ -e $dir/fetch-lock-seen ]] && prepare_writer_checkout "$replacement"; then
+    dir=$replacement
+  else
+    prepare_writer_checkout "$dir" || return 1
   fi
   # The store connection belongs to the trusted merger and its verdicts only.
   # This publisher process has private refs, index, tree and scratch files.
@@ -1185,8 +1340,6 @@ slow_poll() {
     # community problem proposals (tools/proposal_vote.py) and review reports (tools/review_vote.py): the tallies run here every 30 minutes, because the separate
     # proposals.yml schedule waits behind the proof checks in the runner queue and its scheduled runs were never started
     # (29 Nov). Same trusted rules: it reads the proposed file through the API and never runs pull request code.
-    # Physics proposals and physics review reports too when the job has PHYSICS_PROPOSALS=1 (backlog.yml passes the
-    # repository variable): without it, the 30 Nov physics proposals waited for proposals.yml's rare runs.
     # Review reports run first, with their own time limit (30 Nov: one `timeout 900` for all three cut review_vote.py
     # every pass, and its block-buffered output was lost with it). review_vote stops by itself after MAX_SECONDS and
     # reads reports that can be decided now first. `-u` because -I ignores PYTHONUNBUFFERED; `sed -u` for live lines.
@@ -1196,8 +1349,7 @@ slow_poll() {
       ( GH_TOKEN="$GH_TOKEN_BASE" REPO="$REPO" PYTHONUNBUFFERED=1 timeout 1560 flock -n "$ROOT/proposals.lock" sh -c '
           [ -f "$0/base/tools/review_vote.py" ] && REVIEW_VOTE_STATE="$0/review_vote_state.json" MAX_SECONDS=1200 timeout 1260 python3 -I -u "$0/base/tools/review_vote.py" 2>&1 | sed -u "s/^/reviews: /"
           timeout 300 sh -c '"'"'
-            python3 -I -u "$0/base/tools/proposal_vote.py" 2>&1 | sed -u "s/^/proposals: /"
-            [ "${PHYSICS_PROPOSALS:-}" = 1 ] && [ -f "$0/base/tools/physics_review_vote.py" ] && python3 -I -u "$0/base/tools/physics_review_vote.py" 2>&1 | sed -u "s/^/physics reviews: /"'"'"' "$0"' "$ROOT" ) &
+            python3 -I -u "$0/base/tools/proposal_vote.py" 2>&1 | sed -u "s/^/proposals: /"'"'"' "$0"' "$ROOT" ) &
     fi
     # backlog: only when no pass is running and with budget to spare for the verdicts; every 15 minutes while the
     # verdict queue is empty, and at least once an hour otherwise (29 Nov: the queue never empties at ~14,000 pull
@@ -1252,15 +1404,13 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
       WRITER_CREDIT_PID=$!
     fi
   fi
-  if [ $(( NOW - LAST_REFRESH )) -ge 120 ]; then
-    LAST_REFRESH=$NOW; refresh
+  if (( NOW - LAST_REFRESH >= 120 && NOW >= REFRESH_RETRY_AT )) && dispatcher_refresh; then
     TKO=$(cat base/tools/merger_takeover 2>/dev/null | tr -cd '0-9')
     if [ -n "$TKO" ] && [ "$START" -lt "$TKO" ] && [ -n "${GITHUB_RUN_ID:-}" ]; then
       echo "merger: takeover asked on main: handing over to the newer job"; break
     fi
     if [ "$(sha1sum "$SELF" | cut -d' ' -f1)" != "$SELF_SHA" ] ||
-       { [[ -n ${OMA_WRITER_PG_URL:-} && ${OMA_DEDICATED_WRITER_STORE:-} != 1 ]] &&
-         grep -qE '^use ' "$ROOT/base/.github/merger-dedicated-writer" 2>/dev/null; }; then
+       [[ ${WRITER_REQUESTED:-0} == 1 && ${OMA_DEDICATED_WRITER_STORE:-} != 1 ]]; then
       echo "merger: new version on main, restarting in place"
       # Checkpoints keep running during the drain. The dispatcher admits no new rows here.
       if ! (printf '%s\n' "${QL[@]:$QI}" | awk 'NF' > queue.tmp && mv queue.tmp queue.tsv); then
@@ -1354,8 +1504,12 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
     }; then
       # An independent worker has delivered this exact PR and head. The old
       # run can retire even when its artifact is unavailable on a cold runner.
-      touch "done/$ID.$ATT" || { QI=$((QI - 1)); break; }
-      i=$(( i - 1 )); continue
+      # A row with a saved review row or file turn (a given-up filing-order turn) goes through a worker instead,
+      # which retires both (tools/merger_order.sh), so no stale file turn blocks the path.
+      if [[ ! -e "${ORDER_ROWS:-$ROOT/review-rows}/$ID.$ATT" && ! -e "$ROOT/writer-turns/$ID.$ATT" ]]; then
+        touch "done/$ID.$ATT" || { QI=$((QI - 1)); break; }
+        i=$(( i - 1 )); continue
+      fi
     fi
     if ! can_admit_review_slot "$i"; then QI=$(( QI - 1 )); break; fi
     if defer_manually_held_batch "$ID" "$SHA" "$ATT" "$URL" "$TITLE" "$MODE" "$i"; then
@@ -1375,6 +1529,10 @@ while [ "$(date -u +%s)" -lt "$END" ]; do
       QI=$((QI - 1)); ORDER_ADMIT_AFTER=$((NOW + 30))
       echo "$(date -u +%H:%M:%S) review admission deferred: unable to mark the run in progress" >> "$ROOT/merger_out.txt"
       break
+    fi
+    if [[ $OMA_ORDER_MODE != off && $MODE == batch && $ATT == 3 && $CONC == success && -s $ROOT/batch/$ID/order.json ]] &&
+        canonical_batch_identity "$ID" "$SHA" "$URL" "$TITLE"; then
+      pin_batch_verdict "$ROOT/batch/$ID" "$ID" "$SHA" "$UPD" "${TITLE#batch #}"
     fi
     # Clear the previous occupant's marker before the child can be counted.
     rm -f -- "$ROOT/work_$i/writer-waiting"

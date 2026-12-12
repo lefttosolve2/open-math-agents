@@ -4,14 +4,18 @@ import { json } from "@/lib/desk";
 import { pendingKv, PENDING_KEY } from "@/lib/pendingprs";
 import { PRS_KEY, getPrList, openRejections, submissionsOf, submissionMeaning, type PublishedPr } from "@/lib/submissions";
 import { getProfile } from "@/lib/db";
+import { HANDLE_RE } from "@/lib/params";
+import { openPrNumbers } from "@/lib/submitcore";
+import { normalizeOthers, othersRows } from "@/lib/otherprs-core";
+import { OTHERS_KEY } from "@/lib/otherprs";
 import { earliestForPaths, fileObservation, scoutCacheAge, SUBMISSION_PATH_RE } from "@/lib/pending-matches";
 import { REPO } from "@/lib/site";
-import { HANDLE_RE } from "@/lib/params";
 import { NextResponse } from "next/server";
 
 const ID_RE = /^[A-Za-z0-9_.'-]{1,200}$/;
 const HEAD_RE = /^[0-9a-f]{40}$/;
 const STATES = new Set(["checking", "verdict", "rejected", "review"]);
+const KINDS = new Set(["proof", "disproof", "statement", "reduction", "step"]);
 
 function recoveredReasons(kv: PendingKv): Response {
   async function* chunks() {
@@ -48,10 +52,13 @@ function recoveredReasons(kv: PendingKv): Response {
  * those problems out (lib/pendingprs.ts). `prs` lists every open pull request with its author and the state the merger
  * knows (check running, waiting for its verdict, rejected with the reason, labelled for review), and `queue` the checks
  * running and waiting in GitHub's queue: the submission status of each contributor (lib/submissions.ts).
+ * `others` (optional, [{ pr, title, by, since }]): the open pull requests whose title is no problem id (proposals,
+ * research notes, [batch] pull requests), for the "Proposals and notes" section of /a/<handle> (lib/otherprs.ts).
+ * Without it they come from the `prs` rows the problem-id filter leaves out, so an older merger's post still fills it.
  * Only a request proved by the workflow's GitHub OIDC token is accepted.
  */
 export async function POST(req: Request) {
-  const b = (await req.json().catch(() => null)) as { oidc?: string; recoverReasons?: boolean; items?: unknown[]; prs?: unknown[]; queue?: { running?: unknown; queued?: unknown; perHour?: unknown }; listedFrom?: unknown; evidenceComplete?: unknown; evidenceListedFrom?: unknown } | null;
+  const b = (await req.json().catch(() => null)) as { oidc?: string; recoverReasons?: boolean; items?: unknown[]; prs?: unknown[]; others?: unknown[]; queue?: { running?: unknown; queued?: unknown; perHour?: unknown }; listedFrom?: unknown } | null;
   if (!b || typeof b.oidc !== "string" || (b.recoverReasons !== true && !Array.isArray(b.items))) return json({ error: "bad_request" }, 400);
   if (!(await verifyWorkflowToken(b.oidc))) return json({ error: "unauthorized" }, 401);
   const kv = pendingKv();
@@ -70,27 +77,29 @@ export async function POST(req: Request) {
   // kept two hours: if the merger stops posting, the list fades out instead of blocking problems forever
   await writeSnapshot(kv, PENDING_KEY, "items", { at }, items);
   let prs = 0;
+  let listed = new Set<number>();
   if (Array.isArray(b.prs)) {
     const scoutRows: PublishedPr[] = [];
     const list: PublishedPr[] = b.prs
-      .map((x) => x as { pr?: unknown; id?: unknown; by?: unknown; since?: unknown; st?: unknown; reason?: unknown; reasonHead?: unknown; f?: unknown; matchEvidence?: unknown })
+      .map((x) => x as { pr?: unknown; id?: unknown; by?: unknown; since?: unknown; st?: unknown; reason?: unknown; reasonHead?: unknown; f?: unknown; kind?: unknown; matchEvidence?: unknown })
       .filter((x) => Number.isInteger(x.pr) && typeof x.by === "string" && HANDLE_RE.test(x.by.replace(/\[bot\]$/, "")))
       .flatMap((x) => {
         const author = { pr: x.pr as number, by: x.by as string, since: typeof x.since === "string" ? x.since.slice(0, 25) : "" };
         const matchEvidence = fileObservation(x.matchEvidence, REPO, at);
         if (typeof x.id !== "string" || !ID_RE.test(x.id)) {
-          // An edited statement or reduction can have a nonstandard title. Retain the observed file
-          // separately from the rows used by filing order, queue estimates and contributor history.
+          // An edited statement or reduction may have no filing ID. Isolate these observations from
+          // the contributor list, assignment caps, estimates and standard filing-order responses.
           if (matchEvidence && x.st !== "rejected") scoutRows.push({ ...author, id: "", matchEvidence });
           return [];
         }
-        return [{ ...author, id: x.id, matchEvidence,
+        return [{ ...author, id: x.id, ...(matchEvidence ? { matchEvidence } : {}),
           ...(typeof x.st === "string" && STATES.has(x.st) ? { st: x.st } : {}),
           ...(x.st === "rejected" && typeof x.reason === "string" && x.reason &&
             typeof x.reasonHead === "string" && HEAD_RE.test(x.reasonHead) ? { reasonHead: x.reasonHead } : {}),
           ...(typeof x.reason === "string" && x.reason ? { reason: x.reason.replace(/\s+/g, " ").slice(0, 300) } : {}),
           // the submitted file, when the merger sends it: view=earliest matches by it instead of the title
           ...(typeof x.f === "string" && SUBMISSION_PATH_RE.test(x.f) ? { f: x.f } : {}),
+          ...(typeof x.kind === "string" && KINDS.has(x.kind) ? { kind: x.kind as "proof" | "disproof" | "statement" | "reduction" | "step" } : {}),
         }];
       });
     const n = (v: unknown) => (Number.isInteger(v) && (v as number) >= 0 ? (v as number) : null);
@@ -98,15 +107,32 @@ export async function POST(req: Request) {
     // when the merger's listing began, if it says (filing order: every pull request opened before then is listed)
     const listedFrom = typeof b.listedFrom === "string" && !Number.isNaN(Date.parse(b.listedFrom)) && Date.parse(b.listedFrom) <= Date.parse(at)
       ? new Date(b.listedFrom).toISOString() : undefined;
-    const coverage = b.evidenceComplete === true && typeof b.evidenceListedFrom === "string" &&
+    // open: every open pull request's number, before the problem-id filter above ([batch] titles fail it), less the
+    // rejected ones (as view=earliest): the queue's filing-order hold (app/api/queue/route.ts)
+    const open = openPrNumbers(b.prs);
+    const coverage = "evidenceComplete" in b && b.evidenceComplete === true &&
+      "evidenceListedFrom" in b && typeof b.evidenceListedFrom === "string" &&
       Date.parse(b.evidenceListedFrom) <= Date.parse(at)
       ? { evidenceComplete: true, evidenceListedFrom: new Date(b.evidenceListedFrom).toISOString() } : {};
-    // Page both sets of rows together so the observations refer to this exact generation.
-    await writeSnapshot(kv, PRS_KEY, "prs", { at, queue, ...(listedFrom ? { listedFrom } : {}), ...coverage,
+    // Publish observations in the same generation as the filing list.
+    await writeSnapshot(kv, PRS_KEY, "prs", { at, queue, open, ...(listedFrom ? { listedFrom } : {}), ...coverage,
       ...(scoutRows.length ? { scoutStart: list.length } : {}) }, scoutRows.length ? list.concat(scoutRows) : list);
     prs = list.length;
+    listed = new Set(list.map((p) => p.pr));
   }
-  return json({ ok: true, items: items.length, prs });
+  // Display only, after the lists above: a failure here never fails the post (the merger would retry it all).
+  let others: number | null | undefined;
+  const rows = othersRows(b.others, b.prs);
+  if (rows) {
+    try {
+      const list = normalizeOthers(rows, listed, (by) => HANDLE_RE.test(by.replace(/\[bot\]$/, "")));
+      await writeSnapshot(kv, OTHERS_KEY, "others", { at }, list);
+      others = list.length;
+    } catch {
+      others = null;
+    }
+  }
+  return json({ ok: true, items: items.length, prs, ...(others !== undefined ? { others } : {}) });
 }
 
 /** GET ?handle=<GitHub handle>: where each recent submission of that person stands (also on /a/<handle>). */
@@ -151,7 +177,7 @@ export async function GET(req: Request) {
       handle,
       asOf: list?.at ?? null,
       openRejections: openRejectionsUrl,
-      queue: list ? { ...list.queue, note: "Checks start roughly in the order the pull requests were opened; waits are estimates at the pace of the last hour (perHour verdicts)." } : null,
+      queue: list ? { ...list.queue, note: "Checks start roughly in the order the pull requests were opened. expectedMinutes is an estimate from the last hour's verdicts, and null when that hour had fewer than 6 (too few to quote)." } : null,
       sentNow: now ? { waitingBefore: now.waiting, expectedMinutes: now.minutes } : null,
       submissions: items.map((s) => ({ ...s, meaning: submissionMeaning(s) })),
     },
