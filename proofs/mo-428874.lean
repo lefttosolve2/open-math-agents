@@ -9,11 +9,11 @@ noncomputable section
 
 /-! ### Section 1: Elementary symmetric polynomials and Vieta's bijection -/
 
-private lemma esymmVec_eq_multiset {n : ℕ} (v : Fin (n + 1) → ℂ) (i : Fin (n + 1)) :
+private lemma q1 {n : ℕ} (v : Fin (n + 1) → ℂ) (i : Fin (n + 1)) :
     esymmVec v i = (Finset.univ.val.map v).esymm (i.val + 1) :=
   MvPolynomial.aeval_esymm_eq_multiset_esymm (Fin (n + 1)) ℂ (i.val + 1) v
 
-private lemma esymmVec_perm {n : ℕ} (σ : Equiv.Perm (Fin (n + 1))) (v : Fin (n + 1) → ℂ) :
+private lemma q2 {n : ℕ} (σ : Equiv.Perm (Fin (n + 1))) (v : Fin (n + 1) → ℂ) :
     esymmVec (fun i => v (σ⁻¹ i)) = esymmVec v := by
   ext i
   change MvPolynomial.aeval (v ∘ (σ⁻¹ : Equiv.Perm (Fin (n + 1))))
@@ -23,7 +23,7 @@ private lemma esymmVec_perm {n : ℕ} (σ : Equiv.Perm (Fin (n + 1))) (v : Fin (
   congr 1
   exact MvPolynomial.esymm_isSymmetric (Fin (n + 1)) ℂ (i.val + 1) σ⁻¹
 
-private lemma esymmVec_smul {n : ℕ} (c : ℂ) (v : Fin (n + 1) → ℂ) :
+private lemma q3 {n : ℕ} (c : ℂ) (v : Fin (n + 1) → ℂ) :
     esymmVec (c • v) = wsmul c (esymmVec v) := by
   ext i
   simp only [esymmVec, wsmul, MvPolynomial.esymm, map_sum, map_prod, MvPolynomial.aeval_X,
@@ -31,7 +31,7 @@ private lemma esymmVec_smul {n : ℕ} (c : ℂ) (v : Fin (n + 1) → ℂ) :
   refine Finset.sum_congr rfl fun t ht => ?_
   rw [Finset.prod_mul_distrib, Finset.prod_const, (Finset.mem_powersetCard.mp ht).2]
 
-private lemma esymmVec_zero {n : ℕ} : esymmVec (0 : Fin (n + 1) → ℂ) = 0 := by
+private lemma q4 {n : ℕ} : esymmVec (0 : Fin (n + 1) → ℂ) = 0 := by
   ext i
   simp only [esymmVec, MvPolynomial.esymm, map_sum, map_prod, MvPolynomial.aeval_X,
     Pi.zero_apply]
@@ -41,17 +41,17 @@ private lemma esymmVec_zero {n : ℕ} : esymmVec (0 : Fin (n + 1) → ℂ) = 0 :
   rcases hne with ⟨j, hj⟩
   exact Finset.prod_eq_zero hj rfl
 
-private def polyOfRoots {n : ℕ} (v : Fin (n + 1) → ℂ) : Polynomial ℂ :=
+private def q5 {n : ℕ} (v : Fin (n + 1) → ℂ) : Polynomial ℂ :=
   ((Finset.univ.val.map v).map fun r => Polynomial.X - Polynomial.C r).prod
 
-private lemma polyOfRoots_roots {n : ℕ} (v : Fin (n + 1) → ℂ) :
-    (polyOfRoots v).roots = Finset.univ.val.map v :=
+private lemma q6 {n : ℕ} (v : Fin (n + 1) → ℂ) :
+    (q5 v).roots = Finset.univ.val.map v :=
   Polynomial.roots_multiset_prod_X_sub_C _
 
-private lemma polyOfRoots_coeff {n : ℕ} (v : Fin (n + 1) → ℂ) :
-    (polyOfRoots v).coeff (n + 1) = 1 ∧
-    (∀ i : Fin (n + 1), (polyOfRoots v).coeff (n - i.val) = (-1) ^ (i.val + 1) * esymmVec v i) ∧
-    (∀ k : ℕ, n + 1 < k → (polyOfRoots v).coeff k = 0) := by
+private lemma q7 {n : ℕ} (v : Fin (n + 1) → ℂ) :
+    (q5 v).coeff (n + 1) = 1 ∧
+    (∀ i : Fin (n + 1), (q5 v).coeff (n - i.val) = (-1) ^ (i.val + 1) * esymmVec v i) ∧
+    (∀ k : ℕ, n + 1 < k → (q5 v).coeff k = 0) := by
   have hcard : Multiset.card (Finset.univ.val.map v) = n + 1 := by
     rw [Multiset.card_map, ← Finset.card_def, Finset.card_univ, Fintype.card_fin]
   refine ⟨?_, ?_, ?_⟩
@@ -63,25 +63,25 @@ private lemma polyOfRoots_coeff {n : ℕ} (v : Fin (n + 1) → ℂ) :
     have hle : n - i.val ≤ Multiset.card (Finset.univ.val.map v) := by omega
     have h := Multiset.prod_X_sub_C_coeff (Finset.univ.val.map v) hle
     have hsub : n + 1 - (n - i.val) = i.val + 1 := by omega
-    rw [hcard, hsub, ← esymmVec_eq_multiset] at h
+    rw [hcard, hsub, ← q1] at h
     exact h
   · intro k hk
     apply Polynomial.coeff_eq_zero_of_natDegree_lt
-    have hdeg : (polyOfRoots v).natDegree ≤ n + 1 := by
-      have h1 : (polyOfRoots v).natDegree =
+    have hdeg : (q5 v).natDegree ≤ n + 1 := by
+      have h1 : (q5 v).natDegree =
           ((Finset.univ.val.map v).map fun r => (Polynomial.X - Polynomial.C r : Polynomial ℂ)).card := by
-        rw [polyOfRoots, Polynomial.natDegree_multiset_prod_X_sub_C_eq_card]
+        rw [q5, Polynomial.natDegree_multiset_prod_X_sub_C_eq_card]
         simp
       rw [h1, Multiset.card_map, hcard]
     omega
 
-private lemma polyOfRoots_eq_iff {n : ℕ} (u v : Fin (n + 1) → ℂ) :
-    polyOfRoots u = polyOfRoots v ↔ esymmVec u = esymmVec v := by
+private lemma q8 {n : ℕ} (u v : Fin (n + 1) → ℂ) :
+    q5 u = q5 v ↔ esymmVec u = esymmVec v := by
   constructor
   · intro h
     ext i
-    have h1 := (polyOfRoots_coeff u).2.1 i
-    have h2 := (polyOfRoots_coeff v).2.1 i
+    have h1 := (q7 u).2.1 i
+    have h2 := (q7 v).2.1 i
     rw [h] at h1
     have heq : (-1 : ℂ) ^ (i.val + 1) * esymmVec u i = (-1 : ℂ) ^ (i.val + 1) * esymmVec v i :=
       h1.symm.trans h2
@@ -92,17 +92,17 @@ private lemma polyOfRoots_eq_iff {n : ℕ} (u v : Fin (n + 1) → ℂ) :
     rcases lt_trichotomy k (n + 1) with hlt | rfl | hgt
     · let i : Fin (n + 1) := ⟨n - k, by omega⟩
       have hk : n - i.val = k := by simp [i]; omega
-      rw [← hk, (polyOfRoots_coeff u).2.1 i, (polyOfRoots_coeff v).2.1 i, h]
-    · rw [(polyOfRoots_coeff u).1, (polyOfRoots_coeff v).1]
-    · rw [(polyOfRoots_coeff u).2.2 k hgt, (polyOfRoots_coeff v).2.2 k hgt]
+      rw [← hk, (q7 u).2.1 i, (q7 v).2.1 i, h]
+    · rw [(q7 u).1, (q7 v).1]
+    · rw [(q7 u).2.2 k hgt, (q7 v).2.2 k hgt]
 
-private lemma esymmVec_ne_zero {n : ℕ} {v : Fin (n + 1) → ℂ} (hv : v ≠ 0) :
+private lemma q9 {n : ℕ} {v : Fin (n + 1) → ℂ} (hv : v ≠ 0) :
     esymmVec v ≠ 0 := by
   intro h0
-  have hP : polyOfRoots v = polyOfRoots (0 : Fin (n + 1) → ℂ) :=
-    (polyOfRoots_eq_iff v 0).mpr (h0.trans esymmVec_zero.symm)
+  have hP : q5 v = q5 (0 : Fin (n + 1) → ℂ) :=
+    (q8 v 0).mpr (h0.trans q4.symm)
   have hroots : Finset.univ.val.map v = Finset.univ.val.map (0 : Fin (n + 1) → ℂ) := by
-    rw [← polyOfRoots_roots v, ← polyOfRoots_roots 0, hP]
+    rw [← q6 v, ← q6 0, hP]
   apply hv
   ext j
   have hmem : v j ∈ Finset.univ.val.map (0 : Fin (n + 1) → ℂ) := by
@@ -111,7 +111,7 @@ private lemma esymmVec_ne_zero {n : ℕ} {v : Fin (n + 1) → ℂ} (hv : v ≠ 0
   rcases Multiset.mem_map.mp hmem with ⟨_, _, hxj⟩
   exact hxj.symm
 
-private lemma exists_perm_of_map_eq {n : ℕ} (u v : Fin (n + 1) → ℂ)
+private lemma q10 {n : ℕ} (u v : Fin (n + 1) → ℂ)
     (h : Finset.univ.val.map u = Finset.univ.val.map v) :
     ∃ σ : Equiv.Perm (Fin (n + 1)), ∀ i, v (σ⁻¹ i) = u i := by
   classical
@@ -141,7 +141,7 @@ private lemma exists_perm_of_map_eq {n : ℕ} (u v : Fin (n + 1) → ℂ)
   simp only [e, Equiv.trans_apply, hsymm, Equiv.sigmaCongrRight_apply, Equiv.sigmaFiberEquiv_apply]
   exact (Fintype.equivOfCardEq (hcard (u i)) ⟨i, rfl⟩).2
 
-private lemma esymmVec_surjective {n : ℕ} (w : Fin (n + 1) → ℂ) :
+private lemma q11 {n : ℕ} (w : Fin (n + 1) → ℂ) :
     ∃ v : Fin (n + 1) → ℂ, esymmVec v = w := by
   let S : Polynomial ℂ :=
     ∑ i : Fin (n + 1), Polynomial.C ((-1 : ℂ) ^ (i.val + 1) * w i) * Polynomial.X ^ (n - i.val)
@@ -181,7 +181,7 @@ private lemma esymmVec_surjective {n : ℕ} (w : Fin (n + 1) → ℂ) :
   have hvieta := Polynomial.coeff_eq_esymm_roots_of_splits hQ_splits (k := n - i.val) (by omega)
   rw [hQ_monic.leadingCoeff, one_mul, hQ_deg, ← hmap_v] at hvieta
   have hsub : n + 1 - (n - i.val) = i.val + 1 := by omega
-  rw [hsub, ← esymmVec_eq_multiset] at hvieta
+  rw [hsub, ← q1] at hvieta
   have hQ_coeff : Q.coeff (n - i.val) = (-1 : ℂ) ^ (i.val + 1) * w i := by
     simp only [Q, S, Polynomial.coeff_add, Polynomial.coeff_X_pow, Polynomial.finsetSum_coeff,
       Polynomial.coeff_C_mul_X_pow]
@@ -202,7 +202,7 @@ private lemma esymmVec_surjective {n : ℕ} (w : Fin (n + 1) → ℂ) :
 
 /-! ### Section 2: Compactness, Hausdorffness, and Homeomorphism -/
 
-private lemma compactSpace_projSpace (n : ℕ) : CompactSpace (ProjSpace n) := by
+private lemma q12 (n : ℕ) : CompactSpace (ProjSpace n) := by
   refine ⟨?_⟩
   let S : Set (Fin (n + 1) → ℂ) := Metric.sphere 0 1
   have hS : IsCompact S := isCompact_sphere (0 : Fin (n + 1) → ℂ) 1
@@ -231,29 +231,29 @@ private lemma compactSpace_projSpace (n : ℕ) : CompactSpace (ProjSpace n) := b
   have : CompactSpace S := isCompact_iff_compactSpace.mp hS
   exact isCompact_range hf_cont
 
-private lemma compactSpace_projSymQuot (n : ℕ) : CompactSpace (ProjSymQuot n) := by
-  have : CompactSpace (ProjSpace n) := compactSpace_projSpace n
+private lemma q13 (n : ℕ) : CompactSpace (ProjSymQuot n) := by
+  have : CompactSpace (ProjSpace n) := q12 n
   exact Quotient.compactSpace
 
-private def weightedDegree (n : ℕ) : ℕ := (n + 1).factorial
+private def q14 (n : ℕ) : ℕ := (n + 1).factorial
 
-private def weightedExp (n : ℕ) (i : Fin (n + 1)) : ℕ :=
-  weightedDegree n / (i.val + 1)
+private def q15 (n : ℕ) (i : Fin (n + 1)) : ℕ :=
+  q14 n / (i.val + 1)
 
-private lemma weightedExp_mul (n : ℕ) (i : Fin (n + 1)) :
-    (i.val + 1) * weightedExp n i = weightedDegree n :=
+private lemma q16 (n : ℕ) (i : Fin (n + 1)) :
+    (i.val + 1) * q15 n i = q14 n :=
   Nat.mul_div_cancel' (Nat.dvd_factorial (Nat.succ_pos i.val) i.isLt)
 
-private lemma weightedDegree_pos (n : ℕ) : 0 < weightedDegree n :=
+private lemma q17 (n : ℕ) : 0 < q14 n :=
   Nat.factorial_pos (n + 1)
 
-private def wnorm {n : ℕ} (w : Fin (n + 1) → ℂ) : ℝ :=
-  ∑ i : Fin (n + 1), ‖w i‖ ^ weightedExp n i
+private def q18 {n : ℕ} (w : Fin (n + 1) → ℂ) : ℝ :=
+  ∑ i : Fin (n + 1), ‖w i‖ ^ q15 n i
 
-private lemma continuous_wnorm (n : ℕ) : Continuous (wnorm (n := n)) :=
-  continuous_finsetSum _ fun i _ => ((continuous_apply i).norm).pow (weightedExp n i)
+private lemma q19 (n : ℕ) : Continuous (q18 (n := n)) :=
+  continuous_finsetSum _ fun i _ => ((continuous_apply i).norm).pow (q15 n i)
 
-private lemma wnorm_pos {n : ℕ} {w : Fin (n + 1) → ℂ} (hw : w ≠ 0) : 0 < wnorm w := by
+private lemma q20 {n : ℕ} {w : Fin (n + 1) → ℂ} (hw : w ≠ 0) : 0 < q18 w := by
   have hex : ∃ i : Fin (n + 1), w i ≠ 0 := by
     by_contra hall
     push Not at hall
@@ -262,21 +262,21 @@ private lemma wnorm_pos {n : ℕ} {w : Fin (n + 1) → ℂ} (hw : w ≠ 0) : 0 <
   refine Finset.sum_pos' (fun i _ => pow_nonneg (norm_nonneg _) _) ?_
   exact ⟨i₀, Finset.mem_univ i₀, pow_pos (norm_pos_iff.mpr hi₀) _⟩
 
-private lemma wnorm_wsmul {n : ℕ} (c : ℂ) (w : Fin (n + 1) → ℂ) :
-    wnorm (wsmul c w) = ‖c‖ ^ weightedDegree n * wnorm w := by
-  simp only [wnorm, wsmul, norm_mul, norm_pow, mul_pow, ← pow_mul, weightedExp_mul,
+private lemma q21 {n : ℕ} (c : ℂ) (w : Fin (n + 1) → ℂ) :
+    q18 (wsmul c w) = ‖c‖ ^ q14 n * q18 w := by
+  simp only [q18, wsmul, norm_mul, norm_pow, mul_pow, ← pow_mul, q16,
     Finset.mul_sum]
 
-private lemma wsmul_wsmul {n : ℕ} (c₁ c₂ : ℂ) (w : Fin (n + 1) → ℂ) :
+private lemma q22 {n : ℕ} (c₁ c₂ : ℂ) (w : Fin (n + 1) → ℂ) :
     wsmul c₁ (wsmul c₂ w) = wsmul (c₁ * c₂) w := by
   ext i
   simp only [wsmul, mul_pow, mul_assoc]
 
-private lemma wsmul_one {n : ℕ} (w : Fin (n + 1) → ℂ) : wsmul 1 w = w := by
+private lemma q23 {n : ℕ} (w : Fin (n + 1) → ℂ) : wsmul 1 w = w := by
   ext i
   simp [wsmul]
 
-private lemma isometry_wsmul_of_norm_one {n : ℕ} {ζ : ℂ} (hζ : ‖ζ‖ = 1) :
+private lemma q24 {n : ℕ} {ζ : ℂ} (hζ : ‖ζ‖ = 1) :
     Isometry (wsmul (n := n) ζ) := by
   refine Isometry.of_dist_eq fun x y => ?_
   simp only [dist_eq_norm, Pi.norm_def]
@@ -285,54 +285,54 @@ private lemma isometry_wsmul_of_norm_one {n : ℕ} {ζ : ℂ} (hζ : ‖ζ‖ = 
   have hζnn : ‖ζ‖₊ = 1 := NNReal.eq hζ
   simp [wsmul, ← mul_sub, hζnn]
 
-private def normW {n : ℕ} (w : { v : Fin (n + 1) → ℂ // v ≠ 0 }) : Fin (n + 1) → ℂ :=
-  wsmul (((wnorm w.1) ^ (-(1 / (weightedDegree n : ℝ))) : ℝ) : ℂ) w.1
+private def q25 {n : ℕ} (w : { v : Fin (n + 1) → ℂ // v ≠ 0 }) : Fin (n + 1) → ℂ :=
+  wsmul (((q18 w.1) ^ (-(1 / (q14 n : ℝ))) : ℝ) : ℂ) w.1
 
-private lemma continuous_normW (n : ℕ) : Continuous (normW (n := n)) := by
+private lemma q26 (n : ℕ) : Continuous (q25 (n := n)) := by
   refine continuous_pi fun i => Continuous.mul ?_ ((continuous_apply i).comp continuous_subtype_val)
   refine (Complex.continuous_ofReal.comp ?_).pow (i.val + 1)
-  refine ((continuous_wnorm n).comp continuous_subtype_val).rpow_const fun w => ?_
-  exact Or.inl (ne_of_gt (wnorm_pos w.2))
+  refine ((q19 n).comp continuous_subtype_val).rpow_const fun w => ?_
+  exact Or.inl (ne_of_gt (q20 w.2))
 
-private lemma normW_wsmul {n : ℕ} (c : ℂˣ) (w : { v : Fin (n + 1) → ℂ // v ≠ 0 })
+private lemma q27 {n : ℕ} (c : ℂˣ) (w : { v : Fin (n + 1) → ℂ // v ≠ 0 })
     (hcw : wsmul (c : ℂ) w.1 ≠ 0) :
-    normW ⟨wsmul (c : ℂ) w.1, hcw⟩ = wsmul ((c : ℂ) / (‖(c : ℂ)‖ : ℂ)) (normW w) := by
-  have hDpos : (weightedDegree n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (ne_of_gt (weightedDegree_pos n))
-  have hwpos : 0 < wnorm w.1 := wnorm_pos w.2
+    q25 ⟨wsmul (c : ℂ) w.1, hcw⟩ = wsmul ((c : ℂ) / (‖(c : ℂ)‖ : ℂ)) (q25 w) := by
+  have hDpos : (q14 n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (ne_of_gt (q17 n))
+  have hwpos : 0 < q18 w.1 := q20 w.2
   have hrpow :
-      (wnorm (wsmul (c : ℂ) w.1)) ^ (-(1 / (weightedDegree n : ℝ))) =
-        ‖(c : ℂ)‖⁻¹ * (wnorm w.1) ^ (-(1 / (weightedDegree n : ℝ))) := by
-    rw [wnorm_wsmul, Real.mul_rpow (pow_nonneg (norm_nonneg _) _) (le_of_lt hwpos)]
+      (q18 (wsmul (c : ℂ) w.1)) ^ (-(1 / (q14 n : ℝ))) =
+        ‖(c : ℂ)‖⁻¹ * (q18 w.1) ^ (-(1 / (q14 n : ℝ))) := by
+    rw [q21, Real.mul_rpow (pow_nonneg (norm_nonneg _) _) (le_of_lt hwpos)]
     congr 1
     rw [← Real.rpow_natCast, ← Real.rpow_mul (norm_nonneg _)]
-    have hexp : (weightedDegree n : ℝ) * -(1 / (weightedDegree n : ℝ)) = -1 := by
+    have hexp : (q14 n : ℝ) * -(1 / (q14 n : ℝ)) = -1 := by
       field_simp [hDpos]
     rw [hexp, Real.rpow_neg_one]
-  simp only [normW, hrpow, wsmul_wsmul]
+  simp only [q25, hrpow, q22]
   congr 1
   push_cast
   rw [div_eq_mul_inv]
   ring
 
-private lemma t2Space_weightedProj (n : ℕ) : T2Space (WeightedProj n) := by
+private lemma q28 (n : ℕ) : T2Space (WeightedProj n) := by
   refine ⟨fun x y hxy => ?_⟩
   rcases Quotient.exists_rep x with ⟨u, rfl⟩
   rcases Quotient.exists_rep y with ⟨v, rfl⟩
   let O : Set (Fin (n + 1) → ℂ) :=
-    Set.range (fun z : Circle => wsmul (z : ℂ) (normW u))
-  have hO_cont : Continuous (fun z : Circle => wsmul (z : ℂ) (normW u)) :=
+    Set.range (fun z : Circle => wsmul (z : ℂ) (q25 u))
+  have hO_cont : Continuous (fun z : Circle => wsmul (z : ℂ) (q25 u)) :=
     continuous_pi fun i =>
       ((continuous_subtype_val.pow (i.val + 1)).mul continuous_const)
   have hO_closed : IsClosed O := (isCompact_range hO_cont).isClosed
-  have hO_nonempty : O.Nonempty := ⟨normW u, 1, by simp [wsmul_one]⟩
-  let f : { w : Fin (n + 1) → ℂ // w ≠ 0 } → ℝ := fun w => Metric.infDist (normW w) O
+  have hO_nonempty : O.Nonempty := ⟨q25 u, 1, by simp [q23]⟩
+  let f : { w : Fin (n + 1) → ℂ // w ≠ 0 } → ℝ := fun w => Metric.infDist (q25 w) O
   have hf_inv : ∀ a b : { w : Fin (n + 1) → ℂ // w ≠ 0 },
       weightedProjSetoid n a b → f a = f b := by
     rintro ⟨a, ha⟩ ⟨b, hb⟩ ⟨c, hc⟩
     have ha_eq : (⟨a, ha⟩ : { w : Fin (n + 1) → ℂ // w ≠ 0 }) =
         ⟨wsmul (c : ℂ) b, hc.symm ▸ ha⟩ := Subtype.ext hc.symm
     dsimp only [f]
-    rw [ha_eq, normW_wsmul c ⟨b, hb⟩]
+    rw [ha_eq, q27 c ⟨b, hb⟩]
     let ζ : ℂ := (c : ℂ) / (‖(c : ℂ)‖ : ℂ)
     have hζ_norm : ‖ζ‖ = 1 := by
       simp only [ζ, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_norm]
@@ -344,37 +344,37 @@ private lemma t2Space_weightedProj (n : ℕ) : T2Space (WeightedProj n) := by
       constructor
       · rintro ⟨_, ⟨z, rfl⟩, rfl⟩
         refine ⟨ζc * z, ?_⟩
-        rw [wsmul_wsmul]
+        rw [q22]
         rfl
       · rintro ⟨z, rfl⟩
-        refine ⟨wsmul ((ζc⁻¹ * z : Circle) : ℂ) (normW u), ⟨ζc⁻¹ * z, rfl⟩, ?_⟩
-        rw [wsmul_wsmul]
+        refine ⟨wsmul ((ζc⁻¹ * z : Circle) : ℂ) (q25 u), ⟨ζc⁻¹ * z, rfl⟩, ?_⟩
+        rw [q22]
         have hmul : ζ * ((ζc⁻¹ * z : Circle) : ℂ) = (z : ℂ) := by
           have h1 : (ζc : ℂ) * ((ζc⁻¹ * z : Circle) : ℂ) = ((ζc * (ζc⁻¹ * z) : Circle) : ℂ) := rfl
           change (ζc : ℂ) * ((ζc⁻¹ * z : Circle) : ℂ) = (z : ℂ)
           rw [h1, mul_inv_cancel_left]
         rw [hmul]
     calc
-      Metric.infDist (wsmul ζ (normW ⟨b, hb⟩)) O
-          = Metric.infDist (wsmul ζ (normW ⟨b, hb⟩)) (wsmul ζ '' O) := by rw [hO_img]
-      _ = Metric.infDist (normW ⟨b, hb⟩) O :=
-          Metric.infDist_image (isometry_wsmul_of_norm_one hζ_norm)
+      Metric.infDist (wsmul ζ (q25 ⟨b, hb⟩)) O
+          = Metric.infDist (wsmul ζ (q25 ⟨b, hb⟩)) (wsmul ζ '' O) := by rw [hO_img]
+      _ = Metric.infDist (q25 ⟨b, hb⟩) O :=
+          Metric.infDist_image (q24 hζ_norm)
   let F : WeightedProj n → ℝ := Quotient.lift f hf_inv
   have hF_cont : Continuous F :=
-    ((Metric.continuous_infDist_pt O).comp (continuous_normW n)).quotient_lift hf_inv
+    ((Metric.continuous_infDist_pt O).comp (q26 n)).quotient_lift hf_inv
   have hFu : F (Quotient.mk (weightedProjSetoid n) u) = 0 := by
-    change Metric.infDist (normW u) O = 0
-    exact Metric.infDist_zero_of_mem ⟨1, by simp [wsmul_one]⟩
-  have hv_notMem : normW v ∉ O := by
+    change Metric.infDist (q25 u) O = 0
+    exact Metric.infDist_zero_of_mem ⟨1, by simp [q23]⟩
+  have hv_notMem : q25 v ∉ O := by
     rintro ⟨z, hz⟩
     apply hxy
     apply Quotient.sound
-    let rv : ℝ := (wnorm v.1) ^ (-(1 / (weightedDegree n : ℝ)))
-    let ru : ℝ := (wnorm u.1) ^ (-(1 / (weightedDegree n : ℝ)))
+    let rv : ℝ := (q18 v.1) ^ (-(1 / (q14 n : ℝ)))
+    let ru : ℝ := (q18 u.1) ^ (-(1 / (q14 n : ℝ)))
     have hrv_ne : (rv : ℂ) ≠ 0 := by
-      exact_mod_cast ne_of_gt (Real.rpow_pos_of_pos (wnorm_pos v.2) _)
+      exact_mod_cast ne_of_gt (Real.rpow_pos_of_pos (q20 v.2) _)
     have hru_ne : (ru : ℂ) ≠ 0 := by
-      exact_mod_cast ne_of_gt (Real.rpow_pos_of_pos (wnorm_pos u.2) _)
+      exact_mod_cast ne_of_gt (Real.rpow_pos_of_pos (q20 u.2) _)
     have hz_ne : (z : ℂ) ≠ 0 := by
       intro h0
       have h1 : ‖(z : ℂ)‖ = 1 := mem_sphere_zero_iff_norm.mp z.2
@@ -384,10 +384,10 @@ private lemma t2Space_weightedProj (n : ℕ) : T2Space (WeightedProj n) := by
     have hc_ne : cval ≠ 0 := mul_ne_zero (inv_ne_zero (mul_ne_zero hz_ne hru_ne)) hrv_ne
     refine ⟨Units.mk0 cval hc_ne, ?_⟩
     have h1 : wsmul (rv : ℂ) v.1 = wsmul ((z : ℂ) * (ru : ℂ)) u.1 := by
-      simpa [normW, rv, ru, wsmul_wsmul] using hz.symm
+      simpa [q25, rv, ru, q22] using hz.symm
     have h2 := congrArg (wsmul (((z : ℂ) * (ru : ℂ))⁻¹)) h1
-    simp only [wsmul_wsmul] at h2
-    rw [inv_mul_cancel₀ (mul_ne_zero hz_ne hru_ne), wsmul_one] at h2
+    simp only [q22] at h2
+    rw [inv_mul_cancel₀ (mul_ne_zero hz_ne hru_ne), q23] at h2
     exact h2
   have hFv_pos : 0 < F (Quotient.mk (weightedProjSetoid n) v) :=
     (hO_closed.notMem_iff_infDist_pos hO_nonempty).mp hv_notMem
@@ -397,7 +397,7 @@ private lemma t2Space_weightedProj (n : ℕ) : T2Space (WeightedProj n) := by
   exact ⟨F ⁻¹' U, F ⁻¹' V, hU.preimage hF_cont, hV.preimage hF_cont, huU, hvV,
     hdisj.preimage F⟩
 
-private lemma continuous_esymmVec (n : ℕ) : Continuous (esymmVec (n := n)) := by
+private lemma q29 (n : ℕ) : Continuous (esymmVec (n := n)) := by
   refine continuous_pi fun i => ?_
   have hfun : (fun v : Fin (n + 1) → ℂ => esymmVec v i) =
       fun v => ∑ t ∈ Finset.powersetCard (i.val + 1) Finset.univ, ∏ j ∈ t, v j := by
@@ -407,19 +407,19 @@ private lemma continuous_esymmVec (n : ℕ) : Continuous (esymmVec (n := n)) := 
   exact continuous_finsetSum _ fun t _ =>
     continuous_finsetProd _ fun j _ => continuous_apply j
 
-private def esymmProjMap (n : ℕ) : ProjSpace n → WeightedProj n :=
+private def q30 (n : ℕ) : ProjSpace n → WeightedProj n :=
   Quotient.lift
-    (fun v => toWeightedProj ⟨esymmVec v.1, esymmVec_ne_zero v.2⟩)
+    (fun v => toWeightedProj ⟨esymmVec v.1, q9 v.2⟩)
     (by
       rintro ⟨u, hu⟩ ⟨v, hv⟩ ⟨c, hc⟩
       apply Quotient.sound
       refine ⟨c, ?_⟩
       have hcu : (c : ℂ) • v = u := hc
       change wsmul (c : ℂ) (esymmVec v) = esymmVec u
-      rw [← hcu, esymmVec_smul])
+      rw [← hcu, q3])
 
-private def esymmQuotMap (n : ℕ) : ProjSymQuot n → WeightedProj n :=
-  Quotient.lift (esymmProjMap n)
+private def q31 (n : ℕ) : ProjSymQuot n → WeightedProj n :=
+  Quotient.lift (q30 n)
     (by
       intro x y ⟨σ, hσ⟩
       rw [← hσ]
@@ -427,14 +427,14 @@ private def esymmQuotMap (n : ℕ) : ProjSymQuot n → WeightedProj n :=
       change toWeightedProj ⟨esymmVec (fun i => v.1 (σ⁻¹ i)), _⟩ =
         toWeightedProj ⟨esymmVec v.1, _⟩
       congr 1
-      exact Subtype.ext (esymmVec_perm σ v.1))
+      exact Subtype.ext (q2 σ v.1))
 
-private lemma continuous_esymmQuotMap (n : ℕ) : Continuous (esymmQuotMap n) := by
+private lemma q32 (n : ℕ) : Continuous (q31 n) := by
   refine Continuous.quotient_lift ?_ _
   refine Continuous.quotient_lift ?_ _
-  exact continuous_quotient_mk'.comp (((continuous_esymmVec n).comp continuous_subtype_val).subtype_mk _)
+  exact continuous_quotient_mk'.comp (((q29 n).comp continuous_subtype_val).subtype_mk _)
 
-private lemma bijective_esymmQuotMap (n : ℕ) : Function.Bijective (esymmQuotMap n) := by
+private lemma q33 (n : ℕ) : Function.Bijective (q31 n) := by
   constructor
   · intro x y hxy
     rcases Quotient.exists_rep x with ⟨px, rfl⟩
@@ -442,16 +442,16 @@ private lemma bijective_esymmQuotMap (n : ℕ) : Function.Bijective (esymmQuotMa
     rcases Quotient.exists_rep px with ⟨u, rfl⟩
     rcases Quotient.exists_rep py with ⟨v, rfl⟩
     have hrel : weightedProjSetoid n
-        ⟨esymmVec u.1, esymmVec_ne_zero u.2⟩
-        ⟨esymmVec v.1, esymmVec_ne_zero v.2⟩ := Quotient.exact hxy
+        ⟨esymmVec u.1, q9 u.2⟩
+        ⟨esymmVec v.1, q9 v.2⟩ := Quotient.exact hxy
     rcases hrel with ⟨c, hc⟩
     have heq_esymm : esymmVec ((c : ℂ) • v.1) = esymmVec u.1 := by
-      rw [esymmVec_smul, hc]
-    have hpoly : polyOfRoots ((c : ℂ) • v.1) = polyOfRoots u.1 :=
-      (polyOfRoots_eq_iff _ _).mpr heq_esymm
+      rw [q3, hc]
+    have hpoly : q5 ((c : ℂ) • v.1) = q5 u.1 :=
+      (q8 _ _).mpr heq_esymm
     have hroots : Finset.univ.val.map ((c : ℂ) • v.1) = Finset.univ.val.map u.1 := by
-      rw [← polyOfRoots_roots, ← polyOfRoots_roots, hpoly]
-    rcases exists_perm_of_map_eq ((c : ℂ) • v.1) u.1 hroots with ⟨σ, hσ⟩
+      rw [← q6, ← q6, hpoly]
+    rcases q10 ((c : ℂ) • v.1) u.1 hroots with ⟨σ, hσ⟩
     apply Quotient.sound
     refine ⟨σ⁻¹, ?_⟩
     change Quotient.mk (projectivizationSetoid ℂ (Fin (n + 1) → ℂ))
@@ -469,25 +469,25 @@ private lemma bijective_esymmQuotMap (n : ℕ) : Function.Bijective (esymmQuotMa
     rw [hi, ← mul_assoc, Units.val_inv_eq_inv_val, inv_mul_cancel₀ c.ne_zero, one_mul]
   · intro z
     rcases Quotient.exists_rep z with ⟨w, rfl⟩
-    rcases esymmVec_surjective w.1 with ⟨v, hv⟩
+    rcases q11 w.1 with ⟨v, hv⟩
     have hv_ne : v ≠ 0 := by
       intro h0
-      rw [h0, esymmVec_zero] at hv
+      rw [h0, q4] at hv
       exact w.2 hv.symm
     refine ⟨toProjSymQuot ⟨v, hv_ne⟩, ?_⟩
-    change toWeightedProj ⟨esymmVec v, esymmVec_ne_zero hv_ne⟩ = toWeightedProj w
+    change toWeightedProj ⟨esymmVec v, q9 hv_ne⟩ = toWeightedProj w
     congr 1
     exact Subtype.ext hv
 
-private def esymmHomeomorph (n : ℕ) : ProjSymQuot n ≃ₜ WeightedProj n :=
-  haveI := compactSpace_projSymQuot n
-  haveI := t2Space_weightedProj n
-  (continuous_esymmQuotMap n).homeoOfEquivCompactToT2
-    (f := Equiv.ofBijective (esymmQuotMap n) (bijective_esymmQuotMap n))
+private def q34 (n : ℕ) : ProjSymQuot n ≃ₜ WeightedProj n :=
+  haveI := q13 n
+  haveI := q28 n
+  (q32 n).homeoOfEquivCompactToT2
+    (f := Equiv.ofBijective (q31 n) (q33 n))
 
 /-! ### Section 3: Graded ring of invariants isomorphism -/
 
-private lemma esymm_isHomogeneous (n k : ℕ) :
+private lemma q35 (n k : ℕ) :
     (MvPolynomial.esymm (Fin (n + 1)) ℂ k).IsHomogeneous k := by
   rw [MvPolynomial.esymm]
   refine MvPolynomial.IsHomogeneous.sum _ _ _ fun t ht => ?_
@@ -505,7 +505,7 @@ private lemma esymm_isHomogeneous (n k : ℕ) :
       rwa [add_comm 1 s.card] at h
   simpa [hcard] using hprod t
 
-private lemma esymmAlgEquiv_isHomogeneous {n d : ℕ} (p : MvPolynomial (Fin (n + 1)) ℂ)
+private lemma q36 {n d : ℕ} (p : MvPolynomial (Fin (n + 1)) ℂ)
     (hp : MvPolynomial.IsWeightedHomogeneous (fun i : Fin (n + 1) => i.val + 1) p d) :
     MvPolynomial.IsHomogeneous
       ((MvPolynomial.esymmAlgEquiv (Fin (n + 1)) ℂ (Fintype.card_fin (n + 1)) p).val) d := by
@@ -532,7 +532,7 @@ private lemma esymmAlgEquiv_isHomogeneous {n d : ℕ} (p : MvPolynomial (Fin (n 
       simpa using MvPolynomial.isHomogeneous_one (σ := Fin (n + 1)) (R := ℂ)
     | insert a t ha ih =>
       rw [Finset.prod_insert ha, Finset.sum_insert ha]
-      exact ((esymm_isHomogeneous n (a.val + 1)).pow (s a)).mul ih
+      exact ((q35 n (a.val + 1)).pow (s a)).mul ih
   have hdeg : ∑ i ∈ s.support, (i.val + 1) * s i = d := by
     rw [← hws, Finsupp.weight_apply, Finsupp.sum]
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -540,7 +540,7 @@ private lemma esymmAlgEquiv_isHomogeneous {n d : ℕ} (p : MvPolynomial (Fin (n 
   rw [← hdeg]
   exact (hprod s.support).C_mul _
 
-private lemma isWeightedHomogeneous_iff_esymm_isHomogeneous (n d : ℕ)
+private lemma q37 (n d : ℕ)
     (p : MvPolynomial (Fin (n + 1)) ℂ) :
     MvPolynomial.IsWeightedHomogeneous (fun i : Fin (n + 1) => i.val + 1) p d ↔
       MvPolynomial.IsHomogeneous
@@ -548,7 +548,7 @@ private lemma isWeightedHomogeneous_iff_esymm_isHomogeneous (n d : ℕ)
   let w : Fin (n + 1) → ℕ := fun i => i.val + 1
   let E := MvPolynomial.esymmAlgEquiv (Fin (n + 1)) ℂ (Fintype.card_fin (n + 1))
   constructor
-  · exact esymmAlgEquiv_isHomogeneous p
+  · exact q36 p
   · intro hq
     let N : ℕ := MvPolynomial.weightedTotalDegree w p + 1
     have hdecomp : ∑ j ∈ Finset.range N, MvPolynomial.weightedHomogeneousComponent w j p = p := by
@@ -579,11 +579,11 @@ private lemma isWeightedHomogeneous_iff_esymm_isHomogeneous (n d : ℕ)
             (E (MvPolynomial.weightedHomogeneousComponent w k p)).val := by
           rw [Finset.sum_eq_single k]
           · exact MvPolynomial.homogeneousComponent_eq_self
-              (esymmAlgEquiv_isHomogeneous _
+              (q36 _
                 (MvPolynomial.weightedHomogeneousComponent_isWeightedHomogeneous k p))
           · intro j _ hjk
             rw [MvPolynomial.homogeneousComponent_of_mem
-              (esymmAlgEquiv_isHomogeneous _
+              (q36 _
                 (MvPolynomial.weightedHomogeneousComponent_isWeightedHomogeneous j p)),
               if_neg (Ne.symm hjk)]
           · intro hnot; exact absurd hk hnot
@@ -612,7 +612,7 @@ private lemma isWeightedHomogeneous_iff_esymm_isHomogeneous (n d : ℕ)
 
 /-! ### Section 4: Continuous algebraic torus action and dense open embedding -/
 
-private lemma wsmul_ne_zero {n : ℕ} (c : ℂˣ) {w : Fin (n + 1) → ℂ} (hw : w ≠ 0) :
+private lemma q38 {n : ℕ} (c : ℂˣ) {w : Fin (n + 1) → ℂ} (hw : w ≠ 0) :
     wsmul (c : ℂ) w ≠ 0 := by
   intro h0
   apply hw
@@ -621,18 +621,18 @@ private lemma wsmul_ne_zero {n : ℕ} (c : ℂˣ) {w : Fin (n + 1) → ℂ} (hw 
   simp only [wsmul, Pi.zero_apply, mul_eq_zero] at hi
   exact hi.resolve_left (pow_ne_zero _ c.ne_zero)
 
-private lemma isOpenMap_toWeightedProj (n : ℕ) : IsOpenMap (toWeightedProj (n := n)) := by
+private lemma q39 (n : ℕ) : IsOpenMap (toWeightedProj (n := n)) := by
   intro U hU
   change IsOpen (toWeightedProj ⁻¹' (toWeightedProj '' U))
   let act (c : ℂˣ) : { v : Fin (n + 1) → ℂ // v ≠ 0 } ≃ₜ { v : Fin (n + 1) → ℂ // v ≠ 0 } :=
-    { toFun := fun w => ⟨wsmul (c : ℂ) w.1, wsmul_ne_zero c w.2⟩
-      invFun := fun w => ⟨wsmul ((c⁻¹ : ℂˣ) : ℂ) w.1, wsmul_ne_zero c⁻¹ w.2⟩
+    { toFun := fun w => ⟨wsmul (c : ℂ) w.1, q38 c w.2⟩
+      invFun := fun w => ⟨wsmul ((c⁻¹ : ℂˣ) : ℂ) w.1, q38 c⁻¹ w.2⟩
       left_inv := fun w => Subtype.ext (by
         change wsmul ((c⁻¹ : ℂˣ) : ℂ) (wsmul (c : ℂ) w.1) = w.1
-        rw [wsmul_wsmul, Units.val_inv_eq_inv_val, inv_mul_cancel₀ c.ne_zero, wsmul_one])
+        rw [q22, Units.val_inv_eq_inv_val, inv_mul_cancel₀ c.ne_zero, q23])
       right_inv := fun w => Subtype.ext (by
         change wsmul (c : ℂ) (wsmul ((c⁻¹ : ℂˣ) : ℂ) w.1) = w.1
-        rw [wsmul_wsmul, Units.val_inv_eq_inv_val, mul_inv_cancel₀ c.ne_zero, wsmul_one])
+        rw [q22, Units.val_inv_eq_inv_val, mul_inv_cancel₀ c.ne_zero, q23])
       continuous_toFun := by
         refine Continuous.subtype_mk (continuous_pi fun i => ?_) _
         exact continuous_const.mul ((continuous_apply i).comp continuous_subtype_val)
@@ -647,25 +647,25 @@ private lemma isOpenMap_toWeightedProj (n : ℕ) : IsOpenMap (toWeightedProj (n 
       rcases Quotient.exact heq with ⟨c, hc⟩
       refine ⟨c⁻¹, u, hu, Subtype.ext ?_⟩
       change wsmul ((c⁻¹ : ℂˣ) : ℂ) u.1 = w.1
-      rw [← hc, wsmul_wsmul, Units.val_inv_eq_inv_val, inv_mul_cancel₀ c.ne_zero, wsmul_one]
+      rw [← hc, q22, Units.val_inv_eq_inv_val, inv_mul_cancel₀ c.ne_zero, q23]
     · rintro ⟨c, u, hu, rfl⟩
       refine ⟨u, hu, Quotient.sound ?_⟩
       exact ⟨c⁻¹, by
         change wsmul ((c⁻¹ : ℂˣ) : ℂ) (wsmul (c : ℂ) u.1) = u.1
-        rw [wsmul_wsmul, Units.val_inv_eq_inv_val, inv_mul_cancel₀ c.ne_zero, wsmul_one]⟩
+        rw [q22, Units.val_inv_eq_inv_val, inv_mul_cancel₀ c.ne_zero, q23]⟩
   rw [hpre]
   exact isOpen_iUnion fun c => (act c).isOpenMap U hU
 
-private lemma isOpenQuotientMap_toWeightedProj (n : ℕ) :
+private lemma q40 (n : ℕ) :
     IsOpenQuotientMap (toWeightedProj (n := n)) :=
-  ⟨Quotient.mk_surjective, continuous_quotient_mk', isOpenMap_toWeightedProj n⟩
+  ⟨Quotient.mk_surjective, continuous_quotient_mk', q39 n⟩
 
-private lemma continuous_weightedTorusAction (n : ℕ) :
+private lemma q41 (n : ℕ) :
     Continuous (fun p : (Fin n → ℂˣ) × WeightedProj n => p.1 • p.2) := by
   have hq : IsOpenQuotientMap (Prod.map (id : (Fin n → ℂˣ) → (Fin n → ℂˣ)) (toWeightedProj (n := n))) :=
     ⟨Function.surjective_id.prodMap Quotient.mk_surjective,
       continuous_id.prodMap continuous_quotient_mk',
-      IsOpenMap.id.prodMap (isOpenMap_toWeightedProj n)⟩
+      IsOpenMap.id.prodMap (q39 n)⟩
   rw [← hq.continuous_comp_iff]
   have hcomp :
       (fun p : (Fin n → ℂˣ) × WeightedProj n => p.1 • p.2) ∘
@@ -686,7 +686,7 @@ private lemma continuous_weightedTorusAction (n : ℕ) :
     exact (Units.continuous_val.comp ((continuous_apply i).comp continuous_fst)).mul
       ((continuous_apply i.succ).comp (continuous_subtype_val.comp continuous_snd))
 
-private lemma torusOrbit_properties (n : ℕ) :
+private lemma q42 (n : ℕ) :
     Topology.IsOpenEmbedding (fun t : Fin n → ℂˣ => t • weightedBasepoint n) ∧
     DenseRange (fun t : Fin n → ℂˣ => t • weightedBasepoint n) := by
   let f : (Fin n → ℂˣ) → WeightedProj n := fun t => t • weightedBasepoint n
@@ -700,7 +700,7 @@ private lemma torusOrbit_properties (n : ℕ) :
     ext j
     refine Fin.cases rfl (fun i => by simp) j
   have hf_cont : Continuous f :=
-    (continuous_weightedTorusAction n).comp (continuous_id.prodMk continuous_const)
+    (q41 n).comp (continuous_id.prodMk continuous_const)
   have hf_inj : Function.Injective f := by
     intro t₁ t₂ h
     rw [hf_eq, hf_eq] at h
@@ -787,7 +787,7 @@ private lemma torusOrbit_properties (n : ℕ) :
     rw [hpre_img V]
     exact hU₀_open.isOpenMap_subtype_val _ (hV.preimage hψ_cont)
   refine ⟨Topology.IsOpenEmbedding.of_continuous_injective_isOpenMap hf_cont hf_inj hf_open, ?_⟩
-  rw [DenseRange, ← (isOpenQuotientMap_toWeightedProj n).dense_preimage_iff]
+  rw [DenseRange, ← (q40 n).dense_preimage_iff]
   have hpre_range : toWeightedProj ⁻¹' Set.range f = U₀ := by
     rw [← Set.image_univ, hpre_img Set.univ]
     ext w
@@ -823,7 +823,7 @@ private lemma torusOrbit_properties (n : ℕ) :
 
 /-! ### Section 5: Dimension `n = 1` (`ℙ¹(ℂ) / S₂ ≃ₜ ℙ¹(ℂ)`) -/
 
-private lemma t2Space_projSpace (n : ℕ) : T2Space (ProjSpace n) := by
+private lemma q43 (n : ℕ) : T2Space (ProjSpace n) := by
   refine ⟨fun x y hxy => ?_⟩
   rcases Quotient.exists_rep x with ⟨u, rfl⟩
   rcases Quotient.exists_rep y with ⟨v, rfl⟩
@@ -918,7 +918,7 @@ private lemma t2Space_projSpace (n : ℕ) : T2Space (ProjSpace n) := by
   exact ⟨F ⁻¹' U, F ⁻¹' V, hU.preimage hF_cont, hV.preimage hF_cont, huU, hvV,
     hdisj.preimage F⟩
 
-private def weightedProj1ToProj1 : WeightedProj 1 → ProjSpace 1 :=
+private def q44 : WeightedProj 1 → ProjSpace 1 :=
   Quotient.lift
     (fun w => Quotient.mk (projectivizationSetoid ℂ (Fin 2 → ℂ))
       ⟨![w.1 0 ^ 2, w.1 1], fun h0 => w.2 (funext fun i => Fin.cases (by
@@ -946,14 +946,14 @@ private def weightedProj1ToProj1 : WeightedProj 1 → ProjSpace 1 :=
         rw [Units.val_pow_eq_pow_val]
         exact h1)
 
-private lemma weightedProj1HomeoProj1 : Nonempty (WeightedProj 1 ≃ₜ ProjSpace 1) := by
-  have : CompactSpace (ProjSymQuot 1) := compactSpace_projSymQuot 1
+private lemma q45 : Nonempty (WeightedProj 1 ≃ₜ ProjSpace 1) := by
+  have : CompactSpace (ProjSymQuot 1) := q13 1
   have : CompactSpace (WeightedProj 1) :=
     ⟨by
-      rw [← (esymmHomeomorph 1).range_coe]
-      exact isCompact_range (esymmHomeomorph 1).continuous⟩
-  have : T2Space (ProjSpace 1) := t2Space_projSpace 1
-  have hcont : Continuous weightedProj1ToProj1 := by
+      rw [← (q34 1).range_coe]
+      exact isCompact_range (q34 1).continuous⟩
+  have : T2Space (ProjSpace 1) := q43 1
+  have hcont : Continuous q44 := by
     refine Continuous.quotient_lift ?_ _
     refine continuous_quotient_mk'.comp (Continuous.subtype_mk ?_ _)
     refine continuous_pi fun i => Fin.cases ?_ (fun j => ?_) i
@@ -963,7 +963,7 @@ private lemma weightedProj1HomeoProj1 : Nonempty (WeightedProj 1 ≃ₜ ProjSpac
       subst hj
       change Continuous fun w : { v : Fin 2 → ℂ // v ≠ 0 } => w.1 1
       exact (continuous_apply 1).comp continuous_subtype_val
-  have hbij : Function.Bijective weightedProj1ToProj1 := by
+  have hbij : Function.Bijective q44 := by
     constructor
     · intro x y hxy
       rcases Quotient.exists_rep x with ⟨u, rfl⟩
@@ -1022,21 +1022,21 @@ private lemma weightedProj1HomeoProj1 : Nonempty (WeightedProj 1 ≃ₜ ProjSpac
         subst hj
         change (1 : ℂ) * v.1 1 = v.1 1
         rw [one_mul]
-  exact ⟨hcont.homeoOfEquivCompactToT2 (f := Equiv.ofBijective weightedProj1ToProj1 hbij)⟩
+  exact ⟨hcont.homeoOfEquivCompactToT2 (f := Equiv.ofBijective q44 hbij)⟩
 
 /-! ### Main Theorem -/
 
 theorem sol : type_of% @OMA.S_mo_428874.main := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro n
-    refine ⟨esymmHomeomorph n, fun v => ⟨esymmVec_ne_zero v.2, rfl⟩⟩
+    refine ⟨q34 n, fun v => ⟨q9 v.2, rfl⟩⟩
   · intro n d p
-    exact isWeightedHomogeneous_iff_esymm_isHomogeneous n d p
+    exact q37 n d p
   · intro n
-    exact ⟨continuous_weightedTorusAction n, (torusOrbit_properties n).1,
-      (torusOrbit_properties n).2⟩
-  · rcases weightedProj1HomeoProj1 with ⟨h1⟩
-    exact ⟨(esymmHomeomorph 1).trans h1⟩
+    exact ⟨q41 n, (q42 n).1,
+      (q42 n).2⟩
+  · rcases q45 with ⟨h1⟩
+    exact ⟨(q34 1).trans h1⟩
 
 end
 
