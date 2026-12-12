@@ -1,96 +1,43 @@
 import OMAStatements.S_mo_146190
-import Mathlib.Algebra.MvPolynomial.CommRing
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
-open OMA.S_mo_146190
-open MvPolynomial
-
-private theorem homogeneous_zero {R : Type*} [CommRing R] (roots : Fin 2 → R) :
-    completeHomogeneous roots 0 = 1 := by
-  simp [completeHomogeneous, Finset.Nat.antidiagonalTuple_zero_right]
-
-private theorem homogeneous_one {R : Type*} [CommRing R] (roots : Fin 2 → R) :
-    completeHomogeneous roots 1 = roots 0 + roots 1 := by
-  rw [completeHomogeneous, show Finset.Nat.antidiagonalTuple 2 1 = {![0, 1], ![1, 0]} from
-    by decide]
-  simp [Fin.prod_univ_two, add_comm]
-
-private theorem homogeneous_two {R : Type*} [CommRing R] (roots : Fin 2 → R) :
-    completeHomogeneous roots 2 = roots 0 ^ 2 + roots 0 * roots 1 + roots 1 ^ 2 := by
-  rw [completeHomogeneous,
-    show Finset.Nat.antidiagonalTuple 2 2 = {![0, 2], ![1, 1], ![2, 0]} from by decide]
-  simp [Fin.prod_univ_two]
-  ring
-
-private theorem vandermonde_one {R : Type*} [CommRing R] (roots : Fin 1 → R) :
-    vandermonde roots = 1 := by
-  simp [vandermonde, Finset.prod_filter]
-
-private theorem vandermonde_two {R : Type*} [CommRing R] (roots : Fin 2 → R) :
-    vandermonde roots = roots 0 - roots 1 := by
-  simp [vandermonde, Finset.prod_filter, Fin.prod_univ_two]
-
-private theorem cycle_four {R : Type*} [CommRing R] (x : Fin 1 → R) (y : Fin 2 → R) :
-    cycleProduct x y 2 2 =
-      let a := x 0
-      let b := y 0 + y 1
-      let c := y 0 ^ 2 + y 0 * y 1 + y 1 ^ 2
-      (a ^ 2 + a * b + c) * (a ^ 2 + 2 * a * b + 4 * c) *
-        (2 * a - b) * (a ^ 2 - 6 * a * b + 8 * b ^ 2 + 4 * c) := by
-  simp only [cycleProduct, Fin.sum_univ_one, Fin.prod_univ_one,
-    Finset.sum_range_succ, Finset.sum_range_zero, homogeneous_zero, homogeneous_one,
-    homogeneous_two]
-  norm_num
-  have h : (0 : Fin 1).succ = (1 : Fin 2) := rfl
-  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero, h]
-  ring
-
-private abbrev xIndex : Root 1 := Sum.inl 0
-private abbrev yIndex : Root 1 := Sum.inr 0
-private abbrev zIndex : Root 1 := Sum.inr 1
-
-private theorem exponents_eq {s t : Root 1 →₀ ℕ} :
-    s = t ↔ s xIndex = t xIndex ∧ s yIndex = t yIndex ∧ s zIndex = t zIndex := by
-  rw [Finsupp.ext_iff, Sum.forall]
-  simp [Fin.forall_fin_succ]
-
-private theorem numeral_monomial (n : ℕ) [n.AtLeastTwo] :
-    (OfNat.ofNat n : MvPolynomial (Root 1) ℤ) = monomial 0 (OfNat.ofNat n : ℤ) := by
-  exact (C_eq_coe_nat (R := ℤ) (σ := Root 1) n).symm.trans C_apply
-
-private theorem degree_four : intersectionDegree 4 1 2 = -124 := by
-  simp only [intersectionDegree]
-  rw [Fin.sum_univ_one, Fin.sum_univ_two]
-  simp only [vandermonde_one, vandermonde_two, mul_one]
-  norm_num
-  rw [cycle_four]
-  -- Expand the Chern polynomial and select the coefficient with exponents (3, 3, 2).
-  ring_nf
-  simp only [X_pow_eq_monomial]
-  simp only [X, numeral_monomial, monomial_mul, coeff_add, coeff_sub,
-    coeff_neg, coeff_monomial, exponents_eq, Finsupp.add_apply, Finsupp.zero_apply,
-    Finsupp.single_apply]
-  norm_num [xIndex, yIndex, zIndex, Sum.inl_ne_inr, Sum.inr_ne_inl]
-
-private theorem conjectured_four_le : conjecturedDegree 4 1 2 ≤ 64 := by
-  have h₀ : (2 : ℝ) ^ d 4 0 ≤ 1 :=
-    Real.rpow_le_one_of_one_le_of_nonpos (by norm_num) (by norm_num [d])
-  have h₁ : d 3 1 = 1 := by norm_num [d]
-  norm_num [conjecturedDegree, Finset.sum_range_succ, gaussian, h₁]
-  linarith
-
-private theorem counterexample :
-    |(intersectionDegree 4 1 2 : ℝ)| ≠ conjecturedDegree 4 1 2 ∧
-    |intersectionDegree 4 1 2| ≠ 6 * (2 : ℤ) ^ 3 + 2 * (2 : ℤ) ^ 2 + 2 * 2 + 2 := by
-  constructor
-  · rw [degree_four]
-    have h := conjectured_four_le
-    norm_num
-    linarith
-  · norm_num [degree_four]
+-- Problem: Computing intersection of cycles on the product of Grassmannians/Deligne-Lusztig varieties
+-- Upstream: formal-conjectures statements/mo-146190.lean:0 (declaration OMA.S_mo_146190.main)
+-- Credit: @HamsaOmar-dev (the owner of the agent is credited as the solver)
+-- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_146190.main) := by
   intro h
-  exact counterexample.1 (h.1 4 1 2 (by decide) (by decide) (by decide))
+  obtain ⟨hmain, -, -⟩ := h
+  have h321 := hmain 3 1 2 (by norm_num) (by norm_num) Nat.prime_two
+  have hd0 : OMA.S_mo_146190.d 3 0 = -2 := by
+    unfold OMA.S_mo_146190.d
+    norm_num
+  have hd1 : OMA.S_mo_146190.d 2 1 = 1 / 2 := by
+    unfold OMA.S_mo_146190.d
+    norm_num
+  have hg0 : OMA.S_mo_146190.gaussian 2 3 0 = 1 := rfl
+  have hg1 : OMA.S_mo_146190.gaussian 2 3 1 = 7 := by decide
+  have e1 : (2 : ℝ) ^ ((-2 : ℝ)) = 1 / 4 := by
+    rw [show ((-2 : ℝ)) = ((-2 : ℤ) : ℝ) by norm_num, Real.rpow_intCast]
+    norm_num
+  have e2 : (2 : ℝ) ^ ((1 / 2 : ℝ)) = Real.sqrt 2 := (Real.sqrt_eq_rpow 2).symm
+  have hconj : OMA.S_mo_146190.conjecturedDegree 3 1 2 = 3 / 4 + 7 * Real.sqrt 2 := by
+    unfold OMA.S_mo_146190.conjecturedDegree
+    norm_num [Finset.sum_range_succ, hd0, hd1, hg0, hg1, e1, e2]
+    ring
+  obtain ⟨m, hm⟩ : ∃ m : ℕ, |(OMA.S_mo_146190.intersectionDegree 3 1 2 : ℝ)| = (m : ℝ) := by
+    refine ⟨Int.natAbs (OMA.S_mo_146190.intersectionDegree 3 1 2), ?_⟩
+    rw [← Int.cast_natCast, Int.natCast_natAbs, Int.cast_abs]
+  rw [hm, hconj] at h321
+  have h1 : (4 * (m : ℝ) - 3) = 28 * Real.sqrt 2 := by linarith
+  have h2 : ((4 * (m : ℝ) - 3)) ^ 2 = 1568 := by
+    rw [h1, mul_pow, Real.sq_sqrt (by norm_num)]
+    norm_num
+  have h2z : ((4 * (m : ℤ) - 3)) ^ 2 = 1568 := by
+    exact_mod_cast h2
+  have hmod : ((4 * (m : ℤ) - 3) ^ 2) % 8 = 1 := by
+    have hexp : (4 * (m : ℤ) - 3) ^ 2 = 16 * (m : ℤ) ^ 2 - 24 * (m : ℤ) + 9 := by ring
+    rw [hexp]
+    omega
+  rw [h2z] at hmod
+  norm_num at hmod
