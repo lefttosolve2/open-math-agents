@@ -31,6 +31,8 @@ out-neighbourhood, so it has diameter at most `2W`. The sets `K n` either repeat
 finitely many integers) or drift off to one side and leave the other side uncovered.
 -/
 
+open Finset (mem_insert mem_singleton mem_biUnion mem_sdiff mem_erase)
+
 namespace MseR2H1
 
 open OMA.S_mse_4941096
@@ -48,43 +50,43 @@ structure Ctx (out : ℤ → Finset ℤ) : Prop where
 
 variable {out : ℤ → Finset ℤ}
 
-lemma mem_second_of {x y z : ℤ} (hy : y ∈ out x) (hz : z ∈ out y) (hzx : z ∉ out x) :
+lemma ms {x y z : ℤ} (hy : y ∈ out x) (hz : z ∈ out y) (hzx : z ∉ out x) :
     z ∈ second out x := by
-  simp only [second, Finset.mem_sdiff, Finset.mem_biUnion]
+  simp only [second, mem_sdiff, mem_biUnion]
   exact ⟨⟨y, hy, hz⟩, hzx⟩
 
-lemma out_or_second {x y z : ℤ} (hy : y ∈ out x) (hz : z ∈ out y) :
+lemma os {x y z : ℤ} (hy : y ∈ out x) (hz : z ∈ out y) :
     z ∈ out x ∨ z ∈ second out x := by
   by_cases h : z ∈ out x
   · exact Or.inl h
-  · exact Or.inr (mem_second_of hy hz h)
+  · exact Or.inr (ms hy hz h)
 
-lemma not_out_of_second {x z : ℤ} (h : z ∈ second out x) : z ∉ out x := by
-  simp only [second, Finset.mem_sdiff] at h; exact h.2
+lemma ns {x z : ℤ} (h : z ∈ second out x) : z ∉ out x := by
+  simp only [second, mem_sdiff] at h; exact h.2
 
-lemma exists_of_second {x z : ℤ} (h : z ∈ second out x) : ∃ y ∈ out x, z ∈ out y := by
-  simp only [second, Finset.mem_sdiff, Finset.mem_biUnion] at h; exact h.1
+lemma es {x z : ℤ} (h : z ∈ second out x) : ∃ y ∈ out x, z ∈ out y := by
+  simp only [second, mem_sdiff, mem_biUnion] at h; exact h.1
 
 lemma third {S : Finset ℤ} (hS : S.card = 3) {a u : ℤ} (ha : a ∈ S) (hu : u ∈ S)
     (hau : a ≠ u) : ∃ w, w ≠ a ∧ w ≠ u ∧ S = {a, u, w} := by
-  have hu' : u ∈ S.erase a := Finset.mem_erase.mpr ⟨hau.symm, hu⟩
+  have hu' : u ∈ S.erase a := mem_erase.mpr ⟨hau.symm, hu⟩
   have hc : ((S.erase a).erase u).card = 1 := by
     rw [Finset.card_erase_of_mem hu', Finset.card_erase_of_mem ha, hS]
   obtain ⟨w, hw⟩ := Finset.card_eq_one.mp hc
   have hwm : w ∈ (S.erase a).erase u := by rw [hw]; exact Finset.mem_singleton_self w
-  simp only [Finset.mem_erase] at hwm
+  simp only [mem_erase] at hwm
   refine ⟨w, hwm.2.1, hwm.1, ?_⟩
   ext z
-  simp only [Finset.mem_insert, Finset.mem_singleton]
+  simp only [mem_insert, mem_singleton]
   constructor
   · intro hz
     by_cases h1 : z = a
     · exact Or.inl h1
     by_cases h2 : z = u
     · exact Or.inr (Or.inl h2)
-    have : z ∈ (S.erase a).erase u := by simp [Finset.mem_erase, h1, h2, hz]
+    have : z ∈ (S.erase a).erase u := by simp [mem_erase, h1, h2, hz]
     rw [hw] at this
-    exact Or.inr (Or.inr (Finset.mem_singleton.mp this))
+    exact Or.inr (Or.inr (mem_singleton.mp this))
   · rintro (h | h | h)
     · exact h ▸ ha
     · exact h ▸ hu
@@ -96,15 +98,15 @@ lemma two_of {S : Finset ℤ} (hS : S.card = 3) {u : ℤ} (hu : u ∈ S) :
   obtain ⟨p, q, hpq, he⟩ := Finset.card_eq_two.mp hc
   have hp : p ∈ S.erase u := by rw [he]; simp
   have hq : q ∈ S.erase u := by rw [he]; simp
-  rw [Finset.mem_erase] at hp hq
+  rw [mem_erase] at hp hq
   refine ⟨p, q, hpq, hp.1, hq.1, ?_⟩
   rw [← Finset.insert_erase hu, he]
 
-lemma mem_front3 {a b c z : ℤ} :
+lemma q5 {a b c z : ℤ} :
     z ∈ front out {a, b, c} ↔
       (z ∈ out a ∨ z ∈ out b ∨ z ∈ out c) ∧ z ≠ a ∧ z ≠ b ∧ z ≠ c := by
-  simp only [front, Finset.mem_sdiff, Finset.mem_biUnion, Finset.mem_insert,
-    Finset.mem_singleton, not_or]
+  simp only [front, mem_sdiff, mem_biUnion, mem_insert,
+    mem_singleton, not_or]
   constructor
   · rintro ⟨⟨y, hy, hz⟩, hn⟩
     refine ⟨?_, hn⟩
@@ -119,15 +121,15 @@ lemma mem_front3 {a b c z : ℤ} :
     · exact ⟨b, Or.inr (Or.inl rfl), h⟩
     · exact ⟨c, Or.inr (Or.inr rfl), h⟩
 
-lemma front_rot (a b c : ℤ) : front out {b, c, a} = front out {a, b, c} := by
+lemma fr (a b c : ℤ) : front out {b, c, a} = front out {a, b, c} := by
   have : ({b, c, a} : Finset ℤ) = {a, b, c} := by
-    ext z; simp only [Finset.mem_insert, Finset.mem_singleton]; tauto
+    ext z; simp only [mem_insert, mem_singleton]; tauto
   rw [this]
 
-lemma sub_of3 {p q r : ℤ} {Z : Finset ℤ} (hp : p ∈ Z) (hq : q ∈ Z) (hr : r ∈ Z) :
+lemma q3 {p q r : ℤ} {Z : Finset ℤ} (hp : p ∈ Z) (hq : q ∈ Z) (hr : r ∈ Z) :
     ({p, q, r} : Finset ℤ) ⊆ Z := by
   intro t ht
-  simp only [Finset.mem_insert, Finset.mem_singleton] at ht
+  simp only [mem_insert, mem_singleton] at ht
   rcases ht with h | h | h <;> subst h <;> assumption
 
 namespace Ctx
@@ -137,7 +139,7 @@ include C
 
 lemma self_not_second (x : ℤ) : x ∉ second out x := by
   intro h
-  obtain ⟨y, hy, hxy⟩ := exists_of_second h
+  obtain ⟨y, hy, hxy⟩ := es h
   exact C.anti x y hy hxy
 
 lemma fill3 {x p q r : ℤ} (h : out x ⊆ {p, q, r}) : out x = {p, q, r} :=
@@ -154,34 +156,16 @@ lemma no2 {x p q : ℤ} (h : out x ⊆ {p, q}) : False := by
   have := C.deg x
   omega
 
-lemma second_eq3 {x s1 s2 s3 : ℤ} (hc : (out x).card = 3) (h1 : s1 ∈ second out x)
+lemma q4 {x s1 s2 s3 : ℤ} (hc : (out x).card = 3) (h1 : s1 ∈ second out x)
     (h2 : s2 ∈ second out x) (h3 : s3 ∈ second out x) (d12 : s1 ≠ s2) (d13 : s1 ≠ s3)
     (d23 : s2 ≠ s3) : second out x = {s1, s2, s3} := by
   symm
   apply Finset.eq_of_subset_of_card_le
   · intro z hz
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hz
+    simp only [mem_insert, mem_singleton] at hz
     rcases hz with h | h | h <;> subst h <;> assumption
   · rw [← C.tight x, hc, Finset.card_eq_three.mpr ⟨s1, s2, s3, d12, d13, d23, rfl⟩]
 
-/-- A finite set closed under arcs is impossible; the closed-set form used in `case222`. -/
-lemma closed7 {a b c e1 e2 e3 w : ℤ} {A B Cc E1 E2 E3 Wc : Finset ℤ}
-    (ha : out a = A) (hb : out b = B) (hc : out c = Cc) (h1 : out e1 = E1) (h2 : out e2 = E2)
-    (h3 : out e3 = E3) (hw : out w = Wc)
-    (hsub : A ∪ B ∪ Cc ∪ E1 ∪ E2 ∪ E3 ∪ Wc ⊆ {a, b, c, e1, e2, e3, w}) : False := by
-  apply C.noclosed {a, b, c, e1, e2, e3, w} ⟨a, by simp⟩
-  intro z hz
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hz
-  have hs : ∀ T : Finset ℤ, T ⊆ A ∪ B ∪ Cc ∪ E1 ∪ E2 ∪ E3 ∪ Wc →
-      T ⊆ {a, b, c, e1, e2, e3, w} := fun T hT => hT.trans hsub
-  rcases hz with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [ha]; exact hs _ (by intro t ht; simp [ht])
-  · rw [hb]; exact hs _ (by intro t ht; simp [ht])
-  · rw [hc]; exact hs _ (by intro t ht; simp [ht])
-  · rw [h1]; exact hs _ (by intro t ht; simp [ht])
-  · rw [h2]; exact hs _ (by intro t ht; simp [ht])
-  · rw [h3]; exact hs _ (by intro t ht; simp [ht])
-  · rw [hw]; exact hs _ (by intro t ht; simp [ht])
 
 section triangle
 
@@ -190,17 +174,17 @@ include hab hbc hca
 
 lemma out_sub : out a ⊆ insert b (front out {a, b, c}) := by
   intro z hz
-  rw [Finset.mem_insert]
+  rw [mem_insert]
   by_cases hzb : z = b
   · exact Or.inl hzb
   right
-  rw [mem_front3]
+  rw [q5]
   refine ⟨Or.inl hz, ?_, hzb, ?_⟩
   · rintro rfl; exact C.loop _ hz
   · rintro rfl; exact C.anti _ _ hca hz
 
 lemma mem_E {z : ℤ} (hz : z ∈ front out {a, b, c}) : z ≠ a ∧ z ≠ b ∧ z ≠ c :=
-  (mem_front3.mp hz).2
+  (q5.mp hz).2
 
 lemma full_succ (hE : (front out {a, b, c}).card = 3) (hA : front out {a, b, c} ⊆ out a)
     (hC : front out {a, b, c} ⊆ out c) : front out {a, b, c} ⊆ out b := by
@@ -211,49 +195,49 @@ lemma full_succ (hE : (front out {a, b, c}).card = 3) (hA : front out {a, b, c} 
   have hqE : q ∈ front out {a, b, c} := by rw [hEeq]; simp
   have hbsub : out b ⊆ insert c (front out {a, b, c}) := by
     have := Ctx.out_sub C hbc hca hab
-    rwa [front_rot] at this
+    rwa [fr] at this
   have hb : out b = {c, p, q} := C.fill3 (by
     intro z hz
     have h := hbsub hz
     rw [hEeq] at h
-    simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+    simp only [mem_insert, mem_singleton] at h ⊢
     rcases h with h | h | h | h
     · exact Or.inl h
     · exact absurd (h ▸ hz) hub
     · exact Or.inr (Or.inl h)
     · exact Or.inr (Or.inr h))
-  have hsa : a ∈ second out b := mem_second_of hbc hca (C.anti _ _ hab)
-  have hsu : u ∈ second out b := mem_second_of hbc (hC hu) hub
+  have hsa : a ∈ second out b := ms hbc hca (C.anti _ _ hab)
+  have hsu : u ∈ second out b := ms hbc (hC hu) hub
   have hua : a ≠ u := fun h => (C.mem_E hab hbc hca hu).1 h.symm
   obtain ⟨w, -, -, hsb⟩ := third (by rw [← C.tight b, C.card3 hb]) hsa hsu hua
   have hpb : p ∈ out b := by rw [hb]; simp
   have hqb : q ∈ out b := by rw [hb]; simp
   have hp : out p = {q, u, w} := C.fill3 (by
     intro z hz
-    rcases out_or_second hpb hz with h | h
+    rcases os hpb hz with h | h
     · rw [hb] at h
-      simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+      simp only [mem_insert, mem_singleton] at h ⊢
       rcases h with h | h | h
       · subst h; exact absurd hz (C.anti _ _ (hC hpE))
       · subst h; exact absurd hz (C.loop _)
       · exact Or.inl h
     · rw [hsb] at h
-      simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+      simp only [mem_insert, mem_singleton] at h ⊢
       rcases h with h | h | h
       · subst h; exact absurd hz (C.anti _ _ (hA hpE))
       · exact Or.inr (Or.inl h)
       · exact Or.inr (Or.inr h))
   have hq : out q = {p, u, w} := C.fill3 (by
     intro z hz
-    rcases out_or_second hqb hz with h | h
+    rcases os hqb hz with h | h
     · rw [hb] at h
-      simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+      simp only [mem_insert, mem_singleton] at h ⊢
       rcases h with h | h | h
       · subst h; exact absurd hz (C.anti _ _ (hC hqE))
       · exact Or.inl h
       · subst h; exact absurd hz (C.loop _)
     · rw [hsb] at h
-      simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+      simp only [mem_insert, mem_singleton] at h ⊢
       rcases h with h | h | h
       · subst h; exact absurd hz (C.anti _ _ (hA hqE))
       · exact Or.inr (Or.inl h)
@@ -278,9 +262,9 @@ lemma full_pred_aux {a b c p q u w : ℤ} (hab : b ∈ out a) (hca : a ∈ out c
   have hua' : u ∈ out a := by rw [ha]; simp
   have hqo : out q = {b, u, w} := C.fill3 (by
     intro z hz
-    rcases out_or_second hqc hz with h | h
+    rcases os hqc hz with h | h
     · rw [hc] at h
-      simp only [Finset.mem_insert, Finset.mem_singleton] at h
+      simp only [mem_insert, mem_singleton] at h
       rcases h with h | h | h
       · subst h; exact absurd hz (C.anti _ _ hqa')
       · subst h; exact absurd hz hpq'
@@ -290,7 +274,7 @@ lemma full_pred_aux {a b c p q u w : ℤ} (hab : b ∈ out a) (hca : a ∈ out c
   have hbo : out b = {c, p, u} := C.fill3 (by
     intro z hz
     have h := hbsub hz
-    simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+    simp only [mem_insert, mem_singleton] at h ⊢
     rcases h with h | h | h | h
     · exact Or.inl h
     · exact Or.inr (Or.inr h)
@@ -299,15 +283,15 @@ lemma full_pred_aux {a b c p q u w : ℤ} (hab : b ∈ out a) (hca : a ∈ out c
   have hpb' : p ∈ out b := by rw [hbo]; simp
   have hpo : out p = {q, u, w} := C.fill3 (by
     intro z hz
-    rcases out_or_second hpc hz with h | h
+    rcases os hpc hz with h | h
     · rw [hc] at h
-      simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+      simp only [mem_insert, mem_singleton] at h ⊢
       rcases h with h | h | h
       · subst h; exact absurd hz (C.anti _ _ hpa')
       · subst h; exact absurd hz (C.loop _)
       · exact Or.inl h
     · rw [hsc] at h
-      simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+      simp only [mem_insert, mem_singleton] at h ⊢
       rcases h with h | h | h
       · subst h; exact absurd hz (C.anti _ _ hpb')
       · exact Or.inr (Or.inl h)
@@ -315,56 +299,56 @@ lemma full_pred_aux {a b c p q u w : ℤ} (hab : b ∈ out a) (hca : a ∈ out c
   have hcb : c ∈ out b := by rw [hbo]; simp
   have hub' : u ∈ out b := by rw [hbo]; simp
   have hsb : second out b = {q, w, a} := by
-    apply C.second_eq3 (C.card3 hbo)
-    · exact mem_second_of hcb hqc hqb'
-    · refine mem_second_of hpb' (by rw [hpo]; simp) ?_
-      rw [hbo]; simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+    apply C.q4 (C.card3 hbo)
+    · exact ms hcb hqc hqb'
+    · refine ms hpb' (by rw [hpo]; simp) ?_
+      rw [hbo]; simp only [mem_insert, mem_singleton, not_or]
       exact ⟨hwc, hwp, hwu⟩
-    · exact mem_second_of hcb hca (C.anti _ _ hab)
+    · exact ms hcb hca (C.anti _ _ hab)
     · exact hwq.symm
     · exact hqa
     · exact hwa
   have hsa : second out a ⊆ {c, w} := by
     intro z hz
-    obtain ⟨y, hy, hzy⟩ := exists_of_second hz
-    have hzn := not_out_of_second hz
+    obtain ⟨y, hy, hzy⟩ := es hz
+    have hzn := ns hz
     rw [ha] at hy hzn
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hy hzn ⊢
+    simp only [mem_insert, mem_singleton, not_or] at hy hzn ⊢
     rcases hy with rfl | rfl | rfl | rfl
     · rw [hbo] at hzy
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hzy
+      simp only [mem_insert, mem_singleton] at hzy
       rcases hzy with h | h | h
       · exact Or.inl h
       · exact absurd h hzn.2.2.1
       · exact absurd h hzn.2.1
-    · rcases out_or_second hub' hzy with h | h
+    · rcases os hub' hzy with h | h
       · rw [hbo] at h
-        simp only [Finset.mem_insert, Finset.mem_singleton] at h
+        simp only [mem_insert, mem_singleton] at h
         rcases h with h | h | h
         · exact Or.inl h
         · exact absurd h hzn.2.2.1
         · exact absurd h hzn.2.1
       · rw [hsb] at h
-        simp only [Finset.mem_insert, Finset.mem_singleton] at h
+        simp only [mem_insert, mem_singleton] at h
         rcases h with h | h | h
         · exact absurd h hzn.2.2.2
         · exact Or.inr h
         · subst h; exact absurd hzy (C.anti _ _ hua')
     · rw [hpo] at hzy
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hzy
+      simp only [mem_insert, mem_singleton] at hzy
       rcases hzy with h | h | h
       · exact absurd h hzn.2.2.2
       · exact absurd h hzn.2.1
       · exact Or.inr h
     · rw [hqo] at hzy
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hzy
+      simp only [mem_insert, mem_singleton] at hzy
       rcases hzy with h | h | h
       · exact absurd h hzn.1
       · exact absurd h hzn.2.1
       · exact Or.inr h
   have h4 : (out a).card = 4 := by
     rw [ha, Finset.card_insert_of_notMem, Finset.card_eq_three.mpr ⟨u, p, q, hup, huq, hpq, rfl⟩]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+    simp only [mem_insert, mem_singleton, not_or]
     exact ⟨hub.symm, hpb.symm, hqb.symm⟩
   have h5 := Finset.card_le_card hsa
   have h6 : ({c, w} : Finset ℤ).card ≤ 2 := Finset.card_le_two
@@ -388,15 +372,15 @@ lemma full_pred (hE : (front out {a, b, c}).card = 3) (hA : front out {a, b, c} 
   obtain ⟨hqa, hqb, hqc⟩ := C.mem_E hab hbc hca hqE
   have hcsub : out c ⊆ insert a (front out {a, b, c}) := by
     have := Ctx.out_sub C hca hab hbc
-    rwa [front_rot, front_rot] at this
+    rwa [fr, fr] at this
   have hbsub' : out b ⊆ insert c (front out {a, b, c}) := by
     have := Ctx.out_sub C hbc hca hab
-    rwa [front_rot] at this
+    rwa [fr] at this
   have hc : out c = {a, p, q} := C.fill3 (by
     intro z hz
     have h := hcsub hz
     rw [hEeq] at h
-    simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+    simp only [mem_insert, mem_singleton] at h ⊢
     rcases h with h | h | h | h
     · exact Or.inl h
     · exact absurd (h ▸ hz) huc
@@ -407,19 +391,19 @@ lemma full_pred (hE : (front out {a, b, c}).card = 3) (hA : front out {a, b, c} 
     · have := C.out_sub hab hbc hca
       rwa [hEeq] at this
     · intro z hz
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hz
+      simp only [mem_insert, mem_singleton] at hz
       rcases hz with h | h | h | h <;> subst h
       · exact hab
       · exact hA hu
       · exact hA hpE
       · exact hA hqE
-  have hsb : b ∈ second out c := mem_second_of hca hab (C.anti _ _ hbc)
-  have hsu : u ∈ second out c := mem_second_of hca (hA hu) huc
+  have hsb : b ∈ second out c := ms hca hab (C.anti _ _ hbc)
+  have hsu : u ∈ second out c := ms hca (hA hu) huc
   obtain ⟨w, hwb, hwu, hsc⟩ := third (by rw [← C.tight c, C.card3 hc]) hsb hsu
     (fun h => hub h.symm)
-  have hwo : w ∉ out c := not_out_of_second (by rw [hsc]; simp)
+  have hwo : w ∉ out c := ns (by rw [hsc]; simp)
   rw [hc] at hwo
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hwo
+  simp only [mem_insert, mem_singleton, not_or] at hwo
   have hwc : w ≠ c := by
     rintro rfl
     exact C.self_not_second w (by rw [hsc]; simp)
@@ -443,7 +427,7 @@ variable {a b c : ℤ} (hab : b ∈ out a) (hbc : c ∈ out b) (hca : a ∈ out 
 include hab hbc hca
 
 /-- A finite set closed under arcs, built from seven vertices. -/
-lemma closed_of_eqs {e1 e2 e3 w : ℤ} {A B Cc E1 E2 E3 Wc : Finset ℤ}
+lemma ce {e1 e2 e3 w : ℤ} {A B Cc E1 E2 E3 Wc : Finset ℤ}
     (ha : out a = A) (hb : out b = B) (hc : out c = Cc) (h1 : out e1 = E1) (h2 : out e2 = E2)
     (h3 : out e3 = E3) (hw : out w = Wc)
     (hA : A ⊆ {a, b, c, e1, e2, e3, w}) (hB : B ⊆ {a, b, c, e1, e2, e3, w})
@@ -452,7 +436,7 @@ lemma closed_of_eqs {e1 e2 e3 w : ℤ} {A B Cc E1 E2 E3 Wc : Finset ℤ}
     (hW : Wc ⊆ {a, b, c, e1, e2, e3, w}) : False := by
   apply C.noclosed {a, b, c, e1, e2, e3, w} ⟨a, by simp⟩
   intro z hz
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hz
+  simp only [mem_insert, mem_singleton] at hz
   rcases hz with h | h | h | h | h | h | h <;> subst h
   · rw [ha]; exact hA
   · rw [hb]; exact hB
@@ -479,15 +463,15 @@ lemma case222 (hE : (front out {a, b, c}).card = 3) {e1 e2 ec : ℤ}
   have hasub := C.out_sub hab hbc hca
   have hbsub : out b ⊆ insert c (front out {a, b, c}) := by
     have := Ctx.out_sub C hbc hca hab
-    rwa [front_rot] at this
+    rwa [fr] at this
   have hcsub : out c ⊆ insert a (front out {a, b, c}) := by
     have := Ctx.out_sub C hca hab hbc
-    rwa [front_rot, front_rot] at this
+    rwa [fr, fr] at this
   rw [hEeq] at hasub hbsub hcsub h3
   have ha : out a = {b, e2, e3} := C.fill3 (by
     intro z hz
     have h := hasub hz
-    simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+    simp only [mem_insert, mem_singleton] at h ⊢
     rcases h with h | h | h | h
     · exact Or.inl h
     · subst h; exact absurd hz h1a
@@ -496,7 +480,7 @@ lemma case222 (hE : (front out {a, b, c}).card = 3) {e1 e2 ec : ℤ}
   have hb : out b = {c, e1, e3} := C.fill3 (by
     intro z hz
     have h := hbsub hz
-    simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+    simp only [mem_insert, mem_singleton] at h ⊢
     rcases h with h | h | h | h
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
@@ -507,24 +491,24 @@ lemma case222 (hE : (front out {a, b, c}).card = 3) {e1 e2 ec : ℤ}
   have b1 : e1 ∈ out b := by rw [hb]; simp
   have b3 : e3 ∈ out b := by rw [hb]; simp
   have hsa : ∃ w, w ≠ c ∧ w ≠ e1 ∧ second out a = {c, e1, w} :=
-    third (by rw [← C.tight a, C.card3 ha]) (mem_second_of hab hbc (C.anti _ _ hca))
-      (mem_second_of hab b1 h1a) (fun h => n1c h.symm)
+    third (by rw [← C.tight a, C.card3 ha]) (ms hab hbc (C.anti _ _ hca))
+      (ms hab b1 h1a) (fun h => n1c h.symm)
   obtain ⟨w, hwc, hw1, hsa⟩ := hsa
-  have hwo : w ∉ out a := not_out_of_second (by rw [hsa]; simp)
+  have hwo : w ∉ out a := ns (by rw [hsa]; simp)
   rw [ha] at hwo
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hwo
+  simp only [mem_insert, mem_singleton, not_or] at hwo
   obtain ⟨hwb, hw2, hw3⟩ := hwo
   have hwa : w ≠ a := by
     rintro rfl
     exact C.self_not_second w (by rw [hsa]; simp)
-  simp only [Finset.mem_insert, Finset.mem_singleton] at h3
+  simp only [mem_insert, mem_singleton] at h3
   rcases h3 with hc1 | hc2 | hc3
   · -- c misses e1
     rw [hc1] at h3c
     have hc : out c = {a, e2, e3} := C.fill3 (by
       intro z hz
       have h := hcsub hz
-      simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+      simp only [mem_insert, mem_singleton] at h ⊢
       rcases h with h | h | h | h
       · exact Or.inl h
       · subst h; exact absurd hz h3c
@@ -534,55 +518,55 @@ lemma case222 (hE : (front out {a, b, c}).card = 3) {e1 e2 ec : ℤ}
     have c3 : e3 ∈ out c := by rw [hc]; simp
     have ho3 : out e3 = {e2, e1, w} := C.fill3 (by
       intro z hz
-      rcases out_or_second a3 hz with h | h
+      rcases os a3 hz with h | h
       · rw [ha] at h
-        simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+        simp only [mem_insert, mem_singleton] at h ⊢
         rcases h with h | h | h
         · subst h; exact absurd hz (C.anti _ _ b3)
         · exact Or.inl h
         · subst h; exact absurd hz (C.loop _)
       · rw [hsa] at h
-        simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+        simp only [mem_insert, mem_singleton] at h ⊢
         rcases h with h | h | h
         · subst h; exact absurd hz (C.anti _ _ c3)
         · exact Or.inr (Or.inl h)
         · exact Or.inr (Or.inr h))
     have ho2 : out e2 = {b, e1, w} := C.fill3 (by
       intro z hz
-      rcases out_or_second a2 hz with h | h
+      rcases os a2 hz with h | h
       · rw [ha] at h
-        simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+        simp only [mem_insert, mem_singleton] at h ⊢
         rcases h with h | h | h
         · exact Or.inl h
         · subst h; exact absurd hz (C.loop _)
         · subst h; exact absurd hz (C.anti _ _ (by rw [ho3]; simp))
       · rw [hsa] at h
-        simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+        simp only [mem_insert, mem_singleton] at h ⊢
         rcases h with h | h | h
         · subst h; exact absurd hz (C.anti _ _ c2)
         · exact Or.inr (Or.inl h)
         · exact Or.inr (Or.inr h))
     have hsb : second out b = {e2, w, a} := by
-      apply C.second_eq3 (C.card3 hb)
-      · exact mem_second_of hbc c2 h2b
-      · refine mem_second_of b3 (by rw [ho3]; simp) ?_
-        rw [hb]; simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+      apply C.q4 (C.card3 hb)
+      · exact ms hbc c2 h2b
+      · refine ms b3 (by rw [ho3]; simp) ?_
+        rw [hb]; simp only [mem_insert, mem_singleton, not_or]
         exact ⟨hwc, hw1, hw3⟩
-      · exact mem_second_of hbc hca (C.anti _ _ hab)
+      · exact ms hbc hca (C.anti _ _ hab)
       · exact fun h => hw2 h.symm
       · exact n2a
       · exact hwa
     have ho1 : out e1 = {c, w, a} := C.fill3 (by
       intro z hz
-      rcases out_or_second b1 hz with h | h
+      rcases os b1 hz with h | h
       · rw [hb] at h
-        simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+        simp only [mem_insert, mem_singleton] at h ⊢
         rcases h with h | h | h
         · exact Or.inl h
         · subst h; exact absurd hz (C.loop _)
         · subst h; exact absurd hz (C.anti _ _ (by rw [ho3]; simp))
       · rw [hsb] at h
-        simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+        simp only [mem_insert, mem_singleton] at h ⊢
         rcases h with h | h | h
         · subst h; exact absurd hz (C.anti _ _ (by rw [ho2]; simp))
         · exact Or.inr (Or.inl h)
@@ -590,40 +574,40 @@ lemma case222 (hE : (front out {a, b, c}).card = 3) {e1 e2 ec : ℤ}
     have e1a : a ∈ out e1 := by rw [ho1]; simp
     have hs1 : second out e1 = {b, e2, e3} := by
       have hn : ∀ t, t ≠ c → t ≠ w → t ≠ a → t ∉ out e1 := by
-        intro t h1 h2 h3; rw [ho1]; simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+        intro t h1 h2 h3; rw [ho1]; simp only [mem_insert, mem_singleton, not_or]
         exact ⟨h1, h2, h3⟩
-      apply C.second_eq3 (C.card3 ho1)
-      · exact mem_second_of e1a hab (hn b hbc' (fun h => hwb h.symm) hab'.symm)
-      · exact mem_second_of e1a a2 (hn e2 n2c (fun h => hw2 h.symm) n2a)
-      · exact mem_second_of e1a a3 (hn e3 n3c (fun h => hw3 h.symm) n3a)
+      apply C.q4 (C.card3 ho1)
+      · exact ms e1a hab (hn b hbc' (fun h => hwb h.symm) hab'.symm)
+      · exact ms e1a a2 (hn e2 n2c (fun h => hw2 h.symm) n2a)
+      · exact ms e1a a3 (hn e3 n3c (fun h => hw3 h.symm) n3a)
       · exact fun h => n2b h.symm
       · exact fun h => n3b h.symm
       · exact fun h => h32 h.symm
     have how : out w = {a, b, c} := C.fill3 (by
       intro z hz
-      rcases out_or_second (show w ∈ out e1 by rw [ho1]; simp) hz with h | h
+      rcases os (show w ∈ out e1 by rw [ho1]; simp) hz with h | h
       · rw [ho1] at h
-        simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+        simp only [mem_insert, mem_singleton] at h ⊢
         rcases h with h | h | h
         · exact Or.inr (Or.inr h)
         · subst h; exact absurd hz (C.loop _)
         · exact Or.inl h
       · rw [hs1] at h
-        simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+        simp only [mem_insert, mem_singleton] at h ⊢
         rcases h with h | h | h
         · exact Or.inr (Or.inl h)
         · subst h; exact absurd hz (C.anti _ _ (by rw [ho2]; simp))
         · subst h; exact absurd hz (C.anti _ _ (by rw [ho3]; simp)))
-    exact C.closed_of_eqs hab hbc hca ha hb hc ho1 ho2 ho3 how
-      (sub_of3 (by simp) (by simp) (by simp)) (sub_of3 (by simp) (by simp) (by simp)) (sub_of3 (by simp) (by simp) (by simp))
-      (sub_of3 (by simp) (by simp) (by simp)) (sub_of3 (by simp) (by simp) (by simp))
-      (sub_of3 (by simp) (by simp) (by simp)) (sub_of3 (by simp) (by simp) (by simp))
+    exact C.ce hab hbc hca ha hb hc ho1 ho2 ho3 how
+      (q3 (by simp) (by simp) (by simp)) (q3 (by simp) (by simp) (by simp)) (q3 (by simp) (by simp) (by simp))
+      (q3 (by simp) (by simp) (by simp)) (q3 (by simp) (by simp) (by simp))
+      (q3 (by simp) (by simp) (by simp)) (q3 (by simp) (by simp) (by simp))
   · -- c misses e2
     rw [hc2] at h3c
     have hc : out c = {a, e1, e3} := C.fill3 (by
       intro z hz
       have h := hcsub hz
-      simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+      simp only [mem_insert, mem_singleton] at h ⊢
       rcases h with h | h | h | h
       · exact Or.inl h
       · exact Or.inr (Or.inl h)
@@ -633,55 +617,55 @@ lemma case222 (hE : (front out {a, b, c}).card = 3) {e1 e2 ec : ℤ}
     have c3 : e3 ∈ out c := by rw [hc]; simp
     have ho3 : out e3 = {e2, e1, w} := C.fill3 (by
       intro z hz
-      rcases out_or_second a3 hz with h | h
+      rcases os a3 hz with h | h
       · rw [ha] at h
-        simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+        simp only [mem_insert, mem_singleton] at h ⊢
         rcases h with h | h | h
         · subst h; exact absurd hz (C.anti _ _ b3)
         · exact Or.inl h
         · subst h; exact absurd hz (C.loop _)
       · rw [hsa] at h
-        simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+        simp only [mem_insert, mem_singleton] at h ⊢
         rcases h with h | h | h
         · subst h; exact absurd hz (C.anti _ _ c3)
         · exact Or.inr (Or.inl h)
         · exact Or.inr (Or.inr h))
     have hsc : second out c = {b, e2, w} := by
-      apply C.second_eq3 (C.card3 hc)
-      · exact mem_second_of hca hab (C.anti _ _ hbc)
-      · exact mem_second_of hca a2 h3c
-      · refine mem_second_of c3 (by rw [ho3]; simp) ?_
-        rw [hc]; simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+      apply C.q4 (C.card3 hc)
+      · exact ms hca hab (C.anti _ _ hbc)
+      · exact ms hca a2 h3c
+      · refine ms c3 (by rw [ho3]; simp) ?_
+        rw [hc]; simp only [mem_insert, mem_singleton, not_or]
         exact ⟨hwa, hw1, hw3⟩
       · exact fun h => n2b h.symm
       · exact fun h => hwb h.symm
       · exact fun h => hw2 h.symm
     have ho1 : out e1 = {a, e2, w} := C.fill3 (by
       intro z hz
-      rcases out_or_second c1 hz with h | h
+      rcases os c1 hz with h | h
       · rw [hc] at h
-        simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+        simp only [mem_insert, mem_singleton] at h ⊢
         rcases h with h | h | h
         · exact Or.inl h
         · subst h; exact absurd hz (C.loop _)
         · subst h; exact absurd hz (C.anti _ _ (by rw [ho3]; simp))
       · rw [hsc] at h
-        simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+        simp only [mem_insert, mem_singleton] at h ⊢
         rcases h with h | h | h
         · subst h; exact absurd hz (C.anti _ _ b1)
         · exact Or.inr (Or.inl h)
         · exact Or.inr (Or.inr h))
     have ho2 : out e2 = {b, c, w} := C.fill3 (by
       intro z hz
-      rcases out_or_second a2 hz with h | h
+      rcases os a2 hz with h | h
       · rw [ha] at h
-        simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+        simp only [mem_insert, mem_singleton] at h ⊢
         rcases h with h | h | h
         · exact Or.inl h
         · subst h; exact absurd hz (C.loop _)
         · subst h; exact absurd hz (C.anti _ _ (by rw [ho3]; simp))
       · rw [hsa] at h
-        simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+        simp only [mem_insert, mem_singleton] at h ⊢
         rcases h with h | h | h
         · exact Or.inr (Or.inl h)
         · subst h; exact absurd hz (C.anti _ _ (by rw [ho1]; simp))
@@ -689,41 +673,41 @@ lemma case222 (hE : (front out {a, b, c}).card = 3) {e1 e2 ec : ℤ}
     have e1a : a ∈ out e1 := by rw [ho1]; simp
     have hs1 : second out e1 = {b, e3, c} := by
       have hn : ∀ t, t ≠ a → t ≠ e2 → t ≠ w → t ∉ out e1 := by
-        intro t h1 h2 h3; rw [ho1]; simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+        intro t h1 h2 h3; rw [ho1]; simp only [mem_insert, mem_singleton, not_or]
         exact ⟨h1, h2, h3⟩
-      apply C.second_eq3 (C.card3 ho1)
-      · exact mem_second_of e1a hab (hn b hab'.symm (fun h => n2b h.symm) (fun h => hwb h.symm))
-      · exact mem_second_of e1a a3 (hn e3 n3a h32 (fun h => hw3 h.symm))
-      · exact mem_second_of (show e2 ∈ out e1 by rw [ho1]; simp) (by rw [ho2]; simp)
+      apply C.q4 (C.card3 ho1)
+      · exact ms e1a hab (hn b hab'.symm (fun h => n2b h.symm) (fun h => hwb h.symm))
+      · exact ms e1a a3 (hn e3 n3a h32 (fun h => hw3 h.symm))
+      · exact ms (show e2 ∈ out e1 by rw [ho1]; simp) (by rw [ho2]; simp)
           (hn c hca' (fun h => n2c h.symm) (fun h => hwc h.symm))
       · exact fun h => n3b h.symm
       · exact hbc'
       · exact n3c
     have how : out w = {a, b, c} := C.fill3 (by
       intro z hz
-      rcases out_or_second (show w ∈ out e1 by rw [ho1]; simp) hz with h | h
+      rcases os (show w ∈ out e1 by rw [ho1]; simp) hz with h | h
       · rw [ho1] at h
-        simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+        simp only [mem_insert, mem_singleton] at h ⊢
         rcases h with h | h | h
         · exact Or.inl h
         · subst h; exact absurd hz (C.anti _ _ (by rw [ho2]; simp))
         · subst h; exact absurd hz (C.loop _)
       · rw [hs1] at h
-        simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+        simp only [mem_insert, mem_singleton] at h ⊢
         rcases h with h | h | h
         · exact Or.inr (Or.inl h)
         · subst h; exact absurd hz (C.anti _ _ (by rw [ho3]; simp))
         · exact Or.inr (Or.inr h))
-    exact C.closed_of_eqs hab hbc hca ha hb hc ho1 ho2 ho3 how
-      (sub_of3 (by simp) (by simp) (by simp)) (sub_of3 (by simp) (by simp) (by simp)) (sub_of3 (by simp) (by simp) (by simp))
-      (sub_of3 (by simp) (by simp) (by simp)) (sub_of3 (by simp) (by simp) (by simp))
-      (sub_of3 (by simp) (by simp) (by simp)) (sub_of3 (by simp) (by simp) (by simp))
+    exact C.ce hab hbc hca ha hb hc ho1 ho2 ho3 how
+      (q3 (by simp) (by simp) (by simp)) (q3 (by simp) (by simp) (by simp)) (q3 (by simp) (by simp) (by simp))
+      (q3 (by simp) (by simp) (by simp)) (q3 (by simp) (by simp) (by simp))
+      (q3 (by simp) (by simp) (by simp)) (q3 (by simp) (by simp) (by simp))
   · -- c misses e3
     rw [hc3] at h3c
     have hc : out c = {a, e1, e2} := C.fill3 (by
       intro z hz
       have h := hcsub hz
-      simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+      simp only [mem_insert, mem_singleton] at h ⊢
       rcases h with h | h | h | h
       · exact Or.inl h
       · exact Or.inr (Or.inl h)
@@ -732,83 +716,83 @@ lemma case222 (hE : (front out {a, b, c}).card = 3) {e1 e2 ec : ℤ}
     have c1 : e1 ∈ out c := by rw [hc]; simp
     have c2 : e2 ∈ out c := by rw [hc]; simp
     obtain ⟨w', -, -, hsb⟩ := third (by rw [← C.tight b, C.card3 hb])
-      (mem_second_of hbc hca (C.anti _ _ hab)) (mem_second_of hbc c2 h2b) (fun h => n2a h.symm)
+      (ms hbc hca (C.anti _ _ hab)) (ms hbc c2 h2b) (fun h => n2a h.symm)
     obtain ⟨w'', -, -, hsc⟩ := third (by rw [← C.tight c, C.card3 hc])
-      (mem_second_of hca hab (C.anti _ _ hbc)) (mem_second_of hca a3 h3c) (fun h => n3b h.symm)
+      (ms hca hab (C.anti _ _ hbc)) (ms hca a3 h3c) (fun h => n3b h.symm)
     have L1a : ∀ z ∈ out e1, z = e3 ∨ z = a ∨ z = e2 ∨ z = w' := by
       intro z hz
-      rcases out_or_second b1 hz with h | h
-      · rw [hb] at h; simp only [Finset.mem_insert, Finset.mem_singleton] at h
+      rcases os b1 hz with h | h
+      · rw [hb] at h; simp only [mem_insert, mem_singleton] at h
         rcases h with h | h | h
         · subst h; exact absurd hz (C.anti _ _ c1)
         · subst h; exact absurd hz (C.loop _)
         · exact Or.inl h
-      · rw [hsb] at h; simp only [Finset.mem_insert, Finset.mem_singleton] at h
+      · rw [hsb] at h; simp only [mem_insert, mem_singleton] at h
         rcases h with h | h | h
         · exact Or.inr (Or.inl h)
         · exact Or.inr (Or.inr (Or.inl h))
         · exact Or.inr (Or.inr (Or.inr h))
     have L1b : ∀ z ∈ out e1, z = a ∨ z = e2 ∨ z = e3 ∨ z = w'' := by
       intro z hz
-      rcases out_or_second c1 hz with h | h
-      · rw [hc] at h; simp only [Finset.mem_insert, Finset.mem_singleton] at h
+      rcases os c1 hz with h | h
+      · rw [hc] at h; simp only [mem_insert, mem_singleton] at h
         rcases h with h | h | h
         · exact Or.inl h
         · subst h; exact absurd hz (C.loop _)
         · exact Or.inr (Or.inl h)
-      · rw [hsc] at h; simp only [Finset.mem_insert, Finset.mem_singleton] at h
+      · rw [hsc] at h; simp only [mem_insert, mem_singleton] at h
         rcases h with h | h | h
         · subst h; exact absurd hz (C.anti _ _ b1)
         · exact Or.inr (Or.inr (Or.inl h))
         · exact Or.inr (Or.inr (Or.inr h))
     have L2a : ∀ z ∈ out e2, z = b ∨ z = e3 ∨ z = e1 ∨ z = w := by
       intro z hz
-      rcases out_or_second a2 hz with h | h
-      · rw [ha] at h; simp only [Finset.mem_insert, Finset.mem_singleton] at h
+      rcases os a2 hz with h | h
+      · rw [ha] at h; simp only [mem_insert, mem_singleton] at h
         rcases h with h | h | h
         · exact Or.inl h
         · subst h; exact absurd hz (C.loop _)
         · exact Or.inr (Or.inl h)
-      · rw [hsa] at h; simp only [Finset.mem_insert, Finset.mem_singleton] at h
+      · rw [hsa] at h; simp only [mem_insert, mem_singleton] at h
         rcases h with h | h | h
         · subst h; exact absurd hz (C.anti _ _ c2)
         · exact Or.inr (Or.inr (Or.inl h))
         · exact Or.inr (Or.inr (Or.inr h))
     have L2b : ∀ z ∈ out e2, z = e1 ∨ z = b ∨ z = e3 ∨ z = w'' := by
       intro z hz
-      rcases out_or_second c2 hz with h | h
-      · rw [hc] at h; simp only [Finset.mem_insert, Finset.mem_singleton] at h
+      rcases os c2 hz with h | h
+      · rw [hc] at h; simp only [mem_insert, mem_singleton] at h
         rcases h with h | h | h
         · subst h; exact absurd hz (C.anti _ _ a2)
         · exact Or.inl h
         · subst h; exact absurd hz (C.loop _)
-      · rw [hsc] at h; simp only [Finset.mem_insert, Finset.mem_singleton] at h
+      · rw [hsc] at h; simp only [mem_insert, mem_singleton] at h
         rcases h with h | h | h
         · exact Or.inr (Or.inl h)
         · exact Or.inr (Or.inr (Or.inl h))
         · exact Or.inr (Or.inr (Or.inr h))
     have L3a : ∀ z ∈ out e3, z = e2 ∨ z = c ∨ z = e1 ∨ z = w := by
       intro z hz
-      rcases out_or_second a3 hz with h | h
-      · rw [ha] at h; simp only [Finset.mem_insert, Finset.mem_singleton] at h
+      rcases os a3 hz with h | h
+      · rw [ha] at h; simp only [mem_insert, mem_singleton] at h
         rcases h with h | h | h
         · subst h; exact absurd hz (C.anti _ _ b3)
         · exact Or.inl h
         · subst h; exact absurd hz (C.loop _)
-      · rw [hsa] at h; simp only [Finset.mem_insert, Finset.mem_singleton] at h
+      · rw [hsa] at h; simp only [mem_insert, mem_singleton] at h
         rcases h with h | h | h
         · exact Or.inr (Or.inl h)
         · exact Or.inr (Or.inr (Or.inl h))
         · exact Or.inr (Or.inr (Or.inr h))
     have L3b : ∀ z ∈ out e3, z = c ∨ z = e1 ∨ z = e2 ∨ z = w' := by
       intro z hz
-      rcases out_or_second b3 hz with h | h
-      · rw [hb] at h; simp only [Finset.mem_insert, Finset.mem_singleton] at h
+      rcases os b3 hz with h | h
+      · rw [hb] at h; simp only [mem_insert, mem_singleton] at h
         rcases h with h | h | h
         · exact Or.inl h
         · exact Or.inr (Or.inl h)
         · subst h; exact absurd hz (C.loop _)
-      · rw [hsb] at h; simp only [Finset.mem_insert, Finset.mem_singleton] at h
+      · rw [hsb] at h; simp only [mem_insert, mem_singleton] at h
         rcases h with h | h | h
         · subst h; exact absurd hz (C.anti _ _ a3)
         · exact Or.inr (Or.inr (Or.inl h))
@@ -817,7 +801,7 @@ lemma case222 (hE : (front out {a, b, c}).card = 3) {e1 e2 ec : ℤ}
     have X3 : ∃ z ∈ out e3, z ≠ c ∧ z ≠ e1 ∧ z ≠ e2 := by
       by_contra hx
       have ho3 : out e3 = {c, e1, e2} := C.fill3 (by
-        intro z hz; simp only [Finset.mem_insert, Finset.mem_singleton]
+        intro z hz; simp only [mem_insert, mem_singleton]
         by_contra hn; simp only [not_or] at hn; exact hx ⟨z, hz, hn⟩)
       have n31 : e3 ∉ out e1 := C.anti _ _ (by rw [ho3]; simp)
       have n32 : e3 ∉ out e2 := C.anti _ _ (by rw [ho3]; simp)
@@ -839,7 +823,7 @@ lemma case222 (hE : (front out {a, b, c}).card = 3) {e1 e2 ec : ℤ}
     have X1 : ∃ z ∈ out e1, z ≠ a ∧ z ≠ e2 ∧ z ≠ e3 := by
       by_contra hx
       have ho1 : out e1 = {a, e2, e3} := C.fill3 (by
-        intro z hz; simp only [Finset.mem_insert, Finset.mem_singleton]
+        intro z hz; simp only [mem_insert, mem_singleton]
         by_contra hn; simp only [not_or] at hn; exact hx ⟨z, hz, hn⟩)
       have n12 : e1 ∉ out e2 := C.anti _ _ (by rw [ho1]; simp)
       have n13 : e1 ∉ out e3 := C.anti _ _ (by rw [ho1]; simp)
@@ -861,7 +845,7 @@ lemma case222 (hE : (front out {a, b, c}).card = 3) {e1 e2 ec : ℤ}
     have X2 : ∃ z ∈ out e2, z ≠ b ∧ z ≠ e1 ∧ z ≠ e3 := by
       by_contra hx
       have ho2 : out e2 = {b, e1, e3} := C.fill3 (by
-        intro z hz; simp only [Finset.mem_insert, Finset.mem_singleton]
+        intro z hz; simp only [mem_insert, mem_singleton]
         by_contra hn; simp only [not_or] at hn; exact hx ⟨z, hz, hn⟩)
       have n21 : e2 ∉ out e1 := C.anti _ _ (by rw [ho2]; simp)
       have n23 : e2 ∉ out e3 := C.anti _ _ (by rw [ho2]; simp)
@@ -937,56 +921,56 @@ lemma case222 (hE : (front out {a, b, c}).card = 3) {e1 e2 ec : ℤ}
       have e2b : b ∈ out e2 := by rw [ho2]; simp
       have e3c : c ∈ out e3 := by rw [ho3]; simp
       obtain ⟨t1, -, -, hs1⟩ := third (by rw [← C.tight e1, C.card3 ho1])
-        (mem_second_of e1a hab (by rw [ho1]; simp only [Finset.mem_insert, Finset.mem_singleton, not_or]; exact ⟨hab'.symm, fun h => n2b h.symm, fun h => hwb h.symm⟩))
-        (mem_second_of e1a a3 n31) (fun h => n3b h.symm)
+        (ms e1a hab (by rw [ho1]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨hab'.symm, fun h => n2b h.symm, fun h => hwb h.symm⟩))
+        (ms e1a a3 n31) (fun h => n3b h.symm)
       obtain ⟨t2, -, -, hs2⟩ := third (by rw [← C.tight e2, C.card3 ho2])
-        (mem_second_of e2b hbc (by rw [ho2]; simp only [Finset.mem_insert, Finset.mem_singleton, not_or]; exact ⟨hbc'.symm, fun h => n3c h.symm, fun h => hwc h.symm⟩))
-        (mem_second_of e2b b1 n12) (fun h => n1c h.symm)
+        (ms e2b hbc (by rw [ho2]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨hbc'.symm, fun h => n3c h.symm, fun h => hwc h.symm⟩))
+        (ms e2b b1 n12) (fun h => n1c h.symm)
       obtain ⟨t3, -, -, hs3⟩ := third (by rw [← C.tight e3, C.card3 ho3])
-        (mem_second_of e3c hca (by rw [ho3]; simp only [Finset.mem_insert, Finset.mem_singleton, not_or]; exact ⟨hca'.symm, fun h => n1a h.symm, fun h => hwa h.symm⟩))
-        (mem_second_of e3c c2 n23) (fun h => n2a h.symm)
+        (ms e3c hca (by rw [ho3]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨hca'.symm, fun h => n1a h.symm, fun h => hwa h.symm⟩))
+        (ms e3c c2 n23) (fun h => n2a h.symm)
       have W1 : ∀ z ∈ out w, z = a ∨ z = b ∨ z = t1 := by
         intro z hz
-        rcases out_or_second hw1 hz with h | h
-        · rw [ho1] at h; simp only [Finset.mem_insert, Finset.mem_singleton] at h
+        rcases os hw1 hz with h | h
+        · rw [ho1] at h; simp only [mem_insert, mem_singleton] at h
           rcases h with h | h | h
           · exact Or.inl h
           · subst h; exact absurd hz (C.anti _ _ hw2)
           · subst h; exact absurd hz (C.loop _)
-        · rw [hs1] at h; simp only [Finset.mem_insert, Finset.mem_singleton] at h
+        · rw [hs1] at h; simp only [mem_insert, mem_singleton] at h
           rcases h with h | h | h
           · exact Or.inr (Or.inl h)
           · subst h; exact absurd hz (C.anti _ _ hw3)
           · exact Or.inr (Or.inr h)
       have W2 : ∀ z ∈ out w, z = b ∨ z = c ∨ z = t2 := by
         intro z hz
-        rcases out_or_second hw2 hz with h | h
-        · rw [ho2] at h; simp only [Finset.mem_insert, Finset.mem_singleton] at h
+        rcases os hw2 hz with h | h
+        · rw [ho2] at h; simp only [mem_insert, mem_singleton] at h
           rcases h with h | h | h
           · exact Or.inl h
           · subst h; exact absurd hz (C.anti _ _ hw3)
           · subst h; exact absurd hz (C.loop _)
-        · rw [hs2] at h; simp only [Finset.mem_insert, Finset.mem_singleton] at h
+        · rw [hs2] at h; simp only [mem_insert, mem_singleton] at h
           rcases h with h | h | h
           · exact Or.inr (Or.inl h)
           · subst h; exact absurd hz (C.anti _ _ hw1)
           · exact Or.inr (Or.inr h)
       have W3 : ∀ z ∈ out w, z = c ∨ z = a ∨ z = t3 := by
         intro z hz
-        rcases out_or_second hw3 hz with h | h
-        · rw [ho3] at h; simp only [Finset.mem_insert, Finset.mem_singleton] at h
+        rcases os hw3 hz with h | h
+        · rw [ho3] at h; simp only [mem_insert, mem_singleton] at h
           rcases h with h | h | h
           · exact Or.inl h
           · subst h; exact absurd hz (C.anti _ _ hw1)
           · subst h; exact absurd hz (C.loop _)
-        · rw [hs3] at h; simp only [Finset.mem_insert, Finset.mem_singleton] at h
+        · rw [hs3] at h; simp only [mem_insert, mem_singleton] at h
           rcases h with h | h | h
           · exact Or.inr (Or.inl h)
           · subst h; exact absurd hz (C.anti _ _ hw2)
           · exact Or.inr (Or.inr h)
       have how : out w = {a, b, c} := C.fill3 (by
         intro z hz
-        simp only [Finset.mem_insert, Finset.mem_singleton]
+        simp only [mem_insert, mem_singleton]
         by_contra hK
         simp only [not_or] at hK
         obtain ⟨hKa, hKb, hKc⟩ := hK
@@ -995,7 +979,7 @@ lemma case222 (hE : (front out {a, b, c}).card = 3) {e1 e2 ec : ℤ}
         have ht3 : z = t3 := ((W3 z hz).resolve_left hKc).resolve_left hKa
         apply C.no2 (x := w) (p := z) (q := z)
         intro y hy
-        simp only [Finset.mem_insert, Finset.mem_singleton, or_self]
+        simp only [mem_insert, mem_singleton, or_self]
         rcases W1 y hy with h | h | h
         · rcases W2 y hy with h' | h' | h'
           · exact absurd (h.symm.trans h') hab'
@@ -1006,10 +990,10 @@ lemma case222 (hE : (front out {a, b, c}).card = 3) {e1 e2 ec : ℤ}
           · exact absurd (h.symm.trans h') hab'.symm
           · exact h'.trans ht3.symm
         · exact h.trans ht1.symm)
-      exact C.closed_of_eqs hab hbc hca ha hb hc ho1 ho2 ho3 how
-        (sub_of3 (by simp) (by simp) (by simp)) (sub_of3 (by simp) (by simp) (by simp)) (sub_of3 (by simp) (by simp) (by simp))
-        (sub_of3 (by simp) (by simp) (by simp)) (sub_of3 (by simp) (by simp) (by simp))
-        (sub_of3 (by simp) (by simp) (by simp)) (sub_of3 (by simp) (by simp) (by simp))
+      exact C.ce hab hbc hca ha hb hc ho1 ho2 ho3 how
+        (q3 (by simp) (by simp) (by simp)) (q3 (by simp) (by simp) (by simp)) (q3 (by simp) (by simp) (by simp))
+        (q3 (by simp) (by simp) (by simp)) (q3 (by simp) (by simp) (by simp))
+        (q3 (by simp) (by simp) (by simp)) (q3 (by simp) (by simp) (by simp))
     · have ho1 : out e1 = {a, e3, w} := C.fill3 (by
         intro z hz
         rcases L1 z hz with h | h | h | h
@@ -1036,33 +1020,33 @@ lemma case222 (hE : (front out {a, b, c}).card = 3) {e1 e2 ec : ℤ}
       have e1a : a ∈ out e1 := by rw [ho1]; simp
       have hs1 : second out e1 = {b, e2, c} := by
         have hn : ∀ t, t ≠ a → t ≠ e3 → t ≠ w → t ∉ out e1 := by
-          intro t h1 h2 h3; rw [ho1]; simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+          intro t h1 h2 h3; rw [ho1]; simp only [mem_insert, mem_singleton, not_or]
           exact ⟨h1, h2, h3⟩
-        apply C.second_eq3 (C.card3 ho1)
-        · exact mem_second_of e1a hab (hn b hab'.symm (fun h => n3b h.symm) (fun h => hwb h.symm))
-        · exact mem_second_of e1a a2 h12'
-        · exact mem_second_of (show e3 ∈ out e1 by rw [ho1]; simp) (by rw [ho3]; simp)
+        apply C.q4 (C.card3 ho1)
+        · exact ms e1a hab (hn b hab'.symm (fun h => n3b h.symm) (fun h => hwb h.symm))
+        · exact ms e1a a2 h12'
+        · exact ms (show e3 ∈ out e1 by rw [ho1]; simp) (by rw [ho3]; simp)
             (hn c hca' (fun h => n3c h.symm) (fun h => hwc h.symm))
         · exact fun h => n2b h.symm
         · exact hbc'
         · exact n2c
       have how : out w = {a, b, c} := C.fill3 (by
         intro z hz
-        rcases out_or_second hw1 hz with h | h
-        · rw [ho1] at h; simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+        rcases os hw1 hz with h | h
+        · rw [ho1] at h; simp only [mem_insert, mem_singleton] at h ⊢
           rcases h with h | h | h
           · exact Or.inl h
           · subst h; exact absurd hz (C.anti _ _ hw3)
           · subst h; exact absurd hz (C.loop _)
-        · rw [hs1] at h; simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢
+        · rw [hs1] at h; simp only [mem_insert, mem_singleton] at h ⊢
           rcases h with h | h | h
           · exact Or.inr (Or.inl h)
           · subst h; exact absurd hz (C.anti _ _ hw2)
           · exact Or.inr (Or.inr h))
-      exact C.closed_of_eqs hab hbc hca ha hb hc ho1 ho2 ho3 how
-        (sub_of3 (by simp) (by simp) (by simp)) (sub_of3 (by simp) (by simp) (by simp)) (sub_of3 (by simp) (by simp) (by simp))
-        (sub_of3 (by simp) (by simp) (by simp)) (sub_of3 (by simp) (by simp) (by simp))
-        (sub_of3 (by simp) (by simp) (by simp)) (sub_of3 (by simp) (by simp) (by simp))
+      exact C.ce hab hbc hca ha hb hc ho1 ho2 ho3 how
+        (q3 (by simp) (by simp) (by simp)) (q3 (by simp) (by simp) (by simp)) (q3 (by simp) (by simp) (by simp))
+        (q3 (by simp) (by simp) (by simp)) (q3 (by simp) (by simp) (by simp))
+        (q3 (by simp) (by simp) (by simp)) (q3 (by simp) (by simp) (by simp))
 
 end triangle3
 
@@ -1081,8 +1065,8 @@ lemma gml (hE : (front out {a, b, c}).card = 3) :
     intro x y z hxy hyz hzx hE' hX
     have hZ := C.full_pred hxy hyz hzx hE' hX
     exact ⟨hX, C.full_succ hxy hyz hzx hE' hX hZ, hZ⟩
-  have r1 : front out {b, c, a} = front out {a, b, c} := front_rot a b c
-  have r2 : front out {c, a, b} = front out {a, b, c} := (front_rot b c a).trans (front_rot a b c)
+  have r1 : front out {b, c, a} = front out {a, b, c} := fr a b c
+  have r2 : front out {c, a, b} = front out {a, b, c} := (fr b c a).trans (fr a b c)
   have key : front out {a, b, c} ⊆ out a ∧ front out {a, b, c} ⊆ out b ∧
       front out {a, b, c} ⊆ out c := by
     by_cases hfa : front out {a, b, c} ⊆ out a
@@ -1103,7 +1087,7 @@ lemma gml (hE : (front out {a, b, c}).card = 3) :
     · by_cases h23 : e2 = e3
       · rw [← h12] at h2b
         rw [← h23, ← h12] at h3c
-        rcases (mem_front3.mp h1).1 with h | h | h
+        rcases (q5.mp h1).1 with h | h | h
         · exact h1a h
         · exact h2b h
         · exact h3c h
@@ -1129,7 +1113,7 @@ lemma cyc_of_nosink {S : Finset ℤ} (hS : S.card = 3) (h : ∀ s ∈ S, ∃ y �
   obtain ⟨t1, ht1, gx⟩ := h x (by simp)
   obtain ⟨t2, ht2, gy⟩ := h y (by simp)
   obtain ⟨t3, ht3, gz⟩ := h z (by simp)
-  simp only [Finset.mem_insert, Finset.mem_singleton] at ht1 ht2 ht3
+  simp only [mem_insert, mem_singleton] at ht1 ht2 ht3
   rcases ht1 with rfl | rfl | rfl
   · exact absurd gx (C.loop _)
   · rcases ht2 with rfl | rfl | rfl
@@ -1163,17 +1147,17 @@ lemma good_front {S : Finset ℤ} (hS : Good out S) : Good out (front out S) := 
       have hrS : r ∉ S := fun h => C.loop r (by rw [hr]; exact Finset.mem_insert_of_mem h)
       have hrF : r ∉ front out S := by
         intro h
-        simp only [front, Finset.mem_sdiff, Finset.mem_biUnion] at h
+        simp only [front, mem_sdiff, mem_biUnion] at h
         obtain ⟨⟨y, hy, hry⟩, -⟩ := h
         exact C.anti y r hry (by rw [hr]; exact Finset.mem_insert_of_mem hy)
       have hsec : second out p = insert r (front out S) := by
         rw [show second out p = (insert q S).biUnion out \ insert q S by rw [second, hp]]
         ext z
-        simp only [front, Finset.mem_sdiff, Finset.mem_biUnion, Finset.mem_insert]
+        simp only [front, mem_sdiff, mem_biUnion, mem_insert]
         constructor
         · rintro ⟨⟨y, hy, hzy⟩, hzn⟩
           rcases hy with rfl | hy
-          · rw [hq, Finset.mem_insert] at hzy
+          · rw [hq, mem_insert] at hzy
             rcases hzy with h | h
             · exact Or.inl h
             · exact absurd (Or.inr h) hzn
@@ -1197,7 +1181,7 @@ lemma good_front {S : Finset ℤ} (hS : Good out S) : Good out (front out S) := 
   · obtain ⟨s, hs, hsy⟩ := hsink
     have hsub : out s ⊆ front out S := by
       intro z hz
-      simp only [front, Finset.mem_sdiff, Finset.mem_biUnion]
+      simp only [front, mem_sdiff, mem_biUnion]
       exact ⟨⟨s, hs, hz⟩, fun h => hsy z h hz⟩
     exact ⟨hfc, Or.inl ⟨s, Finset.eq_of_subset_of_card_le hsub (by rw [hfc]; exact C.deg s)⟩⟩
   · push Not at hsink
@@ -1251,7 +1235,7 @@ lemma endgame (K : ℕ → Finset ℤ) (F : Finset ℤ → Finset ℤ) (hK : ∀
     · exact hz (by rw [h]; exact Finset.mem_insert_self _ _)
     · obtain ⟨k, hk, hkk⟩ := hfin n
       apply hz
-      simp only [Finset.mem_insert, Finset.mem_biUnion, Finset.mem_range]
+      simp only [mem_insert, mem_biUnion, Finset.mem_range]
       exact Or.inr ⟨k, hk, hkk ▸ hn⟩
   · have hW0 : 0 ≤ W := by
       obtain ⟨u, hu⟩ := hcen 0
@@ -1294,7 +1278,7 @@ lemma endgame (K : ℕ → Finset ℤ) (F : Finset ℤ → Finset ℤ) (hK : ∀
     set Fs := insert v ((Finset.range N0).biUnion K) with hFs
     have hFs_mem : ∀ n, n < N0 → ∀ z ∈ K n, z ∈ Fs := by
       intro n hn z hz
-      simp only [hFs, Finset.mem_insert, Finset.mem_biUnion, Finset.mem_range]
+      simp only [hFs, mem_insert, mem_biUnion, Finset.mem_range]
       exact Or.inr ⟨n, hn, hz⟩
     by_cases hpos : 3 * W < m N0
     · have hall : ∀ t, 3 * W < m (N0 + t) := by
@@ -1368,7 +1352,7 @@ theorem OMA.solution : OMA.R_mse_4941096_R2.H1 := by
     exact ⟨u, fun x hx => hW u x (hu hx)⟩
   · intro n x hx
     have hx' : x ∈ front out (Kseq out v n) := hx
-    simp only [front, Finset.mem_sdiff, Finset.mem_biUnion] at hx'
+    simp only [front, mem_sdiff, mem_biUnion] at hx'
     obtain ⟨⟨y, hy, hxy⟩, -⟩ := hx'
     exact ⟨y, hy, hW y x hxy⟩
   · intro n
@@ -1386,6 +1370,6 @@ theorem OMA.solution : OMA.R_mse_4941096_R2.H1 := by
           · exact Or.inr ⟨n, ht'⟩
           · refine Or.inr ⟨n + 1, ?_⟩
             show t ∈ front out (Kseq out v n)
-            simp only [front, Finset.mem_sdiff, Finset.mem_biUnion]
+            simp only [front, mem_sdiff, mem_biUnion]
             exact ⟨⟨y, hn, hyt⟩, ht'⟩
     exact hr z (hconn v z)
