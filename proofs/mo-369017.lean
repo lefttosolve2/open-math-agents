@@ -10,18 +10,6 @@ namespace OMA.S_mo_369017
 
 variable {R V : Type*} [CommRing R] [AddCommGroup V] [Module R V]
 
-private theorem q0 {E : Type*} [Ring E] {l r x y : E}
-    (hx : Corner l r x) (hy : Corner l r y) : Corner l r (x + y) :=
-  ⟨by rw [mul_add, hx.1, hy.1], by rw [add_mul, hx.2, hy.2]⟩
-
-private theorem q1 {E : Type*} [Ring E] {l r x y : E}
-    (hx : Corner l r x) (hy : Corner l r y) : Corner l r (x - y) :=
-  ⟨by rw [mul_sub, hx.1, hy.1], by rw [sub_mul, hx.2, hy.2]⟩
-
-private theorem q2 {E : Type*} [Ring E] {l m r x y : E}
-    (hx : Corner l m x) (hy : Corner m r y) : Corner l r (x * y) :=
-  ⟨by rw [← mul_assoc, hx.1], by rw [mul_assoc, hy.2]⟩
-
 private theorem q3 {G : ℤ → Submodule R V} {k : ℤ} {x y : Module.End R V}
     (hx : Homogeneous G k x) (hy : Homogeneous G k y) : Homogeneous G k (x + y) :=
   fun n v hv ↦ (G (n + k)).add_mem (hx n v hv) (hy n v hv)
@@ -38,17 +26,20 @@ private theorem q5 {G : ℤ → Submodule R V} {j k : ℤ} {x y : Module.End R V
 private theorem q6 {G : ℤ → Submodule R V} {l r x y : Module.End R V} {k : ℤ}
     (hx : GradedCorner G l r k x) (hy : GradedCorner G l r k y) :
     GradedCorner G l r k (x + y) :=
-  ⟨q0 hx.1 hy.1, q3 hx.2 hy.2⟩
+  ⟨⟨by rw [mul_add, hx.1.1, hy.1.1], by rw [add_mul, hx.1.2, hy.1.2]⟩,
+    q3 hx.2 hy.2⟩
 
 private theorem q7 {G : ℤ → Submodule R V} {l r x y : Module.End R V} {k : ℤ}
     (hx : GradedCorner G l r k x) (hy : GradedCorner G l r k y) :
     GradedCorner G l r k (x - y) :=
-  ⟨q1 hx.1 hy.1, q4 hx.2 hy.2⟩
+  ⟨⟨by rw [mul_sub, hx.1.1, hy.1.1], by rw [sub_mul, hx.1.2, hy.1.2]⟩,
+    q4 hx.2 hy.2⟩
 
 private theorem q8 {G : ℤ → Submodule R V} {l m r x y : Module.End R V} {j k : ℤ}
     (hx : GradedCorner G l m j x) (hy : GradedCorner G m r k y) :
     GradedCorner G l r (k + j) (x * y) :=
-  ⟨q2 hx.1 hy.1, q5 hx.2 hy.2⟩
+  ⟨⟨by rw [← mul_assoc, hx.1.1], by rw [mul_assoc, hy.1.2]⟩,
+    q5 hx.2 hy.2⟩
 
 private theorem q9 {G : ℤ → Submodule R V}
     (internal : DirectSum.IsInternal G) {w u : Module.End R V}
