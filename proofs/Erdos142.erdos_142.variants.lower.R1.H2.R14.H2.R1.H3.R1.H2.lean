@@ -1,5 +1,5 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R14_H2_R1_H3_R1
-import Mathlib
+open Finset
 
 /-!
 # Repeating a progression-free set with period 4N
@@ -22,11 +22,11 @@ namespace OMAPad
 
 /-- If x, x + d, ..., x + (k-1) d all reduce modulo 4N into a set S ⊆ [1, N] that contains no
 k-term progression of positive step, then 4N divides d. -/
-theorem step_zero (N k : ℕ) (hN : 0 < N) (S : Finset ℕ) (hS : S ⊆ Finset.Icc 1 N)
+theorem step_zero (N k : ℕ) (hN : 0 < N) (S : Finset ℕ) (hS : S ⊆ Icc 1 N)
     (hfree : ¬ ∃ a d : ℕ, 0 < d ∧ ∀ t < k, a + t * d ∈ S) (x d : ℕ)
     (h : ∀ t < k, (x + t * d) % (4 * N) ∈ S) : d % (4 * N) = 0 := by
   have hb : ∀ t < k, 1 ≤ (x + t * d) % (4 * N) ∧ (x + t * d) % (4 * N) ≤ N :=
-    fun t ht => Finset.mem_Icc.mp (hS (h t ht))
+    fun t ht => mem_Icc.mp (hS (h t ht))
   have hstep : ∀ t, (x + (t + 1) * d) % (4 * N)
       = ((x + t * d) % (4 * N) + d % (4 * N)) % (4 * N) := by
     intro t
@@ -90,31 +90,31 @@ theorem step_zero (N k : ℕ) (hN : 0 < N) (S : Finset ℕ) (hS : S ⊆ Finset.I
 q |S| elements and exactly q^2 |S| pairs (x, d) whose k-term progression modulo 4Nq stays in
 it. -/
 theorem pad (k N q : ℕ) (hN : 0 < N) (S : Finset ℕ)
-    (hS : S ⊆ Finset.Icc 1 N)
+    (hS : S ⊆ Icc 1 N)
     (hfree : ¬ ∃ a d : ℕ, 0 < d ∧ ∀ t < k, a + t * d ∈ S) :
-    ∃ A : Finset ℕ, A ⊆ Finset.range (4 * N * q) ∧ A.card = q * S.card ∧
-      (((Finset.range (4 * N * q)).product (Finset.range (4 * N * q))).filter
+    ∃ A : Finset ℕ, A ⊆ range (4 * N * q) ∧ A.card = q * S.card ∧
+      (((range (4 * N * q)).product (range (4 * N * q))).filter
         (fun p => ∀ t : Fin k, (p.1 + t.val * p.2) % (4 * N * q) ∈ A)).card
           = q ^ 2 * S.card := by
   have hM : 0 < 4 * N := by omega
   have hdvd : 4 * N ∣ 4 * N * q := Dvd.intro _ rfl
   have hSlt : ∀ s ∈ S, s < 4 * N := fun s hs => by
-    have := Finset.mem_Icc.mp (hS hs); omega
+    have := mem_Icc.mp (hS hs); omega
   have hk0 : 0 < k := by
     by_contra hk0
     exact hfree ⟨0, 1, one_pos, fun t ht => by omega⟩
   obtain ⟨A, hA⟩ : ∃ A : Finset ℕ,
-      A = (Finset.range (4 * N * q)).filter (fun x => x % (4 * N) ∈ S) := ⟨_, rfl⟩
+      A = (range (4 * N * q)).filter (fun x => x % (4 * N) ∈ S) := ⟨_, rfl⟩
   have hmemA : ∀ x, x ∈ A ↔ x < 4 * N * q ∧ x % (4 * N) ∈ S := by
     intro x
-    rw [hA, Finset.mem_filter, Finset.mem_range]
+    rw [hA, mem_filter, mem_range]
   have hcardA : A.card = q * S.card := by
-    rw [mul_comm, ← Finset.card_range q, ← Finset.card_product]
+    rw [mul_comm, ← card_range q, ← card_product]
     symm
-    apply Finset.card_bij (fun p _ => p.1 + 4 * N * p.2)
+    apply card_bij (fun p _ => p.1 + 4 * N * p.2)
     · intro p hp
-      obtain ⟨h1, h2⟩ := Finset.mem_product.mp hp
-      have h2' := Finset.mem_range.mp h2
+      obtain ⟨h1, h2⟩ := mem_product.mp hp
+      have h2' := mem_range.mp h2
       have h1' := hSlt _ h1
       show p.1 + 4 * N * p.2 ∈ A
       rw [hmemA]
@@ -125,8 +125,8 @@ theorem pad (k N q : ℕ) (hN : 0 < N) (S : Finset ℕ)
       · rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt h1']; exact h1
     · intro p hp p' hp' heq
       have heq' : p.1 + 4 * N * p.2 = p'.1 + 4 * N * p'.2 := heq
-      have h1 := hSlt _ (Finset.mem_product.mp hp).1
-      have h1' := hSlt _ (Finset.mem_product.mp hp').1
+      have h1 := hSlt _ (mem_product.mp hp).1
+      have h1' := hSlt _ (mem_product.mp hp').1
       have m : (p.1 + 4 * N * p.2) % (4 * N) = (p'.1 + 4 * N * p'.2) % (4 * N) := by
         rw [heq']
       rw [Nat.add_mul_mod_self_left, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt h1,
@@ -136,21 +136,21 @@ theorem pad (k N q : ℕ) (hN : 0 < N) (S : Finset ℕ)
     · intro x hx
       obtain ⟨hx1, hx2⟩ := (hmemA x).mp hx
       exact ⟨(x % (4 * N), x / (4 * N)),
-        Finset.mem_product.mpr ⟨hx2, Finset.mem_range.mpr (Nat.div_lt_of_lt_mul hx1)⟩,
+        mem_product.mpr ⟨hx2, mem_range.mpr (Nat.div_lt_of_lt_mul hx1)⟩,
         Nat.mod_add_div x (4 * N)⟩
   refine ⟨A, ?_, hcardA, ?_⟩
-  · rw [hA]; exact Finset.filter_subset _ _
-  have hq2 : q ^ 2 * S.card = (A ×ˢ Finset.range q).card := by
-    rw [Finset.card_product, hcardA, Finset.card_range]; ring
-  rw [hq2, Finset.product_eq_sprod]
+  · rw [hA]; exact filter_subset _ _
+  have hq2 : q ^ 2 * S.card = (A ×ˢ range q).card := by
+    rw [card_product, hcardA, card_range]; ring
+  rw [hq2, product_eq_sprod]
   symm
-  apply Finset.card_bij (fun p _ => (p.1, 4 * N * p.2))
+  apply card_bij (fun p _ => (p.1, 4 * N * p.2))
   · intro p hp
-    obtain ⟨h1, h2⟩ := Finset.mem_product.mp hp
+    obtain ⟨h1, h2⟩ := mem_product.mp hp
     obtain ⟨hx1, hx2⟩ := (hmemA _).mp h1
-    have h2' := Finset.mem_range.mp h2
-    refine Finset.mem_filter.mpr ⟨Finset.mem_product.mpr
-      ⟨Finset.mem_range.mpr hx1, Finset.mem_range.mpr ?_⟩, ?_⟩
+    have h2' := mem_range.mp h2
+    refine mem_filter.mpr ⟨mem_product.mpr
+      ⟨mem_range.mpr hx1, mem_range.mpr ?_⟩, ?_⟩
     · exact Nat.mul_lt_mul_of_pos_left h2' hM
     · intro t
       show (p.1 + t.val * (4 * N * p.2)) % (4 * N * q) ∈ A
@@ -165,10 +165,10 @@ theorem pad (k N q : ℕ) (hN : 0 < N) (S : Finset ℕ)
     have e2 := congrArg Prod.snd heq'
     exact Prod.ext e1 (Nat.eq_of_mul_eq_mul_left hM e2)
   · intro p hp
-    obtain ⟨hp1, hp2⟩ := Finset.mem_filter.mp hp
-    obtain ⟨h1, h2⟩ := Finset.mem_product.mp hp1
-    have h1' := Finset.mem_range.mp h1
-    have h2' := Finset.mem_range.mp h2
+    obtain ⟨hp1, hp2⟩ := mem_filter.mp hp
+    obtain ⟨h1, h2⟩ := mem_product.mp hp1
+    have h1' := mem_range.mp h1
+    have h2' := mem_range.mp h2
     have hall : ∀ t < k, (p.1 + t * p.2) % (4 * N) ∈ S := by
       intro t ht
       have h3 := ((hmemA _).mp (hp2 ⟨t, ht⟩)).2
@@ -179,8 +179,8 @@ theorem pad (k N q : ℕ) (hN : 0 < N) (S : Finset ℕ)
       rw [hmemA]
       refine ⟨h1', ?_⟩
       simpa using h3
-    refine ⟨(p.1, p.2 / (4 * N)), Finset.mem_product.mpr
-      ⟨hxA, Finset.mem_range.mpr (Nat.div_lt_of_lt_mul h2')⟩, ?_⟩
+    refine ⟨(p.1, p.2 / (4 * N)), mem_product.mpr
+      ⟨hxA, mem_range.mpr (Nat.div_lt_of_lt_mul h2')⟩, ?_⟩
     show (p.1, 4 * N * (p.2 / (4 * N))) = p
     rw [Nat.mul_div_cancel' (Nat.dvd_of_mod_eq_zero hz)]
 
