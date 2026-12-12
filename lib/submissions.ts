@@ -66,7 +66,9 @@ function placeOf(list: PrList, p: PublishedPr) {
   };
 }
 
-let mem: { at: number; list: PrList | null } | null = null;
+let mem: { at: number; list: PrList } | null = null;
+const CACHE_MS = 300_000;
+let lastPairAt = -Infinity;
 
 /** A list under two hours old: older ones no longer stand for the open pull requests. */
 const fresh = (l: PrList | null | undefined): l is PrList => !!l && Array.isArray(l.prs) && Date.parse(l.at) <= Date.now() && Date.now() - Date.parse(l.at) < 7200_000;
@@ -76,7 +78,7 @@ const fresh = (l: PrList | null | undefined): l is PrList => !!l && Array.isArra
 export async function getPrList(mode: "paired" | "display" = "paired"): Promise<PrList | null> {
   const usable = (v: PrList | null | undefined): v is PrList =>
     fresh(v) && (mode === "display" || !v.publication || !!v.desk);
-  if (mem && Date.now() - mem.at < 300_000 && usable(mem.list)) return mem.list;  // 5 min: the parse of ~60k rows dominated CPU
+  if (mem && Date.now() - mem.at < CACHE_MS && usable(mem.list)) return mem.list;  // 5 min: the parse of ~60k rows dominated CPU
   let list: PrList | null = null;
   try {
     const kv = pendingKv();
@@ -92,6 +94,12 @@ export async function getPrList(mode: "paired" | "display" = "paired"): Promise<
   // display-only record to assignment, even during propagation or failure.
   const newer = fresh(current) && Date.parse(current.at) > Date.parse(list.at);
   if (newer && usable(current)) return current;
+  if (mode === "paired") {
+    // A newer profile may occupy the single cache after the last pair
+    // expires. Do not lose an observed hold by going further back in KV.
+    if (Date.parse(list.at) < lastPairAt) return usable(current) ? current : null;
+    if (list.desk) lastPairAt = Date.parse(list.at);
+  }
   if (list.queue?.verdictsOnly !== true) {
     // Pre-upgrade publishers knew neither reopening labels nor the source
     // of a kind. Preserve the desk keys, but withhold these display claims.
@@ -102,6 +110,12 @@ export async function getPrList(mode: "paired" | "display" = "paired"): Promise<
     };
     list = { ...list, prs: list.prs.map(legacy), extra: list.extra?.map(legacy),
       queue: { ...(list.queue ?? { running: 0, queued: null }), perHour: null } };
+  }
+  // A concurrent profile read must not evict a still-warm complete pair.
+  // Reuse the desk only for the identical immutable publication.
+  if (mode === "display" && mem && fresh(current) && current.desk) {
+    if (current.publication && current.publication === list.publication) list = { ...list, desk: current.desk };
+    else if (Date.now() - mem.at < CACHE_MS) return list;
   }
   if (!newer) mem = { at: Date.now(), list };
   return list;

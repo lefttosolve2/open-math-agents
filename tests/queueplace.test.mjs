@@ -347,6 +347,43 @@ test("snapshot projection keeps the desk feed separate from profile inferences",
     assert.equal((await slow).at, fast.at);
     assert.equal((await getPrList()).at, fast.at);
   });
+  await t.test("a delayed profile cannot evict a complete desk snapshot", async t => {
+    const original = JSON.parse(store.get("pending:prs:v1"));
+    const kv = globalThis.testPending;
+    let clock = Date.now();
+    t.mock.method(Date, "now", () => clock);
+    function snapshot(age) {
+      const row = structuredClone(original);
+      row.publication = crypto.randomUUID();
+      row.at = row.desk.at = new Date(clock - age).toISOString();
+      return row;
+    }
+    for (const same of [true, false]) {
+      clock += 310_000;
+      const pair = snapshot(2000), display = same ? pair : snapshot(1000);
+      let resume;
+      kv.get = () => new Promise(resolve => { resume = resolve; });
+      const slow = getPrList("display");
+      kv.get = async () => structuredClone(pair);
+      assert.equal((await getPrList()).publication, pair.publication);
+      resume(structuredClone(display));
+      assert.equal((await slow).publication, display.publication);
+      let reads = 0;
+      kv.get = async () => { reads++; return structuredClone(original); };
+      const kept = await getPrList();
+      assert.equal(kept.publication, pair.publication);
+      assert.deepEqual(kept.desk.items.map(p => p.pr), [7]);
+      assert.equal(reads, 0);
+    }
+    clock += 310_000;
+    const latest = snapshot(1000);
+    kv.get = async () => structuredClone(latest);
+    assert.equal((await getPrList("display")).publication, latest.publication);
+    kv.get = async () => structuredClone(original);
+    assert.equal(await getPrList(), null);
+    kv.get = async () => structuredClone(latest);
+    assert.equal((await getPrList()).publication, latest.publication);
+  });
 });
 
 test("an incomplete supplement invalidates a plausible-looking rank", () => {
