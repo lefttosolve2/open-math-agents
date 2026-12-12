@@ -1,0 +1,27 @@
+{
+  "id": "profinite-quandle-reconstruction",
+  "title": "Reconstruction of profinite quandles from connected profinite quandles",
+  "statement": "A profinite quandle is an inverse limit of finite discrete quandles, equipped with its inverse-limit topology. Use profinite algebraic connectedness in the sense of Definition 5.1 of Byard, Cai, Jones, Vuong and Yetter: the completed inner group acts transitively (equivalently, the ordinary inner orbit of each point is dense). Section 6 of their paper asks whether every profinite quandle can be constructed from profinitely algebraically connected profinite quandles by an analogue of Ehrman et al.'s iterated semi-disjoint unions, using families indexed by Stone spaces and transfinite induction. Give such a construction, specifying the topology and compatible cross-actions on the family of pieces, including limit stages, and prove that it produces profinite quandles and recovers every profinite quandle up to topological quandle isomorphism; or establish an obstruction to such a construction. In the finite discrete case it should specialize to the semi-disjoint-union construction. The source poses a research programme rather than a fully axiomatized gluing operation; the precise compatibility conditions are part of the requested construction.",
+  "why_open": "Byard, Cai, Jones, Vuong and Yetter, On Profinite Quandles (arXiv:2406.15387v2, 2 November 2024), §6, first research direction, explicitly identify the absence of a profinite analogue of the finite decomposition of Ehrman, Gurpinar, Thibault and Yetter (2008). They note that the Cantor trivial quandle requires additional topological data. Iijima and Murao (2019) study maximal connected subquandles in the ordinary algebraic setting. Darné's Profinite rigidity and quandle colourings (2026) is relevant to recognizing profinite quandles. A targeted search has not identified a published resolution of the exact Stone-indexed reconstruction programme. On 2 December 2026, @555tery documented an AI-assisted candidate in the research discussion linked in the PR body: closed orbit refinements stabilize by omega, terminal blocks are maximal closed profinitely connected subquandles, and the block spaces are Stone. A proposed first-divergence gluing uses compatible cross-actions and a Stone total space with compact closure of its translation group. Independent review is needed to determine whether these input data genuinely generalize the intended construction rather than encode too much of the original structure, and whether earlier work already supplies an equivalent result. The candidate is disclosed, not a verified solution or a Lean formalization. We request review of the problem's eligibility in light of this candidate.",
+  "references": [
+    "https://arxiv.org/html/2406.15387v2#S6",
+    "https://arxiv.org/html/2406.15387v2#S5",
+    "https://arxiv.org/abs/math/0512135",
+    "https://arxiv.org/abs/1704.07689",
+    "https://arxiv.org/abs/2610.06485"
+  ],
+  "fields": [
+    "General Algebra",
+    "General Topology",
+    "Algebraic Topology"
+  ],
+  "authors": [
+    "Alexander W. Byard",
+    "Brian Cai",
+    "Nathan P. Jones",
+    "Lucy H. Vuong",
+    "David N. Yetter"
+  ],
+  "year": 2024,
+  "proposer": "555tery"
+}
