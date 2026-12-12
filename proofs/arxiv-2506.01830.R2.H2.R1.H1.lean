@@ -62,6 +62,22 @@ lemma residue {p : ℕ} (hp : p.Prime) (h : Odd p) :
     omega
   · exact Or.inr he
 
+lemma block_inj {a b : ℕ} (ha : a.Prime ∧ Odd a) (hb : b.Prime ∧ Odd b)
+    (he : (if a = 3 then 0 else a / 3) = (if b = 3 then 0 else b / 3)) : a = b := by
+  obtain ⟨ha3, ham, hao⟩ := residue ha.1 ha.2
+  obtain ⟨hb3, hbm, hbo⟩ := residue hb.1 hb.2
+  by_cases ha' : a = 3
+  · rw [if_pos ha'] at he
+    split at he <;> omega
+  by_cases hb' : b = 3
+  · rw [if_neg ha', if_pos hb'] at he
+    omega
+  rw [if_neg ha', if_neg hb'] at he
+  have ha1 := ham.resolve_left ha'
+  have hb1 := hbm.resolve_left hb'
+  have close : a ≤ b + 1 ∧ b ≤ a + 1 := by omega
+  omega
+
 lemma lower_prime (s : Finset ℕ) (p : ℕ)
     (hmax : ∀ q ∈ s, q < p) (hp : p.Prime ∧ Odd p)
     (hs : ∀ q ∈ s, q.Prime ∧ Odd q) : floorP s.card + 1 ≤ p := by
@@ -81,12 +97,12 @@ lemma lower_prime (s : Finset ℕ) (p : ℕ)
         have hal := hmax a ha
         apply Finset.mem_range.mpr
         change (if a = 3 then 0 else a / 3) < p / 3
-        split <;> omega
+        have hne : (if a = 3 then 0 else a / 3) ≠ (if p = 3 then 0 else p / 3) :=
+          fun he => hal.ne (block_inj (hs a ha) hp he)
+        rw [if_neg (show p ≠ 3 by omega)] at hne
+        split_ifs at hne ⊢ <;> omega
       · intro a ha b hb he
-        obtain ⟨ha3, ham, hao⟩ := residue (hs a ha).1 (hs a ha).2
-        obtain ⟨hb3, hbm, hbo⟩ := residue (hs b hb).1 (hs b hb).2
-        change (if a = 3 then 0 else a / 3) = (if b = 3 then 0 else b / 3) at he
-        split_ifs at he <;> omega
+        exact block_inj (hs a ha) (hs b hb) he
     simpa using bound
   cases heq : s.card with
   | zero => omega
