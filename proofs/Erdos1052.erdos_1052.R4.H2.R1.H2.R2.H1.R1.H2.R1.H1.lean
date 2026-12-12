@@ -1,32 +1,24 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R4_H2_R1_H2_R2_H1_R1_H2_R1
-import Mathlib
+
+-- Reused by lts-wiki: OMA.R_Erdos1052_erdos_1052_R4_H2_R1_H2_R2_H1_R1_H2_R1.H1 states the same proposition as OMA.R_Erdos1052_erdos_1052_R4_H2_R1_H2_R2_H2_R1.H1,
+-- solved in proofs/Erdos1052.erdos_1052.R4.H2.R1.H2.R2.H2.R1.H1.lean (LTS c09ffbc). Not compiled here: LTS CI decides.
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/c09ffbc500fa8680d3ab452df2485ec9079f6324/proofs/Erdos1052.erdos_1052.R4.H2.R1.H2.R2.H2.R1.H1.lean (via LTS Wiki)
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R4_H2_R1_H2_R2_H1_R1_H2_R1.H1 := by
-  intro q e p he hp hpq hpQ
-  have hmul : (1 + (q:ℤ)) * (∑ i ∈ Finset.range e, (-(q:ℤ)) ^ i) = 1 + (q:ℤ) ^ e := by
-    have h := mul_neg_geom_sum (-(q:ℤ)) e
-    rw [sub_neg_eq_add, he.neg_pow, sub_neg_eq_add] at h
-    exact h
-  have hdvd : (1 + q) ∣ 1 + q ^ e := by
-    simpa [one_pow] using he.nat_add_dvd_pow_add_pow 1 q
-  obtain ⟨k, hk⟩ := hdvd
-  have hkdiv : (1 + q ^ e) / (1 + q) = k := by
-    rw [hk, Nat.mul_div_cancel_left _ (by omega)]
-  rw [hkdiv] at hpQ
-  have hkz : ((1:ℤ) + (q:ℤ) ^ e) = (1 + (q:ℤ)) * (k:ℤ) := by exact_mod_cast hk
-  have hne : (1 + (q:ℤ)) ≠ 0 := by positivity
-  have hQ : (∑ i ∈ Finset.range e, (-(q:ℤ)) ^ i) = (k:ℤ) := by
-    apply mul_left_cancel₀ hne
-    rw [hmul, hkz]
-  have hpQz : (p:ℤ) ∣ ∑ i ∈ Finset.range e, (-(q:ℤ)) ^ i := by
-    rw [hQ]
-    exact Int.natCast_dvd_natCast.mpr hpQ
-  have hpqz : (p:ℤ) ∣ 1 + (q:ℤ) := by exact_mod_cast hpq
-  have hsub : (p:ℤ) ∣ -(q:ℤ) - 1 := by
-    have h2 : -(q:ℤ) - 1 = -(1 + (q:ℤ)) := by ring
-    rw [h2]
-    exact (dvd_neg).2 hpqz
-  have key := dvd_geom_sum₂_iff_of_dvd_sub (n := e) hsub
-  simp only [one_pow, mul_one] at key
-  have hpe : (p:ℤ) ∣ (e:ℤ) := key.mp hpQz
-  exact Int.natCast_dvd_natCast.mp hpe
+  intro q e p he _ hp hd
+  let Q := (1 + q ^ e) / (1 + q)
+  have hdiv : 1 + q ∣ 1 + q ^ e := by
+    simpa using he.nat_add_dvd_pow_add_pow 1 q
+  have hprod : (Q : ℤ) * (1 + (q : ℤ)) = 1 + (q : ℤ) ^ e := by
+    exact_mod_cast Nat.div_mul_cancel hdiv
+  have hg := geom_sum_mul_neg (-(q : ℤ)) e
+  rw [he.neg_pow, sub_neg_eq_add, sub_neg_eq_add] at hg
+  have hsum : (∑ i ∈ Finset.range e, (-(q : ℤ)) ^ i) = (Q : ℤ) := by
+    exact mul_right_cancel₀ (by positivity : 1 + (q : ℤ) ≠ 0) (hg.trans hprod.symm)
+  have hmod := congrArg (fun z : ℤ => (z : ZMod p)) hsum
+  have hq := (ZMod.natCast_eq_zero_iff _ _).2 hp
+  push_cast at hq hmod
+  have hneg : -(q : ZMod p) = 1 := by linear_combination -hq
+  have hzero : (Q : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ _).2 hd
+  apply (ZMod.natCast_eq_zero_iff _ _).1
+  simpa [hneg, hzero] using hmod
