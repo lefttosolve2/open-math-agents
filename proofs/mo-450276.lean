@@ -16,7 +16,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_450276.main := by
     have compat (f g : I → M) (hfg : ∀ᶠ i in (D : Filter I), f i = g i) : q f = q g := by
       let φ : L.Formula (Fin 2) := (Term.var 0).equal (Term.var 1)
       have hh := (h 2 φ ![f,g]).2
-      simpa [φ, Formula.realize_equal, Function.comp_def] using hh (by simpa [φ, Formula.realize_equal] using hfg)
+      tauto
     let k : P → N := Quotient.lift q (fun f g w => compat f g w)
     have hk (f : I → M) : k (Quotient.mk _ f) = q f := rfl
     let e : P ↪ₑ[L] N := ⟨k, by

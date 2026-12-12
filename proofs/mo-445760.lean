@@ -22,14 +22,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_445760.main := by
       intro x
       by_cases hx : x = 0
       · simp [hx, e, g]
-      · change (Real.sqrt ‖e x‖)⁻¹ • (‖x‖ • x) = x
-        rw [he, Real.sqrt_sq (norm_nonneg x), smul_smul, inv_mul_cancel₀ (norm_ne_zero_iff.2 hx), one_smul]
+      · aesop
     have heg : Function.RightInverse g e := by
       intro x
       by_cases hx : x = 0
       · simp [hx, e, g]
-      · change ‖g x‖ • ((Real.sqrt ‖x‖)⁻¹ • x) = x
-        rw [hg, smul_smul, mul_inv_cancel₀ (Real.sqrt_pos.2 (norm_pos_iff.2 hx)).ne', one_smul]
+      · aesop
     have ce : Continuous e := continuous_norm.smul continuous_id
     have cg : Continuous g := by
       apply continuous_iff_continuousAt.mpr
@@ -39,7 +37,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_445760.main := by
         rw [ContinuousAt, show g 0 = 0 by simp [g], tendsto_zero_iff_norm_tendsto_zero]
         have ht : Tendsto (fun y : P => Real.sqrt ‖y‖) (𝓝 0) (𝓝 (Real.sqrt ‖(0 : P)‖)) :=
           (Real.continuous_sqrt.comp (continuous_norm : Continuous (norm : P → ℝ))).continuousAt
-        simpa only [hg, norm_zero, Real.sqrt_zero] using ht
+        simp_all
       · have cs : Continuous (fun y : P => Real.sqrt ‖y‖) := Real.continuous_sqrt.comp continuous_norm
         exact (cs.continuousAt.inv₀ (Real.sqrt_pos.2 (norm_pos_iff.2 hx)).ne').smul continuousAt_id
     have ed (x : P) (hx : x ≠ 0) : ContDiffAt ℝ ∞ e x := (contDiffAt_norm ℝ hx).smul contDiffAt_id
@@ -60,7 +58,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_445760.main := by
         have ht : Tendsto e (𝓝 0) (𝓝 (e 0)) := ce.continuousAt
         have ht' : Tendsto e (𝓝 0) (𝓝 0) := by simpa only [he0] using ht
         filter_upwards [ht'.eventually hloc] with y hy
-        exact hy.trans (congrArg H (he y))
+        grind
       · have hne : e x ≠ 0 := by intro h; exact hz (hge.injective (h.trans he0.symm))
         exact ((hs.contDiffAt ((hU.sdiff isClosed_singleton).mem_nhds ⟨hx,hne⟩)).comp x (ed x hz)).contDiffWithinAt
   · rintro ⟨V,φ,ψ,hV,hv,hm,_,hi,_,hp,cp,_,dp,_,hd⟩

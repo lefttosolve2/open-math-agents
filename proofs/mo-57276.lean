@@ -65,16 +65,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_57276.main := by
   refine ⟨?_, hconv, ?_⟩
   · intro n π
     refine ⟨Equiv.Perm.decomposeFin π, ?_, ?_⟩
-    · show rep (Equiv.Perm.decomposeFin π).1 * emb (Equiv.Perm.decomposeFin π).2 = π
-      rw [hdec]
-      simp
-    · intro q hq
-      have hq' : rep q.1 * emb q.2 = π := hq
-      rw [hdec] at hq'
-      rw [← hq']
-      simp
+    · grind
+    · grind
   · intro n d r g h k
     have hfun : slice (conv g h) k = fun τ => ∑ j, conv (biSlice g k j) (slice h j) τ :=
       funext (hconv n g h k)
     rw [hfun, hlin]
-    exact Finset.sum_congr rfl (fun j _ => hF n d r _ _)
+    grind

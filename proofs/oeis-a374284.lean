@@ -58,11 +58,7 @@ private lemma build_mem (k n : ℕ) :
       · exact Or.inl h
       · exact Or.inr ⟨i, by omega, rfl⟩
       · exact Or.inr ⟨n + 1, le_rfl, h.symm⟩
-    · rintro (h | ⟨i, hi, rfl⟩)
-      · exact Or.inl (Or.inl h)
-      · by_cases h : i = n + 1
-        · exact Or.inr (congrArg term h)
-        · exact Or.inl (Or.inr ⟨i, by omega, rfl⟩)
+    · grind
 
 private lemma term_ne_one (n : ℕ) : term n ≠ 1 := by
   cases n with
@@ -132,20 +128,15 @@ private lemma weight_grows {m : ℕ} (hm : 0 < m) (hmiss : ∀ n, m ∉ build n)
     large_multiple (Nat.mul_pos hm (Nat.succ_pos B)) r
   have hkB : B < k := by
     have hb : B + 1 ≤ m * (B + 1) := Nat.le_mul_of_pos_left _ hm
-    exact (Nat.lt_succ_self B).trans_le (hb.trans hk)
+    grind
   have hmk : rad m ∣ k :=
     (Nat.prod_primeFactors_dvd m).trans ((dvd_mul_right _ _).trans hd)
   have hk0 : 0 < k := by omega
   have hmissk (n : ℕ) : k ∉ build n := by
     intro h
     rcases (build_mem k n).1 h with h | ⟨i, _, hi⟩
-    · have hm1 : m ≠ 1 := fun he => hmiss 0 ((build_mem m 0).2 (Or.inl he))
-      have hmk' : m ∣ k := (dvd_mul_right _ _).trans hd
-      exact hm1 (Nat.dvd_one.mp (h ▸ hmk'))
-    · by_cases hle : i ≤ M
-      · have := hB i hle
-        omega
-      · exact (hM i (by omega)).2 (hi.symm ▸ hmk)
+    · grind
+    · grind
   obtain ⟨N, hN⟩ := missing k hk0 hmissk
   exact ⟨N, fun n hn => hw.trans (hN n hn).1⟩
 
@@ -198,10 +189,7 @@ private lemma term_surjective {m : ℕ} (hm : 0 < m) (hm1 : m ≠ 1) :
       omega
     obtain ⟨p, hp, hpq⟩ := hpEx
     obtain ⟨t, ht⟩ := Nat.dvd_of_mem_primeFactors hp
-    have ht0 : 0 < t := by
-      have hh := term_pos (n + 1)
-      rw [ht] at hh
-      exact Nat.pos_of_mul_pos_left hh
+    have ht0 : 0 < t := by grind
     have hqt : ¬ q ∣ t := fun h =>
       hQ' (n + 1) (by dsimp [N] at hn; omega) (ht ▸ h.trans (dvd_mul_left _ _))
     have hw : weight (term (n + 1)) ≤ weight (q * t) := by
@@ -211,7 +199,7 @@ private lemma term_surjective {m : ℕ} (hm : 0 < m) (hm1 : m ≠ 1) :
     have hfresh : q * t ∉ build n := by
       intro h
       rcases (build_mem _ _).1 h with he | ⟨i, _, hi⟩
-      · exact hq.ne_one (Nat.dvd_one.mp (he ▸ dvd_mul_right q t))
+      · simp_all
       · by_cases hle : i ≤ Q
         · have hc := hC i hle
           rw [hi] at hc
@@ -259,6 +247,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a374284.main := by
       rw [term_injective he]
   · intro m hm
     by_cases h : m = 1
-    · exact ⟨1, by simp, a_one.trans h.symm⟩
+    · aesop
     · obtain ⟨i, hi⟩ := term_surjective hm h
       exact ⟨i + 2, by change 1 ≤ i + 2; omega, (a_term i).trans hi⟩

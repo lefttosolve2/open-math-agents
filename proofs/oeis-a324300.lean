@@ -29,11 +29,7 @@ lemma eq_of_add_eq_zero {s t : S} (h : s + t = 0) : s = t := by
 
 noncomputable def iota : S := 1 + DualNumber.eps
 
-lemma iota_mul_iota : iota * iota = 1 := by
-  unfold iota
-  have h : (1 + DualNumber.eps : S) * (1 + DualNumber.eps) =
-      1 + (DualNumber.eps + DualNumber.eps) + DualNumber.eps * DualNumber.eps := by ring
-  rw [h, add_self, DualNumber.eps_mul_eps, add_zero, add_zero]
+lemma iota_mul_iota : iota * iota = 1 := by rfl
 
 lemma iota_pow (k : ℕ) : iota ^ k = if k % 2 = 0 then 1 else iota := by
   induction k with
@@ -72,15 +68,6 @@ lemma rho_sum (s : Finset ℕ) (f : ℕ → S) : rho (∑ n ∈ s, f n) = ∑ n 
   | empty => simp [rho_zero]
   | insert x s hx ih => rw [Finset.sum_insert hx, Finset.sum_insert hx, rho_add, ih]
 
-lemma rho_one : rho 1 = 1 := by
-  unfold rho
-  simp
-
-lemma rho_iota : rho iota = 0 := by
-  unfold rho iota
-  simp
-  decide
-
 lemma rho_phi (z : GaussianInt) : rho (phi z) = ((z.re : ℤ) : ZMod 2) := by
   rw [phi_apply]
   unfold rho iota
@@ -108,8 +95,7 @@ lemma T_mul (n : ℕ) :
   have hu : IsUnit (1 + C iota * (X : PowerSeries S) ^ (n + 1)) := by
     rw [PowerSeries.isUnit_iff_constantCoeff]
     simp
-  have hB : (X : PowerSeries S) ^ (n + 1) + C iota = C iota * (1 + C iota * X ^ (n + 1)) := by
-    rw [mul_add, mul_one, ← mul_assoc, hCC, one_mul, add_comm]
+  have hB : (X : PowerSeries S) ^ (n + 1) + C iota = C iota * (1 + C iota * X ^ (n + 1)) := by grind
   rw [hB] at h
   generalize (1 + C iota * (X : PowerSeries S) ^ (n + 1)) = W at h hu ⊢
   generalize PowerSeries.map phi (summand n) = T at h ⊢
@@ -140,26 +126,22 @@ lemma coeff_T (n j : ℕ) :
       have hdvd : (n + 1 ∣ j - (n + 1) + 1) ↔ (n + 1 ∣ j + 1) := by
         have e : j + 1 = (j - (n + 1) + 1) + (n + 1) := by omega
         rw [e]
-        exact Nat.dvd_add_self_right.symm
+        simp
       by_cases hd : n + 1 ∣ j + 1
       · rw [if_pos hd, if_pos (hdvd.mpr hd)]
         obtain ⟨e, he⟩ := hd
-        have he2 : 2 ≤ e := by
-          by_contra h2
-          interval_cases e <;> omega
-        have q1 : (j + 1) / (n + 1) = e := by
-          rw [he]
-          exact Nat.mul_div_cancel_left e (Nat.succ_pos n)
+        have he2 : 2 ≤ e := by nlinarith
+        have q1 : (j + 1) / (n + 1) = e := by simp_all
         have q2 : (j - (n + 1) + 1) / (n + 1) = e - 1 := by
           have : j - (n + 1) + 1 = (n + 1) * (e - 1) := by
             rw [Nat.mul_sub_one]
             omega
           rw [this]
-          exact Nat.mul_div_cancel_left (e - 1) (Nat.succ_pos n)
+          simp
         rw [q1, q2, ← pow_succ]
         congr 1
         omega
-      · rw [if_neg hd, if_neg (fun h' => hd (hdvd.mp h')), zero_mul]
+      · grind
     · rw [if_neg hj, add_zero] at h
       rw [h]
       by_cases hjn : j = n
@@ -180,10 +162,10 @@ lemma rho_coeff_T (n j : ℕ) :
     have hpos : 1 ≤ (j + 1) / (n + 1) := Nat.div_pos (Nat.le_of_dvd (Nat.succ_pos j) hd) (Nat.succ_pos n)
     by_cases hp : ((n + 1) + (j + 1) / (n + 1)) % 2 = 0
     · have hp' : (n + (j + 1) / (n + 1) - 1) % 2 = 0 := by omega
-      rw [if_pos hp', if_pos ⟨hd, hp⟩, rho_one]
+      aesop
     · have hp' : ¬ (n + (j + 1) / (n + 1) - 1) % 2 = 0 := by omega
-      rw [if_neg hp', if_neg (fun h => hp h.2), rho_iota]
-  · rw [if_neg hd, if_neg (fun h => hd h.1), rho_zero]
+      aesop
+  · aesop
 
 lemma count_mod2 (N : ℕ) (hN : 0 < N) :
     (∑ d ∈ N.divisors, (if (d + N / d) % 2 = 0 then (1 : ZMod 2) else 0)) =
@@ -195,7 +177,7 @@ lemma count_mod2 (N : ℕ) (hN : 0 < N) :
     · intro d hd
       rw [Finset.mem_filter, Nat.mem_divisors] at hd
       rw [Nat.div_div_self hd.1.1 hd.1.2, add_comm (N / d) d]
-      exact CharTwo.add_self_eq_zero _
+      grind
     · intro d hd _ h
       rw [Finset.mem_filter, Nat.mem_divisors] at hd
       apply hd.2
@@ -211,9 +193,7 @@ lemma count_mod2 (N : ℕ) (hN : 0 < N) :
       have hpos : 0 < N / d := Nat.pos_of_ne_zero fun h0 => by
         rw [h0] at hsq
         omega
-      have hdd : d = N / d := by
-        apply Nat.eq_of_mul_eq_mul_right hpos
-        rw [hmul, hsq]
+      have hdd : d = N / d := by nlinarith
       rw [← hdd] at hmul
       exact hmul
     · intro d hd
@@ -229,9 +209,8 @@ lemma count_mod2 (N : ℕ) (hN : 0 < N) :
       simp only [Finset.mem_filter, Nat.mem_divisors, Finset.mem_singleton]
       constructor
       · rintro ⟨-, h⟩
-        exact Nat.mul_self_inj.mp h
-      · rintro rfl
-        exact ⟨⟨Dvd.intro _ rfl, hN.ne'⟩, rfl⟩
+        nlinarith
+      · aesop
     rw [hset, Finset.sum_singleton, Nat.mul_div_cancel _ hr]
     have : (r + r) % 2 = 0 := by omega
     rw [if_pos this]
@@ -251,13 +230,7 @@ lemma cast_a (m : ℕ) : ((a m : ℤ) : ZMod 2) = if IsSquare (m + 1) then 1 els
   rw [Nat.divisors, Finset.sum_filter, Finset.sum_Ico_eq_sum_range]
   apply Finset.sum_congr
   · simp
-  · intro n _
-    by_cases hd : n + 1 ∣ m + 1
-    · have hd' : 1 + n ∣ m + 1 := by rwa [add_comm]
-      rw [if_pos hd']
-      simp only [hd, true_and, add_comm 1 n]
-    · have hd' : ¬ (1 + n ∣ m + 1) := by rwa [add_comm]
-      rw [if_neg hd', if_neg (fun h => hd h.1)]
+  · grind
 
 end OMA.A324300
 
@@ -274,8 +247,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a324300.main := by
       refine ⟨k, ?_⟩
       have e : (k + 1) * (k + 1) = k * (k + 2) + 1 := by ring
       omega
-    · rw [if_neg hsq] at h
-      exact absurd h (by decide)
+    · grind
   · rintro ⟨k, rfl⟩
     rw [if_pos]
     exact ⟨k + 1, by ring⟩

@@ -49,13 +49,7 @@ private theorem mass_le_partition {S : Finset ℕ} {k : ℕ} (hk : boundarySize 
       let w : Fin k := ⟨i+2, hi⟩
       have huv : e u < e v := e.strictMono (show i < i+1 by omega)
       have hvw : e v < e w := e.strictMono (show i+1 < i+2 by omega)
-      have hg : e u + 3 ≤ e w := by
-        by_contra! h
-        have hu : e u = e v - 1 := by omega
-        have hw : e w = e v + 1 := by omega
-        have huS := (Finset.mem_filter.mp (hm u)).1
-        have hwS := (Finset.mem_filter.mp (hm w)).1
-        exact (Finset.mem_filter.mp (hm v)).2 ⟨hu ▸ huS, hw ▸ hwS⟩
+      have hg : e u + 3 ≤ e w := by grind
       have hlow : part i ≤ e u := ih u.isLt
       change part (i+2) ≤ e w
       unfold part at hlow ⊢
@@ -76,13 +70,7 @@ private theorem construct_partition {n k : ℕ} (hk : 1 ≤ k) (hn : mass k ≤ 
   let last : Fin k := ⟨k-1, by omega⟩
   let t := n - mass k
   let f (i : Fin k) : ℕ := part i.val + if i = last then t else 0
-  have hnot {i j : Fin k} (h : i < j) : i ≠ last := by
-    intro heq
-    have e := congrArg Fin.val heq
-    change i.val = k - 1 at e
-    have hj := j.isLt
-    change i.val < j.val at h
-    omega
+  have hnot {i j : Fin k} (h : i < j) : i ≠ last := by grind
   have fm : StrictMono f := by
     intro i j hij
     have h : i.val < j.val := hij
@@ -110,9 +98,7 @@ private theorem construct_partition {n k : ℕ} (hk : 1 ≤ k) (hn : mass k ≤ 
     have hh := fg (i := j) (j := l) (by omega)
     omega
   refine ⟨S, ?_, ?_, ?_⟩
-  · intro p hp
-    obtain ⟨i, rfl⟩ := (he p).mp hp
-    exact hpos i
+  · grind
   · have hmass : (∑ i : Fin k, part i.val) = mass k := Fin.sum_univ_eq_sum_range part k
     have htotal : (∑ i : Fin k, f i) = mass k + t := by
       unfold f

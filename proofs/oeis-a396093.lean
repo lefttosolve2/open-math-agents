@@ -33,15 +33,9 @@ private lemma coeff_a_mod2 (m : ℕ) :
   have ha2 : (1 + (φ (B_op (B_op X))) ^ 2) * φ A = φ (B_op (B_op X)) := hmap h3.1
   set b1 := φ (B_op X); set b2 := φ (B_op (B_op X)); set a2 := φ A
   set x : PowerSeries (ZMod 2) := X
-  have hs1 : (1 + x ^ 2 + x ^ 4) * b2 = x * (1 + x ^ 2) := by
-    linear_combination (1 + x ^ 2) ^ 2 * hb2 - (b2 * ((1 + x ^ 2) * b1 + x) - (1 + x ^ 2)) * hb1 -
-      (x ^ 2 * b2) * h2
-  have hs2 : (1 + x ^ 2 + x ^ 4 + x ^ 6 + x ^ 8) * a2 = x * (1 + x ^ 6) := by
-    linear_combination (1 + x ^ 2 + x ^ 4) ^ 2 * ha2 -
-      (a2 * ((1 + x ^ 2 + x ^ 4) * b2 + x * (1 + x ^ 2)) - (1 + x ^ 2 + x ^ 4)) * hs1 -
-      ((x ^ 2 + 2 * x ^ 4 + x ^ 6) * a2 - (x ^ 3 + x ^ 5)) * h2
-  have hkey : (1 + x ^ 10) * a2 = x + x ^ 3 + x ^ 7 + x ^ 9 := by
-    linear_combination (1 + x ^ 2) * hs2 - ((x ^ 2 + x ^ 4 + x ^ 6 + x ^ 8) * a2) * h2
+  have hs1 : (1 + x ^ 2 + x ^ 4) * b2 = x * (1 + x ^ 2) := by grind
+  have hs2 : (1 + x ^ 2 + x ^ 4 + x ^ 6 + x ^ 8) * a2 = x * (1 + x ^ 6) := by grind
+  have hkey : (1 + x ^ 10) * a2 = x + x ^ 3 + x ^ 7 + x ^ 9 := by grind
   change coeff m a2 = _
   induction m using Nat.strong_induction_on with
   | h m ih =>
@@ -52,10 +46,8 @@ private lemma coeff_a_mod2 (m : ℕ) :
     · rw [if_neg (by omega), add_zero] at hc; rw [hc]; interval_cases m <;> decide
     · rw [if_pos (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
         if_neg (by omega)] at hc
-      have heq : coeff m a2 = coeff (m - 10) a2 := by
-        have : ∀ u v : ZMod 2, u + v = 0 → u = v := by decide
-        exact this _ _ (by simpa using hc)
-      rw [heq, ih (m - 10) (by omega), show (m - 10) % 10 = m % 10 by omega]
+      have heq : coeff m a2 = coeff (m - 10) a2 := by grind
+      grind
 
 theorem main_proof : type_of% @OMA.S_oeis_a396093.main := by
   have hev : ∀ z : ℤ, Even z ↔ (z : ZMod 2) = 0 := fun z => by
@@ -65,9 +57,9 @@ theorem main_proof : type_of% @OMA.S_oeis_a396093.main := by
   constructor
   · intro h
     have hnot : ¬ ((2 * n - 1) % 10 = 1 ∨ (2 * n - 1) % 10 = 3 ∨
-        (2 * n - 1) % 10 = 7 ∨ (2 * n - 1) % 10 = 9) := fun hc => by rw [if_pos hc] at h; exact one_ne_zero h
+        (2 * n - 1) % 10 = 7 ∨ (2 * n - 1) % 10 = 9) := fun hc => by grind
     exact ⟨(n + 2) / 5, by omega, by omega⟩
-  · rintro ⟨k, hk, rfl⟩; rw [if_neg (by omega)]
+  · grind
 
 end OMA.P_oeis_a396093
 

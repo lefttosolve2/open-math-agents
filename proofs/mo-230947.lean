@@ -8,15 +8,11 @@ private theorem groupRingHom_unique (f g : AddMonoidAlgebra ℤ ℤ →+* ZMod 2
       exact map_one h
     have hcases : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
     rcases hcases (h (AddMonoidAlgebra.single n 1)) with hzero | hone
-    · rw [hzero, zero_mul] at hprod
-      exact (zero_ne_one hprod).elim
+    · grind
     · exact hone
   apply AddMonoidAlgebra.ringHom_ext'
   · exact Subsingleton.elim _ _
-  · apply DFunLike.ext
-    intro n
-    change f (AddMonoidAlgebra.single n.toAdd 1) = g (AddMonoidAlgebra.single n.toAdd 1)
-    rw [basisImage f, basisImage g]
+  · aesop
 
 theorem OMA.solution : type_of% @OMA.S_mo_230947.main := by
   rintro ⟨e⟩

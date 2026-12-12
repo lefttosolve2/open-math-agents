@@ -141,8 +141,6 @@ noncomputable def x0 : A0 := Ideal.Quotient.mk I0 (X 1)
 
 lemma s0_mem_P0 : s0 ∈ P0 := by simp [P0, s0, φ0, RingHom.mem_ker]
 lemma x0_mem_P0 : x0 ∈ P0 := by simp [P0, x0, φ0, RingHom.mem_ker]
-lemma s0_mem_Qs : s0 ∈ Qs := by simp [Qs, s0, φs, RingHom.mem_ker]
-lemma x0_mem_Qx : x0 ∈ Qx := by simp [Qx, x0, φx, RingHom.mem_ker]
 lemma x0_not_mem_Qs : x0 ∉ Qs := by simp [Qs, x0, φs, RingHom.mem_ker]
 lemma s0_not_mem_Qx : s0 ∉ Qx := by simp [Qx, s0, φx, RingHom.mem_ker]
 
@@ -176,7 +174,7 @@ lemma mem_Qs_of (r : R0) (h : ∀ m ∈ r.support, m 0 ≠ 0) : Ideal.Quotient.m
     simp [RingHom.mem_ker]
   have h3 := h2 h1
   rw [RingHom.mem_ker] at h3
-  rw [Qs, RingHom.mem_ker, φs, Ideal.Quotient.lift_mk, h3]
+  tauto
 
 lemma mem_Qx_of (r : R0) (h : ∀ m ∈ r.support, m 1 ≠ 0) : Ideal.Quotient.mk I0 r ∈ Qx := by
   have h1 : r ∈ Ideal.span (X '' ({1} : Set (Fin 2)) : Set R0) :=
@@ -188,7 +186,7 @@ lemma mem_Qx_of (r : R0) (h : ∀ m ∈ r.support, m 1 ≠ 0) : Ideal.Quotient.m
     simp [RingHom.mem_ker]
   have h3 := h2 h1
   rw [RingHom.mem_ker] at h3
-  rw [Qx, RingHom.mem_ker, φx, Ideal.Quotient.lift_mk, h3]
+  tauto
 
 lemma wt (d : Fin 2 →₀ ℕ) : Finsupp.weight w d = d 1 := by
   simp [Finsupp.weight_apply, Finsupp.sum_fintype, Fin.sum_univ_two, w]
@@ -199,9 +197,7 @@ lemma hom_mem (n : ℕ) (a : A0) (ha : a ∈ gr n) (haP : a ∈ P0) : a ∈ Qs �
   have hr' : ∀ d, coeff d r ≠ 0 → d 1 = n := fun d hd => by
     have := hr hd
     rwa [wt] at this
-  have h0 : coeff 0 r = 0 := by
-    have : φ0 (Ideal.Quotient.mk I0 r) = 0 := haP
-    simpa [φ0, constantCoeff_eq] using this
+  have h0 : coeff 0 r = 0 := by tauto
   by_cases hn : n = 0
   · left
     apply mem_Qs_of
@@ -225,18 +221,13 @@ lemma hom_mem (n : ℕ) (a : A0) (ha : a ∈ gr n) (haP : a ∈ P0) : a ∈ Qs �
 lemma P0_le (J : Ideal A0) (hs : s0 ∈ J) (hx : x0 ∈ J) : P0 ≤ J := by
   intro a ha
   obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective a
-  have h0 : coeff 0 r = 0 := by
-    have : φ0 (Ideal.Quotient.mk I0 r) = 0 := ha
-    simpa [φ0, constantCoeff_eq] using this
+  have h0 : coeff 0 r = 0 := by tauto
   have h1 : r ∈ Ideal.span (X '' (Set.univ : Set (Fin 2)) : Set R0) := by
     rw [mem_ideal_span_X_image]
     intro m hm
     rw [mem_support_iff] at hm
     by_contra hcon
-    have : m = 0 := by
-      ext i
-      by_contra hi
-      exact hcon ⟨i, Set.mem_univ i, by simpa using hi⟩
+    have : m = 0 := by grind
     rw [this] at hm
     exact hm h0
   have h2 : Ideal.span (X '' (Set.univ : Set (Fin 2)) : Set R0) ≤ J.comap (Ideal.Quotient.mk I0) := by
@@ -272,7 +263,7 @@ lemma P0_min : P0 ∈ (Ideal.span {s0 + x0}).minimalPrimes := by
       rw [s0, x0, ← map_mul]
       exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span rfl)
     have h3 : s0 * s0 ∈ Q := by
-      have : s0 * s0 = s0 * (s0 + x0) := by rw [mul_add, h2, add_zero]
+      have : s0 * s0 = s0 * (s0 + x0) := by grind
       rw [this]
       exact Q.mul_mem_left _ h1
     have h4 : s0 ∈ Q := (hQ.mem_or_mem h3).elim id id

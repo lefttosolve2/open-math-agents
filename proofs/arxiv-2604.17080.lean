@@ -28,7 +28,7 @@ theorem shiftSum (r : ℕ) (hr : 0 < r) (s : ℕ) :
     have hc : ((range (n + 1)).filter (fun ρ => ¬ ρ = 0)).card = n := by
       have : (range (n + 1)).filter (fun ρ => ¬ ρ = 0) = (range (n + 1)).erase 0 := by
         ext x; simp [and_comm]
-      rw [this, card_erase_of_mem (by simp), card_range]; rfl
+      grind
     rw [hc]; push_cast; simp
   | succ s ih =>
     rw [sum_range_succ] at ih
@@ -56,9 +56,7 @@ theorem main_proof : type_of% @OMA.S_arxiv_2604_17080.main := by
     rw [← sum_fiberwise_of_maps_to (g := fun k => e k % r) (t := range r)
       (fun k _ => mem_range.mpr (Nat.mod_lt _ hr)), mul_sum]
     refine sum_congr rfl fun ρ hρ => ?_
-    have : ∀ k ∈ univ.filter (fun k => e k % r = ρ), F (e k % r) = F ρ := by
-      intro k hk
-      rw [(mem_filter.mp hk).2]
+    have : ∀ k ∈ univ.filter (fun k => e k % r = ρ), F (e k % r) = F ρ := by grind
     rw [sum_congr rfl this, sum_const, hres ρ (mem_range.mp hρ)]
     simp
   have hS : 2 * ∑ ρ ∈ range r, (ρ : ℤ) = (r : ℤ) * ((r : ℤ) - 1) := by
@@ -79,12 +77,7 @@ theorem main_proof : type_of% @OMA.S_arxiv_2604_17080.main := by
     push_cast at h'
     linarith
   -- sum of the quotients
-  have hQ : 2 * ∑ k, ((e k / r : ℕ) : ℤ) = (r : ℤ) * ((r : ℤ) - 1) * ((d : ℤ) - 1) := by
-    have h1 : (r : ℤ) * (2 * ∑ k, ((e k / r : ℕ) : ℤ))
-        = (r : ℤ) * ((r : ℤ) * ((r : ℤ) - 1) * ((d : ℤ) - 1)) := by
-      rw [hdecomp, hmod] at hsumz
-      linear_combination hsumz - (r : ℤ) * hS
-    exact mul_left_cancel₀ hrz h1
+  have hQ : 2 * ∑ k, ((e k / r : ℕ) : ℤ) = (r : ℤ) * ((r : ℤ) - 1) * ((d : ℤ) - 1) := by nlinarith
   have hfl : ∀ (s : ℕ) (k : Fin (r ^ 2)), ⌊((s : ℚ) - (e k : ℚ)) / (r : ℚ)⌋
       = ((s : ℤ) - ((e k % r : ℕ) : ℤ)) / (r : ℤ) - ((e k / r : ℕ) : ℤ) := by
     intro s k
@@ -126,7 +119,7 @@ theorem main_proof : type_of% @OMA.S_arxiv_2604_17080.main := by
       have h1 : ((2 * ∑ j, e j % r : ℕ) : ℤ) = ((r ^ 2 * (r - 1) : ℕ) : ℤ) := by
         rw [Nat.cast_mul, Nat.cast_sum, Nat.cast_mul, Nat.cast_sub hr, Nat.cast_pow, hmod,
           Nat.cast_ofNat, Nat.cast_one]
-        linear_combination (r : ℤ) * hS
+        grind
       exact_mod_cast h1
     have hk : e k + ∑ j, e j % r ≤ ∑ j, e j + e k % r := by
       rw [← add_sum_erase univ (fun j => e j) (mem_univ k),

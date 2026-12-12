@@ -52,8 +52,7 @@ theorem n3step (D n k : ℕ) (hk : k < 10) :
     have hlast := hst (Fin.last n)
     rw [e1, hl] at hlast
     refine ⟨s (Fin.last n).castSucc, ?_, ?_⟩
-    · rw [Finset.mem_filter, Finset.mem_range]
-      exact ⟨hr _, hlast⟩
+    · grind
     · rw [Finset.mem_image]
       refine ⟨Fin.init s, ?_, ?_⟩
       · rw [n3mem]
@@ -63,9 +62,7 @@ theorem n3step (D n k : ℕ) (hk : k < 10) :
         have h := hst i.castSucc
         rw [Fin.succ_castSucc] at h
         exact h
-      · show (Fin.snoc (Fin.init s) k : Fin (n + 1 + 1) → ℕ) = s
-        rw [← hl]
-        exact Fin.snoc_init_self s
+      · aesop
   · rintro ⟨j, hj, hs⟩
     rw [Finset.mem_filter, Finset.mem_range] at hj
     rw [Finset.mem_image] at hs
@@ -82,9 +79,7 @@ theorem n3step (D n k : ℕ) (hk : k < 10) :
     · rcases Fin.eq_castSucc_or_eq_last i with ⟨i', rfl⟩ | rfl
       · rw [Fin.succ_castSucc, Fin.snoc_castSucc, Fin.snoc_castSucc]
         exact hst i'
-      · have e1 : (Fin.last n).succ = Fin.last (n + 1) := Fin.succ_last n
-        rw [e1, Fin.snoc_last, Fin.snoc_castSucc, hl]
-        exact hj.2
+      · simp_all
 
 /-- The transfer-matrix recursion. -/
 theorem n3card (D n k : ℕ) (hk : k < 10) :
@@ -121,21 +116,10 @@ theorem n3base (D k : ℕ) (hk : k < 10) : (n3W D 0 k).card = 1 := by
     have hi0 : i = Fin.last 0 := (Fin.fin_one_eq_zero i).trans (Fin.fin_one_eq_zero _).symm
     rw [hi0]
     exact h0
-  · rintro rfl
-    exact ⟨fun _ => hk, rfl, fun i => i.elim0⟩
+  · grind
 
 /-- The empty string. -/
-theorem n3A0 (D : ℕ) : (n3A D 0).card = 1 := by
-  rw [Finset.card_eq_one]
-  refine ⟨fun i => i.elim0, ?_⟩
-  ext s
-  rw [n3Amem, Finset.mem_singleton]
-  constructor
-  · intro _
-    funext i
-    exact i.elim0
-  · intro _
-    exact ⟨fun i => i.elim0, fun i => i.elim0⟩
+theorem n3A0 (D : ℕ) : (n3A D 0).card = 1 := by rfl
 
 /-- Sorting the strings of length m+1 by their last digit. -/
 theorem n3A_succ (D m : ℕ) :
@@ -152,8 +136,7 @@ theorem n3A_succ (D m : ℕ) :
   ext s
   rw [Finset.mem_filter, n3mem, n3Amem]
   constructor
-  · rintro ⟨⟨hr, hadj⟩, hl⟩
-    exact ⟨hr, hl, fun i => hadj i.castSucc i.succ (by simp)⟩
+  · grind
   · rintro ⟨hr, hl, hadj⟩
     refine ⟨⟨hr, fun i j hij => ?_⟩, hl⟩
     have hj := j.isLt
@@ -194,14 +177,8 @@ theorem n3gf2 (f : ℕ → ℚ) (h0 : f 0 = 1) (h1 : f 1 = 10) (h2 : f 2 = 44) (
   simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow',
     PowerSeries.coeff_mk, PowerSeries.coeff_C, PowerSeries.coeff_X_pow]
   rcases Nat.lt_or_ge m 5 with hm | hm
-  · interval_cases m
-    · norm_num [h0]
-    · norm_num [h0, h1]
-    · norm_num [h0, h1, h2]
-    · norm_num [h1, h2, h3]
-    · norm_num [h0, h2, h3, h4]
-  · simp (disch := omega) only [if_pos, if_neg]
-    linarith [hq m hm]
+  · grind
+  · grind
 
 open OMA.S_oeis_a126397 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a126397.main := by
@@ -281,16 +258,16 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a126397.main := by
       obtain ⟨y0, y1, y2, y3, y4, y5, y6, y7, y8, y9⟩ := v3
       obtain ⟨z0, z1, z2, z3, z4, z5, z6, z7, z8, z9⟩ := v4
       interval_cases k
-      · linear_combination z0 + 11 * x0 - 7 * y0 - b0
-      · linear_combination z1 + 11 * x1 - 7 * y1 - b1
-      · linear_combination z2 + 11 * x2 - 7 * y2 - b2
-      · linear_combination z3 + 11 * x3 - 7 * y3 - b3
-      · linear_combination z4 + 11 * x4 - 7 * y4 - b4
-      · linear_combination z5 + 11 * x5 - 7 * y5 - b5
-      · linear_combination z6 + 11 * x6 - 7 * y6 - b6
-      · linear_combination z7 + 11 * x7 - 7 * y7 - b7
-      · linear_combination z8 + 11 * x8 - 7 * y8 - b8
-      · linear_combination z9 + 11 * x9 - 7 * y9 - b9
+      · omega
+      · omega
+      · omega
+      · omega
+      · omega
+      · omega
+      · omega
+      · omega
+      · omega
+      · omega
     | succ m ih =>
       intro k hk
       show c (m + 5) k + 11 * c (m + 3) k = 7 * c (m + 4) k + c (m + 1) k
@@ -309,8 +286,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a126397.main := by
       have i8 := ih 8 (by norm_num)
       have i9 := ih 9 (by norm_num)
       interval_cases k
-      · linear_combination s0 + 11 * q0 - 7 * r0 - p0 + i0 + i1 + i2
-      · linear_combination s1 + 11 * q1 - 7 * r1 - p1 + i0 + i1 + i2 + i3
+      · grind
+      · grind
       · linear_combination s2 + 11 * q2 - 7 * r2 - p2 + i0 + i1 + i2 + i3 + i4
       · linear_combination s3 + 11 * q3 - 7 * r3 - p3 + i1 + i2 + i3 + i4 + i5
       · linear_combination s4 + 11 * q4 - 7 * r4 - p4 + i2 + i3 + i4 + i5 + i6
