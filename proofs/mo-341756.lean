@@ -25,11 +25,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_341756.main := by
       (Units.map (evalAlg (i.comp (r g))).toRingHom.toMonoidHom x) ^ k (ι.comp (g : F →ₐ[ℚ] F)))
       (fun a b => by simp only [map_mul, mul_zpow, Finset.prod_mul_distrib]), ?_, ?_⟩
   · intro R S _ _ i f x
-    show (∏ g : F ≃ₐ[ℚ] F,
-        (Units.map (evalAlg ((f.comp i).comp (r g))).toRingHom.toMonoidHom
-          (Units.map (pushAlg O f).toRingHom.toMonoidHom x)) ^ k (ι.comp (g : F →ₐ[ℚ] F)))
-      = Units.map f.toMonoidHom (∏ g : F ≃ₐ[ℚ] F,
-        (Units.map (evalAlg (i.comp (r g))).toRingHom.toMonoidHom x) ^ k (ι.comp (g : F →ₐ[ℚ] F)))
+    change (∏ g : F ≃ₐ[ℚ] F, _) = Units.map f.toMonoidHom (∏ g : F ≃ₐ[ℚ] F, _)
     rw [map_prod]
     refine Finset.prod_congr rfl (fun g _ => ?_)
     rw [map_zpow]
@@ -49,7 +45,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_341756.main := by
           AlgHom.ext fun y => σ.restrictNormal_commutes F y⟩
     letI : Fintype (F →ₐ[ℚ] ℝ) := Fintype.ofBijective _ hb
     rw [finprod_eq_prod_of_fintype]
-    show (∏ g : F ≃ₐ[ℚ] F,
-        (Units.map (evalAlg (((j.comp ι.toRingHom).comp O.val.toRingHom).comp (r g))).toRingHom.toMonoidHom
-          x) ^ k (ι.comp (g : F →ₐ[ℚ] F))) = _
+    change (∏ g : F ≃ₐ[ℚ] F, _) = _
     exact Fintype.prod_bijective _ hb _ _ (fun g => rfl)
