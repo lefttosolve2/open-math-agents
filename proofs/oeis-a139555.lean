@@ -60,7 +60,7 @@ private theorem missing_primes (n : ℕ) (hn : 60 < n) :
       refine prod_primes_dvd n (fun p hp => (mem_filter.mp (mem_erase.mp hp).2).2.prime) ?_
       intro p hp
       obtain ⟨hpq, hp⟩ := mem_erase.mp hp
-      exact hdiv p (mem_filter.mp hp).2 (mem_range.mp (mem_filter.mp hp).1) hpq
+      grind
     have heq : primorial (r - 1) = q * ∏ p ∈ s.erase q, p := by
       have he := mul_prod_erase s (fun p : ℕ => p) hqs
       rw [he]
@@ -87,7 +87,7 @@ private theorem missing_primes (n : ℕ) (hn : 60 < n) :
         have hq10 : q ≤ 10 := by omega
         interval_cases q <;> norm_num at *
       rcases hqsmall with hsmall | hq7
-      · exact (Nat.mul_le_mul hsmall (by omega : r ≤ 11)).trans (by omega)
+      · grind
       · have h2 : 2 ∣ n := hdiv 2 (by decide) (by omega) (by omega)
         have h3 : 3 ∣ n := hdiv 3 (by decide) (by omega) (by omega)
         have h5 : 5 ∣ n := hdiv 5 (by decide) (by omega) (by omega)
@@ -113,23 +113,16 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a139555.main := by
   intro n hn
   obtain ⟨q, r, hq, hr, hqr, hqn, hrn, hbound⟩ := PrimePowerCount.missing_primes n hn
   have cop : Nat.Coprime (q * r) n := hqn.mul_left hrn
-  have hlt {k : ℕ} (hk : k ≤ n) (hc : Nat.Coprime k n) : k < n := by
-    refine lt_of_le_of_ne hk ?_
-    intro heq
-    rw [heq] at hc
-    have : n = 1 := by simpa [Nat.Coprime] using hc
-    omega
+  have hlt {k : ℕ} (hk : k ≤ n) (hc : Nat.Coprime k n) : k < n := by grind
   rw [Nat.totient_eq_card_coprime, ← Set.ncard_coe_finset]
   unfold OMA.S_oeis_a139555.a
   refine Set.ncard_lt_ncard ?_ (Finset.finite_toSet _)
   refine Set.ssubset_iff_subset_ne.mpr ⟨?_, ?_⟩
-  · rintro k ⟨_, hk, hc, _⟩
-    exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (hlt hk hc), hc.symm⟩
+  · grind
   · intro heq
     have hmem : q * r ∈ (Finset.range n).filter (fun k => n.Coprime k) :=
       Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (hlt hbound cop), cop.symm⟩
     have hm := Set.ext_iff.mp heq (q * r) |>.mpr hmem
     rcases hm.2.2.2 with h | h
-    · have hp := Nat.mul_le_mul hq.two_le hr.two_le
-      omega
+    · simp_all
     · exact PrimePowerCount.not_prime_power hq hr (ne_of_lt hqr) h

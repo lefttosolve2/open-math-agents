@@ -27,13 +27,13 @@ theorem mem_himp (s t : LowerSet W) (x : W) :
   · intro h y hy hs
     have h1 : LowerSet.Iic x ≤ s ⇨ t := (LowerSet.Iic_le).2 h
     rw [le_himp_iff] at h1
-    exact h1 ⟨(LowerSet.mem_Iic_iff).2 hy, hs⟩
+    tauto
   · intro h
     have h1 : LowerSet.Iic x ⊓ s ≤ t := by
       intro y hy
       exact h y hy.1 hy.2
     rw [← le_himp_iff] at h1
-    exact (LowerSet.Iic_le).1 h1
+    tauto
 
 theorem mem_Iic (x y : W) : y ∈ LowerSet.Iic x ↔ y ≤ x := LowerSet.mem_Iic_iff
 
@@ -56,7 +56,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_256795.main := by
     rw [mem_himp]
     intro y _ hy
     rcases (hna y).1 hy with rfl | rfl
-    · exact Or.inl ((mem_Iic _ _).2 (Or.inl rfl))
+    · simp
     · exact Or.inr ((mem_Iic _ _).2 (Or.inl rfl)))
   rcases hp with hp | hp
   · have := (mem_himp _ _ _).1 hp W.w2 (Or.inr rfl) ((hna _).2 (Or.inr rfl))

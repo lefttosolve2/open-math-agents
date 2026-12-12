@@ -21,8 +21,7 @@ private lemma exists_least (P : ℕ → Prop) (h : ∃ k, P k) :
 
 private lemma part1 : ∀ k : ℕ, ¬ AStops 2 k := by
   intro k ⟨_, hd⟩
-  have h2 : (k + 3) ∣ 2 * addSeq 2 k := by
-    rw [show k + 3 = 2 + k + 1 by ring]; exact Dvd.dvd.mul_left hd 2
+  have h2 : (k + 3) ∣ 2 * addSeq 2 k := by grind
   rw [addSeq2] at h2
   have h3 : (k + 3) ∣ (k + 3) * (k + 2) := dvd_mul_right _ _
   have h4 : (k + 3) ∣ (k + 3) * (k + 2) - (k + 1) * (2 * 2 + k) := Nat.dvd_sub h3 h2
@@ -32,9 +31,7 @@ private lemma part1 : ∀ k : ℕ, ¬ AStops 2 k := by
   omega
 
 private lemma astops_big (m : ℕ) : AStops (m + 3) ((m + 3) ^ 2 - 2 * (m + 3) - 1) := by
-  have hk : (m + 3) ^ 2 - 2 * (m + 3) - 1 = m ^ 2 + 4 * m + 2 := by
-    have : (m + 3) ^ 2 = m ^ 2 + 4 * m + 2 + 2 * (m + 3) + 1 := by ring
-    omega
+  have hk : (m + 3) ^ 2 - 2 * (m + 3) - 1 = m ^ 2 + 4 * m + 2 := by grind
   rw [hk]
   refine ⟨by positivity, ?_⟩
   refine ⟨(m + 1) * (m + 2) / 2 + (m + 1), ?_⟩
@@ -59,10 +56,7 @@ private lemma part3 : ∀ n k m : ℕ, T n + T k = T m → m ≤ n + k ∧ (m = 
   intro n k m h
   have h' : n * (n + 1) + k * (k + 1) = m * (m + 1) := by
     have := T2 n; have := T2 k; have := T2 m; omega
-  have hle : m ≤ n + k := by
-    by_contra hc
-    push Not at hc
-    nlinarith
+  have hle : m ≤ n + k := by nlinarith
   refine ⟨hle, ?_, ?_⟩
   · intro hm
     subst hm
@@ -71,18 +65,8 @@ private lemma part3 : ∀ n k m : ℕ, T n + T k = T m → m ≤ n + k ∧ (m = 
     · exact Or.inl h
     · exact Or.inr h
   · rintro (h0 | h0)
-    · subst h0
-      simp at h'
-      rcases lt_trichotomy m k with hlt | heq | hgt
-      · nlinarith
-      · omega
-      · nlinarith
-    · subst h0
-      simp at h'
-      rcases lt_trichotomy m n with hlt | heq | hgt
-      · nlinarith
-      · omega
-      · nlinarith
+    · nlinarith
+    · nlinarith
 
 /-- `addSeq n k = q * (n + k + 1)` is equivalent to the triangular identity
 `T (n-1) + T q = T (n + k - q)`, written without subtraction. -/
@@ -93,44 +77,27 @@ private lemma key_identity (n k q m : ℕ) (hn : 1 ≤ n) (hm : m + q = n + k) :
   obtain ⟨n', rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
   simp only [Nat.add_sub_cancel]
   constructor
-  · intro h
-    zify at h hm ⊢
-    have hm' : (m : ℤ) = n' + 1 + k - q := by linarith
-    rw [hm']
-    linear_combination (-1 : ℤ) * h
-  · intro h
-    zify at h hm ⊢
-    have hm' : (m : ℤ) = n' + 1 + k - q := by linarith
-    rw [hm'] at h
-    linear_combination (-1 : ℤ) * h
+  · grind
+  · grind
 
 private lemma part4 : ∀ n k : ℕ, 3 ≤ n → IsLeast {k | AStops n k} k →
     IsLeast {q | XiProp (n - 1) q} (addSeq n k / (n + k + 1)) ∧
     T (n - 1) + T (addSeq n k / (n + k + 1)) = T (n + k - addSeq n k / (n + k + 1)) := by
   intro n k hn ⟨⟨hk0, hdvd⟩, hmin⟩
   obtain ⟨q, hq⟩ := hdvd
-  have hqd : addSeq n k / (n + k + 1) = q := by
-    rw [hq]; exact Nat.mul_div_cancel_left q (by omega)
+  have hqd : addSeq n k / (n + k + 1) = q := by simp_all
   rw [hqd]
   have h2p := addSeq2 n k
   rw [hq] at h2p
   -- q ≤ n + k
-  have hqle : q ≤ n + k := by
-    by_contra hc
-    push Not at hc
-    nlinarith
+  have hqle : q ≤ n + k := by nlinarith
   have hident : (n - 1) * (n - 1 + 1) + q * (q + 1) = (n + k - q) * (n + k - q + 1) := by
     refine (key_identity n k q (n + k - q) (by omega) (by omega)).mp ?_
     rw [addSeq2, ← h2p]; ring
   have hT : T (n - 1) + T q = T (n + k - q) := by
     have a := T2 (n - 1); have b := T2 q; have c := T2 (n + k - q)
     omega
-  have hq0 : 0 < q := by
-    rcases Nat.eq_zero_or_pos q with h | h
-    · subst h
-      have : 0 < (k + 1) * (2 * n + k) := by positivity
-      omega
-    · exact h
+  have hq0 : 0 < q := by grind
   refine ⟨⟨⟨hq0, _, hT⟩, ?_⟩, hT⟩
   rintro q' ⟨hq'0, m', hm'⟩
   -- m' ≥ n
@@ -148,7 +115,7 @@ private lemma part4 : ∀ n k : ℕ, 3 ≤ n → IsLeast {k | AStops n k} k →
   have hAk' : AStops n k' := by
     refine ⟨by omega, q', ?_⟩
     have := (key_identity n k' q' m' (by omega) (by omega)).mpr hm2
-    rw [mul_comm (n + k' + 1)]; omega
+    grind
   have hkk : k ≤ k' := hmin hAk'
   have h2p' := addSeq2 n k'
   have hp' : 2 * addSeq n k' = 2 * (q' * (n + k' + 1)) :=
@@ -190,9 +157,7 @@ private lemma mul_key (n k : ℕ) :
     rfl
   rw [hprod]
   constructor
-  · intro h
-    have hu : IsUnit ((-1 : ZMod (n + k + 1)) ^ (k + 1)) := (isUnit_neg_one).pow _
-    exact (hu.mul_right_eq_zero).mp h
+  · simp
   · intro h
     rw [h, mul_zero]
 

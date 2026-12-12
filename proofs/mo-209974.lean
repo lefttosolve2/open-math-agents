@@ -13,7 +13,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_209974.main := by
   · intro z hz
     have h1 : AnalyticAt ℂ (fun w : ℂ => 1 - w) z := by fun_prop
     have h2 : (1 - z) ≠ 0 := sub_ne_zero.2 (Ne.symm hz)
-    exact (analyticAt_inv h2).comp h1
+    fun_prop
   · intro h
     have h0 := h.tendsto_atTop_zero
     have e : ∀ k : ℕ, OMA.S_mo_209974.row k (1/2 : ℂ) = 1 := by
@@ -29,4 +29,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_209974.main := by
       rw [h4, ← mul_pow]
       norm_num
     simp only [e] at h0
-    exact one_ne_zero (tendsto_nhds_unique tendsto_const_nhds h0)
+    simp_all

@@ -90,12 +90,7 @@ lemma bounds (m : ℝ) (hm : 1 ≤ m) (S : ℝ)
       nlinarith [mul_nonneg (pow_nonneg ht.le 3) h3', mul_nonneg (pow_nonneg ht.le 2) h3',
         mul_nonneg ht.le h3']
     have hc : 0 ≤ 6 * m ^ 2 + 9 * m + 2 := by positivity
-    calc (6 * m ^ 2 + 9 * m + 2) * S
-        ≤ (6 * m ^ 2 + 9 * m + 2) * ((2 * m + 1) / (2 * m + 2) - m * (2 * (1 / (2 * m + 1))
-          + 2 / 3 * (1 / (2 * m + 1)) ^ 3 + 2 / 5 * (1 / (2 * m + 1)) ^ 5)) :=
-          mul_le_mul_of_nonneg_left h1 hc
-      _ = _ := h2
-      _ ≤ 1 := by linarith
+    nlinarith
   -- S is at least the value given by the upper bound on the logarithm
   have hB : 1 < (6 * m ^ 2 + 9 * m + 3) * S := by
     have hq : 1 - (1 / (2 * m + 1)) ^ 2 = 4 * m * (m + 1) / (2 * m + 1) ^ 2 := by
@@ -116,14 +111,9 @@ lemma bounds (m : ℝ) (hm : 1 ≤ m) (S : ℝ)
       ring
     have h3 : 0 < 1 / (5 * (2 * m + 1) ^ 2) := by positivity
     have hc : 0 ≤ 6 * m ^ 2 + 9 * m + 3 := by positivity
-    calc (1 : ℝ) < 1 + 1 / (5 * (2 * m + 1) ^ 2) := by linarith
-      _ = _ := h2.symm
-      _ ≤ (6 * m ^ 2 + 9 * m + 3) * S := mul_le_mul_of_nonneg_left h1 hc
-  have hc3 : 0 < 6 * m ^ 2 + 9 * m + 3 := by positivity
-  have hSpos : 0 < S := by
-    by_contra hneg
-    have hle : S ≤ 0 := not_lt.mp hneg
     nlinarith
+  have hc3 : 0 < 6 * m ^ 2 + 9 * m + 3 := by positivity
+  have hSpos : 0 < S := by grind
   constructor
   · rw [le_div_iff₀ hSpos]
     linarith
@@ -160,4 +150,3 @@ theorem sol : type_of% @OMA.S_oeis_a227721.main := by
 end OMA.P227721
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a227721.main := OMA.P227721.sol
-

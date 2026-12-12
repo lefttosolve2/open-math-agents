@@ -29,15 +29,11 @@ theorem fib_iff (n : ℕ) : Fibbinary n ↔
     ¬ (n.testBit 0 = true ∧ n.testBit 1 = true) ∧ Fibbinary (n / 2) := by
   unfold Fibbinary
   constructor
-  · intro H
-    refine ⟨H 0, fun i => ?_⟩
-    have := H (i + 1)
-    rwa [Nat.testBit_add_one, Nat.testBit_add_one n (i + 1)] at this
+  · grind
   · rintro ⟨H0, H⟩ i
     rcases i with _ | i
     · exact H0
-    · rw [Nat.testBit_add_one, Nat.testBit_add_one n (i + 1)]
-      exact H i
+    · grind
 
 theorem fib_even (k : ℕ) : Fibbinary (2 * k) ↔ Fibbinary k := by
   rw [fib_iff, Nat.mul_div_cancel_left _ (by norm_num), Nat.testBit_zero]
@@ -48,8 +44,8 @@ theorem fib_odd (k : ℕ) : Fibbinary (2 * k + 1) ↔ Even k ∧ Fibbinary k := 
     show (2 * k + 1) / 2 = k by omega, Nat.testBit_zero]
   simp only [decide_eq_true_eq, Nat.even_iff]
   constructor
-  · rintro ⟨h1, h2⟩; exact ⟨by omega, h2⟩
-  · rintro ⟨h1, h2⟩; exact ⟨by omega, h2⟩
+  · simp
+  · simp
 
 abbrev φ : ℤ →+* ZMod 2 := Int.castRingHom (ZMod 2)
 
@@ -60,12 +56,12 @@ theorem map_abs (F : PowerSeries ℤ) : map φ (absPS F) = map φ F := by
   ext n
   simp only [coeff_map, absPS, coeff_mk]
   rcases abs_choice (coeff n F) with h | h <;> rw [h]
-  simp [ZMod.neg_eq_self_mod_two]
+  simp
 
 theorem cube_rel (A : PowerSeries ℤ) (h : IsGF A) :
     (map φ A) ^ 3 = (map φ A) ^ 2 + X := by
   obtain ⟨B, hB, hA⟩ := h
-  have h1 : map φ A * map φ B = 1 := by rw [← map_mul, hB, map_one]
+  have h1 : map φ A * map φ B = 1 := by grind
   have h2 : map φ A = 1 + X * (map φ B) ^ 2 := by
     conv_lhs => rw [hA]
     rw [map_add, map_mul, map_pow, map_abs, map_one, map_X]
@@ -75,7 +71,7 @@ theorem frob (F : PowerSeries (ZMod 2)) : F ^ 2 = expand 2 two_ne_zero F := by
   ext n
   rw [pow_two, coeff_mul, sym (fun i => coeff i F) n, coeff_expand]
   have hx : ∀ x : ZMod 2, x * x = x := by decide
-  simp only [hx, even_iff_two_dvd]
+  grind
 
 open Classical in
 noncomputable def V : PowerSeries (ZMod 2) := PowerSeries.mk fun k => if Fibbinary k then 1 else 0
@@ -100,11 +96,9 @@ theorem V_rec : V = expand 2 two_ne_zero V + X * expand 2 two_ne_zero (expand 2 
     obtain ⟨m, rfl | rfl⟩ : ∃ m, k = 2 * m ∨ k = 2 * m + 1 := ⟨k / 2, by omega⟩
     · rw [if_pos (dvd_mul_right 2 m), Nat.mul_div_cancel_left _ two_pos, coeff_V, fib_even, zero_add]
       by_cases hf : Fibbinary m
-      · rw [if_pos ⟨even_two_mul m, hf⟩, if_pos hf]
-      · rw [if_neg (fun h => hf h.2), if_neg hf]
-    · rw [if_neg (show ¬ 2 ∣ 2 * m + 1 by omega)]
-      have : ¬ Even (2 * m + 1) := by rw [Nat.not_even_iff_odd]; exact odd_two_mul_add_one m
-      simp [this]
+      · grind
+      · grind
+    · simp
 
 theorem V_const : constantCoeff V = 1 := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_V, if_pos]
@@ -114,7 +108,7 @@ theorem V_eq : V + X * V ^ 3 = 1 := by
   have hV : V = V ^ 2 + X * V ^ 4 := by
     conv_lhs => rw [V_rec]
     rw [frob, show V ^ 4 = (V ^ 2) ^ 2 by ring, frob, frob]
-  have h0 : V * (V + X * V ^ 3 - 1) = 0 := by linear_combination (-1 : PowerSeries (ZMod 2)) * hV
+  have h0 : V * (V + X * V ^ 3 - 1) = 0 := by grind
   have hu : IsUnit V := by
     rw [PowerSeries.isUnit_iff_constantCoeff, V_const]; exact isUnit_one
   have := (hu.mul_right_eq_zero).mp h0
@@ -125,7 +119,7 @@ noncomputable def Z : PowerSeries (ZMod 2) := 1 + X * expand 2 two_ne_zero V
 theorem Z_rel : Z ^ 3 = Z ^ 2 + X := by
   have he : expand 2 two_ne_zero V + X ^ 2 * (expand 2 two_ne_zero V) ^ 3 = 1 := by
     have := congrArg (expand 2 two_ne_zero) V_eq
-    simpa only [map_add, map_mul, map_pow, expand_X, map_one] using this
+    simp_all
   unfold Z
   linear_combination X * he + X ^ 2 * (expand 2 two_ne_zero V) ^ 2 * two_eq_zero
 
@@ -134,7 +128,7 @@ theorem uniq (W : PowerSeries (ZMod 2)) (hW : W ^ 3 = W ^ 2 + X) (h0 : constantC
   have hZ := Z_rel
   have hZ0 : constantCoeff Z = 1 := by simp [Z]
   set Q := W ^ 2 + W * Z + Z ^ 2 - W - Z with hQ
-  have hprod : (W - Z) * Q = 0 := by rw [hQ]; linear_combination hW - hZ
+  have hprod : (W - Z) * Q = 0 := by grind
   have hu : IsUnit Q := by
     rw [PowerSeries.isUnit_iff_constantCoeff, hQ]
     simp only [map_sub, map_add, map_mul, map_pow, h0, hZ0]
@@ -159,21 +153,8 @@ theorem parity (A : PowerSeries ℤ) (h : IsGF A) (n : ℕ) (hn : 0 < n) :
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   rw [coeff_Z]
   obtain ⟨k, rfl | rfl⟩ : ∃ k, m = 2 * k ∨ m = 2 * k + 1 := ⟨m / 2, by omega⟩
-  · rw [if_pos (dvd_mul_right 2 k), Nat.mul_div_cancel_left _ (by norm_num)]
-    constructor
-    · intro h1
-      refine ⟨k, ?_, rfl⟩
-      by_contra hf
-      rw [if_neg hf] at h1
-      exact zero_ne_one h1
-    · rintro ⟨k', hk', hkk⟩
-      have : k' = k := by omega
-      subst this
-      rw [if_pos hk']
-  · rw [if_neg (show ¬ 2 ∣ 2 * k + 1 by omega)]
-    simp only [zero_ne_one, false_iff, not_exists, not_and]
-    intro k' _ hk'
-    omega
+  · simp
+  · grind
 
 def b : ℕ → ℤ
   | 0 => 1
@@ -197,11 +178,10 @@ theorem exists_gf : ∃ A, IsGF A := by
   have hc : constantCoeff (PowerSeries.mk b) = 1 := by
     rw [← coeff_zero_eq_constantCoeff_apply, coeff_mk]; simp [b]
   set A := invOfUnit (PowerSeries.mk b) 1 with hAdef
-  have hAD : A * PowerSeries.mk b = 1 := by
-    rw [mul_comm]; exact mul_invOfUnit (PowerSeries.mk b) 1 (by rw [hc]; rfl)
+  have hAD : A * PowerSeries.mk b = 1 := by simp_all
   refine ⟨A, PowerSeries.mk b, hAD, ?_⟩
   have := congrArg (A * ·) D_eq
-  linear_combination -this + (1 + X * (absPS (PowerSeries.mk b)) ^ 2) * hAD
+  grind
 
 end P380708
 

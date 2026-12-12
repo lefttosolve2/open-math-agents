@@ -13,8 +13,8 @@ theorem OMA.a270089_step (t : ℕ) (i j : ℤ)
       (cell 73 t (i - 1) j).toNat + (cell 73 t i (j + 1)).toNat + (cell 73 t i (j - 1)).toNat)) = _
   rw [h0, h1, h2, h3, h4]
   rcases Nat.mod_two_eq_zero_or_one t with h | h
-  · rw [show (t + 1) % 2 = 1 by omega, h]; decide
-  · rw [show (t + 1) % 2 = 0 by omega, h]; decide
+  · grind
+  · grind
 
 /-- Outside the light cone the cells are in the background state, which blinks. -/
 theorem OMA.a270089_bg : ∀ t : ℕ, ∀ i j : ℤ,
@@ -70,37 +70,21 @@ theorem OMA.a270089_cntq (t : ℕ) (ht : 4 ≤ t) :
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
-theorem OMA.a270089_c0 : onCount 73 0 = 1 := by decide
-
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
-theorem OMA.a270089_c1 : onCount 73 1 = 4 := by decide
-
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
-theorem OMA.a270089_c2 : onCount 73 2 = 5 := by decide
-
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
-theorem OMA.a270089_c3 : onCount 73 3 = 40 := by decide
-
-theorem OMA.a270089_c4 : onCount 73 4 = 0 := by
-  rw [OMA.a270089_cnt 4 (by norm_num)]
-  norm_num
-
 theorem OMA.a270089_astep (n : ℕ) : a (n + 1) = a n + (onCount 73 (n + 1) : ℤ) := by
   unfold a
   rw [Finset.sum_range_succ]
-
-theorem OMA.a270089_vb : a 4 = 50 := by
-  unfold a
-  simp [Finset.sum_range_succ, OMA.a270089_c0, OMA.a270089_c1, OMA.a270089_c2, OMA.a270089_c3, OMA.a270089_c4]
 
 theorem OMA.a270089_cf (n : ℕ) (hn : 4 ≤ n) :
     (a n : ℚ) = ((2 / 3) * (n : ℚ) ^ 3 + 2 * (n : ℚ) ^ 2 + (11 / 6) * (n : ℚ) - (29 / 4)) + (-1 : ℚ) ^ n * (-(n : ℚ) ^ 2 - 2 * (n : ℚ) - (3 / 4)) := by
   induction n, hn using Nat.le_induction with
   | base =>
-    have h : (a 4 : ℚ) = 50 := by exact_mod_cast OMA.a270089_vb
+    have h : (a 4 : ℚ) = 50 := by rfl
     rw [h]
     norm_num
   | succ n hn ih =>
@@ -110,21 +94,13 @@ theorem OMA.a270089_cf (n : ℕ) (hn : 4 ≤ n) :
     push_cast
     ring
 
-theorem OMA.a270089_v0 : a 0 = 1 := by
-  unfold a
-  simp [Finset.sum_range_succ, OMA.a270089_c0]
+theorem OMA.a270089_v0 : a 0 = 1 := by rfl
 
-theorem OMA.a270089_v1 : a 1 = 5 := by
-  unfold a
-  simp [Finset.sum_range_succ, OMA.a270089_c0, OMA.a270089_c1]
+theorem OMA.a270089_v1 : a 1 = 5 := by rfl
 
-theorem OMA.a270089_v2 : a 2 = 10 := by
-  unfold a
-  simp [Finset.sum_range_succ, OMA.a270089_c0, OMA.a270089_c1, OMA.a270089_c2]
+theorem OMA.a270089_v2 : a 2 = 10 := by rfl
 
-theorem OMA.a270089_v3 : a 3 = 50 := by
-  unfold a
-  simp [Finset.sum_range_succ, OMA.a270089_c0, OMA.a270089_c1, OMA.a270089_c2, OMA.a270089_c3]
+theorem OMA.a270089_v3 : a 3 = 50 := by rfl
 
 set_option maxHeartbeats 1000000 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a270089.main := by
@@ -132,10 +108,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a270089.main := by
   have v1 := OMA.a270089_v1
   have v2 := OMA.a270089_v2
   have v3 := OMA.a270089_v3
-  have v4 : a 4 = 50 := by
-    have h := OMA.a270089_cf 4 (by norm_num)
-    have h2 : (a 4 : ℚ) = 50 := by rw [h]; norm_num
-    exact_mod_cast h2
+  have v4 : a 4 = 50 := by rfl
   have v5 : a 5 = 171 := by
     have h := OMA.a270089_cf 5 (by norm_num)
     have h2 : (a 5 : ℚ) = 171 := by rw [h]; norm_num
@@ -175,7 +148,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a270089.main := by
       · rw [Odd.neg_one_pow ho]; ring
   · intro n hn he
     rcases Nat.lt_or_ge n 4 with hlt | hge
-    · interval_cases n <;> first | (exfalso; revert he; decide) | (simp [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10] <;> norm_num)
+    · grind
     · rw [OMA.a270089_cf n hge, Even.neg_one_pow he]; ring
   · intro n hn ho
     rcases Nat.lt_or_ge n 4 with hlt | hge
@@ -183,7 +156,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a270089.main := by
     · rw [OMA.a270089_cf n hge, Odd.neg_one_pow ho]; ring
   · intro n hn
     rcases Nat.lt_or_ge n 11 with hlt | hge
-    · interval_cases n <;> simp [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10] <;> norm_num
+    · grind
     · obtain ⟨m, rfl⟩ : ∃ m, n = m + 11 := ⟨n - 11, by omega⟩
       simp only [Nat.reduceSubDiff]
       rw [OMA.a270089_cf (m + 11) (by omega), OMA.a270089_cf (m + 10) (by omega), OMA.a270089_cf (m + 9) (by omega), OMA.a270089_cf (m + 8) (by omega), OMA.a270089_cf (m + 7) (by omega), OMA.a270089_cf (m + 6) (by omega), OMA.a270089_cf (m + 5) (by omega), OMA.a270089_cf (m + 4) (by omega)]

@@ -15,7 +15,7 @@ private theorem witness_divisors : (297883 : ℕ).divisors = {1, 89, 3347, 29788
     obtain ⟨a, b, ha, hb, rfl⟩ := exists_dvd_and_dvd_of_dvd_mul hd'
     rcases (Nat.dvd_prime prime89).mp ha with rfl | rfl <;>
       rcases (Nat.dvd_prime prime3347).mp hb with rfl | rfl <;> decide
-  · rintro (rfl | rfl | rfl | rfl) <;> decide
+  · aesop
 
 private theorem witness_mem : 297883 ∈ a229086 := by
   change 0 < 297883 ∧ divisorWord 297883 = (divisorWord 297883).reverse
@@ -32,10 +32,7 @@ private theorem witness_mem : 297883 ∈ a229086 := by
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a229086.main := by
   have greater_than_one : 1 < 297883 := by decide
-  have not_prime : ¬ Nat.Prime 297883 := by
-    intro prime
-    have proper_divisor : 89 ∣ (297883 : ℕ) := by decide
-    rcases (Nat.dvd_prime prime).mp proper_divisor with h | h <;> omega
+  have not_prime : ¬ Nat.Prime 297883 := by norm_num
   refine ⟨?_, ⟨297883, witness_mem, greater_than_one, not_prime⟩⟩
   intro equal_terms
   have in_tail : 297883 ∈ a229086Tail := ⟨greater_than_one, witness_mem⟩
