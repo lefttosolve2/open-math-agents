@@ -13,8 +13,7 @@ private def n : M := !![0,0,1,1; 0,0,1,1; 0,0,0,0; 0,0,0,0]
 private def p : M := !![1,0,1,0; 0,1,0,1; 0,0,1,0; 0,0,0,1]
 private def j : M := !![0,0,0,1; 0,0,1,0; 0,1,0,0; 1,0,0,0]
 
-private theorem charTwo : (1 : K) + 1 = 0 := by
-  exact_mod_cast (CharP.cast_eq_zero K 2 : ((2 : ℕ) : K) = 0)
+private theorem charTwo : (1 : K) + 1 = 0 := by grind
 
 private theorem form_eq : form 2 K = j := by
   ext a b
@@ -65,14 +64,7 @@ private theorem xd : x * x = d := by
   fin_cases a <;> fin_cases b <;>
     simp [x, d, Matrix.mul_apply, Fin.sum_univ_four, charTwo]
 
-private theorem field_square_one (a : K) (h : a * a = 1) : a = 1 := by
-  have h' : (a + 1) * (a + 1) = 0 := by
-    calc
-      (a + 1) * (a + 1) = a*a + a*(1+1) + 1 := by ring
-      _ = 0 := by simp [h, charTwo]
-  rcases mul_eq_zero.mp h' with h0 | h0 <;>
-    calc a = (a + 1) + 1 := by rw [add_assoc, charTwo, add_zero]
-         _ = 1 := by simp [h0]
+private theorem field_square_one (a : K) (h : a * a = 1) : a = 1 := by grind
 
 private theorem hcentral (g : M) (hg : sympl 2 K g) (hgx : g * x = x * g) :
     g * s = s * g := by
@@ -92,12 +84,12 @@ private theorem hcentral (g : M) (hg : sympl 2 K g) (hgx : g * x = x * g) :
   have z21 : g 2 1 = 0 := by
     have hh : g 1 1 + 0 = g 1 1 + g 2 1 := by
       simpa [x, Matrix.mul_apply, Fin.sum_univ_four] using f 1 1
-    exact (add_left_cancel hh).symm
+    grind
   have a03 : g 0 0 = g 3 3 := by simpa [x, Matrix.mul_apply, Fin.sum_univ_four] using f 0 3
   have a12 : g 1 1 = g 2 2 := by
     have hh : g 1 1 + g 1 2 = g 1 2 + g 2 2 := by
       simpa [x, Matrix.mul_apply, Fin.sum_univ_four] using f 1 2
-    exact add_right_cancel (hh.trans (add_comm _ _))
+    grind
   unfold sympl at hg
   rw [form_eq] at hg
   have q (a b : Fin 4) := congrArg (fun t : M => t a b) hg
