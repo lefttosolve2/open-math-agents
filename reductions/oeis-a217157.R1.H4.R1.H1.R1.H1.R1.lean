@@ -1,0 +1,243 @@
+import OMAReductions.R_oeis_a217157_R1_H4_R1_H1_R1
+
+/-!
+# Adjacent equal decimal digits in powers, OEIS A217157
+
+Among the three starting classes modulo 2048000, each splits into one million
+classes modulo 2048000000000. Only 77 of the three million remain after the suffix
+certificates. The entire class 1552895 is settled. Every remaining base through
+100000000000000 is also checked directly. The two hypotheses concern the larger bases
+in the explicit surviving classes.
+
+Credit: @Rhunvan. The low-digit lemmas are from the merged reduction
+oeis-a217157.R1.H4.R1. The method uses its successor’s lifting observation
+that a factor of five in the base gives extra precision in each power.
+-/
+
+namespace OMA.R_oeis_a217157_R1_H4_R1_H1_R1_H1_R1
+
+open OMA.S_oeis_a217157 (HasRepeatedDigit)
+open OMA.R_oeis_a217157_R1_H4_R1 (digit_eq low_digit)
+
+/-- Factoring out 5 before exponentiating gives extra decimal precision. -/
+private theorem power_congruence {n m r : ℕ} (h : n % m = r)
+    (hm : 5 ∣ m) (hr : 5 ∣ r) (j : ℕ) :
+    n^(j+1) ≡ r^(j+1) [MOD m * 5^j] := by
+  obtain ⟨u, rfl⟩ := hm
+  obtain ⟨v, rfl⟩ := hr
+  let q := n / (5*u)
+  have hn : n = 5 * (v + u*q) := by
+    have e := Nat.mod_add_div n (5*u)
+    rw [h] at e
+    calc n = 5*v + (5*u)*q := e.symm
+         _ = 5*(v+u*q) := by ring
+  have he : v + u*q ≡ v [MOD u] := by
+    rw [Nat.mul_comm u q, Nat.add_mul_modulus_modEq_iff]
+  have hc := (he.pow (j+1)).mul_left' (5^(j+1))
+  rw [hn, mul_pow, mul_pow]
+  convert hc using 1
+  ring
+
+private theorem certified_pair {n m r j i : ℕ} (h : n % m = r)
+    (hm : 5 ∣ m) (hr : 5 ∣ r) (hj : j < 15)
+    (hd : 10^(i+2) ∣ m*5^j) (hsize : 10^(i+1) ≤ r^(j+1))
+    (heq : r^(j+1) / 10^i % 10 = r^(j+1) / 10^(i+1) % 10) :
+    ∃ k : ℕ, 1 ≤ k ∧ k ≤ 15 ∧ HasRepeatedDigit (n^k) := by
+  have hrn : r ≤ n := h ▸ Nat.mod_le n m
+  have good := (power_congruence h hm hr j).of_dvd hd
+  have hlen : i+1 < (Nat.digits 10 (n^(j+1))).length := by
+    rw [Nat.lt_digits_length_iff (by decide : 1 < 10)]
+    exact hsize.trans (Nat.pow_le_pow_left hrn _)
+  refine ⟨j+1, by omega, by omega, i, hlen, ?_⟩
+  rw [digit_eq _ _ (by omega), digit_eq _ _ hlen,
+    low_digit _ _ (i+2) i good (by omega), low_digit _ _ (i+2) (i+1) good (by omega)]
+  exact heq
+
+/-- Split each old residue into its lifts. Each lift is either retained or
+comes with an exponent and a position at which its digits agree. -/
+private theorem advance {n m b : ℕ} (old next : List ℕ) (pairs : List (ℕ × ℕ))
+    (hm : 0 < m) (hb : 0 < b) (hm5 : 5 ∣ m*b)
+    (tab : ((old.flatMap fun a => (List.range b).map fun s => a + m*s).all
+      fun r => decide (r ∈ next) || pairs.any (fun ji =>
+        let j := ji.1; let i := ji.2
+        decide (5 ∣ r ∧ j < 15 ∧ 10^(i+2) ∣ (m*b)*5^j ∧
+          10^(i+1) ≤ r^(j+1) ∧ r^(j+1) / 10^i % 10 = r^(j+1) / 10^(i+1) % 10))) = true)
+    (hold : n % m ∈ old) :
+    n % (m*b) ∈ next ∨ ∃ k : ℕ, 1 ≤ k ∧ k ≤ 15 ∧ HasRepeatedDigit (n^k) := by
+  let r := n % (m*b)
+  have hr : r % m = n % m := Nat.mod_mod_of_dvd _ (dvd_mul_right m b)
+  have hq : r / m < b := (Nat.div_lt_iff_lt_mul hm).mpr (by
+    simpa [r, Nat.mul_comm] using Nat.mod_lt n (Nat.mul_pos hm hb))
+  have hmem : r ∈ old.flatMap (fun a => (List.range b).map fun s => a + m*s) := by
+    apply List.mem_flatMap.mpr
+    refine ⟨n%m, hold, List.mem_map.mpr ⟨r/m, List.mem_range.mpr hq, ?_⟩⟩
+    rw [← hr]; exact Nat.mod_add_div r m
+  by_cases carry : r ∈ next
+  · exact Or.inl carry
+  · have found := List.all_eq_true.mp tab r hmem
+    simp only [carry, decide_false, Bool.false_or] at found
+    obtain ⟨ji, _, ok⟩ := List.any_eq_true.mp found
+    obtain ⟨hr5, hj, hd, hsize, heq⟩ := of_decide_eq_true ok
+    exact Or.inr (certified_pair (n := n) (m := m*b) (r := r) rfl hm5 hr5 hj hd hsize heq)
+
+private theorem adjacent_of_test {ds : List ℕ}
+    (h : ((List.range (ds.length - 1)).any fun i => ds[i]? == ds[i+1]?) = true) :
+    ∃ i : ℕ, ∃ hlen : i+1 < ds.length, ds[i] = ds[i+1] := by
+  obtain ⟨i, hi, eq⟩ := List.any_eq_true.mp h
+  have hsmall := List.mem_range.mp hi
+  have h0 : i < ds.length := by omega
+  have h1 : i+1 < ds.length := by omega
+  exact ⟨i, h1, by simpa [h0, h1] using (eq_of_beq eq)⟩
+
+private theorem finite_part {n m bound : ℕ} (rs : List ℕ)
+    (hres : n % m ∈ rs) (hq : n / m < bound)
+    (table : (rs.all fun r => (List.range bound).all fun q =>
+      (List.range 15).any fun j =>
+        let ds := Nat.digits 10 ((r + m*q)^(j+1))
+        (List.range (ds.length-1)).any fun i => ds[i]? == ds[i+1]?) = true) :
+    ∃ k : ℕ, 1 ≤ k ∧ k ≤ 15 ∧ HasRepeatedDigit (n^k) := by
+  have row := List.all_eq_true.mp table (n%m) hres
+  have hit := List.all_eq_true.mp row (n/m) (List.mem_range.mpr hq)
+  rw [Nat.mod_add_div] at hit
+  obtain ⟨j, hj, good⟩ := List.any_eq_true.mp hit
+  exact ⟨j+1, by omega, by have := List.mem_range.mp hj; omega, adjacent_of_test good⟩
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem round1 {n : ℕ} (h : n % 2048000 ∈ ([1552895, 464895, 1488895] : List ℕ)) :
+    n % 10240000 ∈ ([2512895, 4560895, 5584895, 7632895, 9680895, 9744895] : List ℕ) ∨ ∃ k : ℕ, 1 ≤ k ∧ k ≤ 15 ∧ HasRepeatedDigit (n^k) := by
+  exact advance (m := 2048000) (b := 5) _ _ [(0, 2), (2, 4), (6, 8), (8, 10), (10, 12)]
+    (by decide) (by decide) (by decide) (by decide +kernel) h
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem round2 {n : ℕ} (h : n % 10240000 ∈ ([2512895, 4560895, 5584895, 7632895, 9680895, 9744895] : List ℕ)) :
+    n % 51200000 ∈ ([22992895, 48592895, 50704895] : List ℕ) ∨ ∃ k : ℕ, 1 ≤ k ∧ k ≤ 15 ∧ HasRepeatedDigit (n^k) := by
+  exact advance (m := 10240000) (b := 5) _ _ [(0, 3), (1, 4), (2, 5), (4, 7), (6, 9), (7, 10), (8, 11), (9, 12)]
+    (by decide) (by decide) (by decide) (by decide +kernel) h
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem round3 {n : ℕ} (h : n % 51200000 ∈ ([22992895, 48592895, 50704895] : List ℕ)) :
+    n % 256000000 ∈ ([74192895, 125392895, 202192895, 253392895, 50704895, 153104895, 255504895] : List ℕ) ∨ ∃ k : ℕ, 1 ≤ k ∧ k ≤ 15 ∧ HasRepeatedDigit (n^k) := by
+  exact advance (m := 51200000) (b := 5) _ _ [(0, 4), (1, 5), (2, 6), (6, 10), (7, 11)]
+    (by decide) (by decide) (by decide) (by decide +kernel) h
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem round4 {n : ℕ} (h : n % 256000000 ∈ ([74192895, 125392895, 202192895, 253392895, 50704895, 153104895, 255504895] : List ℕ)) :
+    n % 512000000 ∈ ([74192895, 125392895, 330192895, 381392895, 253392895, 458192895, 50704895, 153104895, 255504895] : List ℕ) ∨ ∃ k : ℕ, 1 ≤ k ∧ k ≤ 15 ∧ HasRepeatedDigit (n^k) := by
+  exact advance (m := 256000000) (b := 2) _ _ [(10, 13), (12, 13)]
+    (by decide) (by decide) (by decide) (by decide +kernel) h
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem round5 {n : ℕ} (h : n % 512000000 ∈ ([74192895, 125392895, 330192895, 381392895, 253392895, 458192895, 50704895, 153104895, 255504895] : List ℕ)) :
+    n % 1024000000 ∈ ([74192895, 381392895, 586192895, 893392895, 253392895, 458192895, 765392895, 970192895] : List ℕ) ∨ ∃ k : ℕ, 1 ≤ k ∧ k ≤ 15 ∧ HasRepeatedDigit (n^k) := by
+  exact advance (m := 512000000) (b := 2) _ _ [(11, 14), (12, 14), (14, 14)]
+    (by decide) (by decide) (by decide) (by decide +kernel) h
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem round6 {n : ℕ} (h : n % 1024000000 ∈ ([74192895, 381392895, 586192895, 893392895, 253392895, 458192895, 765392895, 970192895] : List ℕ)) :
+    n % 2048000000 ∈ ([74192895, 893392895, 1098192895, 1917392895, 253392895, 765392895, 970192895, 1482192895, 1789392895, 1994192895] : List ℕ) ∨ ∃ k : ℕ, 1 ≤ k ∧ k ≤ 15 ∧ HasRepeatedDigit (n^k) := by
+  exact advance (m := 1024000000) (b := 2) _ _ [(12, 15), (14, 15)]
+    (by decide) (by decide) (by decide) (by decide +kernel) h
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem round7 {n : ℕ} (h : n % 2048000000 ∈ ([74192895, 893392895, 1098192895, 1917392895, 253392895, 765392895, 970192895, 1482192895, 1789392895, 1994192895] : List ℕ)) :
+    n % 10240000000 ∈ ([1098192895, 3146192895, 6218192895, 8266192895, 9290192895, 970192895, 3018192895, 3530192895, 5066192895, 7626192895, 8138192895, 10186192895] : List ℕ) ∨ ∃ k : ℕ, 1 ≤ k ∧ k ≤ 15 ∧ HasRepeatedDigit (n^k) := by
+  exact advance (m := 2048000000) (b := 5) _ _ [(0, 5), (1, 6), (2, 7), (3, 8), (4, 9), (6, 11), (10, 15)]
+    (by decide) (by decide) (by decide) (by decide +kernel) h
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem round8 {n : ℕ} (h : n % 10240000000 ∈ ([1098192895, 3146192895, 6218192895, 8266192895, 9290192895, 970192895, 3018192895, 3530192895, 5066192895, 7626192895, 8138192895, 10186192895] : List ℕ)) :
+    n % 20480000000 ∈ ([1098192895, 6218192895, 9290192895, 11338192895, 16458192895, 19530192895, 3018192895, 3530192895, 5066192895, 7626192895, 8138192895, 10186192895, 13258192895, 13770192895, 15306192895, 17866192895, 18378192895, 20426192895] : List ℕ) ∨ ∃ k : ℕ, 1 ≤ k ∧ k ≤ 15 ∧ HasRepeatedDigit (n^k) := by
+  exact advance (m := 10240000000) (b := 2) _ _ [(11, 16)]
+    (by decide) (by decide) (by decide) (by decide +kernel) h
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem round9 {n : ℕ} (h : n % 20480000000 ∈ ([1098192895, 6218192895, 9290192895, 11338192895, 16458192895, 19530192895, 3018192895, 3530192895, 5066192895, 7626192895, 8138192895, 10186192895, 13258192895, 13770192895, 15306192895, 17866192895, 18378192895, 20426192895] : List ℕ)) :
+    n % 102400000000 ∈ ([16458192895, 31818192895, 42058192895, 57418192895, 67658192895, 83018192895, 93258192895, 3018192895, 15306192895, 24010192895, 34250192895, 38346192895, 40906192895, 51146192895, 54218192895, 66506192895, 75210192895, 76746192895, 79818192895, 89546192895, 92106192895, 102346192895] : List ℕ) ∨ ∃ k : ℕ, 1 ≤ k ∧ k ≤ 15 ∧ HasRepeatedDigit (n^k) := by
+  exact advance (m := 20480000000) (b := 5) _ _ [(0, 6), (1, 7), (2, 8), (3, 9), (5, 11), (6, 12), (7, 13), (8, 14), (9, 15), (10, 16)]
+    (by decide) (by decide) (by decide) (by decide +kernel) h
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem round10 {n : ℕ} (h : n % 102400000000 ∈ ([16458192895, 31818192895, 42058192895, 57418192895, 67658192895, 83018192895, 93258192895, 3018192895, 15306192895, 24010192895, 34250192895, 38346192895, 40906192895, 51146192895, 54218192895, 66506192895, 75210192895, 76746192895, 79818192895, 89546192895, 92106192895, 102346192895] : List ℕ)) :
+    n % 204800000000 ∈ ([31818192895, 42058192895, 67658192895, 83018192895, 93258192895, 134218192895, 144458192895, 170058192895, 185418192895, 195658192895, 3018192895, 15306192895, 34250192895, 38346192895, 51146192895, 54218192895, 66506192895, 89546192895, 92106192895, 105418192895, 117706192895, 140746192895, 153546192895, 156618192895, 168906192895, 194506192895] : List ℕ) ∨ ∃ k : ℕ, 1 ≤ k ∧ k ≤ 15 ∧ HasRepeatedDigit (n^k) := by
+  exact advance (m := 102400000000) (b := 2) _ _ [(11, 17), (12, 17), (13, 17)]
+    (by decide) (by decide) (by decide) (by decide +kernel) h
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem round11 {n : ℕ} (h : n % 204800000000 ∈ ([31818192895, 42058192895, 67658192895, 83018192895, 93258192895, 134218192895, 144458192895, 170058192895, 185418192895, 195658192895, 3018192895, 15306192895, 34250192895, 38346192895, 51146192895, 54218192895, 66506192895, 89546192895, 92106192895, 105418192895, 117706192895, 140746192895, 153546192895, 156618192895, 168906192895, 194506192895] : List ℕ)) :
+    n % 1024000000000 ∈ ([31818192895, 83018192895, 93258192895, 144458192895, 195658192895, 246858192895, 287818192895, 339018192895, 349258192895, 502858192895, 543818192895, 595018192895, 605258192895, 656458192895, 707658192895, 758858192895, 799818192895, 851018192895, 861258192895, 912458192895, 963658192895, 1014858192895, 38346192895, 51146192895, 89546192895, 92106192895, 117706192895, 140746192895, 153546192895, 156618192895, 220106192895, 239050192895, 243146192895, 255946192895, 358346192895, 373706192895, 412618192895, 447946192895, 460746192895, 476106192895, 499146192895, 501706192895, 550346192895, 563146192895, 604106192895, 629706192895, 652746192895, 665546192895, 668618192895, 703946192895, 732106192895, 755146192895, 767946192895, 857546192895, 870346192895, 885706192895, 908746192895, 924618192895, 959946192895, 988106192895] : List ℕ) ∨ ∃ k : ℕ, 1 ≤ k ∧ k ≤ 15 ∧ HasRepeatedDigit (n^k) := by
+  exact advance (m := 204800000000) (b := 5) _ _ [(2, 9), (3, 10), (5, 12), (6, 13), (7, 14), (8, 15), (9, 16), (10, 17)]
+    (by decide) (by decide) (by decide) (by decide +kernel) h
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private theorem round12 {n : ℕ} (h : n % 1024000000000 ∈ ([31818192895, 83018192895, 93258192895, 144458192895, 195658192895, 246858192895, 287818192895, 339018192895, 349258192895, 502858192895, 543818192895, 595018192895, 605258192895, 656458192895, 707658192895, 758858192895, 799818192895, 851018192895, 861258192895, 912458192895, 963658192895, 1014858192895, 38346192895, 51146192895, 89546192895, 92106192895, 117706192895, 140746192895, 153546192895, 156618192895, 220106192895, 239050192895, 243146192895, 255946192895, 358346192895, 373706192895, 412618192895, 447946192895, 460746192895, 476106192895, 499146192895, 501706192895, 550346192895, 563146192895, 604106192895, 629706192895, 652746192895, 665546192895, 668618192895, 703946192895, 732106192895, 755146192895, 767946192895, 857546192895, 870346192895, 885706192895, 908746192895, 924618192895, 959946192895, 988106192895] : List ℕ)) :
+    n % 2048000000000 ∈ ([83018192895, 144458192895, 195658192895, 246858192895, 287818192895, 339018192895, 349258192895, 502858192895, 595018192895, 656458192895, 707658192895, 758858192895, 799818192895, 851018192895, 861258192895, 912458192895, 963658192895, 1014858192895, 1107018192895, 1168458192895, 1219658192895, 1270858192895, 1311818192895, 1363018192895, 1373258192895, 1526858192895, 1619018192895, 1680458192895, 1731658192895, 1782858192895, 1823818192895, 1875018192895, 1885258192895, 1936458192895, 1987658192895, 2038858192895, 140746192895, 153546192895, 156618192895, 220106192895, 243146192895, 358346192895, 373706192895, 412618192895, 447946192895, 563146192895, 604106192895, 629706192895, 652746192895, 668618192895, 703946192895, 755146192895, 767946192895, 857546192895, 924618192895, 959946192895, 988106192895, 1113546192895, 1164746192895, 1177546192895, 1263050192895, 1267146192895, 1382346192895, 1397706192895, 1471946192895, 1500106192895, 1523146192895, 1587146192895, 1628106192895, 1676746192895, 1779146192895, 1791946192895, 1881546192895, 1909706192895, 1932746192895, 1983946192895, 2012106192895] : List ℕ) ∨ ∃ k : ℕ, 1 ≤ k ∧ k ≤ 15 ∧ HasRepeatedDigit (n^k) := by
+  exact advance (m := 1024000000000) (b := 2) _ _ [(11, 18), (12, 18), (13, 18), (14, 18)]
+    (by decide) (by decide) (by decide) (by decide +kernel) h
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 10000000 in
+/-- The suffix and finite certificates together isolate the only outstanding cases. -/
+theorem certified {n : ℕ} (base : n % 2048000 ∈ ([1552895, 464895, 1488895] : List ℕ)) :
+    (100000000000000 < n ∧ n % 2048000000000 ∈ ([83018192895, 144458192895, 195658192895, 246858192895, 287818192895, 339018192895, 349258192895, 502858192895, 595018192895, 656458192895, 707658192895, 758858192895, 799818192895, 851018192895, 861258192895, 912458192895, 963658192895, 1014858192895, 1107018192895, 1168458192895, 1219658192895, 1270858192895, 1311818192895, 1363018192895, 1373258192895, 1526858192895, 1619018192895, 1680458192895, 1731658192895, 1782858192895, 1823818192895, 1875018192895, 1885258192895, 1936458192895, 1987658192895, 2038858192895, 140746192895, 153546192895, 156618192895, 220106192895, 243146192895, 358346192895, 373706192895, 412618192895, 447946192895, 563146192895, 604106192895, 629706192895, 652746192895, 668618192895, 703946192895, 755146192895, 767946192895, 857546192895, 924618192895, 959946192895, 988106192895, 1113546192895, 1164746192895, 1177546192895, 1263050192895, 1267146192895, 1382346192895, 1397706192895, 1471946192895, 1500106192895, 1523146192895, 1587146192895, 1628106192895, 1676746192895, 1779146192895, 1791946192895, 1881546192895, 1909706192895, 1932746192895, 1983946192895, 2012106192895] : List ℕ)) ∨
+      ∃ k : ℕ, 1 ≤ k ∧ k ≤ 15 ∧ HasRepeatedDigit (n^k) := by
+  by_cases done : ∃ k : ℕ, 1 ≤ k ∧ k ≤ 15 ∧ HasRepeatedDigit (n^k)
+  · exact Or.inr done
+  · have s1 := (round1 base).resolve_right done
+    have s2 := (round2 s1).resolve_right done
+    have s3 := (round3 s2).resolve_right done
+    have s4 := (round4 s3).resolve_right done
+    have s5 := (round5 s4).resolve_right done
+    have s6 := (round6 s5).resolve_right done
+    have s7 := (round7 s6).resolve_right done
+    have s8 := (round8 s7).resolve_right done
+    have s9 := (round9 s8).resolve_right done
+    have s10 := (round10 s9).resolve_right done
+    have s11 := (round11 s10).resolve_right done
+    have s12 := (round12 s11).resolve_right done
+    by_cases large : 100000000000000 < n
+    · exact Or.inl ⟨large, s12⟩
+    · exact Or.inr (finite_part (m := 2048000000000) (bound := 49) _ s12
+        (by omega) (by decide +kernel))
+
+/-- Every base in the first of the three original classes is settled. -/
+theorem entire_first_class {n : ℕ} (h : n % 2048000 = 1552895) :
+    ∃ k : ℕ, 1 ≤ k ∧ k ≤ 15 ∧ HasRepeatedDigit (n^k) := by
+  rcases certified (n := n) (by simp [h]) with ⟨_, remaining⟩ | done
+  · have check : (([83018192895, 144458192895, 195658192895, 246858192895, 287818192895, 339018192895, 349258192895, 502858192895, 595018192895, 656458192895, 707658192895, 758858192895, 799818192895, 851018192895, 861258192895, 912458192895, 963658192895, 1014858192895, 1107018192895, 1168458192895, 1219658192895, 1270858192895, 1311818192895, 1363018192895, 1373258192895, 1526858192895, 1619018192895, 1680458192895, 1731658192895, 1782858192895, 1823818192895, 1875018192895, 1885258192895, 1936458192895, 1987658192895, 2038858192895, 140746192895, 153546192895, 156618192895, 220106192895, 243146192895, 358346192895, 373706192895, 412618192895, 447946192895, 563146192895, 604106192895, 629706192895, 652746192895, 668618192895, 703946192895, 755146192895, 767946192895, 857546192895, 924618192895, 959946192895, 988106192895, 1113546192895, 1164746192895, 1177546192895, 1263050192895, 1267146192895, 1382346192895, 1397706192895, 1471946192895, 1500106192895, 1523146192895, 1587146192895, 1628106192895, 1676746192895, 1779146192895, 1791946192895, 1881546192895, 1909706192895, 1932746192895, 1983946192895, 2012106192895] : List ℕ).all (fun r => decide (r % 2048000 ≠ 1552895))) = true := by decide +kernel
+    have he := of_decide_eq_true (List.all_eq_true.mp check (n%2048000000000) remaining)
+    rw [Nat.mod_mod_of_dvd _ (by decide : 2048000 ∣ 2048000000000),h] at he
+    exact (he rfl).elim
+  · exact done
+
+/-- The remaining large bases descending from residue 464895. -/
+def H1 : Prop := ∀ n : ℕ, 100000000000000 < n →
+    n % 2048000000000 ∈ ([83018192895, 144458192895, 195658192895, 246858192895, 287818192895, 339018192895, 349258192895, 502858192895, 595018192895, 656458192895, 707658192895, 758858192895, 799818192895, 851018192895, 861258192895, 912458192895, 963658192895, 1014858192895, 1107018192895, 1168458192895, 1219658192895, 1270858192895, 1311818192895, 1363018192895, 1373258192895, 1526858192895, 1619018192895, 1680458192895, 1731658192895, 1782858192895, 1823818192895, 1875018192895, 1885258192895, 1936458192895, 1987658192895, 2038858192895] : List ℕ) →
+    ∃ k : ℕ, 1 ≤ k ∧ k ≤ 15 ∧ HasRepeatedDigit (n^k)
+
+/-- The remaining large bases descending from residue 1488895. -/
+def H2 : Prop := ∀ n : ℕ, 100000000000000 < n →
+    n % 2048000000000 ∈ ([140746192895, 153546192895, 156618192895, 220106192895, 243146192895, 358346192895, 373706192895, 412618192895, 447946192895, 563146192895, 604106192895, 629706192895, 652746192895, 668618192895, 703946192895, 755146192895, 767946192895, 857546192895, 924618192895, 959946192895, 988106192895, 1113546192895, 1164746192895, 1177546192895, 1263050192895, 1267146192895, 1382346192895, 1397706192895, 1471946192895, 1500106192895, 1523146192895, 1587146192895, 1628106192895, 1676746192895, 1779146192895, 1791946192895, 1881546192895, 1909706192895, 1932746192895, 1983946192895, 2012106192895] : List ℕ) →
+    ∃ k : ℕ, 1 ≤ k ∧ k ≤ 15 ∧ HasRepeatedDigit (n^k)
+
+theorem main : H1 → H2 → OMA.R_oeis_a217157_R1_H4_R1_H1_R1.H1 := by
+  intro h1 h2 n _ base
+  rcases certified base with ⟨large, remaining⟩ | done
+  · change n % 2048000000000 ∈ (([83018192895, 144458192895, 195658192895, 246858192895, 287818192895, 339018192895, 349258192895, 502858192895, 595018192895, 656458192895, 707658192895, 758858192895, 799818192895, 851018192895, 861258192895, 912458192895, 963658192895, 1014858192895, 1107018192895, 1168458192895, 1219658192895, 1270858192895, 1311818192895, 1363018192895, 1373258192895, 1526858192895, 1619018192895, 1680458192895, 1731658192895, 1782858192895, 1823818192895, 1875018192895, 1885258192895, 1936458192895, 1987658192895, 2038858192895] : List ℕ) ++ [140746192895, 153546192895, 156618192895, 220106192895, 243146192895, 358346192895, 373706192895, 412618192895, 447946192895, 563146192895, 604106192895, 629706192895, 652746192895, 668618192895, 703946192895, 755146192895, 767946192895, 857546192895, 924618192895, 959946192895, 988106192895, 1113546192895, 1164746192895, 1177546192895, 1263050192895, 1267146192895, 1382346192895, 1397706192895, 1471946192895, 1500106192895, 1523146192895, 1587146192895, 1628106192895, 1676746192895, 1779146192895, 1791946192895, 1881546192895, 1909706192895, 1932746192895, 1983946192895, 2012106192895]) at remaining
+    rcases List.mem_append.mp remaining with left | right
+    · exact h1 n large left
+    · exact h2 n large right
+  · exact done
+
+end OMA.R_oeis_a217157_R1_H4_R1_H1_R1_H1_R1
