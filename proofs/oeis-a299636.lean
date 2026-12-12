@@ -1375,6 +1375,10 @@ private lemma roll_add (i m n : ℕ) (q : Sample) :
 
 private lemma block_run {L k n : ℕ} {seed₀ u v : Sample} (h : roll L seed₀ k=u) (g : roll (L+k) u n=v) :
     roll L seed₀ (k+n)=v := by rw [roll_add,h,g]
+private lemma block_from {L k : ℕ} {seed₀ u : Sample} (h : roll L seed₀ k=u) {N : ℕ} {v : Sample}
+    (hk : k ≤ N := by omega) (g : roll (L+k) u (N-k)=v := by decide +kernel) :
+    roll L seed₀ N=v := by simpa [Nat.add_sub_of_le hk] using block_run (n := N-k) h g
+
 
 private lemma rolled_stats (L K N : ℕ) (hK : L+K ≤ 12288) (hN : B L=N) :
     let q := roll L (seed N) K
@@ -1405,195 +1409,195 @@ private theorem initial_6144 : Complementary.B 6144=3331 := by
 private theorem run_6144_64 : roll 6144 (seed 3331) 64 = ⟨(4174993612,(-609080442)),3356,(-78599310844622),18733⟩ := by
   decide +kernel
 private theorem run_6144_128 : roll 6144 (seed 3331) 128 = ⟨(3974470730,(-1178441442)),3400,(-153559398219730),37259⟩ := by
-  exact block_run (k := 64) (n := 64) run_6144_64 (by decide +kernel)
+  exact block_from run_6144_64
 private theorem run_6144_192 : roll 6144 (seed 3331) 192 = ⟨(3702671330,(-1698877997)),3441,(-205266406322842),50870⟩ := by
-  exact block_run (k := 128) (n := 64) run_6144_128 (by decide +kernel)
+  exact block_from run_6144_128
 private theorem run_6144_256 : roll 6144 (seed 3331) 256 = ⟨(3369590538,(-2162963601)),3477,(-243119626067403),61744⟩ := by
-  exact block_run (k := 192) (n := 64) run_6144_192 (by decide +kernel)
+  exact block_from run_6144_192
 private theorem run_6144_320 : roll 6144 (seed 3331) 320 = ⟨(2985660767,(-2565029613)),3511,(-275546444266727),72136⟩ := by
-  exact block_run (k := 256) (n := 64) run_6144_256 (by decide +kernel)
+  exact block_from run_6144_256
 private theorem run_6144_384 : roll 6144 (seed 3331) 384 = ⟨(2561490669,(-2901108633)),3550,(-300664505228805),81320⟩ := by
-  exact block_run (k := 320) (n := 64) run_6144_320 (by decide +kernel)
+  exact block_from run_6144_320
 private theorem run_6144_448 : roll 6144 (seed 3331) 448 = ⟨(2107630759,(-3168848025)),3583,(-317389565078118),88691⟩ := by
-  exact block_run (k := 384) (n := 64) run_6144_384 (by decide +kernel)
+  exact block_from run_6144_384
 private theorem run_6144_512 : roll 6144 (seed 3331) 512 = ⟨(1634367429,(-3367399506)),3617,(-337821402642414),99760⟩ := by
-  exact block_run (k := 448) (n := 64) run_6144_448 (by decide +kernel)
+  exact block_from run_6144_448
 private theorem run_6144_576 : roll 6144 (seed 3331) 576 = ⟨(1151546014,(-3497290350)),3661,(-346098023970246),105694⟩ := by
-  exact block_run (k := 512) (n := 64) run_6144_512 (by decide +kernel)
+  exact block_from run_6144_512
 private theorem run_6144_640 : roll 6144 (seed 3331) 640 = ⟨(668422898,(-3560281383)),3700,(-348686302680557),108561⟩ := by
-  exact block_run (k := 576) (n := 64) run_6144_576 (by decide +kernel)
+  exact block_from run_6144_576
 private theorem run_6144_704 : roll 6144 (seed 3331) 704 = ⟨(193545967,(-3559216470)),3739,(-348627407854561),109494⟩ := by
-  exact block_run (k := 640) (n := 64) run_6144_640 (by decide +kernel)
+  exact block_from run_6144_640
 private theorem run_6144_768 : roll 6144 (seed 3331) 768 = ⟨((-265337764),(-3497867659)),3776,(-348851694697571),113013⟩ := by
-  exact block_run (k := 704) (n := 64) run_6144_704 (by decide +kernel)
+  exact block_from run_6144_704
 private theorem run_6144_832 : roll 6144 (seed 3331) 832 = ⟨((-701348982),(-3380779711)),3815,(-351306494244947),118092⟩ := by
-  exact block_run (k := 768) (n := 64) run_6144_768 (by decide +kernel)
+  exact block_from run_6144_768
 private theorem run_6144_896 : roll 6144 (seed 3331) 896 = ⟨((-1108519244),(-3213117130)),3851,(-357878726946193),125468⟩ := by
-  exact block_run (k := 832) (n := 64) run_6144_832 (by decide +kernel)
+  exact block_from run_6144_832
 private theorem run_6144_960 : roll 6144 (seed 3331) 960 = ⟨((-1481812689),(-3000516378)),3885,(-367849214797754),133414⟩ := by
-  exact block_run (k := 896) (n := 64) run_6144_896 (by decide +kernel)
+  exact block_from run_6144_896
 private theorem run_6144_1024 : roll 6144 (seed 3331) 1024 = ⟨((-1817128414),(-2748945476)),3917,(-377173609418038),139290⟩ := by
-  exact block_run (k := 960) (n := 64) run_6144_960 (by decide +kernel)
+  exact block_from run_6144_960
 private theorem run_6144_1088 : roll 6144 (seed 3331) 1088 = ⟨((-2111286013),(-2464572669)),3950,(-383849604528728),142887⟩ := by
-  exact block_run (k := 1024) (n := 64) run_6144_1024 (by decide +kernel)
+  exact block_from run_6144_1024
 private theorem run_6144_1152 : roll 6144 (seed 3331) 1152 = ⟨((-2361996499),(-2153645513)),3987,(-390961704624108),146251⟩ := by
-  exact block_run (k := 1088) (n := 64) run_6144_1088 (by decide +kernel)
+  exact block_from run_6144_1088
 private theorem run_6144_1216 : roll 6144 (seed 3331) 1216 = ⟨((-2567820934),(-1822381289)),4025,(-403161789769816),151373⟩ := by
-  exact block_run (k := 1152) (n := 64) run_6144_1152 (by decide +kernel)
+  exact block_from run_6144_1152
 private theorem run_6144_1280 : roll 6144 (seed 3331) 1280 = ⟨((-2728118997),(-1476869365)),4061,(-420024273583204),157923⟩ := by
-  exact block_run (k := 1216) (n := 64) run_6144_1216 (by decide +kernel)
+  exact block_from run_6144_1216
 private theorem run_6144_1344 : roll 6144 (seed 3331) 1344 = ⟨((-2842989633),(-1122985742)),4101,(-447298310463288),167892⟩ := by
-  exact block_run (k := 1280) (n := 64) run_6144_1280 (by decide +kernel)
+  exact block_from run_6144_1280
 private theorem run_6144_1408 : roll 6144 (seed 3331) 1408 = ⟨((-2913205641),(-766319866)),4136,(-478948994890809),179069⟩ := by
-  exact block_run (k := 1344) (n := 64) run_6144_1344 (by decide +kernel)
+  exact block_from run_6144_1344
 private theorem run_6144_1472 : roll 6144 (seed 3331) 1472 = ⟨((-2940144106),(-412113465)),4173,(-512196210556084),190607⟩ := by
-  exact block_run (k := 1408) (n := 64) run_6144_1408 (by decide +kernel)
+  exact block_from run_6144_1408
 private theorem run_6144_1536 : roll 6144 (seed 3331) 1536 = ⟨((-2925714317),(-65211055)),4211,(-552318106762595),204464⟩ := by
-  exact block_run (k := 1472) (n := 64) run_6144_1472 (by decide +kernel)
+  exact block_from run_6144_1472
 private theorem run_6144_1600 : roll 6144 (seed 3331) 1600 = ⟨((-2872284572),269978424),4249,(-599180031844421),220805⟩ := by
-  exact block_run (k := 1536) (n := 64) run_6144_1536 (by decide +kernel)
+  exact block_from run_6144_1536
 private theorem run_6144_1664 : roll 6144 (seed 3331) 1664 = ⟨((-2782609279),589509523),4281,(-646120503036316),237573⟩ := by
-  exact block_run (k := 1600) (n := 64) run_6144_1600 (by decide +kernel)
+  exact block_from run_6144_1600
 private theorem run_6144_1728 : roll 6144 (seed 3331) 1728 = ⟨((-2659757358),889918461),4314,(-688078530394015),253151⟩ := by
-  exact block_run (k := 1664) (n := 64) run_6144_1664 (by decide +kernel)
+  exact block_from run_6144_1664
 private theorem run_6144_1792 : roll 6144 (seed 3331) 1792 = ⟨((-2507043058),1168232419),4352,(-727635748316531),268639⟩ := by
-  exact block_run (k := 1728) (n := 64) run_6144_1728 (by decide +kernel)
+  exact block_from run_6144_1728
 private theorem run_6144_1856 : roll 6144 (seed 3331) 1856 = ⟨((-2327959845),1421970755),4390,(-770831429145923),286688⟩ := by
-  exact block_run (k := 1792) (n := 64) run_6144_1792 (by decide +kernel)
+  exact block_from run_6144_1792
 private theorem run_6144_1920 : roll 6144 (seed 3331) 1920 = ⟨((-2126118097),1649139071),4424,(-812373609569471),305494⟩ := by
-  exact block_run (k := 1856) (n := 64) run_6144_1856 (by decide +kernel)
+  exact block_from run_6144_1856
 private theorem run_6144_1984 : roll 6144 (seed 3331) 1984 = ⟨((-1905187086),1848216970),4460,(-849057257648959),323869⟩ := by
-  exact block_run (k := 1920) (n := 64) run_6144_1920 (by decide +kernel)
+  exact block_from run_6144_1920
 private theorem run_6144_2048 : roll 6144 (seed 3331) 2048 = ⟨((-1668841648),2018140395),4495,(-882359785523407),342660⟩ := by
-  exact block_run (k := 1984) (n := 64) run_6144_1984 (by decide +kernel)
+  exact block_from run_6144_1984
 private theorem run_6144_2112 : roll 6144 (seed 3331) 2112 = ⟨((-1420713780),2158279375),4535,(-915408004953441),364276⟩ := by
-  exact block_run (k := 2048) (n := 64) run_6144_2048 (by decide +kernel)
+  exact block_from run_6144_2048
 private theorem run_6144_2176 : roll 6144 (seed 3331) 2176 = ⟨((-1164349336),2268412003),4566,(-942011801032329),384977⟩ := by
-  exact block_run (k := 2112) (n := 64) run_6144_2112 (by decide +kernel)
+  exact block_from run_6144_2112
 private theorem run_6144_2240 : roll 6144 (seed 3331) 2240 = ⟨((-903169856),2348695429),4600,(-962022255601805),404488⟩ := by
-  exact block_run (k := 2176) (n := 64) run_6144_2176 (by decide +kernel)
+  exact block_from run_6144_2176
 private theorem run_6144_2304 : roll 6144 (seed 3331) 2304 = ⟨((-640439548),2399634536),4634,(-975899986554574),422556⟩ := by
-  exact block_run (k := 2240) (n := 64) run_6144_2240 (by decide +kernel)
+  exact block_from run_6144_2240
 private theorem run_6144_2368 : roll 6144 (seed 3331) 2368 = ⟨((-379237314),2422049020),4668,(-984603489119777),439786⟩ := by
-  exact block_run (k := 2304) (n := 64) run_6144_2304 (by decide +kernel)
+  exact block_from run_6144_2304
 private theorem run_6144_2432 : roll 6144 (seed 3331) 2432 = ⟨((-122433608),2417039447),4703,(-989256367891164),458422⟩ := by
-  exact block_run (k := 2368) (n := 64) run_6144_2368 (by decide +kernel)
+  exact block_from run_6144_2368
 private theorem run_6144_2496 : roll 6144 (seed 3331) 2496 = ⟨(127327940,2385952874),4734,(-989309967126441),475395⟩ := by
-  exact block_run (k := 2432) (n := 64) run_6144_2432 (by decide +kernel)
+  exact block_from run_6144_2432
 private theorem run_6144_2560 : roll 6144 (seed 3331) 2560 = ⟨(367644549,2330348476),4763,(-986037668723627),489066⟩ := by
-  exact block_run (k := 2496) (n := 64) run_6144_2496 (by decide +kernel)
+  exact block_from run_6144_2496
 private theorem run_6144_2624 : roll 6144 (seed 3331) 2624 = ⟨(596364104,2251963681),4802,(-980376167079287),500876⟩ := by
-  exact block_run (k := 2560) (n := 64) run_6144_2560 (by decide +kernel)
+  exact block_from run_6144_2560
 private theorem run_6144_2688 : roll 6144 (seed 3331) 2688 = ⟨(811591099,2152681117),4836,(-970602038437833),514928⟩ := by
-  exact block_run (k := 2624) (n := 64) run_6144_2624 (by decide +kernel)
+  exact block_from run_6144_2624
 private theorem run_6144_2752 : roll 6144 (seed 3331) 2752 = ⟨(1011689074,2034496754),4860,(-961833227082093),524886⟩ := by
-  exact block_run (k := 2688) (n := 64) run_6144_2688 (by decide +kernel)
+  exact block_from run_6144_2688
 private theorem run_6144_2816 : roll 6144 (seed 3331) 2816 = ⟨(1195279820,1899489512),4895,(-956949959010903),529507⟩ := by
-  exact block_run (k := 2752) (n := 64) run_6144_2752 (by decide +kernel)
+  exact block_from run_6144_2752
 private theorem run_6144_2880 : roll 6144 (seed 3331) 2880 = ⟨(1361239670,1749792516),4919,(-955129189456371),532278⟩ := by
-  exact block_run (k := 2816) (n := 64) run_6144_2816 (by decide +kernel)
+  exact block_from run_6144_2816
 private theorem run_6144_2944 : roll 6144 (seed 3331) 2944 = ⟨(1508693268,1587566190),4951,(-960000235751905),535855⟩ := by
-  exact block_run (k := 2880) (n := 64) run_6144_2880 (by decide +kernel)
+  exact block_from run_6144_2880
 private theorem run_6144_3008 : roll 6144 (seed 3331) 3008 = ⟨(1637005096,1414973383),4982,(-968586716477852),541480⟩ := by
-  exact block_run (k := 2944) (n := 64) run_6144_2944 (by decide +kernel)
+  exact block_from run_6144_2944
 private theorem run_6144_3072 : roll 6144 (seed 3331) 3072 = ⟨(1745769042,1234156503),5014,(-983399447492738),550418⟩ := by
-  exact block_run (k := 3008) (n := 64) run_6144_3008 (by decide +kernel)
+  exact block_from run_6144_3008
 private theorem run_6144_3136 : roll 6144 (seed 3331) 3136 = ⟨(1834796419,1047216837),5043,(-1002147154155077),561052⟩ := by
-  exact block_run (k := 3072) (n := 64) run_6144_3072 (by decide +kernel)
+  exact block_from run_6144_3072
 private theorem run_6144_3200 : roll 6144 (seed 3331) 3200 = ⟨(1904102617,856196019),5075,(-1031180322828364),576759⟩ := by
-  exact block_run (k := 3136) (n := 64) run_6144_3136 (by decide +kernel)
+  exact block_from run_6144_3136
 private theorem run_6144_3264 : roll 6144 (seed 3331) 3264 = ⟨(1953892747,663059669),5114,(-1057678809202213),590686⟩ := by
-  exact block_run (k := 3200) (n := 64) run_6144_3200 (by decide +kernel)
+  exact block_from run_6144_3200
 private theorem run_6144_3328 : roll 6144 (seed 3331) 3328 = ⟨(1984546424,469683141),5156,(-1076737362308682),600556⟩ := by
-  exact block_run (k := 3264) (n := 64) run_6144_3264 (by decide +kernel)
+  exact block_from run_6144_3264
 private theorem run_6144_3392 : roll 6144 (seed 3331) 3392 = ⟨(1996602103,277839385),5196,(-1089289195093851),607051⟩ := by
-  exact block_run (k := 3328) (n := 64) run_6144_3328 (by decide +kernel)
+  exact block_from run_6144_3328
 private theorem run_6144_3456 : roll 6144 (seed 3331) 3456 = ⟨(1990740973,89188837),5229,(-1099871318377512),612547⟩ := by
-  exact block_run (k := 3392) (n := 64) run_6144_3392 (by decide +kernel)
+  exact block_from run_6144_3392
 private theorem run_6144_3520 : roll 6144 (seed 3331) 3520 = ⟨(1967770814,(-94728780)),5267,(-1106224763188023),615944⟩ := by
-  exact block_run (k := 3456) (n := 64) run_6144_3456 (by decide +kernel)
+  exact block_from run_6144_3456
 private theorem run_6144_3584 : roll 6144 (seed 3331) 3584 = ⟨(1928609834,(-272500785)),5300,(-1114419654952541),620344⟩ := by
-  exact block_run (k := 3520) (n := 64) run_6144_3520 (by decide +kernel)
+  exact block_from run_6144_3520
 private theorem run_6144_3648 : roll 6144 (seed 3331) 3648 = ⟨(1874270768,(-442846145)),5335,(-1122202459459266),624625⟩ := by
-  exact block_run (k := 3584) (n := 64) run_6144_3584 (by decide +kernel)
+  exact block_from run_6144_3584
 private theorem run_6144_3712 : roll 6144 (seed 3331) 3712 = ⟨(1805845278,(-604618427)),5370,(-1129091885880788),628556⟩ := by
-  exact block_run (k := 3648) (n := 64) run_6144_3648 (by decide +kernel)
+  exact block_from run_6144_3648
 private theorem run_6144_3776 : roll 6144 (seed 3331) 3776 = ⟨(1724488877,(-756807283)),5400,(-1139026147916411),634392⟩ := by
-  exact block_run (k := 3712) (n := 64) run_6144_3712 (by decide +kernel)
+  exact block_from run_6144_3712
 private theorem run_6144_3840 : roll 6144 (seed 3331) 3840 = ⟨(1631406402,(-898538505)),5432,(-1153656232998608),643299⟩ := by
-  exact block_run (k := 3776) (n := 64) run_6144_3776 (by decide +kernel)
+  exact block_from run_6144_3776
 private theorem run_6144_3904 : roll 6144 (seed 3331) 3904 = ⟨(1527838156,(-1029072830)),5476,(-1164303541396025),650184⟩ := by
-  exact block_run (k := 3840) (n := 64) run_6144_3840 (by decide +kernel)
+  exact block_from run_6144_3840
 private theorem run_6144_3968 : roll 6144 (seed 3331) 3968 = ⟨(1415046837,(-1147803630)),5512,(-1168754146863681),653386⟩ := by
-  exact block_run (k := 3904) (n := 64) run_6144_3904 (by decide +kernel)
+  exact block_from run_6144_3904
 private theorem run_6144_4032 : roll 6144 (seed 3331) 4032 = ⟨(1294305232,(-1254253553)),5548,(-1173520479296575),657096⟩ := by
-  exact block_run (k := 3968) (n := 64) run_6144_3968 (by decide +kernel)
+  exact block_from run_6144_3968
 private theorem run_6144_4096 : roll 6144 (seed 3331) 4096 = ⟨(1166884736,(-1348070273)),5578,(-1178116695746717),661039⟩ := by
-  exact block_run (k := 4032) (n := 64) run_6144_4032 (by decide +kernel)
+  exact block_from run_6144_4032
 private theorem run_6144_4160 : roll 6144 (seed 3331) 4160 = ⟨(1034044815,(-1429021489)),5619,(-1181867871999299),664599⟩ := by
-  exact block_run (k := 4096) (n := 64) run_6144_4096 (by decide +kernel)
+  exact block_from run_6144_4096
 private theorem run_6144_4224 : roll 6144 (seed 3331) 4224 = ⟨(897023318,(-1496989227)),5655,(-1182690243682764),665917⟩ := by
-  exact block_run (k := 4160) (n := 64) run_6144_4160 (by decide +kernel)
+  exact block_from run_6144_4160
 private theorem run_6144_4288 : roll 6144 (seed 3331) 4288 = ⟨(757027720,(-1551963613)),5693,(-1182490718614334),666583⟩ := by
-  exact block_run (k := 4224) (n := 64) run_6144_4224 (by decide +kernel)
+  exact block_from run_6144_4224
 private theorem run_6144_4352 : roll 6144 (seed 3331) 4352 = ⟨(615227263,(-1594036176)),5732,(-1180305707364946),670012⟩ := by
-  exact block_run (k := 4288) (n := 64) run_6144_4288 (by decide +kernel)
+  exact block_from run_6144_4288
 private theorem run_6144_4416 : roll 6144 (seed 3331) 4416 = ⟨(472745996,(-1623392819)),5766,(-1177920513859212),674594⟩ := by
-  exact block_run (k := 4352) (n := 64) run_6144_4352 (by decide +kernel)
+  exact block_from run_6144_4352
 private theorem run_6144_4480 : roll 6144 (seed 3331) 4480 = ⟨(330656718,(-1640306490)),5799,(-1176351231390192),678635⟩ := by
-  exact block_run (k := 4416) (n := 64) run_6144_4416 (by decide +kernel)
+  exact block_from run_6144_4416
 private theorem run_6144_4544 : roll 6144 (seed 3331) 4544 = ⟨(189975775,(-1645129710)),5832,(-1175640320219859),681552⟩ := by
-  exact block_run (k := 4480) (n := 64) run_6144_4480 (by decide +kernel)
+  exact block_from run_6144_4480
 private theorem run_6144_4608 : roll 6144 (seed 3331) 4608 = ⟨(51658669,(-1638287005)),5868,(-1175354366101807),684115⟩ := by
-  exact block_run (k := 4544) (n := 64) run_6144_4544 (by decide +kernel)
+  exact block_from run_6144_4544
 private theorem run_6144_4672 : roll 6144 (seed 3331) 4672 = ⟨((-83403506),(-1620267292)),5900,(-1175317475937047),685257⟩ := by
-  exact block_run (k := 4608) (n := 64) run_6144_4608 (by decide +kernel)
+  exact block_from run_6144_4608
 private theorem run_6144_4736 : roll 6144 (seed 3331) 4736 = ⟨((-214386865),(-1591616284)),5937,(-1175394946585656),686024⟩ := by
-  exact block_run (k := 4672) (n := 64) run_6144_4672 (by decide +kernel)
+  exact block_from run_6144_4672
 private theorem run_6144_4800 : roll 6144 (seed 3331) 4800 = ⟨((-340536817),(-1552929057)),5970,(-1175294776073453),686913⟩ := by
-  exact block_run (k := 4736) (n := 64) run_6144_4736 (by decide +kernel)
+  exact block_from run_6144_4736
 private theorem run_6144_4864 : roll 6144 (seed 3331) 4864 = ⟨((-461169476),(-1504842705)),6004,(-1174773680772270),688382⟩ := by
-  exact block_run (k := 4800) (n := 64) run_6144_4800 (by decide +kernel)
+  exact block_from run_6144_4800
 private theorem run_6144_4928 : roll 6144 (seed 3331) 4928 = ⟨((-575672429),(-1448029227)),6040,(-1175141617943122),689486⟩ := by
-  exact block_run (k := 4864) (n := 64) run_6144_4864 (by decide +kernel)
+  exact block_from run_6144_4864
 private theorem run_6144_4992 : roll 6144 (seed 3331) 4992 = ⟨((-683504900),(-1383188636)),6076,(-1175223545009028),690078⟩ := by
-  exact block_run (k := 4928) (n := 64) run_6144_4928 (by decide +kernel)
+  exact block_from run_6144_4928
 private theorem run_6144_5056 : roll 6144 (seed 3331) 5056 = ⟨((-784197372),(-1311042342)),6114,(-1177462183616976),693309⟩ := by
-  exact block_run (k := 4992) (n := 64) run_6144_4992 (by decide +kernel)
+  exact block_from run_6144_4992
 private theorem run_6144_5120 : roll 6144 (seed 3331) 5120 = ⟨((-877350736),(-1232326843)),6150,(-1180089117942742),696648⟩ := by
-  exact block_run (k := 5056) (n := 64) run_6144_5056 (by decide +kernel)
+  exact block_from run_6144_5056
 private theorem run_6144_5184 : roll 6144 (seed 3331) 5184 = ⟨((-962634952),(-1147787741)),6188,(-1184136433103496),701228⟩ := by
-  exact block_run (k := 5120) (n := 64) run_6144_5120 (by decide +kernel)
+  exact block_from run_6144_5120
 private theorem run_6144_5248 : roll 6144 (seed 3331) 5248 = ⟨((-1039787340),(-1058174100)),6219,(-1188498010314002),705784⟩ := by
-  exact block_run (k := 5184) (n := 64) run_6144_5184 (by decide +kernel)
+  exact block_from run_6144_5184
 private theorem run_6144_5312 : roll 6144 (seed 3331) 5312 = ⟨((-1108610472),(-964233151)),6259,(-1194755471026844),711779⟩ := by
-  exact block_run (k := 5248) (n := 64) run_6144_5248 (by decide +kernel)
+  exact block_from run_6144_5248
 private theorem run_6144_5376 : roll 6144 (seed 3331) 5376 = ⟨((-1168969783),(-866705415)),6299,(-1204565943353025),720566⟩ := by
-  exact block_run (k := 5312) (n := 64) run_6144_5312 (by decide +kernel)
+  exact block_from run_6144_5312
 private theorem run_6144_5440 : roll 6144 (seed 3331) 5440 = ⟨((-1220790872),(-766320140)),6337,(-1217953388192711),731958⟩ := by
-  exact block_run (k := 5376) (n := 64) run_6144_5376 (by decide +kernel)
+  exact block_from run_6144_5376
 private theorem run_6144_5504 : roll 6144 (seed 3331) 5504 = ⟨((-1264056620),(-663791172)),6375,(-1237139999531840),747583⟩ := by
-  exact block_run (k := 5440) (n := 64) run_6144_5440 (by decide +kernel)
+  exact block_from run_6144_5440
 private theorem run_6144_5568 : roll 6144 (seed 3331) 5568 = ⟨((-1298804039),(-559813175)),6409,(-1255788724925091),762326⟩ := by
-  exact block_run (k := 5504) (n := 64) run_6144_5504 (by decide +kernel)
+  exact block_from run_6144_5504
 private theorem run_6144_5632 : roll 6144 (seed 3331) 5632 = ⟨((-1325121046),(-455058252)),6446,(-1276748459438254),778486⟩ := by
-  exact block_run (k := 5568) (n := 64) run_6144_5568 (by decide +kernel)
+  exact block_from run_6144_5568
 private theorem run_6144_5696 : roll 6144 (seed 3331) 5696 = ⟨((-1343143039),(-350172932)),6485,(-1300088637584144),796162⟩ := by
-  exact block_run (k := 5632) (n := 64) run_6144_5632 (by decide +kernel)
+  exact block_from run_6144_5632
 private theorem run_6144_5760 : roll 6144 (seed 3331) 5760 = ⟨((-1353049445),(-245775520)),6521,(-1327078993298163),816366⟩ := by
-  exact block_run (k := 5696) (n := 64) run_6144_5696 (by decide +kernel)
+  exact block_from run_6144_5696
 private theorem run_6144_5824 : roll 6144 (seed 3331) 5824 = ⟨((-1355060162),(-142453801)),6562,(-1355751276214354),837723⟩ := by
-  exact block_run (k := 5760) (n := 64) run_6144_5760 (by decide +kernel)
+  exact block_from run_6144_5760
 private theorem run_6144_5888 : roll 6144 (seed 3331) 5888 = ⟨((-1349432005),(-40763110)),6602,(-1390854859592743),863863⟩ := by
-  exact block_run (k := 5824) (n := 64) run_6144_5824 (by decide +kernel)
+  exact block_from run_6144_5824
 private theorem run_6144_5952 : roll 6144 (seed 3331) 5952 = ⟨((-1336455118),58775294),6635,(-1426665824422221),890705⟩ := by
-  exact block_run (k := 5888) (n := 64) run_6144_5888 (by decide +kernel)
+  exact block_from run_6144_5888
 private theorem run_6144_6016 : roll 6144 (seed 3331) 6016 = ⟨((-1316449431),155675503),6672,(-1460832940802192),916643⟩ := by
-  exact block_run (k := 5952) (n := 64) run_6144_5952 (by decide +kernel)
+  exact block_from run_6144_5952
 private theorem run_6144_6080 : roll 6144 (seed 3331) 6080 = ⟨((-1289761145),249487969),6709,(-1497564918590480),945010⟩ := by
-  exact block_run (k := 6016) (n := 64) run_6144_6016 (by decide +kernel)
+  exact block_from run_6144_6016
 private theorem run_6144_6144 : roll 6144 (seed 3331) 6144 = ⟨((-1256759277),339800198),6742,(-1534557950151267),974233⟩ := by
-  exact block_run (k := 6080) (n := 64) run_6144_6080 (by decide +kernel)
+  exact block_from run_6144_6080
 private theorem sums_6144 :
     (∑ k ∈ range 6144, err (6144+k)*(approx 6144 k).1) = -1534557950151267 ∧
     (∑ k ∈ range 6144, (|err (6144+k)|+3)) = 974233 := by
@@ -1610,259 +1614,259 @@ private theorem initial_4096 : Complementary.B 4096=2214 := by
 private theorem run_4096_64 : roll 4096 (seed 2214) 64 = ⟨(4084695013,(-899608189)),2248,(-69272543784565),16656⟩ := by
   decide +kernel
 private theorem run_4096_128 : roll 4096 (seed 2214) 128 = ⟨(3703413534,(-1699559878)),2285,(-124399609197190),30927⟩ := by
-  exact block_run (k := 64) (n := 64) run_4096_64 (by decide +kernel)
+  exact block_from run_4096_64
 private theorem run_4096_192 : roll 4096 (seed 2214) 192 = ⟨(3184160274,(-2373219368)),2320,(-169049256703309),44045⟩ := by
-  exact block_run (k := 128) (n := 64) run_4096_128 (by decide +kernel)
+  exact block_from run_4096_128
 private theorem run_4096_256 : roll 4096 (seed 2214) 256 = ⟨(2562232166,(-2902813188)),2361,(-203829208186272),56219⟩ := by
-  exact block_run (k := 192) (n := 64) run_4096_192 (by decide +kernel)
+  exact block_from run_4096_192
 private theorem run_4096_320 : roll 4096 (seed 2214) 320 = ⟨(1873254211,(-3278955887)),2392,(-228463646517324),67592⟩ := by
-  exact block_run (k := 256) (n := 64) run_4096_256 (by decide +kernel)
+  exact block_from run_4096_256
 private theorem run_4096_384 : roll 4096 (seed 2214) 384 = ⟨(1151558937,(-3499867554)),2434,(-241451782704420),76052⟩ := by
-  exact block_run (k := 320) (n := 64) run_4096_320 (by decide +kernel)
+  exact block_from run_4096_320
 private theorem run_4096_448 : roll 4096 (seed 2214) 448 = ⟨(428893990,(-3570379363)),2478,(-244460441009991),79520⟩ := by
-  exact block_run (k := 384) (n := 64) run_4096_384 (by decide +kernel)
+  exact block_from run_4096_384
 private theorem run_4096_512 : roll 4096 (seed 2214) 512 = ⟨((-266544647),(-3500813230)),2517,(-244580134097296),80878⟩ := by
-  exact block_run (k := 448) (n := 64) run_4096_448 (by decide +kernel)
+  exact block_from run_4096_448
 private theorem run_4096_576 : roll 4096 (seed 2214) 576 = ⟨((-910771273),(-3305809434)),2557,(-247064843068666),84863⟩ := by
-  exact block_run (k := 512) (n := 64) run_4096_512 (by decide +kernel)
+  exact block_from run_4096_512
 private theorem run_4096_640 : roll 4096 (seed 2214) 640 = ⟨((-1484389114),(-3003163104)),2586,(-251995360661058),89319⟩ := by
-  exact block_run (k := 576) (n := 64) run_4096_576 (by decide +kernel)
+  exact block_from run_4096_576
 private theorem run_4096_704 : roll 4096 (seed 2214) 704 = ⟨((-1972723847),(-2612717404)),2620,(-253989297111375),90713⟩ := by
-  exact block_run (k := 640) (n := 64) run_4096_640 (by decide +kernel)
+  exact block_from run_4096_640
 private theorem run_4096_768 : roll 4096 (seed 2214) 768 = ⟨((-2365750676),(-2155349133)),2655,(-253974714281404),91640⟩ := by
-  exact block_run (k := 704) (n := 64) run_4096_704 (by decide +kernel)
+  exact block_from run_4096_704
 private theorem run_4096_832 : roll 4096 (seed 2214) 832 = ⟨((-2657854616),(-1652071283)),2691,(-257043764274948),93043⟩ := by
-  exact block_run (k := 768) (n := 64) run_4096_768 (by decide +kernel)
+  exact block_from run_4096_768
 private theorem run_4096_896 : roll 4096 (seed 2214) 896 = ⟨((-2847462758),(-1123267224)),2731,(-266389581392990),96600⟩ := by
-  exact block_run (k := 832) (n := 64) run_4096_832 (by decide +kernel)
+  exact block_from run_4096_832
 private theorem run_4096_960 : roll 4096 (seed 2214) 960 = ⟨((-2936584789),(-588063173)),2761,(-275346462445382),99891⟩ := by
-  exact block_run (k := 896) (n := 64) run_4096_896 (by decide +kernel)
+  exact block_from run_4096_896
 private theorem run_4096_1024 : roll 4096 (seed 2214) 1024 = ⟨((-2930294790),(-63838605)),2800,(-285424592000310),103510⟩ := by
-  exact block_run (k := 960) (n := 64) run_4096_960 (by decide +kernel)
+  exact block_from run_4096_960
 private theorem run_4096_1088 : roll 4096 (seed 2214) 1088 = ⟨((-2836183127),434130862),2832,(-296269004366812),107446⟩ := by
-  exact block_run (k := 1024) (n := 64) run_4096_1024 (by decide +kernel)
+  exact block_from run_4096_1024
 private theorem run_4096_1152 : roll 4096 (seed 2214) 1152 = ⟨((-2663803021),892907640),2862,(-299941158606356),109193⟩ := by
-  exact block_run (k := 1088) (n := 64) run_4096_1088 (by decide +kernel)
+  exact block_from run_4096_1088
 private theorem run_4096_1216 : roll 4096 (seed 2214) 1216 = ⟨((-2424131879),1302015571),2900,(-300912547477471),109981⟩ := by
-  exact block_run (k := 1152) (n := 64) run_4096_1152 (by decide +kernel)
+  exact block_from run_4096_1152
 private theorem run_4096_1280 : roll 4096 (seed 2214) 1280 = ⟨((-2129063306),1653466587),2934,(-304057779797565),111546⟩ := by
-  exact block_run (k := 1216) (n := 64) run_4096_1216 (by decide +kernel)
+  exact block_from run_4096_1216
 private theorem run_4096_1344 : roll 4096 (seed 2214) 1344 = ⟨((-1790941627),1941705361),2969,(-308126701131358),113813⟩ := by
-  exact block_run (k := 1280) (n := 64) run_4096_1280 (by decide +kernel)
+  exact block_from run_4096_1280
 private theorem run_4096_1408 : roll 4096 (seed 2214) 1408 = ⟨((-1422147221),2163486945),3007,(-312897125466985),117024⟩ := by
-  exact block_run (k := 1344) (n := 64) run_4096_1344 (by decide +kernel)
+  exact block_from run_4096_1344
 private theorem run_4096_1472 : roll 4096 (seed 2214) 1472 = ⟨((-1034737732),2317701797),3042,(-316491104947989),120156⟩ := by
-  exact block_run (k := 1408) (n := 64) run_4096_1408 (by decide +kernel)
+  exact block_from run_4096_1408
 private theorem run_4096_1536 : roll 4096 (seed 2214) 1536 = ⟨((-640147486),2405161996),3075,(-318466550635565),122692⟩ := by
-  exact block_run (k := 1472) (n := 64) run_4096_1472 (by decide +kernel)
+  exact block_from run_4096_1472
 private theorem run_4096_1600 : roll 4096 (seed 2214) 1600 = ⟨((-248945200),2428361003),3111,(-319375890400418),124984⟩ := by
-  exact block_run (k := 1536) (n := 64) run_4096_1536 (by decide +kernel)
+  exact block_from run_4096_1536
 private theorem run_4096_1664 : roll 4096 (seed 2214) 1664 = ⟨(129351798,2391218201),3140,(-319540956801182),126256⟩ := by
-  exact block_run (k := 1600) (n := 64) run_4096_1600 (by decide +kernel)
+  exact block_from run_4096_1600
 private theorem run_4096_1728 : roll 4096 (seed 2214) 1728 = ⟨(486410071,2298817952),3172,(-320602022303989),129533⟩ := by
-  exact block_run (k := 1664) (n := 64) run_4096_1664 (by decide +kernel)
+  exact block_from run_4096_1664
 private theorem run_4096_1792 : roll 4096 (seed 2214) 1792 = ⟨(815163496,2157151273),3204,(-323514608841853),134121⟩ := by
-  exact block_run (k := 1728) (n := 64) run_4096_1728 (by decide +kernel)
+  exact block_from run_4096_1728
 private theorem run_4096_1856 : roll 4096 (seed 2214) 1856 = ⟨(1109852653,1972867056),3235,(-331068609431398),142055⟩ := by
-  exact block_run (k := 1792) (n := 64) run_4096_1792 (by decide +kernel)
+  exact block_from run_4096_1792
 private theorem run_4096_1920 : roll 4096 (seed 2214) 1920 = ⟨(1366025568,1753038027),3262,(-344464054433026),152950⟩ := by
-  exact block_run (k := 1856) (n := 64) run_4096_1856 (by decide +kernel)
+  exact block_from run_4096_1856
 private theorem run_4096_1984 : roll 4096 (seed 2214) 1984 = ⟨(1580505430,1504945619),3297,(-363756375378272),166234⟩ := by
-  exact block_run (k := 1920) (n := 64) run_4096_1920 (by decide +kernel)
+  exact block_from run_4096_1920
 private theorem run_4096_2048 : roll 4096 (seed 2214) 2048 = ⟨(1751330869,1235886579),3331,(-389160247880971),181643⟩ := by
-  exact block_run (k := 1984) (n := 64) run_4096_1984 (by decide +kernel)
+  exact block_from run_4096_1984
 private theorem run_4096_2112 : roll 4096 (seed 2214) 2112 = ⟨(1877674288,953003116),3356,(-422929571114987),200376⟩ := by
-  exact block_run (k := 2048) (n := 64) run_4096_2048 (by decide +kernel)
+  exact block_from run_4096_2048
 private theorem run_4096_2176 : roll 4096 (seed 2214) 2176 = ⟨(1959743323,663137578),3400,(-458116481559514),218902⟩ := by
-  exact block_run (k := 2112) (n := 64) run_4096_2112 (by decide +kernel)
+  exact block_from run_4096_2112
 private theorem run_4096_2240 : roll 4096 (seed 2214) 2240 = ⟨(1998670279,372711658),3441,(-484705421031608),232513⟩ := by
-  exact block_run (k := 2176) (n := 64) run_4096_2176 (by decide +kernel)
+  exact block_from run_4096_2176
 private theorem run_4096_2304 : roll 4096 (seed 2214) 2304 = ⟨(1996393809,87629736),3477,(-506079109874714),243387⟩ := by
-  exact block_run (k := 2240) (n := 64) run_4096_2240 (by decide +kernel)
+  exact block_from run_4096_2240
 private theorem run_4096_2368 : roll 4096 (seed 2214) 2368 = ⟨(1955536697,(-186794776)),3511,(-526262696291753),253779⟩ := by
-  exact block_run (k := 2304) (n := 64) run_4096_2304 (by decide +kernel)
+  exact block_from run_4096_2304
 private theorem run_4096_2432 : roll 4096 (seed 2214) 2432 = ⟨(1879283139,(-445891448)),3550,(-543556504281399),262963⟩ := by
-  exact block_run (k := 2368) (n := 64) run_4096_2368 (by decide +kernel)
+  exact block_from run_4096_2368
 private theorem run_4096_2496 : roll 4096 (seed 2214) 2496 = ⟨(1771258279,(-685665031)),3583,(-556666069795034),270334⟩ := by
-  exact block_run (k := 2432) (n := 64) run_4096_2432 (by decide +kernel)
+  exact block_from run_4096_2432
 private theorem run_4096_2560 : roll 4096 (seed 2214) 2560 = ⟨(1635412429,(-902809692)),3617,(-575236695017292),281403⟩ := by
-  exact block_run (k := 2496) (n := 64) run_4096_2496 (by decide +kernel)
+  exact block_from run_4096_2496
 private theorem run_4096_2624 : roll 4096 (seed 2214) 2624 = ⟨(1475911888,(-1094707416)),3661,(-584270181366309),287337⟩ := by
-  exact block_run (k := 2560) (n := 64) run_4096_2560 (by decide +kernel)
+  exact block_from run_4096_2560
 private theorem run_4096_2688 : roll 4096 (seed 2214) 2688 = ⟨(1297037745,(-1259412655)),3700,(-588040367216941),290204⟩ := by
-  exact block_run (k := 2624) (n := 64) run_4096_2624 (by decide +kernel)
+  exact block_from run_4096_2624
 private theorem run_4096_2752 : roll 4096 (seed 2214) 2752 = ⟨(1103093849,(-1395625358)),3739,(-587648294867209),291137⟩ := by
-  exact block_run (k := 2688) (n := 64) run_4096_2688 (by decide +kernel)
+  exact block_from run_4096_2688
 private theorem run_4096_2816 : roll 4096 (seed 2214) 2816 = ⟨(898324564,(-1502654408)),3776,(-584360980883617),294656⟩ := by
-  exact block_run (k := 2752) (n := 64) run_4096_2752 (by decide +kernel)
+  exact block_from run_4096_2752
 private theorem run_4096_2880 : roll 4096 (seed 2214) 2880 = ⟨(686842792,(-1580373457)),3815,(-580525751621943),299735⟩ := by
-  exact block_run (k := 2816) (n := 64) run_4096_2816 (by decide +kernel)
+  exact block_from run_4096_2816
 private theorem run_4096_2944 : roll 4096 (seed 2214) 2944 = ⟨(472568333,(-1629170964)),3851,(-576388002756171),307111⟩ := by
-  exact block_run (k := 2880) (n := 64) run_4096_2880 (by decide +kernel)
+  exact block_from run_4096_2880
 private theorem run_4096_3008 : roll 4096 (seed 2214) 3008 = ⟨(259176546,(-1649896196)),3885,(-573497810897228),315057⟩ := by
-  exact block_run (k := 2944) (n := 64) run_4096_2944 (by decide +kernel)
+  exact block_from run_4096_2944
 private theorem run_4096_3072 : roll 4096 (seed 2214) 3072 = ⟨(50056933,(-1643802648)),3917,(-572578016029283),320933⟩ := by
-  exact block_run (k := 3008) (n := 64) run_4096_3008 (by decide +kernel)
+  exact block_from run_4096_3008
 private theorem run_4096_3136 : roll 4096 (seed 2214) 3136 = ⟨((-151718725),(-1612490338)),3950,(-572737222965373),324530⟩ := by
-  exact block_run (k := 3072) (n := 64) run_4096_3072 (by decide +kernel)
+  exact block_from run_4096_3072
 private theorem run_4096_3200 : roll 4096 (seed 2214) 3200 = ⟨((-343419307),(-1557848126)),3987,(-573530447531182),327894⟩ := by
-  exact block_run (k := 3136) (n := 64) run_4096_3136 (by decide +kernel)
+  exact block_from run_4096_3136
 private theorem run_4096_3264 : roll 4096 (seed 2214) 3264 = ⟨((-522669036),(-1481997135)),4025,(-575697067072199),333016⟩ := by
-  exact block_run (k := 3200) (n := 64) run_4096_3200 (by decide +kernel)
+  exact block_from run_4096_3200
 private theorem run_4096_3328 : roll 4096 (seed 2214) 3328 = ⟨((-687454587),(-1387236129)),4061,(-579555235469742),339566⟩ := by
-  exact block_run (k := 3264) (n := 64) run_4096_3264 (by decide +kernel)
+  exact block_from run_4096_3264
 private theorem run_4096_3392 : roll 4096 (seed 2214) 3392 = ⟨((-836125463),(-1275989611)),4101,(-587020774290125),349535⟩ := by
-  exact block_run (k := 3328) (n := 64) run_4096_3328 (by decide +kernel)
+  exact block_from run_4096_3328
 private theorem run_4096_3456 : roll 4096 (seed 2214) 3456 = ⟨((-967388413),(-1150759111)),4136,(-596933156114791),360712⟩ := by
-  exact block_run (k := 3392) (n := 64) run_4096_3392 (by decide +kernel)
+  exact block_from run_4096_3392
 private theorem run_4096_3520 : roll 4096 (seed 2214) 3520 = ⟨((-1080296646),(-1014078287)),4173,(-608573445770909),372250⟩ := by
-  exact block_run (k := 3456) (n := 64) run_4096_3456 (by decide +kernel)
+  exact block_from run_4096_3456
 private theorem run_4096_3584 : roll 4096 (seed 2214) 3584 = ⟨((-1174234675),(-868471949)),4211,(-624010132520970),386107⟩ := by
-  exact block_run (k := 3520) (n := 64) run_4096_3520 (by decide +kernel)
+  exact block_from run_4096_3520
 private theorem run_4096_3648 : roll 4096 (seed 2214) 3648 = ⟨((-1248899526),(-716419394)),4249,(-643607753787419),402448⟩ := by
-  exact block_run (k := 3584) (n := 64) run_4096_3584 (by decide +kernel)
+  exact block_from run_4096_3584
 private theorem run_4096_3712 : roll 4096 (seed 2214) 3712 = ⟨((-1304279024),(-560322010)),4281,(-664779806729345),419216⟩ := by
-  exact block_run (k := 3648) (n := 64) run_4096_3648 (by decide +kernel)
+  exact block_from run_4096_3648
 private theorem run_4096_3776 : roll 4096 (seed 2214) 3776 = ⟨((-1340627863),(-402475297)),4314,(-685136655742393),434794⟩ := by
-  exact block_run (k := 3712) (n := 64) run_4096_3712 (by decide +kernel)
+  exact block_from run_4096_3712
 private theorem run_4096_3840 : roll 4096 (seed 2214) 3840 = ⟨((-1358442036),(-245045143)),4352,(-705801794029164),450282⟩ := by
-  exact block_run (k := 3776) (n := 64) run_4096_3776 (by decide +kernel)
+  exact block_from run_4096_3776
 private theorem run_4096_3904 : roll 4096 (seed 2214) 3904 = ⟨((-1358432236),(-90048312)),4390,(-730085446822280),468331⟩ := by
-  exact block_run (k := 3840) (n := 64) run_4096_3840 (by decide +kernel)
+  exact block_from run_4096_3840
 private theorem run_4096_3968 : roll 4096 (seed 2214) 3968 = ⟨((-1341496751),60663060),4424,(-755243924557691),487137⟩ := by
-  exact block_run (k := 3904) (n := 64) run_4096_3904 (by decide +kernel)
+  exact block_from run_4096_3904
 private theorem run_4096_4032 : roll 4096 (seed 2214) 4032 = ⟨((-1308694281),205413165),4460,(-779362508180693),505512⟩ := by
-  exact block_run (k := 3968) (n := 64) run_4096_3968 (by decide +kernel)
+  exact block_from run_4096_3968
 private theorem run_4096_4096 : roll 4096 (seed 2214) 4096 = ⟨((-1261217100),342710674),4495,(-803292258298858),524303⟩ := by
-  exact block_run (k := 4032) (n := 64) run_4096_4032 (by decide +kernel)
+  exact block_from run_4096_4032
 private theorem run_4096_4160 : roll 4096 (seed 2214) 4160 = ⟨((-1200364936),471253597),4535,(-829667619035540),545919⟩ := by
-  exact block_run (k := 4096) (n := 64) run_4096_4096 (by decide +kernel)
+  exact block_from run_4096_4096
 private theorem run_4096_4224 : roll 4096 (seed 2214) 4224 = ⟨((-1127519792),589931118),4566,(-853582064361011),566620⟩ := by
-  exact block_run (k := 4160) (n := 64) run_4096_4160 (by decide +kernel)
+  exact block_from run_4096_4160
 private theorem run_4096_4288 : roll 4096 (seed 2214) 4288 = ⟨((-1044122081),697822766),4600,(-874585773428656),586131⟩ := by
-  exact block_run (k := 4224) (n := 64) run_4096_4224 (by decide +kernel)
+  exact block_from run_4096_4224
 private theorem run_4096_4352 : roll 4096 (seed 2214) 4352 = ⟨((-951648106),794195123),4634,(-892464800668664),604199⟩ := by
-  exact block_run (k := 4288) (n := 64) run_4096_4288 (by decide +kernel)
+  exact block_from run_4096_4288
 private theorem run_4096_4416 : roll 4096 (seed 2214) 4416 = ⟨((-851589191),878496473),4668,(-907844291042310),621429⟩ := by
-  exact block_run (k := 4352) (n := 64) run_4096_4352 (by decide +kernel)
+  exact block_from run_4096_4352
 private theorem run_4096_4480 : roll 4096 (seed 2214) 4480 = ⟨((-745432504),950349609),4703,(-922594968228478),640065⟩ := by
-  exact block_run (k := 4416) (n := 64) run_4096_4416 (by decide +kernel)
+  exact block_from run_4096_4416
 private theorem run_4096_4544 : roll 4096 (seed 2214) 4544 = ⟨((-634643634),1009543100),4734,(-934227142877978),657038⟩ := by
-  exact block_run (k := 4480) (n := 64) run_4096_4480 (by decide +kernel)
+  exact block_from run_4096_4480
 private theorem run_4096_4608 : roll 4096 (seed 2214) 4608 = ⟨((-520650999),1056021319),4763,(-942051897253641),670709⟩ := by
-  exact block_run (k := 4544) (n := 64) run_4096_4544 (by decide +kernel)
+  exact block_from run_4096_4544
 private theorem run_4096_4672 : roll 4096 (seed 2214) 4672 = ⟨((-404832109),1089873445),4802,(-947404251647323),682519⟩ := by
-  exact block_run (k := 4608) (n := 64) run_4096_4608 (by decide +kernel)
+  exact block_from run_4096_4608
 private theorem run_4096_4736 : roll 4096 (seed 2214) 4736 = ⟨((-288501615),1111321704),4836,(-952208722448539),696571⟩ := by
-  exact block_run (k := 4672) (n := 64) run_4096_4672 (by decide +kernel)
+  exact block_from run_4096_4672
 private theorem run_4096_4800 : roll 4096 (seed 2214) 4800 = ⟨((-172901143),1120709090),4860,(-954545715403429),706529⟩ := by
-  exact block_run (k := 4736) (n := 64) run_4096_4736 (by decide +kernel)
+  exact block_from run_4096_4736
 private theorem run_4096_4864 : roll 4096 (seed 2214) 4864 = ⟨((-59190893),1118486722),4895,(-955065084543962),711150⟩ := by
-  exact block_run (k := 4800) (n := 64) run_4096_4800 (by decide +kernel)
+  exact block_from run_4096_4800
 private theorem run_4096_4928 : roll 4096 (seed 2214) 4928 = ⟨(51557129,1105201079),4919,(-955156068614777),713921⟩ := by
-  exact block_run (k := 4864) (n := 64) run_4096_4864 (by decide +kernel)
+  exact block_from run_4096_4864
 private theorem run_4096_4992 : roll 4096 (seed 2214) 4992 = ⟨(158364321,1081481220),4951,(-955518639824892),717498⟩ := by
-  exact block_run (k := 4928) (n := 64) run_4096_4928 (by decide +kernel)
+  exact block_from run_4096_4928
 private theorem run_4096_5056 : roll 4096 (seed 2214) 5056 = ⟨(260349178,1048026199),4982,(-956684262682183),723123⟩ := by
-  exact block_run (k := 4992) (n := 64) run_4096_4992 (by decide +kernel)
+  exact block_from run_4096_4992
 private theorem run_4096_5120 : roll 4096 (seed 2214) 5120 = ⟨(356729618,1005592755),5014,(-959391745398203),732061⟩ := by
-  exact block_run (k := 5056) (n := 64) run_4096_5056 (by decide +kernel)
+  exact block_from run_4096_5056
 private theorem run_4096_5184 : roll 4096 (seed 2214) 5184 = ⟨(446824055,954983419),5043,(-963629798497050),742695⟩ := by
-  exact block_run (k := 5120) (n := 64) run_4096_5120 (by decide +kernel)
+  exact block_from run_4096_5120
 private theorem run_4096_5248 : roll 4096 (seed 2214) 5248 = ⟨(530051275,897035128),5075,(-971220789341683),758402⟩ := by
-  exact block_run (k := 5184) (n := 64) run_4096_5184 (by decide +kernel)
+  exact block_from run_4096_5184
 private theorem run_4096_5312 : roll 4096 (seed 2214) 5312 = ⟨(605929302,832608398),5114,(-979002986898504),772329⟩ := by
-  exact block_run (k := 5248) (n := 64) run_4096_5248 (by decide +kernel)
+  exact block_from run_4096_5248
 private theorem run_4096_5376 : roll 4096 (seed 2214) 5376 = ⟨(674073297,762577178),5156,(-985170641949060),782199⟩ := by
-  exact block_run (k := 5312) (n := 64) run_4096_5312 (by decide +kernel)
+  exact block_from run_4096_5312
 private theorem run_4096_5440 : roll 4096 (seed 2214) 5440 = ⟨(734192645,687819349),5196,(-989590955265172),788694⟩ := by
-  exact block_run (k := 5376) (n := 64) run_4096_5376 (by decide +kernel)
+  exact block_from run_4096_5376
 private theorem run_4096_5504 : roll 4096 (seed 2214) 5504 = ⟨(786087322,609207991),5229,(-993630441930098),794190⟩ := by
-  exact block_run (k := 5440) (n := 64) run_4096_5440 (by decide +kernel)
+  exact block_from run_4096_5440
 private theorem run_4096_5568 : roll 4096 (seed 2214) 5568 = ⟨(829643650,527603387),5267,(-996211222707125),797587⟩ := by
-  exact block_run (k := 5504) (n := 64) run_4096_5504 (by decide +kernel)
+  exact block_from run_4096_5504
 private theorem run_4096_5632 : roll 4096 (seed 2214) 5632 = ⟨(864829543,443845796),5300,(-999787160456978),801987⟩ := by
-  exact block_run (k := 5568) (n := 64) run_4096_5568 (by decide +kernel)
+  exact block_from run_4096_5568
 private theorem run_4096_5696 : roll 4096 (seed 2214) 5696 = ⟨(891689326,358748986),5335,(-1003379756593293),806268⟩ := by
-  exact block_run (k := 5632) (n := 64) run_4096_5632 (by decide +kernel)
+  exact block_from run_4096_5632
 private theorem run_4096_5760 : roll 4096 (seed 2214) 5760 = ⟨(910338263,273094563),5370,(-1006749553477548),810199⟩ := by
-  exact block_run (k := 5696) (n := 64) run_4096_5696 (by decide +kernel)
+  exact block_from run_4096_5696
 private theorem run_4096_5824 : roll 4096 (seed 2214) 5824 = ⟨(920956792,187627010),5400,(-1011925410931616),816035⟩ := by
-  exact block_run (k := 5760) (n := 64) run_4096_5760 (by decide +kernel)
+  exact block_from run_4096_5760
 private theorem run_4096_5888 : roll 4096 (seed 2214) 5888 = ⟨(923784648,103049493),5432,(-1019969422998878),824942⟩ := by
-  exact block_run (k := 5824) (n := 64) run_4096_5824 (by decide +kernel)
+  exact block_from run_4096_5824
 private theorem run_4096_5952 : roll 4096 (seed 2214) 5952 = ⟨(919114854,20020355),5476,(-1026143883006238),831827⟩ := by
-  exact block_run (k := 5888) (n := 64) run_4096_5888 (by decide +kernel)
+  exact block_from run_4096_5888
 private theorem run_4096_6016 : roll 4096 (seed 2214) 6016 = ⟨(907287739,(-60849692)),5512,(-1028896362201998),835029⟩ := by
-  exact block_run (k := 5952) (n := 64) run_4096_5952 (by decide +kernel)
+  exact block_from run_4096_5952
 private theorem run_4096_6080 : roll 4096 (seed 2214) 6080 = ⟨(888684934,(-138999762)),5548,(-1032057297153103),838739⟩ := by
-  exact block_run (k := 6016) (n := 64) run_4096_6016 (by decide +kernel)
+  exact block_from run_4096_6016
 private theorem run_4096_6144 : roll 4096 (seed 2214) 6144 = ⟨(863723488,(-213920336)),5578,(-1035341655817349),842682⟩ := by
-  exact block_run (k := 6080) (n := 64) run_4096_6080 (by decide +kernel)
+  exact block_from run_4096_6080
 private theorem run_4096_6208 : roll 4096 (seed 2214) 6208 = ⟨(832850121,(-285154276)),5619,(-1038210340644765),846242⟩ := by
-  exact block_run (k := 6144) (n := 64) run_4096_6144 (by decide +kernel)
+  exact block_from run_4096_6144
 private theorem run_4096_6272 : roll 4096 (seed 2214) 6272 = ⟨(796535632,(-352297290)),5655,(-1038885700394581),847560⟩ := by
-  exact block_run (k := 6208) (n := 64) run_4096_6208 (by decide +kernel)
+  exact block_from run_4096_6208
 private theorem run_4096_6336 : roll 4096 (seed 2214) 6336 = ⟨(755269542,(-414997896)),5693,(-1038689513933860),848226⟩ := by
-  exact block_run (k := 6272) (n := 64) run_4096_6272 (by decide +kernel)
+  exact block_from run_4096_6272
 private theorem run_4096_6400 : roll 4096 (seed 2214) 6400 = ⟨(709554970,(-472956963)),5732,(-1036329214107889),851655⟩ := by
-  exact block_run (k := 6336) (n := 64) run_4096_6336 (by decide +kernel)
+  exact block_from run_4096_6336
 private theorem run_4096_6464 : roll 4096 (seed 2214) 6464 = ⟨(659903752,(-525926843)),5766,(-1033322907021043),856237⟩ := by
-  exact block_run (k := 6400) (n := 64) run_4096_6400 (by decide +kernel)
+  exact block_from run_4096_6400
 private theorem run_4096_6528 : roll 4096 (seed 2214) 6528 = ⟨(606831879,(-573710138)),5799,(-1030875306456543),860278⟩ := by
-  exact block_run (k := 6464) (n := 64) run_4096_6464 (by decide +kernel)
+  exact block_from run_4096_6464
 private theorem run_4096_6592 : roll 4096 (seed 2214) 6592 = ⟨(550855219,(-616158136)),5832,(-1029296519659676),863195⟩ := by
-  exact block_run (k := 6528) (n := 64) run_4096_6528 (by decide +kernel)
+  exact block_from run_4096_6528
 private theorem run_4096_6656 : roll 4096 (seed 2214) 6656 = ⟨(492485553,(-653169000)),5868,(-1028059144509966),865758⟩ := by
-  exact block_run (k := 6592) (n := 64) run_4096_6592 (by decide +kernel)
+  exact block_from run_4096_6592
 private theorem run_4096_6720 : roll 4096 (seed 2214) 6720 = ⟨(432226915,(-684685669)),5900,(-1028009864863304),866900⟩ := by
-  exact block_run (k := 6656) (n := 64) run_4096_6656 (by decide +kernel)
+  exact block_from run_4096_6656
 private theorem run_4096_6784 : roll 4096 (seed 2214) 6784 = ⟨(370572293,(-710693598)),5937,(-1027843015942734),867667⟩ := by
-  exact block_run (k := 6720) (n := 64) run_4096_6720 (by decide +kernel)
+  exact block_from run_4096_6720
 private theorem run_4096_6848 : roll 4096 (seed 2214) 6848 = ⟨(308000613,(-731218303)),5970,(-1027935115386004),868556⟩ := by
-  exact block_run (k := 6784) (n := 64) run_4096_6784 (by decide +kernel)
+  exact block_from run_4096_6784
 private theorem run_4096_6912 : roll 4096 (seed 2214) 6912 = ⟨(244974066,(-746322771)),6004,(-1028268224923944),870025⟩ := by
-  exact block_run (k := 6848) (n := 64) run_4096_6848 (by decide +kernel)
+  exact block_from run_4096_6848
 private theorem run_4096_6976 : roll 4096 (seed 2214) 6976 = ⟨(181935739,(-756104798)),6040,(-1028121299263425),871129⟩ := by
-  exact block_run (k := 6912) (n := 64) run_4096_6912 (by decide +kernel)
+  exact block_from run_4096_6912
 private theorem run_4096_7040 : roll 4096 (seed 2214) 7040 = ⟨(119307570,(-760694220)),6076,(-1028103824274696),871721⟩ := by
-  exact block_run (k := 6976) (n := 64) run_4096_6976 (by decide +kernel)
+  exact block_from run_4096_6976
 private theorem run_4096_7104 : roll 4096 (seed 2214) 7104 = ⟨(57488594,(-760250089)),6114,(-1027839391673828),874952⟩ := by
-  exact block_run (k := 7040) (n := 64) run_4096_7040 (by decide +kernel)
+  exact block_from run_4096_7040
 private theorem run_4096_7168 : roll 4096 (seed 2214) 7168 = ⟨((-3146509),(-754957882)),6150,(-1027761047704870),878291⟩ := by
-  exact block_run (k := 7104) (n := 64) run_4096_7104 (by decide +kernel)
+  exact block_from run_4096_7104
 private theorem run_4096_7232 : roll 4096 (seed 2214) 7232 = ⟨((-62248616),(-745026654)),6188,(-1027910321866918),882871⟩ := by
-  exact block_run (k := 7168) (n := 64) run_4096_7168 (by decide +kernel)
+  exact block_from run_4096_7168
 private theorem run_4096_7296 : roll 4096 (seed 2214) 7296 = ⟨((-119495071),(-730686260)),6219,(-1028299714472974),887427⟩ := by
-  exact block_run (k := 7232) (n := 64) run_4096_7232 (by decide +kernel)
+  exact block_from run_4096_7232
 private theorem run_4096_7360 : roll 4096 (seed 2214) 7360 = ⟨((-174590353),(-712184593)),6259,(-1029169893936709),893422⟩ := by
-  exact block_run (k := 7296) (n := 64) run_4096_7296 (by decide +kernel)
+  exact block_from run_4096_7296
 private theorem run_4096_7424 : roll 4096 (seed 2214) 7424 = ⟨((-227266500),(-689784878)),6299,(-1030913105118249),902209⟩ := by
-  exact block_run (k := 7360) (n := 64) run_4096_7360 (by decide +kernel)
+  exact block_from run_4096_7360
 private theorem run_4096_7488 : roll 4096 (seed 2214) 7488 = ⟨((-277283345),(-663763073)),6337,(-1033738112136360),913601⟩ := by
-  exact block_run (k := 7424) (n := 64) run_4096_7424 (by decide +kernel)
+  exact block_from run_4096_7424
 private theorem run_4096_7552 : roll 4096 (seed 2214) 7552 = ⟨((-324428479),(-634405322)),6375,(-1038386241897740),929226⟩ := by
-  exact block_run (k := 7488) (n := 64) run_4096_7488 (by decide +kernel)
+  exact block_from run_4096_7488
 private theorem run_4096_7616 : roll 4096 (seed 2214) 7616 = ⟨((-368517120),(-602005543)),6409,(-1043421964998650),943969⟩ := by
-  exact block_run (k := 7552) (n := 64) run_4096_7552 (by decide +kernel)
+  exact block_from run_4096_7552
 private theorem run_4096_7680 : roll 4096 (seed 2214) 7680 = ⟨((-409391701),(-566863096)),6446,(-1049635673469836),960129⟩ := by
-  exact block_run (k := 7616) (n := 64) run_4096_7616 (by decide +kernel)
+  exact block_from run_4096_7616
 private theorem run_4096_7744 : roll 4096 (seed 2214) 7744 = ⟨((-446921400),(-529280568)),6485,(-1057131210314179),977805⟩ := by
-  exact block_run (k := 7680) (n := 64) run_4096_7680 (by decide +kernel)
+  exact block_from run_4096_7680
 private theorem run_4096_7808 : roll 4096 (seed 2214) 7808 = ⟨((-481001465),(-489561711)),6521,(-1066417854202159),998009⟩ := by
-  exact block_run (k := 7744) (n := 64) run_4096_7744 (by decide +kernel)
+  exact block_from run_4096_7744
 private theorem run_4096_7872 : roll 4096 (seed 2214) 7872 = ⟨((-511552426),(-448009481)),6562,(-1076928045218457),1019366⟩ := by
-  exact block_run (k := 7808) (n := 64) run_4096_7808 (by decide +kernel)
+  exact block_from run_4096_7808
 private theorem run_4096_7936 : roll 4096 (seed 2214) 7936 = ⟨((-538519193),(-404924217)),6602,(-1090563092133867),1045506⟩ := by
-  exact block_run (k := 7872) (n := 64) run_4096_7872 (by decide +kernel)
+  exact block_from run_4096_7872
 private theorem run_4096_8000 : roll 4096 (seed 2214) 8000 = ⟨((-561870095),(-360601967)),6635,(-1105223813136034),1072348⟩ := by
-  exact block_run (k := 7936) (n := 64) run_4096_7936 (by decide +kernel)
+  exact block_from run_4096_7936
 private theorem run_4096_8064 : roll 4096 (seed 2214) 8064 = ⟨((-581595762),(-315332925)),6672,(-1119949720459683),1098286⟩ := by
-  exact block_run (k := 8000) (n := 64) run_4096_8000 (by decide +kernel)
+  exact block_from run_4096_8000
 private theorem run_4096_8128 : roll 4096 (seed 2214) 8128 = ⟨((-597708005),(-269400018)),6709,(-1136570521521259),1126653⟩ := by
-  exact block_run (k := 8064) (n := 64) run_4096_8064 (by decide +kernel)
+  exact block_from run_4096_8064
 private theorem run_4096_8192 : roll 4096 (seed 2214) 8192 = ⟨((-610238596),(-223077632)),6742,(-1154107743656237),1155876⟩ := by
-  exact block_run (k := 8128) (n := 64) run_4096_8128 (by decide +kernel)
+  exact block_from run_4096_8128
 private theorem sums_4096 :
     (∑ k ∈ range 8192, err (4096+k)*(approx 4096 k).1) = -1154107743656237 ∧
     (∑ k ∈ range 8192, (|err (4096+k)|+3)) = 1155876 := by
