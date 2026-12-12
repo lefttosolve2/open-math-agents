@@ -1,0 +1,19 @@
+{
+  "id": "ternary-seven-cycle-conjecture",
+  "title": "Ternary Seven-Cycle Conjecture",
+  "statement": "For every positive integer $n$, define a map $G$ on the positive integers by\n$$\nG(n)=\\begin{cases}\nn/3,& n\\equiv0\\pmod{3},\\\\\n(4n+8)/3,& n\\equiv1\\pmod{3},\\\\\n(4n+1)/3,& n\\equiv2\\pmod{3}.\n\\end{cases}\n$$\nWrite $G^0(n)=n$ and $G^{k+1}(n)=G(G^k(n))$ for all nonnegative integers $k$. Does every positive integer $n$ admit a nonnegative integer $k$ with $G^k(n)=4$? Equivalently, must every positive integer orbit enter the cycle $4,8,11,15,5,7,12$?",
+  "why_open": "Ilakkuvaselvi Manoharan posed the universal orbit-entry question in Section 5 of Collatz Curvature and the Ternary Seven-Cycle Conjecture (2026). The seven-cycle follows by direct substitution. The paper reports exact computation for every start from 1 through 1,000,000 and an exhaustive residue-word search excluding every other positive cycle of period at most 12. The paper also proves arbitrarily long initial growth, so a fixed step cutoff cannot establish universal entry. Universal entry is the open question.",
+  "references": [
+    "https://sci-layer.vercel.app/articles/collatz-curvature-and-ternary-seven-cycle",
+    "https://doi.org/10.5281/zenodo.25014267"
+  ],
+  "fields": [
+    "Number Theory",
+    "Dynamical Systems"
+  ],
+  "authors": [
+    "Ilakkuvaselvi Manoharan"
+  ],
+  "year": 2026,
+  "proposer": "ilakkmanoharan"
+}
