@@ -12,31 +12,31 @@ section Common
 
 /-- Wrapper around `Shrink.{u} R` used to transfer `R`- and `k`-module structures to universe `u`
 without polluting global instances on `Shrink`. -/
-structure SmallRingMod (R : Type (u + 1)) [Small.{u} R] where
+structure n (R : Type (u + 1)) [Small.{u} R] where
   val : Shrink.{u} R
 
-namespace SmallRingMod
+namespace n
 
 variable {k : Type u} [Field k] {R : Type (u + 1)} [Ring R] [Algebra k R] [Small.{u} R]
 
-noncomputable def equiv : SmallRingMod.{u} R ≃ R :=
+noncomputable def equiv : n.{u} R ≃ R :=
   ⟨fun s => (equivShrink R).symm s.val, fun r => ⟨equivShrink R r⟩,
     fun ⟨s⟩ => by simp, fun r => by simp⟩
 
-noncomputable instance : AddCommGroup (SmallRingMod.{u} R) :=
+noncomputable instance : AddCommGroup (n.{u} R) :=
   Equiv.addCommGroup (equiv (R := R))
 
 @[simp]
-lemma equiv_zero : equiv (0 : SmallRingMod.{u} R) = 0 := by
+lemma equiv_zero : equiv (0 : n.{u} R) = 0 := by
   change (equiv (R := R)) ((equiv (R := R)).symm 0) = 0
   exact (equiv (R := R)).apply_symm_apply 0
 
 @[simp]
-lemma equiv_add (x y : SmallRingMod.{u} R) : equiv (x + y) = equiv x + equiv y := by
+lemma equiv_add (x y : n.{u} R) : equiv (x + y) = equiv x + equiv y := by
   change (equiv (R := R)) ((equiv (R := R)).symm (equiv x + equiv y)) = equiv x + equiv y
   exact (equiv (R := R)).apply_symm_apply _
 
-noncomputable instance : Module k (SmallRingMod.{u} R) where
+noncomputable instance : Module k (n.{u} R) where
   smul c s := equiv.symm (algebraMap k R c * equiv s)
   one_smul s := by
     apply equiv.injective
@@ -66,7 +66,7 @@ noncomputable instance : Module k (SmallRingMod.{u} R) where
     change equiv (equiv.symm (algebraMap k R 0 * equiv s)) = equiv 0
     simp
 
-noncomputable instance : Module R (SmallRingMod.{u} R) where
+noncomputable instance : Module R (n.{u} R) where
   smul r s := equiv.symm (r * equiv s)
   one_smul s := by
     apply equiv.injective
@@ -97,34 +97,34 @@ noncomputable instance : Module R (SmallRingMod.{u} R) where
     simp
 
 @[simp]
-lemma equiv_smul_k (c : k) (s : SmallRingMod.{u} R) :
+lemma equiv_smul_k (c : k) (s : n.{u} R) :
     equiv (c • s) = algebraMap k R c * equiv s :=
   equiv.apply_symm_apply _
 
 @[simp]
-lemma equiv_smul_R (r : R) (s : SmallRingMod.{u} R) :
+lemma equiv_smul_R (r : R) (s : n.{u} R) :
     equiv (r • s) = r * equiv s :=
   equiv.apply_symm_apply _
 
-instance : SMulCommClass R k (SmallRingMod.{u} R) where
+instance : SMulCommClass R k (n.{u} R) where
   smul_comm r c s := by
     apply equiv.injective
     simp only [equiv_smul_R, equiv_smul_k]
     rw [← mul_assoc, ← Algebra.commutes, mul_assoc]
 
-instance : SMulCommClass k R (SmallRingMod.{u} R) :=
-  SMulCommClass.symm R k (SmallRingMod.{u} R)
+instance : SMulCommClass k R (n.{u} R) :=
+  SMulCommClass.symm R k (n.{u} R)
 
-end SmallRingMod
+end n
 
 /-- Extension of scalars from `ModuleCat.{u} k` to `ModuleCat.{u} R` for a `u`-small
-`k`-algebra `R : Type (u + 1)`, defined via `SmallRingMod R ⊗[k] M`. -/
-noncomputable def extendScalarsSmall {k : Type u} [Field k]
+`k`-algebra `R : Type (u + 1)`, defined via `n R ⊗[k] M`. -/
+noncomputable def ae {k : Type u} [Field k]
     (R : Type (u + 1)) [Ring R] [Algebra k R] [Small.{u} R] :
     ModuleCat.{u} k ⥤ ModuleCat.{u} R where
-  obj M := ModuleCat.of R (TensorProduct k (SmallRingMod.{u} R) M)
+  obj M := ModuleCat.of R (TensorProduct k (n.{u} R) M)
   map {M N} f := ModuleCat.ofHom
-    { toFun := TensorProduct.map (LinearMap.id : SmallRingMod.{u} R →ₗ[k] _) f.hom
+    { toFun := TensorProduct.map (LinearMap.id : n.{u} R →ₗ[k] _) f.hom
       map_add' := fun x y => map_add _ x y
       map_smul' := fun r x => by
         refine TensorProduct.induction_on x ?_ ?_ ?_
@@ -153,73 +153,73 @@ noncomputable def extendScalarsSmall {k : Type u} [Field k]
     · intro a b ha hb
       simp only [map_add, ha, hb]
 
-/-- For a `u`-small `k`-algebra `R : Type (u + 1)`, `extendScalarsSmall R` is left adjoint to
+/-- For a `u`-small `k`-algebra `R : Type (u + 1)`, `ae R` is left adjoint to
 `ModuleCat.restrictScalars (algebraMap k R)`. -/
-noncomputable def extendRestrictSmallAdj {k : Type u} [Field k]
+noncomputable def ap {k : Type u} [Field k]
     (R : Type (u + 1)) [Ring R] [Algebra k R] [Small.{u} R] :
-    extendScalarsSmall.{u} (k := k) R ⊣ ModuleCat.restrictScalars.{u} (algebraMap k R) :=
+    ae.{u} (k := k) R ⊣ ModuleCat.restrictScalars.{u} (algebraMap k R) :=
   Adjunction.mkOfHomEquiv
     { homEquiv := fun M N =>
         { toFun := fun g =>
             ModuleCat.ofHom (X := M)
               (Y := (ModuleCat.restrictScalars.{u} (algebraMap k R)).obj N)
-              { toFun := fun m => g (SmallRingMod.equiv.symm (1 : R) ⊗ₜ[k] m)
+              { toFun := fun m => g (n.equiv.symm (1 : R) ⊗ₜ[k] m)
                 map_add' := fun m₁ m₂ => by
-                  let t₁ : (extendScalarsSmall.{u} (k := k) R).obj M :=
-                    SmallRingMod.equiv.symm (1 : R) ⊗ₜ[k] m₁
-                  let t₂ : (extendScalarsSmall.{u} (k := k) R).obj M :=
-                    SmallRingMod.equiv.symm (1 : R) ⊗ₜ[k] m₂
+                  let t₁ : (ae.{u} (k := k) R).obj M :=
+                    n.equiv.symm (1 : R) ⊗ₜ[k] m₁
+                  let t₂ : (ae.{u} (k := k) R).obj M :=
+                    n.equiv.symm (1 : R) ⊗ₜ[k] m₂
                   have htmul :
-                      (SmallRingMod.equiv.symm (1 : R) ⊗ₜ[k] (m₁ + m₂) :
-                        (extendScalarsSmall.{u} (k := k) R).obj M) = t₁ + t₂ :=
+                      (n.equiv.symm (1 : R) ⊗ₜ[k] (m₁ + m₂) :
+                        (ae.{u} (k := k) R).obj M) = t₁ + t₂ :=
                     TensorProduct.tmul_add _ m₁ m₂
                   exact (congrArg g.hom htmul).trans (g.hom.map_add t₁ t₂)
                 map_smul' := fun c m => by
-                  let t : (extendScalarsSmall.{u} (k := k) R).obj M :=
-                    SmallRingMod.equiv.symm (1 : R) ⊗ₜ[k] m
+                  let t : (ae.{u} (k := k) R).obj M :=
+                    n.equiv.symm (1 : R) ⊗ₜ[k] m
                   have hsmul : g.hom ((algebraMap k R c) • t) =
                       (algebraMap k R c) • g.hom t := g.hom.map_smul _ _
-                  change g.hom (SmallRingMod.equiv.symm (1 : R) ⊗ₜ[k] (c • m)) =
+                  change g.hom (n.equiv.symm (1 : R) ⊗ₜ[k] (c • m)) =
                     (algebraMap k R c) • g.hom t
                   rw [← hsmul]
                   congr 1
                   rw [← TensorProduct.smul_tmul]
                   rfl }
           invFun := fun h =>
-            let bilin : SmallRingMod.{u} R →ₗ[k] M →ₗ[k]
+            let bilin : n.{u} R →ₗ[k] M →ₗ[k]
                 (ModuleCat.restrictScalars.{u} (algebraMap k R)).obj N :=
               { toFun := fun s =>
-                  { toFun := fun m => SmallRingMod.equiv s • h m
+                  { toFun := fun m => n.equiv s • h m
                     map_add' := fun m₁ m₂ => by rw [map_add, smul_add]
                     map_smul' := fun c m => by
                       have hc : h (c • m) = (algebraMap k R c) • h m := h.hom.map_smul c m
-                      change SmallRingMod.equiv s • h (c • m) =
-                        (algebraMap k R c) • (SmallRingMod.equiv s • h m)
+                      change n.equiv s • h (c • m) =
+                        (algebraMap k R c) • (n.equiv s • h m)
                       rw [hc, smul_smul, smul_smul, Algebra.commutes] }
                 map_add' := fun s₁ s₂ => by
                   ext m
-                  change SmallRingMod.equiv (s₁ + s₂) • h m =
-                    SmallRingMod.equiv s₁ • h m + SmallRingMod.equiv s₂ • h m
-                  rw [SmallRingMod.equiv_add, add_smul]
+                  change n.equiv (s₁ + s₂) • h m =
+                    n.equiv s₁ • h m + n.equiv s₂ • h m
+                  rw [n.equiv_add, add_smul]
                 map_smul' := fun c s => by
                   ext m
-                  change SmallRingMod.equiv (c • s) • h m =
-                    (algebraMap k R c) • (SmallRingMod.equiv s • h m)
-                  rw [SmallRingMod.equiv_smul_k, mul_smul] }
+                  change n.equiv (c • s) • h m =
+                    (algebraMap k R c) • (n.equiv s • h m)
+                  rw [n.equiv_smul_k, mul_smul] }
             let lifted := TensorProduct.lift bilin
             ModuleCat.ofHom
               { toFun := fun x => lifted x
                 map_add' := fun x y => map_add lifted x y
                 map_smul' := fun r x => by
                   refine TensorProduct.induction_on x ?_ ?_ ?_
-                  · change lifted (r • (0 : TensorProduct k (SmallRingMod.{u} R) M)) =
+                  · change lifted (r • (0 : TensorProduct k (n.{u} R) M)) =
                       r • (lifted 0 : N)
                     rw [smul_zero, map_zero]
                     exact (smul_zero r).symm
                   · intro s m
                     change lifted ((r • s) ⊗ₜ[k] m) = r • lifted (s ⊗ₜ[k] m)
-                    change SmallRingMod.equiv (r • s) • h m = r • (SmallRingMod.equiv s • h m)
-                    rw [SmallRingMod.equiv_smul_R, mul_smul]
+                    change n.equiv (r • s) • h m = r • (n.equiv s • h m)
+                    rw [n.equiv_smul_R, mul_smul]
                   · intro a b ha hb
                     change lifted (r • (a + b)) = r • lifted (a + b)
                     rw [smul_add, map_add, map_add, smul_add]
@@ -229,22 +229,22 @@ noncomputable def extendRestrictSmallAdj {k : Type u} [Field k]
             refine TensorProduct.induction_on x ?_ ?_ ?_
             · simp
             · intro s m
-              let t : (extendScalarsSmall.{u} (k := k) R).obj M :=
-                SmallRingMod.equiv.symm (1 : R) ⊗ₜ[k] m
-              have hsmul : g.hom (SmallRingMod.equiv s • t) =
-                  SmallRingMod.equiv s • g.hom t := g.hom.map_smul _ _
-              change SmallRingMod.equiv s • g.hom t = g.hom (s ⊗ₜ[k] m)
+              let t : (ae.{u} (k := k) R).obj M :=
+                n.equiv.symm (1 : R) ⊗ₜ[k] m
+              have hsmul : g.hom (n.equiv s • t) =
+                  n.equiv s • g.hom t := g.hom.map_smul _ _
+              change n.equiv s • g.hom t = g.hom (s ⊗ₜ[k] m)
               rw [← hsmul]
               congr 1
-              change (SmallRingMod.equiv s • SmallRingMod.equiv.symm (1 : R)) ⊗ₜ[k] m = s ⊗ₜ[k] m
+              change (n.equiv s • n.equiv.symm (1 : R)) ⊗ₜ[k] m = s ⊗ₜ[k] m
               congr 1
-              apply SmallRingMod.equiv.injective
+              apply n.equiv.injective
               simp
             · intro a b ha hb
               exact (map_add _ a b).trans ((congrArg₂ (· + ·) ha hb).trans (map_add _ a b).symm)
           right_inv := fun h => by
             ext m
-            change SmallRingMod.equiv (SmallRingMod.equiv.symm (1 : R)) • h m = h m
+            change n.equiv (n.equiv.symm (1 : R)) • h m = h m
             simp }
       homEquiv_naturality_left_symm := fun {M' M N} f h => by
         ext x
@@ -259,7 +259,7 @@ noncomputable def extendRestrictSmallAdj {k : Type u} [Field k]
         rfl }
 
 /-- The canonical isomorphism `comparisonFunctor F ⋙ restrictScalars (algebraMap k (End F)) ≅ F`. -/
-noncomputable def comparisonCompRestrictIso {k : Type u} [Field k]
+noncomputable def ag {k : Type u} [Field k]
     {C : Type (u + 1)} [Category.{u} C]
     (F : C ⥤ ModuleCat.{u} k) :
     comparisonFunctor F ⋙ ModuleCat.restrictScalars.{u} (algebraMap k (End F)) ≅ F :=
@@ -300,7 +300,7 @@ instance comparisonFunctor_preservesZeroMorphisms
 
 /-- For any `k`-algebra `R : Type (u + 1)` and diagram `J`, `ModuleCat.restrictScalars` preserves
 colimits of shape `J` whenever `AddCommGrpCat.{u}` has them. -/
-lemma restrictScalars_preservesColimitsOfShape {k : Type u} [Field k]
+lemma ac {k : Type u} [Field k]
     {R : Type (u + 1)} [Ring R] [Algebra k R]
     (J : Type*) [Category* J] [HasColimitsOfShape J AddCommGrpCat.{u}] :
     PreservesColimitsOfShape J (ModuleCat.restrictScalars.{u} (algebraMap k R)) := by
@@ -319,7 +319,7 @@ lemma restrictScalars_preservesColimitsOfShape {k : Type u} [Field k]
 
 /-- In `ModuleCat.{u} R` (for any ring `R : Type v`), an exact sequence `A -d→ B -e→ Q → 0`
 exhibits `CokernelCofork.ofπ e hde` as a colimit cofork. -/
-noncomputable def isColimitCokernelOfExact {R : Type v} [Ring R]
+noncomputable def ak {R : Type v} [Ring R]
     {A B Q : ModuleCat.{u} R} (d : A ⟶ B) (e : B ⟶ Q)
     (hde : d ≫ e = 0)
     (hsurj : Function.Surjective e)
@@ -374,7 +374,7 @@ lemma forward_dir
       F.ReflectsIsomorphisms := by
   let Φ := comparisonFunctor F
   let U := ModuleCat.restrictScalars.{u} (algebraMap k (End F))
-  have hIso : Φ ⋙ U ≅ F := comparisonCompRestrictIso F
+  have hIso : Φ ⋙ U ≅ F := ag F
   let e : C ≌ ModuleCat.{u} (End F) := Φ.asEquivalence
   have hCoprod : HasCoproducts.{u} C := fun J =>
     Adjunction.hasColimitsOfShape_of_equivalence e.functor
@@ -383,19 +383,19 @@ lemma forward_dir
       Adjunction.hasColimitsOfShape_of_equivalence e.functor
     exact inferInstance
   have hAdj : F.IsRightAdjoint := by
-    have : U.IsRightAdjoint := ⟨⟨extendScalarsSmall.{u} (k := k) (End F),
-      ⟨extendRestrictSmallAdj.{u} (k := k) (End F)⟩⟩⟩
+    have : U.IsRightAdjoint := ⟨⟨ae.{u} (k := k) (End F),
+      ⟨ap.{u} (k := k) (End F)⟩⟩⟩
     have : (Φ ⋙ U).IsRightAdjoint := inferInstance
     exact Functor.isRightAdjoint_of_iso hIso
   have hPresCoprod : ∀ (J : Type u), PreservesColimitsOfShape (Discrete J) F := fun J => by
     have : PreservesColimitsOfShape (Discrete J) U :=
-      restrictScalars_preservesColimitsOfShape (k := k) (R := End F) (Discrete J)
+      ac (k := k) (R := End F) (Discrete J)
     have : PreservesColimitsOfShape (Discrete J) (Φ ⋙ U) := inferInstance
     exact preservesColimitsOfShape_of_natIso hIso
   have hPresCok : ∀ {X Y : C} (f : X ⟶ Y), PreservesColimit (parallelPair f 0) F := by
     intro X Y f
     have : PreservesColimitsOfShape WalkingParallelPair U :=
-      restrictScalars_preservesColimitsOfShape (k := k) (R := End F) WalkingParallelPair
+      ac (k := k) (R := End F) WalkingParallelPair
     have : PreservesColimit (parallelPair f 0) (Φ ⋙ U) := inferInstance
     exact preservesColimit_of_natIso (parallelPair f 0) hIso
   have hRefl : F.ReflectsIsomorphisms := ⟨fun {X Y} f hf => by
@@ -421,17 +421,17 @@ section Representor
 variable [F.IsRightAdjoint]
 
 /-- Representing object `P := F.leftAdjoint.obj (ModuleCat.of k k)`. -/
-noncomputable abbrev repObj : C :=
+noncomputable abbrev l : C :=
   F.leftAdjoint.obj (ModuleCat.of k k)
 
 /-- Universal element `u₀ : F.obj P` corresponding to `1 : k` under the adjunction unit. -/
-noncomputable def repElem : F.obj (repObj F) :=
+noncomputable def aa : F.obj (l F) :=
   ((Adjunction.ofIsRightAdjoint F).unit.app (ModuleCat.of k k)) (1 : k)
 
 /-- Yoneda `k`-linear equivalence `(P ⟶ X) ≃ₗ[k] F.obj X` sending `f` to `F.map f u₀`. -/
-noncomputable def repEquiv (X : C) : (repObj F ⟶ X) ≃ₗ[k] F.obj X :=
+noncomputable def o (X : C) : (l F ⟶ X) ≃ₗ[k] F.obj X :=
   let adj := Adjunction.ofIsRightAdjoint F
-  { toFun := fun f => F.map f (repElem F)
+  { toFun := fun f => F.map f (aa F)
     invFun := fun v =>
       (adj.homEquiv (ModuleCat.of k k) X).symm
         (ModuleCat.ofHom (LinearMap.toSpanSingleton k (F.obj X) v))
@@ -439,15 +439,15 @@ noncomputable def repEquiv (X : C) : (repObj F ⟶ X) ≃ₗ[k] F.obj X :=
       rw [F.map_add]
       rfl
     map_smul' := fun c f => by
-      change (F.map (c • f)) (repElem F) = c • F.map f (repElem F)
+      change (F.map (c • f)) (aa F) = c • F.map f (aa F)
       rw [F.map_smul]
       rfl
     left_inv := fun f => by
       dsimp only
-      have h : ModuleCat.ofHom (LinearMap.toSpanSingleton k (F.obj X) (F.map f (repElem F))) =
+      have h : ModuleCat.ofHom (LinearMap.toSpanSingleton k (F.obj X) (F.map f (aa F))) =
           adj.homEquiv (ModuleCat.of k k) X f := by
         ext
-        have h1 : (adj.homEquiv (ModuleCat.of k k) X f) (1 : k) = F.map f (repElem F) := by
+        have h1 : (adj.homEquiv (ModuleCat.of k k) X f) (1 : k) = F.map f (aa F) := by
           rw [adj.homEquiv_unit]
           rfl
         simp [LinearMap.toSpanSingleton_apply, h1]
@@ -461,34 +461,34 @@ noncomputable def repEquiv (X : C) : (repObj F ⟶ X) ≃ₗ[k] F.obj X :=
         (adj.homEquiv (ModuleCat.of k k) X).right_inv _
       have h1 := congrArg (fun (g : ModuleCat.of k k ⟶ F.obj X) => g (1 : k)) h
       rw [adj.homEquiv_unit] at h1
-      simpa [repElem, LinearMap.toSpanSingleton_apply] using h1 }
+      simpa [aa, LinearMap.toSpanSingleton_apply] using h1 }
 
 @[simp]
-lemma repEquiv_apply {X : C} (f : repObj F ⟶ X) :
-    repEquiv F X f = F.map f (repElem F) :=
+lemma ao {X : C} (f : l F ⟶ X) :
+    o F X f = F.map f (aa F) :=
   rfl
 
 @[simp]
-lemma repEquiv_id : repEquiv F (repObj F) (𝟙 (repObj F)) = repElem F := by
-  simp [repEquiv_apply]
+lemma repEquiv_id : o F (l F) (𝟙 (l F)) = aa F := by
+  simp [ao]
 
-lemma repEquiv_comp {X Y : C} (f : repObj F ⟶ X) (g : X ⟶ Y) :
-    repEquiv F Y (f ≫ g) = F.map g (repEquiv F X f) := by
-  simp [repEquiv_apply]
+lemma ah {X Y : C} (f : l F ⟶ X) (g : X ⟶ Y) :
+    o F Y (f ≫ g) = F.map g (o F X f) := by
+  simp [ao]
 
-lemma repEquiv_symm_comp {X Y : C} (v : F.obj X) (g : X ⟶ Y) :
-    (repEquiv F X).symm v ≫ g = (repEquiv F Y).symm (F.map g v) := by
-  apply (repEquiv F Y).injective
-  rw [repEquiv_comp, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
+lemma ar {X Y : C} (v : F.obj X) (g : X ⟶ Y) :
+    (o F X).symm v ≫ g = (o F Y).symm (F.map g v) := by
+  apply (o F Y).injective
+  rw [ah, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
 
 /-- Yoneda bijection `End F ≃ (P ⟶ P)` proving `Small.{u} (End F)` and giving the action
 of `End F` on `P`. -/
-noncomputable def endEquiv : End F ≃ (repObj F ⟶ repObj F) where
-  toFun η := (repEquiv F (repObj F)).symm (η.app (repObj F) (repElem F))
+noncomputable def ab : End F ≃ (l F ⟶ l F) where
+  toFun η := (o F (l F)).symm (η.app (l F) (aa F))
   invFun p :=
     { app := fun X =>
         ModuleCat.ofHom
-          { toFun := fun v => repEquiv F X (p ≫ (repEquiv F X).symm v)
+          { toFun := fun v => o F X (p ≫ (o F X).symm v)
             map_add' := fun v w => by
               rw [map_add, Preadditive.comp_add, map_add]
             map_smul' := fun c v => by
@@ -496,171 +496,171 @@ noncomputable def endEquiv : End F ≃ (repObj F ⟶ repObj F) where
               rfl }
       naturality := fun {X Y} g => by
         ext v
-        change repEquiv F Y (p ≫ (repEquiv F Y).symm (F.map g v)) =
-          F.map g (repEquiv F X (p ≫ (repEquiv F X).symm v))
-        rw [← repEquiv_comp, Category.assoc, repEquiv_symm_comp] }
+        change o F Y (p ≫ (o F Y).symm (F.map g v)) =
+          F.map g (o F X (p ≫ (o F X).symm v))
+        rw [← ah, Category.assoc, ar] }
   left_inv η := by
     dsimp only
     refine NatTrans.ext ?_
     funext X
     ext v
-    change repEquiv F X ((repEquiv F (repObj F)).symm (η.app (repObj F) (repElem F)) ≫
-      (repEquiv F X).symm v) = η.app X v
-    rw [repEquiv_comp, LinearEquiv.apply_symm_apply]
-    have hnat := congrArg (fun (g : F.obj (repObj F) ⟶ F.obj X) => g (repElem F))
-      (η.naturality ((repEquiv F X).symm v))
-    change η.app X (F.map ((repEquiv F X).symm v) (repElem F)) =
-      F.map ((repEquiv F X).symm v) (η.app (repObj F) (repElem F)) at hnat
-    change F.map ((repEquiv F X).symm v) (η.app (repObj F) (repElem F)) = η.app X v
+    change o F X ((o F (l F)).symm (η.app (l F) (aa F)) ≫
+      (o F X).symm v) = η.app X v
+    rw [ah, LinearEquiv.apply_symm_apply]
+    have hnat := congrArg (fun (g : F.obj (l F) ⟶ F.obj X) => g (aa F))
+      (η.naturality ((o F X).symm v))
+    change η.app X (F.map ((o F X).symm v) (aa F)) =
+      F.map ((o F X).symm v) (η.app (l F) (aa F)) at hnat
+    change F.map ((o F X).symm v) (η.app (l F) (aa F)) = η.app X v
     rw [← hnat]
-    change η.app X (repEquiv F X ((repEquiv F X).symm v)) = η.app X v
+    change η.app X (o F X ((o F X).symm v)) = η.app X v
     rw [LinearEquiv.apply_symm_apply]
   right_inv p := by
-    change (repEquiv F (repObj F)).symm
-      (repEquiv F (repObj F) (p ≫ (repEquiv F (repObj F)).symm (repElem F))) = p
+    change (o F (l F)).symm
+      (o F (l F) (p ≫ (o F (l F)).symm (aa F))) = p
     rw [LinearEquiv.symm_apply_apply]
-    have hid : (repEquiv F (repObj F)).symm (repElem F) = 𝟙 (repObj F) := by
-      apply (repEquiv F (repObj F)).injective
+    have hid : (o F (l F)).symm (aa F) = 𝟙 (l F) := by
+      apply (o F (l F)).injective
       simp
     rw [hid, Category.comp_id]
 
-lemma endEquiv_add (η θ : End F) : endEquiv F (η + θ) = endEquiv F η + endEquiv F θ := by
-  change (repEquiv F (repObj F)).symm (η.app (repObj F) (repElem F) +
-    θ.app (repObj F) (repElem F)) = _
+lemma as (η θ : End F) : ab F (η + θ) = ab F η + ab F θ := by
+  change (o F (l F)).symm (η.app (l F) (aa F) +
+    θ.app (l F) (aa F)) = _
   rw [map_add]
   rfl
 
-lemma endEquiv_mul (η θ : End F) : endEquiv F (η * θ) = endEquiv F η ≫ endEquiv F θ := by
-  apply (repEquiv F (repObj F)).injective
-  rw [repEquiv_comp]
-  have hmul : repEquiv F (repObj F) (endEquiv F (η * θ)) =
-      (NatTrans.app (θ ≫ η) (repObj F)) (repElem F) :=
-    (repEquiv F (repObj F)).apply_symm_apply _
-  have hη : repEquiv F (repObj F) (endEquiv F η) = η.app (repObj F) (repElem F) :=
-    (repEquiv F (repObj F)).apply_symm_apply _
-  have hθ : repEquiv F (repObj F) (endEquiv F θ) = θ.app (repObj F) (repElem F) :=
-    (repEquiv F (repObj F)).apply_symm_apply _
+lemma au (η θ : End F) : ab F (η * θ) = ab F η ≫ ab F θ := by
+  apply (o F (l F)).injective
+  rw [ah]
+  have hmul : o F (l F) (ab F (η * θ)) =
+      (NatTrans.app (θ ≫ η) (l F)) (aa F) :=
+    (o F (l F)).apply_symm_apply _
+  have hη : o F (l F) (ab F η) = η.app (l F) (aa F) :=
+    (o F (l F)).apply_symm_apply _
+  have hθ : o F (l F) (ab F θ) = θ.app (l F) (aa F) :=
+    (o F (l F)).apply_symm_apply _
   rw [hmul, hη]
-  have hnat := congrArg (fun (g : F.obj (repObj F) ⟶ F.obj (repObj F)) => g (repElem F))
-    (η.naturality (endEquiv F θ))
-  change η.app (repObj F) (θ.app (repObj F) (repElem F)) =
-    F.map (endEquiv F θ) (η.app (repObj F) (repElem F))
+  have hnat := congrArg (fun (g : F.obj (l F) ⟶ F.obj (l F)) => g (aa F))
+    (η.naturality (ab F θ))
+  change η.app (l F) (θ.app (l F) (aa F)) =
+    F.map (ab F θ) (η.app (l F) (aa F))
   rw [← hθ]
   exact hnat
 
-lemma endEquiv_smul_repObj (η : End F) (v : F.obj (repObj F)) :
-    (repEquiv F (repObj F)).symm (η.app (repObj F) v) =
-      endEquiv F η ≫ (repEquiv F (repObj F)).symm v := by
-  apply (repEquiv F (repObj F)).injective
-  rw [LinearEquiv.apply_symm_apply, repEquiv_comp]
-  have hη : repEquiv F (repObj F) (endEquiv F η) = η.app (repObj F) (repElem F) :=
-    (repEquiv F (repObj F)).apply_symm_apply _
+lemma aq (η : End F) (v : F.obj (l F)) :
+    (o F (l F)).symm (η.app (l F) v) =
+      ab F η ≫ (o F (l F)).symm v := by
+  apply (o F (l F)).injective
+  rw [LinearEquiv.apply_symm_apply, ah]
+  have hη : o F (l F) (ab F η) = η.app (l F) (aa F) :=
+    (o F (l F)).apply_symm_apply _
   rw [hη]
-  have hnat := congrArg (fun (g : F.obj (repObj F) ⟶ F.obj (repObj F)) => g (repElem F))
-    (η.naturality ((repEquiv F (repObj F)).symm v))
-  have hv : F.map ((repEquiv F (repObj F)).symm v) (repElem F) = v :=
-    (repEquiv F (repObj F)).apply_symm_apply v
+  have hnat := congrArg (fun (g : F.obj (l F) ⟶ F.obj (l F)) => g (aa F))
+    (η.naturality ((o F (l F)).symm v))
+  have hv : F.map ((o F (l F)).symm v) (aa F) = v :=
+    (o F (l F)).apply_symm_apply v
   calc
-    η.app (repObj F) v = η.app (repObj F) (F.map ((repEquiv F (repObj F)).symm v) (repElem F)) := by
+    η.app (l F) v = η.app (l F) (F.map ((o F (l F)).symm v) (aa F)) := by
       rw [hv]
-    _ = F.map ((repEquiv F (repObj F)).symm v) (η.app (repObj F) (repElem F)) := hnat
+    _ = F.map ((o F (l F)).symm v) (η.app (l F) (aa F)) := hnat
 
-lemma small_end_of_isRightAdjoint : Small.{u} (End F) :=
-  Small.mk ⟨repObj F ⟶ repObj F, ⟨endEquiv F⟩⟩
+lemma an : Small.{u} (End F) :=
+  Small.mk ⟨l F ⟶ l F, ⟨ab F⟩⟩
 
 /-- For any `End F`-module `M`, morphisms `(comparisonFunctor F).obj P ⟶ M` correspond
 bijectively to elements of `M` via evaluation at `u₀`. -/
-noncomputable def phiHomPEquiv (M : ModuleCat.{u} (End F)) :
-    ((comparisonFunctor F).obj (repObj F) ⟶ M) ≃ M where
-  toFun g := g (repElem F)
+noncomputable def ad (M : ModuleCat.{u} (End F)) :
+    ((comparisonFunctor F).obj (l F) ⟶ M) ≃ M where
+  toFun g := g (aa F)
   invFun m :=
-    letI : Module (End F) (F.obj (repObj F)) := endModule F (repObj F)
+    letI : Module (End F) (F.obj (l F)) := endModule F (l F)
     ModuleCat.ofHom
-      { toFun := fun v => (endEquiv F).symm ((repEquiv F (repObj F)).symm v) • m
+      { toFun := fun v => (ab F).symm ((o F (l F)).symm v) • m
         map_add' := fun v w => by
-          have hadd : (endEquiv F).symm ((repEquiv F (repObj F)).symm (v + w)) =
-              (endEquiv F).symm ((repEquiv F (repObj F)).symm v) +
-                (endEquiv F).symm ((repEquiv F (repObj F)).symm w) := by
-            apply (endEquiv F).injective
-            rw [Equiv.apply_symm_apply, map_add, endEquiv_add,
+          have hadd : (ab F).symm ((o F (l F)).symm (v + w)) =
+              (ab F).symm ((o F (l F)).symm v) +
+                (ab F).symm ((o F (l F)).symm w) := by
+            apply (ab F).injective
+            rw [Equiv.apply_symm_apply, map_add, as,
               Equiv.apply_symm_apply, Equiv.apply_symm_apply]
           rw [hadd, add_smul]
         map_smul' := fun η v => by
-          have hmul : (endEquiv F).symm ((repEquiv F (repObj F)).symm (η.app (repObj F) v)) =
-              η * (endEquiv F).symm ((repEquiv F (repObj F)).symm v) := by
-            apply (endEquiv F).injective
-            rw [Equiv.apply_symm_apply, endEquiv_mul, Equiv.apply_symm_apply,
-              endEquiv_smul_repObj]
-          change (endEquiv F).symm ((repEquiv F (repObj F)).symm (η.app (repObj F) v)) • m =
-            η • ((endEquiv F).symm ((repEquiv F (repObj F)).symm v) • m)
+          have hmul : (ab F).symm ((o F (l F)).symm (η.app (l F) v)) =
+              η * (ab F).symm ((o F (l F)).symm v) := by
+            apply (ab F).injective
+            rw [Equiv.apply_symm_apply, au, Equiv.apply_symm_apply,
+              aq]
+          change (ab F).symm ((o F (l F)).symm (η.app (l F) v)) • m =
+            η • ((ab F).symm ((o F (l F)).symm v) • m)
           rw [hmul, mul_smul] }
   left_inv g := by
     ext v
-    let η : End F := (endEquiv F).symm ((repEquiv F (repObj F)).symm v)
-    let u : (comparisonFunctor F).obj (repObj F) := repElem F
+    let η : End F := (ab F).symm ((o F (l F)).symm v)
+    let u : (comparisonFunctor F).obj (l F) := aa F
     have hsmul : g.hom (η • u) = η • g.hom u := g.hom.map_smul η u
     change η • g.hom u = g.hom v
     rw [← hsmul]
     congr 1
-    change η.app (repObj F) (repElem F) = v
-    have h1 : (repEquiv F (repObj F)).symm (η.app (repObj F) (repElem F)) =
-        (repEquiv F (repObj F)).symm v := by
-      change endEquiv F η = (repEquiv F (repObj F)).symm v
-      exact (endEquiv F).apply_symm_apply _
-    exact (repEquiv F (repObj F)).symm.injective h1
+    change η.app (l F) (aa F) = v
+    have h1 : (o F (l F)).symm (η.app (l F) (aa F)) =
+        (o F (l F)).symm v := by
+      change ab F η = (o F (l F)).symm v
+      exact (ab F).apply_symm_apply _
+    exact (o F (l F)).symm.injective h1
   right_inv m := by
-    change ((endEquiv F).symm ((repEquiv F (repObj F)).symm (repElem F))) • m = m
-    have h1 : (endEquiv F).symm ((repEquiv F (repObj F)).symm (repElem F)) = 1 := by
-      apply (endEquiv F).injective
+    change ((ab F).symm ((o F (l F)).symm (aa F))) • m = m
+    have h1 : (ab F).symm ((o F (l F)).symm (aa F)) = 1 := by
+      apply (ab F).injective
       rw [Equiv.apply_symm_apply]
-      apply (repEquiv F (repObj F)).injective
+      apply (o F (l F)).injective
       rw [LinearEquiv.apply_symm_apply]
-      have h2 : repEquiv F (repObj F) (endEquiv F 1) =
-          (NatTrans.app (𝟙 F) (repObj F)) (repElem F) :=
-        (repEquiv F (repObj F)).apply_symm_apply _
+      have h2 : o F (l F) (ab F 1) =
+          (NatTrans.app (𝟙 F) (l F)) (aa F) :=
+        (o F (l F)).apply_symm_apply _
       rw [h2]
       simp
     rw [h1, one_smul]
 
-lemma phiMapP_bijective (X : C) :
+lemma aj (X : C) :
     Function.Bijective
-      (fun (f : repObj F ⟶ X) => (comparisonFunctor F).map f) := by
+      (fun (f : l F ⟶ X) => (comparisonFunctor F).map f) := by
   have hcomp :
-      (phiHomPEquiv F ((comparisonFunctor F).obj X)) ∘
-          (fun (f : repObj F ⟶ X) => (comparisonFunctor F).map f) =
-        repEquiv F X := by
+      (ad F ((comparisonFunctor F).obj X)) ∘
+          (fun (f : l F ⟶ X) => (comparisonFunctor F).map f) =
+        o F X := by
     funext f
     rfl
-  exact ((Equiv.bijective (phiHomPEquiv F ((comparisonFunctor F).obj X))).of_comp_iff' _).mp
-    (hcomp ▸ (repEquiv F X).bijective)
+  exact ((Equiv.bijective (ad F ((comparisonFunctor F).obj X))).of_comp_iff' _).mp
+    (hcomp ▸ (o F X).bijective)
 
 end Representor
 
 omit [Preadditive C] [Linear k C] [F.Additive] [F.Linear k] in
-lemma phi_preservesCoproducts
+lemma ai
     (hPresCoprod : ∀ (J : Type u), PreservesColimitsOfShape (Discrete J) F) (I : Type u) :
     PreservesColimitsOfShape (Discrete I) (comparisonFunctor F) := by
   let U := ModuleCat.restrictScalars.{u} (algebraMap k (End F))
   have : PreservesColimitsOfShape (Discrete I) F := hPresCoprod I
   have : PreservesColimitsOfShape (Discrete I) (comparisonFunctor F ⋙ U) :=
-    preservesColimitsOfShape_of_natIso (comparisonCompRestrictIso F).symm
+    preservesColimitsOfShape_of_natIso (ag F).symm
   have : PreservesColimitsOfShape (Discrete I) U :=
-    restrictScalars_preservesColimitsOfShape (k := k) (R := End F) (Discrete I)
+    ac (k := k) (R := End F) (Discrete I)
   have : ReflectsColimitsOfShape (Discrete I) U :=
     ⟨fun {K} => reflectsColimit_of_reflectsIsomorphisms K U⟩
   exact preservesColimitsOfShape_of_reflects_of_preserves (comparisonFunctor F) U
 
 omit [Linear k C] [F.Additive] [F.Linear k] in
-lemma phi_preservesCokernel
+lemma am
     (hPresCok : ∀ {X Y : C} (f : X ⟶ Y), PreservesColimit (parallelPair f 0) F)
     {X Y : C} (f : X ⟶ Y) :
     PreservesColimit (parallelPair f 0) (comparisonFunctor F) := by
   let U := ModuleCat.restrictScalars.{u} (algebraMap k (End F))
   have : PreservesColimit (parallelPair f 0) F := hPresCok f
   have : PreservesColimit (parallelPair f 0) (comparisonFunctor F ⋙ U) :=
-    preservesColimit_of_natIso (parallelPair f 0) (comparisonCompRestrictIso F).symm
+    preservesColimit_of_natIso (parallelPair f 0) (ag F).symm
   have : PreservesColimitsOfShape WalkingParallelPair U :=
-    restrictScalars_preservesColimitsOfShape (k := k) (R := End F) WalkingParallelPair
+    ac (k := k) (R := End F) WalkingParallelPair
   have : ReflectsColimit (parallelPair f 0 ⋙ comparisonFunctor F) U :=
     reflectsColimit_of_reflectsIsomorphisms (parallelPair f 0 ⋙ comparisonFunctor F) U
   exact preservesColimit_of_reflects_of_preserves (comparisonFunctor F) U
@@ -672,72 +672,72 @@ variable [F.ReflectsIsomorphisms]
 
 omit [HasCokernels C] [F.ReflectsIsomorphisms] in
 /-- `comparisonFunctor F` is fully faithful on morphisms out of any `u`-small copower of `P`. -/
-lemma phiMapCopower_bijective
+lemma af
     (hPresCoprod : ∀ (J : Type u), PreservesColimitsOfShape (Discrete J) F)
     (I : Type u) (Y : C) :
     Function.Bijective
-      (fun (f : ∐ (fun _ : I => repObj F) ⟶ Y) => (comparisonFunctor F).map f) := by
+      (fun (f : ∐ (fun _ : I => l F) ⟶ Y) => (comparisonFunctor F).map f) := by
   have : PreservesColimitsOfShape (Discrete I) (comparisonFunctor F) :=
-    phi_preservesCoproducts F hPresCoprod I
+    ai F hPresCoprod I
   let Φ := comparisonFunctor F
-  let hc : IsColimit (Φ.mapCocone (colimit.cocone (Discrete.functor (fun _ : I => repObj F)))) :=
+  let hc : IsColimit (Φ.mapCocone (colimit.cocone (Discrete.functor (fun _ : I => l F)))) :=
     isColimitOfPreserves Φ (colimit.isColimit _)
   constructor
   · intro f₁ f₂ hf
     change Φ.map f₁ = Φ.map f₂ at hf
     apply Sigma.hom_ext
     intro i
-    apply (phiMapP_bijective F Y).1
-    have hi : Φ.map (Sigma.ι (fun _ : I => repObj F) i ≫ f₁) =
-        Φ.map (Sigma.ι (fun _ : I => repObj F) i ≫ f₂) := by
+    apply (aj F Y).1
+    have hi : Φ.map (Sigma.ι (fun _ : I => l F) i ≫ f₁) =
+        Φ.map (Sigma.ι (fun _ : I => l F) i ≫ f₂) := by
       rw [Φ.map_comp, Φ.map_comp, hf]
     simpa only [Functor.map_comp] using hi
   · intro g
-    let family : I → (repObj F ⟶ Y) := fun i =>
-      (Equiv.ofBijective _ (phiMapP_bijective F Y)).symm
-        (Φ.map (Sigma.ι (fun _ : I => repObj F) i) ≫ g)
+    let family : I → (l F ⟶ Y) := fun i =>
+      (Equiv.ofBijective _ (aj F Y)).symm
+        (Φ.map (Sigma.ι (fun _ : I => l F) i) ≫ g)
     refine ⟨Sigma.desc family, ?_⟩
     apply hc.hom_ext
     intro ⟨i⟩
-    change Φ.map (Sigma.ι (fun _ : I => repObj F) i) ≫ Φ.map (Sigma.desc family) =
-      Φ.map (Sigma.ι (fun _ : I => repObj F) i) ≫ g
+    change Φ.map (Sigma.ι (fun _ : I => l F) i) ≫ Φ.map (Sigma.desc family) =
+      Φ.map (Sigma.ι (fun _ : I => l F) i) ≫ g
     rw [← Φ.map_comp, colimit.ι_desc]
-    exact (Equiv.ofBijective _ (phiMapP_bijective F Y)).apply_symm_apply _
+    exact (Equiv.ofBijective _ (aj F Y)).apply_symm_apply _
 
 /-- Canonical copower presentation `P^(J) -δ→ P^(I) -ε→ X → 0` for any `X : C`, with
 `cokernel.desc δ ε hδε : cokernel δ ⟶ X` an isomorphism. -/
-noncomputable def presentationCokernelIso
+noncomputable def al
     (hPresCok : ∀ {X Y : C} (f : X ⟶ Y), PreservesColimit (parallelPair f 0) F)
     (X : C) :
-    Σ (I J : Type u) (δ : ∐ (fun _ : J => repObj F) ⟶ ∐ (fun _ : I => repObj F))
-      (ε : ∐ (fun _ : I => repObj F) ⟶ X),
+    Σ (I J : Type u) (δ : ∐ (fun _ : J => l F) ⟶ ∐ (fun _ : I => l F))
+      (ε : ∐ (fun _ : I => l F) ⟶ X),
       { hδε : δ ≫ ε = 0 // IsIso (cokernel.desc δ ε hδε) } := by
   let I : Type u := F.obj X
-  let P_I : C := ∐ (fun _ : I => repObj F)
-  let ε : P_I ⟶ X := Sigma.desc (fun v : I => (repEquiv F X).symm v)
+  let P_I : C := ∐ (fun _ : I => l F)
+  let ε : P_I ⟶ X := Sigma.desc (fun v : I => (o F X).symm v)
   have hε_surj : Function.Surjective (F.map ε) := by
     intro v
-    refine ⟨F.map (Sigma.ι (fun _ : I => repObj F) v) (repElem F), ?_⟩
-    change (F.map (Sigma.ι (fun _ : I => repObj F) v) ≫ F.map ε) (repElem F) = v
+    refine ⟨F.map (Sigma.ι (fun _ : I => l F) v) (aa F), ?_⟩
+    change (F.map (Sigma.ι (fun _ : I => l F) v) ≫ F.map ε) (aa F) = v
     rw [← F.map_comp, colimit.ι_desc]
-    exact (repEquiv F X).apply_symm_apply v
+    exact (o F X).apply_symm_apply v
   let J : Type u := { w : F.obj P_I // F.map ε w = 0 }
-  let P_J : C := ∐ (fun _ : J => repObj F)
-  let δ : P_J ⟶ P_I := Sigma.desc (fun j : J => (repEquiv F P_I).symm j.1)
+  let P_J : C := ∐ (fun _ : J => l F)
+  let δ : P_J ⟶ P_I := Sigma.desc (fun j : J => (o F P_I).symm j.1)
   have hδε : δ ≫ ε = 0 := by
     apply Sigma.hom_ext
     intro j
     rw [Sigma.ι_desc_assoc, comp_zero]
-    apply (repEquiv F X).injective
-    rw [repEquiv_comp, LinearEquiv.apply_symm_apply, map_zero]
+    apply (o F X).injective
+    rw [ah, LinearEquiv.apply_symm_apply, map_zero]
     exact j.2
   have hker : ∀ w : F.obj P_I, F.map ε w = 0 → ∃ z : F.obj P_J, F.map δ z = w := by
     intro w hw
     let j : J := ⟨w, hw⟩
-    refine ⟨F.map (Sigma.ι (fun _ : J => repObj F) j) (repElem F), ?_⟩
-    change (F.map (Sigma.ι (fun _ : J => repObj F) j) ≫ F.map δ) (repElem F) = w
+    refine ⟨F.map (Sigma.ι (fun _ : J => l F) j) (aa F), ?_⟩
+    change (F.map (Sigma.ι (fun _ : J => l F) j) ≫ F.map δ) (aa F) = w
     rw [← F.map_comp, colimit.ι_desc]
-    exact (repEquiv F P_I).apply_symm_apply w
+    exact (o F P_I).apply_symm_apply w
   have hFδε : F.map δ ≫ F.map ε = 0 := by
     rw [← F.map_comp, hδε, F.map_zero]
   haveI : PreservesColimit (parallelPair δ 0) F := hPresCok δ
@@ -745,7 +745,7 @@ noncomputable def presentationCokernelIso
       (by rw [← F.map_comp, cokernel.condition, Functor.map_zero])) :=
     isColimitCoforkMapOfIsColimit' F (cokernel.condition δ) (cokernelIsCokernel δ)
   let hc2 : IsColimit (CokernelCofork.ofπ (F.map ε) hFδε) :=
-    isColimitCokernelOfExact (F.map δ) (F.map ε) hFδε hε_surj hker
+    ak (F.map δ) (F.map ε) hFδε hε_surj hker
   let isoF : F.obj (cokernel δ) ≅ F.obj X :=
     IsColimit.coconePointUniqueUpToIso hc1 hc2
   have hdesc_eq : F.map (cokernel.desc δ ε hδε) = isoF.hom := by
@@ -770,15 +770,15 @@ noncomputable def presentationCokernelIso
     isIso_of_reflects_iso (cokernel.desc δ ε hδε) F
   exact ⟨I, J, δ, ε, ⟨hδε, hIso⟩⟩
 
-lemma phi_faithful
+lemma av
     (hPresCoprod : ∀ (J : Type u), PreservesColimitsOfShape (Discrete J) F)
     (hPresCok : ∀ {X Y : C} (f : X ⟶ Y), PreservesColimit (parallelPair f 0) F) :
     (comparisonFunctor F).Faithful := by
   constructor
   intro X Y g₁ g₂ hg
-  rcases presentationCokernelIso F hPresCok X with ⟨I, J, δ, ε, hδε, hIso⟩
+  rcases al F hPresCok X with ⟨I, J, δ, ε, hδε, hIso⟩
   have hε_eq : ε ≫ g₁ = ε ≫ g₂ := by
-    apply (phiMapCopower_bijective F hPresCoprod I Y).1
+    apply (af F hPresCoprod I Y).1
     simp [hg]
   have hπ : cokernel.π δ ≫ cokernel.desc δ ε hδε ≫ g₁ =
       cokernel.π δ ≫ cokernel.desc δ ε hδε ≫ g₂ := by
@@ -787,17 +787,17 @@ lemma phi_faithful
     (cancel_epi (cokernel.π δ)).mp hπ
   exact (cancel_epi (cokernel.desc δ ε hδε)).mp hdesc
 
-lemma phi_full
+lemma ax
     (hPresCoprod : ∀ (J : Type u), PreservesColimitsOfShape (Discrete J) F)
     (hPresCok : ∀ {X Y : C} (f : X ⟶ Y), PreservesColimit (parallelPair f 0) F) :
     (comparisonFunctor F).Full := by
   refine ⟨fun {X Y} h => ?_⟩
   let Φ := comparisonFunctor F
-  rcases presentationCokernelIso F hPresCok X with ⟨I, J, δ, ε, hδε, hIso⟩
-  rcases (phiMapCopower_bijective F hPresCoprod I Y).2 (Φ.map ε ≫ h) with ⟨f, hf⟩
+  rcases al F hPresCok X with ⟨I, J, δ, ε, hδε, hIso⟩
+  rcases (af F hPresCoprod I Y).2 (Φ.map ε ≫ h) with ⟨f, hf⟩
   change Φ.map f = Φ.map ε ≫ h at hf
   have hδf : δ ≫ f = 0 := by
-    apply (phiMapCopower_bijective F hPresCoprod J Y).1
+    apply (af F hPresCoprod J Y).1
     calc
       Φ.map (δ ≫ f) = Φ.map δ ≫ Φ.map f := Φ.map_comp δ f
       _ = Φ.map δ ≫ Φ.map ε ≫ h := by rw [hf]
@@ -813,7 +813,7 @@ lemma phi_full
   have hΦε : Φ.map ε ≫ Φ.map g = Φ.map ε ≫ h := by
     rw [← Φ.map_comp, hεg, hf]
   have hΦπ_epi : Epi (Φ.map (cokernel.π δ)) := by
-    have : PreservesColimit (parallelPair δ 0) Φ := phi_preservesCokernel F hPresCok δ
+    have : PreservesColimit (parallelPair δ 0) Φ := am F hPresCok δ
     have hΦcond : Φ.map δ ≫ Φ.map (cokernel.π δ) = 0 := by
       rw [← Φ.map_comp, cokernel.condition, Functor.map_zero]
     let hc : IsColimit (CokernelCofork.ofπ (Φ.map (cokernel.π δ)) hΦcond) :=
@@ -834,7 +834,7 @@ lemma phi_full
   exact (cancel_epi (Φ.map ε)).mp hΦε
 
 omit [F.ReflectsIsomorphisms] in
-lemma phi_essSurj
+lemma aw
     (hPresCoprod : ∀ (J : Type u), PreservesColimitsOfShape (Discrete J) F)
     (hPresCok : ∀ {X Y : C} (f : X ⟶ Y), PreservesColimit (parallelPair f 0) F) :
     (comparisonFunctor F).EssSurj := by
@@ -842,52 +842,52 @@ lemma phi_essSurj
   constructor
   intro M
   let I : Type u := M
-  let P_I : C := ∐ (fun _ : I => repObj F)
-  have : PreservesColimitsOfShape (Discrete I) Φ := phi_preservesCoproducts F hPresCoprod I
-  let hcI : IsColimit (Φ.mapCocone (colimit.cocone (Discrete.functor (fun _ : I => repObj F)))) :=
+  let P_I : C := ∐ (fun _ : I => l F)
+  have : PreservesColimitsOfShape (Discrete I) Φ := ai F hPresCoprod I
+  let hcI : IsColimit (Φ.mapCocone (colimit.cocone (Discrete.functor (fun _ : I => l F)))) :=
     isColimitOfPreserves Φ (colimit.isColimit _)
   let eM : Φ.obj P_I ⟶ M :=
-    hcI.desc (Cocone.mk M (Discrete.natTrans fun ⟨m⟩ => (phiHomPEquiv F M).symm m))
-  have heM_ι : ∀ m : I, Φ.map (Sigma.ι (fun _ : I => repObj F) m) ≫ eM =
-      (phiHomPEquiv F M).symm m := fun m => hcI.fac _ ⟨m⟩
+    hcI.desc (Cocone.mk M (Discrete.natTrans fun ⟨m⟩ => (ad F M).symm m))
+  have heM_ι : ∀ m : I, Φ.map (Sigma.ι (fun _ : I => l F) m) ≫ eM =
+      (ad F M).symm m := fun m => hcI.fac _ ⟨m⟩
   have heM_surj : Function.Surjective eM := by
     intro m
-    refine ⟨Φ.map (Sigma.ι (fun _ : I => repObj F) m) (repElem F), ?_⟩
-    change (Φ.map (Sigma.ι (fun _ : I => repObj F) m) ≫ eM) (repElem F) = m
+    refine ⟨Φ.map (Sigma.ι (fun _ : I => l F) m) (aa F), ?_⟩
+    change (Φ.map (Sigma.ι (fun _ : I => l F) m) ≫ eM) (aa F) = m
     rw [heM_ι m]
-    exact (phiHomPEquiv F M).apply_symm_apply m
+    exact (ad F M).apply_symm_apply m
   let J : Type u := { w : Φ.obj P_I // eM w = 0 }
-  let P_J : C := ∐ (fun _ : J => repObj F)
-  have : PreservesColimitsOfShape (Discrete J) Φ := phi_preservesCoproducts F hPresCoprod J
-  let hcJ : IsColimit (Φ.mapCocone (colimit.cocone (Discrete.functor (fun _ : J => repObj F)))) :=
+  let P_J : C := ∐ (fun _ : J => l F)
+  have : PreservesColimitsOfShape (Discrete J) Φ := ai F hPresCoprod J
+  let hcJ : IsColimit (Φ.mapCocone (colimit.cocone (Discrete.functor (fun _ : J => l F)))) :=
     isColimitOfPreserves Φ (colimit.isColimit _)
   let dM : Φ.obj P_J ⟶ Φ.obj P_I :=
     hcJ.desc (Cocone.mk (Φ.obj P_I)
-      (Discrete.natTrans fun ⟨j⟩ => (phiHomPEquiv F (Φ.obj P_I)).symm j.1))
-  have hdM_ι : ∀ j : J, Φ.map (Sigma.ι (fun _ : J => repObj F) j) ≫ dM =
-      (phiHomPEquiv F (Φ.obj P_I)).symm j.1 := fun j => hcJ.fac _ ⟨j⟩
+      (Discrete.natTrans fun ⟨j⟩ => (ad F (Φ.obj P_I)).symm j.1))
+  have hdM_ι : ∀ j : J, Φ.map (Sigma.ι (fun _ : J => l F) j) ≫ dM =
+      (ad F (Φ.obj P_I)).symm j.1 := fun j => hcJ.fac _ ⟨j⟩
   have hdMeM : dM ≫ eM = 0 := by
     apply hcJ.hom_ext
     intro ⟨j⟩
-    change Φ.map (Sigma.ι (fun _ : J => repObj F) j) ≫ dM ≫ eM =
-      Φ.map (Sigma.ι (fun _ : J => repObj F) j) ≫ 0
+    change Φ.map (Sigma.ι (fun _ : J => l F) j) ≫ dM ≫ eM =
+      Φ.map (Sigma.ι (fun _ : J => l F) j) ≫ 0
     rw [← Category.assoc, hdM_ι j, comp_zero]
-    apply (phiHomPEquiv F M).injective
-    change eM (((phiHomPEquiv F (Φ.obj P_I)).symm j.1) (repElem F)) = 0
-    have hj : ((phiHomPEquiv F (Φ.obj P_I)).symm j.1) (repElem F) = j.1 :=
-      (phiHomPEquiv F (Φ.obj P_I)).apply_symm_apply j.1
+    apply (ad F M).injective
+    change eM (((ad F (Φ.obj P_I)).symm j.1) (aa F)) = 0
+    have hj : ((ad F (Φ.obj P_I)).symm j.1) (aa F) = j.1 :=
+      (ad F (Φ.obj P_I)).apply_symm_apply j.1
     rw [hj]
     exact j.2
   have hkerM : ∀ w : Φ.obj P_I, eM w = 0 → ∃ z : Φ.obj P_J, dM z = w := by
     intro w hw
     let j : J := ⟨w, hw⟩
-    refine ⟨Φ.map (Sigma.ι (fun _ : J => repObj F) j) (repElem F), ?_⟩
-    change (Φ.map (Sigma.ι (fun _ : J => repObj F) j) ≫ dM) (repElem F) = w
+    refine ⟨Φ.map (Sigma.ι (fun _ : J => l F) j) (aa F), ?_⟩
+    change (Φ.map (Sigma.ι (fun _ : J => l F) j) ≫ dM) (aa F) = w
     rw [hdM_ι j]
-    exact (phiHomPEquiv F (Φ.obj P_I)).apply_symm_apply w
-  rcases (phiMapCopower_bijective F hPresCoprod J P_I).2 dM with ⟨δ, hδ⟩
+    exact (ad F (Φ.obj P_I)).apply_symm_apply w
+  rcases (af F hPresCoprod J P_I).2 dM with ⟨δ, hδ⟩
   change Φ.map δ = dM at hδ
-  have : PreservesColimit (parallelPair δ 0) Φ := phi_preservesCokernel F hPresCok δ
+  have : PreservesColimit (parallelPair δ 0) Φ := am F hPresCok δ
   have hΦcond : Φ.map δ ≫ Φ.map (cokernel.π δ) = 0 := by
     rw [← Φ.map_comp, cokernel.condition, Functor.map_zero]
   let hc1 : IsColimit (CokernelCofork.ofπ (Φ.map (cokernel.π δ)) hΦcond) :=
@@ -900,17 +900,17 @@ lemma phi_essSurj
     rw [hδ]
     exact hkerM w hw
   let hc2 : IsColimit (CokernelCofork.ofπ eM hΦδeM) :=
-    isColimitCokernelOfExact (Φ.map δ) eM hΦδeM heM_surj hkerΦ
+    ak (Φ.map δ) eM hΦδeM heM_surj hkerΦ
   exact ⟨cokernel δ, ⟨IsColimit.coconePointUniqueUpToIso hc1 hc2⟩⟩
 
 lemma backward_dir
     (hPresCoprod : ∀ (J : Type u), PreservesColimitsOfShape (Discrete J) F)
     (hPresCok : ∀ {X Y : C} (f : X ⟶ Y), PreservesColimit (parallelPair f 0) F) :
     Small.{u} (End F) ∧ (comparisonFunctor F).IsEquivalence := by
-  have hSmall : Small.{u} (End F) := small_end_of_isRightAdjoint F
-  have : (comparisonFunctor F).Faithful := phi_faithful F hPresCoprod hPresCok
-  have : (comparisonFunctor F).Full := phi_full F hPresCoprod hPresCok
-  have : (comparisonFunctor F).EssSurj := phi_essSurj F hPresCoprod hPresCok
+  have hSmall : Small.{u} (End F) := an F
+  have : (comparisonFunctor F).Faithful := av F hPresCoprod hPresCok
+  have : (comparisonFunctor F).Full := ax F hPresCoprod hPresCok
+  have : (comparisonFunctor F).EssSurj := aw F hPresCoprod hPresCok
   exact ⟨hSmall, { faithful := inferInstance, full := inferInstance, essSurj := inferInstance }⟩
 
 end EquivalenceProof
