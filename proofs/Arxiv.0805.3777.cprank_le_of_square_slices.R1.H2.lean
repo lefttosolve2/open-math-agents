@@ -1,20 +1,6 @@
 import OMAReductions.R_Arxiv_0805_3777_cprank_le_of_square_slices_R1
 
-/-! # Diagonal terms and projective corank in a complex square pencil
-
-A pencil whose matrices have corank at most h at every projective point
-can be made regular with simple spectrum using h pure corrections.
-Each parameter of the generic corrected determinant occurs at most
-linearly. Rank completion at each scalar rules out a repeated root, and
-specialization preserves the degree and separability. If a contraction
-already has rank at most floor(n/2), split it off directly. These two
-cases give the required bound for every square pencil.
-
-The original proof of this step is credited to ivillar. This proof
-reuses the spectral decomposition from the registered parent reduction.
--/
-
-namespace MaxCube.ParentPencil
+namespace MX.PP
 
 open Matrix Polynomial
 
@@ -24,13 +10,13 @@ noncomputable abbrev penPoly {n : Type*} [Fintype n] [DecidableEq n] (U V : Matr
 abbrev Good {n : Type*} [Fintype n] [DecidableEq n] (U V : Matrix n n ℂ) : Prop :=
   U.det ≠ 0 ∧ (penPoly U V).Separable
 
-end MaxCube.ParentPencil
+end MX.PP
 
-namespace MaxCube.Multiaffine
+namespace MX.MA
 
 /-- Each perturbation variable occurs at most linearly. A square divisor can
 therefore contain none of those variables. -/
-theorem constant_of_square_dvd {σ R : Type*} [CommSemiring R] [NoZeroDivisors R]
+theorem q8 {σ R : Type*} [CommSemiring R] [NoZeroDivisors R]
     (F G : MvPolynomial σ R) (hF : F≠0) (multi : ∀ i : σ, F.degreeOf i≤1)
     (divides : G*G ∣ F) : G=MvPolynomial.C (G.coeff 0) := by
   classical
@@ -48,12 +34,12 @@ theorem constant_of_square_dvd {σ R : Type*} [CommSemiring R] [NoZeroDivisors R
 
 /-- A common square divisor of the coefficients is the only obstruction to
 squarefreeness of a multiaffine polynomial over a domain. -/
-theorem squarefree_of_scalar_squares {σ R : Type*} [CommSemiring R] [NoZeroDivisors R]
+theorem q2 {σ R : Type*} [CommSemiring R] [NoZeroDivisors R]
     (F : MvPolynomial σ R) (hF : F≠0) (multi : ∀ i : σ, F.degreeOf i≤1)
     (scalars : ∀ p : R, (∀ d : σ →₀ ℕ, p^2 ∣ F.coeff d) → IsUnit p) : Squarefree F := by
   classical
   intro G div
-  have constant := constant_of_square_dvd F G hF multi div
+  have constant := q8 F G hF multi div
   obtain ⟨H,eq⟩ := div
   let p := G.coeff 0
   have product : F=MvPolynomial.C (p^2)*H := by
@@ -70,11 +56,11 @@ theorem squarefree_of_scalar_squares {σ R : Type*} [CommSemiring R] [NoZeroDivi
 
 /-- Over an algebraically closed field, test the coefficients for a squared
 linear factor at each scalar point of the pencil. -/
-theorem squarefree_of_coefficients {σ K : Type*} [Field K] [IsAlgClosed K]
+theorem q6 {σ K : Type*} [Field K] [IsAlgClosed K]
     (F : MvPolynomial σ (Polynomial K)) (hF : F≠0) (multi : ∀ i : σ, F.degreeOf i≤1)
     (roots : ∀ a : K, ∃ d : σ →₀ ℕ, ¬(Polynomial.X-Polynomial.C a)^2 ∣ F.coeff d) :
     Squarefree F := by
-  apply squarefree_of_scalar_squares F hF multi
+  apply q2 F hF multi
   intro p all
   by_contra not_unit
   have degree : p.degree ≠ 0 := fun h => not_unit (Polynomial.isUnit_iff_degree_eq_zero.mpr h)
@@ -82,12 +68,12 @@ theorem squarefree_of_coefficients {σ K : Type*} [Field K] [IsAlgClosed K]
   obtain ⟨d,ndvd⟩ := roots a
   exact ndvd ((pow_dvd_pow_of_dvd (Polynomial.dvd_iff_isRoot.mpr ha) 2).trans (all d))
 
-end MaxCube.Multiaffine
+end MX.MA
 
-namespace MaxCube.SquarefreeSpecialize
+namespace MX.SS
 
 /-- Localization preserves radical elements, since it commutes with the radical of a principal ideal. -/
-private lemma radical_localization {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
+private lemma q9 {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     (M : Submonoid R) [IsLocalization M S] {f : R} (hf : IsRadical f) : IsRadical (algebraMap R S f) := by
   let J : Ideal R := Ideal.span {f}
   have hJ : J.IsRadical := isRadical_iff_span_singleton.mp hf
@@ -99,7 +85,7 @@ private lemma radical_localization {R S : Type*} [CommRing R] [CommRing S] [Alge
   rw [← IsLocalization.map_radical M S,hJ.radical]
 
 /-- Parameter-only factors become units in the coefficient fraction field. -/
-private lemma fraction_separable {σ : Type*} (G : Polynomial (MvPolynomial σ ℂ)) (hs : Squarefree G) :
+private lemma qd {σ : Type*} (G : Polynomial (MvPolynomial σ ℂ)) (hs : Squarefree G) :
     (G.map (algebraMap (MvPolynomial σ ℂ) (FractionRing (MvPolynomial σ ℂ)))).Separable := by
   classical
   let R := MvPolynomial σ ℂ
@@ -114,10 +100,10 @@ private lemma fraction_separable {σ : Type*} (G : Polynomial (MvPolynomial σ �
   have hn : G.map φ ≠ 0 := by
     intro hz
     exact hs.ne_zero ((Polynomial.map_injective φ inj) (hz.trans (Polynomial.map_zero φ).symm))
-  have hr : IsRadical (algebraMap A S G) := radical_localization L hs.isRadical
+  have hr : IsRadical (algebraMap A S G) := q9 L hs.isRadical
   exact PerfectField.separable_iff_squarefree.mpr (hr.squarefree hn)
 
-private lemma eval_resultant {R S : Type*} [CommRing R] [IsDomain R] [CharZero R]
+private lemma qc {R S : Type*} [CommRing R] [IsDomain R] [CharZero R]
     [CommRing S] [IsDomain S] [CharZero S] (G : Polynomial R) (φ : R →+* S)
     (hd : (G.map φ).natDegree=G.natDegree) :
     φ (G.resultant G.derivative) = (G.map φ).resultant (G.map φ).derivative := by
@@ -139,9 +125,9 @@ lemma specialize {σ : Type*} (G : Polynomial (MvPolynomial σ ℂ)) (hs : Squar
   have hr : G.resultant G.derivative ≠ 0 := by
     intro hz
     have hd := Polynomial.natDegree_map_eq_of_injective (p:=G) inj
-    have h := eval_resultant G φ hd
+    have h := qc G φ hd
     rw [hz,map_zero] at h
-    exact Polynomial.resultant_ne_zero _ _ (fraction_separable G hs) h.symm
+    exact Polynomial.resultant_ne_zero _ _ (qd G hs) h.symm
   have hp : G.leadingCoeff * G.resultant G.derivative ≠ 0 := mul_ne_zero (Polynomial.leadingCoeff_ne_zero.mpr hs.ne_zero) hr
   obtain ⟨v,hv⟩ : ∃ v : σ → ℂ, MvPolynomial.eval v (G.leadingCoeff*G.resultant G.derivative) ≠ 0 := by
     by_contra! H
@@ -161,11 +147,11 @@ lemma specialize {σ : Type*} (G : Polynomial (MvPolynomial σ ℂ)) (hs : Squar
     rw [hz,Polynomial.leadingCoeff_zero] at hm
     exact hl hm.symm
   have hb := Polynomial.resultant_eq_zero_iff.mpr ⟨Or.inl hn,hbad⟩
-  exact (mul_ne_zero_iff.mp hv).2 ((eval_resultant G (MvPolynomial.eval v) hd).trans hb)
+  exact (mul_ne_zero_iff.mp hv).2 ((qc G (MvPolynomial.eval v) hd).trans hb)
 
-end MaxCube.SquarefreeSpecialize
+end MX.SS
 
-namespace MaxCube.SquarefreeSpecialize
+namespace MX.SS
 
 /-- A globally squarefree polynomial in the perturbations and the pencil variable has
 an evaluation of the perturbations that preserves its degree in the pencil variable
@@ -216,15 +202,15 @@ lemma of_mv {σ : Type*} (F : MvPolynomial σ (Polynomial ℂ)) (hF : Squarefree
     DFunLike.congr_fun comm F
   exact ⟨v,he ▸ hd.trans hn,he ▸ hsep⟩
 
-end MaxCube.SquarefreeSpecialize
+end MX.SS
 
-namespace MaxCube.EvenRepair
+namespace MX.ER
 
 open Polynomial
 
 /-- A multiaffine family of scalar polynomials is squarefree when its
 parameters can remove every prescribed scalar root. -/
-lemma squarefree_of_regular_fibres {σ : Type*}
+lemma q3 {σ : Type*}
     (F : MvPolynomial σ (Polynomial ℂ)) (multi : ∀ i, F.degreeOf i ≤ 1)
     (regular : ∀ t : ℂ, ∃ s : σ → ℂ, (MvPolynomial.eval (fun i => C (s i)) F).eval t ≠ 0) :
     Squarefree F := by
@@ -233,7 +219,7 @@ lemma squarefree_of_regular_fibres {σ : Type*}
     rintro rfl
     obtain ⟨s,h⟩ := regular 0
     simp at h
-  apply Multiaffine.squarefree_of_coefficients F hn multi
+  apply MA.q6 F hn multi
   intro t
   by_contra! all
   obtain ⟨s,nz⟩ := regular t
@@ -247,7 +233,7 @@ lemma squarefree_of_regular_fibres {σ : Type*}
 
 /-- Determinants of the affine pencil specialize to the ordinary scalar
 determinant, including for an empty matrix. -/
-lemma eval_det_pencil {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) (t : ℂ) :
+lemma qm {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) (t : ℂ) :
     (((X : ℂ[X]) • A.map C - B.map C).det).eval t = (t • A - B).det := by
   change evalRingHom t _ = _
   rw [RingHom.map_det,RingHom.mapMatrix_apply]
@@ -256,14 +242,14 @@ lemma eval_det_pencil {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) (t : ℂ) :
   change (X * C (A i j) - C (B i j)).eval t = t * A i j - B i j
   simp only [eval_sub,eval_mul,eval_X,eval_C]
 
-end MaxCube.EvenRepair
+end MX.ER
 
-namespace MaxCube.DetUpdate
+namespace MX.DU
 
 /-- The rank-one determinant identity, without any invertibility hypothesis.
 After replacing row r by v, adding multiples of v to the other rows preserves
 the determinant. Multilinearity in row r then gives its cofactor contribution. -/
-theorem det_add_outer {R n : Type*} [CommRing R] [Fintype n] [DecidableEq n]
+theorem qp {R n : Type*} [CommRing R] [Fintype n] [DecidableEq n]
     (A : Matrix n n R) (u v : n → R) :
     (A + Matrix.vecMulVec u v).det = A.det + ∑ i,∑ j, u i*v j*A.adjugate j i := by
   classical
@@ -317,9 +303,9 @@ theorem det_add_outer {R n : Type*} [CommRing R] [Fintype n] [DecidableEq n]
   rw [← all]
   exact expansion Finset.univ
 
-end MaxCube.DetUpdate
+end MX.DU
 
-namespace MaxCube.MultiCorrection
+namespace MX.MC
 
 abbrev Slot (n : ℕ) := Fin 2 ⊕ (Fin n ⊕ Fin n)
 abbrev Param (n h : ℕ) := Fin h × Slot n
@@ -330,7 +316,7 @@ def pack {n h : ℕ} {S : Type*} (a b : Fin h → S) (u v : Fin h → Fin n → 
   | (l,.inr (.inl i)) => u l i
   | (l,.inr (.inr i)) => v l i
 
-lemma pack_components {n h : ℕ} {S : Type*} (s : Param n h → S) :
+lemma ql {n h : ℕ} {S : Type*} (s : Param n h → S) :
     pack (fun l => s (l,.inl 0)) (fun l => s (l,.inl 1))
       (fun l i => s (l,.inr (.inl i))) (fun l i => s (l,.inr (.inr i))) = s := by
   funext p
@@ -339,21 +325,21 @@ lemma pack_components {n h : ℕ} {S : Type*} (s : Param n h → S) :
   · rfl
   · rfl
 
-def headMatrix {n : ℕ} {J S : Type*} [Fintype J] [CommRing S]
+def q0 {n : ℕ} {J S : Type*} [Fintype J] [CommRing S]
     (A : Matrix (Fin n) (Fin n) S) (s : J × Slot n → S) :=
   A + ∑ l, s (l,.inl 0) • Matrix.vecMulVec (fun i => s (l,.inr (.inl i))) (fun j => s (l,.inr (.inr j)))
 
-def tailMatrix {n : ℕ} {J S : Type*} [Fintype J] [CommRing S]
+def q1 {n : ℕ} {J S : Type*} [Fintype J] [CommRing S]
     (B : Matrix (Fin n) (Fin n) S) (s : J × Slot n → S) :=
   B - ∑ l, s (l,.inl 1) • Matrix.vecMulVec (fun i => s (l,.inr (.inl i))) (fun j => s (l,.inr (.inr j)))
 
-lemma head_pack {n h : ℕ} {S : Type*} [CommRing S] (A : Matrix (Fin n) (Fin n) S)
+lemma qi {n h : ℕ} {S : Type*} [CommRing S] (A : Matrix (Fin n) (Fin n) S)
     (a b : Fin h → S) (u v : Fin h → Fin n → S) :
-    headMatrix A (pack a b u v) = A + ∑ l, a l • Matrix.vecMulVec (u l) (v l) := rfl
+    q0 A (pack a b u v) = A + ∑ l, a l • Matrix.vecMulVec (u l) (v l) := rfl
 
-lemma tail_pack {n h : ℕ} {S : Type*} [CommRing S] (B : Matrix (Fin n) (Fin n) S)
+lemma qq {n h : ℕ} {S : Type*} [CommRing S] (B : Matrix (Fin n) (Fin n) S)
     (a b : Fin h → S) (u v : Fin h → Fin n → S) :
-    tailMatrix B (pack a b u v) = B - ∑ l, b l • Matrix.vecMulVec (u l) (v l) := rfl
+    q1 B (pack a b u v) = B - ∑ l, b l • Matrix.vecMulVec (u l) (v l) := rfl
 
 private def family {n : ℕ} {J S : Type*} [Fintype J] [CommRing S] (t : S)
     (A B : Matrix (Fin n) (Fin n) S) (s : J × Slot n → S) : Matrix (Fin n) (Fin n) S := fun i j =>
@@ -364,41 +350,41 @@ noncomputable def F {n : ℕ} (h : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) : MvP
   let ι := (MvPolynomial.C : Polynomial ℂ →+* MvPolynomial (Param n h) (Polynomial ℂ)).comp Polynomial.C
   (family (MvPolynomial.C Polynomial.X) (A.map ι) (B.map ι) (MvPolynomial.X : Param n h → _)).det
 
-private lemma family_image {n h : ℕ} {S : Type*} [CommRing S] (φ : ℂ →+* S)
+private lemma qh {n h : ℕ} {S : Type*} [CommRing S] (φ : ℂ →+* S)
     (A B : Matrix (Fin n) (Fin n) ℂ) (s : Param n h → S)
     (ψ : MvPolynomial (Param n h) (Polynomial ℂ) →+* Polynomial S)
     (hc : ∀ c : Polynomial ℂ, ψ (MvPolynomial.C c)=c.map φ)
     (hx : ∀ i : Param n h, ψ (MvPolynomial.X i)=Polynomial.C (s i)) :
-    ψ (F h A B) = ((Polynomial.X : Polynomial S) • (headMatrix (A.map φ) s).map Polynomial.C -
-      (tailMatrix (B.map φ) s).map Polynomial.C).det := by
+    ψ (F h A B) = ((Polynomial.X : Polynomial S) • (q0 (A.map φ) s).map Polynomial.C -
+      (q1 (B.map φ) s).map Polynomial.C).det := by
   classical
   rw [F,RingHom.map_det,RingHom.mapMatrix_apply]
   congr 1
   apply Matrix.ext
   intro i j
-  simp only [family,headMatrix,tailMatrix,Matrix.sub_apply,Matrix.smul_apply,Matrix.map_apply,Matrix.add_apply,
+  simp only [family,q0,q1,Matrix.sub_apply,Matrix.smul_apply,Matrix.map_apply,Matrix.add_apply,
     Matrix.sum_apply,Matrix.vecMulVec_apply,smul_eq_mul,RingHom.comp_apply,map_sub,map_sum,map_add,map_mul,hc,hx,
     Polynomial.map_X,Polynomial.map_C,add_mul,Finset.sum_add_distrib,Finset.mul_sum,mul_add,mul_assoc]
   ring
 
-lemma specialize_F {n : ℕ} (h : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) (s : Param n h → ℂ) :
+lemma qf {n : ℕ} (h : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) (s : Param n h → ℂ) :
     MvPolynomial.eval (fun i => Polynomial.C (s i)) (F h A B) =
-      ((Polynomial.X : Polynomial ℂ) • (headMatrix A s).map Polynomial.C -
-        (tailMatrix B s).map Polynomial.C).det := by
-  simpa using family_image (RingHom.id ℂ) A B s (MvPolynomial.eval fun i => Polynomial.C (s i))
+      ((Polynomial.X : Polynomial ℂ) • (q0 A s).map Polynomial.C -
+        (q1 B s).map Polynomial.C).det := by
+  simpa using qh (RingHom.id ℂ) A B s (MvPolynomial.eval fun i => Polynomial.C (s i))
     (fun c => by simp) (fun i => MvPolynomial.eval_X i)
 
 /-- Complete coefficient rings can also be substituted for the correction parameters. -/
-private lemma swapped {n h : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) :
+private lemma qt {n h : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) :
     let R := MvPolynomial (Param n h) ℂ
     let φ : ℂ →+* R := MvPolynomial.C
     let β : MvPolynomial (Param n h) (Polynomial ℂ) →+* Polynomial R :=
       MvPolynomial.eval₂Hom (Polynomial.mapRingHom φ) (fun i => Polynomial.C (MvPolynomial.X i : R))
-    let H := headMatrix (A.map φ) (MvPolynomial.X : Param n h → R)
-    let T := tailMatrix (B.map φ) (MvPolynomial.X : Param n h → R)
+    let H := q0 (A.map φ) (MvPolynomial.X : Param n h → R)
+    let T := q1 (B.map φ) (MvPolynomial.X : Param n h → R)
     β (F h A B) = ((Polynomial.X : Polynomial R) • H.map Polynomial.C + (-T).map Polynomial.C).det := by
   intro R φ β H T
-  have h := family_image φ A B (MvPolynomial.X : Param n h → R) β
+  have h := qh φ A B (MvPolynomial.X : Param n h → R) β
     (fun c => MvPolynomial.eval₂Hom_C _ _ c) (fun i => MvPolynomial.eval₂Hom_X' _ _ i)
   rw [h]
   congr 1
@@ -406,43 +392,43 @@ private lemma swapped {n h : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) :
   intro i j
   simp [H,T,sub_eq_add_neg]
 
-lemma swapped_degree_le {n : ℕ} (h : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) :
+lemma qe {n : ℕ} (h : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) :
     (MvPolynomial.eval₂Hom (Polynomial.mapRingHom (MvPolynomial.C : ℂ →+* MvPolynomial (Param n h) ℂ))
       (fun i : Param n h => Polynomial.C (MvPolynomial.X i : MvPolynomial (Param n h) ℂ)) (F h A B)).natDegree ≤ n := by
-  rw [swapped A B]
+  rw [qt A B]
   apply (Polynomial.natDegree_det_X_add_C_le _ _).trans
   simp
 
-lemma swapped_degree {n : ℕ} (h : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) (s : Param n h → ℂ)
-    (hs : (headMatrix A s).det ≠ 0) :
+lemma qo {n : ℕ} (h : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) (s : Param n h → ℂ)
+    (hs : (q0 A s).det ≠ 0) :
     (MvPolynomial.eval₂Hom (Polynomial.mapRingHom (MvPolynomial.C : ℂ →+* MvPolynomial (Param n h) ℂ))
       (fun i : Param n h => Polynomial.C (MvPolynomial.X i : MvPolynomial (Param n h) ℂ)) (F h A B)).natDegree=n := by
   classical
   let R := MvPolynomial (Param n h) ℂ
   let φ : ℂ →+* R := MvPolynomial.C
-  let H := headMatrix (A.map φ) (MvPolynomial.X : Param n h → R)
-  let T := tailMatrix (B.map φ) (MvPolynomial.X : Param n h → R)
-  have hH : H.map (MvPolynomial.eval s) = headMatrix A s := by
+  let H := q0 (A.map φ) (MvPolynomial.X : Param n h → R)
+  let T := q1 (B.map φ) (MvPolynomial.X : Param n h → R)
+  have hH : H.map (MvPolynomial.eval s) = q0 A s := by
     ext i j
-    simp [H,φ,headMatrix,Matrix.map_apply,Matrix.sum_apply,Matrix.vecMulVec_apply]
+    simp [H,φ,q0,Matrix.map_apply,Matrix.sum_apply,Matrix.vecMulVec_apply]
     exact MvPolynomial.eval_C _
   have hn : H.det≠0 := by
     intro hz
     apply hs
     have hm : MvPolynomial.eval s H.det = (H.map (MvPolynomial.eval s)).det := (MvPolynomial.eval s).map_det H
     simpa only [hz,map_zero,hH] using hm.symm
-  apply le_antisymm (swapped_degree_le h A B)
-  rw [swapped A B]
+  apply le_antisymm (qe h A B)
+  rw [qt A B]
   apply Polynomial.le_natDegree_of_ne_zero
   have hc : ((Polynomial.X : Polynomial R) • H.map Polynomial.C + (-T).map Polynomial.C).det.coeff n = H.det := by
     simpa only [Fintype.card_fin] using Polynomial.coeff_det_X_add_C_card H (-T)
   exact hc.trans_ne hn
 
-end MaxCube.MultiCorrection
+end MX.MC
 
-namespace MaxCube.MultiCorrection
+namespace MX.MC
 
-private lemma correction_degree {n h : ℕ} (k : Fin h) (q : Slot n) (a : Fin 2) (i j : Fin n) :
+private lemma q7 {n h : ℕ} (k : Fin h) (q : Slot n) (a : Fin 2) (i j : Fin n) :
     let z := MvPolynomial.X (R:=Polynomial ℂ) (σ:=Param n h)
     (z (k,.inl a)*z (k,.inr (.inl i))*z (k,.inr (.inr j))).degreeOf (k,q) ≤ 1 := by
   intro z
@@ -450,7 +436,7 @@ private lemma correction_degree {n h : ℕ} (k : Fin h) (q : Slot n) (a : Fin 2)
   apply (Nat.add_le_add_right (MvPolynomial.degreeOf_mul_le _ _ _) _).trans
   rcases q with u|u|u <;> simp [z,MvPolynomial.degreeOf_X] <;> split <;> decide
 
-private lemma rank_one_degree {σ S R : Type*} [CommRing S] [CommRing R] {n : ℕ} (q : σ)
+private lemma qk {σ S R : Type*} [CommRing S] [CommRing R] {n : ℕ} (q : σ)
     (ι : S →+* MvPolynomial σ R) (absent : ∀ f : S, (ι f).degreeOf q=0)
     (M : Matrix (Fin n) (Fin n) S) (U V : Fin n → MvPolynomial σ R)
     (small : ∀ i j, (U i*V j).degreeOf q ≤ 1) :
@@ -464,7 +450,7 @@ private lemma rank_one_degree {σ S R : Type*} [CommRing S] [CommRing R] {n : �
     have entry : ι (M.adjugate j i) = (M.map ι).adjugate j i := congrFun (congrFun mapped j) i
     rw [←entry]
     exact absent _
-  rw [MaxCube.DetUpdate.det_add_outer]
+  rw [MX.DU.qp]
   apply (MvPolynomial.degreeOf_add_le _ _ _).trans
   apply max_le (det_degree.le.trans (by decide : 0≤1))
   apply (MvPolynomial.degreeOf_sum_le _ _ _).trans
@@ -479,7 +465,7 @@ private lemma rank_one_degree {σ S R : Type*} [CommRing S] [CommRing R] {n : �
 
 /-- Each parameter enters exactly one direction block. Removing that block leaves a matrix
 independent of the parameter, and its correction is one outer product with multiaffine entries. -/
-lemma degreeOf_le_one {n : ℕ} (h : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) (q : Param n h) :
+lemma qn {n : ℕ} (h : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) (q : Param n h) :
     (F h A B).degreeOf q ≤ 1 := by
   classical
   rcases q with ⟨k,w⟩
@@ -518,20 +504,20 @@ lemma degreeOf_le_one {n : ℕ} (h : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) (q 
     change base i j + ∑ l, term i j l = ι (M i j) + U i*V j
     rw [evalM,add_assoc,← Finset.sum_erase_add Finset.univ (term i j) (Finset.mem_univ k)]
   rw [split]
-  apply rank_one_degree (k,w) ι absent M U V
+  apply qk (k,w) ι absent M U V
   intro i j
   have expand : U i*V j = T*(z (k,.inl 0)*z (k,.inr (.inl i))*z (k,.inr (.inr j))) +
       z (k,.inl 1)*z (k,.inr (.inl i))*z (k,.inr (.inr j)) := by dsimp only [U,V]; ring
   rw [expand]
   apply (MvPolynomial.degreeOf_add_le _ _ _).trans
-  apply max_le _ (correction_degree k w 1 i j)
-  exact (MvPolynomial.degreeOf_C_mul_le _ (k,w) Polynomial.X).trans (correction_degree k w 0 i j)
+  apply max_le _ (q7 k w 1 i j)
+  exact (MvPolynomial.degreeOf_C_mul_le _ (k,w) Polynomial.X).trans (q7 k w 0 i j)
 
-end MaxCube.MultiCorrection
+end MX.MC
 
-namespace MaxCube.ScalarRepair
+namespace MX.SR
 
-private lemma det_of_full {K : Type*} [Field K] {n : ℕ} (M : Matrix (Fin n) (Fin n) K)
+private lemma qj {K : Type*} [Field K] {n : ℕ} (M : Matrix (Fin n) (Fin n) K)
     (full : n≤M.rank) : M.det ≠ 0 := by
   have ons : Function.Surjective M.mulVecLin := by
     apply LinearMap.range_eq_top.mp
@@ -545,7 +531,7 @@ private lemma det_of_full {K : Type*} [Field K] {n : ℕ} (M : Matrix (Fin n) (F
 /-- In a rank-deficient matrix one unit-entry update strictly enlarges
 the column space. The coordinate is chosen outside the old column space,
 and its column index meets a nonzero vector in the old kernel. -/
-theorem raise_entry {K : Type*} [Field K] {n : ℕ} (M : Matrix (Fin n) (Fin n) K)
+theorem qr {K : Type*} [Field K] {n : ℕ} (M : Matrix (Fin n) (Fin n) K)
     (small : M.rank<n) :
     ∃ i j : Fin n, M.rank < (M+Matrix.vecMulVec (Pi.single i 1) (Pi.single j 1)).rank := by
   classical
@@ -604,11 +590,11 @@ theorem repair {K : Type*} [Field K] {n : ℕ} (M : Matrix (Fin n) (Fin n) K)
   classical
   induction h generalizing M with
   | zero =>
-    exact ⟨0,0,by simpa using det_of_full M (by omega)⟩
+    exact ⟨0,0,by simpa using qj M (by omega)⟩
   | succ h ih =>
     by_cases full : n≤M.rank
-    · exact ⟨0,0,by simpa using det_of_full M full⟩
-    obtain ⟨i,j,better⟩ := raise_entry M (by omega)
+    · exact ⟨0,0,by simpa using qj M full⟩
+    obtain ⟨i,j,better⟩ := qr M (by omega)
     let a : Fin n → K := Pi.single i 1
     let b : Fin n → K := Pi.single j 1
     let N := M+Matrix.vecMulVec a b
@@ -618,11 +604,11 @@ theorem repair {K : Type*} [Field K] {n : ℕ} (M : Matrix (Fin n) (Fin n) K)
     rw [Fin.sum_univ_succ]
     simpa only [Fin.cons_zero,Fin.cons_succ,←add_assoc] using regular
 
-end MaxCube.ScalarRepair
+end MX.SR
 
-namespace MaxCube.EvenRepair
+namespace MX.ER
 
-open Polynomial MultiCorrection
+open Polynomial MC
 
 /-- When every projective member of a square matrix pencil has nullity at
 most h, h shared rank-one corrections give a regular simple-spectrum pencil. -/
@@ -636,36 +622,36 @@ theorem pencil {n h : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
   classical
   have regular (t : ℂ) : ∃ s : Param n h → ℂ,
       (MvPolynomial.eval (fun i => C (s i)) (F h A B)).eval t ≠ 0 := by
-    obtain ⟨u,v,fix⟩ := ScalarRepair.repair (t • A - B) h (finite t)
+    obtain ⟨u,v,fix⟩ := SR.repair (t • A - B) h (finite t)
     refine ⟨pack (fun _ => 0) (fun _ => 1) u v,?_⟩
-    rw [specialize_F,eval_det_pencil,head_pack,tail_pack]
+    rw [qf,qm,qi,qq]
     simp only [zero_smul,one_smul,Finset.sum_const_zero,add_zero]
     have eq : t • A - (B - ∑ i, Matrix.vecMulVec (u i) (v i)) =
         (t • A - B) + ∑ i, Matrix.vecMulVec (u i) (v i) := by abel
     rwa [eq]
-  have square := squarefree_of_regular_fibres (F h A B) (degreeOf_le_one h A B) regular
-  obtain ⟨u₀,v₀,atInfinity⟩ := ScalarRepair.repair A h hinfty
+  have square := q3 (F h A B) (qn h A B) regular
+  obtain ⟨u₀,v₀,atInfinity⟩ := SR.repair A h hinfty
   let w := pack (fun _ => 1) (fun _ => 0) u₀ v₀
-  have hw : (headMatrix A w).det ≠ 0 := by
-    change (headMatrix A (pack (fun _ => 1) (fun _ => 0) u₀ v₀)).det ≠ 0
-    rw [head_pack]
+  have hw : (q0 A w).det ≠ 0 := by
+    change (q0 A (pack (fun _ => 1) (fun _ => 0) u₀ v₀)).det ≠ 0
+    rw [qi]
     simpa only [one_smul] using atInfinity
-  obtain ⟨s,hs,hsep⟩ := SquarefreeSpecialize.of_mv (F h A B) square (swapped_degree h A B w hw)
+  obtain ⟨s,hs,hsep⟩ := SS.of_mv (F h A B) square (qo h A B w hw)
   let a (k : Fin h) := s (k,.inl 0)
   let b (k : Fin h) := s (k,.inl 1)
   let u (k : Fin h) (i : Fin n) := s (k,.inr (.inl i))
   let v (k : Fin h) (j : Fin n) := s (k,.inr (.inr j))
-  have eta : pack a b u v = s := pack_components s
-  have identity := specialize_F h A B (pack a b u v)
-  rw [head_pack,tail_pack,eta] at identity
+  have eta : pack a b u v = s := ql s
+  have identity := qf h A B (pack a b u v)
+  rw [qi,qq,eta] at identity
   exact ⟨a,b,u,v,identity ▸ hs,identity ▸ hsep⟩
 
-end MaxCube.EvenRepair
+end MX.ER
 
-namespace MaxCube
+namespace MX
 
 /-- A bounded-rank matrix is a sum of that many outer products, including zero padding. -/
-private lemma low_rank_coordinates {b c r : ℕ} (M : Matrix (Fin b) (Fin c) ℂ) (hr : M.rank ≤ r) :
+private lemma qb {b c r : ℕ} (M : Matrix (Fin b) (Fin c) ℂ) (hr : M.rank ≤ r) :
     ∃ y : Fin r → Fin b → ℂ, ∃ z : Fin r → Fin c → ℂ, ∀ i j, M i j = ∑ t,y t i*z t j := by
   classical
   let V := LinearMap.range M.mulVecLin
@@ -685,18 +671,18 @@ private lemma low_rank_coordinates {b c r : ℕ} (M : Matrix (Fin b) (Fin c) ℂ
   rw [e.symm.sum_comp,Fintype.sum_sum_type]
   simpa [w] using hm i j
 
-end MaxCube
+end MX
 
-namespace MaxCube.EvenSpectral
+namespace MX.ES
 
 open Matrix Polynomial
 
 /-- The top coefficient of a degree-`n` separable pencil gives a regular leading
-slice. Negating the second slice matches the `MaxCube.ParentPencil.Good` convention. -/
-theorem good_of_separable {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
+slice. Negating the second slice matches the `MX.PP.Good` convention. -/
+theorem qg {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
     (degree : ((X : ℂ[X]) • A.map C - B.map C).det.natDegree = n)
     (separable : ((X : ℂ[X]) • A.map C - B.map C).det.Separable) :
-    MaxCube.ParentPencil.Good A (-B) := by
+    MX.PP.Good A (-B) := by
   have neg_map : (-B).map (C : ℂ →+* ℂ[X]) = -(B.map C) := by ext i j; simp
   have coeff : ((X : ℂ[X]) • A.map C - B.map C).det.coeff n = A.det := by
     rw [sub_eq_add_neg, ← neg_map]
@@ -704,7 +690,7 @@ theorem good_of_separable {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
   refine ⟨?_,?_⟩
   · have nonzero := leadingCoeff_ne_zero.mpr separable.ne_zero
     rwa [← coeff_natDegree, degree, coeff] at nonzero
-  · simpa only [MaxCube.ParentPencil.penPoly, neg_map, sub_eq_add_neg] using separable
+  · simpa only [MX.PP.penPoly, neg_map, sub_eq_add_neg] using separable
 
 private lemma factors_mul {n : ℕ} (x y : Fin n → Fin n → ℂ) :
     (Matrix.of fun i j => x j i) * (Matrix.of fun i j => y i j) =
@@ -720,7 +706,7 @@ theorem common_factors {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
     ∃ x y : Fin n → Fin n → ℂ, ∃ μ : Fin n → ℂ,
       IsUnit (Matrix.of fun i j => x j i) ∧ IsUnit (Matrix.of fun i j => y i j) ∧
       A = ∑ t, vecMulVec (x t) (y t) ∧ B = ∑ t, μ t • vecMulVec (x t) (y t) := by
-  have good := good_of_separable A B degree separable
+  have good := qg A B degree separable
   obtain ⟨x,y,c,ha,hb⟩ := OMA.R_Arxiv_0805_3777_cprank_le_of_square_slices_R1.nice_of_good A (-B) good
   have units : ((Matrix.of fun i j => x j i) * (Matrix.of fun i j => y i j)).det ≠ 0 := by
     rw [factors_mul, ← ha]
@@ -731,15 +717,15 @@ theorem common_factors {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
     (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr right),ha,?_⟩
   simpa only [neg_neg, ← Finset.sum_neg_distrib, neg_smul] using congrArg Neg.neg hb
 
-end MaxCube.EvenSpectral
+end MX.ES
 
-namespace MaxCube.PencilCover
+namespace MX.PC
 
 open Matrix
 
 /-- Two matrices are diagonal in the same two bases after subtracting h
 terms with shared left and right vectors and separate scalar weights. -/
-def DiagonalPlus {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) (h : ℕ) : Prop :=
+def q5 {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) (h : ℕ) : Prop :=
   ∃ (P Q : Matrix (Fin n) (Fin n) ℂ) (a b : Fin n → ℂ)
     (u v : Fin h → Fin n → ℂ) (α β : Fin h → ℂ),
     IsUnit P ∧ IsUnit Q ∧
@@ -759,22 +745,22 @@ private theorem diagonal_form {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) :
 
 private theorem rank_terms {n h : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) (hr : M.rank ≤ h) :
     ∃ u v : Fin h → Fin n → ℂ, M = ∑ i, vecMulVec (u i) (v i) := by
-  obtain ⟨u,v,eq⟩ := MaxCube.low_rank_coordinates M hr
+  obtain ⟨u,v,eq⟩ := MX.qb M hr
   refine ⟨u,v,?_⟩
   ext i j
   rw [Matrix.sum_apply]
   exact eq i j
 
-theorem low_first {n h : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) (hr : A.rank ≤ h) :
-    DiagonalPlus A B h := by
+theorem qu {n h : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) (hr : A.rank ≤ h) :
+    q5 A B h := by
   obtain ⟨P,Q,d,hP,hQ,di⟩ := diagonal_form B
   obtain ⟨u,v,eq⟩ := rank_terms A hr
   refine ⟨P,Q,0,d,u,v,fun _ => 1,fun _ => 0,hP,hQ,?_,?_⟩
   · simpa using eq
   · simpa using di
 
-theorem low_finite {n h : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
-    (t : ℂ) (hr : (t • A - B).rank ≤ h) : DiagonalPlus A B h := by
+theorem qs {n h : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
+    (t : ℂ) (hr : (t • A - B).rank ≤ h) : q5 A B h := by
   obtain ⟨P,Q,d,hP,hQ,di⟩ := diagonal_form A
   obtain ⟨u,v,eq⟩ := rank_terms (t • A - B) hr
   refine ⟨P,Q,d,t • d,u,v,fun _ => 0,fun _ => -1,hP,hQ,?_,?_⟩
@@ -784,7 +770,7 @@ theorem low_finite {n h : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
     abel
 
 /-- The span of n matched outer products is the common diagonal space. -/
-theorem diagonal_of_factors {n : ℕ} (x y : Fin n → Fin n → ℂ) (d : Fin n → ℂ) :
+theorem q4 {n : ℕ} (x y : Fin n → Fin n → ℂ) (d : Fin n → ℂ) :
     (Matrix.of fun i j => x j i) * diagonal d * (Matrix.of fun i j => y i j) =
       ∑ j, d j • vecMulVec (x j) (y j) := by
   ext i j
@@ -795,46 +781,46 @@ theorem diagonal_of_factors {n : ℕ} (x y : Fin n → Fin n → ℂ) (d : Fin n
   change x l i * d l * y l j = d l * (x l i * y l j)
   ring
 
-end MaxCube.PencilCover
+end MX.PC
 
-namespace MaxCube.PencilCover
+namespace MX.PC
 
 open Matrix Polynomial
 
 /-- Bounds on corank at finite points and infinity suffice to put the
 whole pencil in common diagonal form up to h pure corrections. -/
-theorem of_projective_corank {n h : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
+theorem qa {n h : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
     (hinf : n ≤ A.rank + h) (hfin : ∀ t : ℂ, n ≤ (t • A-B).rank + h) :
-    DiagonalPlus A B h := by
+    q5 A B h := by
   classical
-  obtain ⟨a,b,u,v,degree,sep⟩ := EvenRepair.pencil A B hinf hfin
+  obtain ⟨a,b,u,v,degree,sep⟩ := ER.pencil A B hinf hfin
   let U := A + ∑ i, a i • vecMulVec (u i) (v i)
   let V := B - ∑ i, b i • vecMulVec (u i) (v i)
-  obtain ⟨x,y,μ,px,qy,hU,hV⟩ := EvenSpectral.common_factors U V degree sep
+  obtain ⟨x,y,μ,px,qy,hU,hV⟩ := ES.common_factors U V degree sep
   refine ⟨Matrix.of (fun i j => x j i),Matrix.of (fun i j => y i j),1,μ,u,v,-a,b,px,qy,?_,?_⟩
-  · rw [diagonal_of_factors]
+  · rw [q4]
     simp only [Pi.one_apply, one_smul, Pi.neg_apply, neg_smul, Finset.sum_neg_distrib, ← hU]
     change A = (A + _) + -_
     abel
-  · rw [diagonal_of_factors, ← hV]
+  · rw [q4, ← hV]
     change B = (B - _) + _
     abel
 
 /-- Uniformly over all square complex pencils, at most floor(n/2)
 additional pure terms suffice after a common diagonal change of bases. -/
-theorem half {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) : DiagonalPlus A B (n/2) := by
+theorem half {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) : q5 A B (n/2) := by
   by_cases low : A.rank ≤ n/2
-  · exact low_first A B low
+  · exact qu A B low
   by_cases finiteLow : ∃ t : ℂ, (t • A-B).rank ≤ n/2
   · obtain ⟨t,ht⟩ := finiteLow
-    exact low_finite A B t ht
-  · apply of_projective_corank A B (by omega)
+    exact qs A B t ht
+  · apply qa A B (by omega)
     intro t
     have h : ¬ (t • A-B).rank ≤ n/2 := fun ht => finiteLow ⟨t,ht⟩
     omega
 
-end MaxCube.PencilCover
+end MX.PC
 
 theorem OMA.solution : OMA.R_Arxiv_0805_3777_cprank_le_of_square_slices_R1.H2 := by
   intro n A B _
-  exact MaxCube.PencilCover.half A B
+  exact MX.PC.half A B
