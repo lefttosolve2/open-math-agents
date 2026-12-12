@@ -18,8 +18,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_383076.main := by
         by_cases hx : x ∈ K
         · have hxj : x * (j : G) ∈ K := K.mul_mem hx j.property
           have hsub : (⟨x * (j : G), hxj⟩ : K) = (⟨x, hx⟩ : K) * j := rfl
-          dsimp only [F]
-          rw [dif_pos hxj, dif_pos hx, hsub, mul_inv_rev, map_mul, LinearEquiv.mul_apply]
+          simp only [F, dif_pos hxj, dif_pos hx, hsub, mul_inv_rev, map_mul,
+            LinearEquiv.mul_apply]
         · have hxj : x * (j : G) ∉ K := by
             intro hp
             have hh := K.mul_mem hp (K.inv_mem j.property)
@@ -27,7 +27,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_383076.main := by
           simp [F, hx, hxj]
       have h1 (w : V) : F w 1 = w := by
         have hone : (⟨1, K.one_mem⟩ : K) = 1 := rfl
-        simp only [F, dif_pos K.one_mem, hone, inv_one, map_one]
+        simp [F, hone]
         rfl
       have hk (w : V) : F w (k⁻¹ : K) = D k w := by
         have hmem : (↑(k⁻¹ : K) : G) ∈ K := (k⁻¹).property
@@ -52,5 +52,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_383076.main := by
       change (0 ≤ x + x ∧ x + x ≤ 1) ↔ (0 ≤ x ∧ x ≤ 1 / 2)
       constructor <;> intro hx <;> constructor <;> linarith [hx.1, hx.2]
     rw [hpre, Real.volume_Icc, Real.volume_Icc] at hm
-    have hreal := congrArg ENNReal.toReal hm
-    norm_num at hreal
+    simp at hm
