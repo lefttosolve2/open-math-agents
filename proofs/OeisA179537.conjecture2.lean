@@ -1,4 +1,5 @@
 import FormalConjectures.OEIS.«179537»
+import Mathlib.Algebra.QuadraticAlgebra.Basic
 
 /-!
 # Proof of OeisA179537.conjecture2
@@ -27,139 +28,46 @@ section OMA_A179537_P23
 open scoped BigOperators
 open Finset Polynomial
 
-namespace OMA_A79727_P2
+open scoped QuadraticAlgebra
 
-private structure Quad7 (R : Type*) where
-  re : R
-  im : R
+private abbrev Quad7 (R : Type*) [CommRing R] := QuadraticAlgebra R (-7 : R) 0
 
-private lemma Quad7.ext {R : Type*} {a b : Quad7 R} (h1 : a.re = b.re) (h2 : a.im = b.im) : a = b := by
-  cases a; cases b; congr
+private abbrev Quad7.emb {R : Type*} [CommRing R] : R →+* Quad7 R := algebraMap R _
+private abbrev Quad7.w {R : Type*} [CommRing R] : Quad7 R := QuadraticAlgebra.omega
 
-private instance {R : Type*} [Zero R] : Zero (Quad7 R) := ⟨⟨0, 0⟩⟩
-private instance {R : Type*} [One R] [Zero R] : One (Quad7 R) := ⟨⟨1, 0⟩⟩
-private instance {R : Type*} [Add R] : Add (Quad7 R) := ⟨fun x y => ⟨x.re + y.re, x.im + y.im⟩⟩
-private instance {R : Type*} [Neg R] : Neg (Quad7 R) := ⟨fun x => ⟨-x.re, -x.im⟩⟩
-private instance {R : Type*} [Sub R] : Sub (Quad7 R) := ⟨fun x y => ⟨x.re - y.re, x.im - y.im⟩⟩
-private instance {R : Type*} [CommRing R] : Mul (Quad7 R) :=
-  ⟨fun x y => ⟨x.re * y.re - 7 * x.im * y.im, x.re * y.im + x.im * y.re⟩⟩
-private instance {R : Type*} [NatCast R] [Zero R] : NatCast (Quad7 R) := ⟨fun n => ⟨n, 0⟩⟩
-private instance {R : Type*} [IntCast R] [Zero R] : IntCast (Quad7 R) := ⟨fun z => ⟨z, 0⟩⟩
-
-@[simp] private lemma Quad7.zero_re {R : Type*} [Zero R] : (0 : Quad7 R).re = 0 := rfl
-@[simp] private lemma Quad7.zero_im {R : Type*} [Zero R] : (0 : Quad7 R).im = 0 := rfl
-@[simp] private lemma Quad7.one_re {R : Type*} [One R] [Zero R] : (1 : Quad7 R).re = 1 := rfl
-@[simp] private lemma Quad7.one_im {R : Type*} [One R] [Zero R] : (1 : Quad7 R).im = 0 := rfl
-@[simp] private lemma Quad7.add_re {R : Type*} [Add R] (x y : Quad7 R) : (x + y).re = x.re + y.re := rfl
-@[simp] private lemma Quad7.add_im {R : Type*} [Add R] (x y : Quad7 R) : (x + y).im = x.im + y.im := rfl
-@[simp] private lemma Quad7.neg_re {R : Type*} [Neg R] (x : Quad7 R) : (-x).re = -x.re := rfl
-@[simp] private lemma Quad7.neg_im {R : Type*} [Neg R] (x : Quad7 R) : (-x).im = -x.im := rfl
-@[simp] private lemma Quad7.sub_re {R : Type*} [Sub R] (x y : Quad7 R) : (x - y).re = x.re - y.re := rfl
-@[simp] private lemma Quad7.sub_im {R : Type*} [Sub R] (x y : Quad7 R) : (x - y).im = x.im - y.im := rfl
 @[simp] private lemma Quad7.mul_re {R : Type*} [CommRing R] (x y : Quad7 R) :
-    (x * y).re = x.re * y.re - 7 * x.im * y.im := rfl
+    (x * y).re = x.re * y.re - 7 * x.im * y.im := by simp <;> ring
 @[simp] private lemma Quad7.mul_im {R : Type*} [CommRing R] (x y : Quad7 R) :
-    (x * y).im = x.re * y.im + x.im * y.re := rfl
-@[simp] private lemma Quad7.natCast_re {R : Type*} [NatCast R] [Zero R] (n : ℕ) : (n : Quad7 R).re = n := rfl
-@[simp] private lemma Quad7.natCast_im {R : Type*} [NatCast R] [Zero R] (n : ℕ) : (n : Quad7 R).im = 0 := rfl
-@[simp] private lemma Quad7.intCast_re {R : Type*} [IntCast R] [Zero R] (z : ℤ) : (z : Quad7 R).re = z := rfl
-@[simp] private lemma Quad7.intCast_im {R : Type*} [IntCast R] [Zero R] (z : ℤ) : (z : Quad7 R).im = 0 := rfl
+    (x * y).im = x.re * y.im + x.im * y.re := by simp
 
-private instance {R : Type*} [CommRing R] : CommRing (Quad7 R) where
-  add_assoc a b c := by apply Quad7.ext <;> simp [add_assoc]
-  zero_add a := by apply Quad7.ext <;> simp
-  add_zero a := by apply Quad7.ext <;> simp
-  add_comm a b := by apply Quad7.ext <;> simp [add_comm]
-  nsmul := nsmulRec
-  zsmul := zsmulRec
-  neg_add_cancel a := by apply Quad7.ext <;> simp
-  sub_eq_add_neg a b := by apply Quad7.ext <;> simp [sub_eq_add_neg]
-  mul_assoc a b c := by apply Quad7.ext <;> simp <;> ring
-  one_mul a := by apply Quad7.ext <;> simp
-  mul_one a := by apply Quad7.ext <;> simp
-  left_distrib a b c := by apply Quad7.ext <;> simp <;> ring
-  right_distrib a b c := by apply Quad7.ext <;> simp <;> ring
-  zero_mul a := by apply Quad7.ext <;> simp
-  mul_zero a := by apply Quad7.ext <;> simp
-  mul_comm a b := by apply Quad7.ext <;> simp <;> ring
-  natCast_zero := by apply Quad7.ext <;> simp
-  natCast_succ n := by apply Quad7.ext <;> simp
-  intCast_ofNat n := by apply Quad7.ext <;> simp
-  intCast_negSucc n := by apply Quad7.ext <;> simp [Int.cast_negSucc]
-
-@[simp] private lemma Quad7.ofNat_re {R : Type*} [CommRing R] (n : ℕ) [n.AtLeastTwo] :
-    (no_index (OfNat.ofNat n) : Quad7 R).re = OfNat.ofNat n := rfl
-@[simp] private lemma Quad7.ofNat_im {R : Type*} [CommRing R] (n : ℕ) [n.AtLeastTwo] :
-    (no_index (OfNat.ofNat n) : Quad7 R).im = 0 := rfl
-
-private def Quad7.emb {R : Type*} [CommRing R] : R →+* Quad7 R where
-  toFun r := ⟨r, 0⟩
-  map_one' := rfl
-  map_mul' a b := by apply Quad7.ext <;> simp
-  map_zero' := rfl
-  map_add' a b := by apply Quad7.ext <;> simp
-
-private def Quad7.w {R : Type*} [CommRing R] : Quad7 R := ⟨0, 1⟩
+namespace OMA_A79727_P2
 
 private lemma Quad7.w_sq {R : Type*} [CommRing R] :
     (Quad7.w : Quad7 R) ^ 2 = Quad7.emb (-7) := by
-  apply Quad7.ext <;> simp [Quad7.w, Quad7.emb, sq]
+  apply QuadraticAlgebra.ext <;> simp [Quad7.w, Quad7.emb, sq]
 
 private lemma Quad7.charP {p : ℕ} {R : Type*} [CommRing R] [CharP R p] :
-    CharP (Quad7 R) p := by
-  refine ⟨fun n => ?_⟩
-  constructor
-  · intro h
-    have hre : (n : R) = 0 := congrArg Quad7.re h
-    exact (CharP.cast_eq_zero_iff R p n).mp hre
-  · intro h
-    apply Quad7.ext
-    · exact (CharP.cast_eq_zero_iff R p n).mpr h
-    · rfl
-
-private lemma Quad7.norm_ne_zero {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
-    (hleg : ((-7 : ZMod p) ^ ((p - 1) / 2)) = -1)
-    {x : Quad7 (ZMod p)} (hx : x ≠ 0) :
-    x.re ^ 2 + 7 * x.im ^ 2 ≠ 0 := by
-  have : Fact p.Prime := ⟨hp⟩
-  intro h0
-  by_cases him : x.im = 0
-  · rw [him, zero_pow two_ne_zero, mul_zero, add_zero] at h0
-    have hre : x.re = 0 := sq_eq_zero_iff.mp h0
-    exact hx (by apply Quad7.ext <;> assumption)
-  · have hsq : (x.re * x.im⁻¹) ^ 2 = -7 := by
-      have : x.re ^ 2 = -7 * x.im ^ 2 := by linear_combination h0
-      rw [mul_pow, this, mul_assoc, ← mul_pow, mul_inv_cancel₀ him, one_pow, mul_one]
-    have hpow : ((-7 : ZMod p) ^ ((p - 1) / 2)) = 1 := by
-      have hodd : 2 * ((p - 1) / 2) = p - 1 := by
-        have := Nat.odd_iff.mp (hp.odd_of_ne_two (by omega)); omega
-      rw [← hsq, ← pow_mul, hodd]
-      have hne : x.re * x.im⁻¹ ≠ 0 := by
-        intro hz
-        rw [hz, zero_pow two_ne_zero] at hsq
-        rw [← hsq, zero_pow (by omega : (p - 1) / 2 ≠ 0)] at hleg
-        exact zero_ne_one (by linear_combination -hleg)
-      exact ZMod.pow_card_sub_one_eq_one hne
-    rw [hleg] at hpow
-    have h2 : (2 : ZMod p) = 0 := by linear_combination -hpow
-    have hdvd := (ZMod.natCast_eq_zero_iff 2 p).mp (by simpa using h2)
-    have := Nat.le_of_dvd (by decide) hdvd; omega
+    CharP (Quad7 R) p := charP_of_injective_algebraMap QuadraticAlgebra.algebraMap_injective p
 
 private lemma Quad7.isUnit_of_ne_zero {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
     (hleg : ((-7 : ZMod p) ^ ((p - 1) / 2)) = -1)
     {x : Quad7 (ZMod p)} (hx : x ≠ 0) : IsUnit x := by
-  have : Fact p.Prime := ⟨hp⟩
-  set N := x.re ^ 2 + 7 * x.im ^ 2
-  have hN : N ≠ 0 := Quad7.norm_ne_zero hp h5 hleg hx
-  refine isUnit_iff_exists_inv.mpr ⟨⟨x.re * N⁻¹, -x.im * N⁻¹⟩, ?_⟩
-  apply Quad7.ext
-  · simp only [Quad7.mul_re, Quad7.one_re]
-    calc x.re * (x.re * N⁻¹) - 7 * x.im * (-x.im * N⁻¹)
-        = (x.re ^ 2 + 7 * x.im ^ 2) * N⁻¹ := by ring
-      _ = N * N⁻¹ := rfl
-      _ = 1 := mul_inv_cancel₀ hN
-  · simp only [Quad7.mul_im, Quad7.one_im]
-    ring
+  letI : Fact p.Prime := ⟨hp⟩
+  letI : Fact (2 < p) := ⟨by omega⟩
+  have hodd : 2 * ((p - 1) / 2) = p - 1 := by
+    have := Nat.odd_iff.mp (hp.odd_of_ne_two (by omega)); omega
+  have hn (r : ZMod p) : r ^ 2 ≠ -7 + 0 * r := by
+    intro hr
+    simp only [zero_mul, add_zero] at hr
+    by_cases hz : r = 0
+    · rw [hz, zero_pow two_ne_zero] at hr
+      rw [← hr, zero_pow (by omega : (p - 1) / 2 ≠ 0)] at hleg
+      exact neg_ne_zero.mpr one_ne_zero hleg.symm
+    · have hpow := ZMod.pow_card_sub_one_eq_one hz
+      rw [← hodd, pow_mul, hr, hleg] at hpow
+      exact ZMod.neg_one_ne_one hpow
+  letI := Fact.mk hn
+  exact isUnit_iff_ne_zero.mpr hx
 
 private lemma Quad7.mul_eq_zero_iff {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
     (hleg : ((-7 : ZMod p) ^ ((p - 1) / 2)) = -1)
@@ -388,6 +296,7 @@ private lemma endo_ring_ident {R : Type*} [CommRing R]
      68571776 * X0 ^ 7 + 3001152 * X0 ^ 6 + 13043968 * X0 ^ 5 +
      3658816 * X0 ^ 4 + 147840 * X0 ^ 3 + 1728 * X0 ^ 2) * hrel
 
+set_option maxHeartbeats 1500000 in
 private lemma lam_pow_half_ne_one {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
     (hleg : ((-7 : ZMod p) ^ ((p - 1) / 2)) = -1)
     (u_8 : (Quad7 (ZMod p))ˣ) (hu_8 : (u_8 : Quad7 (ZMod p)) = 8) :
@@ -403,7 +312,7 @@ private lemma lam_pow_half_ne_one {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
   set c2 : K := ⟨-3, 1⟩
   set lam : K := c2 * (u_8⁻¹ : Kˣ)
   have hlam_sq : lam = (⟨1, 1⟩ * (u_8⁻¹ : Kˣ) * 2) ^ 2 := by
-    have h1w : (⟨1, 1⟩ : K) ^ 2 = 2 * c2 := by apply Quad7.ext <;> simp [K, c2, sq] <;> ring
+    have h1w : (⟨1, 1⟩ : K) ^ 2 = 2 * c2 := by apply QuadraticAlgebra.ext <;> simp [K, c2, sq] <;> ring
     have h4 : (2 : K) ^ 2 = 4 := by norm_num
     calc lam = c2 * (u_8⁻¹ : Kˣ) := rfl
       _ = c2 * (u_8⁻¹ : Kˣ) * ((u_8 : K) * (u_8⁻¹ : Kˣ)) := by rw [Units.mul_inv, mul_one]
@@ -433,14 +342,14 @@ private lemma lam_pow_half_ne_one {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
   have hwp : w ^ p = -w := by
     rw [show w ^ p = (w ^ 2) ^ m * w by rw [← pow_mul, ← pow_succ]; congr 1; omega,
       hw2, ← map_pow, hleg]
-    apply Quad7.ext <;> simp [K, w, Quad7.w, Quad7.emb]
+    apply QuadraticAlgebra.ext <;> simp [K, w, Quad7.w, Quad7.emb]
   have h1wp : (⟨1, 1⟩ : K) ^ p = ⟨1, -1⟩ := by
-    have h1w_eq : (⟨1, 1⟩ : K) = 1 + w := by apply Quad7.ext <;> simp [K, w, Quad7.w]
+    have h1w_eq : (⟨1, 1⟩ : K) = 1 + w := by apply QuadraticAlgebra.ext <;> simp [K, w, Quad7.w]
     rw [h1w_eq, add_pow_char, one_pow, hwp]
-    apply Quad7.ext <;> simp [K, w, Quad7.w]
+    apply QuadraticAlgebra.ext <;> simp [K, w, Quad7.w]
   rw [mul_pow, mul_pow, h1wp, h8p, h2p] at hmul_p
   have h2_ne : (2 : K) ≠ 0 := by
-    intro hz; have hre : (2 : ZMod p) = 0 := congrArg Quad7.re hz
+    intro hz; have hre : (2 : ZMod p) = 0 := congrArg QuadraticAlgebra.re hz
     have hdvd := (ZMod.natCast_eq_zero_iff 2 p).mp (by simpa using hre)
     have := Nat.le_of_dvd (by decide) hdvd; omega
   have hdiff : ((⟨1, -1⟩ : K) - ⟨1, 1⟩) * ((u_8⁻¹ : Kˣ) * 2) = 0 := by linear_combination hmul_p
@@ -448,17 +357,18 @@ private lemma lam_pow_half_ne_one {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
     intro hz
     rcases Quad7.mul_eq_zero_iff hp h5 hleg hz with h | h
     · have h1 : (1 : K) = 0 := by rw [← Units.inv_mul u_8, h, zero_mul]
-      exact one_ne_zero (congrArg Quad7.re h1)
+      exact one_ne_zero (congrArg QuadraticAlgebra.re h1)
     · exact h2_ne h
   have h0 := (Quad7.mul_eq_zero_iff hp h5 hleg hdiff).resolve_right hu_ne
   have him : (-2 : ZMod p) = 0 := by
-    have h1 := congrArg Quad7.im h0
-    simp only [Quad7.sub_im, Quad7.zero_im] at h1
+    have h1 := congrArg QuadraticAlgebra.im h0
+    simp only [QuadraticAlgebra.im_sub, QuadraticAlgebra.im_zero] at h1
     linear_combination h1
   have h2z : (2 : ZMod p) = 0 := by linear_combination -him
   have hdvd := (ZMod.natCast_eq_zero_iff 2 p).mp (by simpa using h2z)
   have := Nat.le_of_dvd (by decide) hdvd; omega
 
+set_option maxHeartbeats 1500000 in
 private lemma endo_exists {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
     (hleg : ((-7 : ZMod p) ^ ((p - 1) / 2)) = -1) :
     ∃ (W W_inv : PowerSeries (Quad7 (ZMod p))) (lam : Quad7 (ZMod p)),
@@ -483,11 +393,11 @@ private lemma endo_exists {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
   set c0 : K := ⟨-203, -63⟩
   have hc2_ne : c2 ≠ 0 := by
     intro h
-    have him : (1 : ZMod p) = 0 := congrArg Quad7.im h
+    have him : (1 : ZMod p) = 0 := congrArg QuadraticAlgebra.im h
     exact one_ne_zero him
   have h8_ne : (8 : K) ≠ 0 := by
     intro h
-    have hre : (8 : ZMod p) = 0 := congrArg Quad7.re h
+    have hre : (8 : ZMod p) = 0 := congrArg QuadraticAlgebra.re h
     have hdvd := (ZMod.natCast_eq_zero_iff 8 p).mp (by simpa using hre)
     have h2dvd : p ∣ 2 := hp.dvd_of_dvd_pow (show p ∣ 2 ^ 3 by simpa using hdvd)
     have := Nat.le_of_dvd (by decide) h2dvd; omega
@@ -502,7 +412,9 @@ private lemma endo_exists {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
   have hWden_mul : W_den * W_den_inv = 1 := PowerSeries.mul_invOfUnit W_den u_c2 hWden_c0
   set W : PowerSeries K := W_num * W_den_inv
   have hW_c0 : PowerSeries.constantCoeff W = (u_8 * u_c2⁻¹ : Kˣ) := by
-    simp [W, W_num, W_den_inv, hu_8, PowerSeries.constantCoeff_invOfUnit]
+    dsimp only [W, W_den_inv]
+    rw [map_mul, PowerSeries.constantCoeff_invOfUnit W_den u_c2]
+    simp [W_num, hu_8]
   set W_inv : PowerSeries K := PowerSeries.invOfUnit W (u_8 * u_c2⁻¹)
   have hW_mul : W * W_inv = 1 := PowerSeries.mul_invOfUnit W (u_8 * u_c2⁻¹) hW_c0
   set V : PowerSeries K := PowerSeries.X * W
@@ -572,11 +484,11 @@ private lemma endo_exists {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
           PowerSeries.derivative_C, PowerSeries.derivative_X, PowerSeries.derivative_pow]
         simp only [smul_eq_mul, mul_zero, add_zero, mul_one, Nat.cast_ofNat, map_mul, map_ofNat]
         ring
-      have hc2_w : c2 = -3 + w := by apply Quad7.ext <;> simp [K, c2, w, Quad7.w]
-      have hc1_w : c1 = -70 + 10 * w := by apply Quad7.ext <;> simp [K, c1, w, Quad7.w]
-      have hc0_w : c0 = -203 - 63 * w := by apply Quad7.ext <;> simp [K, c0, w, Quad7.w]
+      have hc2_w : c2 = -3 + w := by apply QuadraticAlgebra.ext <;> simp [K, c2, w, Quad7.w]
+      have hc1_w : c1 = -70 + 10 * w := by apply QuadraticAlgebra.ext <;> simp [K, c1, w, Quad7.w]
+      have hc0_w : c0 = -203 - 63 * w := by apply QuadraticAlgebra.ext <;> simp [K, c0, w, Quad7.w]
       have hCw2 : PowerSeries.C w ^ 2 = (-7 : PowerSeries K) := by
-        rw [← map_pow, hw2, show Quad7.emb (-7 : ZMod p) = (-7 : K) by apply Quad7.ext <;> simp [K, Quad7.emb],
+        rw [← map_pow, hw2, show Quad7.emb (-7 : ZMod p) = (-7 : K) by apply QuadraticAlgebra.ext <;> simp [K, Quad7.emb],
           map_neg, map_ofNat]
       have hCc2 : PowerSeries.C c2 = (-3 : PowerSeries K) + PowerSeries.C w := by
         rw [hc2_w, map_add, map_neg, map_ofNat]
@@ -770,7 +682,7 @@ private lemma hasse_inv_eq_zero {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
     linear_combination this
   have hHp_emb : Quad7.emb Hp = 0 :=
     (Quad7.mul_eq_zero_iff hp h5 hleg hmul0).resolve_left (sub_ne_zero.mpr hlam_m_ne_one.symm)
-  exact congrArg Quad7.re hHp_emb
+  exact congrArg QuadraticAlgebra.re hHp_emb
 
 end OMA_A79727_P2
 
@@ -781,84 +693,12 @@ end OMA_A79727_P2
 
 namespace OMA_A79727_P3
 
-private structure Quad7 (R : Type*) where
-  re : R
-  im : R
-
-private lemma Quad7.ext {R : Type*} {a b : Quad7 R} (h1 : a.re = b.re) (h2 : a.im = b.im) : a = b := by
-  cases a; cases b; congr
-
-private instance {R : Type*} [Zero R] : Zero (Quad7 R) := ⟨⟨0, 0⟩⟩
-private instance {R : Type*} [One R] [Zero R] : One (Quad7 R) := ⟨⟨1, 0⟩⟩
-private instance {R : Type*} [Add R] : Add (Quad7 R) := ⟨fun x y => ⟨x.re + y.re, x.im + y.im⟩⟩
-private instance {R : Type*} [Neg R] : Neg (Quad7 R) := ⟨fun x => ⟨-x.re, -x.im⟩⟩
-private instance {R : Type*} [Sub R] : Sub (Quad7 R) := ⟨fun x y => ⟨x.re - y.re, x.im - y.im⟩⟩
-private instance {R : Type*} [CommRing R] : Mul (Quad7 R) :=
-  ⟨fun x y => ⟨x.re * y.re - 7 * x.im * y.im, x.re * y.im + x.im * y.re⟩⟩
-private instance {R : Type*} [NatCast R] [Zero R] : NatCast (Quad7 R) := ⟨fun n => ⟨n, 0⟩⟩
-private instance {R : Type*} [IntCast R] [Zero R] : IntCast (Quad7 R) := ⟨fun z => ⟨z, 0⟩⟩
-
-@[simp] private lemma Quad7.zero_re {R : Type*} [Zero R] : (0 : Quad7 R).re = 0 := rfl
-@[simp] private lemma Quad7.zero_im {R : Type*} [Zero R] : (0 : Quad7 R).im = 0 := rfl
-@[simp] private lemma Quad7.one_re {R : Type*} [One R] [Zero R] : (1 : Quad7 R).re = 1 := rfl
-@[simp] private lemma Quad7.one_im {R : Type*} [One R] [Zero R] : (1 : Quad7 R).im = 0 := rfl
-@[simp] private lemma Quad7.add_re {R : Type*} [Add R] (x y : Quad7 R) : (x + y).re = x.re + y.re := rfl
-@[simp] private lemma Quad7.add_im {R : Type*} [Add R] (x y : Quad7 R) : (x + y).im = x.im + y.im := rfl
-@[simp] private lemma Quad7.neg_re {R : Type*} [Neg R] (x : Quad7 R) : (-x).re = -x.re := rfl
-@[simp] private lemma Quad7.neg_im {R : Type*} [Neg R] (x : Quad7 R) : (-x).im = -x.im := rfl
-@[simp] private lemma Quad7.sub_re {R : Type*} [Sub R] (x y : Quad7 R) : (x - y).re = x.re - y.re := rfl
-@[simp] private lemma Quad7.sub_im {R : Type*} [Sub R] (x y : Quad7 R) : (x - y).im = x.im - y.im := rfl
-@[simp] private lemma Quad7.mul_re {R : Type*} [CommRing R] (x y : Quad7 R) :
-    (x * y).re = x.re * y.re - 7 * x.im * y.im := rfl
-@[simp] private lemma Quad7.mul_im {R : Type*} [CommRing R] (x y : Quad7 R) :
-    (x * y).im = x.re * y.im + x.im * y.re := rfl
-@[simp] private lemma Quad7.natCast_re {R : Type*} [NatCast R] [Zero R] (n : ℕ) : (n : Quad7 R).re = n := rfl
-@[simp] private lemma Quad7.natCast_im {R : Type*} [NatCast R] [Zero R] (n : ℕ) : (n : Quad7 R).im = 0 := rfl
-@[simp] private lemma Quad7.intCast_re {R : Type*} [IntCast R] [Zero R] (z : ℤ) : (z : Quad7 R).re = z := rfl
-@[simp] private lemma Quad7.intCast_im {R : Type*} [IntCast R] [Zero R] (z : ℤ) : (z : Quad7 R).im = 0 := rfl
-
-private instance {R : Type*} [CommRing R] : CommRing (Quad7 R) where
-  add_assoc a b c := by apply Quad7.ext <;> simp [add_assoc]
-  zero_add a := by apply Quad7.ext <;> simp
-  add_zero a := by apply Quad7.ext <;> simp
-  add_comm a b := by apply Quad7.ext <;> simp [add_comm]
-  nsmul := nsmulRec
-  zsmul := zsmulRec
-  neg_add_cancel a := by apply Quad7.ext <;> simp
-  sub_eq_add_neg a b := by apply Quad7.ext <;> simp [sub_eq_add_neg]
-  mul_assoc a b c := by apply Quad7.ext <;> simp <;> ring
-  one_mul a := by apply Quad7.ext <;> simp
-  mul_one a := by apply Quad7.ext <;> simp
-  left_distrib a b c := by apply Quad7.ext <;> simp <;> ring
-  right_distrib a b c := by apply Quad7.ext <;> simp <;> ring
-  zero_mul a := by apply Quad7.ext <;> simp
-  mul_zero a := by apply Quad7.ext <;> simp
-  mul_comm a b := by apply Quad7.ext <;> simp <;> ring
-  natCast_zero := by apply Quad7.ext <;> simp
-  natCast_succ n := by apply Quad7.ext <;> simp
-  intCast_ofNat n := by apply Quad7.ext <;> simp
-  intCast_negSucc n := by apply Quad7.ext <;> simp [Int.cast_negSucc]
-
-@[simp] private lemma Quad7.ofNat_re {R : Type*} [CommRing R] (n : ℕ) [n.AtLeastTwo] :
-    (no_index (OfNat.ofNat n) : Quad7 R).re = OfNat.ofNat n := rfl
-@[simp] private lemma Quad7.ofNat_im {R : Type*} [CommRing R] (n : ℕ) [n.AtLeastTwo] :
-    (no_index (OfNat.ofNat n) : Quad7 R).im = 0 := rfl
-
-private def Quad7.emb {R : Type*} [CommRing R] : R →+* Quad7 R where
-  toFun r := ⟨r, 0⟩
-  map_one' := rfl
-  map_mul' a b := by apply Quad7.ext <;> simp
-  map_zero' := rfl
-  map_add' a b := by apply Quad7.ext <;> simp
-
-private def Quad7.w {R : Type*} [CommRing R] : Quad7 R := ⟨0, 1⟩
-
 private def Quad7.map {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) : Quad7 R →+* Quad7 S where
   toFun x := ⟨f x.re, f x.im⟩
-  map_one' := by apply Quad7.ext <;> simp
-  map_mul' a b := by apply Quad7.ext <;> simp [map_mul, map_sub, map_add, map_ofNat]
-  map_zero' := by apply Quad7.ext <;> simp
-  map_add' a b := by apply Quad7.ext <;> simp [map_add]
+  map_one' := by apply QuadraticAlgebra.ext <;> simp
+  map_mul' a b := by apply QuadraticAlgebra.ext <;> simp [map_mul, map_add, map_ofNat]
+  map_zero' := by apply QuadraticAlgebra.ext <;> simp
+  map_add' a b := by apply QuadraticAlgebra.ext <;> simp [map_add]
 
 -- Step 3A: Sum of polynomial values over ZMod p equals -coeff (p - 1) for deg < 2(p - 1).
 private lemma sum_pow_zmod_p {p : ℕ} [Fact p.Prime] (k : ℕ) (hk : k < 2 * (p - 1)) :
@@ -1201,7 +1041,7 @@ private lemma eval_legPoly_3w_eq_zero {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
   --    (wU)^2 + 42*(wU) - 7 = -7 * (U^2 - 6*w*U + 1)
   set K := Quad7 (ZMod p)
   set w : K := Quad7.w
-  have hw2 : w ^ 2 = -7 := by apply Quad7.ext <;> simp [K, w, Quad7.w, sq]
+  have hw2 : w ^ 2 = -7 := by apply QuadraticAlgebra.ext <;> simp [K, w, Quad7.w, sq]
   have hcoeff_u : ((1 - C (6 * w) * Polynomial.X + Polynomial.X ^ 2 : Polynomial K) ^ m).coeff m = 0 := by
     have hmap : ((Polynomial.X ^ 2 + C (42 : ZMod p) * Polynomial.X - C 7 : Polynomial (ZMod p)) ^ m).map Quad7.emb =
         (Polynomial.X ^ 2 + C (42 : K) * Polynomial.X - C 7) ^ m := by
@@ -1232,9 +1072,9 @@ private lemma eval_legPoly_3w_eq_zero {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
       rw [hcm_comp, hQ0, mul_zero, Polynomial.coeff_C_mul] at h
       exact h.symm
     have hm7 : (-7 : K) ^ m = -1 := by
-      have : (-7 : K) = Quad7.emb (-7 : ZMod p) := by apply Quad7.ext <;> simp [K, Quad7.emb]
+      have : (-7 : K) = Quad7.emb (-7 : ZMod p) := by apply QuadraticAlgebra.ext <;> simp [K, Quad7.emb]
       rw [this, ← map_pow, hleg]
-      apply Quad7.ext <;> simp [K, Quad7.emb]
+      apply QuadraticAlgebra.ext <;> simp [K, Quad7.emb]
     rw [hm7, neg_one_mul, neg_eq_zero] at hprod0
     exact hprod0
   -- 3. Binomial expansion of (1 - 6*w*X + X^2)^m = ((1 - X)^2 - 4 * t * X)^m where t = (3*w - 1) * 2⁻¹!
@@ -1275,7 +1115,7 @@ private lemma eval_legPoly_3w_eq_zero {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
         ∑ j ∈ Finset.range (2 * d + 1), C ((-1 : K) ^ j * (Nat.choose (2 * d) j : K)) * Polynomial.X ^ j := by
       rw [sub_eq_add_neg, add_comm, add_pow]
       refine Finset.sum_congr rfl fun j _ => ?_
-      rw [one_pow, mul_one, show (-Polynomial.X : Polynomial K) = C (-1 : K) * Polynomial.X by simp,
+      rw [one_pow, mul_one, show (-Polynomial.X : Polynomial K) = C (-1 : K) * Polynomial.X by rw [map_neg, map_one]; ring,
         mul_pow, ← map_pow, map_mul, map_natCast]
       ring
     rw [h1x, Polynomial.finsetSum_coeff]
@@ -1915,9 +1755,9 @@ private lemma A0_eq_zero_zmod_p_sq {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
     simp only [map_mul, map_ofNat, map_one] at h1
     exact mul_left_cancel₀ h2ne (by rw [h1, mul_inv_cancel₀ h2ne])
   have hproj_t : proj t = (3 * (Quad7.w : Quad7 (ZMod p)) - 1) * Quad7.emb (2 : ZMod p)⁻¹ := by
-    have hpw : proj Quad7.w = Quad7.w := by apply Quad7.ext <;> simp [proj, Quad7.map, Quad7.w]
+    have hpw : proj Quad7.w = Quad7.w := by apply QuadraticAlgebra.ext <;> simp [proj, Quad7.map, Quad7.w]
     have hp2 : proj (Quad7.emb (2 : ZMod (p ^ 2))⁻¹) = Quad7.emb (2 : ZMod p)⁻¹ := by
-      apply Quad7.ext
+      apply QuadraticAlgebra.ext
       · exact hproj_2inv
       · simp [proj, Quad7.map, Quad7.emb]
     simp only [t, map_mul, map_sub, map_ofNat, map_one, hpw, hp2]
@@ -1930,8 +1770,8 @@ private lemma A0_eq_zero_zmod_p_sq {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
     exact eval_legPoly_3w_eq_zero hp h5 hleg hHp
   -- 2. Since proj v = 0, both v.re and v.im are divisible by p, so v^2 = 0 in Quad7 (ZMod (p^2))!
   have hv_sq : v ^ 2 = 0 := by
-    have hre0 : ZMod.castHom (dvd_pow_self p two_ne_zero) (ZMod p) v.re = 0 := congrArg Quad7.re hproj_v
-    have him0 : ZMod.castHom (dvd_pow_self p two_ne_zero) (ZMod p) v.im = 0 := congrArg Quad7.im hproj_v
+    have hre0 : ZMod.castHom (dvd_pow_self p two_ne_zero) (ZMod p) v.re = 0 := congrArg QuadraticAlgebra.re hproj_v
+    have him0 : ZMod.castHom (dvd_pow_self p two_ne_zero) (ZMod p) v.im = 0 := congrArg QuadraticAlgebra.im hproj_v
     have hdvd_re : p ∣ v.re.val := by
       rw [← ZMod.natCast_eq_zero_iff, ← ZMod.natCast_zmod_val v.re] at *
       simpa using hre0
@@ -1946,16 +1786,16 @@ private lemma A0_eq_zero_zmod_p_sq {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
       rw [← ZMod.natCast_zmod_val v.im, hb, Nat.cast_mul]
     have hp2 : (p : ZMod (p ^ 2)) * (p : ZMod (p ^ 2)) = 0 := by
       rw [← Nat.cast_mul, ← sq, ZMod.natCast_self]
-    apply Quad7.ext
-    · simp only [sq, Quad7.mul_re, Quad7.zero_re, hvre, hvim]
+    apply QuadraticAlgebra.ext
+    · simp only [sq, Quad7.mul_re, QuadraticAlgebra.re_zero, hvre, hvim]
       linear_combination (a * a - 7 * b * b) * hp2
-    · simp only [sq, Quad7.mul_im, Quad7.zero_im, hvre, hvim]
+    · simp only [sq, Quad7.mul_im, QuadraticAlgebra.im_zero, hvre, hvim]
       linear_combination (2 * a * b) * hp2
   -- 3. Evaluate legPoly_sq_eq_legSqR at t:
   have ht_mul : t * (t + 1) = Quad7.emb (-16 : ZMod (p ^ 2)) := by
     have h2e : (2 : Quad7 (ZMod (p ^ 2))) * Quad7.emb (2 : ZMod (p ^ 2))⁻¹ = 1 := by
-      apply Quad7.ext <;> simp [Quad7.emb, h2u]
-    have hw2 : (Quad7.w : Quad7 (ZMod (p ^ 2))) ^ 2 = -7 := by apply Quad7.ext <;> simp [Quad7.w, sq]
+      apply QuadraticAlgebra.ext <;> simp [Quad7.emb, h2u]
+    have hw2 : (Quad7.w : Quad7 (ZMod (p ^ 2))) ^ 2 = -7 := by apply QuadraticAlgebra.ext <;> simp [Quad7.w, sq]
     have h4t : 4 * (t * (t + 1)) = -64 := by
       have h2t : 2 * t = 3 * Quad7.w - 1 := by
         calc 2 * t = (3 * Quad7.w - 1) * ((2 : Quad7 (ZMod (p ^ 2))) * Quad7.emb (2 : ZMod (p ^ 2))⁻¹) := by
@@ -1974,7 +1814,7 @@ private lemma A0_eq_zero_zmod_p_sq {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
       _ = (Quad7.emb (2 : ZMod (p ^ 2))⁻¹) ^ 2 * (-64) := by rw [h4t]
       _ = -16 * (4 * (Quad7.emb (2 : ZMod (p ^ 2))⁻¹) ^ 2) := by ring
       _ = -16 := by rw [h4u, mul_one]
-      _ = Quad7.emb (-16 : ZMod (p ^ 2)) := by apply Quad7.ext <;> simp [Quad7.emb]
+      _ = Quad7.emb (-16 : ZMod (p ^ 2)) := by apply QuadraticAlgebra.ext <;> simp [Quad7.emb]
   have heval_sq := congrArg (Polynomial.eval₂ (Int.castRingHom (Quad7 (ZMod (p ^ 2)))) t) (legPoly_sq_eq_legSqR m)
   rw [Polynomial.eval₂_pow, Polynomial.eval₂_comp] at heval_sq
   have hXt : (Polynomial.X * (Polynomial.X + 1)).eval₂ (Int.castRingHom (Quad7 (ZMod (p ^ 2)))) t = t * (t + 1) := by
@@ -1982,7 +1822,7 @@ private lemma A0_eq_zero_zmod_p_sq {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
   rw [hXt, ht_mul] at heval_sq
   have hR_zero : (legSqR m).eval₂ (Int.castRingHom (Quad7 (ZMod (p ^ 2)))) (Quad7.emb (-16 : ZMod (p ^ 2))) = 0 := by
     rw [← heval_sq]; exact hv_sq
-  have hR_re := congrArg Quad7.re hR_zero
+  have hR_re := congrArg QuadraticAlgebra.re hR_zero
   simp only [legSqR, Polynomial.eval₂_finset_sum, Polynomial.eval₂_mul, Polynomial.eval₂_C,
     Polynomial.eval₂_X_pow] at hR_re
   have hsum_re : (∑ k ∈ Finset.range (m + 1),
@@ -2003,7 +1843,7 @@ private lemma A0_eq_zero_zmod_p_sq {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
     simp_rw [hrew]
     rw [← map_sum]
     rfl
-  rw [hsum_re, Quad7.zero_re] at hR_re
+  rw [hsum_re, QuadraticAlgebra.re_zero] at hR_re
   rw [← hR_re]
   refine Finset.sum_congr rfl fun k hk => ?_
   rw [Finset.mem_range] at hk
