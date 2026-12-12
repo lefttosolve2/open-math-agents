@@ -1,10 +1,9 @@
 import OMAStatements.S_mo_295712
 
-namespace SeparatorGame295712
 
-open Set Topology TopologicalSpace OMA.S_mo_295712
+open Set TopologicalSpace OMA.S_mo_295712
 
-private theorem expand (p : Position) : ∃ q, Follows p q := by
+theorem ex (p : Position) : ∃ q, Follows p q := by
   obtain ⟨U,hu,ha,hcl⟩ := normal_exists_closure_subset p.closedA p.closedB.isOpen_compl
     (show p.A ⊆ p.Bᶜ from fun _ hx hy => Set.disjoint_left.mp p.apart hx hy)
   obtain ⟨V,hv,hb,hcl'⟩ := normal_exists_closure_subset p.closedB isClosed_closure.isOpen_compl
@@ -14,40 +13,36 @@ private theorem expand (p : Position) : ∃ q, Follows p q := by
   · exact ha.trans (interior_maximal subset_closure hu)
   · exact hb.trans (interior_maximal subset_closure hv)
 
-private def Marks (U : Set Square) (p q : Position) : Prop :=
+def M (U : Set Square) (p q : Position) : Prop :=
   (U \ (p.A ∪ p.B)).Nonempty → ∃ O : Set Square, IsOpen O ∧ O ⊆ U ∧
     (q.A ∩ O).Nonempty ∧ frontier O ⊆ q.B
 
-private theorem move (U : Set Square) (hu : IsOpen U) (p : Position) :
-    ∃ q : {q : Position // Follows p q}, Marks U p q.val := by
+theorem mv (U : Set Square) (hu : IsOpen U) (p : Position) :
+    ∃ q : {q : Position // Follows p q}, M U p q.val := by
   classical
   by_cases h : (U \ (p.A ∪ p.B)).Nonempty
   · obtain ⟨x,hxu,hxf⟩ := h
     have ofree := hu.sdiff (p.closedA.union p.closedB)
-    obtain ⟨O,ho,hxo,hcl⟩ := normal_exists_closure_subset (isClosed_singleton (X:=Square) (x:=x))
+    obtain ⟨O,ho,hxo,hcl⟩ := normal_exists_closure_subset isClosed_singleton
       ofree (singleton_subset_iff.mpr ⟨hxu,hxf⟩)
     have hx : x ∈ O := hxo (mem_singleton x)
     let m : Position := ⟨p.A ∪ {x},p.B ∪ frontier O,p.closedA.union isClosed_singleton,
       p.closedB.union isClosed_frontier,by
-        apply Set.disjoint_left.mpr
-        intro z hz he
-        rcases hz with hz|hz <;> rcases he with he|he
+        rw [Set.disjoint_left]
+        rintro z (hz|hz) (he|he)
         · exact Set.disjoint_left.mp p.apart hz he
         · exact (hcl (frontier_subset_closure he)).2 (Or.inl hz)
-        · have := mem_singleton_iff.mp hz
-          subst z; exact hxf (Or.inr he)
-        · have := mem_singleton_iff.mp hz
-          subst z; exact he.2 (ho.interior_eq.symm ▸ hx)⟩
-    obtain ⟨q,hq⟩ := expand m
+        · subst hz; exact hxf (Or.inr he)
+        · subst hz; exact he.2 (ho.interior_eq.symm ▸ hx)⟩
+    obtain ⟨q,hq⟩ := ex m
     refine ⟨⟨q,fun _ hz => hq.1 (Or.inl hz),fun _ hz => hq.2 (Or.inl hz)⟩,fun _ =>
       ⟨O,ho,fun z hz => (hcl (subset_closure hz)).1,⟨x,interior_subset (hq.1 (Or.inr rfl)),hx⟩,
       fun z hz => interior_subset (hq.2 (Or.inr hz))⟩⟩
-  · obtain ⟨q,hq⟩ := expand p
+  · obtain ⟨q,hq⟩ := ex p
     exact ⟨⟨q,hq⟩,fun w => (h w).elim⟩
 
-private theorem baseSeq : ∃ U : ℕ → Set Square, (∀ k, IsOpen (U k)) ∧
+theorem bs : ∃ U : ℕ → Set Square, (∀ k, IsOpen (U k)) ∧
     ∀ O : Set Square, IsOpen O → ∀ x ∈ O, ∃ k, x ∈ U k ∧ U k ⊆ O := by
-  let B := countableBasis Square
   have hb := isBasis_countableBasis Square
   obtain ⟨V,hV,_,_⟩ := hb.exists_subset_of_mem_open (mem_univ (0:Square)) isOpen_univ
   obtain ⟨U,hU⟩ := (countable_countableBasis Square).exists_eq_range ⟨V,hV⟩
@@ -58,7 +53,7 @@ private theorem baseSeq : ∃ U : ℕ → Set Square, (∀ k, IsOpen (U k)) ∧
   obtain ⟨k,rfl⟩ : V ∈ range U := hU ▸ hV
   exact ⟨k,hxV,hvo⟩
 
-private theorem encounter {A B O : Set Square} (aopen : IsOpen A) (bopen : IsOpen B)
+theorem en {A B O : Set Square} (aopen : IsOpen A) (bopen : IsOpen B)
     (apart : Disjoint A B) (other : B.Nonempty) (ho : IsOpen O)
     (marked : (A ∩ O).Nonempty) (wall : frontier O ⊆ B) :
     ((A ∪ B)ᶜ ∩ O).Nonempty := by
@@ -83,18 +78,18 @@ private theorem encounter {A B O : Set Square} (aopen : IsOpen A) (bopen : IsOpe
     have mem : x ∈ A ∩ O := h.symm ▸ mem_univ _
     exact Set.disjoint_left.mp apart mem.1 hx
 
-private theorem counter (p : Position) (pb : p.B.Nonempty) (s : Strategy) :
+theorem ct (p : Position) (pb : p.B.Nonempty) (s : Strategy) :
     ∃ t : Strategy, ∀ D : Set Square, D ⊆ separator s t p →
       IsClosed (separator s t p \ D) → IsPreconnected D → D.Subsingleton := by
   classical
-  obtain ⟨U,hu,hbase⟩ := baseSeq
-  let t : Strategy := fun k _ q => (move (U k) (hu k) q).choose
+  obtain ⟨U,hu,hbase⟩ := bs
+  let t : Strategy := fun k _ q => (mv (U k) (hu k) q).choose
   let pos (k : ℕ) := (trace s t p k).2
   let mid (k : ℕ) := (s k (trace s t p k).1 (pos k)).val
   have first (k) : Follows (pos k) (mid k) := (s k _ _).property
   have second (k) : Follows (mid k) (pos (k+1)) := (t k (pos k :: (trace s t p k).1) (mid k)).property
-  have mark (k : ℕ) : Marks (U k) (mid k) (pos (k+1)) :=
-    (move (U k) (hu k) (mid k)).choose_spec
+  have mark (k : ℕ) : M (U k) (mid k) (pos (k+1)) :=
+    (mv (U k) (hu k) (mid k)).choose_spec
   have fa (k : ℕ) : (pos k).A ⊆ interior (pos (k+1)).A :=
     (first k).1.trans (interior_subset.trans (second k).1)
   have fb (k : ℕ) : (pos k).B ⊆ interior (pos (k+1)).B :=
@@ -106,10 +101,9 @@ private theorem counter (p : Position) (pb : p.B.Nonempty) (s : Strategy) :
   let C := (A ∪ B)ᶜ
   have opUnion (S : ℕ → Set Square) (hS : ∀ k, S k ⊆ interior (S (k+1))) :
       IsOpen (⋃ k, S k) := by
-    have eq : (⋃ k, S k) = ⋃ k, interior (S k) := by
-      apply le_antisymm
-      · exact iUnion_subset (fun k => (hS k).trans (subset_iUnion (fun j => interior (S j)) (k+1)))
-      · exact iUnion_mono fun _ => interior_subset
+    have eq : (⋃ k, S k) = ⋃ k, interior (S k) :=
+      le_antisymm (iUnion_subset fun k => (hS k).trans (subset_iUnion (fun j => interior (S j)) (k+1)))
+        (iUnion_mono fun _ => interior_subset)
     rw [eq]; exact isOpen_iUnion fun _ => isOpen_interior
   have oa : IsOpen A := opUnion _ fa
   have ob : IsOpen B := opUnion _ fb
@@ -132,7 +126,7 @@ private theorem counter (p : Position) (pb : p.B.Nonempty) (s : Strategy) :
     · exact xc (Or.inr (mem_iUnion.mpr ⟨k+1,interior_subset ((second k).2 h)⟩))
   obtain ⟨O,ho,ou,hit,barrier⟩ := mark k ⟨x,xu,free⟩
   have wall : frontier O ⊆ B := barrier.trans (subset_iUnion (fun j => (pos j).B) (k+1))
-  obtain ⟨w,hwC,hwO⟩ := encounter oa ob dis bn ho
+  obtain ⟨w,hwC,hwO⟩ := en oa ob dis bn ho
     (hit.mono (inter_subset_inter_left O (subset_iUnion (fun j => (pos j).A) (k+1)))) wall
   have wd : w ∈ D := by
     by_contra no
@@ -149,24 +143,24 @@ private theorem counter (p : Position) (pb : p.B.Nonempty) (s : Strategy) :
     (Set.disjoint_left.mpr (fun _ h h' => h' (subset_closure h))) sep ⟨w,wd,hwO⟩
   exact zo (left hz)
 
-end SeparatorGame295712
 
-open Set OMA.S_mo_295712 SeparatorGame295712 in
+open Set OMA.S_mo_295712 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_295712.main) := by
   intro win
   let mid : unitInterval := ⟨1/2,by constructor <;> norm_num⟩
   let a : Square := (mid,mid)
   have ha : a ∉ border := by
-    have h0 : mid ≠ 0 := fun h => by have := congrArg Subtype.val h; norm_num [mid] at this
-    have h1 : mid ≠ 1 := fun h => by have := congrArg Subtype.val h; norm_num [mid] at this
+    have h0 : mid ≠ 0 := by norm_num [mid, Subtype.ext_iff]
+    have h1 : mid ≠ 1 := by norm_num [mid, Subtype.ext_iff]
     simp [border,a,h0,h1]
-  have closed : IsClosed border :=
-    (isClosed_eq continuous_fst continuous_const).union
+  have closed : IsClosed border := by
+    simp only [border]
+    exact (isClosed_eq continuous_fst continuous_const).union
       ((isClosed_eq continuous_fst continuous_const).union
         ((isClosed_eq continuous_snd continuous_const).union (isClosed_eq continuous_snd continuous_const)))
   let p : Position := ⟨{a},border,isClosed_singleton,closed,Set.disjoint_singleton_left.mpr ha⟩
   obtain ⟨s,hs⟩ := win a p ha rfl Subset.rfl
-  obtain ⟨t,ht⟩ := counter p (show border.Nonempty from ⟨(0,0),Or.inl rfl⟩) s
+  obtain ⟨t,ht⟩ := ct p (show border.Nonempty from ⟨(0,0),Or.inl rfl⟩) s
   obtain ⟨D,hD,_,hc,⟨f,hf,hfD⟩,_⟩ := hs t
   have con : IsPreconnected D := hfD ▸ isPreconnected_range hf.continuous
   have h := ht D hD hc con (hfD ▸ mem_range_self 1) (hfD ▸ mem_range_self (-1))
