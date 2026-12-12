@@ -21,9 +21,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_355217.main := by
       · intro h w
         have hd := defect (fun _ => w) (differentiableAt_const w)
         rw [h (fun _ => w) (differentiableAt_const w), sub_self] at hd
-        exact sub_eq_zero.mp hd.symm
-      · intro h g hg
-        exact sub_eq_zero.mp ((defect g hg).trans (sub_eq_zero.mpr (h (g x))))
+        grind
+      · grind
   · refine ⟨Equiv.neg ℝ, fun y => y + 1, 0, 1, contDiff_id.neg, contDiff_id.neg,
       contDiff_id.add contDiff_const, ?_⟩
     let A : ℝ → ℝ → ℝ →L[ℝ] ℝ := fun _ w => w • ContinuousLinearMap.id ℝ ℝ

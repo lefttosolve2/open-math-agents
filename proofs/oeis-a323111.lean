@@ -21,15 +21,8 @@ lemma mem_compsAux (k : ℕ) : ∀ m l, l ∈ compsAux k m ↔
     intro m l
     simp only [compsAux]
     split_ifs with hm
-    · subst hm
-      simp only [List.mem_singleton, Nat.le_zero, List.length_eq_zero_iff]
-      constructor
-      · rintro rfl; simp
-      · rintro ⟨_, _, h⟩; exact h
-    · simp only [Nat.le_zero, List.length_eq_zero_iff]
-      constructor
-      · intro h; simp at h
-      · rintro ⟨_, hs, hl⟩; subst hl; simp at hs; omega
+    · grind
+    · grind
   | succ k ih =>
     intro m l
     simp only [compsAux]
@@ -41,18 +34,10 @@ lemma mem_compsAux (k : ℕ) : ∀ m l, l ∈ compsAux k m ↔
       · rintro ⟨hp, hs, _⟩
         have := pos_sum_len l hp
         rw [hs] at this
-        exact List.length_eq_zero_iff.mp (by omega)
+        grind
     · simp only [List.mem_flatMap, List.mem_range, List.mem_map, ih]
       constructor
-      · rintro ⟨i, hi, t, ⟨htp, hts, htl⟩, rfl⟩
-        refine ⟨?_, ?_, ?_⟩
-        · intro x hx
-          simp only [List.mem_cons] at hx
-          rcases hx with rfl | hx
-          · omega
-          · exact htp x hx
-        · simp only [List.sum_cons]; omega
-        · simp only [List.length_cons]; omega
+      · grind
       · rintro ⟨hp, hs, hl⟩
         cases l with
         | nil => simp at hs; omega
@@ -103,7 +88,7 @@ lemma a_eq (n : ℕ) : a n = ((CL (2 * n)).filter (fun l => spreadIs l n)).card 
   simp only [List.mem_toFinset, List.mem_filter, Finset.mem_filter, mem_CL,
     mem_compsAux, decide_eq_true_eq]
   constructor
-  · rintro ⟨⟨hp, hs, _⟩, h⟩; exact ⟨⟨hp, hs⟩, h⟩
+  · grind
   · rintro ⟨⟨hp, hs⟩, h⟩
     have := pos_sum_len l hp
     exact ⟨⟨hp, hs, by omega⟩, h⟩
@@ -115,8 +100,8 @@ lemma mem_Pset {m : ℕ} {ps : List ℕ × List ℕ} : ps ∈ Pset m ↔
     (∀ x ∈ ps.1, 0 < x) ∧ (∀ x ∈ ps.2, 0 < x) ∧ ps.1.sum + ps.2.sum = m := by
   simp only [Pset, Finset.mem_biUnion, Finset.mem_range, Finset.mem_product, mem_CL]
   constructor
-  · rintro ⟨j, hj, ⟨h1, h2⟩, h3, h4⟩; exact ⟨h1, h3, by omega⟩
-  · rintro ⟨h1, h2, h3⟩; exact ⟨ps.1.sum, by omega, ⟨h1, rfl⟩, h2, by omega⟩
+  · grind
+  · aesop
 
 lemma card_Pset (m : ℕ) :
     (Pset m).card = ∑ j ∈ Finset.range (m + 1), 2 ^ (j - 1) * 2 ^ (m - j - 1) := by
@@ -126,7 +111,7 @@ lemma card_Pset (m : ℕ) :
     rw [Function.onFun, Finset.disjoint_left]
     intro ps h1 h2
     simp only [Finset.mem_product, mem_CL] at h1 h2
-    exact hij (h1.1.2.symm.trans h2.1.2)
+    omega
 
 lemma sum_eval (k : ℕ) :
     ∑ j ∈ Finset.range (k + 2 + 1), 2 ^ (j - 1) * 2 ^ (k + 2 - j - 1) = (k + 5) * 2 ^ k := by
@@ -148,7 +133,7 @@ lemma mem_D {j : ℕ} {l : List ℕ} : l ∈ D j ↔ (∀ x ∈ l, 2 ≤ x) ∧ 
   simp only [D, Finset.mem_filter, mem_CL]
   constructor
   · rintro ⟨⟨_, h⟩, h2⟩; exact ⟨h2, h⟩
-  · rintro ⟨h2, h⟩; exact ⟨⟨fun x hx => by have := h2 x hx; omega, h⟩, h2⟩
+  · grind
 
 lemma D_sub (j : ℕ) :
     D (j + 2) ⊆ (D j).image (List.cons 2) ∪ (D (j + 1)).image (List.modifyHead (· + 1)) := by
@@ -165,11 +150,7 @@ lemma D_sub (j : ℕ) :
     rcases Nat.lt_or_ge 2 x with h | h
     · right
       refine ⟨(x - 1) :: t, mem_D.mpr ⟨?_, ?_⟩, ?_⟩
-      · intro y hy
-        simp only [List.mem_cons] at hy
-        rcases hy with rfl | hy
-        · omega
-        · exact ht y hy
+      · grind
       · simp only [List.sum_cons]; omega
       · simp only [List.modifyHead_cons]; congr 1; omega
     · left
@@ -260,8 +241,7 @@ lemma upper (n : ℕ) : a n ≤ (Pset (n - 1)).card + (Qset n).card := by
       · right
         exact mem_Qset (fun x hx => by have := hpp x hx; omega)
           (fun x hx => by have := hss x hx; omega) (by show p.sum + s.sum ≤ n; omega)
-    · show p ++ (2 * n - (p.sum + s.sum)) :: s = p ++ A :: s
-      rw [show 2 * n - (p.sum + s.sum) = A by omega]
+    · grind
   calc _ ≤ ((Pset (n - 1) ∪ Qset n).image
         (fun ps => ps.1 ++ (2 * n - (ps.1.sum + ps.2.sum)) :: ps.2)).card :=
         Finset.card_le_card hsub
@@ -298,24 +278,11 @@ lemma lower (n : ℕ) (hn : 2 ≤ n) : (Pset (n - 1)).card ≤ a n + (Qset n).ca
       have le1 : ∀ x ∈ ps.1, x ≤ n - 1 := fun x hx => (List.le_sum_of_mem hx).trans (by omega)
       have le2 : ∀ x ∈ ps.2, x ≤ n - 1 := fun x hx => (List.le_sum_of_mem hx).trans (by omega)
       refine ⟨mem_CL.mpr ⟨?_, ?_⟩, ?_⟩
-      · intro x hx
-        simp only [List.mem_append, List.mem_cons] at hx
-        rcases hx with hx | rfl | hx
-        · exact h1 x hx
-        · omega
-        · exact h2 x hx
-      · simp only [List.sum_append, List.sum_cons]; omega
+      · grind
+      · grind
       · refine ⟨n + 1, by simp, 1, ?_, by omega, ?_⟩
-        · simp only [List.mem_append, List.mem_cons]
-          rcases hg with h | h
-          · exact Or.inl h
-          · exact Or.inr (Or.inr h)
-        · intro x hx
-          simp only [List.mem_append, List.mem_cons] at hx
-          rcases hx with hx | rfl | hx
-          · exact ⟨h1 x hx, by have := le1 x hx; omega⟩
-          · constructor <;> omega
-          · exact ⟨h2 x hx, by have := le2 x hx; omega⟩
+        · grind
+        · grind
     · intro ps hps qs hqs heq
       rw [Finset.mem_coe, Finset.mem_filter, mem_Pset] at hps hqs
       obtain ⟨⟨h1, h2, h3⟩, hg⟩ := hps
@@ -324,7 +291,7 @@ lemma lower (n : ℕ) (hn : 2 ≤ n) : (Pset (n - 1)).card ≤ a n + (Qset n).ca
       have heq' : ps.1 ++ (n + 1) :: ps.2 = qs.1 ++ (n + 1) :: qs.2 := heq
       rw [List.append_cons_inj_of_notMem (fun h => by have := le1 _ h; omega)
         (fun h => by have := le2 _ h; omega)] at heq'
-      exact Prod.ext heq'.1 heq'.2.2
+      grind
   omega
 
 lemma bound (n : ℕ) (hn : 3 ≤ n) :
@@ -341,7 +308,7 @@ lemma bound (n : ℕ) (hn : 3 ≤ n) :
   have hL' : ((k : ℝ) + 5) * 2 ^ k ≤ a (k + 3) + (Qset (k + 3)).card := by exact_mod_cast hL
   have e1 : ((7 : ℝ) / 8) ^ (k + 3) * 2 ^ (k + 3) = (7 / 4) ^ (k + 3) := by
     rw [← mul_pow]; norm_num
-  have h2 : (2 : ℝ) ^ (k + 3) = 8 * 2 ^ k := by rw [pow_add]; norm_num; ring
+  have h2 : (2 : ℝ) ^ (k + 3) = 8 * 2 ^ k := by grind
   have hR : (8 / ((k + 3 : ℕ) : ℝ) + 32 * ((k + 3 : ℕ) : ℝ) * (7 / 8) ^ (k + 3)) *
       (((k + 3 : ℕ) : ℝ) * 2 ^ (k + 3) / 8) =
       2 ^ (k + 3) + 4 * ((k : ℝ) + 3) ^ 2 * (7 / 4) ^ (k + 3) := by
@@ -368,7 +335,7 @@ theorem main' :
       (by rw [abs_lt]; constructor <;> norm_num)).const_mul 32
     have := h1.add h2
     simp only [pow_one, mul_zero, add_zero] at this
-    exact this.congr (fun n => by ring)
+    grind
   unfold IsEquivalent
   rw [Asymptotics.isLittleO_iff]
   intro c hc

@@ -40,13 +40,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_95899.main := by
     exact Nat.mul_pos (by decide) (Finset.prod_pos fun p hp =>
       (Nat.prime_of_mem_primesBelow hp).pos)
   let N := (M + K + 4) * P - 1
-  have hN : N + 1 = (M + K + 4) * P := by
-    have hpos := Nat.mul_pos (show 0 < M + K + 4 by omega) hP
-    dsimp [N]
-    omega
-  have hNlarge : M + K + 4 ≤ N + 1 := by
-    rw [hN]
-    simpa using Nat.mul_le_mul_left (M + K + 4) (show 1 ≤ P by omega)
+  have hN : N + 1 = (M + K + 4) * P := by grind
+  have hNlarge : M + K + 4 ≤ N + 1 := by nlinarith
   have hsub : K.primesBelow ⊆ N.primesBelow := by
     intro p hp
     obtain ⟨hpk, hprime⟩ := Nat.mem_primesBelow.mp hp
@@ -60,14 +55,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_95899.main := by
       rw [hc]
       ring
     rw [hN]
-    exact dvd_mul_of_dvd_right hPdiv _
+    grind
   have hB : B < ∑ p ∈ K.primesBelow, ((1 : ℝ) / p) / 4 := by
     rw [← Finset.sum_div]
     linarith
   have hpair (p : ℕ) (hp : p ∈ K.primesBelow) :
       ((1 : ℝ) / p) / 4 ≤ term N (p * 2) := by
     have hp2 := (Nat.prime_of_mem_primesBelow hp).two_le
-    have hp0 : (0 : ℝ) < p := by exact_mod_cast (show 0 < p by omega)
+    have hp0 : (0 : ℝ) < p := by positivity
     convert lower_term (show 2 ≤ p * 2 by omega) (hdiv p hp) using 1
     push_cast
     field_simp <;> norm_num
@@ -77,7 +72,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_95899.main := by
         apply Finset.sum_le_sum
         intro p hp
         have hp2 := (Nat.prime_of_mem_primesBelow hp).two_le
-        have hp0 : (0 : ℝ) < p := by exact_mod_cast (show 0 < p by omega)
+        have hp0 : (0 : ℝ) < p := by positivity
         refine le_trans ?_ (lower_term hp2 ((dvd_mul_right p 2).trans (hdiv p hp)))
         have hr : ((1 : ℝ) / p) / 4 = 1 / (4 * p) := by field_simp
         rw [hr]

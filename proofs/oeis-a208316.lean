@@ -81,23 +81,15 @@ theorem upEq_cons_succ {n : ℕ} (r : Row) (B : Fin n → Row) (i : Fin n) (j : 
     simp only [UpEq, Fin.exists_fin_succ (n := n), Fin.cons_zero, Fin.cons_succ, Fin.val_zero,
       Fin.val_succ]
     constructor
-    · rintro (⟨h1, h2⟩ | ⟨i', h1, h2⟩)
-      · exact Or.inl ⟨by omega, h2⟩
-      · exact Or.inr ⟨i', by omega, h2⟩
-    · rintro (⟨h1, h2⟩ | ⟨i', h1, h2⟩)
-      · exact Or.inl ⟨by omega, h2⟩
-      · exact Or.inr ⟨i', by omega, h2⟩
+    · simp
+    · simp
   have h' : UpLeftEq (Fin.cons r B : Fin (n + 1) → Row) i.succ j ↔
       (i.val = 0 ∧ ∃ j' : Fin 2, j'.val + 1 = j.val ∧ r j' = B i j) ∨ UpLeftEq B i j := by
     simp only [UpLeftEq, Fin.exists_fin_succ (n := n), Fin.cons_zero, Fin.cons_succ,
       Fin.val_zero, Fin.val_succ]
     constructor
-    · rintro (⟨j', h1, h2, h3⟩ | ⟨i', j', h1, h2, h3⟩)
-      · exact Or.inl ⟨by omega, j', h2, h3⟩
-      · exact Or.inr ⟨i', j', by omega, h2, h3⟩
-    · rintro (⟨h1, j', h2, h3⟩ | ⟨i', j', h1, h2, h3⟩)
-      · exact Or.inl ⟨j', by omega, h2, h3⟩
-      · exact Or.inr ⟨i', j', by omega, h2, h3⟩
+    · simp
+    · simp
   by_cases hi : i.val = 0
   · have h1 : ¬ UpEq B i j := by rintro ⟨i', hi', _⟩; omega
     have h2 : ¬ UpLeftEq B i j := by rintro ⟨i', j', hi', _⟩; omega
@@ -122,7 +114,7 @@ theorem newT_spec (t : ℕ) (r : Row) (h : ∀ j, ∀ v < r j, v.val < t ∨ ∃
   by_cases ht : 3 ≤ t
   · have : t ≤ newT t r := le_max_left _ _
     have := v.isLt
-    exact ⟨fun _ => by omega, fun _ => Or.inl (by omega)⟩
+    omega
   · have key : ∀ t : Fin 3, ∀ r : Row, (∀ j, ∀ v < r j, v.val < t.val ∨ ∃ j' < j, r j' = v) →
         ∀ v : Fin 3, ((v.val < t.val ∨ ∃ j', r j' = v) ↔ v.val < newT t.val r) := by
       decide +kernel
@@ -154,8 +146,7 @@ theorem F_succ (t : ℕ) (p : Option Row) (n : ℕ) :
   refine Finset.sum_congr rfl fun r _ => ?_
   simp only [Fin.consEquiv, Equiv.coe_fn_mk, ext_cons]
   by_cases h : rowOK t p r
-  · rw [if_pos h, F, Finset.card_filter]
-    exact Finset.sum_congr rfl fun B _ => by simp [h]
+  · aesop
   · simp [h]
 
 def cnt : ℕ → ℕ → Option Row → ℕ
@@ -218,8 +209,8 @@ theorem W_zero (n : ℕ) : ∀ t q, 1 ≤ t → t ≤ 3 → W (n + 2) t (some q)
     · exact ih _ _ (newT_ge t r) (newT_le t r h2)
     · rfl
 
-theorem a1 : a 1 = 2 := by rw [a_eq]; decide +kernel
-theorem a2 : a 2 = 13 := by rw [a_eq]; decide +kernel
+theorem a1 : a 1 = 2 := by rfl
+theorem a2 : a 2 = 13 := by rfl
 theorem a3 : a 3 = 113 := by rw [a_eq]; decide +kernel
 theorem a4 : a 4 = 982 := by rw [a_eq]; decide +kernel
 
@@ -286,9 +277,9 @@ theorem closed (m : ℕ) : (a (m + 2) : ℝ) = R (m + 2) ∧ (a (m + 3) : ℝ) =
   | zero =>
     refine ⟨?_, ?_⟩
     · rw [a2, R, eq_div_iff (by positivity)]; push_cast
-      linear_combination (-(2 * Real.sqrt 22)) * hs
+      grind
     · rw [a3, R, eq_div_iff (by positivity)]; push_cast
-      linear_combination (-(34 * Real.sqrt 22)) * hs
+      grind
   | succ m ih =>
     obtain ⟨h1, h2⟩ := ih
     refine ⟨h2, ?_⟩
@@ -304,5 +295,3 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a208316.main := by
   refine ⟨gf, fun n hn => ?_⟩
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
   exact (closed m).1
-
-

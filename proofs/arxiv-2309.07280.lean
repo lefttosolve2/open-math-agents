@@ -22,11 +22,8 @@ theorem radHalf_factorization (r p : ℕ) :
   rw [Finset.sum_apply']
   by_cases hp : p ∈ r.primeFactors
   · rw [Finset.sum_eq_single p]
-    · rw [(Nat.prime_of_mem_primeFactors hp).factorization_pow]
-      simp
-    · intro q hq hqp
-      rw [(Nat.prime_of_mem_primeFactors hq).factorization_pow]
-      simp [Finsupp.single_apply, hqp]
+    · simp_all
+    · simp_all
     · intro h
       exact absurd hp h
   · have h0 : r.factorization p = 0 := by
@@ -46,7 +43,7 @@ theorem dvd_sq_iff (r x : ℕ) (hr : r ≠ 0) : r ∣ x ^ 2 ↔ radHalf r ∣ x 
     ← Nat.factorization_le_iff_dvd (radHalf_pos r).ne' hx.ne']
   simp only [Finsupp.le_def, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
     radHalf_factorization]
-  exact forall_congr' fun p => by omega
+  grind
 
 theorem radHalf_odd (r : ℕ) (hr : Odd r) : Odd (radHalf r) := by
   unfold radHalf
@@ -90,12 +87,8 @@ theorem forward (n : ℕ) (hev : Even n) (d : ℕ) (hd : 0 < d) (hcop : Nat.Copr
     rw [← eq_sub_of_add_eq (show (r : ℚ) + d = n * x1 by exact_mod_cast hsum)] at hEq
     exact_mod_cast hEq
   have hE : r * x2 = d * x1 := by exact_mod_cast hEz
-  have hrpos : 0 < r := Nat.pos_of_ne_zero fun h => by
-    rw [h, zero_mul] at hE
-    exact (Nat.mul_pos hd hx1).ne hE
-  have hrodd : Odd r := by
-    have he : Even (r + d) := by rw [hsum]; exact hev.mul_right x1
-    exact (Nat.even_add'.1 he).2 hdodd
+  have hrpos : 0 < r := Nat.pos_of_ne_zero fun h => by grind
+  have hrodd : Odd r := by grind
   have hrlt : r < 2 * n := by
     obtain ⟨m, hm⟩ := hx1odd
     rcases Nat.eq_zero_or_pos m with h0 | hpos
@@ -113,7 +106,7 @@ theorem forward (n : ℕ) (hev : Even n) (d : ℕ) (hd : 0 < d) (hcop : Nat.Copr
   have hrcop : Nat.Coprime r n := by
     have h1 := Nat.gcd_dvd_left r n
     have h2 := Nat.gcd_dvd_right r n
-    have h3 : Nat.gcd r n ∣ r + d := by rw [hsum]; exact Dvd.dvd.mul_right h2 x1
+    have h3 : Nat.gcd r n ∣ r + d := by grind
     have hg : Nat.gcd r n ∣ d := (Nat.dvd_add_right h1).mp h3
     have h4 := Nat.dvd_gcd h2 hg
     rw [hcop] at h4
@@ -124,9 +117,7 @@ theorem forward (n : ℕ) (hev : Even n) (d : ℕ) (hd : 0 < d) (hcop : Nat.Copr
   have hsq : r ∣ x1 ^ 2 := hrcop.dvd_of_dvd_mul_left hdvd
   have hR : radHalf r ∣ x1 := (dvd_sq_iff r x1 hrpos.ne').mp hsq
   obtain ⟨m, hm⟩ := hR
-  have hmodd : Odd m := by
-    rw [hm] at hx1odd
-    exact Nat.Odd.of_mul_right hx1odd
+  have hmodd : Odd m := by grind
   obtain ⟨t, ht⟩ := hmodd
   refine ⟨r, t, hrodd, hrlt, hrcop, ?_⟩
   have hx1z : (x1 : ℤ) = radHalf r * (1 + 2 * t) := by
@@ -154,24 +145,15 @@ theorem backward (n : ℕ) (hev : Even n) (d : ℕ) (hd : 0 < d) (hcop : Nat.Cop
   have hsq : r ∣ x1 ^ 2 := (dvd_sq_iff r x1 hrpos.ne').mpr (dvd_mul_right _ _)
   obtain ⟨s, hs⟩ := hsq
   have hsz : (x1 : ℤ) ^ 2 = r * s := by exact_mod_cast hs
-  have hEz : (r : ℤ) * (n * s - x1) = d * x1 := by
-    linear_combination (-(n : ℤ)) * hsz + (-(x1 : ℤ)) * hsumz
-  have hpos : (0 : ℤ) < n * s - x1 := by
-    have h1 : (0 : ℤ) < d * x1 := by positivity
-    by_contra hc
-    linarith [mul_nonpos_of_nonneg_of_nonpos (by positivity : (0 : ℤ) ≤ r) (not_lt.1 hc)]
-  have hle' : x1 ≤ n * s := by exact_mod_cast (sub_pos.1 hpos).le
+  have hEz : (r : ℤ) * (n * s - x1) = d * x1 := by grind
+  have hpos : (0 : ℤ) < n * s - x1 := by nlinarith
+  have hle' : x1 ≤ n * s := by omega
   set x2 := n * s - x1 with hx2def
-  have hx2z : (x2 : ℤ) = n * s - x1 := by
-    rw [hx2def, Nat.cast_sub hle']
-    push_cast
-    ring
-  have hE : r * x2 = d * x1 := by
-    have : (r : ℤ) * x2 = d * x1 := by rw [hx2z]; exact hEz
-    exact_mod_cast this
+  have hx2z : (x2 : ℤ) = n * s - x1 := by omega
+  have hE : r * x2 = d * x1 := by grind
   have hx2odd : Odd x2 := by
-    have : Odd (r * x2) := by rw [hE]; exact hdodd.mul hx1odd
-    exact Nat.Odd.of_mul_right this
+    have : Odd (r * x2) := by grind
+    grind
   have hx2 : 0 < x2 := hx2odd.pos
   refine ⟨x1, x2, ⟨hx1odd, ?_, ?_⟩, hx2odd, ?_⟩
   · rw [le_iff n d x1 hd hx1]
@@ -194,4 +176,3 @@ open OMA.Proof_arxiv_2309_07280 in
 theorem OMA.solution : type_of% @OMA.S_arxiv_2309_07280.main := by
   intro n _ hev d hd hcop
   exact ⟨forward n hev d hd hcop, backward n hev d hd hcop⟩
-

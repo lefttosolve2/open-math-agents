@@ -59,18 +59,16 @@ lemma decomp (v : List ℕ) (j : ℕ) (hj : j < (S v).length) :
     · refine ⟨0, j, by simp, by simpa using hsmall, ?_, ?_⟩
       · rw [List.take_append_of_le_length hsmall.le]
         simp [S]
-      · simp [List.getD_eq_getElem?_getD, List.getElem?_append_left hsmall]
+      · grind
     · push Not at hsmall
       obtain ⟨j', rfl⟩ : ∃ j', j = (sigma y).length + j' := ⟨j - (sigma y).length, by omega⟩
-      have hj' : j' < (S v).length := by rw [List.length_append] at hj; omega
+      have hj' : j' < (S v).length := by grind
       obtain ⟨m, r, h1, h2, h3, h4⟩ := ih j' hj'
       refine ⟨m + 1, r, by simp; omega, by simpa using h2, ?_, ?_⟩
       · rw [List.take_append, List.take_of_length_le (l := sigma y) (by omega),
           Nat.add_sub_cancel_left, h3]
         simp [S_cons, List.append_assoc]
-      · rw [List.getD_eq_getElem?_getD, List.getElem?_append_right (by omega),
-          Nat.add_sub_cancel_left, ← List.getD_eq_getElem?_getD, h4]
-        simp
+      · grind
 
 lemma length_S (v : List ℕ) : 2 * v.length ≤ (S v).length := by
   have := (counts_S v).2
@@ -118,12 +116,9 @@ lemma T_iff {i K : ℕ} (h1 : 1 ≤ i) (hK : i < (iter K).length) :
   rw [A_eq (i := i + 1) (K := K) (by omega) (by omega), A_eq (K := K) h1 (by omega),
     Nat.add_sub_cancel, sub_eq_zero, Nat.cast_inj, eq_comm]
 
-lemma getD_app (l₁ l₂ : List ℕ) (i : ℕ) : (l₁ ++ l₂).getD (l₁.length + i) 0 = l₂.getD i 0 := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_append_right (by omega), Nat.add_sub_cancel_left,
-    ← List.getD_eq_getElem?_getD]
+lemma getD_app (l₁ l₂ : List ℕ) (i : ℕ) : (l₁ ++ l₂).getD (l₁.length + i) 0 = l₂.getD i 0 := by grind
 
-lemma getD_take_lt (l : List ℕ) {N i : ℕ} (h : i < N) : (l.take N).getD i 0 = l.getD i 0 := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_take_of_lt h]
+lemma getD_take_lt (l : List ℕ) {N i : ℕ} (h : i < N) : (l.take N).getD i 0 = l.getD i 0 := by grind
 
 /-! ### Counting equal neighbours -/
 
@@ -169,8 +164,8 @@ lemma count_eq (K : ℕ) : ∀ N, N ≤ (iter K).length →
       have hT := T_iff (i := N + 1) (K := K) (by omega) (by omega)
       simp only [Nat.add_sub_cancel] at hT
       by_cases hc : (iter K).getD N 0 = (iter K).getD (N + 1) 0
-      · rw [if_pos hc, if_pos ⟨by omega, hT.mpr hc⟩]
-      · rw [if_neg hc, if_neg (fun h => hc (hT.mp h.2))]
+      · grind
+      · grind
 
 lemma S_head (u t : List ℕ) : ∃ t', S u ++ 0 :: t = 0 :: t' := by
   cases u with
@@ -178,7 +173,7 @@ lemma S_head (u t : List ℕ) : ∃ t', S u ++ 0 :: t = 0 :: t' := by
   | cons y u =>
     rw [S_cons]
     by_cases hy : y = 0
-    · subst hy; exact ⟨1 :: (S u ++ 0 :: t), by simp [sigma]⟩
+    · aesop
     · rw [sigma_ne hy]; exact ⟨0 :: 1 :: 1 :: (S u ++ 0 :: t), by simp⟩
 
 lemma eqc_S (u t : List ℕ) :
@@ -210,8 +205,7 @@ lemma S_last (u : List ℕ) (hu : u ≠ []) : ∃ s, S u = s ++ [1] := by
       by_cases hy : y = 0
       · subst hy; exact ⟨[0], by simp [sigma, S]⟩
       · rw [sigma_ne hy]; exact ⟨[0, 0, 1], by simp [S]⟩
-    · obtain ⟨s, hs⟩ := ih hu'
-      exact ⟨sigma y ++ s, by rw [hs, List.append_assoc]⟩
+    · grind
 
 /-! ### Balance of prefixes -/
 
@@ -231,7 +225,7 @@ lemma bal (v : List ℕ) (j : ℕ) (hj : j < (S v).length) :
     interval_cases r <;> simp [sigma] at hlen ⊢ <;> omega
   · rw [sigma_ne hz] at hr hlen ⊢
     simp only [List.length_cons, List.length_nil] at hr
-    interval_cases r <;> simp at hlen ⊢ <;> omega
+    grind
 
 /-! ### Infinitely many positions -/
 
@@ -248,8 +242,7 @@ lemma infinite_T : {i | 1 ≤ i ∧ A284793 i = 0}.Infinite := by
     simp [S, sigma]
   have hslen : s.length + 1 = (iter (B + 1)).length := by rw [hV]; simp
   have hSs := length_S s
-  have hWlen : (S s).length + 1 < (iter (B + 2)).length := by
-    rw [hW, List.length_append]; simp
+  have hWlen : (S s).length + 1 < (iter (B + 2)).length := by grind
   have hmem : 1 ≤ (S s).length + 1 ∧ A284793 ((S s).length + 1) = 0 := by
     refine ⟨by omega, (T_iff (K := B + 2) (by omega) hWlen).mpr ?_⟩
     rw [Nat.add_sub_cancel, hW]
@@ -293,10 +286,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a284795.main := by
       simp [S] at hplen
       omega
     obtain ⟨s, hs⟩ := S_last (V.take m) hm0
-    have hsl : s.length + 1 = p := by
-      have := congrArg List.length hs
-      simp only [List.length_append, List.length_cons, List.length_nil] at this
-      omega
+    have hsl : s.length + 1 = p := by grind
     have h1 : (S V).getD (p - 1) 0 = 1 := by
       rw [← getD_take_lt (S V) (N := p) (by omega), htake, hs, List.take_zero, List.append_nil,
         show p - 1 = s.length + 0 by omega, getD_app]
@@ -308,7 +298,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a284795.main := by
       · rw [hz]; rfl
       · rw [sigma_ne hz]; rfl
     rw [h1, h2] at hT
-    exact absurd hT (by norm_num)
+    omega
   have hprev : (S V).getD (p - 1) 0 = (sigma (V.getD m 0)).getD (r - 1) 0 := by
     rw [← getD_take_lt (S V) (N := p) (by omega), htake, List.getD_eq_getElem?_getD,
       List.getElem?_append_right (by omega), List.getElem?_take_of_lt (by omega),

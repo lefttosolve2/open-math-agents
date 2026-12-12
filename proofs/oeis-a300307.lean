@@ -77,8 +77,8 @@ lemma unif : ∀ (j : ℕ) (S : Finset ℕ),
           rw [e, pow_succ]; exact mul_dvd_mul_iff_left h2
         rw [if_pos (Dvd.intro m hm.symm)]
         by_cases hm2 : (2 : ℤ) ∣ m
-        · rw [if_pos (d1.2 hm2), if_neg (fun h' => by have := d2.1 h'; omega)]
-        · rw [if_neg (fun h' => hm2 (d1.1 h')), if_pos (d2.2 (by omega))]
+        · grind
+        · grind
       · have n1 : ¬ (2 : ℤ) ^ (j + 1) ∣ x - c := fun h' =>
           h (Dvd.dvd.trans (pow_dvd_pow 2 (Nat.le_succ j)) h')
         have n2 : ¬ (2 : ℤ) ^ (j + 1) ∣ 2 ^ j * (2 * t + 1) + x - c := by
@@ -90,11 +90,10 @@ lemma unif : ∀ (j : ℕ) (S : Finset ℕ),
           have h5 := dvd_sub h3 h4
           have e : (2 : ℤ) ^ j * (2 * t + 1) + x - c - 2 ^ j * (2 * t + 1) = x - c := by ring
           rwa [e] at h5
-        rw [if_neg n1, if_neg n2, if_neg h]
+        grind
     rw [insert_erase haS] at key
     rw [key, pow_succ, ← mul_assoc, hIH]
-    have hcard : S.card = (S.erase a).card + 1 := by
-      rw [card_erase_of_mem haS]; have := card_pos.2 ⟨a, haS⟩; omega
+    have hcard : S.card = (S.erase a).card + 1 := by grind
     rw [hcard, pow_succ]
 
 lemma tri_sum (N : ℕ) : 6 * ∑ k ∈ Icc 1 N, (k * (k + 1) / 2) = N * (N + 1) * (N + 2) := by
@@ -127,9 +126,7 @@ theorem main' (n : ℕ) (hn : 0 < n) : a (2 ^ n) = 2 ^ (2 ^ n - n) := by
       ∑ k ∈ Icc 1 N, (if k ∈ A then (-1 : ℤ) else 1) * ((k * (k + 1) / 2 : ℕ) : ℤ)
         = 2 * (h : ℤ) - 2 * ∑ k ∈ A, w k := by
     intro A hA
-    have hsub : A ⊆ Icc 1 N := fun x hx => by
-      have := mem_Icc.1 (mem_powerset.1 hA hx)
-      exact mem_Icc.2 ⟨by omega, this.2⟩
+    have hsub : A ⊆ Icc 1 N := fun x hx => by grind
     have e : ∑ k ∈ Icc 1 N, (if k ∈ A then (-1 : ℤ) else 1) * ((k * (k + 1) / 2 : ℕ) : ℤ)
         = ∑ k ∈ Icc 1 N, w k - 2 * ∑ k ∈ Icc 1 N, (if k ∈ A then w k else 0) := by
       rw [mul_sum, ← sum_sub_distrib]
@@ -138,7 +135,7 @@ theorem main' (n : ℕ) (hn : 0 < n) : a (2 ^ n) = 2 ^ (2 ^ n - n) := by
       unfold w
       split_ifs <;> ring
     rw [e, hhz, sum_ite_mem, inter_eq_right.2 hsub]
-  have hNc : (N : ℤ) = 2 * 2 ^ (n - 1) := by rw [hM, hMp]; push_cast; ring
+  have hNc : (N : ℤ) = 2 * 2 ^ (n - 1) := by grind
   have hcnt : a N = cnt (n - 1) (Icc 2 N) h := by
     unfold a cnt
     congr 1
@@ -149,13 +146,12 @@ theorem main' (n : ℕ) (hn : 0 < n) : a (2 ^ n) = 2 ^ (2 ^ n - n) := by
   have hH : ∀ i < n - 1, ∃ b ∈ Icc 2 N, ∃ t : ℤ, w b = 2 ^ i * (2 * t + 1) := by
     intro i hi
     refine ⟨2 ^ (i + 1), mem_Icc.2 ⟨?_, ?_⟩, 2 ^ i, ?_⟩
-    · have : 2 ^ 1 ≤ 2 ^ (i + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-      simpa using this
+    · grind
     · rw [← hN]; exact Nat.pow_le_pow_right (by norm_num) (by omega)
     · unfold w
       have e : 2 ^ (i + 1) * (2 ^ (i + 1) + 1) / 2 = 2 ^ i * (2 * 2 ^ i + 1) := by
         have : 2 ^ (i + 1) * (2 ^ (i + 1) + 1) = 2 * (2 ^ i * (2 * 2 ^ i + 1)) := by ring
-        rw [this, Nat.mul_div_cancel_left _ (by norm_num)]
+        omega
       rw [e]; push_cast; ring
   have hU := unif (n - 1) (Icc 2 N) hH h
   rw [← hcnt, Nat.card_Icc] at hU
