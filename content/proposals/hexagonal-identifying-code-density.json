@@ -1,0 +1,23 @@
+{
+  "id": "hexagonal-identifying-code-density",
+  "title": "Minimum identifying-code density of the hexagonal grid",
+  "statement": "Let $G$ have vertices $(i,j)\\in\\mathbb Z^2$, horizontal neighbors $(i-1,j),(i+1,j)$, and a vertical neighbor $(i,j+(-1)^{i+j})$. This is the infinite hexagonal grid $6^3$. For a graph $G$, write $N[v]=\\{v\\}\\cup\\{u:u\\sim v\\}$. A set $C\\subseteq V(G)$ is an identifying code if $C\\cap N[v]$ is nonempty for every vertex $v$, and $C\\cap N[v]\\ne C\\cap N[w]$ whenever $v\\ne w$. For each vertex $o$, let $B_r(o)$ be the graph-distance ball. Define $\\rho^*(G)=\\inf_{C\\text{ identifying}}\\inf_{o\\in V(G)}\\limsup_{r\\to\\infty}|C\\cap B_r(o)|/|B_r(o)|$. Determine $\\rho^*(G)$.",
+  "why_open": "Sampaio (arXiv:2610.32192v4) lists this problem as open. The upper bound 53/126 is from Salo and Torm\u00e4 (DOI 10.3233/FI-242186); Tsujimura (DOI 10.5281/zenodo.24136377) gives lower bound 1427623/3410330. The linked AI-assisted preprint reports lower bound 41094989009/98155651209, which is strictly below the upper bound. It has not undergone peer review. Its finite fixed-exterior exclusion does not prove global optimality. Sampaio, Sobral and Wakabayashi (2024, DOI 10.1051/ro/2024046) determine the exact densities of infinite hexagonal strips with two through five rows, not the unrestricted plane. Salo and Torma (arXiv:2303.00557v4, Sections 3-4) provide a symbolic-dynamics framework and periodic-configuration algorithms; their upper bound is not an exact unrestricted optimum.",
+  "references": [
+    "https://arxiv.org/abs/2610.32192v4",
+    "https://github.com/TimurAutomation/identifying-codes-archimedean/releases/tag/v1.0.0",
+    "https://doi.org/10.5281/zenodo.24136377",
+    "https://doi.org/10.3233/FI-242186",
+    "https://doi.org/10.1051/ro/2024046",
+    "https://arxiv.org/html/2303.00557v4"
+  ],
+  "fields": [
+    "Graph Theory",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Rudini Sampaio"
+  ],
+  "year": 2026,
+  "proposer": "TimurAutomation"
+}
