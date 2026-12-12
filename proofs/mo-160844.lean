@@ -22,7 +22,7 @@ private lemma integral_exp_two_pi_I_mul_int (L : ℝ) (hL : 0 < L) (k : ℤ) :
     simp [intervalIntegral.integral_const]
   · rw [if_neg hk]
     set a : ℂ := 2 * Real.pi * Complex.I * (k : ℂ) / (L : ℂ)
-    have hL_ne : (L : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hL.ne'
+    have hL_ne := Complex.ofReal_ne_zero.mpr hL.ne'
     have hk_ne : (k : ℂ) ≠ 0 := Int.cast_ne_zero.mpr hk
     have ha : a ≠ 0 := by
       refine div_ne_zero ?_ hL_ne
@@ -99,7 +99,7 @@ private lemma root_of_unity_orthogonality (N : ℕ) (hN : 0 < N) (k : ℤ) :
                 = 2 * Real.pi * Complex.I * (k : ℂ) / (N : ℂ) := by ring
             _ = (q : ℂ) * (2 * Real.pi * Complex.I) := hq
             _ = (2 * Real.pi * Complex.I) * (q : ℂ) := by ring
-        have h2 : (k : ℂ) / (N : ℂ) = (q : ℂ) := mul_left_cancel₀ h2piI h1
+        have h2 := mul_left_cancel₀ h2piI h1
         exact ((div_eq_iff hN_ne).mp h2).trans (mul_comm _ _)
       have hk_int : k = (N : ℤ) * q := by
         exact_mod_cast hk_eq
@@ -151,7 +151,7 @@ private lemma cft1D_fourierEval1D {L : ℝ} (hL : 0 < L) {c : ℤ → ℂ}
     (hc : Summable (fun m => ‖c m‖)) (ξ : ℤ) :
     cft1D L (fourierEval1D L c) ξ = c ξ := by
   unfold cft1D fourierEval1D
-  have hL_ne : (L : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hL.ne'
+  have hL_ne := Complex.ofReal_ne_zero.mpr hL.ne'
   have hmul : ∀ x : ℝ,
       (∑' m : ℤ, c m * Complex.exp (2 * Real.pi * Complex.I * (m : ℂ) * (x : ℂ) / (L : ℂ))) *
         Complex.exp (-2 * Real.pi * Complex.I * (ξ : ℂ) * (x : ℂ) / (L : ℂ)) =
@@ -197,7 +197,7 @@ private lemma cft2D_fourierEval2D {L : ℝ} (hL : 0 < L) {c : ℤ × ℤ → ℂ
     (hc : Summable (fun m => ‖c m‖)) (ξ : ℤ × ℤ) :
     cft2D L (fourierEval2D L c) ξ = c ξ := by
   unfold cft2D fourierEval2D
-  have hL_ne : (L : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hL.ne'
+  have hL_ne := Complex.ofReal_ne_zero.mpr hL.ne'
   have hinner : ∀ x : ℝ,
       (∫ y in (0 : ℝ)..L,
         (∑' m : ℤ × ℤ, c m * Complex.exp
@@ -306,7 +306,7 @@ private lemma dft1D_fourierEval1D {L : ℝ} (hL : 0 < L) {N : ℕ} (hN : 0 < N)
     {c : ℤ → ℂ} (hc : Summable (fun m => ‖c m‖)) (ξ : ℤ) :
     dft1D L N (fourierEval1D L c) ξ = ∑' j : ℤ, c (ξ + (N : ℤ) * j) := by
   unfold dft1D fourierEval1D
-  have hL_ne : (L : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hL.ne'
+  have hL_ne := Complex.ofReal_ne_zero.mpr hL.ne'
   have hterm : ∀ r : ℕ,
       (∑' m : ℤ, c m * Complex.exp
         (2 * Real.pi * Complex.I * (m : ℂ) * (((r : ℝ) * L / (N : ℝ) : ℝ) : ℂ) / (L : ℂ))) *
@@ -361,7 +361,7 @@ private lemma dft2D_fourierEval2D {L : ℝ} (hL : 0 < L) {N : ℕ} (hN : 0 < N)
     dft2D L N (fourierEval2D L c) ξ =
       ∑' j : ℤ × ℤ, c (ξ.1 + (N : ℤ) * j.1, ξ.2 + (N : ℤ) * j.2) := by
   unfold dft2D fourierEval2D
-  have hL_ne : (L : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hL.ne'
+  have hL_ne := Complex.ofReal_ne_zero.mpr hL.ne'
   have hterm : ∀ r₁ r₂ : ℕ,
       (∑' m : ℤ × ℤ, c m * Complex.exp
         (2 * Real.pi * Complex.I *
@@ -512,7 +512,7 @@ private lemma tsum_cauchy_schwarz_sq {ι : Type*} {a b : ι → ℝ}
     (ha0 : ∀ i, 0 ≤ a i) (hb0 : ∀ i, 0 ≤ b i)
     (ha : Summable (fun i => a i ^ 2)) (hb : Summable (fun i => b i ^ 2)) :
     (∑' i, a i * b i) ^ 2 ≤ (∑' i, a i ^ 2) * (∑' i, b i ^ 2) := by
-  have hab : Summable (fun i => a i * b i) := tsum_mul_summable ha0 hb0 ha hb
+  have hab := tsum_mul_summable ha0 hb0 ha hb
   have hA0 : 0 ≤ ∑' i, a i ^ 2 := tsum_nonneg (fun i => sq_nonneg (a i))
   have hB0 : 0 ≤ ∑' i, b i ^ 2 := tsum_nonneg (fun i => sq_nonneg (b i))
   have hle_sqrt : ∑' i, a i * b i ≤ Real.sqrt ((∑' i, a i ^ 2) * (∑' i, b i ^ 2)) := by
@@ -539,7 +539,7 @@ private lemma summable_and_tsum_zero_ite {α : Type*} [Zero α] [DecidableEq α]
     (∑' x : α, if x = 0 then (0 : ℝ) else f x) = ∑' b : β, f (e b).1 := by
   let g : α → ℝ := fun x => if x = 0 then 0 else f x
   let i : β → α := fun b => (e b).1
-  have hi : Function.Injective i := Subtype.val_injective.comp e.injective
+  have hi := Subtype.val_injective.comp e.injective
   have hzero : ∀ x ∉ Set.range i, g x = 0 := by
     intro x hx
     by_cases hx0 : x = 0
@@ -552,12 +552,12 @@ private lemma summable_and_tsum_zero_ite {α : Type*} [Zero α] [DecidableEq α]
   have hhas : HasSum (fun b => g (i b)) (∑' b, f (e b).1) := by
     rw [hcomp]
     exact hf.hasSum
-  have hhas_g : HasSum g (∑' b, f (e b).1) := (hi.hasSum_iff hzero).mp hhas
+  have hhas_g := (hi.hasSum_iff hzero).mp hhas
   exact ⟨hhas_g.summable, hhas_g.tsum_eq⟩
 
 private lemma summable_realZeta {s : ℝ} (hs : 1 < s) :
     Summable (fun n : ℕ => ((n + 1 : ℝ)) ^ (-s)) := by
-  have h1 : Summable (fun n : ℕ => ((n : ℝ) ^ s)⁻¹) := Real.summable_nat_rpow_inv.mpr hs
+  have h1 := Real.summable_nat_rpow_inv.mpr hs
   have h2 : Summable (fun n : ℕ => (((n + 1 : ℕ) : ℝ) ^ s)⁻¹) :=
     (summable_nat_add_iff 1).mpr h1
   refine h2.congr fun n => ?_
@@ -755,7 +755,7 @@ private noncomputable def sigmaShellEquivInt2DNeZero :
   left_inv x := by
     rcases x with ⟨n, ⟨j, hj⟩⟩
     dsimp only
-    have hmax : max j.1.natAbs j.2.natAbs = n + 1 := (mem_shell2D_iff n j).mp hj
+    have hmax := (mem_shell2D_iff n j).mp hj
     have hidx : max j.1.natAbs j.2.natAbs - 1 = n := by omega
     have hheq : ∀ {a b : ℕ} (hab : a = b) (ha : j ∈ shell2D a) (hb : j ∈ shell2D b),
         (⟨j, ha⟩ : {y : ℤ × ℤ // y ∈ shell2D a}) ≍ (⟨j, hb⟩ : {y : ℤ × ℤ // y ∈ shell2D b}) := by
@@ -775,7 +775,7 @@ private lemma summable_and_tsum_inv_rpow_max_2D_ne_zero {s : ℝ} (hs : 2 < s) :
         ((n + 1 : ℝ)) ^ (-s) := by
     intro n ⟨j, hj⟩
     simp only [sigmaShellEquivInt2DNeZero, Equiv.coe_fn_mk]
-    have hmax : max j.1.natAbs j.2.natAbs = n + 1 := (mem_shell2D_iff n j).mp hj
+    have hmax := (mem_shell2D_iff n j).mp hj
     congr 1
     rw [abs_int_eq_natAbs_cast, abs_int_eq_natAbs_cast, ← Nat.cast_max, hmax]
     push_cast
@@ -958,7 +958,7 @@ private lemma summable_norm_of_sobolev1D {k : ℝ} (hk : 1 / 2 < k) {c : ℤ →
     · rw [mul_pow, ← Real.rpow_natCast, ← Real.rpow_mul (abs_nonneg _)]
       have hexp : k * ((2 : ℕ) : ℝ) = 2 * k := by push_cast; ring
       rw [hexp]
-  have hmul : Summable (fun m => a m * b m) := tsum_mul_summable ha0 hb0 ha2 hb2
+  have hmul := tsum_mul_summable ha0 hb0 ha2 hb2
   have hzero : Summable (fun m : ℤ => if m = 0 then ‖c 0‖ else 0) :=
     summable_of_ne_finset_zero (s := {0}) (fun m hm => by simp at hm; simp [hm])
   refine (hmul.add hzero).congr fun m => ?_
@@ -1002,7 +1002,7 @@ private lemma summable_norm_of_sobolev2D {k : ℝ} (hk : 1 < k) {c : ℤ × ℤ 
     · rw [mul_pow, ← Real.rpow_natCast, ← Real.rpow_mul (euclidNorm2D_nonneg _)]
       have hexp : k * ((2 : ℕ) : ℝ) = 2 * k := by push_cast; ring
       rw [hexp]
-  have hmul : Summable (fun m => a m * b m) := tsum_mul_summable ha0 hb0 ha2 hb2
+  have hmul := tsum_mul_summable ha0 hb0 ha2 hb2
   have hzero : Summable (fun m : ℤ × ℤ => if m = 0 then ‖c 0‖ else 0) :=
     summable_of_ne_finset_zero (s := {0}) (fun m hm => by simp at hm; simp [hm])
   refine (hmul.add hzero).congr fun m => ?_
@@ -1263,8 +1263,7 @@ private lemma pointwise_sq_bound_1D {L k : ℝ} {c : ℤ → ℂ} {M : ℕ}
     split_ifs
     · simp
     · exact le_rfl
-  have htri : ‖∑' j : ℤ, if j = 0 then (0 : ℂ) else c (ξ + ((2 * M : ℕ) : ℤ) * j)‖ ≤
-      ∑' j : ℤ, if j = 0 then (0 : ℝ) else ‖c (ξ + (2 * M : ℤ) * j)‖ := by
+  have htri := by
     calc
       ‖∑' j : ℤ, if j = 0 then (0 : ℂ) else c (ξ + ((2 * M : ℕ) : ℤ) * j)‖
           ≤ ∑' j : ℤ, ‖if j = 0 then (0 : ℂ) else c (ξ + ((2 * M : ℕ) : ℤ) * j)‖ :=
@@ -1328,6 +1327,25 @@ private lemma pointwise_sq_bound_1D {L k : ℝ} {c : ℤ → ℂ} {M : ℕ}
             (|((ξ + (2 * M : ℤ) * j : ℤ) : ℝ)|) ^ (2 * k) * ‖c (ξ + (2 * M : ℤ) * j)‖ ^ 2) := by
           rw [hb2_eq]
 
+private lemma two_pow_fac {M : ℕ} {k : ℝ} :
+    (2 : ℝ) ^ (2 * k) * ((2 * M : ℝ)) ^ (-2 * k) = (M : ℝ) ^ (-2 * k) := by
+  rw [Real.mul_rpow (by positivity : (0 : ℝ) ≤ 2) (by positivity : (0 : ℝ) ≤ (M : ℝ))]
+  have h2pow : (2 : ℝ) ^ (2 * k) * (2 : ℝ) ^ (-2 * k) = 1 := by
+    rw [← Real.rpow_add (by positivity : (0 : ℝ) < 2)]; simp
+  calc
+    (2 : ℝ) ^ (2 * k) * ((2 : ℝ) ^ (-2 * k) * (M : ℝ) ^ (-2 * k))
+        = ((2 : ℝ) ^ (2 * k) * (2 : ℝ) ^ (-2 * k)) * (M : ℝ) ^ (-2 * k) := by ring
+    _ = (M : ℝ) ^ (-2 * k) := by rw [h2pow, one_mul]
+
+private lemma rpow_mul_neg_cancel {x : ℝ} (hx : 0 < x) (k : ℝ) :
+    x ^ k * x ^ (-k) = 1 := by
+  rw [← Real.rpow_add hx]; simp
+
+private lemma rpow_neg_two_mul {x : ℝ} (hx : 0 ≤ x) (k : ℝ) :
+    x ^ (-2 * k) = (x ^ (-k)) ^ 2 := by
+  rw [← Real.rpow_natCast, ← Real.rpow_mul hx]
+  congr 1; push_cast; ring
+
 private lemma trunc_bound_1D {k : ℝ} {c : ℤ → ℂ} {M : ℕ}
     (hk : 1 / 2 < k) (hM : 0 < M)
     (hc : Summable (fun m : ℤ => (|(m : ℝ)|) ^ (2 * k) * ‖c m‖ ^ 2)) :
@@ -1337,15 +1355,7 @@ private lemma trunc_bound_1D {k : ℝ} {c : ℤ → ℂ} {M : ℕ}
       if m ∈ freqGrid1D M then (0 : ℝ) else (|(m : ℝ)|) ^ (2 * k) * ‖c m‖ ^ 2) :=
     Summable.of_nonneg_of_le (fun m => by split_ifs <;> positivity)
       (fun m => by split_ifs <;> [positivity; exact le_rfl]) hc
-  have hfac_eq : (2 : ℝ) ^ (2 * k) * ((2 * M : ℝ)) ^ (-2 * k) = (M : ℝ) ^ (-2 * k) := by
-    rw [Real.mul_rpow (by positivity : (0 : ℝ) ≤ 2) (by positivity : (0 : ℝ) ≤ (M : ℝ))]
-    have h2pow : (2 : ℝ) ^ (2 * k) * (2 : ℝ) ^ (-2 * k) = 1 := by
-      rw [← Real.rpow_add (by positivity : (0 : ℝ) < 2)]; simp
-    calc
-      (2 : ℝ) ^ (2 * k) * ((2 : ℝ) ^ (-2 * k) * (M : ℝ) ^ (-2 * k))
-          = ((2 : ℝ) ^ (2 * k) * (2 : ℝ) ^ (-2 * k)) * (M : ℝ) ^ (-2 * k) := by ring
-      _ = (M : ℝ) ^ (-2 * k) := by rw [h2pow, one_mul]
-  rw [hfac_eq, sobolevTailSq1D, ← tsum_mul_left]
+  rw [two_pow_fac, sobolevTailSq1D, ← tsum_mul_left]
   have hle_m : ∀ m : ℤ,
       (if m ∈ freqGrid1D M then (0 : ℝ) else ‖c m‖ ^ 2) ≤
         (M : ℝ) ^ (-2 * k) *
@@ -1407,45 +1417,29 @@ private lemma sobolev_bounds_1D {L k : ℝ} {c : ℤ → ℂ}
       (fun M : ℕ => ((2 * M : ℝ)) ^ k * Real.sqrt (∑ ξ ∈ freqGrid1D M,
         ‖dft1D L (2 * M) (fourierEval1D L c) ξ - cft1D L (fourierEval1D L c) ξ‖ ^ 2))
       Filter.atTop (nhds 0) := by
-  have hc_norm : Summable (fun m : ℤ => ‖c m‖) := summable_norm_of_sobolev1D hk hc
   have hmain_M : ∀ M : ℕ, 0 < M →
       (∑ ξ ∈ freqGrid1D M,
-          ‖dft1D L (2 * M) (fourierEval1D L c) ξ - cft1D L (fourierEval1D L c) ξ‖ ^ 2 ≤
-        aliasConst1D k * ((2 * M : ℝ)) ^ (-2 * k) * sobolevTailSq1D M k c) ∧
-      (sobolevTailSq1D M k c ≤ sobolevSeminormSq1D k c) ∧
-      (Real.sqrt (∑ ξ ∈ freqGrid1D M,
           ‖dft1D L (2 * M) (fourierEval1D L c) ξ - cft1D L (fourierEval1D L c) ξ‖ ^ 2) ≤
-        Real.sqrt (aliasConst1D k) * ((2 * M : ℝ)) ^ (-k) *
-          Real.sqrt (sobolevSeminormSq1D k c)) ∧
-      ((∑ ξ ∈ freqGrid1D M,
-          ‖dft1D L (2 * M) (fourierEval1D L c) ξ - cft1D L (fourierEval1D L c) ξ‖ ^ 2) +
-        (∑' m : ℤ, if m ∈ freqGrid1D M then 0 else ‖c m‖ ^ 2) ≤
-        (aliasConst1D k + (2 : ℝ) ^ (2 * k)) * ((2 * M : ℝ)) ^ (-2 * k) *
-          sobolevTailSq1D M k c) ∧
-      (∀ ξ ∈ freqGrid1D M,
-        ‖dft1D L (2 * M) (fourierEval1D L c) ξ - cft1D L (fourierEval1D L c) ξ‖ ≤
-          Real.sqrt (aliasConst1D k) * ((2 * M : ℝ)) ^ (-k) *
-            Real.sqrt (sobolevSeminormSq1D k c)) := by
+        aliasConst1D k * ((2 * M : ℝ)) ^ (-2 * k) * sobolevTailSq1D M k c := by
     intro M hM
     have h2M_rpos : (0 : ℝ) < (2 * M : ℝ) := by positivity
-    have hl2_tail :
-        (∑ ξ ∈ freqGrid1D M,
-            ‖dft1D L (2 * M) (fourierEval1D L c) ξ - cft1D L (fourierEval1D L c) ξ‖ ^ 2) ≤
-          aliasConst1D k * ((2 * M : ℝ)) ^ (-2 * k) * sobolevTailSq1D M k c := by
-      calc
-        (∑ ξ ∈ freqGrid1D M,
-            ‖dft1D L (2 * M) (fourierEval1D L c) ξ - cft1D L (fourierEval1D L c) ξ‖ ^ 2)
-            ≤ ∑ ξ ∈ freqGrid1D M, (aliasConst1D k * ((2 * M : ℝ)) ^ (-2 * k)) *
-                (∑' j : ℤ, if j = 0 then (0 : ℝ) else
-                  (|((ξ + (2 * M : ℤ) * j : ℤ) : ℝ)|) ^ (2 * k) * ‖c (ξ + (2 * M : ℤ) * j)‖ ^ 2) :=
-              Finset.sum_le_sum (fun ξ hξ => pointwise_sq_bound_1D hL hk hM hc hc_norm hξ)
-        _ = (aliasConst1D k * ((2 * M : ℝ)) ^ (-2 * k)) *
-              ∑ ξ ∈ freqGrid1D M, ∑' j : ℤ, if j = 0 then (0 : ℝ) else
-                (|((ξ + (2 * M : ℤ) * j : ℤ) : ℝ)|) ^ (2 * k) * ‖c (ξ + (2 * M : ℤ) * j)‖ ^ 2 := by
-              rw [← Finset.mul_sum]
-        _ = aliasConst1D k * ((2 * M : ℝ)) ^ (-2 * k) * sobolevTailSq1D M k c := by
-              rw [sum_tsum_residue_1D hM hc]
-              rfl
+    calc
+      (∑ ξ ∈ freqGrid1D M,
+          ‖dft1D L (2 * M) (fourierEval1D L c) ξ - cft1D L (fourierEval1D L c) ξ‖ ^ 2)
+          ≤ ∑ ξ ∈ freqGrid1D M, (aliasConst1D k * ((2 * M : ℝ)) ^ (-2 * k)) *
+              (∑' j : ℤ, if j = 0 then (0 : ℝ) else
+                (|((ξ + (2 * M : ℤ) * j : ℤ) : ℝ)|) ^ (2 * k) * ‖c (ξ + (2 * M : ℤ) * j)‖ ^ 2) :=
+            Finset.sum_le_sum (fun ξ hξ => pointwise_sq_bound_1D hL hk hM hc (summable_norm_of_sobolev1D hk hc) hξ)
+      _ = (aliasConst1D k * ((2 * M : ℝ)) ^ (-2 * k)) *
+            ∑ ξ ∈ freqGrid1D M, ∑' j : ℤ, if j = 0 then (0 : ℝ) else
+              (|((ξ + (2 * M : ℤ) * j : ℤ) : ℝ)|) ^ (2 * k) * ‖c (ξ + (2 * M : ℤ) * j)‖ ^ 2 := by
+            rw [← Finset.mul_sum]
+      _ = aliasConst1D k * ((2 * M : ℝ)) ^ (-2 * k) * sobolevTailSq1D M k c := by
+            rw [sum_tsum_residue_1D hM hc]
+            rfl
+  refine ⟨fun M hM => ?_, ?_⟩
+  · have h2M_rpos : (0 : ℝ) < (2 * M : ℝ) := by positivity
+    have hl2_tail := hmain_M M hM
     have htail_le : sobolevTailSq1D M k c ≤ sobolevSeminormSq1D k c := by
       unfold sobolevTailSq1D sobolevSeminormSq1D
       have hsumm_tail : Summable (fun m : ℤ =>
@@ -1458,11 +1452,9 @@ private lemma sobolev_bounds_1D {L k : ℝ} {c : ℤ → ℂ}
             ‖dft1D L (2 * M) (fourierEval1D L c) ξ - cft1D L (fourierEval1D L c) ξ‖ ^ 2) ≤
           Real.sqrt (aliasConst1D k) * ((2 * M : ℝ)) ^ (-k) *
             Real.sqrt (sobolevSeminormSq1D k c) := by
-      have hC0 : 0 ≤ aliasConst1D k := aliasConst1D_nonneg k
+      have hC0 := aliasConst1D_nonneg k
       have hN0 : 0 ≤ ((2 * M : ℝ)) ^ (-2 * k) := Real.rpow_nonneg h2M_rpos.le _
-      have hsq : ∑ ξ ∈ freqGrid1D M,
-            ‖dft1D L (2 * M) (fourierEval1D L c) ξ - cft1D L (fourierEval1D L c) ξ‖ ^ 2 ≤
-          aliasConst1D k * ((2 * M : ℝ)) ^ (-2 * k) * sobolevSeminormSq1D k c :=
+      have hsq :=
         le_trans hl2_tail (mul_le_mul_of_nonneg_left htail_le (mul_nonneg hC0 hN0))
       calc
         Real.sqrt (∑ ξ ∈ freqGrid1D M,
@@ -1475,27 +1467,11 @@ private lemma sobolev_bounds_1D {L k : ℝ} {c : ℤ → ℂ}
         _ = Real.sqrt (aliasConst1D k) * ((2 * M : ℝ)) ^ (-k) *
               Real.sqrt (sobolevSeminormSq1D k c) := by
               congr 2
-              have hpow : ((2 * M : ℝ)) ^ (-2 * k) = (((2 * M : ℝ)) ^ (-k)) ^ 2 := by
-                rw [← Real.rpow_natCast, ← Real.rpow_mul h2M_rpos.le]
-                congr 1; push_cast; ring
-              rw [hpow, Real.sqrt_sq (Real.rpow_nonneg h2M_rpos.le _)]
+              rw [rpow_neg_two_mul h2M_rpos.le, Real.sqrt_sq (Real.rpow_nonneg h2M_rpos.le _)]
     have htrunc := trunc_bound_1D hk hM hc
-    have hfull :
-        (∑ ξ ∈ freqGrid1D M,
-            ‖dft1D L (2 * M) (fourierEval1D L c) ξ - cft1D L (fourierEval1D L c) ξ‖ ^ 2) +
-          (∑' m : ℤ, if m ∈ freqGrid1D M then 0 else ‖c m‖ ^ 2) ≤
-          (aliasConst1D k + (2 : ℝ) ^ (2 * k)) * ((2 * M : ℝ)) ^ (-2 * k) *
-            sobolevTailSq1D M k c := by
-      linarith
-    have hlinf : ∀ ξ ∈ freqGrid1D M,
-        ‖dft1D L (2 * M) (fourierEval1D L c) ξ - cft1D L (fourierEval1D L c) ξ‖ ≤
-          Real.sqrt (aliasConst1D k) * ((2 * M : ℝ)) ^ (-k) *
-            Real.sqrt (sobolevSeminormSq1D k c) := by
+    exact ⟨hl2_tail, htail_le, hsqrt_bound, by linarith, by
       intro ξ hξ
-      have hle_sum :
-          ‖dft1D L (2 * M) (fourierEval1D L c) ξ - cft1D L (fourierEval1D L c) ξ‖ ^ 2 ≤
-            ∑ η ∈ freqGrid1D M,
-              ‖dft1D L (2 * M) (fourierEval1D L c) η - cft1D L (fourierEval1D L c) η‖ ^ 2 :=
+      have hle_sum :=
         Finset.single_le_sum
           (f := fun η => ‖dft1D L (2 * M) (fourierEval1D L c) η - cft1D L (fourierEval1D L c) η‖ ^ 2)
           (fun η _ => sq_nonneg _) hξ
@@ -1507,49 +1483,42 @@ private lemma sobolev_bounds_1D {L k : ℝ} {c : ℤ → ℂ}
               ‖dft1D L (2 * M) (fourierEval1D L c) η - cft1D L (fourierEval1D L c) η‖ ^ 2) :=
               Real.sqrt_le_sqrt hle_sum
         _ ≤ Real.sqrt (aliasConst1D k) * ((2 * M : ℝ)) ^ (-k) *
-              Real.sqrt (sobolevSeminormSq1D k c) := hsqrt_bound
-    exact ⟨hl2_tail, htail_le, hsqrt_bound, hfull, hlinf⟩
-  refine ⟨hmain_M, ?_⟩
-  have htail_tendsto : Filter.Tendsto (fun M : ℕ => sobolevTailSq1D M k c) Filter.atTop (nhds 0) := by
-    have hsub : (fun M : ℕ => sobolevTailSq1D M k c) =
-        fun M => (∑' m : ℤ, (|(m : ℝ)|) ^ (2 * k) * ‖c m‖ ^ 2) -
-          ∑ m ∈ freqGrid1D M, (|(m : ℝ)|) ^ (2 * k) * ‖c m‖ ^ 2 := by
-      ext M
-      exact tsum_compl_eq_sub_sum (freqGrid1D M) hc
-    rw [hsub]
-    have hlim := hc.hasSum.comp tendsto_freqGrid1D_atTop
-    have hdiff := (tendsto_const_nhds (x := ∑' m : ℤ, (|(m : ℝ)|) ^ (2 * k) * ‖c m‖ ^ 2)).sub hlim
-    simpa [sub_self] using hdiff
-  have hupper_tendsto :
-      Filter.Tendsto (fun M : ℕ => Real.sqrt (aliasConst1D k) * Real.sqrt (sobolevTailSq1D M k c))
-        Filter.atTop (nhds 0) := by
-    have h1 := (Real.continuous_sqrt.tendsto 0).comp htail_tendsto
-    simpa [Real.sqrt_zero] using h1.const_mul (Real.sqrt (aliasConst1D k))
-  refine squeeze_zero' (Filter.Eventually.of_forall fun M => ?_) ?_ hupper_tendsto
-  · exact mul_nonneg (Real.rpow_nonneg (by positivity) _) (Real.sqrt_nonneg _)
-  · refine Filter.eventually_atTop.mpr ⟨1, fun M hM => ?_⟩
-    have h2M_pos : (0 : ℝ) < (2 * M : ℝ) := by positivity
-    have hl2 := (hmain_M M hM).1
-    have hC0 : 0 ≤ aliasConst1D k := aliasConst1D_nonneg k
-    have hN0 : 0 ≤ ((2 * M : ℝ)) ^ (-2 * k) := Real.rpow_nonneg h2M_pos.le _
-    have hsqrt := Real.sqrt_le_sqrt hl2
-    rw [Real.sqrt_mul (mul_nonneg hC0 hN0), Real.sqrt_mul hC0] at hsqrt
-    have hpow : ((2 * M : ℝ)) ^ (-2 * k) = (((2 * M : ℝ)) ^ (-k)) ^ 2 := by
-      rw [← Real.rpow_natCast, ← Real.rpow_mul h2M_pos.le]
-      congr 1; push_cast; ring
-    rw [hpow, Real.sqrt_sq (Real.rpow_nonneg h2M_pos.le _)] at hsqrt
-    have hcancel : ((2 * M : ℝ)) ^ k * ((2 * M : ℝ)) ^ (-k) = 1 := by
-      rw [← Real.rpow_add h2M_pos]; simp
-    calc
-      ((2 * M : ℝ)) ^ k * Real.sqrt (∑ ξ ∈ freqGrid1D M,
-          ‖dft1D L (2 * M) (fourierEval1D L c) ξ - cft1D L (fourierEval1D L c) ξ‖ ^ 2)
-          ≤ ((2 * M : ℝ)) ^ k * (Real.sqrt (aliasConst1D k) * ((2 * M : ℝ)) ^ (-k) *
-              Real.sqrt (sobolevTailSq1D M k c)) :=
-            mul_le_mul_of_nonneg_left hsqrt (Real.rpow_nonneg h2M_pos.le _)
-      _ = Real.sqrt (aliasConst1D k) * (((2 * M : ℝ)) ^ k * ((2 * M : ℝ)) ^ (-k)) *
-            Real.sqrt (sobolevTailSq1D M k c) := by ring
-      _ = Real.sqrt (aliasConst1D k) * Real.sqrt (sobolevTailSq1D M k c) := by
-            rw [hcancel, mul_one]
+              Real.sqrt (sobolevSeminormSq1D k c) := hsqrt_bound⟩
+  · have htail_tendsto : Filter.Tendsto (fun M : ℕ => sobolevTailSq1D M k c) Filter.atTop (nhds 0) := by
+      have hsub : (fun M : ℕ => sobolevTailSq1D M k c) =
+          fun M => (∑' m : ℤ, (|(m : ℝ)|) ^ (2 * k) * ‖c m‖ ^ 2) -
+            ∑ m ∈ freqGrid1D M, (|(m : ℝ)|) ^ (2 * k) * ‖c m‖ ^ 2 := by
+        ext M
+        exact tsum_compl_eq_sub_sum (freqGrid1D M) hc
+      rw [hsub]
+      have hlim := hc.hasSum.comp tendsto_freqGrid1D_atTop
+      have hdiff := (tendsto_const_nhds (x := ∑' m : ℤ, (|(m : ℝ)|) ^ (2 * k) * ‖c m‖ ^ 2)).sub hlim
+      simpa [sub_self] using hdiff
+    have hupper_tendsto :
+        Filter.Tendsto (fun M : ℕ => Real.sqrt (aliasConst1D k) * Real.sqrt (sobolevTailSq1D M k c))
+          Filter.atTop (nhds 0) := by
+      have h1 := (Real.continuous_sqrt.tendsto 0).comp htail_tendsto
+      simpa [Real.sqrt_zero] using h1.const_mul (Real.sqrt (aliasConst1D k))
+    refine squeeze_zero' (Filter.Eventually.of_forall fun M => ?_) ?_ hupper_tendsto
+    · exact mul_nonneg (Real.rpow_nonneg (by positivity) _) (Real.sqrt_nonneg _)
+    · refine Filter.eventually_atTop.mpr ⟨1, fun M hM => ?_⟩
+      have h2M_pos : (0 : ℝ) < (2 * M : ℝ) := by positivity
+      have hl2 := hmain_M M hM
+      have hC0 := aliasConst1D_nonneg k
+      have hN0 : 0 ≤ ((2 * M : ℝ)) ^ (-2 * k) := Real.rpow_nonneg h2M_pos.le _
+      have hsqrt := Real.sqrt_le_sqrt hl2
+      rw [Real.sqrt_mul (mul_nonneg hC0 hN0), Real.sqrt_mul hC0] at hsqrt
+      rw [rpow_neg_two_mul h2M_pos.le, Real.sqrt_sq (Real.rpow_nonneg h2M_pos.le _)] at hsqrt
+      calc
+        ((2 * M : ℝ)) ^ k * Real.sqrt (∑ ξ ∈ freqGrid1D M,
+            ‖dft1D L (2 * M) (fourierEval1D L c) ξ - cft1D L (fourierEval1D L c) ξ‖ ^ 2)
+            ≤ ((2 * M : ℝ)) ^ k * (Real.sqrt (aliasConst1D k) * ((2 * M : ℝ)) ^ (-k) *
+                Real.sqrt (sobolevTailSq1D M k c)) :=
+              mul_le_mul_of_nonneg_left hsqrt (Real.rpow_nonneg h2M_pos.le _)
+        _ = Real.sqrt (aliasConst1D k) * (((2 * M : ℝ)) ^ k * ((2 * M : ℝ)) ^ (-k)) *
+              Real.sqrt (sobolevTailSq1D M k c) := by ring
+        _ = Real.sqrt (aliasConst1D k) * Real.sqrt (sobolevTailSq1D M k c) := by
+              rw [rpow_mul_neg_cancel h2M_pos, mul_one]
 
 private lemma pointwise_sq_bound_2D {L k : ℝ} {c : ℤ × ℤ → ℂ} {M : ℕ}
     (hL : 0 < L) (hk : 1 < k) (hM : 0 < M)
@@ -1583,10 +1552,7 @@ private lemma pointwise_sq_bound_2D {L k : ℝ} {c : ℤ × ℤ → ℂ} {M : �
     split_ifs
     · simp
     · exact le_rfl
-  have htri : ‖∑' j : ℤ × ℤ,
-        if j = 0 then (0 : ℂ) else c (ξ.1 + ((2 * M : ℕ) : ℤ) * j.1, ξ.2 + ((2 * M : ℕ) : ℤ) * j.2)‖ ≤
-      ∑' j : ℤ × ℤ,
-        if j = 0 then (0 : ℝ) else ‖c (ξ.1 + (2 * M : ℤ) * j.1, ξ.2 + (2 * M : ℤ) * j.2)‖ := by
+  have htri := by
     calc
       ‖∑' j : ℤ × ℤ,
           if j = 0 then (0 : ℂ) else c (ξ.1 + ((2 * M : ℕ) : ℤ) * j.1, ξ.2 + ((2 * M : ℕ) : ℤ) * j.2)‖
@@ -1678,15 +1644,7 @@ private lemma trunc_bound_2D {k : ℝ} {c : ℤ × ℤ → ℂ} {M : ℕ}
       (fun m => by split_ifs <;> [exact le_rfl; exact mul_nonneg (Real.rpow_nonneg (euclidNorm2D_nonneg _) _) (sq_nonneg _)])
       (fun m => by split_ifs <;> [exact mul_nonneg (Real.rpow_nonneg (euclidNorm2D_nonneg _) _) (sq_nonneg _); exact le_rfl])
       hc
-  have hfac_eq : (2 : ℝ) ^ (2 * k) * ((2 * M : ℝ)) ^ (-2 * k) = (M : ℝ) ^ (-2 * k) := by
-    rw [Real.mul_rpow (by positivity : (0 : ℝ) ≤ 2) (by positivity : (0 : ℝ) ≤ (M : ℝ))]
-    have h2pow : (2 : ℝ) ^ (2 * k) * (2 : ℝ) ^ (-2 * k) = 1 := by
-      rw [← Real.rpow_add (by positivity : (0 : ℝ) < 2)]; simp
-    calc
-      (2 : ℝ) ^ (2 * k) * ((2 : ℝ) ^ (-2 * k) * (M : ℝ) ^ (-2 * k))
-          = ((2 : ℝ) ^ (2 * k) * (2 : ℝ) ^ (-2 * k)) * (M : ℝ) ^ (-2 * k) := by ring
-      _ = (M : ℝ) ^ (-2 * k) := by rw [h2pow, one_mul]
-  rw [hfac_eq, sobolevTailSq2D, ← tsum_mul_left]
+  rw [two_pow_fac, sobolevTailSq2D, ← tsum_mul_left]
   have hle_m : ∀ m : ℤ × ℤ,
       (if m ∈ freqGrid2D M then (0 : ℝ) else ‖c m‖ ^ 2) ≤
         (M : ℝ) ^ (-2 * k) *
@@ -1758,47 +1716,31 @@ private lemma sobolev_bounds_2D {L k : ℝ} {c : ℤ × ℤ → ℂ}
       (fun M : ℕ => ((2 * M : ℝ)) ^ k * Real.sqrt (∑ ξ ∈ freqGrid2D M,
         ‖dft2D L (2 * M) (fourierEval2D L c) ξ - cft2D L (fourierEval2D L c) ξ‖ ^ 2))
       Filter.atTop (nhds 0) := by
-  have hc_norm : Summable (fun m : ℤ × ℤ => ‖c m‖) := summable_norm_of_sobolev2D hk hc
   have hmain_M : ∀ M : ℕ, 0 < M →
       (∑ ξ ∈ freqGrid2D M,
-          ‖dft2D L (2 * M) (fourierEval2D L c) ξ - cft2D L (fourierEval2D L c) ξ‖ ^ 2 ≤
-        aliasConst2D k * ((2 * M : ℝ)) ^ (-2 * k) * sobolevTailSq2D M k c) ∧
-      (sobolevTailSq2D M k c ≤ sobolevSeminormSq2D k c) ∧
-      (Real.sqrt (∑ ξ ∈ freqGrid2D M,
           ‖dft2D L (2 * M) (fourierEval2D L c) ξ - cft2D L (fourierEval2D L c) ξ‖ ^ 2) ≤
-        Real.sqrt (aliasConst2D k) * ((2 * M : ℝ)) ^ (-k) *
-          Real.sqrt (sobolevSeminormSq2D k c)) ∧
-      ((∑ ξ ∈ freqGrid2D M,
-          ‖dft2D L (2 * M) (fourierEval2D L c) ξ - cft2D L (fourierEval2D L c) ξ‖ ^ 2) +
-        (∑' m : ℤ × ℤ, if m ∈ freqGrid2D M then 0 else ‖c m‖ ^ 2) ≤
-        (aliasConst2D k + (2 : ℝ) ^ (2 * k)) * ((2 * M : ℝ)) ^ (-2 * k) *
-          sobolevTailSq2D M k c) ∧
-      (∀ ξ ∈ freqGrid2D M,
-        ‖dft2D L (2 * M) (fourierEval2D L c) ξ - cft2D L (fourierEval2D L c) ξ‖ ≤
-          Real.sqrt (aliasConst2D k) * ((2 * M : ℝ)) ^ (-k) *
-            Real.sqrt (sobolevSeminormSq2D k c)) := by
+        aliasConst2D k * ((2 * M : ℝ)) ^ (-2 * k) * sobolevTailSq2D M k c := by
     intro M hM
     have h2M_rpos : (0 : ℝ) < (2 * M : ℝ) := by positivity
-    have hl2_tail :
-        (∑ ξ ∈ freqGrid2D M,
-            ‖dft2D L (2 * M) (fourierEval2D L c) ξ - cft2D L (fourierEval2D L c) ξ‖ ^ 2) ≤
-          aliasConst2D k * ((2 * M : ℝ)) ^ (-2 * k) * sobolevTailSq2D M k c := by
-      calc
-        (∑ ξ ∈ freqGrid2D M,
-            ‖dft2D L (2 * M) (fourierEval2D L c) ξ - cft2D L (fourierEval2D L c) ξ‖ ^ 2)
-            ≤ ∑ ξ ∈ freqGrid2D M, (aliasConst2D k * ((2 * M : ℝ)) ^ (-2 * k)) *
-                (∑' j : ℤ × ℤ, if j = 0 then (0 : ℝ) else
-                  (euclidNorm2D (ξ.1 + (2 * M : ℤ) * j.1, ξ.2 + (2 * M : ℤ) * j.2)) ^ (2 * k) *
-                    ‖c (ξ.1 + (2 * M : ℤ) * j.1, ξ.2 + (2 * M : ℤ) * j.2)‖ ^ 2) :=
-              Finset.sum_le_sum (fun ξ hξ => pointwise_sq_bound_2D hL hk hM hc hc_norm hξ)
-        _ = (aliasConst2D k * ((2 * M : ℝ)) ^ (-2 * k)) *
-              ∑ ξ ∈ freqGrid2D M, ∑' j : ℤ × ℤ, if j = 0 then (0 : ℝ) else
+    calc
+      (∑ ξ ∈ freqGrid2D M,
+          ‖dft2D L (2 * M) (fourierEval2D L c) ξ - cft2D L (fourierEval2D L c) ξ‖ ^ 2)
+          ≤ ∑ ξ ∈ freqGrid2D M, (aliasConst2D k * ((2 * M : ℝ)) ^ (-2 * k)) *
+              (∑' j : ℤ × ℤ, if j = 0 then (0 : ℝ) else
                 (euclidNorm2D (ξ.1 + (2 * M : ℤ) * j.1, ξ.2 + (2 * M : ℤ) * j.2)) ^ (2 * k) *
-                  ‖c (ξ.1 + (2 * M : ℤ) * j.1, ξ.2 + (2 * M : ℤ) * j.2)‖ ^ 2 := by
-              rw [← Finset.mul_sum]
-        _ = aliasConst2D k * ((2 * M : ℝ)) ^ (-2 * k) * sobolevTailSq2D M k c := by
-              rw [sum_tsum_residue_2D hM hc]
-              rfl
+                  ‖c (ξ.1 + (2 * M : ℤ) * j.1, ξ.2 + (2 * M : ℤ) * j.2)‖ ^ 2) :=
+            Finset.sum_le_sum (fun ξ hξ => pointwise_sq_bound_2D hL hk hM hc (summable_norm_of_sobolev2D hk hc) hξ)
+      _ = (aliasConst2D k * ((2 * M : ℝ)) ^ (-2 * k)) *
+            ∑ ξ ∈ freqGrid2D M, ∑' j : ℤ × ℤ, if j = 0 then (0 : ℝ) else
+              (euclidNorm2D (ξ.1 + (2 * M : ℤ) * j.1, ξ.2 + (2 * M : ℤ) * j.2)) ^ (2 * k) *
+                ‖c (ξ.1 + (2 * M : ℤ) * j.1, ξ.2 + (2 * M : ℤ) * j.2)‖ ^ 2 := by
+            rw [← Finset.mul_sum]
+      _ = aliasConst2D k * ((2 * M : ℝ)) ^ (-2 * k) * sobolevTailSq2D M k c := by
+            rw [sum_tsum_residue_2D hM hc]
+            rfl
+  refine ⟨fun M hM => ?_, ?_⟩
+  · have h2M_rpos : (0 : ℝ) < (2 * M : ℝ) := by positivity
+    have hl2_tail := hmain_M M hM
     have htail_le : sobolevTailSq2D M k c ≤ sobolevSeminormSq2D k c := by
       unfold sobolevTailSq2D sobolevSeminormSq2D
       have hsumm_tail : Summable (fun m : ℤ × ℤ =>
@@ -1815,11 +1757,9 @@ private lemma sobolev_bounds_2D {L k : ℝ} {c : ℤ × ℤ → ℂ}
             ‖dft2D L (2 * M) (fourierEval2D L c) ξ - cft2D L (fourierEval2D L c) ξ‖ ^ 2) ≤
           Real.sqrt (aliasConst2D k) * ((2 * M : ℝ)) ^ (-k) *
             Real.sqrt (sobolevSeminormSq2D k c) := by
-      have hC0 : 0 ≤ aliasConst2D k := aliasConst2D_nonneg k
+      have hC0 := aliasConst2D_nonneg k
       have hN0 : 0 ≤ ((2 * M : ℝ)) ^ (-2 * k) := Real.rpow_nonneg h2M_rpos.le _
-      have hsq : ∑ ξ ∈ freqGrid2D M,
-            ‖dft2D L (2 * M) (fourierEval2D L c) ξ - cft2D L (fourierEval2D L c) ξ‖ ^ 2 ≤
-          aliasConst2D k * ((2 * M : ℝ)) ^ (-2 * k) * sobolevSeminormSq2D k c :=
+      have hsq :=
         le_trans hl2_tail (mul_le_mul_of_nonneg_left htail_le (mul_nonneg hC0 hN0))
       calc
         Real.sqrt (∑ ξ ∈ freqGrid2D M,
@@ -1832,27 +1772,11 @@ private lemma sobolev_bounds_2D {L k : ℝ} {c : ℤ × ℤ → ℂ}
         _ = Real.sqrt (aliasConst2D k) * ((2 * M : ℝ)) ^ (-k) *
               Real.sqrt (sobolevSeminormSq2D k c) := by
               congr 2
-              have hpow : ((2 * M : ℝ)) ^ (-2 * k) = (((2 * M : ℝ)) ^ (-k)) ^ 2 := by
-                rw [← Real.rpow_natCast, ← Real.rpow_mul h2M_rpos.le]
-                congr 1; push_cast; ring
-              rw [hpow, Real.sqrt_sq (Real.rpow_nonneg h2M_rpos.le _)]
+              rw [rpow_neg_two_mul h2M_rpos.le, Real.sqrt_sq (Real.rpow_nonneg h2M_rpos.le _)]
     have htrunc := trunc_bound_2D hk hM hc
-    have hfull :
-        (∑ ξ ∈ freqGrid2D M,
-            ‖dft2D L (2 * M) (fourierEval2D L c) ξ - cft2D L (fourierEval2D L c) ξ‖ ^ 2) +
-          (∑' m : ℤ × ℤ, if m ∈ freqGrid2D M then 0 else ‖c m‖ ^ 2) ≤
-          (aliasConst2D k + (2 : ℝ) ^ (2 * k)) * ((2 * M : ℝ)) ^ (-2 * k) *
-            sobolevTailSq2D M k c := by
-      linarith
-    have hlinf : ∀ ξ ∈ freqGrid2D M,
-        ‖dft2D L (2 * M) (fourierEval2D L c) ξ - cft2D L (fourierEval2D L c) ξ‖ ≤
-          Real.sqrt (aliasConst2D k) * ((2 * M : ℝ)) ^ (-k) *
-            Real.sqrt (sobolevSeminormSq2D k c) := by
+    exact ⟨hl2_tail, htail_le, hsqrt_bound, by linarith, by
       intro ξ hξ
-      have hle_sum :
-          ‖dft2D L (2 * M) (fourierEval2D L c) ξ - cft2D L (fourierEval2D L c) ξ‖ ^ 2 ≤
-            ∑ η ∈ freqGrid2D M,
-              ‖dft2D L (2 * M) (fourierEval2D L c) η - cft2D L (fourierEval2D L c) η‖ ^ 2 :=
+      have hle_sum :=
         Finset.single_le_sum
           (f := fun η => ‖dft2D L (2 * M) (fourierEval2D L c) η - cft2D L (fourierEval2D L c) η‖ ^ 2)
           (fun η _ => sq_nonneg _) hξ
@@ -1864,51 +1788,44 @@ private lemma sobolev_bounds_2D {L k : ℝ} {c : ℤ × ℤ → ℂ}
               ‖dft2D L (2 * M) (fourierEval2D L c) η - cft2D L (fourierEval2D L c) η‖ ^ 2) :=
               Real.sqrt_le_sqrt hle_sum
         _ ≤ Real.sqrt (aliasConst2D k) * ((2 * M : ℝ)) ^ (-k) *
-              Real.sqrt (sobolevSeminormSq2D k c) := hsqrt_bound
-    exact ⟨hl2_tail, htail_le, hsqrt_bound, hfull, hlinf⟩
-  refine ⟨hmain_M, ?_⟩
-  have htail_tendsto : Filter.Tendsto (fun M : ℕ => sobolevTailSq2D M k c) Filter.atTop (nhds 0) := by
-    have hsub : (fun M : ℕ => sobolevTailSq2D M k c) =
-        fun M => (∑' m : ℤ × ℤ, (euclidNorm2D m) ^ (2 * k) * ‖c m‖ ^ 2) -
-          ∑ m ∈ freqGrid2D M, (euclidNorm2D m) ^ (2 * k) * ‖c m‖ ^ 2 := by
-      ext M
-      exact tsum_compl_eq_sub_sum (freqGrid2D M) hc
-    rw [hsub]
-    have hlim := hc.hasSum.comp tendsto_freqGrid2D_atTop
-    have hdiff := (tendsto_const_nhds (x := ∑' m : ℤ × ℤ, (euclidNorm2D m) ^ (2 * k) * ‖c m‖ ^ 2)).sub hlim
-    simpa [sub_self] using hdiff
-  have hupper_tendsto :
-      Filter.Tendsto (fun M : ℕ => Real.sqrt (aliasConst2D k) * Real.sqrt (sobolevTailSq2D M k c))
-        Filter.atTop (nhds 0) := by
-    have h1 := (Real.continuous_sqrt.tendsto 0).comp htail_tendsto
-    simpa [Real.sqrt_zero] using h1.const_mul (Real.sqrt (aliasConst2D k))
-  refine squeeze_zero' (Filter.Eventually.of_forall fun M => ?_) ?_ hupper_tendsto
-  · exact mul_nonneg (Real.rpow_nonneg (by positivity) _) (Real.sqrt_nonneg _)
-  · refine Filter.eventually_atTop.mpr ⟨1, fun M hM => ?_⟩
-    have h2M_pos : (0 : ℝ) < (2 * M : ℝ) := by positivity
-    have hl2 := (hmain_M M hM).1
-    have hC0 : 0 ≤ aliasConst2D k := aliasConst2D_nonneg k
-    have hN0 : 0 ≤ ((2 * M : ℝ)) ^ (-2 * k) := Real.rpow_nonneg h2M_pos.le _
-    have hsqrt := Real.sqrt_le_sqrt hl2
-    rw [Real.sqrt_mul (mul_nonneg hC0 hN0), Real.sqrt_mul hC0] at hsqrt
-    have hpow : ((2 * M : ℝ)) ^ (-2 * k) = (((2 * M : ℝ)) ^ (-k)) ^ 2 := by
-      rw [← Real.rpow_natCast, ← Real.rpow_mul h2M_pos.le]
-      congr 1; push_cast; ring
-    rw [hpow, Real.sqrt_sq (Real.rpow_nonneg h2M_pos.le _)] at hsqrt
-    have hcancel : ((2 * M : ℝ)) ^ k * ((2 * M : ℝ)) ^ (-k) = 1 := by
-      rw [← Real.rpow_add h2M_pos]; simp
-    calc
-      ((2 * M : ℝ)) ^ k * Real.sqrt (∑ ξ ∈ freqGrid2D M,
-          ‖dft2D L (2 * M) (fourierEval2D L c) ξ - cft2D L (fourierEval2D L c) ξ‖ ^ 2)
-          ≤ ((2 * M : ℝ)) ^ k * (Real.sqrt (aliasConst2D k) * ((2 * M : ℝ)) ^ (-k) *
-              Real.sqrt (sobolevTailSq2D M k c)) :=
-            mul_le_mul_of_nonneg_left hsqrt (Real.rpow_nonneg h2M_pos.le _)
-      _ = Real.sqrt (aliasConst2D k) * (((2 * M : ℝ)) ^ k * ((2 * M : ℝ)) ^ (-k)) *
-            Real.sqrt (sobolevTailSq2D M k c) := by ring
-      _ = Real.sqrt (aliasConst2D k) * Real.sqrt (sobolevTailSq2D M k c) := by
-            rw [hcancel, mul_one]
+              Real.sqrt (sobolevSeminormSq2D k c) := hsqrt_bound⟩
+  · have htail_tendsto : Filter.Tendsto (fun M : ℕ => sobolevTailSq2D M k c) Filter.atTop (nhds 0) := by
+      have hsub : (fun M : ℕ => sobolevTailSq2D M k c) =
+          fun M => (∑' m : ℤ × ℤ, (euclidNorm2D m) ^ (2 * k) * ‖c m‖ ^ 2) -
+            ∑ m ∈ freqGrid2D M, (euclidNorm2D m) ^ (2 * k) * ‖c m‖ ^ 2 := by
+        ext M
+        exact tsum_compl_eq_sub_sum (freqGrid2D M) hc
+      rw [hsub]
+      have hlim := hc.hasSum.comp tendsto_freqGrid2D_atTop
+      have hdiff := (tendsto_const_nhds (x := ∑' m : ℤ × ℤ, (euclidNorm2D m) ^ (2 * k) * ‖c m‖ ^ 2)).sub hlim
+      simpa [sub_self] using hdiff
+    have hupper_tendsto :
+        Filter.Tendsto (fun M : ℕ => Real.sqrt (aliasConst2D k) * Real.sqrt (sobolevTailSq2D M k c))
+          Filter.atTop (nhds 0) := by
+      have h1 := (Real.continuous_sqrt.tendsto 0).comp htail_tendsto
+      simpa [Real.sqrt_zero] using h1.const_mul (Real.sqrt (aliasConst2D k))
+    refine squeeze_zero' (Filter.Eventually.of_forall fun M => ?_) ?_ hupper_tendsto
+    · exact mul_nonneg (Real.rpow_nonneg (by positivity) _) (Real.sqrt_nonneg _)
+    · refine Filter.eventually_atTop.mpr ⟨1, fun M hM => ?_⟩
+      have h2M_pos : (0 : ℝ) < (2 * M : ℝ) := by positivity
+      have hl2 := hmain_M M hM
+      have hC0 := aliasConst2D_nonneg k
+      have hN0 : 0 ≤ ((2 * M : ℝ)) ^ (-2 * k) := Real.rpow_nonneg h2M_pos.le _
+      have hsqrt := Real.sqrt_le_sqrt hl2
+      rw [Real.sqrt_mul (mul_nonneg hC0 hN0), Real.sqrt_mul hC0] at hsqrt
+      rw [rpow_neg_two_mul h2M_pos.le, Real.sqrt_sq (Real.rpow_nonneg h2M_pos.le _)] at hsqrt
+      calc
+        ((2 * M : ℝ)) ^ k * Real.sqrt (∑ ξ ∈ freqGrid2D M,
+            ‖dft2D L (2 * M) (fourierEval2D L c) ξ - cft2D L (fourierEval2D L c) ξ‖ ^ 2)
+            ≤ ((2 * M : ℝ)) ^ k * (Real.sqrt (aliasConst2D k) * ((2 * M : ℝ)) ^ (-k) *
+                Real.sqrt (sobolevTailSq2D M k c)) :=
+              mul_le_mul_of_nonneg_left hsqrt (Real.rpow_nonneg h2M_pos.le _)
+        _ = Real.sqrt (aliasConst2D k) * (((2 * M : ℝ)) ^ k * ((2 * M : ℝ)) ^ (-k)) *
+              Real.sqrt (sobolevTailSq2D M k c) := by ring
+        _ = Real.sqrt (aliasConst2D k) * Real.sqrt (sobolevTailSq2D M k c) := by
+              rw [rpow_mul_neg_cancel h2M_pos, mul_one]
 
-/-! ### Section 6: Exact sharpness of the N^{-k} rate (1D and 2D) -/
+  /-! ### Section 6: Exact sharpness of the N^{-k} rate (1D and 2D) -/
 
 private lemma sharpness_1D {L k : ℝ} {M : ℕ} (hL : 0 < L) (_hk : 0 < k) (hM : 0 < M) :
     ∃ c : ℤ → ℂ,
