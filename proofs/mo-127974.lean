@@ -1,5 +1,5 @@
 import OMAStatements.S_mo_127974
-import Mathlib
+open Finset
 
 /-! Proof. (1) `product (x :: xs) = step x * product xs`, and row `i` of `step x` is `x` on the
 columns `t < i` and `1` elsewhere, so the entry is `∑_t P t j + (x - 1) ∑_{t < i} P t j`.
@@ -46,23 +46,23 @@ lemma product_cons (n : ℕ) (x : R) (xs : List R) :
 
 lemma part1 (n : ℕ) (x : R) (xs : List R) (i j : Fin n) :
     product n (x :: xs) i j = (∑ t, product n xs t j) +
-      (x - 1) * ∑ t ∈ Finset.univ.filter (fun t : Fin n => t.val < i.val), product n xs t j := by
-  rw [product_cons, Matrix.mul_apply, Finset.mul_sum, ← Finset.sum_filter_add_sum_filter_not
-    Finset.univ (fun t : Fin n => t.val < i.val)]
-  rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun t : Fin n => t.val < i.val)
+      (x - 1) * ∑ t ∈ univ.filter (fun t : Fin n => t.val < i.val), product n xs t j := by
+  rw [product_cons, Matrix.mul_apply, mul_sum, ← sum_filter_add_sum_filter_not
+    univ (fun t : Fin n => t.val < i.val)]
+  rw [← sum_filter_add_sum_filter_not univ (fun t : Fin n => t.val < i.val)
     (fun t => product n xs t j)]
-  have h1 : ∀ t ∈ Finset.univ.filter (fun t : Fin n => t.val < i.val),
+  have h1 : ∀ t ∈ univ.filter (fun t : Fin n => t.val < i.val),
       step n x i t * product n xs t j = product n xs t j + (x - 1) * product n xs t j := by
     intro t ht
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ht
+    simp only [mem_filter, mem_univ, true_and] at ht
     simp only [step, if_pos ht]
     ring
-  have h2 : ∀ t ∈ Finset.univ.filter (fun t : Fin n => ¬ t.val < i.val),
+  have h2 : ∀ t ∈ univ.filter (fun t : Fin n => ¬ t.val < i.val),
       step n x i t * product n xs t j = product n xs t j := by
     intro t ht
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ht
+    simp only [mem_filter, mem_univ, true_and] at ht
     simp only [step, if_neg ht, one_mul]
-  rw [Finset.sum_congr rfl h1, Finset.sum_congr rfl h2, Finset.sum_add_distrib]
+  rw [sum_congr rfl h1, sum_congr rfl h2, sum_add_distrib]
   ring
 
 end OMA.P127974
@@ -95,10 +95,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_127974.main := by
       have hu0 : u < n := by omega
       simp only [entry, dif_pos hu1, dif_pos hu0]
       rw [part1, part1]
-      have hsplit : (Finset.univ.filter (fun t : Fin n => t.val < u + 1)) =
-          insert ⟨u, hu0⟩ (Finset.univ.filter (fun t : Fin n => t.val < u)) := by
+      have hsplit : (univ.filter (fun t : Fin n => t.val < u + 1)) =
+          insert ⟨u, hu0⟩ (univ.filter (fun t : Fin n => t.val < u)) := by
         ext t
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert]
+        simp only [mem_filter, mem_univ, true_and, mem_insert]
         constructor
         · intro h
           rcases Nat.lt_succ_iff_lt_or_eq.mp h with h | h
@@ -107,9 +107,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_127974.main := by
         · rintro (h | h)
           · rw [h]; exact Nat.lt_succ_self u
           · omega
-      have hnot : (⟨u, hu0⟩ : Fin n) ∉ Finset.univ.filter (fun t : Fin n => t.val < u) := by
+      have hnot : (⟨u, hu0⟩ : Fin n) ∉ univ.filter (fun t : Fin n => t.val < u) := by
         simp
-      rw [hsplit, Finset.sum_insert hnot]
+      rw [hsplit, sum_insert hnot]
       ring
     rw [diff_congr _ _ (fun u => (x - 1) * entry (product n xs) j u) r hstep, diff_smul,
       ih j r (by omega)]
