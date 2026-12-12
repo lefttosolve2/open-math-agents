@@ -974,6 +974,8 @@ end MSE3720724
 
 namespace MSE3720724
 
+
+private lemma pr (n : ℕ) (h : Nat.Prime n := by norm_num) : Nat.Prime n := h
 private theorem p10111 : Nat.Prime 10111 := by
   apply lucas_primality 10111 12
   · reduce_mod_char
@@ -983,16 +985,16 @@ private theorem p10111 : Nat.Prime 10111 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 337 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 337 := by norm_num
+      · have hp := pr 337
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1006,10 +1008,10 @@ private theorem p10369 : Nat.Prime 10369 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 7 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 := by
       rcases hd with h0 | h1
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
     rcases hqeq with rfl | rfl <;> reduce_mod_char <;> decide
@@ -1023,10 +1025,10 @@ private theorem p10607 : Nat.Prime 10607 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5303 := by
       rcases hd with h0 | h1
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5303 := by norm_num
+      · have hp := pr 5303
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
     rcases hqeq with rfl | rfl <;> reduce_mod_char <;> decide
@@ -1040,16 +1042,16 @@ private theorem p10739 : Nat.Prime 10739 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 7 ∨ q = 13 ∨ q = 59 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 13 := by norm_num
+      · have hp := pr 13
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 59 := by norm_num
+      · have hp := pr 59
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1063,10 +1065,10 @@ private theorem p10937 : Nat.Prime 10937 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 1367 := by
       rcases hd with h0 | h1
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 1367 := by norm_num
+      · have hp := pr 1367
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
     rcases hqeq with rfl | rfl <;> reduce_mod_char <;> decide
@@ -1080,10 +1082,10 @@ private theorem p11003 : Nat.Prime 11003 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5501 := by
       rcases hd with h0 | h1
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5501 := by norm_num
+      · have hp := pr 5501
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
     rcases hqeq with rfl | rfl <;> reduce_mod_char <;> decide
@@ -1097,13 +1099,13 @@ private theorem p12373 : Nat.Prime 12373 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 1031 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 1031 := by norm_num
+      · have hp := pr 1031
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1117,13 +1119,13 @@ private theorem p12697 : Nat.Prime 12697 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 23 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 23 := by norm_num
+      · have hp := pr 23
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1137,10 +1139,10 @@ private theorem p12983 : Nat.Prime 12983 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 6491 := by
       rcases hd with h0 | h1
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 6491 := by norm_num
+      · have hp := pr 6491
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
     rcases hqeq with rfl | rfl <;> reduce_mod_char <;> decide
@@ -1154,13 +1156,13 @@ private theorem p13451 : Nat.Prime 13451 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 269 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 269 := by norm_num
+      · have hp := pr 269
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1174,10 +1176,10 @@ private theorem p13577 : Nat.Prime 13577 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 1697 := by
       rcases hd with h0 | h1
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 1697 := by norm_num
+      · have hp := pr 1697
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
     rcases hqeq with rfl | rfl <;> reduce_mod_char <;> decide
@@ -1191,13 +1193,13 @@ private theorem p14009 : Nat.Prime 14009 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 17 ∨ q = 103 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 17 := by norm_num
+      · have hp := pr 17
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 103 := by norm_num
+      · have hp := pr 103
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1211,16 +1213,16 @@ private theorem p14621 : Nat.Prime 14621 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 17 ∨ q = 43 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 17 := by norm_num
+      · have hp := pr 17
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 43 := by norm_num
+      · have hp := pr 43
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1234,13 +1236,13 @@ private theorem p15497 : Nat.Prime 15497 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 13 ∨ q = 149 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 13 := by norm_num
+      · have hp := pr 13
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 149 := by norm_num
+      · have hp := pr 149
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1254,13 +1256,13 @@ private theorem p15889 : Nat.Prime 15889 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 331 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 331 := by norm_num
+      · have hp := pr 331
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1274,13 +1276,13 @@ private theorem p16607 : Nat.Prime 16607 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 19 ∨ q = 23 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 19 := by norm_num
+      · have hp := pr 19
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 23 := by norm_num
+      · have hp := pr 23
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1294,13 +1296,13 @@ private theorem p18773 : Nat.Prime 18773 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 13 ∨ q = 19 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 13 := by norm_num
+      · have hp := pr 13
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 19 := by norm_num
+      · have hp := pr 19
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1314,13 +1316,13 @@ private theorem p18919 : Nat.Prime 18919 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 1051 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 1051 := by norm_num
+      · have hp := pr 1051
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1334,13 +1336,13 @@ private theorem p20599 : Nat.Prime 20599 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 3433 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 3433 := by norm_num
+      · have hp := pr 3433
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1354,13 +1356,13 @@ private theorem p20719 : Nat.Prime 20719 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 1151 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 1151 := by norm_num
+      · have hp := pr 1151
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1374,16 +1376,16 @@ private theorem p21751 : Nat.Prime 21751 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 29 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 29 := by norm_num
+      · have hp := pr 29
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1397,16 +1399,16 @@ private theorem p21991 : Nat.Prime 21991 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 733 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 733 := by norm_num
+      · have hp := pr 733
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1420,13 +1422,13 @@ private theorem p22157 : Nat.Prime 22157 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 29 ∨ q = 191 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 29 := by norm_num
+      · have hp := pr 29
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 191 := by norm_num
+      · have hp := pr 191
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1440,16 +1442,16 @@ private theorem p23857 : Nat.Prime 23857 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 7 ∨ q = 71 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 71 := by norm_num
+      · have hp := pr 71
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1463,16 +1465,16 @@ private theorem p24709 : Nat.Prime 24709 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 29 ∨ q = 71 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 29 := by norm_num
+      · have hp := pr 29
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 71 := by norm_num
+      · have hp := pr 71
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1486,13 +1488,13 @@ private theorem p24733 : Nat.Prime 24733 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 229 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 229 := by norm_num
+      · have hp := pr 229
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1506,19 +1508,19 @@ private theorem p25117 : Nat.Prime 25117 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 7 ∨ q = 13 ∨ q = 23 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 13 := by norm_num
+      · have hp := pr 13
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 23 := by norm_num
+      · have hp := pr 23
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1532,16 +1534,16 @@ private theorem p26227 : Nat.Prime 26227 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 31 ∨ q = 47 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 31 := by norm_num
+      · have hp := pr 31
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 47 := by norm_num
+      · have hp := pr 47
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1555,16 +1557,16 @@ private theorem p26251 : Nat.Prime 26251 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1578,16 +1580,16 @@ private theorem p26833 : Nat.Prime 26833 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 13 ∨ q = 43 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 13 := by norm_num
+      · have hp := pr 13
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 43 := by norm_num
+      · have hp := pr 43
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1601,16 +1603,16 @@ private theorem p26861 : Nat.Prime 26861 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 17 ∨ q = 79 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 17 := by norm_num
+      · have hp := pr 17
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 79 := by norm_num
+      · have hp := pr 79
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1624,16 +1626,16 @@ private theorem p26863 : Nat.Prime 26863 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 11 ∨ q = 37 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 11 := by norm_num
+      · have hp := pr 11
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 37 := by norm_num
+      · have hp := pr 37
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1647,13 +1649,13 @@ private theorem p27197 : Nat.Prime 27197 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 13 ∨ q = 523 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 13 := by norm_num
+      · have hp := pr 13
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 523 := by norm_num
+      · have hp := pr 523
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1667,13 +1669,13 @@ private theorem p27883 : Nat.Prime 27883 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 1549 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 1549 := by norm_num
+      · have hp := pr 1549
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1687,10 +1689,10 @@ private theorem p28109 : Nat.Prime 28109 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 7027 := by
       rcases hd with h0 | h1
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 7027 := by norm_num
+      · have hp := pr 7027
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
     rcases hqeq with rfl | rfl <;> reduce_mod_char <;> decide
@@ -1704,13 +1706,13 @@ private theorem p28723 : Nat.Prime 28723 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 4787 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 4787 := by norm_num
+      · have hp := pr 4787
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1724,19 +1726,19 @@ private theorem p31123 : Nat.Prime 31123 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 7 ∨ q = 13 ∨ q = 19 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 13 := by norm_num
+      · have hp := pr 13
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 19 := by norm_num
+      · have hp := pr 19
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1750,13 +1752,13 @@ private theorem p33037 : Nat.Prime 33037 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 2753 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 2753 := by norm_num
+      · have hp := pr 2753
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1770,16 +1772,16 @@ private theorem p33211 : Nat.Prime 33211 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 41 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 41 := by norm_num
+      · have hp := pr 41
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1793,7 +1795,7 @@ private theorem p37547 : Nat.Prime 37547 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 18773 := by
       rcases hd with h0 | h1
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
       · have hp : Nat.Prime 18773 := p18773
@@ -1810,13 +1812,13 @@ private theorem p38153 : Nat.Prime 38153 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 19 ∨ q = 251 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 19 := by norm_num
+      · have hp := pr 19
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 251 := by norm_num
+      · have hp := pr 251
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1830,16 +1832,16 @@ private theorem p43691 : Nat.Prime 43691 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 17 ∨ q = 257 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 17 := by norm_num
+      · have hp := pr 17
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 257 := by norm_num
+      · have hp := pr 257
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1853,16 +1855,16 @@ private theorem p45757 : Nat.Prime 45757 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 31 ∨ q = 41 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 31 := by norm_num
+      · have hp := pr 31
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 41 := by norm_num
+      · have hp := pr 41
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1876,16 +1878,16 @@ private theorem p50441 : Nat.Prime 50441 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 13 ∨ q = 97 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 13 := by norm_num
+      · have hp := pr 13
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 97 := by norm_num
+      · have hp := pr 97
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1899,16 +1901,16 @@ private theorem p50513 : Nat.Prime 50513 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 7 ∨ q = 11 ∨ q = 41 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 11 := by norm_num
+      · have hp := pr 11
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 41 := by norm_num
+      · have hp := pr 41
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1922,19 +1924,19 @@ private theorem p50821 : Nat.Prime 50821 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 11 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 11 := by norm_num
+      · have hp := pr 11
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1948,13 +1950,13 @@ private theorem p53279 : Nat.Prime 53279 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 17 ∨ q = 1567 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 17 := by norm_num
+      · have hp := pr 17
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 1567 := by norm_num
+      · have hp := pr 1567
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1968,13 +1970,13 @@ private theorem p55109 : Nat.Prime 55109 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 23 ∨ q = 599 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 23 := by norm_num
+      · have hp := pr 23
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 599 := by norm_num
+      · have hp := pr 599
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -1988,13 +1990,13 @@ private theorem p56179 : Nat.Prime 56179 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 3121 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 3121 := by norm_num
+      · have hp := pr 3121
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2008,13 +2010,13 @@ private theorem p57107 : Nat.Prime 57107 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 7 ∨ q = 4079 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 4079 := by norm_num
+      · have hp := pr 4079
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2028,19 +2030,19 @@ private theorem p65551 : Nat.Prime 65551 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 19 ∨ q = 23 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 19 := by norm_num
+      · have hp := pr 19
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 23 := by norm_num
+      · have hp := pr 23
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2054,10 +2056,10 @@ private theorem p65777 : Nat.Prime 65777 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 4111 := by
       rcases hd with h0 | h1
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 4111 := by norm_num
+      · have hp := pr 4111
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
     rcases hqeq with rfl | rfl <;> reduce_mod_char <;> decide
@@ -2071,16 +2073,16 @@ private theorem p68863 : Nat.Prime 68863 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 23 ∨ q = 499 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 23 := by norm_num
+      · have hp := pr 23
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 499 := by norm_num
+      · have hp := pr 499
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2094,13 +2096,13 @@ private theorem p74891 : Nat.Prime 74891 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 7489 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 7489 := by norm_num
+      · have hp := pr 7489
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2114,13 +2116,13 @@ private theorem p77261 : Nat.Prime 77261 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 3863 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 3863 := by norm_num
+      · have hp := pr 3863
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2134,10 +2136,10 @@ private theorem p77899 : Nat.Prime 77899 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 12983 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 12983 := p12983
@@ -2154,16 +2156,16 @@ private theorem p78649 : Nat.Prime 78649 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 29 ∨ q = 113 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 29 := by norm_num
+      · have hp := pr 29
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 113 := by norm_num
+      · have hp := pr 113
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2177,13 +2179,13 @@ private theorem p85817 : Nat.Prime 85817 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 17 ∨ q = 631 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 17 := by norm_num
+      · have hp := pr 17
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 631 := by norm_num
+      · have hp := pr 631
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2197,16 +2199,16 @@ private theorem p87179 : Nat.Prime 87179 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 7 ∨ q = 13 ∨ q = 479 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 13 := by norm_num
+      · have hp := pr 13
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 479 := by norm_num
+      · have hp := pr 479
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2220,13 +2222,13 @@ private theorem p87293 : Nat.Prime 87293 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 139 ∨ q = 157 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 139 := by norm_num
+      · have hp := pr 139
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 157 := by norm_num
+      · have hp := pr 157
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2240,13 +2242,13 @@ private theorem p87433 : Nat.Prime 87433 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 3643 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 3643 := by norm_num
+      · have hp := pr 3643
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2260,13 +2262,13 @@ private theorem p98479 : Nat.Prime 98479 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5471 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5471 := by norm_num
+      · have hp := pr 5471
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2280,13 +2282,13 @@ private theorem p98807 : Nat.Prime 98807 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 127 ∨ q = 389 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 127 := by norm_num
+      · have hp := pr 127
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 389 := by norm_num
+      · have hp := pr 389
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2300,16 +2302,16 @@ private theorem p99901 : Nat.Prime 99901 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 37 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 37 := by norm_num
+      · have hp := pr 37
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2323,13 +2325,13 @@ private theorem p99989 : Nat.Prime 99989 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 7 ∨ q = 3571 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 3571 := by norm_num
+      · have hp := pr 3571
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2343,16 +2345,16 @@ private theorem p100411 : Nat.Prime 100411 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 3347 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 3347 := by norm_num
+      · have hp := pr 3347
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2366,13 +2368,13 @@ private theorem p101837 : Nat.Prime 101837 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 7 ∨ q = 3637 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 3637 := by norm_num
+      · have hp := pr 3637
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2386,16 +2388,16 @@ private theorem p119981 : Nat.Prime 119981 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 7 ∨ q = 857 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 857 := by norm_num
+      · have hp := pr 857
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2409,16 +2411,16 @@ private theorem p131311 : Nat.Prime 131311 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 1459 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 1459 := by norm_num
+      · have hp := pr 1459
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2432,16 +2434,16 @@ private theorem p139813 : Nat.Prime 139813 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 61 ∨ q = 191 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 61 := by norm_num
+      · have hp := pr 61
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 191 := by norm_num
+      · have hp := pr 191
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2455,13 +2457,13 @@ private theorem p147997 : Nat.Prime 147997 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 4111 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 4111 := by norm_num
+      · have hp := pr 4111
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2475,13 +2477,13 @@ private theorem p148817 : Nat.Prime 148817 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 71 ∨ q = 131 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 71 := by norm_num
+      · have hp := pr 71
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 131 := by norm_num
+      · have hp := pr 131
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2495,13 +2497,13 @@ private theorem p172297 : Nat.Prime 172297 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 2393 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 2393 := by norm_num
+      · have hp := pr 2393
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2515,16 +2517,16 @@ private theorem p172573 : Nat.Prime 172573 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 73 ∨ q = 197 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 73 := by norm_num
+      · have hp := pr 73
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 197 := by norm_num
+      · have hp := pr 197
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2538,16 +2540,16 @@ private theorem p197621 : Nat.Prime 197621 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 41 ∨ q = 241 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 41 := by norm_num
+      · have hp := pr 41
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 241 := by norm_num
+      · have hp := pr 241
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2561,7 +2563,7 @@ private theorem p197969 : Nat.Prime 197969 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 12373 := by
       rcases hd with h0 | h1
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
       · have hp : Nat.Prime 12373 := p12373
@@ -2578,10 +2580,10 @@ private theorem p199267 : Nat.Prime 199267 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 33211 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 33211 := p33211
@@ -2598,7 +2600,7 @@ private theorem p217577 : Nat.Prime 217577 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 27197 := by
       rcases hd with h0 | h1
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
       · have hp : Nat.Prime 27197 := p27197
@@ -2615,16 +2617,16 @@ private theorem p218107 : Nat.Prime 218107 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 7 ∨ q = 577 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 577 := by norm_num
+      · have hp := pr 577
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2638,7 +2640,7 @@ private theorem p224717 : Nat.Prime 224717 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 56179 := by
       rcases hd with h0 | h1
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
       · have hp : Nat.Prime 56179 := p56179
@@ -2655,16 +2657,16 @@ private theorem p262231 : Nat.Prime 262231 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 8741 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 8741 := by norm_num
+      · have hp := pr 8741
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2678,10 +2680,10 @@ private theorem p262511 : Nat.Prime 262511 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 26251 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 26251 := p26251
@@ -2698,16 +2700,16 @@ private theorem p264221 : Nat.Prime 264221 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 11 ∨ q = 1201 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 11 := by norm_num
+      · have hp := pr 11
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 1201 := by norm_num
+      · have hp := pr 1201
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2721,13 +2723,13 @@ private theorem p290657 : Nat.Prime 290657 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 5 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 31 ∨ q = 293 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 31 := by norm_num
+      · have hp := pr 31
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 293 := by norm_num
+      · have hp := pr 293
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2741,10 +2743,10 @@ private theorem p296509 : Nat.Prime 296509 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 24709 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 24709 := p24709
@@ -2761,16 +2763,16 @@ private theorem p296581 : Nat.Prime 296581 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 4943 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 4943 := by norm_num
+      · have hp := pr 4943
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2784,19 +2786,19 @@ private theorem p301991 : Nat.Prime 301991 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 13 ∨ q = 23 ∨ q = 101 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 13 := by norm_num
+      · have hp := pr 13
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 23 := by norm_num
+      · have hp := pr 23
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 101 := by norm_num
+      · have hp := pr 101
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2810,16 +2812,16 @@ private theorem p345733 : Nat.Prime 345733 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 47 ∨ q = 613 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 47 := by norm_num
+      · have hp := pr 47
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 613 := by norm_num
+      · have hp := pr 613
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2833,19 +2835,19 @@ private theorem p354553 : Nat.Prime 354553 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 11 ∨ q = 17 ∨ q = 79 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 11 := by norm_num
+      · have hp := pr 11
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 17 := by norm_num
+      · have hp := pr 17
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 79 := by norm_num
+      · have hp := pr 79
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2859,16 +2861,16 @@ private theorem p393739 : Nat.Prime 393739 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 137 ∨ q = 479 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 137 := by norm_num
+      · have hp := pr 137
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 479 := by norm_num
+      · have hp := pr 479
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2882,16 +2884,16 @@ private theorem p393847 : Nat.Prime 393847 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 41 ∨ q = 1601 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 41 := by norm_num
+      · have hp := pr 41
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 1601 := by norm_num
+      · have hp := pr 1601
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2905,16 +2907,16 @@ private theorem p394813 : Nat.Prime 394813 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 11 ∨ q = 997 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 11 := by norm_num
+      · have hp := pr 11
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 997 := by norm_num
+      · have hp := pr 997
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2928,10 +2930,10 @@ private theorem p457571 : Nat.Prime 457571 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 45757 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 45757 := p45757
@@ -2948,19 +2950,19 @@ private theorem p524521 : Nat.Prime 524521 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 31 ∨ q = 47 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 31 := by norm_num
+      · have hp := pr 31
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 47 := by norm_num
+      · have hp := pr 47
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2974,16 +2976,16 @@ private theorem p525157 : Nat.Prime 525157 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 107 ∨ q = 409 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 107 := by norm_num
+      · have hp := pr 107
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 409 := by norm_num
+      · have hp := pr 409
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -2997,16 +2999,16 @@ private theorem p583981 : Nat.Prime 583981 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 9733 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 9733 := by norm_num
+      · have hp := pr 9733
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3020,10 +3022,10 @@ private theorem p590327 : Nat.Prime 590327 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 11 ∨ q = 26833 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 11 := by norm_num
+      · have hp := pr 11
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 26833 := p26833
@@ -3040,19 +3042,19 @@ private theorem p592483 : Nat.Prime 592483 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 11 ∨ q = 47 ∨ q = 191 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 11 := by norm_num
+      · have hp := pr 11
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 47 := by norm_num
+      · have hp := pr 47
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 191 := by norm_num
+      · have hp := pr 191
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3066,10 +3068,10 @@ private theorem p629449 : Nat.Prime 629449 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 26227 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 26227 := p26227
@@ -3086,10 +3088,10 @@ private theorem p688631 : Nat.Prime 688631 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 68863 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 68863 := p68863
@@ -3106,13 +3108,13 @@ private theorem p786673 : Nat.Prime 786673 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 607 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 607 := by norm_num
+      · have hp := pr 607
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3126,19 +3128,19 @@ private theorem p787879 : Nat.Prime 787879 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 7 ∨ q = 13 ∨ q = 37 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 13 := by norm_num
+      · have hp := pr 13
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 37 := by norm_num
+      · have hp := pr 37
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3152,19 +3154,19 @@ private theorem p789091 : Nat.Prime 789091 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 29 ∨ q = 907 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 29 := by norm_num
+      · have hp := pr 29
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 907 := by norm_num
+      · have hp := pr 907
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3178,16 +3180,16 @@ private theorem p790633 : Nat.Prime 790633 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 79 ∨ q = 139 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 79 := by norm_num
+      · have hp := pr 79
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 139 := by norm_num
+      · have hp := pr 139
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3201,7 +3203,7 @@ private theorem p872429 : Nat.Prime 872429 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 218107 := by
       rcases hd with h0 | h1
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
       · have hp : Nat.Prime 218107 := p218107
@@ -3218,13 +3220,13 @@ private theorem p1048847 : Nat.Prime 1048847 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 23 ∨ q = 151 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 23 := by norm_num
+      · have hp := pr 23
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 151 := by norm_num
+      · have hp := pr 151
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3238,19 +3240,19 @@ private theorem p1180171 : Nat.Prime 1180171 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 31 ∨ q = 47 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 31 := by norm_num
+      · have hp := pr 31
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 47 := by norm_num
+      · have hp := pr 47
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3264,19 +3266,19 @@ private theorem p1180661 : Nat.Prime 1180661 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 13 ∨ q = 19 ∨ q = 239 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 13 := by norm_num
+      · have hp := pr 13
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 19 := by norm_num
+      · have hp := pr 19
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 239 := by norm_num
+      · have hp := pr 239
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3290,16 +3292,16 @@ private theorem p1377269 : Nat.Prime 1377269 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 29 ∨ q = 31 ∨ q = 383 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 29 := by norm_num
+      · have hp := pr 29
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 31 := by norm_num
+      · have hp := pr 31
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 383 := by norm_num
+      · have hp := pr 383
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3313,10 +3315,10 @@ private theorem p1573387 : Nat.Prime 1573387 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 262231 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 262231 := p262231
@@ -3333,19 +3335,19 @@ private theorem p1574161 : Nat.Prime 1574161 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 937 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 937 := by norm_num
+      · have hp := pr 937
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3359,13 +3361,13 @@ private theorem p1574563 : Nat.Prime 1574563 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 11 ∨ q = 23857 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 11 := by norm_num
+      · have hp := pr 11
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 23857 := p23857
@@ -3382,13 +3384,13 @@ private theorem p1715873 : Nat.Prime 1715873 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 5 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 29 ∨ q = 43 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 29 := by norm_num
+      · have hp := pr 29
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 43 := by norm_num
+      · have hp := pr 43
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3402,16 +3404,16 @@ private theorem p1835291 : Nat.Prime 1835291 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 223 ∨ q = 823 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 223 := by norm_num
+      · have hp := pr 223
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 823 := by norm_num
+      · have hp := pr 823
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3425,13 +3427,13 @@ private theorem p2097349 : Nat.Prime 2097349 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 11 ∨ q = 15889 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 11 := by norm_num
+      · have hp := pr 11
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 15889 := p15889
@@ -3448,16 +3450,16 @@ private theorem p2359927 : Nat.Prime 2359927 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 43 ∨ q = 3049 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 43 := by norm_num
+      · have hp := pr 43
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 3049 := by norm_num
+      · have hp := pr 3049
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3471,16 +3473,16 @@ private theorem p2359993 : Nat.Prime 2359993 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 107 ∨ q = 919 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 107 := by norm_num
+      · have hp := pr 107
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 919 := by norm_num
+      · have hp := pr 919
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3494,10 +3496,10 @@ private theorem p2363497 : Nat.Prime 2363497 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 98479 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 98479 := p98479
@@ -3514,22 +3516,22 @@ private theorem p2446879 : Nat.Prime 2446879 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 7 ∨ q = 17 ∨ q = 23 ∨ q = 149 := by
       rcases hd with h0 | h1 | h2 | h3 | h4 | h5
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 17 := by norm_num
+      · have hp := pr 17
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 23 := by norm_num
+      · have hp := pr 23
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
-      · have hp : Nat.Prime 149 := by norm_num
+      · have hp := pr 149
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h5
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3543,10 +3545,10 @@ private theorem p2649083 : Nat.Prime 2649083 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 131 ∨ q = 10111 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 131 := by norm_num
+      · have hp := pr 131
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 10111 := p10111
@@ -3563,13 +3565,13 @@ private theorem p2753143 : Nat.Prime 2753143 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 7 ∨ q = 65551 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 65551 := p65551
@@ -3586,16 +3588,16 @@ private theorem p2796203 : Nat.Prime 2796203 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 23 ∨ q = 89 ∨ q = 683 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 23 := by norm_num
+      · have hp := pr 23
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 89 := by norm_num
+      · have hp := pr 89
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 683 := by norm_num
+      · have hp := pr 683
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3609,16 +3611,16 @@ private theorem p3146707 : Nat.Prime 3146707 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 59 ∨ q = 2963 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 59 := by norm_num
+      · have hp := pr 59
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 2963 := by norm_num
+      · have hp := pr 2963
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3632,10 +3634,10 @@ private theorem p3147589 : Nat.Prime 3147589 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 87433 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 87433 := p87433
@@ -3652,16 +3654,16 @@ private theorem p3148517 : Nat.Prime 3148517 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 7 ∨ q = 23 ∨ q = 4889 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 23 := by norm_num
+      · have hp := pr 23
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 4889 := by norm_num
+      · have hp := pr 4889
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3675,13 +3677,13 @@ private theorem p3149929 : Nat.Prime 3149929 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 4861 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 4861 := by norm_num
+      · have hp := pr 4861
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
     rcases hqeq with rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3695,13 +3697,13 @@ private theorem p3706819 : Nat.Prime 3706819 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 23 ∨ q = 26861 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 23 := by norm_num
+      · have hp := pr 23
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 26861 := p26861
@@ -3718,16 +3720,16 @@ private theorem p4067227 : Nat.Prime 4067227 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 109 ∨ q = 691 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 109 := by norm_num
+      · have hp := pr 109
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 691 := by norm_num
+      · have hp := pr 691
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3741,16 +3743,16 @@ private theorem p4194503 : Nat.Prime 4194503 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 13 ∨ q = 29 ∨ q = 5563 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 13 := by norm_num
+      · have hp := pr 13
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 29 := by norm_num
+      · have hp := pr 29
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 5563 := by norm_num
+      · have hp := pr 5563
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3764,16 +3766,16 @@ private theorem p4575853 : Nat.Prime 4575853 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 29 ∨ q = 487 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 29 := by norm_num
+      · have hp := pr 29
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 487 := by norm_num
+      · have hp := pr 487
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3787,16 +3789,16 @@ private theorem p4719889 : Nat.Prime 4719889 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 73 ∨ q = 449 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 73 := by norm_num
+      · have hp := pr 73
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 449 := by norm_num
+      · have hp := pr 449
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3810,10 +3812,10 @@ private theorem p4720039 : Nat.Prime 4720039 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 786673 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 786673 := p786673
@@ -3830,22 +3832,22 @@ private theorem p5506471 : Nat.Prime 5506471 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 17 ∨ q = 59 ∨ q = 61 := by
       rcases hd with h0 | h1 | h2 | h3 | h4 | h5
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 17 := by norm_num
+      · have hp := pr 17
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 59 := by norm_num
+      · have hp := pr 59
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
-      · have hp : Nat.Prime 61 := by norm_num
+      · have hp := pr 61
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h5
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3859,10 +3861,10 @@ private theorem p6039821 : Nat.Prime 6039821 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 301991 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 301991 := p301991
@@ -3879,16 +3881,16 @@ private theorem p6292753 : Nat.Prime 6292753 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 31 ∨ q = 4229 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 31 := by norm_num
+      · have hp := pr 31
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 4229 := by norm_num
+      · have hp := pr 4229
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3902,19 +3904,19 @@ private theorem p6295087 : Nat.Prime 6295087 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 7 ∨ q = 47 ∨ q = 1063 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 47 := by norm_num
+      · have hp := pr 47
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 1063 := by norm_num
+      · have hp := pr 1063
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3928,13 +3930,13 @@ private theorem p6300559 : Nat.Prime 6300559 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 11 ∨ q = 10607 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 11 := by norm_num
+      · have hp := pr 11
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 10607 := p10607
@@ -3951,16 +3953,16 @@ private theorem p8053079 : Nat.Prime 8053079 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 11 ∨ q = 389 ∨ q = 941 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 11 := by norm_num
+      · have hp := pr 11
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 389 := by norm_num
+      · have hp := pr 389
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 941 := by norm_num
+      · have hp := pr 941
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3974,16 +3976,16 @@ private theorem p8280787 : Nat.Prime 8280787 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 139 ∨ q = 9929 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 139 := by norm_num
+      · have hp := pr 139
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 9929 := by norm_num
+      · have hp := pr 9929
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -3997,16 +3999,16 @@ private theorem p8919539 : Nat.Prime 8919539 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 23 ∨ q = 97 ∨ q = 1999 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 23 := by norm_num
+      · have hp := pr 23
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 97 := by norm_num
+      · have hp := pr 97
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 1999 := by norm_num
+      · have hp := pr 1999
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -4020,16 +4022,16 @@ private theorem p9033889 : Nat.Prime 9033889 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 5 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 139 ∨ q = 677 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 139 := by norm_num
+      · have hp := pr 139
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 677 := by norm_num
+      · have hp := pr 677
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -4043,13 +4045,13 @@ private theorem p9438883 : Nat.Prime 9438883 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 71 ∨ q = 22157 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 71 := by norm_num
+      · have hp := pr 71
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 22157 := p22157
@@ -4066,7 +4068,7 @@ private theorem p9439973 : Nat.Prime 9439973 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 2359993 := by
       rcases hd with h0 | h1
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
       · have hp : Nat.Prime 2359993 := p2359993
@@ -4083,10 +4085,10 @@ private theorem p11011747 : Nat.Prime 11011747 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 1835291 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 1835291 := p1835291
@@ -4103,19 +4105,19 @@ private theorem p12583061 : Nat.Prime 12583061 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 7 ∨ q = 17 ∨ q = 311 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 17 := by norm_num
+      · have hp := pr 17
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 311 := by norm_num
+      · have hp := pr 311
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -4129,10 +4131,10 @@ private theorem p12583841 : Nat.Prime 12583841 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 5 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 78649 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 78649 := p78649
@@ -4149,16 +4151,16 @@ private theorem p12585701 : Nat.Prime 12585701 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 127 ∨ q = 991 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 127 := by norm_num
+      · have hp := pr 127
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 991 := by norm_num
+      · have hp := pr 991
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -4172,7 +4174,7 @@ private theorem p12586829 : Nat.Prime 12586829 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3146707 := by
       rcases hd with h0 | h1
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
       · have hp : Nat.Prime 3146707 := p3146707
@@ -4189,16 +4191,16 @@ private theorem p12588713 : Nat.Prime 12588713 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 59 ∨ q = 149 ∨ q = 179 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 59 := by norm_num
+      · have hp := pr 59
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 149 := by norm_num
+      · have hp := pr 149
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 179 := by norm_num
+      · have hp := pr 179
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -4212,16 +4214,16 @@ private theorem p18875347 : Nat.Prime 18875347 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 7 ∨ q = 29 ∨ q = 15497 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 29 := by norm_num
+      · have hp := pr 29
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
       · have hp : Nat.Prime 15497 := p15497
@@ -4238,13 +4240,13 @@ private theorem p18876229 : Nat.Prime 18876229 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 7 ∨ q = 224717 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 224717 := p224717
@@ -4261,13 +4263,13 @@ private theorem p18883471 : Nat.Prime 18883471 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 629449 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 629449 := p629449
@@ -4284,19 +4286,19 @@ private theorem p22021957 : Nat.Prime 22021957 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 11 ∨ q = 37 ∨ q = 167 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 11 := by norm_num
+      · have hp := pr 11
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 37 := by norm_num
+      · have hp := pr 37
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 167 := by norm_num
+      · have hp := pr 167
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -4310,19 +4312,19 @@ private theorem p25167613 : Nat.Prime 25167613 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 23 ∨ q = 67 ∨ q = 1361 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 23 := by norm_num
+      · have hp := pr 23
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 67 := by norm_num
+      · have hp := pr 67
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 1361 := by norm_num
+      · have hp := pr 1361
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -4336,22 +4338,22 @@ private theorem p25174927 : Nat.Prime 25174927 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 7 ∨ q = 17 ∨ q = 23 ∨ q = 73 := by
       rcases hd with h0 | h1 | h2 | h3 | h4 | h5
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 17 := by norm_num
+      · have hp := pr 17
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 23 := by norm_num
+      · have hp := pr 23
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
-      · have hp : Nat.Prime 73 := by norm_num
+      · have hp := pr 73
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h5
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -4365,19 +4367,19 @@ private theorem p25175411 : Nat.Prime 25175411 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 13 ∨ q = 31 ∨ q = 6247 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 13 := by norm_num
+      · have hp := pr 13
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 31 := by norm_num
+      · have hp := pr 31
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 6247 := by norm_num
+      · have hp := pr 6247
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -4391,13 +4393,13 @@ private theorem p32647583 : Nat.Prime 32647583 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 11 ∨ q = 17 ∨ q = 87293 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 11 := by norm_num
+      · have hp := pr 11
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 17 := by norm_num
+      · have hp := pr 17
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 87293 := p87293
@@ -4414,22 +4416,22 @@ private theorem p33554977 : Nat.Prime 33554977 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 5 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 7 ∨ q = 13 ∨ q = 23 ∨ q = 167 := by
       rcases hd with h0 | h1 | h2 | h3 | h4 | h5
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 13 := by norm_num
+      · have hp := pr 13
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 23 := by norm_num
+      · have hp := pr 23
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
-      · have hp : Nat.Prime 167 := by norm_num
+      · have hp := pr 167
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h5
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -4443,19 +4445,19 @@ private theorem p37752367 : Nat.Prime 37752367 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 43 ∨ q = 131 ∨ q = 1117 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 43 := by norm_num
+      · have hp := pr 43
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 131 := by norm_num
+      · have hp := pr 131
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 1117 := by norm_num
+      · have hp := pr 1117
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -4469,10 +4471,10 @@ private theorem p37754537 : Nat.Prime 37754537 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 47 ∨ q = 100411 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 47 := by norm_num
+      · have hp := pr 47
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 100411 := p100411
@@ -4489,10 +4491,10 @@ private theorem p44043823 : Nat.Prime 44043823 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 2446879 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 2446879 := p2446879
@@ -4509,16 +4511,16 @@ private theorem p50335409 : Nat.Prime 50335409 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 19 ∨ q = 23 ∨ q = 313 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 19 := by norm_num
+      · have hp := pr 19
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 23 := by norm_num
+      · have hp := pr 23
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 313 := by norm_num
+      · have hp := pr 313
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -4532,19 +4534,19 @@ private theorem p50335777 : Nat.Prime 50335777 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 5 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 17 ∨ q = 23 ∨ q = 149 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 17 := by norm_num
+      · have hp := pr 17
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 23 := by norm_num
+      · have hp := pr 23
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 149 := by norm_num
+      · have hp := pr 149
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -4558,22 +4560,22 @@ private theorem p50336441 : Nat.Prime 50336441 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 7 ∨ q = 11 ∨ q = 59 ∨ q = 277 := by
       rcases hd with h0 | h1 | h2 | h3 | h4 | h5
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 11 := by norm_num
+      · have hp := pr 11
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 59 := by norm_num
+      · have hp := pr 59
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
-      · have hp : Nat.Prime 277 := by norm_num
+      · have hp := pr 277
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h5
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -4587,16 +4589,16 @@ private theorem p50337449 : Nat.Prime 50337449 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 7 ∨ q = 199 ∨ q = 4517 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 199 := by norm_num
+      · have hp := pr 199
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 4517 := by norm_num
+      · have hp := pr 4517
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -4610,7 +4612,7 @@ private theorem p75501389 : Nat.Prime 75501389 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 18875347 := by
       rcases hd with h0 | h1
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
       · have hp : Nat.Prime 18875347 := p18875347
@@ -4627,13 +4629,13 @@ private theorem p75507059 : Nat.Prime 75507059 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 11 ∨ q = 331 ∨ q = 10369 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 11 := by norm_num
+      · have hp := pr 11
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 331 := by norm_num
+      · have hp := pr 331
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 10369 := p10369
@@ -4650,16 +4652,16 @@ private theorem p88084301 : Nat.Prime 88084301 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 139 ∨ q = 6337 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 139 := by norm_num
+      · have hp := pr 139
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 6337 := by norm_num
+      · have hp := pr 6337
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -4673,10 +4675,10 @@ private theorem p100668767 : Nat.Prime 100668767 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 11 ∨ q = 4575853 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 11 := by norm_num
+      · have hp := pr 11
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 4575853 := p4575853
@@ -4693,7 +4695,7 @@ private theorem p100670729 : Nat.Prime 100670729 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 12583841 := by
       rcases hd with h0 | h1
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
       · have hp : Nat.Prime 12583841 := p12583841
@@ -4710,7 +4712,7 @@ private theorem p100672883 : Nat.Prime 100672883 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 50336441 := by
       rcases hd with h0 | h1
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
       · have hp : Nat.Prime 50336441 := p50336441
@@ -4727,10 +4729,10 @@ private theorem p150996733 : Nat.Prime 150996733 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 12583061 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 12583061 := p12583061
@@ -4747,19 +4749,19 @@ private theorem p150999073 : Nat.Prime 150999073 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 5 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 7 ∨ q = 37 ∨ q = 6073 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 37 := by norm_num
+      · have hp := pr 37
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 6073 := by norm_num
+      · have hp := pr 6073
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -4773,13 +4775,13 @@ private theorem p176162557 : Nat.Prime 176162557 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 1367 ∨ q = 10739 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 1367 := by norm_num
+      · have hp := pr 1367
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 10739 := p10739
@@ -4796,13 +4798,13 @@ private theorem p201330721 : Nat.Prime 201330721 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 5 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 139813 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 139813 := p139813
@@ -4819,13 +4821,13 @@ private theorem p201331241 : Nat.Prime 201331241 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 11 ∨ q = 457571 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 11 := by norm_num
+      · have hp := pr 11
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 457571 := p457571
@@ -4842,13 +4844,13 @@ private theorem p201336403 : Nat.Prime 201336403 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 127 ∨ q = 264221 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 127 := by norm_num
+      · have hp := pr 127
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 264221 := p264221
@@ -4865,10 +4867,10 @@ private theorem p301993649 : Nat.Prime 301993649 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 11 ∨ q = 1715873 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 11 := by norm_num
+      · have hp := pr 11
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 1715873 := p1715873
@@ -4885,13 +4887,13 @@ private theorem p301997321 : Nat.Prime 301997321 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 137 ∨ q = 55109 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 137 := by norm_num
+      · have hp := pr 137
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 55109 := p55109
@@ -4908,16 +4910,16 @@ private theorem p322123051 : Nat.Prime 322123051 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 23 ∨ q = 31123 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 23 := by norm_num
+      · have hp := pr 23
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
       · have hp : Nat.Prime 31123 := p31123
@@ -4934,10 +4936,10 @@ private theorem p352325297 : Nat.Prime 352325297 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 1069 ∨ q = 20599 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 1069 := by norm_num
+      · have hp := pr 1069
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 20599 := p20599
@@ -4954,16 +4956,16 @@ private theorem p402655223 : Nat.Prime 402655223 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 103 ∨ q = 233 ∨ q = 8389 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 103 := by norm_num
+      · have hp := pr 103
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 233 := by norm_num
+      · have hp := pr 233
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 8389 := by norm_num
+      · have hp := pr 8389
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -4977,10 +4979,10 @@ private theorem p402660617 : Nat.Prime 402660617 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 19 ∨ q = 2649083 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 19 := by norm_num
+      · have hp := pr 19
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 2649083 := p2649083
@@ -4997,16 +4999,16 @@ private theorem p402662341 : Nat.Prime 402662341 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 17 ∨ q = 14621 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 17 := by norm_num
+      · have hp := pr 17
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
       · have hp : Nat.Prime 14621 := p14621
@@ -5023,10 +5025,10 @@ private theorem p603985247 : Nat.Prime 603985247 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 1039 ∨ q = 290657 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 1039 := by norm_num
+      · have hp := pr 1039
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 290657 := p290657
@@ -5043,10 +5045,10 @@ private theorem p603989587 : Nat.Prime 603989587 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 33554977 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 33554977 := p33554977
@@ -5063,16 +5065,16 @@ private theorem p704648543 : Nat.Prime 704648543 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 13 ∨ q = 769 ∨ q = 2711 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 13 := by norm_num
+      · have hp := pr 13
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 769 := by norm_num
+      · have hp := pr 769
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 2711 := by norm_num
+      · have hp := pr 2711
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -5086,19 +5088,19 @@ private theorem p805308529 : Nat.Prime 805308529 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 47 ∨ q = 269 ∨ q = 1327 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 47 := by norm_num
+      · have hp := pr 47
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 269 := by norm_num
+      · have hp := pr 269
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 1327 := by norm_num
+      · have hp := pr 1327
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -5112,10 +5114,10 @@ private theorem p805311407 : Nat.Prime 805311407 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 4027 ∨ q = 99989 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 4027 := by norm_num
+      · have hp := pr 4027
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 99989 := p99989
@@ -5132,16 +5134,16 @@ private theorem p805316179 : Nat.Prime 805316179 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 19 ∨ q = 41 ∨ q = 172297 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 19 := by norm_num
+      · have hp := pr 19
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 41 := by norm_num
+      · have hp := pr 41
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
       · have hp : Nat.Prime 172297 := p172297
@@ -5158,10 +5160,10 @@ private theorem p1207964201 : Nat.Prime 1207964201 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 6039821 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 6039821 := p6039821
@@ -5178,13 +5180,13 @@ private theorem p1207968709 : Nat.Prime 1207968709 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 839 ∨ q = 119981 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 839 := by norm_num
+      · have hp := pr 839
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 119981 := p119981
@@ -5201,10 +5203,10 @@ private theorem p1409287163 : Nat.Prime 1409287163 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 79 ∨ q = 8919539 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 79 := by norm_num
+      · have hp := pr 79
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 8919539 := p8919539
@@ -5221,16 +5223,16 @@ private theorem p1409290793 : Nat.Prime 1409290793 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 7 ∨ q = 13 ∨ q = 89 ∨ q = 21751 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 13 := by norm_num
+      · have hp := pr 13
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 89 := by norm_num
+      · have hp := pr 89
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
       · have hp : Nat.Prime 21751 := p21751
@@ -5247,16 +5249,16 @@ private theorem p1610614451 : Nat.Prime 1610614451 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 43 ∨ q = 59 ∨ q = 12697 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 43 := by norm_num
+      · have hp := pr 43
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 59 := by norm_num
+      · have hp := pr 59
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
       · have hp : Nat.Prime 12697 := p12697
@@ -5273,10 +5275,10 @@ private theorem p1610615801 : Nat.Prime 1610615801 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 8053079 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 8053079 := p8053079
@@ -5293,19 +5295,19 @@ private theorem p1610615953 : Nat.Prime 1610615953 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 11 ∨ q = 569 ∨ q = 1787 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 11 := by norm_num
+      · have hp := pr 11
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 569 := by norm_num
+      · have hp := pr 569
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 1787 := by norm_num
+      · have hp := pr 1787
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -5319,13 +5321,13 @@ private theorem p1610619599 : Nat.Prime 1610619599 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 7 ∨ q = 197 ∨ q = 583981 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 197 := by norm_num
+      · have hp := pr 197
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 583981 := p583981
@@ -5342,13 +5344,13 @@ private theorem p1610621893 : Nat.Prime 1610621893 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 11 ∨ q = 4067227 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 11 := by norm_num
+      · have hp := pr 11
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 4067227 := p4067227
@@ -5365,10 +5367,10 @@ private theorem p2415921143 : Nat.Prime 2415921143 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 37 ∨ q = 32647583 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 37 := by norm_num
+      · have hp := pr 37
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 32647583 := p32647583
@@ -5385,10 +5387,10 @@ private theorem p2415924143 : Nat.Prime 2415924143 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3407 ∨ q = 354553 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3407 := by norm_num
+      · have hp := pr 3407
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 354553 := p354553
@@ -5405,7 +5407,7 @@ private theorem p2818574327 : Nat.Prime 2818574327 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 1409287163 := by
       rcases hd with h0 | h1
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
       · have hp : Nat.Prime 1409287163 := p1409287163
@@ -5422,19 +5424,19 @@ private theorem p3221228161 : Nat.Prime 3221228161 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 7 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 79 ∨ q = 7079 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 79 := by norm_num
+      · have hp := pr 79
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 7079 := by norm_num
+      · have hp := pr 7079
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -5448,7 +5450,7 @@ private theorem p3221228903 : Nat.Prime 3221228903 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 1610614451 := by
       rcases hd with h0 | h1
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
       · have hp : Nat.Prime 1610614451 := p1610614451
@@ -5465,10 +5467,10 @@ private theorem p3221230511 : Nat.Prime 3221230511 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 322123051 := by
       rcases hd with h0 | h1 | h2
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
       · have hp : Nat.Prime 322123051 := p322123051
@@ -5485,7 +5487,7 @@ private theorem p3221231603 : Nat.Prime 3221231603 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 1610615801 := by
       rcases hd with h0 | h1
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
       · have hp : Nat.Prime 1610615801 := p1610615801
@@ -5502,16 +5504,16 @@ private theorem p4831840369 : Nat.Prime 4831840369 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 17 ∨ q = 23 ∨ q = 85817 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 17 := by norm_num
+      · have hp := pr 17
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 23 := by norm_num
+      · have hp := pr 23
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
       · have hp : Nat.Prime 85817 := p85817
@@ -5528,19 +5530,19 @@ private theorem p4831845071 : Nat.Prime 4831845071 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 5 ∨ q = 13 ∨ q = 31 ∨ q = 43 ∨ q = 27883 := by
       rcases hd with h0 | h1 | h2 | h3 | h4 | h5
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 13 := by norm_num
+      · have hp := pr 13
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 31 := by norm_num
+      · have hp := pr 31
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 43 := by norm_num
+      · have hp := pr 43
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
       · have hp : Nat.Prime 27883 := p27883
@@ -5557,13 +5559,13 @@ private theorem p5637146737 : Nat.Prime 5637146737 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 13 ∨ q = 9033889 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 13 := by norm_num
+      · have hp := pr 13
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 9033889 := p9033889
@@ -5580,13 +5582,13 @@ private theorem p6442451423 : Nat.Prime 6442451423 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 11 ∨ q = 79 ∨ q = 3706819 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 11 := by norm_num
+      · have hp := pr 11
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 79 := by norm_num
+      · have hp := pr 79
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 3706819 := p3706819
@@ -5603,13 +5605,13 @@ private theorem p6442454009 : Nat.Prime 6442454009 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 23 ∨ q = 53 ∨ q = 28723 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 23 := by norm_num
+      · have hp := pr 23
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 53 := by norm_num
+      · have hp := pr 53
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 28723 := p28723
@@ -5626,19 +5628,19 @@ private theorem p6442454971 : Nat.Prime 6442454971 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 47 ∨ q = 217577 := by
       rcases hd with h0 | h1 | h2 | h3 | h4 | h5
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 47 := by norm_num
+      · have hp := pr 47
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
       · have hp : Nat.Prime 217577 := p217577
@@ -5655,7 +5657,7 @@ private theorem p6442457807 : Nat.Prime 6442457807 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3221228903 := by
       rcases hd with h0 | h1
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
       · have hp : Nat.Prime 3221228903 := p3221228903
@@ -5672,19 +5674,19 @@ private theorem p9663679633 : Nat.Prime 9663679633 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 23 ∨ q = 1013 ∨ q = 8641 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 23 := by norm_num
+      · have hp := pr 23
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 1013 := by norm_num
+      · have hp := pr 1013
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 8641 := by norm_num
+      · have hp := pr 8641
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
     rcases hqeq with rfl | rfl | rfl | rfl | rfl <;> reduce_mod_char <;> decide
@@ -5698,13 +5700,13 @@ private theorem p9663682547 : Nat.Prime 9663682547 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 7 ∨ q = 8861 ∨ q = 77899 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 8861 := by norm_num
+      · have hp := pr 8861
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 77899 := p77899
@@ -5721,13 +5723,13 @@ private theorem p11274292369 : Nat.Prime 11274292369 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 4 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 457 ∨ q = 57107 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 457 := by norm_num
+      · have hp := pr 457
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 57107 := p57107
@@ -5744,7 +5746,7 @@ private theorem p12884908019 : Nat.Prime 12884908019 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 6442454009 := by
       rcases hd with h0 | h1
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
       · have hp : Nat.Prime 6442454009 := p6442454009
@@ -5761,19 +5763,19 @@ private theorem p19327355521 : Nat.Prime 19327355521 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 7 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 11 ∨ q = 37 ∨ q = 24733 := by
       rcases hd with h0 | h1 | h2 | h3 | h4 | h5
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5 := by norm_num
+      · have hp := pr 5
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 11 := by norm_num
+      · have hp := pr 11
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
-      · have hp : Nat.Prime 37 := by norm_num
+      · have hp := pr 37
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h4
         simp [hh]
       · have hp : Nat.Prime 24733 := p24733
@@ -5790,13 +5792,13 @@ private theorem p19327356859 : Nat.Prime 19327356859 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 389 ∨ q = 8280787 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 389 := by norm_num
+      · have hp := pr 389
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 8280787 := p8280787
@@ -5813,13 +5815,13 @@ private theorem p22548580993 : Nat.Prime 22548580993 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 2 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 7 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 7 ∨ q = 2796203 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 7 := by norm_num
+      · have hp := pr 7
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 2796203 := p2796203
@@ -5836,13 +5838,13 @@ private theorem p25769807803 : Nat.Prime 25769807803 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0), hq.prime.dvd_pow_iff_dvd (by decide : 3 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 3 ∨ q = 547 ∨ q = 872429 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 3 := by norm_num
+      · have hp := pr 3
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 547 := by norm_num
+      · have hp := pr 547
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 872429 := p872429
@@ -5859,16 +5861,16 @@ private theorem p38654706143 : Nat.Prime 38654706143 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 13 ∨ q = 19 ∨ q = 149 ∨ q = 525157 := by
       rcases hd with h0 | h1 | h2 | h3 | h4
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 13 := by norm_num
+      · have hp := pr 13
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 19 := by norm_num
+      · have hp := pr 19
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
-      · have hp : Nat.Prime 149 := by norm_num
+      · have hp := pr 149
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h3
         simp [hh]
       · have hp : Nat.Prime 525157 := p525157
@@ -5885,13 +5887,13 @@ private theorem p45097157087 : Nat.Prime 45097157087 := by
     simp only [hq.dvd_mul, hq.prime.dvd_pow_iff_dvd (by decide : 1 ≠ 0)] at hd
     have hqeq : q = 2 ∨ q = 83 ∨ q = 5099 ∨ q = 53279 := by
       rcases hd with h0 | h1 | h2 | h3
-      · have hp : Nat.Prime 2 := by norm_num
+      · have hp := pr 2
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h0
         simp [hh]
-      · have hp : Nat.Prime 83 := by norm_num
+      · have hp := pr 83
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h1
         simp [hh]
-      · have hp : Nat.Prime 5099 := by norm_num
+      · have hp := pr 5099
         have hh := (hp.dvd_iff_eq hq.ne_one).mp h2
         simp [hh]
       · have hp : Nat.Prime 53279 := p53279
