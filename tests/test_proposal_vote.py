@@ -36,6 +36,8 @@ class FakeSearch:
             self.fail[(phrase, page)] -= 1
             raise RuntimeError("403 secondary rate limit")
         rows = self.by_phrase.get(phrase, [])
+        if qs.get("order") == ["desc"]:
+            rows = rows[::-1]
         return {"items": rows[(page - 1) * per: page * per]}
 
 
@@ -255,6 +257,387 @@ class Qualifies(unittest.TestCase):
         with mock.patch.object(pv, "MIN_MERGED_DAYS", 2), mock.patch.object(pv, "MIN_FIRST_MERGE_DAYS", 3):
             self.assertEqual(self.check(FakeVoter(merges=[day(5), day(3)])), (True, "contributor"))
             self.assertFalse(self.check(FakeVoter(merges=[day(2), day(1)]))[0])
+
+
+def write_catalogue(root, proposals):
+    """A minimal checkout: data/ with one problem per source, content/proposals/ with `proposals` (name -> text)."""
+    import gzip
+    import json
+    os.makedirs(os.path.join(root, "data"))
+    os.makedirs(os.path.join(root, "content", "proposals"))
+    dump = lambda name, obj: Path(root, "data", name).write_text(json.dumps(obj), encoding="utf-8")
+    dump("catalog.json", {"problems": [{"id": "core-1", "title": "Core problem about primes"}]})
+    dump("extra.json", {"problems": [{"id": "ex-1", "title": "Extra problem on graphs"}]})
+    dump("extra2.json", {"rows": [["ex2-1", "Second extra problem"]]})
+    with gzip.open(os.path.join(root, "data", "extra3.json.gz"), "wt", encoding="utf-8") as f:
+        json.dump({"rows": [[77, "MathOverflow question title"]]}, f)
+    for name, text in proposals.items():
+        Path(root, "content", "proposals", name).write_text(text, encoding="utf-8")
+
+
+def old_known_catalogue(root, skip_file=None):
+    """tools/proposal_check.py known_catalogue as it was before 12 Dec (the files read on every call): the reference."""
+    import gzip
+    import json
+    nt = pv.proposal_check.norm_title
+    ids, titles = set(), set()
+
+    def add(i, t):
+        ids.add(i)
+        n = nt(t or "")
+        if len(n) >= 8:
+            titles.add(n)
+
+    D = lambda f: json.loads(Path(root, "data", f).read_text(encoding="utf-8"))
+    for p in D("catalog.json")["problems"]:
+        add(p["id"], p.get("title"))
+    for p in D("extra.json")["problems"]:
+        add(p["id"], p.get("title"))
+    for r in D("extra2.json")["rows"]:
+        add(r[0], r[1])
+    with gzip.open(os.path.join(root, "data", "extra3.json.gz"), "rt", encoding="utf-8") as f:
+        for r in json.load(f)["rows"]:
+            add(f"mo-{r[0]}", r[1])
+    pdir = os.path.join(root, "content", "proposals")
+    for f in os.listdir(pdir):
+        if f.endswith(".json") and f != skip_file:
+            try:
+                p = json.loads(Path(pdir, f).read_text(encoding="utf-8"))
+                add(p.get("id", f[:-5]), p.get("title"))
+            except Exception:
+                pass
+    return ids, titles
+
+
+class CatalogueOnce(unittest.TestCase):
+    """12 Dec: the catalogue (~1.3 s) was read again for every open proposal; it is read once, with the same answers."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        write_catalogue(self.tmp.name, {
+            "accepted-one.json": '{"id": "accepted-one", "title": "An accepted community problem"}',
+            "no-id.json": '{"title": "Accepted without an id field"}',
+            "number-title.json": '{"id": "number-title", "title": 12345}',
+            "list-id.json": '{"id": ["x"], "title": "Unusable id in this file"}',
+            "broken.json": "{not json",
+            "array.json": "[1, 2]",
+            "README.md": "not a proposal",
+        })
+        p = mock.patch.object(pv.proposal_check, "ROOT", self.tmp.name)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def test_same_answer_as_reading_the_files_each_time(self):
+        cat = pv.proposal_check.Catalogue()
+        for skip in (None, "accepted-one.json", "no-id.json", "number-title.json", "list-id.json", "broken.json",
+                     "new-one.json", "README.md"):
+            with self.subTest(skip=skip):
+                ids, titles = cat.known(skip)
+                self.assertEqual((set(ids), set(titles)), old_known_catalogue(self.tmp.name, skip))
+                self.assertEqual(pv.proposal_check.known_catalogue(skip), old_known_catalogue(self.tmp.name, skip))
+        self.assertIn("mo-77", cat.known()[0])
+        self.assertIn("number-title", cat.known()[0])
+        self.assertNotIn("accepted-one", cat.known("accepted-one.json")[0])
+
+    def test_a_proposal_merged_in_the_pass_is_listed(self):
+        cat = pv.proposal_check.Catalogue()
+        cat.add("fresh-problem.json", "fresh-problem", "A freshly merged problem")
+        Path(self.tmp.name, "content", "proposals", "fresh-problem.json").write_text(
+            '{"id": "fresh-problem", "title": "A freshly merged problem"}', encoding="utf-8")
+        for skip in (None, "fresh-problem.json", "other.json"):
+            ids, titles = cat.known(skip)
+            self.assertEqual((set(ids), set(titles)), old_known_catalogue(self.tmp.name, skip))
+
+    def test_read_once_per_run(self):
+        built = []
+        real = pv.proposal_check.Catalogue
+
+        def counting():
+            built.append(1)
+            return real()
+        with mock.patch.object(pv.proposal_check, "Catalogue", counting), mock.patch.object(pv, "_catalogue", None):
+            for _ in range(5):
+                pv.catalogue().known("x.json")
+        self.assertEqual(len(built), 1)
+
+
+def proposal_file(pid, title="A genuinely open question about sums"):
+    import json
+    return json.dumps({
+        "id": pid, "title": title,
+        "statement": "Let $r$ and $m$ be positive integers. " + "Decide whether every such pair has the property. " * 3,
+        "why_open": "Stated as open in the 2024 survey, section 3, with no proof since.",
+        "references": ["https://arxiv.org/abs/2401.00001"], "fields": ["Number Theory"], "proposer": "alice",
+    })
+
+
+class FakeGitHub:
+    """The pull request endpoints process() reads and writes, for proposals that already have three approvals."""
+
+    def __init__(self, prs, approvers=("v1", "v2", "v3")):
+        import base64
+        self.prs, self.calls, self.merged = prs, [], []  # prs: number -> (file name, file text)
+        self.approvers, self.b64 = approvers, lambda s: base64.b64encode(s.encode()).decode()
+
+    def __call__(self, path, method="GET", fields=None, paginate=False):
+        self.calls.append((method, path))
+        parts = path.split("?")[0].split("/")
+        if path.startswith("users/"):
+            return {"type": "User", "created_at": day(400)}
+        if "/collaborators/" in path:
+            return {"permission": "write"}
+        num = int(parts[4]) if len(parts) > 4 and parts[4].isdigit() else None
+        if parts[3] == "pulls" and len(parts) == 5:
+            return {"state": "open", "user": {"login": "alice"}, "head": {"sha": f"h{num}"}, "labels": [],
+                    "created_at": day(5), "draft": False}
+        if parts[-1] == "files":
+            name, _ = self.prs[num]
+            return [{"filename": f"content/proposals/{name}", "status": "added", "changes": 10, "sha": f"b{num}"}]
+        if parts[3] == "git":
+            return {"size": 100, "content": self.b64(self.prs[int(parts[-1][1:])][1])}
+        if parts[-1] == "reviews":
+            return [{"state": "APPROVED", "user": {"login": v}, "commit_id": f"h{num}"} for v in self.approvers]
+        if parts[-1] == "merge":
+            self.merged.append(num)
+            return {"merged": True}
+        if parts[-1] in ("labels", "comments", "dispatches") or parts[-2] == "comments":
+            return [] if method == "GET" else {}
+        raise AssertionError(path)
+
+
+class ProcessWithOneCatalogue(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        write_catalogue(self.tmp.name, {"accepted-one.json": '{"id": "accepted-one", "title": "An accepted community problem"}'})
+        for p in (mock.patch.object(pv.proposal_check, "ROOT", self.tmp.name), mock.patch.object(pv, "_catalogue", None),
+                  mock.patch.object(pv, "TRUSTED_PATH", os.path.join(self.tmp.name, "none")),
+                  mock.patch.object(pv, "_trusted", None), mock.patch.object(pv, "DRY", False),
+                  mock.patch.object(pv.time, "sleep"), mock.patch.object(pv, "_writes", {"n": 0, "last": 0.0})):
+            p.start()
+            self.addCleanup(p.stop)
+        pv._qual.clear()
+        self.addCleanup(pv._qual.clear)
+
+    def test_merge_then_same_title_refused_in_the_same_pass(self):
+        gh = FakeGitHub({1: ("open-sums.json", proposal_file("open-sums")),
+                         2: ("open-sums-again.json", proposal_file("open-sums-again")),       # same title
+                         3: ("core-1.json", proposal_file("core-1", "Something else entirely"))})          # listed id
+        with mock.patch.object(pv, "api", gh):
+            self.assertTrue(pv.process(1))
+            self.assertIsNone(pv.process(2))
+            self.assertIsNone(pv.process(3))
+        self.assertEqual(gh.merged, [1])
+        self.assertIn("open-sums", pv.catalogue().known()[0])
+
+    def test_rules_unchanged_two_approvals_wait(self):
+        gh = FakeGitHub({1: ("open-sums.json", proposal_file("open-sums"))}, approvers=("v1", "v2"))
+        with mock.patch.object(pv, "api", gh):
+            self.assertIsNone(pv.process(1))
+        self.assertEqual(gh.merged, [])
+
+
+def listed(n, kind="proposal", labelled=False):
+    title = f"Problem proposal: p{n}" if kind == "proposal" else f"Write-up: w{n}"
+    return {"number": n, "title": title, "labels": [{"name": pv.LABEL if kind == "proposal" else "writeup"}] if labelled else []}
+
+
+class Coverage(unittest.TestCase):
+    """12 Dec: each pass (300 s) restarted from the oldest of ~650 open proposals and reached ~100; the newest ~550 were
+    never counted. Never-counted ones now come first, then the least recently counted, and progress is kept."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.state = os.path.join(self.tmp.name, "state.json")
+        for p in (mock.patch.object(pv, "STATE_PATH", self.state), mock.patch.object(pv, "DRY", False),
+                  mock.patch.object(pv.time, "sleep")):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def run_pass(self, rows, writeups=(), per_pr=1.0, budget=0, fail=(), writes=0, max_writes=0, writes_log=None):
+        """One pass of main() with a fake clock: each process() call takes per_pr seconds and makes `writes` writes
+        (a number, or pull request -> number)."""
+        clock = [0.0]
+        done = []
+        search = FakeSearch({"problem proposal": rows, "write-up": list(writeups)})
+
+        def api(path, method="GET", fields=None, paginate=False):
+            if method == "GET":
+                return search(path)
+            if writes_log is not None:
+                writes_log.append((clock[0], method, path))
+            return {}
+
+        def process(n, kind):
+            clock[0] += per_pr
+            done.append(n)
+            for _ in range(writes.get(n, 0) if isinstance(writes, dict) else writes):
+                pv.write(f"repos/o/r/issues/{n}/comments", "POST", {"body": "x"})
+            if n in fail:
+                raise RuntimeError("502")
+        with mock.patch.object(pv, "api", api), mock.patch.object(pv, "process", process), \
+                mock.patch.object(pv, "MAX_SECONDS", budget), mock.patch.object(pv.time, "monotonic", lambda: clock[0]), \
+                mock.patch.object(pv.dt, "datetime", FakeDatetime), mock.patch.object(pv, "MAX_WRITES", max_writes), \
+                mock.patch.object(pv, "_writes", {"n": 0, "last": -10.0}), \
+                mock.patch.object(pv.time, "sleep", lambda d: clock.__setitem__(0, clock[0] + d)):
+            FakeDatetime.tick()
+            pv.main()
+        return done
+
+    def test_write_budget_stops_the_pass_with_room_to_finish(self):
+        """12 Dec review: ~550 never-counted proposals x (label + comment) would pass GitHub's ~500 content-creating
+        requests an hour, shared with tools/review_vote.py."""
+        rows = [listed(n) for n in range(1, 21)]
+        log = []
+        first = self.run_pass(rows, writes=2, max_writes=10, writes_log=log)
+        self.assertEqual(first, [1, 2, 3, 4])  # 8 writes; a fifth would leave none for a merge and the dispatch
+        self.assertEqual(len(log), 8)
+        gaps = [b[0] - a[0] for a, b in zip(log, log[1:])]
+        self.assertTrue(all(g >= pv.WRITE_GAP - 1e-9 for g in gaps), gaps)
+        self.assertEqual(self.run_pass(rows, writes=2, max_writes=10), [5, 6, 7, 8], "never counted still first")
+
+    def test_reserved_writes_are_never_refused(self):
+        with mock.patch.object(pv, "api", lambda *a, **k: {}), mock.patch.object(pv, "MAX_WRITES", 2), \
+                mock.patch.object(pv, "_writes", {"n": 2, "last": 0.0}), mock.patch.object(pv.time, "sleep"):
+            with self.assertRaises(pv.WriteBudget):
+                pv.write("repos/o/r/issues/1/comments", "POST", {})
+            pv.write("repos/o/r/pulls/1/merge", "PUT", {}, reserved=True)
+            self.assertEqual(pv._writes["n"], 3)
+
+    def test_budget_hit_inside_a_pull_request_leaves_it_first_for_next_pass(self):
+        rows = [listed(n) for n in range(1, 6)]
+        with mock.patch.object(pv, "PR_WRITES", 0):  # let the in-loop check pass, so the write itself refuses
+            got = self.run_pass(rows, writes={1: 1, 2: 5}, max_writes=4)
+        self.assertEqual(got, [1, 2])
+        import json
+        with open(self.state, encoding="utf-8") as f:
+            self.assertEqual(set(json.load(f)), {"1"})
+        self.assertEqual(self.run_pass(rows)[:1], [2])
+
+    def test_newest_listed_when_search_stops_at_a_thousand(self):
+        rows = [listed(n) for n in range(1, 1251)]
+        fake = FakeSearch({"problem proposal": rows})
+        with mock.patch.object(pv, "api", fake):
+            got = [i["number"] for i in pv.open_prs("problem proposal")]
+        self.assertEqual(got, list(range(1, 1251)))
+        self.assertEqual(len(fake.calls), 13)  # 10 oldest-first pages, then newest-first until they meet
+
+    def test_over_two_thousand_the_oldest_and_newest_are_listed(self):
+        rows = [listed(n) for n in range(1, 2501)]
+        with mock.patch.object(pv, "api", FakeSearch({"problem proposal": rows})):
+            got = [i["number"] for i in pv.open_prs("problem proposal")]
+        self.assertEqual(got, list(range(1, 1001)) + list(range(1501, 2501)))
+
+    def test_changed_since_last_count_comes_after_never_counted(self):
+        t = "2026-12-12T10:00:00Z"
+        old = "2026-12-01T00:00:00Z"
+        row = lambda n, upd, created=old: {**listed(n, labelled=True), "updated_at": upd, "created_at": created}
+        state = {str(n): {"t": t} for n in range(1, 6)}
+        state["5"] = {"t": "2026-12-12T09:00:00Z"}  # counted earlier than the others, unchanged
+        with mock.patch.object(pv, "NOW", pv.ts("2026-12-12T12:00:00Z")):
+            todo = [(row(1, "2026-12-12T10:01:00Z"), "proposal"),       # our own tally edit, 60 s after: not changed
+                    (row(2, "2026-12-12T11:00:00Z"), "proposal"),       # a review an hour later: changed
+                    (row(3, t, "2026-12-10T11:00:00Z"), "proposal"),    # its 48 h window opened at 11:00: changed
+                    (row(4, t, "2026-12-11T11:00:00Z"), "proposal"),    # window opens tomorrow: not changed
+                    (row(5, old), "proposal"),
+                    (listed(6), "proposal")]                            # never counted
+            got = [it["number"] for it, _ in pv.order(todo, state)]
+        self.assertEqual(got, [6, 2, 3, 5, 1, 4])
+        state.update({"2": {"t": "2026-12-12T11:30:00Z"}, "3": {"t": "2026-12-12T11:30:00Z"}})
+        with mock.patch.object(pv, "NOW", pv.ts("2026-12-12T12:00:00Z")):
+            self.assertFalse(pv.changed(todo[1][0], state["2"]), "counted again: no longer changed")
+            self.assertFalse(pv.changed(todo[2][0], state["3"]))
+
+    def test_never_counted_first_then_old_labels_then_least_recent(self):
+        state = {"1": {"t": "2026-12-10T00:00:00Z"}, "2": {"t": "2026-12-09T00:00:00Z"}}
+        todo = [(listed(1, labelled=True), "proposal"), (listed(2, labelled=True), "proposal"),
+                (listed(3, labelled=True), "proposal"), (listed(4), "proposal"), (listed(5, "writeup"), "writeup"),
+                (listed(6, "writeup", labelled=True), "writeup")]
+        got = [it["number"] for it, _ in pv.order(todo, state)]
+        self.assertEqual(got, [4, 5, 3, 6, 2, 1])
+
+    def test_every_open_proposal_is_reached_within_a_few_passes(self):
+        rows = [listed(n, labelled=n <= 100) for n in range(1, 651)]  # the oldest 100 counted by the old passes
+        first = self.run_pass(rows, per_pr=1.7, budget=270)
+        self.assertEqual(first[:5], [101, 102, 103, 104, 105], "never counted first")
+        self.assertLess(len(first), 650)
+        seen = set(first)
+        for _ in range(4):
+            seen |= set(self.run_pass(rows, per_pr=1.7, budget=270))
+        self.assertEqual(seen, set(range(1, 651)))
+
+    def test_rotation_continues_where_the_last_pass_stopped(self):
+        rows = [listed(n, labelled=True) for n in range(1, 31)]
+        a, b, c, d = (self.run_pass(rows, budget=9.5) for _ in range(4))  # 10 a pass
+        self.assertEqual(a + b + c, list(range(1, 31)), "30 in three passes, none twice")
+        self.assertEqual(d, list(range(1, 11)), "then the least recently counted again")
+
+    def test_time_budget_stops_the_pass_and_keeps_progress(self):
+        rows = [listed(n) for n in range(1, 101)]
+        done = self.run_pass(rows, per_pr=3, budget=30)
+        self.assertEqual(len(done), 11)  # the check runs before each pull request: 0, 3, ..., 30 s
+        import json
+        with open(self.state, encoding="utf-8") as f:
+            self.assertEqual(set(json.load(f)), {str(n) for n in done})
+
+    def test_no_budget_counts_everything(self):
+        rows = [listed(n) for n in range(1, 201)]
+        self.assertEqual(self.run_pass(rows, per_pr=5), list(range(1, 201)))
+
+    def test_an_error_is_a_turn_too(self):
+        rows = [listed(n) for n in range(1, 6)]
+        self.assertEqual(self.run_pass(rows, fail={1}, budget=2), [1, 2, 3])
+        self.assertEqual(self.run_pass(rows, fail={1}, budget=2), [4, 5, 1])
+
+    def test_closed_pull_requests_leave_the_state(self):
+        self.run_pass([listed(n) for n in range(1, 4)])
+        self.run_pass([listed(n) for n in (2, 3)])
+        import json
+        with open(self.state, encoding="utf-8") as f:
+            self.assertEqual(set(json.load(f)), {"2", "3"})
+
+    def test_unreadable_state_starts_over(self):
+        Path(self.state).write_text("{broken", encoding="utf-8")
+        self.assertEqual(self.run_pass([listed(n) for n in range(1, 4)]), [1, 2, 3])
+        Path(self.state).write_text('{"1": "nonsense", "2": {"t": 5}}', encoding="utf-8")
+        self.assertEqual(self.run_pass([listed(n) for n in range(1, 4)]), [1, 2, 3])
+
+    def test_dry_run_writes_no_state(self):
+        with mock.patch.object(pv, "DRY", True):
+            self.run_pass([listed(n) for n in range(1, 4)])
+        self.assertFalse(os.path.exists(self.state))
+
+    def test_without_a_state_file_never_counted_still_come_first(self):
+        """proposals.yml keeps no state: the label alone puts the never-counted ones first."""
+        with mock.patch.object(pv, "STATE_PATH", ""):
+            got = self.run_pass([listed(n, labelled=n < 4) for n in range(1, 7)], budget=2)
+        self.assertEqual(got, [4, 5, 6])
+
+
+class FakeDatetime(dt.datetime):
+    """datetime.now(): 30 minutes later on each pass and a second later on each call, so the counts are ordered."""
+    _t = dt.datetime(2026, 12, 12, tzinfo=dt.timezone.utc)
+
+    @classmethod
+    def tick(cls):
+        cls._t += dt.timedelta(minutes=30)
+
+    @classmethod
+    def now(cls, tz=None):
+        cls._t += dt.timedelta(seconds=1)
+        return cls._t
+
+
+class MergerLoopCall(unittest.TestCase):
+    def test_merger_passes_the_state_and_a_budget_under_its_timeout(self):
+        src = Path(__file__).resolve().parents[1].joinpath("tools", "merger_loop.sh").read_text(encoding="utf-8")
+        line = next(x for x in src.splitlines() if "base/tools/proposal_vote.py" in x and "python3" in x)
+        self.assertIn('PROPOSAL_VOTE_STATE="$0/proposal_vote_state.json"', line)
+        budget = int(line.split("MAX_SECONDS=", 1)[1].split()[0])
+        self.assertIn("timeout 300 sh -c", src)
+        self.assertLessEqual(budget, 280, "leave time for the pull request in progress and the deploy dispatch")
 
 
 if __name__ == "__main__":
