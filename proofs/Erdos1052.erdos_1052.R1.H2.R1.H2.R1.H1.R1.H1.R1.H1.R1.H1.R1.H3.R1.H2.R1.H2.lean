@@ -19,130 +19,22 @@ namespace S34E1052Card8
 -- Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R2 (namespaces Unitary607Modular and
 -- Unitary607Primes), which is a sibling reduction and so cannot be imported here.
 
-theorem power_correct (m a k e : ℕ) (he : e < 2^k) :
-    ((Nat.rec (motive := fun _ => ℕ → ℕ) (fun _ => 1 % m) (fun _ prev j => let u := prev (j/2); (u*u*(if j%2=0 then 1 else a)) % m) k e) : ZMod m) = (a : ZMod m)^e := by
-  induction k generalizing e with
-  | zero =>
-    have h : e = 0 := by simpa using he
-    simp [h]
-  | succ k ih =>
-    have half : e/2 < 2^k := by rw [pow_succ] at he; omega
-    have tail := ih (e/2) half
-    by_cases parity : e%2 = 0
-    · have de : e/2*2=e := by omega
-      simp only [parity, if_true, mul_one, ZMod.natCast_mod, Nat.cast_mul, tail]
-      rw [← pow_two, ← pow_mul, de]
-    · have de : e/2*2+1=e := by omega
-      simp only [parity, if_false, ZMod.natCast_mod, Nat.cast_mul, tail]
-      rw [← pow_two, ← pow_mul, ← pow_succ, de]
+theorem lc {p : ℕ} (a : ZMod p) (L : List ℕ) (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num)
+    (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
+  refine lucas_primality p a h1 fun q hq hd => ?_
+  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
+  rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
+  exact h2 x hx
 
-theorem power_cert {m a k e v : ℕ} (hk : e < 2^k) (hv : (Nat.rec (motive := fun _ => ℕ → ℕ) (fun _ => 1 % m) (fun _ prev j => let u := prev (j/2); (u*u*(if j%2=0 then 1 else a)) % m) k e) = v) :
-    (a : ZMod m)^e = (v : ZMod m) := by
-  rw [← power_correct m a k e hk, hv]
+theorem c1 : Nat.Prime 33766642193 := lc 3 [2, 2, 2, 2, 317, 6657461]
 
-theorem powerNe {m a k e v : ℕ} (hk : e < 2^k) (hv : (Nat.rec (motive := fun _ => ℕ → ℕ) (fun _ => 1 % m) (fun _ prev j => let u := prev (j/2); (u*u*(if j%2=0 then 1 else a)) % m) k e) = v)
-    (hn : (v : ZMod m) ≠ 1) : (a : ZMod m)^e ≠ 1 := by
-  rwa [power_cert hk hv]
+theorem prime_38899171806337 : Nat.Prime 38899171806337 := lc 5 [2, 2, 2, 2, 2, 2, 2, 3, 3, 33766642193] (by simp [c1] <;> norm_num)
 
-theorem lucasList {p a : ℕ} (fs : List (ℕ × ℕ))
-    (hprod : (fs.map (fun f => f.1 ^ f.2)).prod = p - 1)
-    (hp : ∀ f ∈ fs, Nat.Prime f.1) (ha : (a : ZMod p) ^ (p - 1) = 1)
-    (hb : ∀ f ∈ fs, (a : ZMod p) ^ ((p - 1) / f.1) ≠ 1) : p.Prime := by
-  apply lucas_primality p (a : ZMod p) ha
-  intro q hq hd
-  rw [← hprod] at hd
-  obtain ⟨v, hv, hd⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  obtain ⟨f, hf, rfl⟩ := List.mem_map.mp hv
-  have eq := (Nat.prime_dvd_prime_iff_eq hq (hp f hf)).mp (hq.dvd_of_dvd_pow hd)
-  simpa only [eq] using hb f hf
+theorem c2 : Nat.Prime 29416339 := lc 3 [2, 3, 3, 3, 7, 59, 1319]
 
-theorem prime_41609 : Nat.Prime 41609 := by norm_num
+theorem prime_731762088686190817 : Nat.Prime 731762088686190817 := lc 5 [2, 2, 2, 2, 2, 3, 19, 19, 43, 16693, 29416339] (by simp [c2] <;> norm_num)
 
-theorem prime_332873 : Nat.Prime 332873 := by norm_num
-
-theorem prime_6657461 : Nat.Prime 6657461 := by norm_num
-
-set_option maxRecDepth 2048 in
-theorem prime_33766642193 : Nat.Prime 33766642193 := by
-  apply lucasList (a := 3) [(2, 4), (317, 1), (6657461, 1)] (by decide)
-  · intro f hf
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl
-    · exact by norm_num1
-    · exact by norm_num1
-    · exact prime_6657461
-  · exact power_cert (k := 35) (v := 1) (by decide) (by decide)
-  · intro f hf
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl
-    · exact powerNe (k := 34) (v := 33766642192) (by decide) (by decide) (by decide)
-    · exact powerNe (k := 27) (v := 11945255704) (by decide) (by decide) (by decide)
-    · exact powerNe (k := 13) (v := 2318798926) (by decide) (by decide) (by decide)
-
-set_option maxRecDepth 2048 in
-theorem prime_38899171806337 : Nat.Prime 38899171806337 := by
-  apply lucasList (a := 5) [(2, 7), (3, 2), (33766642193, 1)] (by decide)
-  · intro f hf
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl
-    · exact by norm_num1
-    · exact by norm_num1
-    · exact prime_33766642193
-  · exact power_cert (k := 46) (v := 1) (by decide) (by decide)
-  · intro f hf
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl
-    · exact powerNe (k := 45) (v := 38899171806336) (by decide) (by decide) (by decide)
-    · exact powerNe (k := 44) (v := 38299027378165) (by decide) (by decide) (by decide)
-    · exact powerNe (k := 11) (v := 2226109530862) (by decide) (by decide) (by decide)
-
-theorem prime_16693 : Nat.Prime 16693 := by norm_num
-
-set_option maxRecDepth 2048 in
-theorem prime_29416339 : Nat.Prime 29416339 := by
-  apply lucasList (a := 3) [(2, 1), (3, 3), (7, 1), (59, 1), (1319, 1)] (by decide)
-  · intro f hf
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl | rfl
-    · exact by norm_num1
-    · exact by norm_num1
-    · exact by norm_num1
-    · exact by norm_num1
-    · exact by norm_num1
-  · exact power_cert (k := 25) (v := 1) (by decide) (by decide)
-  · intro f hf
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl | rfl
-    · exact powerNe (k := 24) (v := 29416338) (by decide) (by decide) (by decide)
-    · exact powerNe (k := 24) (v := 5047549) (by decide) (by decide) (by decide)
-    · exact powerNe (k := 23) (v := 25346929) (by decide) (by decide) (by decide)
-    · exact powerNe (k := 19) (v := 20660007) (by decide) (by decide) (by decide)
-    · exact powerNe (k := 15) (v := 6582334) (by decide) (by decide) (by decide)
-
-set_option maxRecDepth 2048 in
-theorem prime_731762088686190817 : Nat.Prime 731762088686190817 := by
-  apply lucasList (a := 5) [(2, 5), (3, 1), (19, 2), (43, 1), (16693, 1), (29416339, 1)] (by decide)
-  · intro f hf
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact by norm_num1
-    · exact by norm_num1
-    · exact by norm_num1
-    · exact by norm_num1
-    · exact prime_16693
-    · exact prime_29416339
-  · exact power_cert (k := 60) (v := 1) (by decide) (by decide)
-  · intro f hf
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact powerNe (k := 59) (v := 731762088686190816) (by decide) (by decide) (by decide)
-    · exact powerNe (k := 58) (v := 394381745381099409) (by decide) (by decide) (by decide)
-    · exact powerNe (k := 56) (v := 447748476139752048) (by decide) (by decide) (by decide)
-    · exact powerNe (k := 54) (v := 241165761140313619) (by decide) (by decide) (by decide)
-    · exact powerNe (k := 46) (v := 266737596360658362) (by decide) (by decide) (by decide)
-    · exact powerNe (k := 35) (v := 687603439277763110) (by decide) (by decide) (by decide)
-
--- q divides p^k + 1, read in ZMod q (the form mem_forced_repeated asks for).
 theorem zmod_of_dvd {p k q : ℕ} (h : q ∣ p ^ k + 1) : (p : ZMod q) ^ k + 1 = 0 := by
   have h0 := (ZMod.natCast_eq_zero_iff (p ^ k + 1) q).mpr h
   push_cast at h0

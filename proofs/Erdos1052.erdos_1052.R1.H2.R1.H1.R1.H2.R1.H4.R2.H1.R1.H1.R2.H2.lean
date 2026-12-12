@@ -10,65 +10,19 @@ private theorem prime_13381 : Nat.Prime 13381 := by norm_num
 
 private theorem prime_133811 : Nat.Prime 133811 := by norm_num
 
-private theorem prime_5740759523 : Nat.Prime 5740759523 := by
-  refine lucas_primality 5740759523 (2 : ZMod 5740759523) (by reduce_mod_char) (fun r hr hd => ?_)
-  have fact : 5740759523 - 1 = [2 ^ 1, 19 ^ 1, 1129 ^ 1, 133811 ^ 1].prod := by norm_num
-  rw [fact] at hd
-  obtain ⟨x, hx, hdiv⟩ := (Prime.dvd_prod_iff hr.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl
-  · have h : r = 2 := (Nat.prime_dvd_prime_iff_eq hr (by norm_num)).mp (hr.dvd_of_dvd_pow hdiv)
-    subst h
-    reduce_mod_char
-    decide
-  · have h : r = 19 := (Nat.prime_dvd_prime_iff_eq hr (by norm_num)).mp (hr.dvd_of_dvd_pow hdiv)
-    subst h
-    reduce_mod_char
-    decide
-  · have h : r = 1129 := (Nat.prime_dvd_prime_iff_eq hr (by norm_num)).mp (hr.dvd_of_dvd_pow hdiv)
-    subst h
-    reduce_mod_char
-    decide
-  · have h : r = 133811 := (Nat.prime_dvd_prime_iff_eq hr prime_133811).mp (hr.dvd_of_dvd_pow hdiv)
-    subst h
-    reduce_mod_char
-    decide
+theorem lc {p : ℕ} (a : ZMod p) (L : List ℕ) (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num)
+    (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
+  refine lucas_primality p a h1 fun q hq hd => ?_
+  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
+  rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
+  exact h2 x hx
 
-private theorem prime_11481519047 : Nat.Prime 11481519047 := by
-  refine lucas_primality 11481519047 (5 : ZMod 11481519047) (by reduce_mod_char) (fun r hr hd => ?_)
-  have fact : 11481519047 - 1 = [2 ^ 1, 5740759523 ^ 1].prod := by norm_num
-  rw [fact] at hd
-  obtain ⟨x, hx, hdiv⟩ := (Prime.dvd_prod_iff hr.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl
-  · have h : r = 2 := (Nat.prime_dvd_prime_iff_eq hr (by norm_num)).mp (hr.dvd_of_dvd_pow hdiv)
-    subst h
-    reduce_mod_char
-    decide
-  · have h : r = 5740759523 := (Nat.prime_dvd_prime_iff_eq hr prime_5740759523).mp (hr.dvd_of_dvd_pow hdiv)
-    subst h
-    reduce_mod_char
-    decide
+private theorem prime_5740759523 : Nat.Prime 5740759523 := lc 2 [2, 19, 1129, 133811]
 
-private theorem prime_288941887589449729 : Nat.Prime 288941887589449729 := by
-  refine lucas_primality 288941887589449729 (7 : ZMod 288941887589449729) (by reduce_mod_char) (fun r hr hd => ?_)
-  have fact : 288941887589449729 - 1 = [2 ^ 23, 3 ^ 1, 11481519047 ^ 1].prod := by norm_num
-  rw [fact] at hd
-  obtain ⟨x, hx, hdiv⟩ := (Prime.dvd_prod_iff hr.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl
-  · have h : r = 2 := (Nat.prime_dvd_prime_iff_eq hr (by norm_num)).mp (hr.dvd_of_dvd_pow hdiv)
-    subst h
-    reduce_mod_char
-    decide
-  · have h : r = 3 := (Nat.prime_dvd_prime_iff_eq hr (by norm_num)).mp (hr.dvd_of_dvd_pow hdiv)
-    subst h
-    reduce_mod_char
-    decide
-  · have h : r = 11481519047 := (Nat.prime_dvd_prime_iff_eq hr prime_11481519047).mp (hr.dvd_of_dvd_pow hdiv)
-    subst h
-    reduce_mod_char
-    decide
+private theorem prime_11481519047 : Nat.Prime 11481519047 := lc 5 [2, 5740759523] (by simp [prime_5740759523] <;> norm_num)
+
+private theorem prime_288941887589449729 : Nat.Prime 288941887589449729 := lc 7 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 11481519047] (by simp [prime_11481519047] <;> norm_num)
 
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (prod_eq_two_mul)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (simple_of_unique_repeated)

@@ -19,37 +19,6 @@ namespace FourRepeatSeed
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R2_H1_R2 (odd_mult prime_67280421310721)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1 (prod_eq_two_mul)
 
-private theorem zmod_pow_foldl {m b : ℕ} : ∀ (bits : List Bool) (acc e : ℕ),
-    (b : ZMod m) ^ e = (acc : ZMod m) →
-    (b : ZMod m) ^ (bits.foldl (fun x bit => if bit then 2 * x + 1 else 2 * x) e) =
-      ((bits.foldl (fun x bit => if bit then (x * x % m) * (b % m) % m else x * x % m) acc : ℕ) :
-        ZMod m)
-  | [], _, _, h => h
-  | false :: bs, acc, e, h => by
-    simp only [List.foldl_cons, Bool.false_eq_true, ↓reduceIte]
-    refine zmod_pow_foldl bs (acc * acc % m) (2 * e) ?_
-    rw [show 2 * e = e + e by omega, pow_add, h, ZMod.natCast_mod, Nat.cast_mul]
-  | true :: bs, acc, e, h => by
-    simp only [List.foldl_cons, ↓reduceIte]
-    refine zmod_pow_foldl bs ((acc * acc % m) * (b % m) % m) (2 * e + 1) ?_
-    rw [show 2 * e + 1 = e + e + 1 by omega, pow_succ, pow_add, h]
-    simp only [ZMod.natCast_mod, Nat.cast_mul]
-
-private theorem zmod_ne_one {p c : ℕ} (h : c % p ≠ 1 % p) : ((c : ℕ) : ZMod p) ≠ 1 := fun h' =>
-  h ((ZMod.natCast_eq_natCast_iff' c 1 p).mp (by simpa using h'))
-
-private theorem ne_one_of {p a e r : ℕ} (h : (a : ZMod p) ^ e = (r : ZMod p))
-    (hr : r % p ≠ 1 % p) : (a : ZMod p) ^ e ≠ 1 := by
-  rw [h]; exact zmod_ne_one hr
-
-private theorem zmod_pow_chunk {p a e1 r1 e2 r2 : ℕ} (bits : List Bool)
-    (h : (a : ZMod p) ^ e1 = (r1 : ZMod p))
-    (he : bits.foldl (fun x bit => if bit then 2 * x + 1 else 2 * x) e1 = e2)
-    (hr : bits.foldl (fun x bit => if bit then (x * x % p) * (a % p) % p else x * x % p) r1 = r2) :
-    (a : ZMod p) ^ e2 = (r2 : ZMod p) := by
-  have h' := zmod_pow_foldl (m := p) (b := a) bits r1 e1 h
-  rwa [he, hr] at h'
-
 private theorem component_dvd {n b q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hb : b.Prime) (hbn : b ∣ n) (hq : q.Prime) (hq2 : q ≠ 2)
     (hd : q ∣ b ^ n.factorization b + 1) : q ∣ n := by
@@ -61,431 +30,38 @@ private theorem component_dvd {n b q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
   exact (hq.dvd_mul.mp ht).resolve_left
     (fun hd2 => hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp hd2))
 
-private theorem prime_1061 : Nat.Prime 1061 := by norm_num
+theorem lc {p : ℕ} (a : ZMod p) (L : List ℕ) (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num)
+    (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
+  refine lucas_primality p a h1 fun q hq hd => ?_
+  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
+  rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
+  exact h2 x hx
 
-private theorem prime_6367 : Nat.Prime 6367 := by norm_num
+private theorem c1 : Nat.Prime 44008897 :=
+  lc 15 [2, 2, 2, 2, 2, 2, 3, 229213]
 
-private theorem prime_229213 : Nat.Prime 229213 := by norm_num
+private theorem c2 : Nat.Prime 6441307 :=
+  lc 2 [2, 3, 29, 37019]
 
-private theorem prime_44008897 : Nat.Prime 44008897 := by
-  refine lucas_primality 44008897 (15 : ZMod 44008897) ?_ (fun q hq hd => ?_)
-  · have proof0 := zmod_pow_chunk (p := 44008897) (a := 15)
-      (e1 := 0) (e2 := 2750556) (r1 := 1) (r2 := 2898645)
-      [true, false, true, false, false, true, true, true, true, true, true, false, false, false, false, true, false, true, true, true, false, false] (by simp) (by decide +kernel) (by decide +kernel)
-    have proof1 := zmod_pow_chunk (p := 44008897) (a := 15)
-      (e1 := 2750556) (e2 := 44008896) (r1 := 2898645) (r2 := 1)
-      [false, false, false, false] proof0 (by decide +kernel) (by decide +kernel)
-    simpa using proof1
-  · have hfac : 44008897 - 1 = 2^6 * 3 * 229213 := by norm_num
-    rw [hfac] at hd
-    rcases hq.dvd_mul.mp hd with hd | hlast
-    swap
-    · have heq := (Nat.prime_dvd_prime_iff_eq hq prime_229213).mp hlast
-      subst q
-      rw [show (44008897 - 1) / 229213 = 192 by norm_num]
-      have h1 := zmod_pow_chunk (p := 44008897) (a := 15) (e1 := 0) (e2 := 192) (r1 := 1) (r2 := 705985) [true, true, false, false, false, false, false, false] (by simp) (by decide +kernel) (by decide +kernel)
-      exact ne_one_of h1 (by decide +kernel)
-    rcases hq.dvd_mul.mp hd with hd | hlast
-    swap
-    · have heq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp hlast
-      subst q
-      rw [show (44008897 - 1) / 3 = 14669632 by norm_num]
-      have g0 := zmod_pow_chunk (p := 44008897) (a := 15) (e1 := 0) (e2 := 3667408) (r1 := 1) (r2 := 27079773) [true, true, false, true, true, true, true, true, true, true, false, true, false, true, true, true, false, true, false, false, false, false] (by simp) (by decide +kernel) (by decide +kernel)
-      have h1 := zmod_pow_chunk (p := 44008897) (a := 15) (e1 := 3667408) (e2 := 14669632) (r1 := 27079773) (r2 := 16266108) [false, false] g0 (by decide +kernel) (by decide +kernel)
-      exact ne_one_of h1 (by decide +kernel)
-    have heq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hd)
-    subst q
-    rw [show (44008897 - 1) / 2 = 22004448 by norm_num]
-    have g0 := zmod_pow_chunk (p := 44008897) (a := 15) (e1 := 0) (e2 := 2750556) (r1 := 1) (r2 := 2898645) [true, false, true, false, false, true, true, true, true, true, true, false, false, false, false, true, false, true, true, true, false, false] (by simp) (by decide +kernel) (by decide +kernel)
-    have h1 := zmod_pow_chunk (p := 44008897) (a := 15) (e1 := 2750556) (e2 := 22004448) (r1 := 2898645) (r2 := 44008896) [false, false, false] g0 (by decide +kernel) (by decide +kernel)
-    exact ne_one_of h1 (by decide +kernel)
+private theorem c3 : Nat.Prime 9383177 :=
+  lc 5 [2, 2, 2, 11, 106627]
 
-private theorem prime_37019 : Nat.Prime 37019 := by norm_num
+private theorem c4 : Nat.Prime 2533457791 :=
+  lc 3 [2, 3, 3, 3, 5, 9383177] (by simp [c3] <;> norm_num)
 
-private theorem prime_6441307 : Nat.Prime 6441307 := by
-  refine lucas_primality 6441307 (2 : ZMod 6441307) ?_ (fun q hq hd => ?_)
-  · have proof0 := zmod_pow_chunk (p := 6441307) (a := 2)
-      (e1 := 0) (e2 := 3220653) (r1 := 1) (r2 := 6441306)
-      [true, true, false, false, false, true, false, false, true, false, false, true, false, false, true, false, true, false, true, true, false, true] (by simp) (by decide +kernel) (by decide +kernel)
-    have proof1 := zmod_pow_chunk (p := 6441307) (a := 2)
-      (e1 := 3220653) (e2 := 6441306) (r1 := 6441306) (r2 := 1)
-      [false] proof0 (by decide +kernel) (by decide +kernel)
-    simpa using proof1
-  · have hfac : 6441307 - 1 = 2 * 3 * 29 * 37019 := by norm_num
-    rw [hfac] at hd
-    rcases hq.dvd_mul.mp hd with hd | hlast
-    swap
-    · have heq := (Nat.prime_dvd_prime_iff_eq hq prime_37019).mp hlast
-      subst q
-      rw [show (6441307 - 1) / 37019 = 174 by norm_num]
-      have h1 := zmod_pow_chunk (p := 6441307) (a := 2) (e1 := 0) (e2 := 174) (r1 := 1) (r2 := 3504566) [true, false, true, false, true, true, true, false] (by simp) (by decide +kernel) (by decide +kernel)
-      exact ne_one_of h1 (by decide +kernel)
-    rcases hq.dvd_mul.mp hd with hd | hlast
-    swap
-    · have heq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp hlast
-      subst q
-      rw [show (6441307 - 1) / 29 = 222114 by norm_num]
-      have h1 := zmod_pow_chunk (p := 6441307) (a := 2) (e1 := 0) (e2 := 222114) (r1 := 1) (r2 := 5285991) [true, true, false, true, true, false, false, false, true, true, true, false, true, false, false, false, true, false] (by simp) (by decide +kernel) (by decide +kernel)
-      exact ne_one_of h1 (by decide +kernel)
-    rcases hq.dvd_mul.mp hd with hd | hlast
-    swap
-    · have heq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp hlast
-      subst q
-      rw [show (6441307 - 1) / 3 = 2147102 by norm_num]
-      have h1 := zmod_pow_chunk (p := 6441307) (a := 2) (e1 := 0) (e2 := 2147102) (r1 := 1) (r2 := 2867070) [true, false, false, false, false, false, true, true, false, false, false, false, true, true, false, false, false, true, true, true, true, false] (by simp) (by decide +kernel) (by decide +kernel)
-      exact ne_one_of h1 (by decide +kernel)
-    have heq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp hd
-    subst q
-    rw [show (6441307 - 1) / 2 = 3220653 by norm_num]
-    have h1 := zmod_pow_chunk (p := 6441307) (a := 2) (e1 := 0) (e2 := 3220653) (r1 := 1) (r2 := 6441306) [true, true, false, false, false, true, false, false, true, false, false, true, false, false, true, false, true, false, true, true, false, true] (by simp) (by decide +kernel) (by decide +kernel)
-    exact ne_one_of h1 (by decide +kernel)
+private theorem c5 : Nat.Prime 10346106141738378659 :=
+  lc 2 [2, 317, 6441307, 2533457791] (by simp [c2, c4] <;> norm_num)
 
-private theorem prime_1367 : Nat.Prime 1367 := by norm_num
+private theorem c6 : Nat.Prime 20692212283476757319 :=
+  lc 7 [2, 10346106141738378659] (by simp [c5] <;> norm_num)
 
-private theorem prime_106627 : Nat.Prime 106627 := by norm_num
+private theorem c7 : Nat.Prime 12336233736216589035035405211169537 :=
+  lc 5 [2, 2, 2, 2, 2, 2, 2, 2, 3, 31, 569, 44008897, 20692212283476757319] (by simp [c1, c6] <;> norm_num)
 
-private theorem prime_9383177 : Nat.Prime 9383177 := by
-  refine lucas_primality 9383177 (5 : ZMod 9383177) ?_ (fun q hq hd => ?_)
-  · have proof0 := zmod_pow_chunk (p := 9383177) (a := 5)
-      (e1 := 0) (e2 := 2345794) (r1 := 1) (r2 := 3963557)
-      [true, false, false, false, true, true, true, true, false, false, true, false, true, true, false, true, false, false, false, false, true, false] (by simp) (by decide +kernel) (by decide +kernel)
-    have proof1 := zmod_pow_chunk (p := 9383177) (a := 5)
-      (e1 := 2345794) (e2 := 9383176) (r1 := 3963557) (r2 := 1)
-      [false, false] proof0 (by decide +kernel) (by decide +kernel)
-    simpa using proof1
-  · have hfac : 9383177 - 1 = 2^3 * 11 * 106627 := by norm_num
-    rw [hfac] at hd
-    rcases hq.dvd_mul.mp hd with hd | hlast
-    swap
-    · have heq := (Nat.prime_dvd_prime_iff_eq hq prime_106627).mp hlast
-      subst q
-      rw [show (9383177 - 1) / 106627 = 88 by norm_num]
-      have h1 := zmod_pow_chunk (p := 9383177) (a := 5) (e1 := 0) (e2 := 88) (r1 := 1) (r2 := 6460452) [true, false, true, true, false, false, false] (by simp) (by decide +kernel) (by decide +kernel)
-      exact ne_one_of h1 (by decide +kernel)
-    rcases hq.dvd_mul.mp hd with hd | hlast
-    swap
-    · have heq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp hlast
-      subst q
-      rw [show (9383177 - 1) / 11 = 853016 by norm_num]
-      have h1 := zmod_pow_chunk (p := 9383177) (a := 5) (e1 := 0) (e2 := 853016) (r1 := 1) (r2 := 2314858) [true, true, false, true, false, false, false, false, false, true, false, false, false, false, false, true, true, false, false, false] (by simp) (by decide +kernel) (by decide +kernel)
-      exact ne_one_of h1 (by decide +kernel)
-    have heq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hd)
-    subst q
-    rw [show (9383177 - 1) / 2 = 4691588 by norm_num]
-    have g0 := zmod_pow_chunk (p := 9383177) (a := 5) (e1 := 0) (e2 := 2345794) (r1 := 1) (r2 := 3963557) [true, false, false, false, true, true, true, true, false, false, true, false, true, true, false, true, false, false, false, false, true, false] (by simp) (by decide +kernel) (by decide +kernel)
-    have h1 := zmod_pow_chunk (p := 9383177) (a := 5) (e1 := 2345794) (e2 := 4691588) (r1 := 3963557) (r2 := 9383176) [false] g0 (by decide +kernel) (by decide +kernel)
-    exact ne_one_of h1 (by decide +kernel)
+private theorem c8 : Nat.Prime 274177 := by norm_num
 
-private theorem prime_2533457791 : Nat.Prime 2533457791 := by
-  refine lucas_primality 2533457791 (3 : ZMod 2533457791) ?_ (fun q hq hd => ?_)
-  · have proof0 := zmod_pow_chunk (p := 2533457791) (a := 3)
-      (e1 := 0) (e2 := 2474079) (r1 := 1) (r2 := 1320764243)
-      [true, false, false, true, false, true, true, true, false, false, false, false, false, false, false, true, false, true, true, true, true, true] (by simp) (by decide +kernel) (by decide +kernel)
-    have proof1 := zmod_pow_chunk (p := 2533457791) (a := 3)
-      (e1 := 2474079) (e2 := 2533457790) (r1 := 1320764243) (r2 := 1)
-      [true, true, false, true, true, true, true, true, true, false] proof0 (by decide +kernel) (by decide +kernel)
-    simpa using proof1
-  · have hfac : 2533457791 - 1 = 2 * 3^3 * 5 * 9383177 := by norm_num
-    rw [hfac] at hd
-    rcases hq.dvd_mul.mp hd with hd | hlast
-    swap
-    · have heq := (Nat.prime_dvd_prime_iff_eq hq prime_9383177).mp hlast
-      subst q
-      rw [show (2533457791 - 1) / 9383177 = 270 by norm_num]
-      have h1 := zmod_pow_chunk (p := 2533457791) (a := 3) (e1 := 0) (e2 := 270) (r1 := 1) (r2 := 1885648984) [true, false, false, false, false, true, true, true, false] (by simp) (by decide +kernel) (by decide +kernel)
-      exact ne_one_of h1 (by decide +kernel)
-    rcases hq.dvd_mul.mp hd with hd | hlast
-    swap
-    · have heq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp hlast
-      subst q
-      rw [show (2533457791 - 1) / 5 = 506691558 by norm_num]
-      have g0 := zmod_pow_chunk (p := 2533457791) (a := 3) (e1 := 0) (e2 := 3958527) (r1 := 1) (r2 := 392336381) [true, true, true, true, false, false, false, true, true, false, false, true, true, false, true, true, true, true, true, true, true, true] (by simp) (by decide +kernel) (by decide +kernel)
-      have h1 := zmod_pow_chunk (p := 2533457791) (a := 3) (e1 := 3958527) (e2 := 506691558) (r1 := 392336381) (r2 := 1907847449) [true, true, false, false, true, true, false] g0 (by decide +kernel) (by decide +kernel)
-      exact ne_one_of h1 (by decide +kernel)
-    rcases hq.dvd_mul.mp hd with hd | hlast
-    swap
-    · have heq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hlast)
-      subst q
-      rw [show (2533457791 - 1) / 3 = 844485930 by norm_num]
-      have g0 := zmod_pow_chunk (p := 2533457791) (a := 3) (e1 := 0) (e2 := 3298773) (r1 := 1) (r2 := 2278267561) [true, true, false, false, true, false, false, true, false, true, false, true, false, true, true, true, false, true, false, true, false, true] (by simp) (by decide +kernel) (by decide +kernel)
-      have h1 := zmod_pow_chunk (p := 2533457791) (a := 3) (e1 := 3298773) (e2 := 844485930) (r1 := 2278267561) (r2 := 2460700648) [false, false, true, false, true, false, true, false] g0 (by decide +kernel) (by decide +kernel)
-      exact ne_one_of h1 (by decide +kernel)
-    have heq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp hd
-    subst q
-    rw [show (2533457791 - 1) / 2 = 1266728895 by norm_num]
-    have g0 := zmod_pow_chunk (p := 2533457791) (a := 3) (e1 := 0) (e2 := 2474079) (r1 := 1) (r2 := 1320764243) [true, false, false, true, false, true, true, true, false, false, false, false, false, false, false, true, false, true, true, true, true, true] (by simp) (by decide +kernel) (by decide +kernel)
-    have h1 := zmod_pow_chunk (p := 2533457791) (a := 3) (e1 := 2474079) (e2 := 1266728895) (r1 := 1320764243) (r2 := 2533457790) [true, true, false, true, true, true, true, true, true] g0 (by decide +kernel) (by decide +kernel)
-    exact ne_one_of h1 (by decide +kernel)
-
-private theorem prime_10346106141738378659 : Nat.Prime 10346106141738378659 := by
-  refine lucas_primality 10346106141738378659 (2 : ZMod 10346106141738378659) ?_ (fun q hq hd => ?_)
-  · have proof0 := zmod_pow_chunk (p := 10346106141738378659) (a := 2)
-      (e1 := 0) (e2 := 2352432) (r1 := 1) (r2 := 9629400334100269958)
-      [true, false, false, false, true, true, true, true, true, false, false, true, false, true, false, false, true, true, false, false, false, false] (by simp) (by decide +kernel) (by decide +kernel)
-    have proof1 := zmod_pow_chunk (p := 10346106141738378659) (a := 2)
-      (e1 := 2352432) (e2 := 9866815702188) (r1 := 9629400334100269958) (r2 := 2225068083287418759)
-      [false, false, true, false, true, true, true, false, false, false, false, true, false, false, true, false, true, false, true, true, false, false] proof0 (by decide +kernel) (by decide +kernel)
-    have proof2 := zmod_pow_chunk (p := 10346106141738378659) (a := 2)
-      (e1 := 9866815702188) (e2 := 10346106141738378658) (r1 := 2225068083287418759) (r2 := 1)
-      [true, true, false, true, true, false, true, false, false, true, false, true, true, false, true, false, false, false, true, false] proof1 (by decide +kernel) (by decide +kernel)
-    simpa using proof2
-  · have hfac : 10346106141738378659 - 1 = 2 * 317 * 6441307 * 2533457791 := by norm_num
-    rw [hfac] at hd
-    rcases hq.dvd_mul.mp hd with hd | hlast
-    swap
-    · have heq := (Nat.prime_dvd_prime_iff_eq hq prime_2533457791).mp hlast
-      subst q
-      rw [show (10346106141738378659 - 1) / 2533457791 = 4083788638 by norm_num]
-      have g0 := zmod_pow_chunk (p := 10346106141738378659) (a := 2) (e1 := 0) (e2 := 3988074) (r1 := 1) (r2 := 920184923835498180) [true, true, true, true, false, false, true, true, false, true, true, false, true, false, false, true, true, false, true, false, true, false] (by simp) (by decide +kernel) (by decide +kernel)
-      have h1 := zmod_pow_chunk (p := 10346106141738378659) (a := 2) (e1 := 3988074) (e2 := 4083788638) (r1 := 920184923835498180) (r2 := 9908273551135576809) [true, true, false, true, false, true, true, true, true, false] g0 (by decide +kernel) (by decide +kernel)
-      exact ne_one_of h1 (by decide +kernel)
-    rcases hq.dvd_mul.mp hd with hd | hlast
-    swap
-    · have heq := (Nat.prime_dvd_prime_iff_eq hq prime_6441307).mp hlast
-      subst q
-      rw [show (10346106141738378659 - 1) / 6441307 = 1606212239494 by norm_num]
-      have g0 := zmod_pow_chunk (p := 10346106141738378659) (a := 2) (e1 := 0) (e2 := 3063606) (r1 := 1) (r2 := 2560289009323274752) [true, false, true, true, true, false, true, false, true, true, true, true, true, true, false, false, true, true, false, true, true, false] (by simp) (by decide +kernel) (by decide +kernel)
-      have h1 := zmod_pow_chunk (p := 10346106141738378659) (a := 2) (e1 := 3063606) (e2 := 1606212239494) (r1 := 2560289009323274752) (r2 := 4196615894750545102) [true, false, true, true, true, false, false, false, false, false, false, true, false, false, false, false, true, true, false] g0 (by decide +kernel) (by decide +kernel)
-      exact ne_one_of h1 (by decide +kernel)
-    rcases hq.dvd_mul.mp hd with hd | hlast
-    swap
-    · have heq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp hlast
-      subst q
-      rw [show (10346106141738378659 - 1) / 317 = 32637558806745674 by norm_num]
-      have proof0 := zmod_pow_chunk (p := 10346106141738378659) (a := 2)
-        (e1 := 0) (e2 := 3799511) (r1 := 1) (r2 := 5624226882048583200)
-        [true, true, true, false, false, true, true, true, true, true, true, false, false, true, true, true, false, true, false, true, true, true] (by simp) (by decide +kernel) (by decide +kernel)
-      have proof1 := zmod_pow_chunk (p := 10346106141738378659) (a := 2)
-        (e1 := 3799511) (e2 := 15936308011106) (r1 := 5624226882048583200) (r2 := 5491050761774674872)
-        [true, true, true, false, true, false, false, true, true, false, false, false, false, false, false, true, true, false, false, false, true, false] proof0 (by decide +kernel) (by decide +kernel)
-      have proof2 := zmod_pow_chunk (p := 10346106141738378659) (a := 2)
-        (e1 := 15936308011106) (e2 := 32637558806745674) (r1 := 5491050761774674872) (r2 := 7272160976479409069)
-        [false, true, false, false, true, false, false, true, false, true, false] proof1 (by decide +kernel) (by decide +kernel)
-      have hpow : (2 : ZMod 10346106141738378659) ^ 32637558806745674 = ((7272160976479409069 : ℕ) : ZMod 10346106141738378659) := by
-        simpa using proof2
-      rw [hpow]
-      exact zmod_ne_one (by decide +kernel)
-    have heq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp hd
-    subst q
-    rw [show (10346106141738378659 - 1) / 2 = 5173053070869189329 by norm_num]
-    have proof0 := zmod_pow_chunk (p := 10346106141738378659) (a := 2)
-      (e1 := 0) (e2 := 2352432) (r1 := 1) (r2 := 9629400334100269958)
-      [true, false, false, false, true, true, true, true, true, false, false, true, false, true, false, false, true, true, false, false, false, false] (by simp) (by decide +kernel) (by decide +kernel)
-    have proof1 := zmod_pow_chunk (p := 10346106141738378659) (a := 2)
-      (e1 := 2352432) (e2 := 9866815702188) (r1 := 9629400334100269958) (r2 := 2225068083287418759)
-      [false, false, true, false, true, true, true, false, false, false, false, true, false, false, true, false, true, false, true, true, false, false] proof0 (by decide +kernel) (by decide +kernel)
-    have proof2 := zmod_pow_chunk (p := 10346106141738378659) (a := 2)
-      (e1 := 9866815702188) (e2 := 5173053070869189329) (r1 := 2225068083287418759) (r2 := 10346106141738378658)
-      [true, true, false, true, true, false, true, false, false, true, false, true, true, false, true, false, false, false, true] proof1 (by decide +kernel) (by decide +kernel)
-    have hpow : (2 : ZMod 10346106141738378659) ^ 5173053070869189329 = ((10346106141738378658 : ℕ) : ZMod 10346106141738378659) := by
-      simpa using proof2
-    rw [hpow]
-    exact zmod_ne_one (by decide +kernel)
-
-private theorem prime_20692212283476757319 : Nat.Prime 20692212283476757319 := by
-  refine lucas_primality 20692212283476757319 (7 : ZMod 20692212283476757319) ?_ (fun q hq hd => ?_)
-  · have proof0 := zmod_pow_chunk (p := 20692212283476757319) (a := 7)
-      (e1 := 0) (e2 := 2352432) (r1 := 1) (r2 := 3993310997268355738)
-      [true, false, false, false, true, true, true, true, true, false, false, true, false, true, false, false, true, true, false, false, false, false] (by simp) (by decide +kernel) (by decide +kernel)
-    have proof1 := zmod_pow_chunk (p := 20692212283476757319) (a := 7)
-      (e1 := 2352432) (e2 := 9866815702188) (r1 := 3993310997268355738) (r2 := 7861632759985976825)
-      [false, false, true, false, true, true, true, false, false, false, false, true, false, false, true, false, true, false, true, true, false, false] proof0 (by decide +kernel) (by decide +kernel)
-    have proof2 := zmod_pow_chunk (p := 20692212283476757319) (a := 7)
-      (e1 := 9866815702188) (e2 := 20692212283476757318) (r1 := 7861632759985976825) (r2 := 1)
-      [true, true, false, true, true, false, true, false, false, true, false, true, true, false, true, false, false, false, true, true, false] proof1 (by decide +kernel) (by decide +kernel)
-    simpa using proof2
-  · have hfac : 20692212283476757319 - 1 = 2 * 10346106141738378659 := by norm_num
-    rw [hfac] at hd
-    rcases hq.dvd_mul.mp hd with hd | hlast
-    swap
-    · have heq := (Nat.prime_dvd_prime_iff_eq hq prime_10346106141738378659).mp hlast
-      subst q
-      rw [show (20692212283476757319 - 1) / 10346106141738378659 = 2 by norm_num]
-      have h1 := zmod_pow_chunk (p := 20692212283476757319) (a := 7) (e1 := 0) (e2 := 2) (r1 := 1) (r2 := 49) [true, false] (by simp) (by decide +kernel) (by decide +kernel)
-      exact ne_one_of h1 (by decide +kernel)
-    have heq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp hd
-    subst q
-    rw [show (20692212283476757319 - 1) / 2 = 10346106141738378659 by norm_num]
-    have proof0 := zmod_pow_chunk (p := 20692212283476757319) (a := 7)
-      (e1 := 0) (e2 := 2352432) (r1 := 1) (r2 := 3993310997268355738)
-      [true, false, false, false, true, true, true, true, true, false, false, true, false, true, false, false, true, true, false, false, false, false] (by simp) (by decide +kernel) (by decide +kernel)
-    have proof1 := zmod_pow_chunk (p := 20692212283476757319) (a := 7)
-      (e1 := 2352432) (e2 := 9866815702188) (r1 := 3993310997268355738) (r2 := 7861632759985976825)
-      [false, false, true, false, true, true, true, false, false, false, false, true, false, false, true, false, true, false, true, true, false, false] proof0 (by decide +kernel) (by decide +kernel)
-    have proof2 := zmod_pow_chunk (p := 20692212283476757319) (a := 7)
-      (e1 := 9866815702188) (e2 := 10346106141738378659) (r1 := 7861632759985976825) (r2 := 20692212283476757318)
-      [true, true, false, true, true, false, true, false, false, true, false, true, true, false, true, false, false, false, true, true] proof1 (by decide +kernel) (by decide +kernel)
-    have hpow : (7 : ZMod 20692212283476757319) ^ 10346106141738378659 = ((20692212283476757318 : ℕ) : ZMod 20692212283476757319) := by
-      simpa using proof2
-    rw [hpow]
-    exact zmod_ne_one (by decide +kernel)
-
-private theorem prime_12336233736216589035035405211169537 : Nat.Prime 12336233736216589035035405211169537 := by
-  refine lucas_primality 12336233736216589035035405211169537 (5 : ZMod 12336233736216589035035405211169537) ?_ (fun q hq hd => ?_)
-  · have proof0 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-      (e1 := 0) (e2 := 2491282) (r1 := 1) (r2 := 633248708890834743097383834730427)
-      [true, false, false, true, true, false, false, false, false, false, false, false, true, true, true, false, false, true, false, false, true, false] (by simp) (by decide +kernel) (by decide +kernel)
-    have proof1 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-      (e1 := 2491282) (e2 := 10449196419605) (r1 := 633248708890834743097383834730427) (r2 := 8325263686241245136751072730899092)
-      [true, false, false, true, false, false, false, false, false, false, true, false, true, false, false, false, false, true, false, true, false, true] proof0 (by decide +kernel) (by decide +kernel)
-    have proof2 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-      (e1 := 10449196419605) (e2 := 43827106339536886405) (r1 := 8325263686241245136751072730899092) (r2 := 7297429350998035962923509800347961)
-      [false, true, true, true, false, true, true, true, false, true, true, false, true, false, true, false, false, false, false, true, false, true] proof1 (by decide +kernel) (by decide +kernel)
-    have proof3 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-      (e1 := 43827106339536886405) (e2 := 183824207428344920799663740) (r1 := 7297429350998035962923509800347961) (r2 := 1167914870394247912204285144896522)
-      [true, true, false, true, true, true, false, true, false, true, false, true, true, false, false, true, true, true, true, true, false, false] proof2 (by decide +kernel) (by decide +kernel)
-    have proof4 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-      (e1 := 183824207428344920799663740) (e2 := 771014608513536814689712825698096) (r1 := 1167914870394247912204285144896522) (r2 := 6890606146368001260366647451719939)
-      [true, false, false, true, false, false, false, false, false, false, false, true, true, true, false, false, true, true, false, false, false, false] proof3 (by decide +kernel) (by decide +kernel)
-    have proof5 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-      (e1 := 771014608513536814689712825698096) (e2 := 12336233736216589035035405211169536) (r1 := 6890606146368001260366647451719939) (r2 := 1)
-      [false, false, false, false] proof4 (by decide +kernel) (by decide +kernel)
-    simpa using proof5
-  · have hfac : 12336233736216589035035405211169537 - 1 = 2^8 * 3 * 31 * 569 * 44008897 * 20692212283476757319 := by norm_num
-    rw [hfac] at hd
-    rcases hq.dvd_mul.mp hd with hd | hlast
-    swap
-    · have heq := (Nat.prime_dvd_prime_iff_eq hq prime_20692212283476757319).mp hlast
-      subst q
-      rw [show (12336233736216589035035405211169537 - 1) / 20692212283476757319 = 596177613452544 by norm_num]
-      have proof0 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-        (e1 := 0) (e2 := 2220934) (r1 := 1) (r2 := 4706143001446691410777083062406408)
-        [true, false, false, false, false, true, true, true, true, false, false, false, true, true, true, false, false, false, false, true, true, false] (by simp) (by decide +kernel) (by decide +kernel)
-      have proof1 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-        (e1 := 2220934) (e2 := 9315275210196) (r1 := 4706143001446691410777083062406408) (r2 := 5119798584949528728162027019681328)
-        [true, false, true, false, true, true, false, true, true, true, true, true, false, true, true, true, false, true, false, true, false, false] proof0 (by decide +kernel) (by decide +kernel)
-      have proof2 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-        (e1 := 9315275210196) (e2 := 596177613452544) (r1 := 5119798584949528728162027019681328) (r2 := 4222327565279812770162103554376839)
-        [false, false, false, false, false, false] proof1 (by decide +kernel) (by decide +kernel)
-      have hpow : (5 : ZMod 12336233736216589035035405211169537) ^ 596177613452544 = ((4222327565279812770162103554376839 : ℕ) : ZMod 12336233736216589035035405211169537) := by
-        simpa using proof2
-      rw [hpow]
-      exact zmod_ne_one (by decide +kernel)
-    rcases hq.dvd_mul.mp hd with hd | hlast
-    swap
-    · have heq := (Nat.prime_dvd_prime_iff_eq hq prime_44008897).mp hlast
-      subst q
-      rw [show (12336233736216589035035405211169537 - 1) / 44008897 = 280312268135613329164677888 by norm_num]
-      have proof0 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-        (e1 := 0) (e2 := 3798939) (r1 := 1) (r2 := 11225350248004043272259222136651483)
-        [true, true, true, false, false, true, true, true, true, true, false, true, true, true, true, false, false, true, true, false, true, true] (by simp) (by decide +kernel) (by decide +kernel)
-      have proof1 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-        (e1 := 3798939) (e2 := 15933907669455) (r1 := 11225350248004043272259222136651483) (r2 := 1028819087793803388117488312810513)
-        [true, false, true, false, false, false, false, false, false, true, false, false, false, true, true, true, false, false, true, true, true, true] proof0 (by decide +kernel) (by decide +kernel)
-      have proof2 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-        (e1 := 15933907669455) (e2 := 66831652673629123965) (r1 := 1028819087793803388117488312810513) (r2 := 12067859991498583005850238750635586)
-        [true, true, false, false, true, false, true, true, true, true, false, true, false, true, false, true, true, true, true, true, false, true] proof1 (by decide +kernel) (by decide +kernel)
-      have proof3 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-        (e1 := 66831652673629123965) (e2 := 280312268135613329164677888) (r1 := 12067859991498583005850238750635586) (r2 := 6315480413505964974792959452950245)
-        [false, true, true, false, true, true, false, false, true, true, false, false, true, true, false, false, false, false, false, false, false, false] proof2 (by decide +kernel) (by decide +kernel)
-      have hpow : (5 : ZMod 12336233736216589035035405211169537) ^ 280312268135613329164677888 = ((6315480413505964974792959452950245 : ℕ) : ZMod 12336233736216589035035405211169537) := by
-        simpa using proof3
-      rw [hpow]
-      exact zmod_ne_one (by decide +kernel)
-    rcases hq.dvd_mul.mp hd with hd | hlast
-    swap
-    · have heq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp hlast
-      subst q
-      rw [show (12336233736216589035035405211169537 - 1) / 569 = 21680551381751474578269604940544 by norm_num]
-      have proof0 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-        (e1 := 0) (e2 := 2241716) (r1 := 1) (r2 := 7664661585411856712089710634554022)
-        [true, false, false, false, true, false, false, false, true, true, false, true, false, false, true, false, true, true, false, true, false, false] (by simp) (by decide +kernel) (by decide +kernel)
-      have proof1 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-        (e1 := 2241716) (e2 := 9402440363511) (r1 := 7664661585411856712089710634554022) (r2 := 10440418554812939216134005920534445)
-        [false, true, true, true, true, false, false, false, true, false, true, true, false, true, true, true, true, true, false, true, true, true] proof0 (by decide +kernel) (by decide +kernel)
-      have proof2 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-        (e1 := 9402440363511) (e2 := 39436693226437409208) (r1 := 10440418554812939216134005920534445) (r2 := 4663599497427448163776203618949745)
-        [false, true, true, false, true, false, true, true, true, true, true, false, false, true, true, false, true, true, true, false, false, false] proof1 (by decide +kernel) (by decide +kernel)
-      have proof3 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-        (e1 := 39436693226437409208) (e2 := 165409480146419331194073524) (r1 := 4663599497427448163776203618949745) (r2 := 2789885155900666001750450413917124)
-        [true, true, false, false, true, false, true, false, true, true, false, false, false, true, true, false, true, true, false, true, false, false] proof2 (by decide +kernel) (by decide +kernel)
-      have proof4 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-        (e1 := 165409480146419331194073524) (e2 := 21680551381751474578269604940544) (r1 := 2789885155900666001750450413917124) (r2 := 9984807731916934179358953285073557)
-        [false, false, false, false, false, true, false, true, true, false, false, false, false, false, false, false, false] proof3 (by decide +kernel) (by decide +kernel)
-      have hpow : (5 : ZMod 12336233736216589035035405211169537) ^ 21680551381751474578269604940544 = ((9984807731916934179358953285073557 : ℕ) : ZMod 12336233736216589035035405211169537) := by
-        simpa using proof4
-      rw [hpow]
-      exact zmod_ne_one (by decide +kernel)
-    rcases hq.dvd_mul.mp hd with hd | hlast
-    swap
-    · have heq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp hlast
-      subst q
-      rw [show (12336233736216589035035405211169537 - 1) / 31 = 397943023748922226936625974553856 by norm_num]
-      have proof0 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-        (e1 := 0) (e2 := 2571646) (r1 := 1) (r2 := 1212843017748006211423586960906438)
-        [true, false, false, true, true, true, false, false, true, true, true, true, false, true, false, true, true, true, true, true, true, false] (by simp) (by decide +kernel) (by decide +kernel)
-      have proof1 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-        (e1 := 2571646) (e2 := 10786267271850) (r1 := 1212843017748006211423586960906438) (r2 := 4849359294261916410057213466226879)
-        [true, false, false, false, false, true, false, false, false, true, false, false, true, false, true, false, true, false, true, false, true, false] proof0 (by decide +kernel) (by decide +kernel)
-      have proof2 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-        (e1 := 10786267271850) (e2 := 45240883963392914999) (r1 := 4849359294261916410057213466226879) (r2 := 2066622876203936069850687953618677)
-        [true, true, false, false, true, true, false, true, true, true, false, true, true, false, false, false, true, true, false, true, true, true] proof1 (by decide +kernel) (by decide +kernel)
-      have proof3 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-        (e1 := 45240883963392914999) (e2 := 189754020571194756954491603) (r1 := 2066622876203936069850687953618677) (r2 := 3339061875693520923884885432924918)
-        [true, false, false, true, true, false, true, false, false, false, true, false, true, false, true, true, false, true, false, false, true, true] proof2 (by decide +kernel) (by decide +kernel)
-      have proof4 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-        (e1 := 189754020571194756954491603) (e2 := 397943023748922226936625974553856) (r1 := 3339061875693520923884885432924918) (r2 := 2359907472258380923908240572449535)
-        [false, false, true, false, true, false, false, true, false, true, true, false, true, false, false, false, false, false, false, false, false] proof3 (by decide +kernel) (by decide +kernel)
-      have hpow : (5 : ZMod 12336233736216589035035405211169537) ^ 397943023748922226936625974553856 = ((2359907472258380923908240572449535 : ℕ) : ZMod 12336233736216589035035405211169537) := by
-        simpa using proof4
-      rw [hpow]
-      exact zmod_ne_one (by decide +kernel)
-    rcases hq.dvd_mul.mp hd with hd | hlast
-    swap
-    · have heq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp hlast
-      subst q
-      rw [show (12336233736216589035035405211169537 - 1) / 3 = 4112077912072196345011801737056512 by norm_num]
-      have proof0 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-        (e1 := 0) (e2 := 3321710) (r1 := 1) (r2 := 8727856754888567952316540203790500)
-        [true, true, false, false, true, false, true, false, true, false, true, true, true, true, false, true, true, false, true, true, true, false] (by simp) (by decide +kernel) (by decide +kernel)
-      have proof1 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-        (e1 := 3321710) (e2 := 13932261892807) (r1 := 8727856754888567952316540203790500) (r2 := 5638854182761665443183376096585370)
-        [false, false, false, true, false, true, false, true, true, false, false, false, true, false, true, true, false, false, false, true, true, true] proof0 (by decide +kernel) (by decide +kernel)
-      have proof2 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-        (e1 := 13932261892807) (e2 := 58436141786049181874) (r1 := 5638854182761665443183376096585370) (r2 := 11071138649002051963281588552057949)
-        [false, true, false, false, true, false, false, true, true, true, true, false, false, false, true, false, true, true, false, false, true, false] proof1 (by decide +kernel) (by decide +kernel)
-      have proof3 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-        (e1 := 58436141786049181874) (e2 := 245098943237793227732884987) (r1 := 11071138649002051963281588552057949) (r2 := 4823270202694713605326352366549818)
-        [false, true, true, true, true, true, false, false, false, true, true, true, false, true, true, true, true, true, true, false, true, true] proof2 (by decide +kernel) (by decide +kernel)
-      have proof4 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-        (e1 := 245098943237793227732884987) (e2 := 1028019478018049086252950434264128) (r1 := 4823270202694713605326352366549818) (r2 := 8281324774068758423897064301723130)
-        [false, true, true, false, true, false, true, false, true, true, false, true, false, false, false, true, false, false, false, false, false, false] proof3 (by decide +kernel) (by decide +kernel)
-      have proof5 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-        (e1 := 1028019478018049086252950434264128) (e2 := 4112077912072196345011801737056512) (r1 := 8281324774068758423897064301723130) (r2 := 9147127367104641653748682281135561)
-        [false, false] proof4 (by decide +kernel) (by decide +kernel)
-      have hpow : (5 : ZMod 12336233736216589035035405211169537) ^ 4112077912072196345011801737056512 = ((9147127367104641653748682281135561 : ℕ) : ZMod 12336233736216589035035405211169537) := by
-        simpa using proof5
-      rw [hpow]
-      exact zmod_ne_one (by decide +kernel)
-    have heq := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hd)
-    subst q
-    rw [show (12336233736216589035035405211169537 - 1) / 2 = 6168116868108294517517702605584768 by norm_num]
-    have proof0 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-      (e1 := 0) (e2 := 2491282) (r1 := 1) (r2 := 633248708890834743097383834730427)
-      [true, false, false, true, true, false, false, false, false, false, false, false, true, true, true, false, false, true, false, false, true, false] (by simp) (by decide +kernel) (by decide +kernel)
-    have proof1 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-      (e1 := 2491282) (e2 := 10449196419605) (r1 := 633248708890834743097383834730427) (r2 := 8325263686241245136751072730899092)
-      [true, false, false, true, false, false, false, false, false, false, true, false, true, false, false, false, false, true, false, true, false, true] proof0 (by decide +kernel) (by decide +kernel)
-    have proof2 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-      (e1 := 10449196419605) (e2 := 43827106339536886405) (r1 := 8325263686241245136751072730899092) (r2 := 7297429350998035962923509800347961)
-      [false, true, true, true, false, true, true, true, false, true, true, false, true, false, true, false, false, false, false, true, false, true] proof1 (by decide +kernel) (by decide +kernel)
-    have proof3 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-      (e1 := 43827106339536886405) (e2 := 183824207428344920799663740) (r1 := 7297429350998035962923509800347961) (r2 := 1167914870394247912204285144896522)
-      [true, true, false, true, true, true, false, true, false, true, false, true, true, false, false, true, true, true, true, true, false, false] proof2 (by decide +kernel) (by decide +kernel)
-    have proof4 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-      (e1 := 183824207428344920799663740) (e2 := 771014608513536814689712825698096) (r1 := 1167914870394247912204285144896522) (r2 := 6890606146368001260366647451719939)
-      [true, false, false, true, false, false, false, false, false, false, false, true, true, true, false, false, true, true, false, false, false, false] proof3 (by decide +kernel) (by decide +kernel)
-    have proof5 := zmod_pow_chunk (p := 12336233736216589035035405211169537) (a := 5)
-      (e1 := 771014608513536814689712825698096) (e2 := 6168116868108294517517702605584768) (r1 := 6890606146368001260366647451719939) (r2 := 12336233736216589035035405211169536)
-      [false, false, false] proof4 (by decide +kernel) (by decide +kernel)
-    have hpow : (5 : ZMod 12336233736216589035035405211169537) ^ 6168116868108294517517702605584768 = ((12336233736216589035035405211169536 : ℕ) : ZMod 12336233736216589035035405211169537) := by
-      simpa using proof5
-    rw [hpow]
-    exact zmod_ne_one (by decide +kernel)
-
-private theorem prime_274177 : Nat.Prime 274177 := by norm_num
-
-private theorem prime_137089 : Nat.Prime 137089 := by norm_num
+private theorem c9 : Nat.Prime 137089 := by norm_num
 
 private theorem simple_factorization {n q : ℕ} {S : Finset ℕ} (hn : n ≠ 0)
     (hS : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n)
@@ -603,7 +179,7 @@ private theorem fifth_repeat {n b : ℕ} {S : Finset ℕ}
     apply component_dvd hn Nat.prime_two h2 hq hq2
     rw [Nat.factorization_def n Nat.prime_two]
     exact hd.trans hseed
-  have hQprime : Nat.Prime 12336233736216589035035405211169537 := prime_12336233736216589035035405211169537
+  have hQprime : Nat.Prime 12336233736216589035035405211169537 := c7
   have hQn := seed_member hQprime (by decide)
     (by rw [seed_identity]; exact (dvd_mul_left 12336233736216589035035405211169537 _).trans (dvd_mul_right _ _))
   have hQ : 12336233736216589035035405211169537 ∈ S := by
@@ -662,7 +238,7 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_
   have hfloor (q : ℕ) (hq : q ∈ S) := (hmin q hq).1
   obtain ⟨b, hB, hAlt⟩ : ∃ b ∈ S, b = 274177 ∨ b = 137089 := by
     rcases hcomp with h | h
-    · exact ⟨274177, (hS _).mpr ⟨prime_274177, by decide, h⟩, Or.inl rfl⟩
-    · exact ⟨137089, (hS _).mpr ⟨prime_137089, by decide, h⟩, Or.inr rfl⟩
+    · exact ⟨274177, (hS _).mpr ⟨c8, by decide, h⟩, Or.inl rfl⟩
+    · exact ⟨137089, (hS _).mpr ⟨c9, by decide, h⟩, Or.inr rfl⟩
   have hc := fifth_repeat hn hS hfloor h5 hseed haPos hsmall hr hL hB hAlt
   exact False.elim ((by decide : ¬ (5 : ℕ) ≤ 4) (hcard ▸ hc))
