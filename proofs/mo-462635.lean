@@ -4,6 +4,7 @@ import Mathlib
 -- Credit: @seionwon
 open MeasureTheory ProbabilityTheory Set Filter OMA.S_mo_462635
 open scoped ENNReal Topology
+open OMA.S_mo_462635
 noncomputable section
 namespace OMA.P_mo_462635
 
@@ -32,11 +33,11 @@ private theorem lower_min {A K : Type*} [TopologicalSpace A] [TopologicalSpace K
   exact isClosedMap_fst_of_compactSpace _ (hf.isClosed_preimage _)
 
 private theorem cost_lower {c : ℝ} {f : ℝ → ℝ≥0∞} (hf : LowerSemicontinuous f) :
-    LowerSemicontinuous (fun p : ℝ × Stroke => OMA.S_mo_462635.cost c f p.1 p.2) := by
+    LowerSemicontinuous (fun p : ℝ × Stroke => cost c f p.1 p.2) := by
   apply lowerSemicontinuous_iff_le_liminf.mpr
   intro p
   apply (lintegral_mono (fun z => ?_)).trans (lintegral_liminf_le (u:=𝓝 p)
-    (μ:=OMA.S_mo_462635.normal) (f:=fun p z => f (nextRadius c p.1 p.2 z)) (fun p => ?_))
+    (μ:=normal) (f:=fun p z => f (nextRadius c p.1 p.2 z)) (fun p => ?_))
   · exact (hf.comp (g:=fun p : ℝ × Stroke => nextRadius c p.1 p.2 z)
       (by unfold nextRadius; fun_prop)).le_liminf p
   · apply hf.measurable.comp
@@ -46,17 +47,17 @@ private theorem cost_lower {c : ℝ} {f : ℝ → ℝ≥0∞} (hf : LowerSemicon
 private theorem step_lower {c : ℝ} {f : ℝ → ℝ≥0∞} (hf : LowerSemicontinuous f) :
     LowerSemicontinuous (compactStep c f) := by
   have h := lower_min _ (cost_lower (c:=c) hf)
-  have hh : LowerSemicontinuous (fun r => 1 + ⨅ t : Stroke, OMA.S_mo_462635.cost c f r t) :=
+  have hh : LowerSemicontinuous (fun r => 1 + ⨅ t : Stroke, cost c f r t) :=
     lowerSemicontinuous_const.add h
   apply lowerSemicontinuous_iff_isOpen_preimage.mpr
   intro v
-  have he : (compactStep c f) ⁻¹' Ioi v = Ioi (1:ℝ) ∩ (fun r => 1+⨅ t, OMA.S_mo_462635.cost c f r t) ⁻¹' Ioi v := by
+  have he : (compactStep c f) ⁻¹' Ioi v = Ioi (1:ℝ) ∩ (fun r => 1+⨅ t, cost c f r t) ⁻¹' Ioi v := by
     ext r
     by_cases hr : 1 < r <;> simp [compactStep,hr]
   rw [he]
   exact isOpen_Ioi.inter (hh.isOpen_preimage v)
 
-private theorem horizon_lower (c : ℝ) (n : ℕ) : LowerSemicontinuous (OMA.S_mo_462635.horizon c n) := by
+private theorem horizon_lower (c : ℝ) (n : ℕ) : LowerSemicontinuous (horizon c n) := by
   induction n with
   | zero => exact lowerSemicontinuous_const
   | succ n ih => exact step_lower ih
@@ -69,7 +70,7 @@ private theorem step_le {c : ℝ} {f g : ℝ → ℝ≥0∞} (h : f ≤ g) :
     exact add_le_add_right (iInf_mono fun t => lintegral_mono fun z => h _) _
   · simp [compactStep,hr]
 
-private theorem increasing (c : ℝ) : Monotone (OMA.S_mo_462635.horizon c) := by
+private theorem increasing (c : ℝ) : Monotone (horizon c) := by
   apply monotone_nat_of_le_succ
   intro n
   induction n with
@@ -85,7 +86,7 @@ private theorem radial_mono {c : ℝ} {f : ℝ → ℝ≥0∞} (hf : Monotone f)
       (mul_le_mul_of_nonneg_right hrs (abs_nonneg _))) _
   · simp [compactStep,hr]
 
-private theorem horizon_radial (c : ℝ) (n : ℕ) : Monotone (OMA.S_mo_462635.horizon c n) := by
+private theorem horizon_radial (c : ℝ) (n : ℕ) : Monotone (horizon c n) := by
   induction n with
   | zero => exact monotone_const
   | succ n ih => exact radial_mono ih
@@ -107,33 +108,33 @@ private theorem compact_interchange {K : Type*} [TopologicalSpace K] [CompactSpa
       (iInf_le (f n) t).trans (le_iSup (fun k => f k t) n)
 
 private theorem fixed_radial (c r : ℝ) : radialValue c r = compactStep c (radialValue c) r := by
-  have hs : radialValue c r = ⨆ n : ℕ, OMA.S_mo_462635.horizon c (n+1) r := by
+  have hs : radialValue c r = ⨆ n : ℕ, horizon c (n+1) r := by
     apply le_antisymm
-    · exact iSup_le fun n => (increasing c (Nat.le_succ n) r).trans (le_iSup (fun n => OMA.S_mo_462635.horizon c (n+1) r) n)
-    · exact iSup_le fun n => le_iSup (fun n => OMA.S_mo_462635.horizon c n r) (n+1)
+    · exact iSup_le fun n => (increasing c (Nat.le_succ n) r).trans (le_iSup (fun n => horizon c (n+1) r) n)
+    · exact iSup_le fun n => le_iSup (fun n => horizon c n r) (n+1)
   rw [hs]
   by_cases hr : 1 < r
-  · simp only [OMA.S_mo_462635.horizon,compactStep,hr,if_true]
-    have hcost (t : Stroke) : OMA.S_mo_462635.cost c (radialValue c) r t = ⨆ n, OMA.S_mo_462635.cost c (OMA.S_mo_462635.horizon c n) r t := by
-      unfold OMA.S_mo_462635.cost radialValue
+  · simp only [horizon,compactStep,hr,if_true]
+    have hcost (t : Stroke) : cost c (radialValue c) r t = ⨆ n, cost c (horizon c n) r t := by
+      unfold cost radialValue
       apply lintegral_iSup
       · exact fun n => (horizon_lower c n).measurable.comp (by unfold nextRadius; fun_prop)
       · exact fun n m h z => increasing c h _
     simp_rw [hcost]
-    rw [compact_interchange (fun n t => OMA.S_mo_462635.cost c (OMA.S_mo_462635.horizon c n) r t)
+    rw [compact_interchange (fun n t => cost c (horizon c n) r t)
       (fun i j hij t => lintegral_mono fun _ => increasing c hij _)
       (fun n => (cost_lower (horizon_lower c n)).comp (g:=fun t : Stroke => (r,t)) (by fun_prop))]
     rw [ENNReal.add_iSup]
-  · simp [OMA.S_mo_462635.horizon,compactStep,hr]
+  · simp [horizon,compactStep,hr]
 
 private theorem reflect_normal (h : ℝ → ℝ≥0∞) (hh : Measurable h) :
-    (∫⁻ z, h (-z) ∂OMA.S_mo_462635.normal) = ∫⁻ z, h z ∂OMA.S_mo_462635.normal := by
-  have he : OMA.S_mo_462635.normal.map (fun z : ℝ => -z) = OMA.S_mo_462635.normal := by simp [OMA.S_mo_462635.normal,gaussianReal_map_neg]
+    (∫⁻ z, h (-z) ∂normal) = ∫⁻ z, h z ∂normal := by
+  have he : normal.map (fun z : ℝ => -z) = normal := by simp [normal,gaussianReal_map_neg]
   rw [← lintegral_map hh (by fun_prop : Measurable (fun z : ℝ => -z)),he]
 
 private theorem fold_integral (f : ℝ → ℝ≥0∞) (hf : Measurable f) (a b : ℝ) :
-    (∫⁻ z, f |a+b*z| ∂OMA.S_mo_462635.normal) = ∫⁻ z, f (abs (abs a + abs b*z)) ∂OMA.S_mo_462635.normal := by
-  have negb (u v : ℝ) : (∫⁻ z, f |u+(-v)*z| ∂OMA.S_mo_462635.normal) = ∫⁻ z, f |u+v*z| ∂OMA.S_mo_462635.normal := by
+    (∫⁻ z, f |a+b*z| ∂normal) = ∫⁻ z, f (abs (abs a + abs b*z)) ∂normal := by
+  have negb (u v : ℝ) : (∫⁻ z, f |u+(-v)*z| ∂normal) = ∫⁻ z, f |u+v*z| ∂normal := by
     simpa only [mul_neg,neg_mul] using reflect_normal (fun z => f |u+v*z|) (hf.comp (by fun_prop))
   by_cases ha : 0 ≤ a <;> by_cases hb : 0 ≤ b
   · simp [abs_of_nonneg ha,abs_of_nonneg hb]
@@ -144,15 +145,15 @@ private theorem fold_integral (f : ℝ → ℝ≥0∞) (hf : Measurable f) (a b 
   · simp only [abs_of_neg (lt_of_not_ge ha),abs_of_neg (lt_of_not_ge hb),neg_mul,← neg_add,abs_neg]
 
 private theorem realized (c x : ℝ) (t : Stroke) (f : ℝ → ℝ≥0∞) (hf : Measurable f) :
-    strokeCost c (fun y => f |y|) x (-(t:ℝ)*x) = OMA.S_mo_462635.cost c f |x| t := by
-  unfold strokeCost OMA.S_mo_462635.cost nextRadius
+    strokeCost c (fun y => f |y|) x (-(t:ℝ)*x) = cost c f |x| t := by
+  unfold strokeCost cost nextRadius
   have h (z : ℝ) : x + -(t:ℝ)*x + -(t:ℝ)*x*Real.sqrt c*z =
       x*(1-(t:ℝ)+(t:ℝ)*Real.sqrt c*(-z)) := by ring
   simp_rw [h,abs_mul]
   exact reflect_normal (fun z => f (|x| * abs (1-(t:ℝ)+(t:ℝ)*Real.sqrt c*z))) (hf.comp (by fun_prop))
 
 private theorem dominated (c x μ : ℝ) (hr : 1 < |x|) (f : ℝ → ℝ≥0∞) (hm : Monotone f)
-    (hf : Measurable f) : ∃ t : Stroke, OMA.S_mo_462635.cost c f |x| t ≤ strokeCost c (fun y => f |y|) x μ := by
+    (hf : Measurable f) : ∃ t : Stroke, cost c f |x| t ≤ strokeCost c (fun y => f |y|) x μ := by
   let A := |x+μ|+|μ|
   have hrA : |x| ≤ A := by simpa [A] using abs_add_le (x+μ) (-μ)
   have hA : 0 < A := lt_trans zero_lt_one (lt_of_lt_of_le hr hrA)
@@ -189,38 +190,38 @@ private theorem both_steps (c x : ℝ) (f : ℝ → ℝ≥0∞) (hm : Monotone f
   · simp [compactStep,fullStep,h]
 
 private theorem minimal (c : ℝ) (w : ℝ → ℝ≥0∞) (hw : ∀ x, w x = fullStep c w x) :
-    ∀ x, OMA.S_mo_462635.value c x ≤ w x := by
-  have h (n : ℕ) : ∀ x, OMA.S_mo_462635.horizon c n |x| ≤ w x := by
+    ∀ x, value c x ≤ w x := by
+  have h (n : ℕ) : ∀ x, horizon c n |x| ≤ w x := by
     induction n with
     | zero => exact fun _ => bot_le
     | succ n ih =>
       intro x
-      rw [OMA.S_mo_462635.horizon,both_steps c x _ (horizon_radial c n) (horizon_lower c n).measurable,hw x]
+      rw [horizon,both_steps c x _ (horizon_radial c n) (horizon_lower c n).measurable,hw x]
       by_cases hh : 1 < |x|
       · simp only [fullStep,hh,if_true]
         exact add_le_add_right (iInf_mono fun μ => lintegral_mono fun z => ih _) _
       · simp [fullStep,hh]
   exact fun x => iSup_le fun n => h n x
 
-private theorem standard_square : (∫ z : ℝ, z^2 ∂OMA.S_mo_462635.normal) = 1 := by
+private theorem standard_square : (∫ z : ℝ, z^2 ∂normal) = 1 := by
   have h := variance_fun_id_gaussianReal (μ:=0) (v:=1)
   rw [variance_eq_integral measurable_id'.aemeasurable] at h
-  simpa [OMA.S_mo_462635.normal] using h
+  simpa [normal] using h
 
 private theorem affine_square (a b : ℝ) :
-    (∫⁻ z, ENNReal.ofReal ((a+b*z)^2) ∂OMA.S_mo_462635.normal) = ENNReal.ofReal (a^2+b^2) := by
-  have h0 : IsProbabilityMeasure OMA.S_mo_462635.normal := by unfold OMA.S_mo_462635.normal; infer_instance
-  have hid : MemLp (fun z : ℝ => z) 2 OMA.S_mo_462635.normal := by
+    (∫⁻ z, ENNReal.ofReal ((a+b*z)^2) ∂normal) = ENNReal.ofReal (a^2+b^2) := by
+  have h0 : IsProbabilityMeasure normal := by unfold normal; infer_instance
+  have hid : MemLp (fun z : ℝ => z) 2 normal := by
     exact memLp_id_gaussianReal' (μ:=0) (v:=1) 2 (by norm_num)
   have he (z : ℝ) : (a+b*z)^2 = (a^2 + (2*a*b)*z) + b^2*z^2 := by ring
   have hl := (hid.integrable (by norm_num : (1:ℝ≥0∞) ≤ 2)).const_mul (2*a*b)
   have hq := hid.integrable_sq.const_mul (b^2)
-  have hlin : Integrable (fun z : ℝ => a^2+2*a*b*z) OMA.S_mo_462635.normal := (integrable_const (a^2)).add hl
+  have hlin : Integrable (fun z : ℝ => a^2+2*a*b*z) normal := (integrable_const (a^2)).add hl
   rw [← ofReal_integral_eq_lintegral_ofReal]
   · simp_rw [he]
     rw [integral_add hlin hq,integral_add (integrable_const (a^2)) hl,
       integral_const_mul,integral_const_mul,standard_square]
-    simp [OMA.S_mo_462635.normal]
+    simp [normal]
   · simp_rw [he]
     exact ((integrable_const _).add hl).add hq
   · exact ae_of_all _ fun _ => sq_nonneg _
@@ -231,7 +232,7 @@ private def geom (c : ℝ) := ENNReal.ofReal (rho c)
 private def envTerm (c : ℝ) (k : ℕ) (r : ℝ) := min 1 (second r * (geom c)^k)
 
 private theorem safe_stroke {c : ℝ} (hc : 0 < c) : ∃ t : Stroke, ∀ r : ℝ,
-    OMA.S_mo_462635.cost c second r t = second r * geom c := by
+    cost c second r t = second r * geom c := by
   have hd : 0 < 1+c := by linarith
   let t : Stroke := ⟨1/(1+c),⟨by positivity,(div_le_one hd).mpr (by linarith)⟩⟩
   refine ⟨t,fun r => ?_⟩
@@ -239,7 +240,7 @@ private theorem safe_stroke {c : ℝ} (hc : 0 < c) : ∃ t : Stroke, ∀ r : ℝ
       (r*(1-(t:ℝ))+(r*(t:ℝ)*Real.sqrt c)*z)^2 := by
     unfold nextRadius
     rw [mul_pow,sq_abs]; ring
-  unfold OMA.S_mo_462635.cost second
+  unfold cost second
   simp_rw [h]
   rw [affine_square,geom,← ENNReal.ofReal_mul (sq_nonneg r)]
   congr 1
@@ -249,49 +250,49 @@ private theorem safe_stroke {c : ℝ} (hc : 0 < c) : ∃ t : Stroke, ∀ r : ℝ
   ring
 
 private theorem env_advance {c : ℝ} (t : Stroke)
-    (ht : ∀ r, OMA.S_mo_462635.cost c second r t = second r * geom c) (r : ℝ) (k : ℕ) :
-    OMA.S_mo_462635.cost c (envTerm c k) r t ≤ envTerm c (k+1) r := by
-  have : IsProbabilityMeasure OMA.S_mo_462635.normal := by unfold OMA.S_mo_462635.normal; infer_instance
+    (ht : ∀ r, cost c second r t = second r * geom c) (r : ℝ) (k : ℕ) :
+    cost c (envTerm c k) r t ≤ envTerm c (k+1) r := by
+  have : IsProbabilityMeasure normal := by unfold normal; infer_instance
   apply le_min
   · exact (lintegral_mono (fun _ => min_le_left _ _)).trans_eq (by simp)
   · have hm : Measurable (fun z => second (nextRadius c r t z)) := by
       unfold second nextRadius
       exact ENNReal.continuous_ofReal.measurable.comp (by fun_prop)
     calc
-      OMA.S_mo_462635.cost c (envTerm c k) r t ≤ ∫⁻ z, second (nextRadius c r t z) * (geom c)^k ∂OMA.S_mo_462635.normal :=
+      cost c (envTerm c k) r t ≤ ∫⁻ z, second (nextRadius c r t z) * (geom c)^k ∂normal :=
         lintegral_mono fun _ => min_le_right _ _
-      _ = OMA.S_mo_462635.cost c second r t * (geom c)^k := lintegral_mul_const _ hm
+      _ = cost c second r t * (geom c)^k := lintegral_mul_const _ hm
       _ = _ := by rw [ht,pow_succ']; ac_rfl
 
 private theorem upper_partial {c : ℝ} (hc : 0<c) (n : ℕ) (r : ℝ) :
-    OMA.S_mo_462635.horizon c n r ≤ ∑ k ∈ Finset.range n, envTerm c k r := by
+    horizon c n r ≤ ∑ k ∈ Finset.range n, envTerm c k r := by
   obtain ⟨t,ht⟩ := safe_stroke hc
   induction n generalizing r with
-  | zero => simp [OMA.S_mo_462635.horizon]
+  | zero => simp [horizon]
   | succ n ih =>
     by_cases h : 1<r
     · have hz : envTerm c 0 r = 1 := by
         simp only [envTerm,pow_zero,mul_one,min_eq_left_iff,second]
         rw [← ENNReal.ofReal_one]
         exact ENNReal.ofReal_le_ofReal (by nlinarith)
-      simp only [OMA.S_mo_462635.horizon, compactStep,h,if_true]
+      simp only [horizon, compactStep,h,if_true]
       rw [Finset.sum_range_succ',hz,add_comm (∑ k ∈ Finset.range n, envTerm c (k+1) r) 1]
       apply add_le_add_right
       apply iInf_le_of_le t
       calc
-        OMA.S_mo_462635.cost c (OMA.S_mo_462635.horizon c n) r t ≤ ∫⁻ z, ∑ k ∈ Finset.range n,
-            envTerm c k (nextRadius c r t z) ∂OMA.S_mo_462635.normal := lintegral_mono fun z => ih _
-        _ = ∑ k ∈ Finset.range n, OMA.S_mo_462635.cost c (envTerm c k) r t := by
+        cost c (horizon c n) r t ≤ ∫⁻ z, ∑ k ∈ Finset.range n,
+            envTerm c k (nextRadius c r t z) ∂normal := lintegral_mono fun z => ih _
+        _ = ∑ k ∈ Finset.range n, cost c (envTerm c k) r t := by
           apply lintegral_finsetSum
           intro k _
           unfold envTerm second nextRadius
           apply Measurable.min measurable_const
           exact (ENNReal.continuous_ofReal.measurable.comp (by fun_prop)).mul_const _
         _ ≤ _ := Finset.sum_le_sum fun k _ => env_advance t ht r k
-    · simp [OMA.S_mo_462635.horizon,compactStep,h]
+    · simp [horizon,compactStep,h]
 
 private theorem bound_sum {c : ℝ} (hc : 0<c) (x : ℝ) :
-    OMA.S_mo_462635.value c x ≤ explicitBound c x ∧ explicitBound c x < ∞ := by
+    value c x ≤ explicitBound c x ∧ explicitBound c x < ∞ := by
   have hρ : geom c < 1 := by
     unfold geom rho
     rw [← ENNReal.ofReal_one]
@@ -307,10 +308,10 @@ private theorem bound_sum {c : ℝ} (hc : 0<c) (x : ℝ) :
       _ < ∞ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top ((tsum_geometric_lt_top).mpr hρ)
 
 theorem construct_value : ∀ (c : ℝ), 0 < c →
-    (∀ x : ℝ, OMA.S_mo_462635.value c x = fullStep c (OMA.S_mo_462635.value c) x ∧
-      OMA.S_mo_462635.value c x ≤ explicitBound c x ∧ explicitBound c x < ∞) ∧
-    (∀ x : ℝ, 1 < |x| → ∃ μ : ℝ, OMA.S_mo_462635.value c x = 1 + strokeCost c (OMA.S_mo_462635.value c) x μ) ∧
-    (∀ w : ℝ → ℝ≥0∞, (∀ x, w x = fullStep c w x) → ∀ x, OMA.S_mo_462635.value c x ≤ w x) := by
+    (∀ x : ℝ, value c x = fullStep c (value c) x ∧
+      value c x ≤ explicitBound c x ∧ explicitBound c x < ∞) ∧
+    (∀ x : ℝ, 1 < |x| → ∃ μ : ℝ, value c x = 1 + strokeCost c (value c) x μ) ∧
+    (∀ w : ℝ → ℝ≥0∞, (∀ x, w x = fullStep c w x) → ∀ x, value c x ≤ w x) := by
   intro c hc
   have hl : LowerSemicontinuous (radialValue c) := lowerSemicontinuous_iSup (horizon_lower c)
   have hm : Monotone (radialValue c) := fun _ _ h => iSup_mono fun n => horizon_radial c n h
