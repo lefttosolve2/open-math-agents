@@ -1,17 +1,20 @@
 import OMAStatements.S_mo_267237
-import Mathlib
 
 open ContinuousMap
 
 private theorem mapGroup {X Y : Type} [TopologicalSpace X] [LocallyCompactSpace X]
     [Group Y] [TopologicalSpace Y] [IsTopologicalGroup Y] : IsTopologicalGroup C(X,Y) := by
-  let : ContinuousMul C(X,Y) := ⟨continuous_of_continuous_uncurry _ ((continuous_eval.comp ((continuous_fst.comp continuous_fst).prodMk continuous_snd)).mul (continuous_eval.comp ((continuous_snd.comp continuous_fst).prodMk continuous_snd)))⟩
+  let : ContinuousMul C(X,Y) := ⟨by fun_prop⟩
   let : ContinuousInv C(X,Y) := ⟨continuous_of_continuous_uncurry _ continuous_eval.inv⟩
   exact ⟨⟩
 
 theorem OMA.solution : type_of% @OMA.S_mo_267237.main := by
   intro G A B P _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ i j hi hj univ a b p _ _ hp ca cb pm pa pb
   let : IsTopologicalGroup C(G,P) := mapGroup
+  have hpmul : ∀ g (x y : P), p g (x * y) = p g x * p g y := fun g x y => by
+    obtain ⟨k, hk⟩ := pm g
+    rw [← hk]
+    exact map_mul k x y
   let f : A →* C(G,P) := {
     toFun := fun x => ⟨fun g => i (a g x), hi.comp (continuous_eval_const x |>.comp ca)⟩
     map_one' := by
@@ -21,9 +24,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_267237.main := by
       simp [← pa, ← hk]
     map_mul' x y := by
       ext g
-      obtain ⟨k,hk⟩ := pm g
       change i (a g (x*y)) = i (a g x) * i (a g y)
-      simp [← pa, ← hk] }
+      simp only [← pa, map_mul, hpmul] }
   let h : B →* C(G,P) := {
     toFun := fun x => ⟨fun g => j (b g x), hj.comp (continuous_eval_const x |>.comp cb)⟩
     map_one' := by
@@ -33,9 +35,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_267237.main := by
       simp [← pb, ← hk]
     map_mul' x y := by
       ext g
-      obtain ⟨k,hk⟩ := pm g
       change j (b g (x*y)) = j (b g x) * j (b g y)
-      simp [← pb, ← hk] }
+      simp only [← pb, map_mul, hpmul] }
   have cf : Continuous f := continuous_of_continuous_uncurry _ (hi.comp (continuous_eval.comp ((ca.comp continuous_snd).prodMk continuous_fst)))
   have ch : Continuous h := continuous_of_continuous_uncurry _ (hj.comp (continuous_eval.comp ((cb.comp continuous_snd).prodMk continuous_fst)))
   obtain ⟨k, ⟨ck, ki, kj⟩, _⟩ := univ _ f h cf ch
