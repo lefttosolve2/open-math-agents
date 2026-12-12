@@ -1960,7 +1960,7 @@ theorem finite_hull_piece (V : Finset P)
     exact (t i).property
 
 theorem turn_cont :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
     ∀ (a b : P),
     Continuous (turn a b) := by
   intro turn a b
@@ -1968,7 +1968,7 @@ theorem turn_cont :
   fun_prop
 
 theorem turn_combo :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
     ∀ (a b p q : P) (r t : ℝ) (_e : r+t=1),
     turn a b (r • p + t • q) = r*turn a b p + t*turn a b q := by
   intro turn a b p q r t e
@@ -1976,7 +1976,7 @@ theorem turn_combo :
   rw [show r=1-t by linarith]; ring
 
 theorem turn_hull :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
     ∀ {S : Set P} {a b : P} (_h : ∀ p ∈ S, 0 ≤ turn a b p),
     ∀ p ∈ convexHull ℝ S, 0 ≤ turn a b p := by
   intro turn S a b h
@@ -1989,7 +1989,7 @@ theorem turn_hull :
   exact fun _ hp => convexHull_min (fun p hx => h p hx) cv hp
 
 theorem turn_reverse :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
     ∀ (a b p : P),
     turn b a p = -turn a b p := by
   intro turn a b p
@@ -1997,7 +1997,7 @@ theorem turn_reverse :
 
 /-- Two supporting lines bound the whole zero slice by their contacts. -/
 theorem between_contacts :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
     ∀ (a b c d u v z : P)
     (_u0 : turn a b u = 0) (_v0 : turn c d v = 0)
     (_uv : 0 < turn a b v) (_vu : 0 < turn c d u)
@@ -2023,7 +2023,7 @@ theorem between_contacts :
   exact ⟨_,_,high,low,by ring,eq⟩
 
 theorem polygon_cut :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
     ∀ (X Y : Set P) (u v a b c d : P)
     (_ux : u ∈ X) (_uy : u ∈ Y) (_vx : v ∈ X) (_vy : v ∈ Y)
     (_xp : ∀ p ∈ X, 0 ≤ turn u v p) (_yn : ∀ p ∈ Y, 0 ≤ turn v u p)
@@ -2061,7 +2061,7 @@ theorem polygon_cut :
   · exact (openSegment_subset_segment _ _ _).trans ((convex_convexHull ℝ Y).segment_subset zy hy)
 
 theorem hull_separation :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
     ∀ (X Y : Set P) (u v w : P) (_off : 0 < turn u v w)
     (_xp : ∀ p ∈ X, 0 ≤ turn u v p) (_yn : ∀ p ∈ Y, 0 ≤ turn v u p),
     Disjoint (interior (convexHull ℝ X)) (interior (convexHull ℝ Y)) := by
@@ -2087,7 +2087,7 @@ theorem hull_separation :
   linarith only [h,mul_pos ht off]
 
 theorem positive_hull :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
     ∀ {X : Set P} {a b c : P} (_ha : a ∈ X) (_hb : b ∈ X) (_hc : c ∈ X)
     (_pos : 0 < turn a b c),
     (interior (convexHull ℝ X)).Nonempty := by
@@ -2117,7 +2117,7 @@ theorem finite_piece_set (X : Set P) (h : X.Finite) (hi : (interior (convexHull 
   exact H hi
 
 theorem inside_triangle :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
     ∀ {a b c z : P} (_pos : 0 < turn a b c)
     (_ab : 0 ≤ turn a b z) (_bc : 0 ≤ turn b c z) (_ca : 0 ≤ turn c a z),
     z ∈ convexHull ℝ ({a,b,c}:Set P) := by
@@ -2131,7 +2131,7 @@ theorem inside_triangle :
   · ext j; fin_cases j <;> simp [Fin.sum_univ_succ] <;> field_simp <;> unfold q turn <;> ring
 
 theorem turn_scale :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
     ∀ (s x y u v p q : ℝ),
     turn !₂[s*x,s*y] !₂[s*u,s*v] !₂[s*p,s*q] = s^2*((u-x)*(q-y)-(v-y)*(p-x)) := by
   intro turn s x y u v p q
@@ -2143,11 +2143,11 @@ theorem hull_split_cover (Z X Y : Set P) (h : Z ⊆ X ∪ Y)
   (convexHull_mono h).trans cut.subset
 
 theorem corners_in :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) {z : P}
     (_a : 0 ≤ turn (pL s w) (pI s w) z) (_b : 0 ≤ turn (pI s w) (pR s w) z)
     (_c : 0 ≤ turn (pR s w) (pT s w) z) (_d : 0 ≤ turn (pT s w) (pL s w) z),
@@ -2158,11 +2158,11 @@ theorem corners_in :
   exact ⟨by nlinarith,by nlinarith,by nlinarith,by nlinarith⟩
 
 theorem detJEA :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pJ s w) (pE s w) (pA s w) := by
   intro turn rootOK pA pE pJ s w hs hw
@@ -2176,11 +2176,11 @@ theorem detJEA :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detJEB :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pJ s w) (pE s w) (pB s w) := by
   intro turn rootOK pB pE pJ s w hs hw
@@ -2194,11 +2194,11 @@ theorem detJEB :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detEJC :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pE s w) (pJ s w) (pC s w) := by
   intro turn rootOK pC pE pJ s w hs hw
@@ -2212,11 +2212,11 @@ theorem detEJC :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detACJ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pA s w) (pC s w) (pJ s w) = 0 := by
   intro turn rootOK pA pC pJ s w hs hw
@@ -2230,11 +2230,11 @@ theorem detACJ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detACE :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pA s w) (pC s w) (pE s w) := by
   intro turn rootOK pA pC pE s w hs hw
@@ -2248,11 +2248,11 @@ theorem detACE :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detACB :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pA s w) (pC s w) (pB s w) := by
   intro turn rootOK pA pB pC s w hs hw
@@ -2266,11 +2266,11 @@ theorem detACB :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detCBA :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pC s w) (pB s w) (pA s w) := by
   intro turn rootOK pA pB pC s w hs hw
@@ -2284,11 +2284,11 @@ theorem detCBA :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detCBJ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pC s w) (pB s w) (pJ s w) := by
   intro turn rootOK pB pC pJ s w hs hw
@@ -2302,11 +2302,11 @@ theorem detCBJ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detCBE :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pC s w) (pB s w) (pE s w) = 0 := by
   intro turn rootOK pB pC pE s w hs hw
@@ -2320,11 +2320,11 @@ theorem detCBE :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detLDA :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pL s w) (pD s w) (pA s w) := by
   intro turn rootOK pA pD pL s w hs hw
@@ -2338,11 +2338,11 @@ theorem detLDA :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detLDJ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pL s w) (pD s w) (pJ s w) := by
   intro turn rootOK pD pJ pL s w hs hw
@@ -2356,11 +2356,11 @@ theorem detLDJ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detDLE :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pD s w) (pL s w) (pE s w) := by
   intro turn rootOK pD pE pL s w hs hw
@@ -2374,11 +2374,11 @@ theorem detDLE :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detDLB :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pD s w) (pL s w) (pB s w) := by
   intro turn rootOK pB pD pL s w hs hw
@@ -2392,11 +2392,11 @@ theorem detDLB :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detJEL :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pJ s w) (pE s w) (pL s w) = 0 := by
   intro turn rootOK pE pJ pL s w hs hw
@@ -2410,11 +2410,11 @@ theorem detJEL :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detJED :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pJ s w) (pE s w) (pD s w) := by
   intro turn rootOK pD pE pJ s w hs hw
@@ -2428,11 +2428,11 @@ theorem detJED :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detBAJ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pB s w) (pA s w) (pJ s w) := by
   intro turn rootOK pA pB pJ s w hs hw
@@ -2446,11 +2446,11 @@ theorem detBAJ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detBAL :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pB s w) (pA s w) (pL s w) := by
   intro turn rootOK pA pB pL s w hs hw
@@ -2464,11 +2464,11 @@ theorem detBAL :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detBAD :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pB s w) (pA s w) (pD s w) = 0 := by
   intro turn rootOK pA pB pD s w hs hw
@@ -2482,11 +2482,11 @@ theorem detBAD :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detBAE :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pB s w) (pA s w) (pE s w) := by
   intro turn rootOK pA pB pE s w hs hw
@@ -2500,11 +2500,11 @@ theorem detBAE :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detKMJ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
-    let pM (s w : ℝ) : P := !₂[s*(2*w-1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
+    let pM (s w:ℝ):P:=!₂[s*(2*w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pK s w) (pM s w) (pJ s w) := by
   intro turn rootOK pJ pK pM s w hs hw
@@ -2518,11 +2518,11 @@ theorem detKMJ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detMKC :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
-    let pM (s w : ℝ) : P := !₂[s*(2*w-1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
+    let pM (s w:ℝ):P:=!₂[s*(2*w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pM s w) (pK s w) (pC s w) := by
   intro turn rootOK pC pK pM s w hs hw
@@ -2536,11 +2536,11 @@ theorem detMKC :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detMKE :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
-    let pM (s w : ℝ) : P := !₂[s*(2*w-1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
+    let pM (s w:ℝ):P:=!₂[s*(2*w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pM s w) (pK s w) (pE s w) := by
   intro turn rootOK pE pK pM s w hs hw
@@ -2554,11 +2554,11 @@ theorem detMKE :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detJCK :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pJ s w) (pC s w) (pK s w) = 0 := by
   intro turn rootOK pC pJ pK s w hs hw
@@ -2572,11 +2572,11 @@ theorem detJCK :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detJCM :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pM (s w : ℝ) : P := !₂[s*(2*w-1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pM (s w:ℝ):P:=!₂[s*(2*w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pJ s w) (pC s w) (pM s w) := by
   intro turn rootOK pC pJ pM s w hs hw
@@ -2590,11 +2590,11 @@ theorem detJCM :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detJCE :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pJ s w) (pC s w) (pE s w) := by
   intro turn rootOK pC pE pJ s w hs hw
@@ -2608,11 +2608,11 @@ theorem detJCE :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detEJK :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pE s w) (pJ s w) (pK s w) := by
   intro turn rootOK pE pJ pK s w hs hw
@@ -2626,11 +2626,11 @@ theorem detEJK :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detEJM :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pM (s w : ℝ) : P := !₂[s*(2*w-1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pM (s w:ℝ):P:=!₂[s*(2*w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pE s w) (pJ s w) (pM s w) = 0 := by
   intro turn rootOK pE pJ pM s w hs hw
@@ -2644,11 +2644,11 @@ theorem detEJM :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detGFL :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pG s w) (pF s w) (pL s w) := by
   intro turn rootOK pL pF pG s w hs hw
@@ -2662,11 +2662,11 @@ theorem detGFL :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detGFI :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pG s w) (pF s w) (pI s w) := by
   intro turn rootOK pI pF pG s w hs hw
@@ -2680,11 +2680,11 @@ theorem detGFI :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detGFT :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pG s w) (pF s w) (pT s w) := by
   intro turn rootOK pT pF pG s w hs hw
@@ -2698,11 +2698,11 @@ theorem detGFT :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detFGR :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pF s w) (pG s w) (pR s w) := by
   intro turn rootOK pR pF pG s w hs hw
@@ -2716,11 +2716,11 @@ theorem detFGR :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detIRL :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pI s w) (pR s w) (pL s w) := by
   intro turn rootOK pL pI pR s w hs hw
@@ -2734,11 +2734,11 @@ theorem detIRL :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detIRG :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pI s w) (pR s w) (pG s w) = 0 := by
   intro turn rootOK pI pR pG s w hs hw
@@ -2752,11 +2752,11 @@ theorem detIRG :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detIRF :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pI s w) (pR s w) (pF s w) := by
   intro turn rootOK pI pR pF s w hs hw
@@ -2770,11 +2770,11 @@ theorem detIRF :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detIRT :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pI s w) (pR s w) (pT s w) := by
   intro turn rootOK pI pR pT s w hs hw
@@ -2788,11 +2788,11 @@ theorem detIRT :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detRTL :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pR s w) (pT s w) (pL s w) := by
   intro turn rootOK pL pR pT s w hs hw
@@ -2806,11 +2806,11 @@ theorem detRTL :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detRTI :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pR s w) (pT s w) (pI s w) := by
   intro turn rootOK pI pR pT s w hs hw
@@ -2824,11 +2824,11 @@ theorem detRTI :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detRTG :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pR s w) (pT s w) (pG s w) := by
   intro turn rootOK pR pT pG s w hs hw
@@ -2842,11 +2842,11 @@ theorem detRTG :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detRTF :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pR s w) (pT s w) (pF s w) = 0 := by
   intro turn rootOK pR pT pF s w hs hw
@@ -2860,11 +2860,11 @@ theorem detRTF :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detEBL :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pE s w) (pB s w) (pL s w) := by
   intro turn rootOK pB pE pL s w hs hw
@@ -2878,11 +2878,11 @@ theorem detEBL :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detEBF :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pE s w) (pB s w) (pF s w) := by
   intro turn rootOK pB pE pF s w hs hw
@@ -2896,11 +2896,11 @@ theorem detEBF :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detEBT :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pE s w) (pB s w) (pT s w) := by
   intro turn rootOK pB pE pT s w hs hw
@@ -2914,11 +2914,11 @@ theorem detEBT :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detBEG :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pB s w) (pE s w) (pG s w) := by
   intro turn rootOK pB pE pG s w hs hw
@@ -2932,11 +2932,11 @@ theorem detBEG :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detBEI :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pB s w) (pE s w) (pI s w) := by
   intro turn rootOK pB pE pI s w hs hw
@@ -2950,11 +2950,11 @@ theorem detBEI :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detLIE :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pL s w) (pI s w) (pE s w) = 0 := by
   intro turn rootOK pE pL pI s w hs hw
@@ -2968,11 +2968,11 @@ theorem detLIE :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detLIB :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pL s w) (pI s w) (pB s w) := by
   intro turn rootOK pB pL pI s w hs hw
@@ -2986,11 +2986,11 @@ theorem detLIB :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detLIF :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pL s w) (pI s w) (pF s w) := by
   intro turn rootOK pL pI pF s w hs hw
@@ -3004,11 +3004,11 @@ theorem detLIF :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detLIT :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pL s w) (pI s w) (pT s w) := by
   intro turn rootOK pL pI pT s w hs hw
@@ -3022,11 +3022,11 @@ theorem detLIT :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detLIG :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pL s w) (pI s w) (pG s w) := by
   intro turn rootOK pL pI pG s w hs hw
@@ -3040,11 +3040,11 @@ theorem detLIG :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detGFE :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pG s w) (pF s w) (pE s w) := by
   intro turn rootOK pE pF pG s w hs hw
@@ -3058,11 +3058,11 @@ theorem detGFE :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detGFB :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pG s w) (pF s w) (pB s w) = 0 := by
   intro turn rootOK pB pF pG s w hs hw
@@ -3076,11 +3076,11 @@ theorem detGFB :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detDBF :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pD s w) (pB s w) (pF s w) := by
   intro turn rootOK pB pD pF s w hs hw
@@ -3094,11 +3094,11 @@ theorem detDBF :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detDBT :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pD s w) (pB s w) (pT s w) := by
   intro turn rootOK pB pD pT s w hs hw
@@ -3112,11 +3112,11 @@ theorem detDBT :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detBDL :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pB s w) (pD s w) (pL s w) := by
   intro turn rootOK pB pD pL s w hs hw
@@ -3130,11 +3130,11 @@ theorem detBDL :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detBDE :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pB s w) (pD s w) (pE s w) := by
   intro turn rootOK pB pD pE s w hs hw
@@ -3148,11 +3148,11 @@ theorem detBDE :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detTLB :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pT s w) (pL s w) (pB s w) := by
   intro turn rootOK pB pL pT s w hs hw
@@ -3166,11 +3166,11 @@ theorem detTLB :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detTLF :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pT s w) (pL s w) (pF s w) := by
   intro turn rootOK pL pT pF s w hs hw
@@ -3184,11 +3184,11 @@ theorem detTLF :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detTLD :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pT s w) (pL s w) (pD s w) = 0 := by
   intro turn rootOK pD pL pT s w hs hw
@@ -3202,11 +3202,11 @@ theorem detTLD :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detTLE :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pT s w) (pL s w) (pE s w) := by
   intro turn rootOK pE pL pT s w hs hw
@@ -3220,11 +3220,11 @@ theorem detTLE :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detEBD :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pE s w) (pB s w) (pD s w) := by
   intro turn rootOK pB pD pE s w hs hw
@@ -3238,11 +3238,11 @@ theorem detEBD :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detJLA :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pJ s w) (pL s w) (pA s w) := by
   intro turn rootOK pA pJ pL s w hs hw
@@ -3256,11 +3256,11 @@ theorem detJLA :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detJLD :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pJ s w) (pL s w) (pD s w) := by
   intro turn rootOK pD pJ pL s w hs hw
@@ -3274,11 +3274,11 @@ theorem detJLD :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detLJK :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pL s w) (pJ s w) (pK s w) := by
   intro turn rootOK pJ pK pL s w hs hw
@@ -3292,11 +3292,11 @@ theorem detLJK :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detLJM :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pM (s w : ℝ) : P := !₂[s*(2*w-1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pM (s w:ℝ):P:=!₂[s*(2*w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pL s w) (pJ s w) (pM s w) = 0 := by
   intro turn rootOK pJ pL pM s w hs hw
@@ -3310,11 +3310,11 @@ theorem detLJM :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detLJC :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pL s w) (pJ s w) (pC s w) := by
   intro turn rootOK pC pJ pL s w hs hw
@@ -3328,11 +3328,11 @@ theorem detLJC :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detLJE :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pL s w) (pJ s w) (pE s w) = 0 := by
   intro turn rootOK pE pJ pL s w hs hw
@@ -3346,11 +3346,11 @@ theorem detLJE :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detLEB :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pL s w) (pE s w) (pB s w) := by
   intro turn rootOK pB pE pL s w hs hw
@@ -3364,11 +3364,11 @@ theorem detLEB :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detLED :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pL s w) (pE s w) (pD s w) := by
   intro turn rootOK pD pE pL s w hs hw
@@ -3382,11 +3382,11 @@ theorem detLED :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detELJ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pE s w) (pL s w) (pJ s w) = 0 := by
   intro turn rootOK pE pJ pL s w hs hw
@@ -3400,11 +3400,11 @@ theorem detELJ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detELK :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pE s w) (pL s w) (pK s w) := by
   intro turn rootOK pE pK pL s w hs hw
@@ -3418,11 +3418,11 @@ theorem detELK :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detELM :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pM (s w : ℝ) : P := !₂[s*(2*w-1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pM (s w:ℝ):P:=!₂[s*(2*w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pE s w) (pL s w) (pM s w) = 0 := by
   intro turn rootOK pE pL pM s w hs hw
@@ -3436,11 +3436,11 @@ theorem detELM :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detELC :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pE s w) (pL s w) (pC s w) := by
   intro turn rootOK pC pE pL s w hs hw
@@ -3454,11 +3454,11 @@ theorem detELC :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detBFT :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pB s w) (pF s w) (pT s w) := by
   intro turn rootOK pB pT pF s w hs hw
@@ -3472,11 +3472,11 @@ theorem detBFT :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detBFD :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pB s w) (pF s w) (pD s w) := by
   intro turn rootOK pB pD pF s w hs hw
@@ -3490,11 +3490,11 @@ theorem detBFD :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detFBG :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pF s w) (pB s w) (pG s w) = 0 := by
   intro turn rootOK pB pF pG s w hs hw
@@ -3508,11 +3508,11 @@ theorem detFBG :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detFBR :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pF s w) (pB s w) (pR s w) := by
   intro turn rootOK pB pR pF s w hs hw
@@ -3526,11 +3526,11 @@ theorem detFBR :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detBDG :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pB s w) (pD s w) (pG s w) := by
   intro turn rootOK pB pD pG s w hs hw
@@ -3544,11 +3544,11 @@ theorem detBDG :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detBDI :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pB s w) (pD s w) (pI s w) := by
   intro turn rootOK pB pD pI s w hs hw
@@ -3562,11 +3562,11 @@ theorem detBDI :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detGFD :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pG s w) (pF s w) (pD s w) := by
   intro turn rootOK pD pF pG s w hs hw
@@ -3580,11 +3580,11 @@ theorem detGFD :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detAJL :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pA s w) (pJ s w) (pL s w) := by
   intro turn rootOK pA pJ pL s w hs hw
@@ -3598,11 +3598,11 @@ theorem detAJL :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detACL :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pA s w) (pC s w) (pL s w) := by
   intro turn rootOK pA pC pL s w hs hw
@@ -3616,11 +3616,11 @@ theorem detACL :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detCBL :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pC s w) (pB s w) (pL s w) := by
   intro turn rootOK pB pC pL s w hs hw
@@ -3634,11 +3634,11 @@ theorem detCBL :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detACD :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pA s w) (pC s w) (pD s w) := by
   intro turn rootOK pA pC pD s w hs hw
@@ -3652,11 +3652,11 @@ theorem detACD :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detCBD :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pC s w) (pB s w) (pD s w) := by
   intro turn rootOK pB pC pD s w hs hw
@@ -3670,11 +3670,11 @@ theorem detCBD :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detIRB :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pI s w) (pR s w) (pB s w) := by
   intro turn rootOK pB pI pR s w hs hw
@@ -3688,11 +3688,11 @@ theorem detIRB :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detRTB :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pR s w) (pT s w) (pB s w) := by
   intro turn rootOK pB pR pT s w hs hw
@@ -3706,11 +3706,11 @@ theorem detRTB :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detLID :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pL s w) (pI s w) (pD s w) := by
   intro turn rootOK pD pL pI s w hs hw
@@ -3724,11 +3724,11 @@ theorem detLID :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detIRD :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pI s w) (pR s w) (pD s w) := by
   intro turn rootOK pD pI pR s w hs hw
@@ -3742,11 +3742,11 @@ theorem detIRD :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detRTD :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pR s w) (pT s w) (pD s w) := by
   intro turn rootOK pD pR pT s w hs hw
@@ -3760,11 +3760,11 @@ theorem detRTD :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detIRE :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pI s w) (pR s w) (pE s w) := by
   intro turn rootOK pE pI pR s w hs hw
@@ -3778,11 +3778,11 @@ theorem detIRE :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detRTE :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pR s w) (pT s w) (pE s w) := by
   intro turn rootOK pE pR pT s w hs hw
@@ -3796,11 +3796,11 @@ theorem detRTE :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detJKM :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
-    let pM (s w : ℝ) : P := !₂[s*(2*w-1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
+    let pM (s w:ℝ):P:=!₂[s*(2*w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pJ s w) (pK s w) (pM s w) := by
   intro turn rootOK pJ pK pM s w hs hw
@@ -3814,11 +3814,11 @@ theorem detJKM :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detACK :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pA s w) (pC s w) (pK s w) = 0 := by
   intro turn rootOK pA pC pK s w hs hw
@@ -3832,11 +3832,11 @@ theorem detACK :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detCBK :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pC s w) (pB s w) (pK s w) := by
   intro turn rootOK pB pC pK s w hs hw
@@ -3850,11 +3850,11 @@ theorem detCBK :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detBAK :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pB s w) (pA s w) (pK s w) := by
   intro turn rootOK pA pB pK s w hs hw
@@ -3868,11 +3868,11 @@ theorem detBAK :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detACM :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pM (s w : ℝ) : P := !₂[s*(2*w-1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pM (s w:ℝ):P:=!₂[s*(2*w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pA s w) (pC s w) (pM s w) := by
   intro turn rootOK pA pC pM s w hs hw
@@ -3886,11 +3886,11 @@ theorem detACM :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detCBM :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pM (s w : ℝ) : P := !₂[s*(2*w-1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pM (s w:ℝ):P:=!₂[s*(2*w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pC s w) (pB s w) (pM s w) := by
   intro turn rootOK pB pC pM s w hs hw
@@ -3904,11 +3904,11 @@ theorem detCBM :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detBAM :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pM (s w : ℝ) : P := !₂[s*(2*w-1),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pM (s w:ℝ):P:=!₂[s*(2*w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pB s w) (pA s w) (pM s w) := by
   intro turn rootOK pA pB pM s w hs hw
@@ -3922,11 +3922,11 @@ theorem detBAM :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detTLG :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pT s w) (pL s w) (pG s w) := by
   intro turn rootOK pL pT pG s w hs hw
@@ -3940,11 +3940,11 @@ theorem detTLG :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detLIR :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pL s w) (pI s w) (pR s w) := by
   intro turn rootOK pL pI pR s w hs hw
@@ -3958,11 +3958,11 @@ theorem detLIR :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detTLR :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pT s w) (pL s w) (pR s w) := by
   intro turn rootOK pL pR pT s w hs hw
@@ -3976,11 +3976,11 @@ theorem detTLR :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detKCE :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pK s w) (pC s w) (pE s w) := by
   intro turn rootOK pC pE pK s w hs hw
@@ -3994,11 +3994,11 @@ theorem detKCE :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detBAC :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pB s w) (pA s w) (pC s w) := by
   intro turn rootOK pA pB pC s w hs hw
@@ -4012,11 +4012,11 @@ theorem detBAC :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈]
 
 theorem detTLI :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pT s w) (pL s w) (pI s w) := by
   intro turn rootOK pL pI pT s w hs hw
@@ -4031,12 +4031,12 @@ theorem detTLI :
 
 theorem cut0 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pA s w),(pC s w),(pB s w)} : Set P)) ⊆ (convexHull ℝ ({(pA s w),(pJ s w),(pE s w),(pB s w)} : Set P)) ∪ (convexHull ℝ ({(pJ s w),(pC s w),(pE s w)} : Set P)) := by
   intro turn rootOK pA pB pC pE pJ s w hs hw
@@ -4083,13 +4083,13 @@ theorem cut0 :
 
 theorem cut1 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pA s w),(pJ s w),(pE s w),(pB s w)} : Set P)) ⊆ (convexHull ℝ ({(pA s w),(pJ s w),(pL s w),(pD s w)} : Set P)) ∪ (convexHull ℝ ({(pL s w),(pE s w),(pB s w),(pD s w)} : Set P)) := by
   intro turn rootOK pA pB pD pE pJ pL s w hs hw
@@ -4139,12 +4139,12 @@ theorem cut1 :
 
 theorem cut2 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
-    let pM (s w : ℝ) : P := !₂[s*(2*w-1),s*(0)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
+    let pM (s w:ℝ):P:=!₂[s*(2*w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pJ s w),(pC s w),(pE s w)} : Set P)) ⊆ (convexHull ℝ ({(pJ s w),(pK s w),(pM s w)} : Set P)) ∪ (convexHull ℝ ({(pK s w),(pC s w),(pE s w),(pM s w)} : Set P)) := by
   intro turn rootOK pC pE pJ pK pM s w hs hw
@@ -4191,13 +4191,13 @@ theorem cut2 :
 
 theorem cut3 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pL s w),(pI s w),(pR s w),(pT s w)} : Set P)) ⊆ (convexHull ℝ ({(pL s w),(pI s w),(pG s w),(pF s w),(pT s w)} : Set P)) ∪ (convexHull ℝ ({(pF s w),(pG s w),(pR s w)} : Set P)) := by
   intro turn rootOK pL pI pR pT pF pG s w hs hw
@@ -4247,14 +4247,14 @@ theorem cut3 :
 
 theorem cut4 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pL s w),(pI s w),(pG s w),(pF s w),(pT s w)} : Set P)) ⊆ (convexHull ℝ ({(pL s w),(pE s w),(pB s w),(pF s w),(pT s w)} : Set P)) ∪ (convexHull ℝ ({(pG s w),(pB s w),(pE s w),(pI s w)} : Set P)) := by
   intro turn rootOK pB pE pL pI pT pF pG s w hs hw
@@ -4307,13 +4307,13 @@ theorem cut4 :
 
 theorem cut5 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pL s w),(pE s w),(pB s w),(pF s w),(pT s w)} : Set P)) ⊆ (convexHull ℝ ({(pB s w),(pF s w),(pT s w),(pD s w)} : Set P)) ∪ (convexHull ℝ ({(pL s w),(pE s w),(pB s w),(pD s w)} : Set P)) := by
   intro turn rootOK pB pD pE pL pT pF s w hs hw
@@ -4363,13 +4363,13 @@ theorem cut5 :
 
 theorem src01 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pA s w),(pJ s w),(pL s w),(pD s w)} : Set P))) (interior (convexHull ℝ ({(pL s w),(pE s w),(pB s w),(pD s w)} : Set P))) := by
   intro turn rootOK pA pB pD pE pJ pL s w hs hw
@@ -4389,13 +4389,13 @@ theorem src01 :
 
 theorem src02 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pM (s w : ℝ) : P := !₂[s*(2*w-1),s*(0)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pM (s w:ℝ):P:=!₂[s*(2*w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pA s w),(pJ s w),(pL s w),(pD s w)} : Set P))) (interior (convexHull ℝ ({(pJ s w),(pK s w),(pM s w)} : Set P))) := by
   intro turn rootOK pA pD pJ pK pL pM s w hs hw
@@ -4414,15 +4414,15 @@ theorem src02 :
 
 theorem src03 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pM (s w : ℝ) : P := !₂[s*(2*w-1),s*(0)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pM (s w:ℝ):P:=!₂[s*(2*w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pA s w),(pJ s w),(pL s w),(pD s w)} : Set P))) (interior (convexHull ℝ ({(pK s w),(pC s w),(pE s w),(pM s w)} : Set P))) := by
   intro turn rootOK pA pC pD pE pJ pK pL pM s w hs hw
@@ -4442,14 +4442,14 @@ theorem src03 :
 
 theorem src12 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pM (s w : ℝ) : P := !₂[s*(2*w-1),s*(0)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pM (s w:ℝ):P:=!₂[s*(2*w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pL s w),(pE s w),(pB s w),(pD s w)} : Set P))) (interior (convexHull ℝ ({(pJ s w),(pK s w),(pM s w)} : Set P))) := by
   intro turn rootOK pB pD pE pJ pK pL pM s w hs hw
@@ -4468,14 +4468,14 @@ theorem src12 :
 
 theorem src13 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pM (s w : ℝ) : P := !₂[s*(2*w-1),s*(0)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pM (s w:ℝ):P:=!₂[s*(2*w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pL s w),(pE s w),(pB s w),(pD s w)} : Set P))) (interior (convexHull ℝ ({(pK s w),(pC s w),(pE s w),(pM s w)} : Set P))) := by
   intro turn rootOK pB pC pD pE pK pL pM s w hs hw
@@ -4495,12 +4495,12 @@ theorem src13 :
 
 theorem src23 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
-    let pM (s w : ℝ) : P := !₂[s*(2*w-1),s*(0)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
+    let pM (s w:ℝ):P:=!₂[s*(2*w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pJ s w),(pK s w),(pM s w)} : Set P))) (interior (convexHull ℝ ({(pK s w),(pC s w),(pE s w),(pM s w)} : Set P))) := by
   intro turn rootOK pC pE pJ pK pM s w hs hw
@@ -4519,13 +4519,13 @@ theorem src23 :
 
 theorem dst01 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pB s w),(pF s w),(pT s w),(pD s w)} : Set P))) (interior (convexHull ℝ ({(pL s w),(pE s w),(pB s w),(pD s w)} : Set P))) := by
   intro turn rootOK pB pD pE pL pT pF s w hs hw
@@ -4545,13 +4545,13 @@ theorem dst01 :
 
 theorem dst02 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pB s w),(pF s w),(pT s w),(pD s w)} : Set P))) (interior (convexHull ℝ ({(pF s w),(pG s w),(pR s w)} : Set P))) := by
   intro turn rootOK pB pD pR pT pF pG s w hs hw
@@ -4570,14 +4570,14 @@ theorem dst02 :
 
 theorem dst03 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pB s w),(pF s w),(pT s w),(pD s w)} : Set P))) (interior (convexHull ℝ ({(pG s w),(pB s w),(pE s w),(pI s w)} : Set P))) := by
   intro turn rootOK pB pD pE pI pT pF pG s w hs hw
@@ -4597,14 +4597,14 @@ theorem dst03 :
 
 theorem dst12 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pL s w),(pE s w),(pB s w),(pD s w)} : Set P))) (interior (convexHull ℝ ({(pF s w),(pG s w),(pR s w)} : Set P))) := by
   intro turn rootOK pB pD pE pL pR pF pG s w hs hw
@@ -4623,13 +4623,13 @@ theorem dst12 :
 
 theorem dst13 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pL s w),(pE s w),(pB s w),(pD s w)} : Set P))) (interior (convexHull ℝ ({(pG s w),(pB s w),(pE s w),(pI s w)} : Set P))) := by
   intro turn rootOK pB pD pE pL pI pG s w hs hw
@@ -4649,13 +4649,13 @@ theorem dst13 :
 
 theorem dst23 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pF s w),(pG s w),(pR s w)} : Set P))) (interior (convexHull ℝ ({(pG s w),(pB s w),(pE s w),(pI s w)} : Set P))) := by
   intro turn rootOK pB pE pI pR pF pG s w hs hw
@@ -4673,11 +4673,11 @@ theorem dst23 :
       · exact (detGFI s w hs hw).le)
 
 theorem good0 :
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     IsPolygonalPiece (convexHull ℝ ({(pA s w),(pJ s w),(pL s w),(pD s w)} : Set P)) := by
   intro rootOK pA pD pJ pL s w hs hw
@@ -4686,13 +4686,13 @@ theorem good0 :
 
 theorem inside0 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pA s w),(pJ s w),(pL s w),(pD s w)} : Set P)) ⊆ (convexHull ℝ ({(pA s w),(pC s w),(pB s w)} : Set P)) := by
   intro turn rootOK pA pB pC pD pJ pL s w hs hw
@@ -4704,11 +4704,11 @@ theorem inside0 :
       · exact inside_triangle (detACB s w hs hw) (detACD s w hs hw).le (detCBD s w hs hw).le (detBAD s w hs hw).ge) (convex_convexHull ℝ _)
 
 theorem fits0 :
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pB s w),(pF s w),(pT s w),(pD s w)} : Set P)) ⊆ square s := by
   intro rootOK pB pD pT pF s w hs hw
@@ -4720,11 +4720,11 @@ theorem fits0 :
       · exact corners_in s w hs (detLID s w hs hw).le (detIRD s w hs hw).le (detRTD s w hs hw).le (detTLD s w hs hw).ge) (square_convex s)
 
 theorem good1 :
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     IsPolygonalPiece (convexHull ℝ ({(pL s w),(pE s w),(pB s w),(pD s w)} : Set P)) := by
   intro rootOK pB pD pE pL s w hs hw
@@ -4733,13 +4733,13 @@ theorem good1 :
 
 theorem inside1 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pL s w),(pE s w),(pB s w),(pD s w)} : Set P)) ⊆ (convexHull ℝ ({(pA s w),(pC s w),(pB s w)} : Set P)) := by
   intro turn rootOK pA pB pC pD pE pL s w hs hw
@@ -4751,11 +4751,11 @@ theorem inside1 :
       · exact inside_triangle (detACB s w hs hw) (detACD s w hs hw).le (detCBD s w hs hw).le (detBAD s w hs hw).ge) (convex_convexHull ℝ _)
 
 theorem fits1 :
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pL s w),(pE s w),(pB s w),(pD s w)} : Set P)) ⊆ square s := by
   intro rootOK pB pD pE pL s w hs hw
@@ -4767,10 +4767,10 @@ theorem fits1 :
       · exact corners_in s w hs (detLID s w hs hw).le (detIRD s w hs hw).le (detRTD s w hs hw).le (detTLD s w hs hw).ge) (square_convex s)
 
 theorem good2 :
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
-    let pM (s w : ℝ) : P := !₂[s*(2*w-1),s*(0)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
+    let pM (s w:ℝ):P:=!₂[s*(2*w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     IsPolygonalPiece (convexHull ℝ ({(pJ s w),(pK s w),(pM s w)} : Set P)) := by
   intro rootOK pJ pK pM s w hs hw
@@ -4778,13 +4778,13 @@ theorem good2 :
   exact positive_hull (a:=(pJ s w)) (b:=(pK s w)) (c:=(pM s w)) (by simp) (by simp) (by simp) (detJKM s w hs hw)
 
 theorem inside2 :
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
-    let pM (s w : ℝ) : P := !₂[s*(2*w-1),s*(0)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
+    let pM (s w:ℝ):P:=!₂[s*(2*w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pJ s w),(pK s w),(pM s w)} : Set P)) ⊆ (convexHull ℝ ({(pA s w),(pC s w),(pB s w)} : Set P)) := by
   intro rootOK pA pB pC pJ pK pM s w hs hw
@@ -4795,10 +4795,10 @@ theorem inside2 :
       · exact inside_triangle (detACB s w hs hw) (detACM s w hs hw).le (detCBM s w hs hw).le (detBAM s w hs hw).le) (convex_convexHull ℝ _)
 
 theorem fits2 :
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pF s w),(pG s w),(pR s w)} : Set P)) ⊆ square s := by
   intro rootOK pR pF pG s w hs hw
@@ -4809,11 +4809,11 @@ theorem fits2 :
       · exact corners_in s w hs (detLIR s w hs hw).le (by simp [pR,mul_comm]) (by simp [pR]) (detTLR s w hs hw).le) (square_convex s)
 
 theorem good3 :
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
-    let pM (s w : ℝ) : P := !₂[s*(2*w-1),s*(0)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
+    let pM (s w:ℝ):P:=!₂[s*(2*w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     IsPolygonalPiece (convexHull ℝ ({(pK s w),(pC s w),(pE s w),(pM s w)} : Set P)) := by
   intro rootOK pC pE pK pM s w hs hw
@@ -4822,13 +4822,13 @@ theorem good3 :
 
 theorem inside3 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
-    let pM (s w : ℝ) : P := !₂[s*(2*w-1),s*(0)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
+    let pM (s w:ℝ):P:=!₂[s*(2*w-1),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pK s w),(pC s w),(pE s w),(pM s w)} : Set P)) ⊆ (convexHull ℝ ({(pA s w),(pC s w),(pB s w)} : Set P)) := by
   intro turn rootOK pA pB pC pE pK pM s w hs hw
@@ -4840,11 +4840,11 @@ theorem inside3 :
       · exact inside_triangle (detACB s w hs hw) (detACM s w hs hw).le (detCBM s w hs hw).le (detBAM s w hs hw).le) (convex_convexHull ℝ _)
 
 theorem fits3 :
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pG s w),(pB s w),(pE s w),(pI s w)} : Set P)) ⊆ square s := by
   intro rootOK pB pE pI pG s w hs hw
@@ -4856,7 +4856,7 @@ theorem fits3 :
       · exact corners_in s w hs (by simp [pI,mul_comm]) (by simp [pI]) (detRTI s w hs hw).le (detTLI s w hs hw).le) (square_convex s)
 
 theorem input_parameters :
-    let rootOK (w : ℝ) : Prop := 48*w^4+24*w^2-13=0 ∧ 48*w^5+24*w^3-13*w=0 ∧ 0.572 ≤ w ∧ w ≤ 0.573 ∧ 0.572^2 ≤ w^2 ∧ w^2 ≤ 0.573^2 ∧ 0.572^3 ≤ w^3 ∧ w^3 ≤ 0.573^3
+    let rootOK (w:ℝ):Prop:=48*w^4+24*w^2-13=0∧48*w^5+24*w^3-13*w=0∧0.572≤w∧w≤0.573∧0.572^2≤w^2∧w^2≤0.573^2∧0.572^3≤w^3∧w^3≤0.573^3
     ∃ s w : ℝ, 0 < s ∧ rootOK w ∧
     3*w^2+3/4 = Real.sqrt 3 ∧ s^2 = 3*Real.sqrt 3/4 := by
   intro rootOK
@@ -4896,9 +4896,9 @@ theorem affine_rotate (a b x y : ℝ) (norm : a^2+b^2=1) :
   exact ⟨⟨⟨f,r,lf,rf⟩,iso⟩,fun p => rfl⟩
 
 theorem oriented_triangle :
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
     ∀ (s w : ℝ) (_hw : 3*w^2+3/4=Real.sqrt 3)
     (_hs : s^2=3*Real.sqrt 3/4),
     ∃ g : P ≃ᵢ P, g '' regularPolygon 3 = convexHull ℝ ({pA s w,pC s w,pB s w}:Set P) := by
@@ -4992,10 +4992,10 @@ theorem four_separate {U V X Y : Set P}
   · exact (ne rfl).elim
 
 theorem square_four :
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s),
     square s ⊆ convexHull ℝ ({pL s w,pI s w,pR s w,pT s w}:Set P) := by
   intro pL pI pR pT s w hs
@@ -5008,13 +5008,13 @@ theorem image_hull (g : P ≃ᵢ P) (X : Set P) :
   g.toRealAffineIsometryEquiv.toAffineEquiv.toAffineMap.image_convexHull X
 
 theorem move0 :
-    let pA (s w : ℝ) : P := !₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(1/2)]
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pL (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pT (s _w : ℝ) : P := !₂[s*(0),s*(1)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
+    let pA (s w:ℝ):P:=!₂[s*(-(w/2 + (3*w^2+3/4)/4)),s*(1-(1/4 + (3*w^2+3/4)*w/2))]
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(1/2)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pL (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pT (s _w:ℝ):P:=!₂[s*(0),s*(1)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
     ∀ (s w : ℝ),
     (IsometryEquiv.constVSub (pT s w) : P ≃ᵢ P) '' (convexHull ℝ ({(pA s w),(pJ s w),(pL s w),(pD s w)} : Set P)) = (convexHull ℝ ({(pB s w),(pF s w),(pT s w),(pD s w)} : Set P)) := by
   intro pA pB pD pJ pL pT pF s w
@@ -5037,12 +5037,12 @@ theorem move0 :
   simp only [Set.image_insert_eq,Set.image_singleton,e0,e1,e2,e3]
 
 theorem move2 :
-    let pJ (s w : ℝ) : P := !₂[s*(w-1),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
-    let pM (s w : ℝ) : P := !₂[s*(2*w-1),s*(0)]
-    let pR (s _w : ℝ) : P := !₂[s*(1),s*(1)]
-    let pF (s w : ℝ) : P := !₂[s*(1-w),s*(1)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let pJ (s w:ℝ):P:=!₂[s*(w-1),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
+    let pM (s w:ℝ):P:=!₂[s*(2*w-1),s*(0)]
+    let pR (s _w:ℝ):P:=!₂[s*(1),s*(1)]
+    let pF (s w:ℝ):P:=!₂[s*(1-w),s*(1)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ),
     (IsometryEquiv.vaddConst (!₂[s*(2-2*w),s]:P) : P ≃ᵢ P) '' (convexHull ℝ ({(pJ s w),(pK s w),(pM s w)} : Set P)) = (convexHull ℝ ({(pF s w),(pG s w),(pR s w)} : Set P)) := by
   intro pJ pK pM pR pF pG s w
@@ -5062,13 +5062,13 @@ theorem move2 :
   simp only [Set.image_insert_eq,Set.image_singleton,e0,e1,e2]
 
 theorem move3 :
-    let pB (s w : ℝ) : P := !₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
-    let pC (s w : ℝ) : P := !₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
-    let pE (s w : ℝ) : P := !₂[s*(w),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*(2*w-1),s*(-1/2)]
-    let pM (s w : ℝ) : P := !₂[s*(2*w-1),s*(0)]
-    let pI (s _w : ℝ) : P := !₂[s*(1),s*(0)]
-    let pG (s _w : ℝ) : P := !₂[s*(1),s*(1/2)]
+    let pB (s w:ℝ):P:=!₂[s*((w/2 + (3*w^2+3/4)/4)),s*((1/4 + (3*w^2+3/4)*w/2))]
+    let pC (s w:ℝ):P:=!₂[s*(2*w-(w/2 + (3*w^2+3/4)/4)),s*(-(1/4 + (3*w^2+3/4)*w/2))]
+    let pE (s w:ℝ):P:=!₂[s*(w),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*(2*w-1),s*(-1/2)]
+    let pM (s w:ℝ):P:=!₂[s*(2*w-1),s*(0)]
+    let pI (s _w:ℝ):P:=!₂[s*(1),s*(0)]
+    let pG (s _w:ℝ):P:=!₂[s*(1),s*(1/2)]
     ∀ (s w : ℝ),
     (IsometryEquiv.constVSub (!₂[2*s*w,0]:P) : P ≃ᵢ P) '' (convexHull ℝ ({(pK s w),(pC s w),(pE s w),(pM s w)} : Set P)) = (convexHull ℝ ({(pG s w),(pB s w),(pE s w),(pI s w)} : Set P)) := by
   intro pB pC pE pK pM pI pG s w
@@ -5166,11 +5166,11 @@ namespace Hexagon
 open Dudeney Real
 
 theorem hex_corners :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
     ∀ (s w : ℝ) (_hs : 0 < s) {z : P}
     (_a : 0 ≤ turn (pI s w) (pJ s w) z) (_b : 0 ≤ turn (pJ s w) (pK s w) z)
     (_c : 0 ≤ turn (pK s w) (pT s w) z) (_d : 0 ≤ turn (pT s w) (pI s w) z),
@@ -5183,11 +5183,11 @@ theorem hex_corners :
   exact ⟨by nlinarith,by nlinarith,by nlinarith,by nlinarith⟩
 
 theorem detACE :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pA s w) (pC s w) (pE s w) := by
   intro turn rootOK pA pC pE s w hs hw
@@ -5201,11 +5201,11 @@ theorem detACE :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detACB :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pA s w) (pC s w) (pB s w) := by
   intro turn rootOK pA pC pB s w hs hw
@@ -5219,11 +5219,11 @@ theorem detACB :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detACD :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pA s w) (pC s w) (pD s w) := by
   intro turn rootOK pA pC pD s w hs hw
@@ -5237,11 +5237,11 @@ theorem detACD :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detCAO :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pC s w) (pA s w) (pO s w) := by
   intro turn rootOK pA pO pC s w hs hw
@@ -5255,11 +5255,11 @@ theorem detCAO :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detAOC :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pA s w) (pO s w) (pC s w) := by
   intro turn rootOK pA pO pC s w hs hw
@@ -5273,11 +5273,11 @@ theorem detAOC :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detAOE :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pA s w) (pO s w) (pE s w) := by
   intro turn rootOK pA pO pE s w hs hw
@@ -5291,11 +5291,11 @@ theorem detAOE :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detAOB :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pA s w) (pO s w) (pB s w) := by
   intro turn rootOK pA pO pB s w hs hw
@@ -5309,11 +5309,11 @@ theorem detAOB :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detAOD :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pA s w) (pO s w) (pD s w) := by
   intro turn rootOK pA pO pD s w hs hw
@@ -5327,11 +5327,11 @@ theorem detAOD :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detOCA :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pO s w) (pC s w) (pA s w) := by
   intro turn rootOK pA pO pC s w hs hw
@@ -5345,11 +5345,11 @@ theorem detOCA :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detOCE :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pO s w) (pC s w) (pE s w) := by
   intro turn rootOK pO pC pE s w hs hw
@@ -5363,11 +5363,11 @@ theorem detOCE :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detOCB :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pO s w) (pC s w) (pB s w) := by
   intro turn rootOK pO pC pB s w hs hw
@@ -5381,11 +5381,11 @@ theorem detOCB :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detOCD :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pO s w) (pC s w) (pD s w) := by
   intro turn rootOK pO pC pD s w hs hw
@@ -5399,11 +5399,11 @@ theorem detOCD :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detQBA :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pQ s w) (pB s w) (pA s w) := by
   intro turn rootOK pA pB pQ s w hs hw
@@ -5417,11 +5417,11 @@ theorem detQBA :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detQBD :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pQ s w) (pB s w) (pD s w) := by
   intro turn rootOK pB pD pQ s w hs hw
@@ -5435,11 +5435,11 @@ theorem detQBD :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detBQC :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pB s w) (pQ s w) (pC s w) := by
   intro turn rootOK pC pB pQ s w hs hw
@@ -5453,11 +5453,11 @@ theorem detBQC :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detBQE :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pB s w) (pQ s w) (pE s w) := by
   intro turn rootOK pE pB pQ s w hs hw
@@ -5471,11 +5471,11 @@ theorem detBQE :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detACQ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pA s w) (pC s w) (pQ s w) = 0 := by
   intro turn rootOK pA pC pQ s w hs hw
@@ -5489,11 +5489,11 @@ theorem detACQ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detEBA :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pE s w) (pB s w) (pA s w) := by
   intro turn rootOK pA pE pB s w hs hw
@@ -5507,11 +5507,11 @@ theorem detEBA :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detEBQ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pE s w) (pB s w) (pQ s w) := by
   intro turn rootOK pE pB pQ s w hs hw
@@ -5525,11 +5525,11 @@ theorem detEBQ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detEBD :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pE s w) (pB s w) (pD s w) := by
   intro turn rootOK pE pB pD s w hs hw
@@ -5543,11 +5543,11 @@ theorem detEBD :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detEBC :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pE s w) (pB s w) (pC s w) := by
   intro turn rootOK pC pE pB s w hs hw
@@ -5561,11 +5561,11 @@ theorem detEBC :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detQYA :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pQ s w) (pY s w) (pA s w) := by
   intro turn rootOK pA pQ pY s w hs hw
@@ -5579,11 +5579,11 @@ theorem detQYA :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detYQB :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pY s w) (pQ s w) (pB s w) := by
   intro turn rootOK pB pQ pY s w hs hw
@@ -5597,11 +5597,11 @@ theorem detYQB :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detYQD :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pY s w) (pQ s w) (pD s w) := by
   intro turn rootOK pD pQ pY s w hs hw
@@ -5615,11 +5615,11 @@ theorem detYQD :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detAQY :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pA s w) (pQ s w) (pY s w) := by
   intro turn rootOK pA pQ pY s w hs hw
@@ -5633,11 +5633,11 @@ theorem detAQY :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detAQB :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pA s w) (pQ s w) (pB s w) := by
   intro turn rootOK pA pB pQ s w hs hw
@@ -5651,11 +5651,11 @@ theorem detAQB :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detAQD :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pA s w) (pQ s w) (pD s w) := by
   intro turn rootOK pA pD pQ s w hs hw
@@ -5669,11 +5669,11 @@ theorem detAQD :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detDAQ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pD s w) (pA s w) (pQ s w) := by
   intro turn rootOK pA pD pQ s w hs hw
@@ -5687,11 +5687,11 @@ theorem detDAQ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detDAY :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pD s w) (pA s w) (pY s w) = 0 := by
   intro turn rootOK pA pD pY s w hs hw
@@ -5705,11 +5705,11 @@ theorem detDAY :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detDAB :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pD s w) (pA s w) (pB s w) := by
   intro turn rootOK pA pB pD s w hs hw
@@ -5723,11 +5723,11 @@ theorem detDAB :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detZSQ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pZ s w) (pS s w) (pQ s w) := by
   intro turn rootOK pQ pS pZ s w hs hw
@@ -5741,11 +5741,11 @@ theorem detZSQ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detZSC :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pZ s w) (pS s w) (pC s w) := by
   intro turn rootOK pC pS pZ s w hs hw
@@ -5759,11 +5759,11 @@ theorem detZSC :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detSZE :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pS s w) (pZ s w) (pE s w) := by
   intro turn rootOK pE pS pZ s w hs hw
@@ -5777,11 +5777,11 @@ theorem detSZE :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detSZB :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pS s w) (pZ s w) (pB s w) := by
   intro turn rootOK pB pS pZ s w hs hw
@@ -5795,11 +5795,11 @@ theorem detSZB :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detCEQ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pC s w) (pE s w) (pQ s w) := by
   intro turn rootOK pC pE pQ s w hs hw
@@ -5813,11 +5813,11 @@ theorem detCEQ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detCEZ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pC s w) (pE s w) (pZ s w) = 0 := by
   intro turn rootOK pC pE pZ s w hs hw
@@ -5831,11 +5831,11 @@ theorem detCEZ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detCES :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pC s w) (pE s w) (pS s w) := by
   intro turn rootOK pC pE pS s w hs hw
@@ -5849,11 +5849,11 @@ theorem detCES :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detCEB :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pC s w) (pE s w) (pB s w) := by
   intro turn rootOK pC pE pB s w hs hw
@@ -5867,11 +5867,11 @@ theorem detCEB :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detBQZ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pB s w) (pQ s w) (pZ s w) := by
   intro turn rootOK pB pQ pZ s w hs hw
@@ -5885,11 +5885,11 @@ theorem detBQZ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detBQS :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pB s w) (pQ s w) (pS s w) = 0 := by
   intro turn rootOK pB pQ pS s w hs hw
@@ -5903,11 +5903,11 @@ theorem detBQS :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detKHI :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pK s w) (pH s w) (pI s w) := by
   intro turn rootOK pI pK pH s w hs hw
@@ -5921,11 +5921,11 @@ theorem detKHI :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detKHJ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pK s w) (pH s w) (pJ s w) := by
   intro turn rootOK pJ pK pH s w hs hw
@@ -5939,11 +5939,11 @@ theorem detKHJ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detHKT :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pH s w) (pK s w) (pT s w) := by
   intro turn rootOK pK pT pH s w hs hw
@@ -5957,11 +5957,11 @@ theorem detHKT :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detJKI :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pJ s w) (pK s w) (pI s w) := by
   intro turn rootOK pI pJ pK s w hs hw
@@ -5975,11 +5975,11 @@ theorem detJKI :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detJKH :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pJ s w) (pK s w) (pH s w) := by
   intro turn rootOK pJ pK pH s w hs hw
@@ -5993,11 +5993,11 @@ theorem detJKH :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detJKT :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pJ s w) (pK s w) (pT s w) := by
   intro turn rootOK pJ pK pT s w hs hw
@@ -6011,11 +6011,11 @@ theorem detJKT :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detTIJ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pT s w) (pI s w) (pJ s w) := by
   intro turn rootOK pI pJ pT s w hs hw
@@ -6029,11 +6029,11 @@ theorem detTIJ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detTIK :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pT s w) (pI s w) (pK s w) := by
   intro turn rootOK pI pK pT s w hs hw
@@ -6047,11 +6047,11 @@ theorem detTIK :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detTIH :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pT s w) (pI s w) (pH s w) = 0 := by
   intro turn rootOK pI pT pH s w hs hw
@@ -6065,11 +6065,11 @@ theorem detTIH :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detGPK :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pG (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pG (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pG s w) (pP s w) (pK s w) := by
   intro turn rootOK pK pG pP s w hs hw
@@ -6083,11 +6083,11 @@ theorem detGPK :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detPGH :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pG (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pG (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pP s w) (pG s w) (pH s w) := by
   intro turn rootOK pG pH pP s w hs hw
@@ -6101,11 +6101,11 @@ theorem detPGH :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detPGT :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pG (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pG (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pP s w) (pG s w) (pT s w) := by
   intro turn rootOK pG pT pP s w hs hw
@@ -6119,11 +6119,11 @@ theorem detPGT :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detKTP :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pK s w) (pT s w) (pP s w) := by
   intro turn rootOK pK pT pP s w hs hw
@@ -6137,11 +6137,11 @@ theorem detKTP :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detKTG :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pG (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pG (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pK s w) (pT s w) (pG s w) = 0 := by
   intro turn rootOK pK pG pT s w hs hw
@@ -6155,11 +6155,11 @@ theorem detKTG :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detKTH :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pK s w) (pT s w) (pH s w) := by
   intro turn rootOK pK pT pH s w hs hw
@@ -6173,11 +6173,11 @@ theorem detKTH :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detHKP :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pH s w) (pK s w) (pP s w) = 0 := by
   intro turn rootOK pK pH pP s w hs hw
@@ -6191,11 +6191,11 @@ theorem detHKP :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detHKG :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pG (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pG (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pH s w) (pK s w) (pG s w) := by
   intro turn rootOK pK pG pH s w hs hw
@@ -6209,11 +6209,11 @@ theorem detHKG :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detACY :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pA s w) (pC s w) (pY s w) := by
   intro turn rootOK pA pC pY s w hs hw
@@ -6227,11 +6227,11 @@ theorem detACY :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detACZ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pA s w) (pC s w) (pZ s w) := by
   intro turn rootOK pA pC pZ s w hs hw
@@ -6245,11 +6245,11 @@ theorem detACZ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detACS :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pA s w) (pC s w) (pS s w) := by
   intro turn rootOK pA pC pS s w hs hw
@@ -6263,11 +6263,11 @@ theorem detACS :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detYQC :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pY s w) (pQ s w) (pC s w) := by
   intro turn rootOK pC pQ pY s w hs hw
@@ -6281,11 +6281,11 @@ theorem detYQC :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detYQZ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pY s w) (pQ s w) (pZ s w) := by
   intro turn rootOK pQ pY pZ s w hs hw
@@ -6299,11 +6299,11 @@ theorem detYQZ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detYQS :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pY s w) (pQ s w) (pS s w) := by
   intro turn rootOK pQ pS pY s w hs hw
@@ -6317,11 +6317,11 @@ theorem detYQS :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detYQE :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pY s w) (pQ s w) (pE s w) := by
   intro turn rootOK pE pQ pY s w hs hw
@@ -6335,11 +6335,11 @@ theorem detYQE :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detQBY :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pQ s w) (pB s w) (pY s w) := by
   intro turn rootOK pB pQ pY s w hs hw
@@ -6353,11 +6353,11 @@ theorem detQBY :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detKHN :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pK s w) (pH s w) (pN s w) := by
   intro turn rootOK pK pH pN s w hs hw
@@ -6371,11 +6371,11 @@ theorem detKHN :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detNKH :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pN s w) (pK s w) (pH s w) := by
   intro turn rootOK pK pH pN s w hs hw
@@ -6389,11 +6389,11 @@ theorem detNKH :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detKNF :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pK s w) (pN s w) (pF s w) := by
   intro turn rootOK pF pK pN s w hs hw
@@ -6407,11 +6407,11 @@ theorem detKNF :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detKNJ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pK s w) (pN s w) (pJ s w) := by
   intro turn rootOK pJ pK pN s w hs hw
@@ -6425,11 +6425,11 @@ theorem detKNJ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detHNK :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pH s w) (pN s w) (pK s w) := by
   intro turn rootOK pK pH pN s w hs hw
@@ -6443,11 +6443,11 @@ theorem detHNK :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detNHI :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pN s w) (pH s w) (pI s w) := by
   intro turn rootOK pI pH pN s w hs hw
@@ -6461,11 +6461,11 @@ theorem detNHI :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detNHF :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pN s w) (pH s w) (pF s w) := by
   intro turn rootOK pF pH pN s w hs hw
@@ -6479,11 +6479,11 @@ theorem detNHF :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detPKG :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pG (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pG (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pP s w) (pK s w) (pG s w) := by
   intro turn rootOK pK pG pP s w hs hw
@@ -6497,11 +6497,11 @@ theorem detPKG :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detKPF :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pK s w) (pP s w) (pF s w) := by
   intro turn rootOK pF pK pP s w hs hw
@@ -6515,11 +6515,11 @@ theorem detKPF :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detKPJ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pK s w) (pP s w) (pJ s w) := by
   intro turn rootOK pJ pK pP s w hs hw
@@ -6533,11 +6533,11 @@ theorem detKPJ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detKPN :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pK s w) (pP s w) (pN s w) := by
   intro turn rootOK pK pP pN s w hs hw
@@ -6551,11 +6551,11 @@ theorem detKPN :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detKPI :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pK s w) (pP s w) (pI s w) := by
   intro turn rootOK pI pK pP s w hs hw
@@ -6569,11 +6569,11 @@ theorem detKPI :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detKPH :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pK s w) (pP s w) (pH s w) = 0 := by
   intro turn rootOK pK pH pP s w hs hw
@@ -6587,11 +6587,11 @@ theorem detKPH :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detNKP :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pN s w) (pK s w) (pP s w) := by
   intro turn rootOK pK pP pN s w hs hw
@@ -6605,11 +6605,11 @@ theorem detNKP :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detNKG :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pG (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pG (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pN s w) (pK s w) (pG s w) := by
   intro turn rootOK pK pG pN s w hs hw
@@ -6623,11 +6623,11 @@ theorem detNKG :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detNKT :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pN s w) (pK s w) (pT s w) := by
   intro turn rootOK pK pT pN s w hs hw
@@ -6641,11 +6641,11 @@ theorem detNKT :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detNFJ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pN s w) (pF s w) (pJ s w) := by
   intro turn rootOK pF pJ pN s w hs hw
@@ -6659,11 +6659,11 @@ theorem detNFJ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detNFK :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pN s w) (pF s w) (pK s w) := by
   intro turn rootOK pF pK pN s w hs hw
@@ -6677,11 +6677,11 @@ theorem detNFK :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detFNI :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pF s w) (pN s w) (pI s w) := by
   intro turn rootOK pI pF pN s w hs hw
@@ -6695,11 +6695,11 @@ theorem detFNI :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detFNH :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pF s w) (pN s w) (pH s w) := by
   intro turn rootOK pF pH pN s w hs hw
@@ -6713,11 +6713,11 @@ theorem detFNH :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detHPG :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pG (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pG (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pH s w) (pP s w) (pG s w) := by
   intro turn rootOK pG pH pP s w hs hw
@@ -6731,11 +6731,11 @@ theorem detHPG :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detHPT :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pH s w) (pP s w) (pT s w) := by
   intro turn rootOK pT pH pP s w hs hw
@@ -6749,11 +6749,11 @@ theorem detHPT :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detPHI :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pP s w) (pH s w) (pI s w) := by
   intro turn rootOK pI pH pP s w hs hw
@@ -6767,11 +6767,11 @@ theorem detPHI :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detPHF :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pP s w) (pH s w) (pF s w) := by
   intro turn rootOK pF pH pP s w hs hw
@@ -6785,11 +6785,11 @@ theorem detPHF :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detPHN :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pP s w) (pH s w) (pN s w) := by
   intro turn rootOK pH pP pN s w hs hw
@@ -6803,11 +6803,11 @@ theorem detPHN :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detDAC :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pD s w) (pA s w) (pC s w) := by
   intro turn rootOK pA pC pD s w hs hw
@@ -6821,11 +6821,11 @@ theorem detDAC :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detCEA :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pC s w) (pE s w) (pA s w) := by
   intro turn rootOK pA pC pE s w hs hw
@@ -6839,11 +6839,11 @@ theorem detCEA :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detBDA :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pB s w) (pD s w) (pA s w) := by
   intro turn rootOK pA pB pD s w hs hw
@@ -6857,11 +6857,11 @@ theorem detBDA :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detBDY :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pB s w) (pD s w) (pY s w) := by
   intro turn rootOK pB pD pY s w hs hw
@@ -6875,11 +6875,11 @@ theorem detBDY :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detEBZ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pE s w) (pB s w) (pZ s w) := by
   intro turn rootOK pE pB pZ s w hs hw
@@ -6893,11 +6893,11 @@ theorem detEBZ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detEBS :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pE s w) (pB s w) (pS s w) := by
   intro turn rootOK pE pB pS s w hs hw
@@ -6911,11 +6911,11 @@ theorem detEBS :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detQBS :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pQ s w) (pB s w) (pS s w) = 0 := by
   intro turn rootOK pB pQ pS s w hs hw
@@ -6929,11 +6929,11 @@ theorem detQBS :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detIJH :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pI s w) (pJ s w) (pH s w) := by
   intro turn rootOK pI pJ pH s w hs hw
@@ -6947,11 +6947,11 @@ theorem detIJH :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detIJN :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pI s w) (pJ s w) (pN s w) := by
   intro turn rootOK pI pJ pN s w hs hw
@@ -6965,11 +6965,11 @@ theorem detIJN :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detJKN :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pJ s w) (pK s w) (pN s w) := by
   intro turn rootOK pJ pK pN s w hs hw
@@ -6983,11 +6983,11 @@ theorem detJKN :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detKTN :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pK s w) (pT s w) (pN s w) := by
   intro turn rootOK pK pT pN s w hs hw
@@ -7001,11 +7001,11 @@ theorem detKTN :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detTIN :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pT s w) (pI s w) (pN s w) := by
   intro turn rootOK pI pT pN s w hs hw
@@ -7019,11 +7019,11 @@ theorem detTIN :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detIJK :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pI s w) (pJ s w) (pK s w) := by
   intro turn rootOK pI pJ pK s w hs hw
@@ -7037,11 +7037,11 @@ theorem detIJK :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detIJP :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pI s w) (pJ s w) (pP s w) := by
   intro turn rootOK pI pJ pP s w hs hw
@@ -7055,11 +7055,11 @@ theorem detIJP :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detJKP :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pJ s w) (pK s w) (pP s w) := by
   intro turn rootOK pJ pK pP s w hs hw
@@ -7073,11 +7073,11 @@ theorem detJKP :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detTIP :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pT s w) (pI s w) (pP s w) := by
   intro turn rootOK pI pT pP s w hs hw
@@ -7091,11 +7091,11 @@ theorem detTIP :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detIJG :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pG (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pG (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pI s w) (pJ s w) (pG s w) := by
   intro turn rootOK pI pJ pG s w hs hw
@@ -7109,11 +7109,11 @@ theorem detIJG :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detJKG :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pG (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pG (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pJ s w) (pK s w) (pG s w) := by
   intro turn rootOK pJ pK pG s w hs hw
@@ -7127,11 +7127,11 @@ theorem detJKG :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detTIG :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pG (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pG (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pT s w) (pI s w) (pG s w) := by
   intro turn rootOK pI pG pT s w hs hw
@@ -7145,11 +7145,11 @@ theorem detTIG :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detIJF :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pI s w) (pJ s w) (pF s w) = 0 := by
   intro turn rootOK pI pF pJ s w hs hw
@@ -7163,11 +7163,11 @@ theorem detIJF :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detJKF :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pJ s w) (pK s w) (pF s w) := by
   intro turn rootOK pF pJ pK s w hs hw
@@ -7181,11 +7181,11 @@ theorem detJKF :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detKTF :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pK s w) (pT s w) (pF s w) := by
   intro turn rootOK pF pK pT s w hs hw
@@ -7199,11 +7199,11 @@ theorem detKTF :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detTIF :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pT s w) (pI s w) (pF s w) := by
   intro turn rootOK pI pF pT s w hs hw
@@ -7217,11 +7217,11 @@ theorem detTIF :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detKTJ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pK s w) (pT s w) (pJ s w) := by
   intro turn rootOK pJ pK pT s w hs hw
@@ -7235,11 +7235,11 @@ theorem detKTJ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detQCZ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pQ s w) (pC s w) (pZ s w) := by
   intro turn rootOK pC pQ pZ s w hs hw
@@ -7253,11 +7253,11 @@ theorem detQCZ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detIJT :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pI s w) (pJ s w) (pT s w) := by
   intro turn rootOK pI pJ pT s w hs hw
@@ -7271,11 +7271,11 @@ theorem detIJT :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detKTI :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pK s w) (pT s w) (pI s w) := by
   intro turn rootOK pI pK pT s w hs hw
@@ -7289,11 +7289,11 @@ theorem detKTI :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detIFJ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pI s w) (pF s w) (pJ s w) = 0 := by
   intro turn rootOK pI pF pJ s w hs hw
@@ -7307,11 +7307,11 @@ theorem detIFJ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detIFK :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pI s w) (pF s w) (pK s w) := by
   intro turn rootOK pI pF pK s w hs hw
@@ -7325,11 +7325,11 @@ theorem detIFK :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detIFH :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pI s w) (pF s w) (pH s w) := by
   intro turn rootOK pI pF pH s w hs hw
@@ -7343,11 +7343,11 @@ theorem detIFH :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detFJI :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     turn (pF s w) (pJ s w) (pI s w) = 0 := by
   intro turn rootOK pI pF pJ s w hs hw
@@ -7361,11 +7361,11 @@ theorem detFJI :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detFJK :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pF s w) (pJ s w) (pK s w) := by
   intro turn rootOK pF pJ pK s w hs hw
@@ -7379,11 +7379,11 @@ theorem detFJK :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detFJH :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pF s w) (pJ s w) (pH s w) := by
   intro turn rootOK pF pJ pH s w hs hw
@@ -7397,11 +7397,11 @@ theorem detFJH :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detHIJ :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pH s w) (pI s w) (pJ s w) := by
   intro turn rootOK pI pJ pH s w hs hw
@@ -7415,11 +7415,11 @@ theorem detHIJ :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detHIK :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pH s w) (pI s w) (pK s w) := by
   intro turn rootOK pI pK pH s w hs hw
@@ -7433,11 +7433,11 @@ theorem detHIK :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detHFN :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pH s w) (pF s w) (pN s w) := by
   intro turn rootOK pF pH pN s w hs hw
@@ -7451,11 +7451,11 @@ theorem detHFN :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detFKN :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pF s w) (pK s w) (pN s w) := by
   intro turn rootOK pF pK pN s w hs hw
@@ -7469,11 +7469,11 @@ theorem detFKN :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detIFN :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pI s w) (pF s w) (pN s w) := by
   intro turn rootOK pI pF pN s w hs hw
@@ -7487,11 +7487,11 @@ theorem detIFN :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem detINH :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     0 < turn (pI s w) (pN s w) (pH s w) := by
   intro turn rootOK pI pH pN s w hs hw
@@ -7505,7 +7505,7 @@ theorem detINH :
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈,h₉,h₁₀,h₁₁]
 
 theorem in_quad :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
     ∀ (a b c d z : P) (_abc : 0 < turn a b c) (_acd : 0 < turn a c d)
     (_ab : 0 ≤ turn a b z) (_bc : 0 ≤ turn b c z)
     (_cd : 0 ≤ turn c d z) (_da : 0 ≤ turn d a z),
@@ -7532,7 +7532,7 @@ theorem cyclic_sign (a b c u v t : ℝ) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
       mul_neg_of_pos_of_neg hb h₃,mul_neg_of_pos_of_neg hc h₂]
 
 theorem fan :
-    let turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
+    let turn (a b p:P):ℝ:=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
     ∀ (i f j k h n z : P)
     (_a : 0 < turn h f n) (_b : 0 < turn f k n) (_c : 0 < turn k h n)
     (_p : 0 < turn i f n) (_q : 0 < turn i n h) (_r : 0 < turn f j k)
@@ -7554,13 +7554,13 @@ theorem fan :
 
 theorem cut0 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pA s w),(pO s w),(pC s w),(pE s w),(pB s w),(pD s w)} : Set P)) ⊆ (convexHull ℝ ({(pA s w),(pC s w),(pE s w),(pB s w),(pD s w)} : Set P)) ∪ (convexHull ℝ ({(pA s w),(pO s w),(pC s w)} : Set P)) := by
   intro turn rootOK pA pO pC pE pB pD s w hs hw
@@ -7610,13 +7610,13 @@ theorem cut0 :
 
 theorem cut1 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pA s w),(pC s w),(pE s w),(pB s w),(pD s w)} : Set P)) ⊆ (convexHull ℝ ({(pA s w),(pQ s w),(pB s w),(pD s w)} : Set P)) ∪ (convexHull ℝ ({(pQ s w),(pC s w),(pE s w),(pB s w)} : Set P)) := by
   intro turn rootOK pA pC pE pB pD pQ s w hs hw
@@ -7666,12 +7666,12 @@ theorem cut1 :
 
 theorem cut2 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pA s w),(pQ s w),(pB s w),(pD s w)} : Set P)) ⊆ (convexHull ℝ ({(pA s w),(pQ s w),(pY s w)} : Set P)) ∪ (convexHull ℝ ({(pY s w),(pQ s w),(pB s w),(pD s w)} : Set P)) := by
   intro turn rootOK pA pB pD pQ pY s w hs hw
@@ -7718,13 +7718,13 @@ theorem cut2 :
 
 theorem cut3 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pQ s w),(pC s w),(pE s w),(pB s w)} : Set P)) ⊆ (convexHull ℝ ({(pQ s w),(pC s w),(pZ s w),(pS s w)} : Set P)) ∪ (convexHull ℝ ({(pS s w),(pZ s w),(pE s w),(pB s w)} : Set P)) := by
   intro turn rootOK pC pE pB pQ pS pZ s w hs hw
@@ -7774,12 +7774,12 @@ theorem cut3 :
 
 theorem cut4 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pI s w),(pJ s w),(pK s w),(pT s w)} : Set P)) ⊆ (convexHull ℝ ({(pI s w),(pJ s w),(pK s w),(pH s w)} : Set P)) ∪ (convexHull ℝ ({(pH s w),(pK s w),(pT s w)} : Set P)) := by
   intro turn rootOK pI pJ pK pT pH s w hs hw
@@ -7826,12 +7826,12 @@ theorem cut4 :
 
 theorem cut5 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pG (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pG (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pH s w),(pK s w),(pT s w)} : Set P)) ⊆ (convexHull ℝ ({(pP s w),(pK s w),(pG s w)} : Set P)) ∪ (convexHull ℝ ({(pH s w),(pP s w),(pG s w),(pT s w)} : Set P)) := by
   intro turn rootOK pK pG pT pH pP s w hs hw
@@ -7878,12 +7878,12 @@ theorem cut5 :
 
 theorem src01 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pA s w),(pO s w),(pC s w)} : Set P))) (interior (convexHull ℝ ({(pA s w),(pQ s w),(pY s w)} : Set P))) := by
   intro turn rootOK pA pO pC pQ pY s w hs hw
@@ -7901,14 +7901,14 @@ theorem src01 :
 
 theorem src02 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pA s w),(pO s w),(pC s w)} : Set P))) (interior (convexHull ℝ ({(pY s w),(pQ s w),(pB s w),(pD s w)} : Set P))) := by
   intro turn rootOK pA pO pC pB pD pQ pY s w hs hw
@@ -7927,13 +7927,13 @@ theorem src02 :
 
 theorem src03 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pA s w),(pO s w),(pC s w)} : Set P))) (interior (convexHull ℝ ({(pQ s w),(pC s w),(pZ s w),(pS s w)} : Set P))) := by
   intro turn rootOK pA pO pC pQ pS pZ s w hs hw
@@ -7952,14 +7952,14 @@ theorem src03 :
 
 theorem src04 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pA s w),(pO s w),(pC s w)} : Set P))) (interior (convexHull ℝ ({(pS s w),(pZ s w),(pE s w),(pB s w)} : Set P))) := by
   intro turn rootOK pA pO pC pE pB pS pZ s w hs hw
@@ -7978,12 +7978,12 @@ theorem src04 :
 
 theorem src12 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pA s w),(pQ s w),(pY s w)} : Set P))) (interior (convexHull ℝ ({(pY s w),(pQ s w),(pB s w),(pD s w)} : Set P))) := by
   intro turn rootOK pA pB pD pQ pY s w hs hw
@@ -8002,13 +8002,13 @@ theorem src12 :
 
 theorem src13 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pA s w),(pQ s w),(pY s w)} : Set P))) (interior (convexHull ℝ ({(pQ s w),(pC s w),(pZ s w),(pS s w)} : Set P))) := by
   intro turn rootOK pA pC pQ pS pY pZ s w hs hw
@@ -8027,14 +8027,14 @@ theorem src13 :
 
 theorem src14 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pA s w),(pQ s w),(pY s w)} : Set P))) (interior (convexHull ℝ ({(pS s w),(pZ s w),(pE s w),(pB s w)} : Set P))) := by
   intro turn rootOK pA pE pB pQ pS pY pZ s w hs hw
@@ -8053,14 +8053,14 @@ theorem src14 :
 
 theorem src23 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pY s w),(pQ s w),(pB s w),(pD s w)} : Set P))) (interior (convexHull ℝ ({(pQ s w),(pC s w),(pZ s w),(pS s w)} : Set P))) := by
   intro turn rootOK pC pB pD pQ pS pY pZ s w hs hw
@@ -8080,14 +8080,14 @@ theorem src23 :
 
 theorem src24 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pY s w),(pQ s w),(pB s w),(pD s w)} : Set P))) (interior (convexHull ℝ ({(pS s w),(pZ s w),(pE s w),(pB s w)} : Set P))) := by
   intro turn rootOK pE pB pD pQ pS pY pZ s w hs hw
@@ -8107,13 +8107,13 @@ theorem src24 :
 
 theorem src34 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pQ s w),(pC s w),(pZ s w),(pS s w)} : Set P))) (interior (convexHull ℝ ({(pS s w),(pZ s w),(pE s w),(pB s w)} : Set P))) := by
   intro turn rootOK pC pE pB pQ pS pZ s w hs hw
@@ -8133,12 +8133,12 @@ theorem src34 :
 
 theorem dst01 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pG (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pG (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pH s w),(pN s w),(pK s w)} : Set P))) (interior (convexHull ℝ ({(pP s w),(pK s w),(pG s w)} : Set P))) := by
   intro turn rootOK pK pG pH pP pN s w hs hw
@@ -8156,12 +8156,12 @@ theorem dst01 :
 
 theorem dst02 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pH s w),(pN s w),(pK s w)} : Set P))) (interior (convexHull ℝ ({(pF s w),(pJ s w),(pK s w),(pN s w)} : Set P))) := by
   intro turn rootOK pF pJ pK pH pN s w hs hw
@@ -8180,13 +8180,13 @@ theorem dst02 :
 
 theorem dst03 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pG (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pG (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pH s w),(pN s w),(pK s w)} : Set P))) (interior (convexHull ℝ ({(pH s w),(pP s w),(pG s w),(pT s w)} : Set P))) := by
   intro turn rootOK pK pG pT pH pP pN s w hs hw
@@ -8205,12 +8205,12 @@ theorem dst03 :
 
 theorem dst04 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pH s w),(pN s w),(pK s w)} : Set P))) (interior (convexHull ℝ ({(pI s w),(pF s w),(pN s w),(pH s w)} : Set P))) := by
   intro turn rootOK pI pF pK pH pN s w hs hw
@@ -8229,13 +8229,13 @@ theorem dst04 :
 
 theorem dst12 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pG (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pG (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pP s w),(pK s w),(pG s w)} : Set P))) (interior (convexHull ℝ ({(pF s w),(pJ s w),(pK s w),(pN s w)} : Set P))) := by
   intro turn rootOK pF pJ pK pG pP pN s w hs hw
@@ -8254,12 +8254,12 @@ theorem dst12 :
 
 theorem dst13 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pG (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pG (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pP s w),(pK s w),(pG s w)} : Set P))) (interior (convexHull ℝ ({(pH s w),(pP s w),(pG s w),(pT s w)} : Set P))) := by
   intro turn rootOK pK pG pT pH pP s w hs hw
@@ -8278,14 +8278,14 @@ theorem dst13 :
 
 theorem dst14 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pG (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pG (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pP s w),(pK s w),(pG s w)} : Set P))) (interior (convexHull ℝ ({(pI s w),(pF s w),(pN s w),(pH s w)} : Set P))) := by
   intro turn rootOK pI pF pK pG pH pP pN s w hs hw
@@ -8304,15 +8304,15 @@ theorem dst14 :
 
 theorem dst23 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pG (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pG (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pF s w),(pJ s w),(pK s w),(pN s w)} : Set P))) (interior (convexHull ℝ ({(pH s w),(pP s w),(pG s w),(pT s w)} : Set P))) := by
   intro turn rootOK pF pJ pK pG pT pH pP pN s w hs hw
@@ -8332,13 +8332,13 @@ theorem dst23 :
 
 theorem dst24 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pF s w),(pJ s w),(pK s w),(pN s w)} : Set P))) (interior (convexHull ℝ ({(pI s w),(pF s w),(pN s w),(pH s w)} : Set P))) := by
   intro turn rootOK pI pF pJ pK pH pN s w hs hw
@@ -8358,14 +8358,14 @@ theorem dst24 :
 
 theorem dst34 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pG (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pG (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     Disjoint (interior (convexHull ℝ ({(pH s w),(pP s w),(pG s w),(pT s w)} : Set P))) (interior (convexHull ℝ ({(pI s w),(pF s w),(pN s w),(pH s w)} : Set P))) := by
   intro turn rootOK pI pF pG pT pH pP pN s w hs hw
@@ -8384,78 +8384,78 @@ theorem dst34 :
       · exact (by simp [turn,mul_comm]))
 
 theorem locA :
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (pA s w) ∈ (convexHull ℝ ({(pA s w),(pO s w),(pC s w),(pE s w),(pB s w),(pD s w)} : Set P)) := by
   intro rootOK pA pO pC pE pB pD s w hs hw
   exact subset_convexHull ℝ _ (by simp)
 
 theorem locO :
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (pO s w) ∈ (convexHull ℝ ({(pA s w),(pO s w),(pC s w),(pE s w),(pB s w),(pD s w)} : Set P)) := by
   intro rootOK pA pO pC pE pB pD s w hs hw
   exact subset_convexHull ℝ _ (by simp)
 
 theorem locC :
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (pC s w) ∈ (convexHull ℝ ({(pA s w),(pO s w),(pC s w),(pE s w),(pB s w),(pD s w)} : Set P)) := by
   intro rootOK pA pO pC pE pB pD s w hs hw
   exact subset_convexHull ℝ _ (by simp)
 
 theorem locE :
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (pE s w) ∈ (convexHull ℝ ({(pA s w),(pO s w),(pC s w),(pE s w),(pB s w),(pD s w)} : Set P)) := by
   intro rootOK pA pO pC pE pB pD s w hs hw
   exact subset_convexHull ℝ _ (by simp)
 
 theorem locB :
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (pB s w) ∈ (convexHull ℝ ({(pA s w),(pO s w),(pC s w),(pE s w),(pB s w),(pD s w)} : Set P)) := by
   intro rootOK pA pO pC pE pB pD s w hs hw
   exact subset_convexHull ℝ _ (by simp)
 
 theorem locD :
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (pD s w) ∈ (convexHull ℝ ({(pA s w),(pO s w),(pC s w),(pE s w),(pB s w),(pD s w)} : Set P)) := by
   intro rootOK pA pO pC pE pB pD s w hs hw
@@ -8463,14 +8463,14 @@ theorem locD :
 
 theorem locQ :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (pQ s w) ∈ (convexHull ℝ ({(pA s w),(pO s w),(pC s w),(pE s w),(pB s w),(pD s w)} : Set P)) := by
   intro turn rootOK pA pO pC pE pB pD pQ s w hs hw
@@ -8480,14 +8480,14 @@ theorem locQ :
 
 theorem locY :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (pY s w) ∈ (convexHull ℝ ({(pA s w),(pO s w),(pC s w),(pE s w),(pB s w),(pD s w)} : Set P)) := by
   intro turn rootOK pA pO pC pE pB pD pY s w hs hw
@@ -8497,14 +8497,14 @@ theorem locY :
 
 theorem locZ :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (pZ s w) ∈ (convexHull ℝ ({(pA s w),(pO s w),(pC s w),(pE s w),(pB s w),(pD s w)} : Set P)) := by
   intro turn rootOK pA pO pC pE pB pD pZ s w hs hw
@@ -8514,15 +8514,15 @@ theorem locZ :
 
 theorem locS :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
     let _pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (pS s w) ∈ (convexHull ℝ ({(pA s w),(pO s w),(pC s w),(pE s w),(pB s w),(pD s w)} : Set P)) := by
   intro turn rootOK pA pO pC pE pB pD pQ pS s w hs hw
@@ -8531,10 +8531,10 @@ theorem locS :
     (detACQ s w hs hw) (by simp [turn,mul_comm]) (detACB s w hs hw) (detEBQ s w hs hw) (detACS s w hs hw).le (detEBS s w hs hw).le (detQBS s w hs hw)
 
 theorem good0 :
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     IsPolygonalPiece (convexHull ℝ ({(pA s w),(pO s w),(pC s w)} : Set P)) := by
   intro rootOK pA pO pC s w hs hw
@@ -8542,13 +8542,13 @@ theorem good0 :
   exact positive_hull (a:=(pA s w)) (b:=(pO s w)) (c:=(pC s w)) (by simp) (by simp) (by simp) (detAOC s w hs hw)
 
 theorem inside0 :
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pA s w),(pO s w),(pC s w)} : Set P)) ⊆ (convexHull ℝ ({(pA s w),(pO s w),(pC s w),(pE s w),(pB s w),(pD s w)} : Set P)) := by
   intro rootOK pA pO pC pE pB pD s w hs hw
@@ -8560,10 +8560,10 @@ theorem inside0 :
 
 theorem fits0 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pH s w),(pN s w),(pK s w)} : Set P)) ⊆ square (s*(1+w^2)) := by
   intro turn rootOK pK pH pN s w hs hw
@@ -8574,10 +8574,10 @@ theorem fits0 :
       · exact hex_corners s w hs (detIJK s w hs hw).le (by simp [turn,pK]) (by simp [turn,pK]) (detTIK s w hs hw).le) (square_convex _)
 
 theorem good1 :
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     IsPolygonalPiece (convexHull ℝ ({(pA s w),(pQ s w),(pY s w)} : Set P)) := by
   intro rootOK pA pQ pY s w hs hw
@@ -8585,15 +8585,15 @@ theorem good1 :
   exact positive_hull (a:=(pA s w)) (b:=(pQ s w)) (c:=(pY s w)) (by simp) (by simp) (by simp) (detAQY s w hs hw)
 
 theorem inside1 :
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pA s w),(pQ s w),(pY s w)} : Set P)) ⊆ (convexHull ℝ ({(pA s w),(pO s w),(pC s w),(pE s w),(pB s w),(pD s w)} : Set P)) := by
   intro rootOK pA pO pC pE pB pD pQ pY s w hs hw
@@ -8605,10 +8605,10 @@ theorem inside1 :
 
 theorem fits1 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pG (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pG (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pP s w),(pK s w),(pG s w)} : Set P)) ⊆ square (s*(1+w^2)) := by
   intro turn rootOK pK pG pP s w hs hw
@@ -8619,11 +8619,11 @@ theorem fits1 :
       · exact hex_corners s w hs (detIJG s w hs hw).le (detJKG s w hs hw).le (detKTG s w hs hw).ge (detTIG s w hs hw).le) (square_convex _)
 
 theorem good2 :
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     IsPolygonalPiece (convexHull ℝ ({(pY s w),(pQ s w),(pB s w),(pD s w)} : Set P)) := by
   intro rootOK pB pD pQ pY s w hs hw
@@ -8631,15 +8631,15 @@ theorem good2 :
   exact positive_hull (a:=(pY s w)) (b:=(pQ s w)) (c:=(pB s w)) (by simp) (by simp) (by simp) (detYQB s w hs hw)
 
 theorem inside2 :
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pY s w),(pQ s w),(pB s w),(pD s w)} : Set P)) ⊆ (convexHull ℝ ({(pA s w),(pO s w),(pC s w),(pE s w),(pB s w),(pD s w)} : Set P)) := by
   intro rootOK pA pO pC pE pB pD pQ pY s w hs hw
@@ -8652,11 +8652,11 @@ theorem inside2 :
 
 theorem fits2 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pF s w),(pJ s w),(pK s w),(pN s w)} : Set P)) ⊆ square (s*(1+w^2)) := by
   intro turn rootOK pF pJ pK pN s w hs hw
@@ -8668,11 +8668,11 @@ theorem fits2 :
       · exact hex_corners s w hs (detIJN s w hs hw).le (detJKN s w hs hw).le (detKTN s w hs hw).le (detTIN s w hs hw).le) (square_convex _)
 
 theorem good3 :
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     IsPolygonalPiece (convexHull ℝ ({(pQ s w),(pC s w),(pZ s w),(pS s w)} : Set P)) := by
   intro rootOK pC pQ pS pZ s w hs hw
@@ -8680,16 +8680,16 @@ theorem good3 :
   exact positive_hull (a:=(pQ s w)) (b:=(pC s w)) (c:=(pZ s w)) (by simp) (by simp) (by simp) (detQCZ s w hs hw)
 
 theorem inside3 :
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pQ s w),(pC s w),(pZ s w),(pS s w)} : Set P)) ⊆ (convexHull ℝ ({(pA s w),(pO s w),(pC s w),(pE s w),(pB s w),(pD s w)} : Set P)) := by
   intro rootOK pA pO pC pE pB pD pQ pS pZ s w hs hw
@@ -8702,11 +8702,11 @@ theorem inside3 :
 
 theorem fits3 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pG (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pG (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pH s w),(pP s w),(pG s w),(pT s w)} : Set P)) ⊆ square (s*(1+w^2)) := by
   intro turn rootOK pG pT pH pP s w hs hw
@@ -8718,11 +8718,11 @@ theorem fits3 :
       · exact hex_corners s w hs (detIJT s w hs hw).le (detJKT s w hs hw).le (by simp [turn,pT]) (by simp [turn,pT])) (square_convex _)
 
 theorem good4 :
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     IsPolygonalPiece (convexHull ℝ ({(pS s w),(pZ s w),(pE s w),(pB s w)} : Set P)) := by
   intro rootOK pE pB pS pZ s w hs hw
@@ -8730,15 +8730,15 @@ theorem good4 :
   exact positive_hull (a:=(pS s w)) (b:=(pZ s w)) (c:=(pE s w)) (by simp) (by simp) (by simp) (detSZE s w hs hw)
 
 theorem inside4 :
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pS s w),(pZ s w),(pE s w),(pB s w)} : Set P)) ⊆ (convexHull ℝ ({(pA s w),(pO s w),(pC s w),(pE s w),(pB s w),(pD s w)} : Set P)) := by
   intro rootOK pA pO pC pE pB pD pS pZ s w hs hw
@@ -8751,11 +8751,11 @@ theorem inside4 :
 
 theorem fits4 :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pI s w),(pF s w),(pN s w),(pH s w)} : Set P)) ⊆ square (s*(1+w^2)) := by
   intro turn rootOK pI pF pH pN s w hs hw
@@ -8768,13 +8768,13 @@ theorem fits4 :
 
 theorem fan_cover :
     let _turn (a b p : P) : ℝ := (b 0-a 0)*(p 1-a 1) - (b 1-a 1)*(p 0-a 0)
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w : ℝ) (_hs : 0 < s) (_hw : rootOK w),
     (convexHull ℝ ({(pI s w),(pJ s w),(pK s w),(pH s w)} : Set P)) ⊆ (convexHull ℝ ({(pI s w),(pF s w),(pN s w),(pH s w)} : Set P)) ∪ (convexHull ℝ ({(pF s w),(pJ s w),(pK s w),(pN s w)} : Set P)) ∪ (convexHull ℝ ({(pH s w),(pN s w),(pK s w)} : Set P)) := by
   intro turn rootOK pI pF pJ pK pH pN s w hs hw
@@ -8814,7 +8814,7 @@ theorem fan_cover :
     hIF hFJ hJK hKH hHI
 
 theorem hex_parameters :
-    let rootOK (w : ℝ) : Prop := 3*w^4+6*w^2-1=0 ∧ 3*w^5+6*w^3-w=0 ∧ 3*w^6+6*w^4-w^2=0 ∧ 3*w^7+6*w^5-w^3=0 ∧ 3*w^8+6*w^6-w^4=0 ∧ 0.393 ≤ w ∧ w ≤ 0.394 ∧ 0.393^2 ≤ w^2 ∧ w^2 ≤ 0.394^2 ∧ 0.393^3 ≤ w^3 ∧ w^3 ≤ 0.394^3
+    let rootOK (w:ℝ):Prop:=3*w^4+6*w^2-1=0∧3*w^5+6*w^3-w=0∧3*w^6+6*w^4-w^2=0∧3*w^7+6*w^5-w^3=0∧3*w^8+6*w^6-w^4=0∧0.393≤w∧w≤0.394∧0.393^2≤w^2∧w^2≤0.394^2∧0.393^3≤w^3∧w^3≤0.394^3
     ∃ w c : ℝ, 0 < c ∧ rootOK w ∧
     1+w^2 = 2*Real.sqrt 3/3 ∧ c^2+(w*c)^2=1 := by
   intro rootOK
@@ -8845,12 +8845,12 @@ theorem hex_parameters :
 
 set_option maxHeartbeats 800000 in
 theorem oriented_hexagon :
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
     ∀ (w : ℝ) (_hw : 1+w^2=2*Real.sqrt 3/3),
     ∃ g : P ≃ᵢ P, g '' regularPolygon 6 =
       convexHull ℝ ({pA (3/2) w,pO (3/2) w,pC (3/2) w,pE (3/2) w,pB (3/2) w,pD (3/2) w}:Set P) := by
@@ -8880,12 +8880,12 @@ theorem oriented_hexagon :
   <;> tauto
 
 theorem send0 :
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pO (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(-1/3)]
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pO (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(-1/3)]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w c : ℝ) (_hw : 3*w^4+6*w^2-1=0) (_norm : c^2+(w*c)^2=1),
     ∃ g : P ≃ᵢ P, g '' (convexHull ℝ ({(pA s w),(pO s w),(pC s w)} : Set P)) =
     (convexHull ℝ ({(pH (s*c) w),(pN (s*c) w),(pK (s*c) w)} : Set P)) := by
@@ -8906,12 +8906,12 @@ theorem send0 :
   simp only [Set.image_insert_eq,Set.image_singleton,e0,e1,e2]
 
 theorem send1 :
-    let pA (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pG (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let pA (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pG (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
     ∀ (s w c : ℝ) (_hw : 3*w^4+6*w^2-1=0) (_norm : c^2+(w*c)^2=1),
     ∃ g : P ≃ᵢ P, g '' (convexHull ℝ ({(pA s w),(pQ s w),(pY s w)} : Set P)) =
     (convexHull ℝ ({(pP (s*c) w),(pK (s*c) w),(pG (s*c) w)} : Set P)) := by
@@ -8932,14 +8932,14 @@ theorem send1 :
   simp only [Set.image_insert_eq,Set.image_singleton,e0,e1,e2]
 
 theorem send2 :
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pD (s _w : ℝ) : P := !₂[s*(0),s*(2/3)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pY (s w : ℝ) : P := !₂[s*(0),s*(w*((1+w^2)/2-w))]
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pD (s _w:ℝ):P:=!₂[s*(0),s*(2/3)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pY (s w:ℝ):P:=!₂[s*(0),s*(w*((1+w^2)/2-w))]
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w c : ℝ) (_hw : 3*w^4+6*w^2-1=0) (_norm : c^2+(w*c)^2=1),
     ∃ g : P ≃ᵢ P, g '' (convexHull ℝ ({(pY s w),(pQ s w),(pB s w),(pD s w)} : Set P)) =
     (convexHull ℝ ({(pF (s*c) w),(pJ (s*c) w),(pK (s*c) w),(pN (s*c) w)} : Set P)) := by
@@ -8962,14 +8962,14 @@ theorem send2 :
   simp only [Set.image_insert_eq,Set.image_singleton,e0,e1,e2,e3]
 
 theorem send3 :
-    let pC (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pQ (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)),s*(0)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
-    let pG (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pP (s w : ℝ) : P := !₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
+    let pC (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pQ (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)),s*(0)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let pG (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*((1+w^2))]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pP (s w:ℝ):P:=!₂[s*((1+w^2)-((1+w^2)/2-w)),s*((1+w^2)-w*((1+w^2)/2-w))]
     ∀ (s w c : ℝ) (_hw : 3*w^4+6*w^2-1=0) (_norm : c^2+(w*c)^2=1),
     ∃ g : P ≃ᵢ P, g '' (convexHull ℝ ({(pQ s w),(pC s w),(pZ s w),(pS s w)} : Set P)) =
     (convexHull ℝ ({(pH (s*c) w),(pP (s*c) w),(pG (s*c) w),(pT (s*c) w)} : Set P)) := by
@@ -8992,14 +8992,14 @@ theorem send3 :
   simp only [Set.image_insert_eq,Set.image_singleton,e0,e1,e2,e3]
 
 theorem send4 :
-    let pE (s w : ℝ) : P := !₂[s*((1+w^2)),s*(2/3)]
-    let pB (s w : ℝ) : P := !₂[s*((1+w^2)/2),s*(1)]
-    let pS (s w : ℝ) : P := !₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
-    let pZ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pF (s w : ℝ) : P := !₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
-    let pH (s w : ℝ) : P := !₂[s*(0),s*((1+w^2)*(1-w))]
-    let pN (s w : ℝ) : P := !₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
+    let pE (s w:ℝ):P:=!₂[s*((1+w^2)),s*(2/3)]
+    let pB (s w:ℝ):P:=!₂[s*((1+w^2)/2),s*(1)]
+    let pS (s w:ℝ):P:=!₂[s*(((1+w^2)/2-w)+w^2),s*(w)]
+    let pZ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(w*((1+w^2)/2-w))]
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pF (s w:ℝ):P:=!₂[s*((1+w^2)*(1-((1+w^2)/2-w))),s*(0)]
+    let pH (s w:ℝ):P:=!₂[s*(0),s*((1+w^2)*(1-w))]
+    let pN (s w:ℝ):P:=!₂[s*((1+w^2)-2/3*w-((1+w^2)/2-w)),s*(2/3-w*((1+w^2)/2-w))]
     ∀ (s w c : ℝ) (_hw : 3*w^4+6*w^2-1=0) (_norm : c^2+(w*c)^2=1),
     ∃ g : P ≃ᵢ P, g '' (convexHull ℝ ({(pS s w),(pZ s w),(pE s w),(pB s w)} : Set P)) =
     (convexHull ℝ ({(pI (s*c) w),(pF (s*c) w),(pN (s*c) w),(pH (s*c) w)} : Set P)) := by
@@ -9085,10 +9085,10 @@ theorem five_separate {U V X Y W : Set P}
   · exact (ne rfl).elim
 
 theorem hex_square :
-    let pI (s _w : ℝ) : P := !₂[s*(0),s*(0)]
-    let pJ (s w : ℝ) : P := !₂[s*((1+w^2)),s*(0)]
-    let pK (s w : ℝ) : P := !₂[s*((1+w^2)),s*((1+w^2))]
-    let pT (s w : ℝ) : P := !₂[s*(0),s*((1+w^2))]
+    let pI (s _w:ℝ):P:=!₂[s*(0),s*(0)]
+    let pJ (s w:ℝ):P:=!₂[s*((1+w^2)),s*(0)]
+    let pK (s w:ℝ):P:=!₂[s*((1+w^2)),s*((1+w^2))]
+    let pT (s w:ℝ):P:=!₂[s*(0),s*((1+w^2))]
     ∀ (s w : ℝ) (_hs : 0 < s),
     square (s*(1+w^2)) ⊆ convexHull ℝ ({pI s w,pJ s w,pK s w,pT s w}:Set P) := by
   intro pI pJ pK pT s w hs
@@ -9189,8 +9189,614 @@ theorem hex_interval : 3 ≤ a 6 ∧ a 6 ≤ 5 := by
   obtain ⟨s,hs,h⟩ := show sInf S ∈ S from Nat.sInf_mem ⟨_,known⟩
   exact atLeastThree (Or.inr (by decide : 5 ≤ 6)) hs h
 
-/-- Fifteen constructions remain, for n in [5,20] other than 6. -/
-def H1 : Prop := ∀ i : Fin 18, i ≠ 0 → i ≠ 1 → i ≠ 3 → ∃ s : ℝ, 0<s ∧
+/- Four congruent outer pentagons and a central square.
+Coordinates reconstructed from the historical dissection illustrated
+by Gavin Theobald, SquareEven.html#Octagon. The source and target
+use the same four-sector lemma with two different linear inequalities. -/
+namespace Octagon
+open Dudeney Hexagon Real
+
+theorem sectors (x y h b : ℝ) (hh : 0 < h) (hb : b = 0 ∨ b = 1) :
+    let gate (u v : ℝ) := h ≤ u ∧ (b-1)*h ≤ v+b*u ∧ b*v ≤ u
+    (-h ≤ x ∧ x ≤ h ∧ -h ≤ y ∧ y ≤ h) ∨
+    gate x y ∨ gate (-y) x ∨ gate (-x) (-y) ∨ gate y (-x) := by
+  intro gate
+  unfold gate
+  rcases hb with rfl|rfl <;> simp only [zero_mul,one_mul] <;> grind
+
+theorem strict_gate (J : P ≃ᵢ P) (h b : ℝ) (hb : b = 0 ∨ b = 1) (U : Set P)
+    (gate : ∀ p ∈ U, h ≤ J p 0 ∧ (b-1)*h ≤ J p 1+b*J p 0 ∧ b*J p 1 ≤ J p 0)
+    (p : P) (hp : p ∈ interior U) :
+    h < J p 0 ∧ (b-1)*h < J p 1+b*J p 0 ∧ b*J p 1 < J p 0 := by
+  let f (t : ℝ) := J.symm (J p + t • (!₂[-2,-1] : P))
+  have cf : Continuous f := by unfold f; fun_prop
+  have lim : Tendsto f (𝓝[>] 0) (𝓝 p) := by
+    simpa [f] using (cf.continuousWithinAt (s:=Ioi 0) (x:=0)).tendsto
+  have hh : ∀ᶠ t in 𝓝[>] (0:ℝ), t ∈ Ioo 0 1 := Ioo_mem_nhdsGT (by norm_num)
+  obtain ⟨t,⟨ht,_⟩,hp'⟩ := (hh.and (lim.eventually (mem_interior_iff_mem_nhds.mp hp))).exists
+  have H := gate _ hp'
+  simp [f] at H
+  rcases hb with rfl|rfl <;> constructor <;> [linarith; constructor <;> linarith; linarith; constructor <;> linarith]
+
+theorem blades (Z C U : Set P) (r J : P ≃ᵢ P) (h b : ℝ) (hh : 0 < h)
+    (hb : b = 0 ∨ b = 1)
+    (rv : ∀ p : P, r p = !₂[p 1,-p 0])
+    (jr : ∀ p : P, J (r p) = r (J p))
+    (rz : r '' Z = Z)
+    (cs : C ⊆ Z)
+    (core : ∀ p : P, p ∈ C ↔ -h ≤ J p 0 ∧ J p 0 ≤ h ∧ -h ≤ J p 1 ∧ J p 1 ≤ h)
+    (blade : ∀ p : P, p ∈ U ↔ p ∈ Z ∧ h ≤ J p 0 ∧ (b-1)*h ≤ J p 1+b*J p 0 ∧ b*J p 1 ≤ J p 0) :
+    let V := r '' U
+    let W := r '' V
+    let X := r '' W
+    (⋃ i : Fin 5, ![C,U,V,W,X] i) = Z ∧
+    Pairwise fun i j : Fin 5 => Disjoint (interior (![C,U,V,W,X] i)) (interior (![C,U,V,W,X] j)) := by
+  intro V W X
+  have back (p : P) : J (r.symm p) = !₂[-J p 1,J p 0] := by
+    have H := jr (r.symm p)
+    rw [r.apply_symm_apply,rv] at H
+    ext i
+    fin_cases i <;> simp [H]
+  have zback (p : P) : r.symm p ∈ Z ↔ p ∈ Z := by
+    calc
+      _ ↔ r (r.symm p) ∈ r '' Z := (r.injective.mem_set_image).symm
+      _ ↔ p ∈ Z := by rw [rz,r.apply_symm_apply]
+  have next (p : P) (Y : Set P) : p ∈ r '' Y ↔ r.symm p ∈ Y := by
+    calc
+      _ ↔ r (r.symm p) ∈ r '' Y := by rw [r.apply_symm_apply]
+      _ ↔ r.symm p ∈ Y := r.injective.mem_set_image
+  have roll (Y : Set P) (sub : Y ⊆ Z) : r '' Y ⊆ Z :=
+    (image_mono sub).trans rz.subset
+  have us : U ⊆ Z := fun p hp => ((blade p).mp hp).1
+  constructor
+  · apply five_partition _ cs us (roll U us) (roll V (roll U us)) (roll W (roll V (roll U us)))
+    intro p hp
+    rcases sectors (J p 0) (J p 1) h b hh hb with c|a|a|a|a
+    · exact Or.inl ((core p).mpr c)
+    · exact Or.inr (Or.inl (Or.inl ((blade p).mpr ⟨hp,a⟩)))
+    · refine Or.inr (Or.inl (Or.inr ?_))
+      change p ∈ r '' U
+      rw [next,blade,zback,back]
+      exact ⟨hp,a⟩
+    · refine Or.inr (Or.inr (Or.inl ?_))
+      change p ∈ r '' (r '' U)
+      rw [next,next,blade,zback,zback,back,back]
+      simpa using And.intro hp a
+    · refine Or.inr (Or.inr (Or.inr ?_))
+      change p ∈ r '' (r '' (r '' U))
+      rw [next,next,next,blade,zback,zback,zback,back,back,back]
+      simpa using And.intro hp a
+  · have step (p : P) (Y : Set P) (hp : p ∈ interior (r '' Y)) : r.symm p ∈ interior Y := by
+      rw [show interior (r '' Y) = r '' interior Y from (r.toHomeomorph.image_interior _).symm,next] at hp
+      exact hp
+    have uc := strict_gate J h b hb U (fun q hq => ((blade q).mp hq).2)
+    have cc (p : P) (hp : p ∈ interior C) := (core p).mp (interior_subset hp)
+    have vc (p : P) (hp : p ∈ interior V) :
+        h < -J p 1 ∧ (b-1)*h < J p 0+b*(-J p 1) ∧ b*J p 0 < -J p 1 := by
+      simpa [back] using uc _ (step p U hp)
+    have wc (p : P) (hp : p ∈ interior W) :
+        h < -J p 0 ∧ (b-1)*h < -J p 1+b*(-J p 0) ∧ b*(-J p 1) < -J p 0 := by
+      simpa [back] using vc _ (step p V hp)
+    have xc (p : P) (hp : p ∈ interior X) :
+        h < J p 1 ∧ (b-1)*h < -J p 0+b*J p 1 ∧ b*(-J p 0) < J p 1 := by
+      simpa [back] using wc _ (step p W hp)
+    apply five_separate
+    · refine Set.disjoint_left.mpr ?_
+      intro p hp hq
+      have m := cc p hp
+      have n := uc p hq
+      rcases hb with rfl|rfl <;> linarith only [m,n,hh]
+    · refine Set.disjoint_left.mpr ?_
+      intro p hp hq
+      have m := cc p hp
+      have n := vc p hq
+      rcases hb with rfl|rfl <;> linarith only [m,n,hh]
+    · refine Set.disjoint_left.mpr ?_
+      intro p hp hq
+      have m := cc p hp
+      have n := wc p hq
+      rcases hb with rfl|rfl <;> linarith only [m,n,hh]
+    · refine Set.disjoint_left.mpr ?_
+      intro p hp hq
+      have m := cc p hp
+      have n := xc p hq
+      rcases hb with rfl|rfl <;> linarith only [m,n,hh]
+    · refine Set.disjoint_left.mpr ?_
+      intro p hp hq
+      have m := uc p hp
+      have n := vc p hq
+      rcases hb with rfl|rfl <;> linarith only [m,n,hh]
+    · refine Set.disjoint_left.mpr ?_
+      intro p hp hq
+      have m := uc p hp
+      have n := wc p hq
+      rcases hb with rfl|rfl <;> linarith only [m,n,hh]
+    · refine Set.disjoint_left.mpr ?_
+      intro p hp hq
+      have m := uc p hp
+      have n := xc p hq
+      rcases hb with rfl|rfl <;> linarith only [m,n,hh]
+    · refine Set.disjoint_left.mpr ?_
+      intro p hp hq
+      have m := vc p hp
+      have n := wc p hq
+      rcases hb with rfl|rfl <;> linarith only [m,n,hh]
+    · refine Set.disjoint_left.mpr ?_
+      intro p hp hq
+      have m := vc p hp
+      have n := xc p hq
+      rcases hb with rfl|rfl <;> linarith only [m,n,hh]
+    · refine Set.disjoint_left.mpr ?_
+      intro p hp hq
+      have m := wc p hp
+      have n := xc p hq
+      rcases hb with rfl|rfl <;> linarith only [m,n,hh]
+
+theorem in_pent :
+    let turn (a b p:P):=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    ∀ (e d c b a z : P), 0 < turn e d c → 0 < turn e c b → 0 < turn e b a →
+      0 ≤ turn e d z → 0 ≤ turn d c z → 0 ≤ turn c b z → 0 ≤ turn b a z →
+      0 ≤ turn a e z → z ∈ convexHull ℝ ({e,d,c,b,a}:Set P) := by
+  intro turn e d c b a z edc ecb eba ed dc cb ba ae
+  rcases le_total 0 (turn e c z) with h|h
+  · have sub : ({e,c,b,a}:Set P) ⊆ {e,d,c,b,a} := by rintro x (rfl|rfl|rfl|rfl) <;> simp
+    exact convexHull_mono sub (in_quad e c b a z ecb eba h cb ba ae)
+  · have sub : ({e,d,c}:Set P) ⊆ {e,d,c,b,a} := by rintro x (rfl|rfl|rfl) <;> simp
+    have ce : 0 ≤ turn c e z := by unfold turn at h ⊢; linarith only [h]
+    exact convexHull_mono sub (inside_triangle edc ed dc ce)
+
+theorem pent_gate :
+    let turn (a b p:P):=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    ∀ (a h u v : ℝ) (Z : Set P),
+    let A : P := !₂[h,a]
+    let B : P := !₂[h+u,a-v]
+    let C : P := !₂[a+v,u-h]
+    let D : P := !₂[a,-h]
+    let E : P := !₂[h,-h]
+    let U := convexHull ℝ ({E,D,C,B,A}:Set P)
+    0 < h → 2*h < a → 0 < u → u < h → 0 < v → v < h →
+    0 < turn E C B → Convex ℝ Z → A ∈ Z → B ∈ Z → C ∈ Z → D ∈ Z → E ∈ Z →
+    (∀ p ∈ Z, 0 ≤ turn D C p ∧ 0 ≤ turn C B p ∧ 0 ≤ turn B A p) →
+    IsPolygonalPiece U ∧
+    (∀ p, p ∈ U ↔ p ∈ Z ∧ h ≤ p 0 ∧ -h ≤ p 1) ∧
+    (∀ p, p ∈ U ↔ (h ≤ p 0 ∧ p 0 ≤ 2*a+h ∧ -h ≤ p 1 ∧ p 1 ≤ 2*a-h) ∧
+        0 ≤ turn D C p ∧ 0 ≤ turn C B p ∧ 0 ≤ turn B A p) := by
+  intro turn a h u v Z A B C D E U hh ha hu hu' hv hv' ecb cv az bz cz dz ez zz
+  have edc : 0 < turn E D C := by simp [E,D,C,turn]; exact mul_pos (by linarith) hu
+  have eba : 0 < turn E B A := by simp [E,B,A,turn]; exact mul_pos hu (by linarith)
+  have sub : U ⊆ Z := convexHull_min (by
+    rintro z (rfl|rfl|rfl|rfl|rfl)
+    · exact ez
+    · exact dz
+    · exact cz
+    · exact bz
+    · exact az) cv
+  have bound : U ⊆ {p | h ≤ p 0 ∧ p 0 ≤ 2*a+h ∧ -h ≤ p 1 ∧ p 1 ≤ 2*a-h} := by
+    have H (i : Fin 2) : IsLinearMap ℝ (fun x : P => x i) :=
+      ⟨fun _ _ => rfl, fun _ _ => rfl⟩
+    apply convexHull_min _ ((convex_halfSpace_ge (H 0) h).inter ((convex_halfSpace_le (H 0) (2*a+h)).inter
+      ((convex_halfSpace_ge (H 1) (-h)).inter (convex_halfSpace_le (H 1) (2*a-h)))))
+    rintro z (rfl|rfl|rfl|rfl|rfl) <;> simp [A,B,C,D,E] <;> repeat' first | constructor | linarith
+  have incl (p : P) (x : h ≤ p 0) (y : -h ≤ p 1)
+      (t : 0 ≤ turn D C p ∧ 0 ≤ turn C B p ∧ 0 ≤ turn B A p) : p ∈ U := by
+    refine in_pent E D C B A p edc ecb eba ?_ t.1 t.2.1 t.2.2 ?_
+    · change 0 ≤ turn E D p
+      have eq : turn E D p = (a-h)*(p 1+h) := by simp [E,D,turn]
+      rw [eq]; exact mul_nonneg (by linarith) (by linarith)
+    · change 0 ≤ turn A E p
+      have eq : turn A E p = (a+h)*(p 0-h) := by simp [A,E,turn]; ring
+      rw [eq]; exact mul_nonneg (by linarith) (by linarith)
+  refine ⟨?_,fun p => ⟨fun hp => ⟨sub hp,(bound hp).1,(bound hp).2.2.1⟩,
+    fun hp => incl p hp.2.1 hp.2.2 (zz p hp.1)⟩,
+    fun p => ⟨fun hp => ⟨bound hp,zz p (sub hp)⟩,fun hp => incl p hp.1.1 hp.1.2.2.1 hp.2⟩⟩
+  apply finite_piece_set _ (by simp)
+  exact positive_hull (a:=E) (b:=D) (c:=C) (by simp) (by simp) (by simp) edc
+
+theorem target_gate :
+    let turn (a b p:P):=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    ∀ (a h u v : ℝ) (J : P ≃ᵢ P) (U : Set P),
+    let A : P := !₂[h,a]
+    let B : P := !₂[h+u,a-v]
+    let C : P := !₂[a+v,u-h]
+    let D : P := !₂[a,-h]
+    let Y := {p : P | -a ≤ p 0 ∧ p 0 ≤ a ∧ -a ≤ p 1 ∧ p 1 ≤ a}
+    let M : P ≃ᵢ P := IsometryEquiv.constVSub (!₂[a+h,a-h]:P)
+    0 < h → 0 < h-v → 0 < v → v*a=u*h → (h-v)^2+(a-u)^2=2*h^2 →
+    (∀ p, 2*h*J p 0 = (h-v+a-u)*p 0+(a-u-(h-v))*p 1) →
+    (∀ p, 2*h*J p 1 = (h-v+a-u)*p 1-(a-u-(h-v))*p 0) →
+    (∀ p, p ∈ U ↔ (h ≤ p 0 ∧ p 0 ≤ 2*a+h ∧ -h ≤ p 1 ∧ p 1 ≤ 2*a-h) ∧
+        0 ≤ turn D C p ∧ 0 ≤ turn C B p ∧ 0 ≤ turn B A p) →
+    (u*(h-v)=v*(a-u)) →
+    (∀ p, p ∈ M '' U ↔ p ∈ Y ∧ h ≤ J p 0 ∧ (1-1)*h ≤ J p 1+1*J p 0 ∧ 1*J p 1 ≤ J p 0) := by
+  intro turn a h u v J U A B C D Y M hh su hv av rad jx jy gate prop p
+  let q := (!₂[a+h,a-h]:P)-p
+  have im : p ∈ M '' U ↔ q ∈ U := by
+    have mq : M q = p := by change (!₂[a+h,a-h]:P)-q = p; simp [q]
+    exact (show p ∈ M '' U ↔ M q ∈ M '' U by rw [mq]).trans M.injective.mem_set_image
+  have box : (h ≤ q 0 ∧ q 0 ≤ 2*a+h ∧ -h ≤ q 1 ∧ q 1 ≤ 2*a-h) ↔ p ∈ Y := by
+    simp [q,Y]; constructor <;> rintro ⟨r,s,t,w⟩ <;> exact ⟨by linarith,by linarith,by linarith,by linarith⟩
+  have eq : turn C B q = 2*h*(J p 0-h) := by
+    simp [turn,C,B,q]
+    linarith only [rad,jx p]
+  have qa : turn D C q = u*p 0-v*p 1 := by simp [turn,D,C,q]; linarith only [av]
+  have qb : turn B A q = v*p 0+u*p 1 := by simp [turn,B,A,q]; linarith only [av]
+  have da : (h-v)*turn D C q = v*h*(J p 0-J p 1) := by
+    rw [qa]
+    linarith only [congrArg (fun z => z*p 0) prop,congrArg (fun z => z*v) (jx p),congrArg (fun z => z*v) (jy p)]
+  have db : (h-v)*turn B A q = v*h*(J p 1+J p 0) := by
+    rw [qb]
+    linarith only [congrArg (fun z => z*p 1) prop,congrArg (fun z => z*v) (jx p),congrArg (fun z => z*v) (jy p)]
+  have i : 0 ≤ turn D C q ↔ J p 1 ≤ J p 0 := by
+    rw [← mul_nonneg_iff_of_pos_left su,da,mul_nonneg_iff_of_pos_left (mul_pos hv hh),sub_nonneg]
+  have j : 0 ≤ turn B A q ↔ 0 ≤ J p 1+J p 0 := by
+    rw [← mul_nonneg_iff_of_pos_left su,db,mul_nonneg_iff_of_pos_left (mul_pos hv hh)]
+  rw [im,gate,box,i,j,eq,mul_nonneg_iff_of_pos_left (by positivity : 0 < 2*h),sub_nonneg]
+  simp only [sub_self,zero_mul,one_mul]
+  tauto
+
+theorem data_exists :
+    ∃ a h u v : ℝ, 0 < h ∧ 2*h < a ∧ 0 < u ∧ u < h ∧ 0 < v ∧ v < h ∧
+    v*a=u*h ∧ (h-v)^2+(a-u)^2=2*h^2 ∧
+    (a+v)^2+(u-h)^2=1 ∧
+    (a+v-(u-h))*(Real.sqrt 2/2)=h+u ∧ (a+v+(u-h))*(Real.sqrt 2/2)=a-v ∧
+    (a+v-h)*(a-v+h)-u^2 > 0 ∧
+    (a+v)^2+(u-h)^2=2*(a^2+2*h^2)/2 ∧
+    (h+u)^2+(a-v)^2=1 ∧
+    u^2+v^2=h^2 ∧ a*u=2*h^2 ∧ a^2=4*h^2+2*h*v ∧
+    (a+v)*(a-v)-(u-h)*(h+u)=a^2 := by
+  let d := Real.sqrt 2
+  have ds : d^2=2 := Real.sq_sqrt (by norm_num)
+  have dp : 0 < d := Real.sqrt_pos.mpr (by norm_num)
+  let t := Real.sqrt ((1+d)/2)
+  have ts : t^2=(1+d)/2 := Real.sq_sqrt (by positivity)
+  have rel : 4*t^4-4*t^2-1=0 := by
+    rw [show t^4=(t^2)^2 by ring,ts]
+    linarith only [ds]
+  have low : 1.098 ≤ t := by
+    have dlow : 1.414 ≤ d := by nlinarith
+    nlinarith [show 0 ≤ t from Real.sqrt_nonneg _]
+  have high : t ≤ 1.099 := by
+    have dhigh : d ≤ 1.415 := by nlinarith
+    nlinarith
+  have cube := pow_le_pow_left₀ (by linarith : 0 ≤ t) high 3
+  have ul : 0 < 4*t*(t^2-1) := by
+    have h : 0 < t^2-1 := by nlinarith
+    have l : 0 < t := by linarith
+    positivity
+  have uu : 4*t*(t^2-1) < 1 := by linarith
+  have vl : 0 < 2*(t^2-1) := by nlinarith
+  have vu : 2*(t^2-1) < 1 := by nlinarith
+  let h := Real.sqrt (1/(4*t^2+2))
+  have hp : 0 < h := Real.sqrt_pos.mpr (by positivity)
+  have hs : h^2*(4*t^2+2)=1 := by
+    rw [show h^2=1/(4*t^2+2) from Real.sq_sqrt (by positivity)]
+    field_simp
+  let a := 2*t*h
+  let u := 4*t*(t^2-1)*h
+  let v := 2*(t^2-1)*h
+  have ha : 2*h < a := by unfold a; nlinarith [mul_pos (by linarith : 0 < t-1) hp]
+  have hu : 0 < u := mul_pos ul hp
+  have hu' : u < h := by simpa [u] using mul_lt_mul_of_pos_right uu hp
+  have hv : 0 < v := mul_pos vl hp
+  have hv' : v < h := by simpa [v] using mul_lt_mul_of_pos_right vu hp
+  have pos : (a+v-h)*(a-v+h)-u^2 > 0 := by
+    have l : u < a+v-h := by linarith
+    have m : u < a-v+h := by linarith
+    nlinarith [mul_pos (sub_pos.mpr l) (sub_pos.mpr m),mul_pos hu (sub_pos.mpr l),mul_pos hu (sub_pos.mpr m)]
+  have t4 := congrArg (fun z => z*h^2) rel
+  have t5 := congrArg (fun z => z*t*h^2) rel
+  have t6 := congrArg (fun z => z*t^2*h^2) rel
+  have d0 : Real.sqrt 2 = 2*t^2-1 := by change d = _; linarith
+  refine ⟨a,h,u,v,hp,ha,hu,hu',hv,hv',?_,?_,?_,?_,?_,pos,?_,?_,?_,?_,?_,?_⟩
+  all_goals simp only [a,u,v,d0]
+  all_goals linarith only [t4,t5,t6,hs,congrArg (fun z => z*h) rel,congrArg (fun z => z*t*h) rel]
+
+set_option maxHeartbeats 1300000 in
+theorem support :
+    let turn (a b p:P):=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    ∀ (a h u v : ℝ),
+    let A : P := !₂[h,a]
+    let B : P := !₂[h+u,a-v]
+    let C : P := !₂[a+v,u-h]
+    let D : P := !₂[a,-h]
+    let E : P := !₂[h,-h]
+    let F : P := !₂[a-v,-(h+u)]
+    let G : P := !₂[u-h,-(a+v)]
+    let I : P := !₂[-(h+u),-(a-v)]
+    let K : P := !₂[-(a+v),-(u-h)]
+    let L : P := !₂[-(a-v),h+u]
+    let N : P := !₂[-(u-h),a+v]
+    let Z := convexHull ℝ ({B,C,F,G,I,K,L,N}:Set P)
+    0 < h → 2*h < a → v*a=u*h → u^2+v^2=h^2 → a*u=2*h^2 → a^2=4*h^2+2*h*v →
+    ∀ p ∈ Z, 0 ≤ turn D C p ∧ 0 ≤ turn C B p ∧ 0 ≤ turn B A p := by
+  intro turn a h u v A B C D E F G I K L N Z hh ha av uv au av2 p hp
+  have bound : 4*h^2 < a^2 := by nlinarith
+  have hh2 : 0 < h^2 := by positivity
+  have h0 : 0 ≤ turn D C p := by
+    apply turn_hull (S := ({B,C,F,G,I,K,L,N}:Set P)) (a:=D) (b:=C) _ p hp
+    rintro z (rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl) <;>
+      simp [turn,A,B,C,D,F,G,I,K,L,N] <;> linarith only [bound,hh2,av,uv,au,av2]
+  have h1 : 0 ≤ turn C B p := by
+    apply turn_hull (S := ({B,C,F,G,I,K,L,N}:Set P)) (a:=C) (b:=B) _ p hp
+    rintro z (rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl) <;>
+      simp [turn,A,B,C,D,F,G,I,K,L,N] <;> linarith only [bound,hh2,av,uv,au,av2]
+  have h2 : 0 ≤ turn B A p := by
+    apply turn_hull (S := ({B,C,F,G,I,K,L,N}:Set P)) (a:=B) (b:=A) _ p hp
+    rintro z (rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl) <;>
+      simp [turn,A,B,C,D,F,G,I,K,L,N] <;> linarith only [bound,hh2,av,uv,au,av2]
+  exact ⟨h0,h1,h2⟩
+
+set_option maxHeartbeats 800000 in
+theorem core_subset :
+    let turn (a b p:P):=(b 0-a 0)*(p 1-a 1)-(b 1-a 1)*(p 0-a 0)
+    ∀ (a h u v : ℝ),
+    let A : P := !₂[h,a]
+    let B : P := !₂[h+u,a-v]
+    let C : P := !₂[a+v,u-h]
+    let D : P := !₂[a,-h]
+    let E : P := !₂[h,-h]
+    let F : P := !₂[a-v,-(h+u)]
+    let G : P := !₂[u-h,-(a+v)]
+    let I : P := !₂[-(h+u),-(a-v)]
+    let K : P := !₂[-(a+v),-(u-h)]
+    let L : P := !₂[-(a-v),h+u]
+    let N : P := !₂[-(u-h),a+v]
+    let Z := convexHull ℝ ({B,C,F,G,I,K,L,N}:Set P)
+    0 < h → 2*h < a →
+    A ∈ Z ∧ D ∈ Z ∧ E ∈ Z ∧ {p : P | -h ≤ p 0 ∧ p 0 ≤ h ∧ -h ≤ p 1 ∧ p 1 ≤ h} ⊆ Z := by
+  intro turn a h u v A B C D E F G I K L N Z hh ha
+  have cv : Convex ℝ Z := convex_convexHull ℝ _
+  have mid (x y z : P) (hx : x ∈ Z) (hy : y ∈ Z)
+      (hz : (1/2:ℝ) • x + (1/2:ℝ) • y = z) : z ∈ Z :=
+    hz ▸ cv hx hy (by norm_num : (0:ℝ) ≤ 1/2) (by norm_num : (0:ℝ) ≤ 1/2) (by norm_num)
+  let A' : P := !₂[-h,-a]
+  let D' : P := !₂[-a,h]
+  have mA : A ∈ Z := by
+    apply mid B N A (subset_convexHull ℝ _ (by simp)) (subset_convexHull ℝ _ (by simp))
+    ext i; fin_cases i <;> simp [A,B,N] <;> ring
+  have mD : D ∈ Z := by
+    apply mid C F D (subset_convexHull ℝ _ (by simp)) (subset_convexHull ℝ _ (by simp))
+    ext i; fin_cases i <;> simp [D,C,F] <;> ring
+  have mA' : A' ∈ Z := by
+    apply mid I G A' (subset_convexHull ℝ _ (by simp)) (subset_convexHull ℝ _ (by simp))
+    ext i; fin_cases i <;> simp [A',I,G] <;> ring
+  have mD' : D' ∈ Z := by
+    apply mid K L D' (subset_convexHull ℝ _ (by simp)) (subset_convexHull ℝ _ (by simp))
+    ext i; fin_cases i <;> simp [D',K,L] <;> ring
+  have qsub : convexHull ℝ ({D,A,D',A'}:Set P) ⊆ Z := convexHull_min (by
+    rintro z (rfl|rfl|rfl|rfl)
+    · exact mD
+    · exact mA
+    · exact mD'
+    · exact mA') cv
+  have sub : {p : P | -h ≤ p 0 ∧ p 0 ≤ h ∧ -h ≤ p 1 ∧ p 1 ≤ h} ⊆ Z := by
+    rintro p ⟨xl,xr,yl,yr⟩
+    apply qsub
+    apply in_quad D A D' A' p
+    all_goals simp [turn,D,A,D',A']
+    all_goals nlinarith [mul_nonneg (by linarith : 0 ≤ a-h) (sub_nonneg.mpr xr),
+      mul_nonneg (by linarith : 0 ≤ a-h) (sub_nonneg.mpr yr),
+      mul_nonneg (by linarith : 0 ≤ a-h) (sub_nonneg.mpr xl),
+      mul_nonneg (by linarith : 0 ≤ a-h) (sub_nonneg.mpr yl)]
+  exact ⟨mA,mD,sub ⟨by change -h ≤ h; linarith,le_rfl,le_rfl,by change -h ≤ h; linarith⟩,sub⟩
+
+theorem shift_square (h : ℝ) :
+    ∃ J : P ≃ᵢ P, J '' {z : P | -h ≤ z 0 ∧ z 0 ≤ h ∧ -h ≤ z 1 ∧ z 1 ≤ h} = square (2*h) := by
+  let J : P ≃ᵢ P := IsometryEquiv.vaddConst (!₂[h,h]:P)
+  refine ⟨J,?_⟩
+  ext p
+  obtain ⟨q,rfl⟩ := J.surjective p
+  rw [J.injective.mem_set_image]
+  change (-h ≤ q 0 ∧ q 0 ≤ h ∧ -h ≤ q 1 ∧ q 1 ≤ h) ↔
+    (0 ≤ q 0+h ∧ q 0+h ≤ 2*h ∧ 0 ≤ q 1+h ∧ q 1+h ≤ 2*h)
+  constructor <;> rintro ⟨l,r,b,t⟩ <;> exact ⟨by linarith,by linarith,by linarith,by linarith⟩
+
+theorem core_piece (h : ℝ) (hh : 0 < h) :
+    IsPolygonalPiece {z : P | -h ≤ z 0 ∧ z 0 ≤ h ∧ -h ≤ z 1 ∧ z 1 ≤ h} := by
+  obtain ⟨J,eq⟩ := shift_square h
+  have good (s : ℝ) (hs : 0 < s) : IsPolygonalPiece (square s) := by
+    let a : P := !₂[0,0]
+    let b : P := !₂[s,0]
+    let c : P := !₂[s,s]
+    let d : P := !₂[0,s]
+    have sub : square s ⊆ convexHull ℝ ({a,b,c,d}:Set P) := by
+      rw [square_triangles hs]
+      apply union_subset <;> apply convexHull_mono <;> rintro _ ⟨i,rfl⟩ <;>
+        fin_cases i <;> simp [a,b,c,d]
+    have back : convexHull ℝ ({a,b,c,d}:Set P) ⊆ square s := by
+      apply convexHull_min _ (square_convex s)
+      rintro x (rfl|rfl|rfl|rfl) <;> simp [a,b,c,d,square,hs.le]
+    rw [Set.Subset.antisymm sub back]
+    apply finite_piece_set _ (by simp)
+    apply positive_hull (a:=a) (b:=b) (c:=c) (by simp) (by simp) (by simp)
+    simp [a,b,c]; positivity
+  have g := image_piece J.symm (good (2*h) (by positivity))
+  rw [←eq,image_image] at g
+  simpa using g
+
+theorem push {A B C : Set P} {k : ℕ} (f : P ≃ᵢ P) (eq : f '' B = C)
+    (h : DissectsInto A B k) : DissectsInto A C k := by
+  obtain ⟨U,g,good,cover,sep,out,outsep⟩ := h
+  have img (i : Fin k) : (g i |>.trans f) '' U i = f '' (g i '' U i) := by rw [image_image]; rfl
+  refine ⟨U,fun i => (g i).trans f,good,cover,sep,?_,?_⟩
+  · simp only [img]; rw [←image_iUnion,out,eq]
+  · intro j l ne
+    have I (Y : Set P) : interior (f '' Y) = f '' interior Y := (f.toHomeomorph.image_interior _).symm
+    rw [img,img,I,I]
+    exact Set.disjoint_image_of_injective f.injective (outsep ne)
+
+theorem spin {U V : Set P} {g : P ≃ᵢ P} (r : P ≃ᵢ P) (uv : g '' U = V) :
+    (r.symm.trans (g.trans r)) '' (r '' U) = r '' V := by
+  rw [←uv,image_image,image_image]
+  simp
+
+theorem turn_axes (a h u v : ℝ) (hh : 0 < h) (rad : (h-v)^2+(a-u)^2=2*h^2) :
+    ∃ J : P ≃ᵢ P, (∀ p, 2*h*J p 0 = (h-v+a-u)*p 0+(a-u-(h-v))*p 1) ∧
+      (∀ p, 2*h*J p 1 = (h-v+a-u)*p 1-(a-u-(h-v))*p 0) := by
+  let c := (h-v+a-u)/(2*h)
+  let d := -(a-u-(h-v))/(2*h)
+  have n : c^2+d^2=1 := by unfold c d; field_simp; linarith only [rad]
+  obtain ⟨J,e⟩ := affine_rotate c d c d n
+  refine ⟨J,?_,?_⟩ <;> intro p <;> simp [e,c,d] <;> field_simp <;> ring
+
+set_option maxHeartbeats 1300000 in
+theorem orient_octagon (a h u v : ℝ) (norm : (a+v)^2+(u-h)^2=1)
+    (ex : (a+v-(u-h))*(Real.sqrt 2/2)=h+u) (ey : (a+v+(u-h))*(Real.sqrt 2/2)=a-v) :
+    let B : P := !₂[h+u,a-v]
+    let C : P := !₂[a+v,u-h]
+    let F : P := !₂[a-v,-(h+u)]
+    let G : P := !₂[u-h,-(a+v)]
+    let I : P := !₂[-(h+u),-(a-v)]
+    let K : P := !₂[-(a+v),-(u-h)]
+    let L : P := !₂[-(a-v),h+u]
+    let N : P := !₂[-(u-h),a+v]
+    ∃ g : P ≃ᵢ P, g '' regularPolygon 8 = convexHull ℝ ({B,C,F,G,I,K,L,N}:Set P) := by
+  intro B C F G I K L N
+  obtain ⟨g,hg⟩ := affine_rotate _ _ (a+v) (u-h) norm
+  refine ⟨g,?_⟩
+  let M := g.toRealAffineIsometryEquiv.toAffineEquiv.toAffineMap
+  have eq := M.image_convexHull (range fun i : Fin 8 => vertex 8 i.val)
+  rw [← range_comp] at eq
+  refine eq.trans (congrArg (convexHull ℝ) ?_)
+  have a1 : 2*π/8 = π/4 := by ring
+  have a2 : 2*π*2/8 = π/2 := by ring
+  have a3 : 2*π*3/8 = π-π/4 := by ring
+  have a4 : 2*π*4/8 = π := by ring
+  have a5 : 2*π*5/8 = π/4+π := by ring
+  have a6 : 2*π*6/8 = π/2+π := by ring
+  have a7 : 2*π*7/8 = 2*π-π/4 := by ring
+  have vv : (fun i : Fin 8 => g (vertex 8 i.val)) = ![C,B,N,L,K,I,G,F] := by
+    funext i; fin_cases i <;> ext j <;> fin_cases j <;>
+      norm_num [hg,vertex,a1,a2,a3,a4,a5,a6,a7,Real.cos_pi_sub,Real.sin_pi_sub,
+        Real.cos_add_pi,Real.sin_add_pi,Real.sin_two_pi_sub,Real.cos_two_pi_sub,
+        Real.cos_pi_div_four,Real.sin_pi_div_four,B,C,F,G,I,K,L,N] <;>
+      linarith only [ex,ey]
+  change range (fun i : Fin 8 => g (vertex 8 i.val)) = _
+  rw [vv]
+  ext p
+  simp
+  <;> tauto
+
+set_option maxHeartbeats 1500000 in
+theorem octagon_five : ∃ t : ℝ, 0 < t ∧ DissectsInto (regularPolygon 8) (square t) 5 := by
+  obtain ⟨a,h,u,v,hh,ha,hu,hu',hv,hv',av,rad,norm,ex,ey,pos,_,_,uv,au,av2,_⟩ := data_exists
+  let A : P := !₂[h,a]
+  let B : P := !₂[h+u,a-v]
+  let C : P := !₂[a+v,u-h]
+  let D : P := !₂[a,-h]
+  let E : P := !₂[h,-h]
+  let F : P := !₂[a-v,-(h+u)]
+  let G : P := !₂[u-h,-(a+v)]
+  let I : P := !₂[-(h+u),-(a-v)]
+  let K : P := !₂[-(a+v),-(u-h)]
+  let L : P := !₂[-(a-v),h+u]
+  let N : P := !₂[-(u-h),a+v]
+  let Z := convexHull ℝ ({B,C,F,G,I,K,L,N}:Set P)
+  let Y := {p : P | -a ≤ p 0 ∧ p 0 ≤ a ∧ -a ≤ p 1 ∧ p 1 ≤ a}
+  let T := {p : P | -h ≤ p 0 ∧ p 0 ≤ h ∧ -h ≤ p 1 ∧ p 1 ≤ h}
+  let M : P ≃ᵢ P := IsometryEquiv.constVSub (!₂[a+h,a-h]:P)
+  let U := convexHull ℝ ({E,D,C,B,A}:Set P)
+  obtain ⟨r,rr⟩ := affine_rotate 0 (-1) 0 (-1) (by norm_num)
+  have rv (p : P) : r p = !₂[p 1,-p 0] := by
+    rw [rr]; ext i; fin_cases i <;> simp <;> ring
+  have rz : r '' Z = Z := by
+    unfold Z
+    rw [image_hull]
+    apply congrArg (convexHull ℝ)
+    have rb : r B = F := by simp [rv,B,F]
+    have rc : r C = G := by simp [rv,C,G]
+    have rf : r F = I := by simp [rv,F,I]
+    have rg : r G = K := by simp [rv,G,K]
+    have ri : r I = L := by simp [rv,I,L]
+    have rk : r K = N := by simp [rv,K,N]
+    have rl : r L = B := by simp [rv,L,B]
+    have rn : r N = C := by simp [rv,N,C]
+    simp only [Set.image_insert_eq,Set.image_singleton,rb,rc,rf,rg,ri,rk,rl,rn]
+    ext p; simp [or_comm,or_left_comm,or_assoc]
+  have ry : r '' Y = Y := by
+    ext z
+    obtain ⟨p,rfl⟩ := r.surjective z
+    rw [r.injective.mem_set_image,rv]
+    simp [Y]; constructor <;> rintro ⟨l,m,n,o⟩ <;> exact ⟨by linarith,by linarith,by linarith,by linarith⟩
+  obtain ⟨f,orient⟩ := orient_octagon a h u v norm ex ey
+  obtain ⟨shift,eq⟩ := shift_square a
+  refine ⟨2*a,by linarith,pullback f orient (push shift eq ?_)⟩
+  obtain ⟨az,dz,ez,cs⟩ := core_subset a h u v hh ha
+  have bz : B ∈ Z := subset_convexHull ℝ _ (by simp)
+  have cz : C ∈ Z := subset_convexHull ℝ _ (by simp)
+  obtain ⟨good,srcp,tgtp⟩ := pent_gate a h u v Z hh ha hu hu' hv hv'
+    (by simp; linarith only [pos]) (convex_convexHull ℝ _) az bz cz dz ez
+    (support a h u v hh ha av uv au av2)
+  have core : IsPolygonalPiece T := core_piece h hh
+  have src := blades Z T U r (IsometryEquiv.refl P) h 0 hh (Or.inl rfl) rv (fun _ => rfl) rz cs
+    (fun p => Iff.rfl) (by
+      intro p
+      change p ∈ U ↔ p ∈ Z ∧ h ≤ p 0 ∧ (0-1)*h ≤ p 1+0*p 0 ∧ 0*p 1 ≤ p 0
+      simp only [zero_mul,zero_sub,neg_mul,one_mul,add_zero]
+      constructor
+      · intro t
+        obtain ⟨z,x,y⟩ := (srcp p).mp t
+        exact ⟨z,x,y,hh.le.trans x⟩
+      · rintro ⟨z,x,y,_⟩
+        exact (srcp p).mpr ⟨z,x,y⟩)
+  obtain ⟨J,jx,jy⟩ := turn_axes a h u v hh rad
+  have jr (p : P) : J (r p) = r (J p) := by
+    have hp : 2*h ≠ 0 := by positivity
+    rw [rv (J p)]
+    ext i
+    fin_cases i
+    · change J (r p) 0 = J p 1
+      apply mul_left_cancel₀ hp
+      rw [jx,jy,rv]
+      change (h-v+a-u)*p 1+(a-u-(h-v))*(-p 0) = _
+      ring
+    · change J (r p) 1 = -J p 0
+      apply mul_left_cancel₀ hp
+      rw [jy,mul_neg,jx,rv]
+      change (h-v+a-u)*(-p 0)-(a-u-(h-v))*p 1 = _
+      ring
+  have sub : J.symm '' T ⊆ Y := by
+    rintro z ⟨p,⟨xl,xr,yl,yr⟩,rfl⟩
+    have bound : dist (J.symm p) 0 ^ 2 ≤ 2*h^2 := by
+      have j0 : J 0 = 0 := by
+        ext i; fin_cases i <;> apply mul_left_cancel₀ (by positivity : 2*h ≠ 0) <;>
+          simp [jx,jy]
+      rw [← J.dist_eq,J.apply_symm_apply,j0,dist_sq]
+      simp
+      nlinarith only [mul_nonneg (sub_nonneg.mpr xr) (sub_nonneg.mpr xl),
+        mul_nonneg (sub_nonneg.mpr yr) (sub_nonneg.mpr yl)]
+    rw [dist_sq] at bound
+    simp at bound
+    have ab : 2*h^2 < a^2 := by nlinarith only [hh,ha]
+    change -a ≤ J.symm p 0 ∧ J.symm p 0 ≤ a ∧ -a ≤ J.symm p 1 ∧ J.symm p 1 ≤ a
+    exact ⟨by nlinarith only [bound,ab,hh,ha,sq_nonneg (J.symm p 1)],by nlinarith only [bound,ab,hh,ha,sq_nonneg (J.symm p 1)],
+      by nlinarith only [bound,ab,hh,ha,sq_nonneg (J.symm p 0)],by nlinarith only [bound,ab,hh,ha,sq_nonneg (J.symm p 0)]⟩
+  have core' (p : P) : p ∈ J.symm '' T ↔ -h ≤ J p 0 ∧ J p 0 ≤ h ∧ -h ≤ J p 1 ∧ J p 1 ≤ h := by
+    obtain ⟨q,rfl⟩ := J.symm.surjective p
+    rw [J.symm.injective.mem_set_image,J.apply_symm_apply]
+    rfl
+  have dst := blades Y (J.symm '' T) (M '' U) r J h 1 hh (Or.inr rfl) rv jr ry sub core'
+    (target_gate a h u v J U hh (by linarith only [hv']) hv av rad jx jy tgtp (by linarith only [av]))
+  have im : M '' U = M '' U := rfl
+  have im1 := spin r im
+  have im2 := spin r im1
+  have im3 := spin r im2
+  exact glue_five (show J.symm '' T = J.symm '' T from rfl) im im1 im2 im3
+    core good (image_piece r good) (image_piece r (image_piece r good))
+    (image_piece r (image_piece r (image_piece r good))) src.1 src.2 dst.1 dst.2
+
+end Octagon
+
+theorem oct_interval : 3 ≤ a 8 ∧ a 8 ≤ 5 := by
+  let S := {k : ℕ | ∃ s : ℝ, 0 < s ∧ DissectsInto (regularPolygon 8) (square s) k}
+  have known : 5 ∈ S := Octagon.octagon_five
+  change 3 ≤ sInf S ∧ sInf S ≤ 5
+  refine ⟨?_,Nat.sInf_le known⟩
+  obtain ⟨s,hs,h⟩ := show sInf S ∈ S from Nat.sInf_mem ⟨_,known⟩
+  exact atLeastThree (Or.inr (by decide : 5 ≤ 8)) hs h
+
+/-- Fourteen constructions remain, for n in [5,20] other than 6 and 8. -/
+def H1 : Prop := ∀ i : Fin 18, i ≠ 0 → i ≠ 1 → i ≠ 3 → i ≠ 5 → ∃ s : ℝ, 0<s ∧
   DissectsInto (regularPolygon (i.val+3)) (square s) (conjectured i)
 
 /-- Only tuples passing all finite matching tests, forward and backward,
@@ -9220,7 +9826,9 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a110312.main := by
     · subst i; exact Dudeney.triangle_four
     · by_cases hex : i = 3
       · subst i; exact Hexagon.hexagon_five
-      · exact upper i tri idx4 hex
+      · by_cases oct : i = 5
+        · subst i; exact Octagon.octagon_five
+        · exact upper i tri idx4 hex oct
   change sInf S=conjectured i
   apply Nat.le_antisymm (Nat.sInf_le known)
   by_contra! less
