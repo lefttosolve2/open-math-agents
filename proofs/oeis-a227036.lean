@@ -385,87 +385,29 @@ private def sourceSide (b t : Bool) : Fin 4 → Fin 4 :=
 
 private theorem tile_edges (n : ℕ) (p : Pt) (t : Bool) (i : Fin 4) :
     sqEdge (tile p t) i ∈ dragonEdges (n+1) ↔ sqEdge p (sourceSide (black p) t i) ∈ dragonEdges n := by
+  have go {P : Prop}
+      (h : P := by
+        have hr := refine_mem n (p + q) (d := d) (by dsimp [d]; unfold cardDir; decide)
+        have hc : black (p + q) = color := by dsimp [q, color]; rw [black_shift, hb]; rfl
+        simpa [q, d, color, sourceSide, sqEdge, tile, tileIndex, around, hb, diagonal, near, ccw, hc,
+          stepEdge, sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using hr) : P := h
   cases hb : black p <;> cases t <;> fin_cases i
-  · have hr := refine_mem n (p + (0, 0)) (d := (0, 1)) (by unfold cardDir; decide : cardDir (0, 1))
-    have hq : black (p + (0, 0)) = false := by
-      rw [black_shift, hb]; rfl
-    simpa [sourceSide, sqEdge, tile, tileIndex, around, hb, diagonal, near, ccw, hq,
-      stepEdge, sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using hr
-  · have hr := refine_mem n (p + (0, 1)) (d := (1, 0)) (by unfold cardDir; decide : cardDir (1, 0))
-    have hq : black (p + (0, 1)) = true := by
-      rw [black_shift, hb]; rfl
-    simpa [sourceSide, sqEdge, tile, tileIndex, around, hb, diagonal, near, ccw, hq,
-      stepEdge, sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using hr
-  · have hr := refine_mem n (p + (0, 1)) (d := (0, -1)) (by unfold cardDir; decide : cardDir (0, -1))
-    have hq : black (p + (0, 1)) = true := by
-      rw [black_shift, hb]; rfl
-    simpa [sourceSide, sqEdge, tile, tileIndex, around, hb, diagonal, near, ccw, hq,
-      stepEdge, sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using hr
-  · have hr := refine_mem n (p + (0, 0)) (d := (1, 0)) (by unfold cardDir; decide : cardDir (1, 0))
-    have hq : black (p + (0, 0)) = false := by
-      rw [black_shift, hb]; rfl
-    simpa [sourceSide, sqEdge, tile, tileIndex, around, hb, diagonal, near, ccw, hq,
-      stepEdge, sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using hr
-  · have hr := refine_mem n (p + (1, 0)) (d := (-1, 0)) (by unfold cardDir; decide : cardDir (-1, 0))
-    have hq : black (p + (1, 0)) = true := by
-      rw [black_shift, hb]; rfl
-    simpa [sourceSide, sqEdge, tile, tileIndex, around, hb, diagonal, near, ccw, hq,
-      stepEdge, sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using hr
-  · have hr := refine_mem n (p + (1, 1)) (d := (0, -1)) (by unfold cardDir; decide : cardDir (0, -1))
-    have hq : black (p + (1, 1)) = false := by
-      rw [black_shift, hb]; rfl
-    simpa [sourceSide, sqEdge, tile, tileIndex, around, hb, diagonal, near, ccw, hq,
-      stepEdge, sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using hr
-  · have hr := refine_mem n (p + (1, 1)) (d := (-1, 0)) (by unfold cardDir; decide : cardDir (-1, 0))
-    have hq : black (p + (1, 1)) = false := by
-      rw [black_shift, hb]; rfl
-    simpa [sourceSide, sqEdge, tile, tileIndex, around, hb, diagonal, near, ccw, hq,
-      stepEdge, sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using hr
-  · have hr := refine_mem n (p + (1, 0)) (d := (0, 1)) (by unfold cardDir; decide : cardDir (0, 1))
-    have hq : black (p + (1, 0)) = true := by
-      rw [black_shift, hb]; rfl
-    simpa [sourceSide, sqEdge, tile, tileIndex, around, hb, diagonal, near, ccw, hq,
-      stepEdge, sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using hr
-  · have hr := refine_mem n (p + (0, 0)) (d := (1, 0)) (by unfold cardDir; decide : cardDir (1, 0))
-    have hq : black (p + (0, 0)) = true := by
-      rw [black_shift, hb]; rfl
-    simpa [sourceSide, sqEdge, tile, tileIndex, around, hb, diagonal, near, ccw, hq,
-      stepEdge, sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using hr
-  · have hr := refine_mem n (p + (1, 0)) (d := (0, 1)) (by unfold cardDir; decide : cardDir (0, 1))
-    have hq : black (p + (1, 0)) = false := by
-      rw [black_shift, hb]; rfl
-    simpa [sourceSide, sqEdge, tile, tileIndex, around, hb, diagonal, near, ccw, hq,
-      stepEdge, sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using hr
-  · have hr := refine_mem n (p + (0, 0)) (d := (0, 1)) (by unfold cardDir; decide : cardDir (0, 1))
-    have hq : black (p + (0, 0)) = true := by
-      rw [black_shift, hb]; rfl
-    simpa [sourceSide, sqEdge, tile, tileIndex, around, hb, diagonal, near, ccw, hq,
-      stepEdge, sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using hr
-  · have hr := refine_mem n (p + (1, 0)) (d := (-1, 0)) (by unfold cardDir; decide : cardDir (-1, 0))
-    have hq : black (p + (1, 0)) = false := by
-      rw [black_shift, hb]; rfl
-    simpa [sourceSide, sqEdge, tile, tileIndex, around, hb, diagonal, near, ccw, hq,
-      stepEdge, sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using hr
-  · have hr := refine_mem n (p + (0, 1)) (d := (0, -1)) (by unfold cardDir; decide : cardDir (0, -1))
-    have hq : black (p + (0, 1)) = false := by
-      rw [black_shift, hb]; rfl
-    simpa [sourceSide, sqEdge, tile, tileIndex, around, hb, diagonal, near, ccw, hq,
-      stepEdge, sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using hr
-  · have hr := refine_mem n (p + (1, 1)) (d := (-1, 0)) (by unfold cardDir; decide : cardDir (-1, 0))
-    have hq : black (p + (1, 1)) = true := by
-      rw [black_shift, hb]; rfl
-    simpa [sourceSide, sqEdge, tile, tileIndex, around, hb, diagonal, near, ccw, hq,
-      stepEdge, sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using hr
-  · have hr := refine_mem n (p + (0, 1)) (d := (1, 0)) (by unfold cardDir; decide : cardDir (1, 0))
-    have hq : black (p + (0, 1)) = false := by
-      rw [black_shift, hb]; rfl
-    simpa [sourceSide, sqEdge, tile, tileIndex, around, hb, diagonal, near, ccw, hq,
-      stepEdge, sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using hr
-  · have hr := refine_mem n (p + (1, 1)) (d := (0, -1)) (by unfold cardDir; decide : cardDir (0, -1))
-    have hq : black (p + (1, 1)) = true := by
-      rw [black_shift, hb]; rfl
-    simpa [sourceSide, sqEdge, tile, tileIndex, around, hb, diagonal, near, ccw, hq,
-      stepEdge, sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using hr
+  · let q : Pt := (0, 0); let d : Pt := (0, 1); let color : Bool := false; exact go
+  · let q : Pt := (0, 1); let d : Pt := (1, 0); let color : Bool := true; exact go
+  · let q : Pt := (0, 1); let d : Pt := (0, -1); let color : Bool := true; exact go
+  · let q : Pt := (0, 0); let d : Pt := (1, 0); let color : Bool := false; exact go
+  · let q : Pt := (1, 0); let d : Pt := (-1, 0); let color : Bool := true; exact go
+  · let q : Pt := (1, 1); let d : Pt := (0, -1); let color : Bool := false; exact go
+  · let q : Pt := (1, 1); let d : Pt := (-1, 0); let color : Bool := false; exact go
+  · let q : Pt := (1, 0); let d : Pt := (0, 1); let color : Bool := true; exact go
+  · let q : Pt := (0, 0); let d : Pt := (1, 0); let color : Bool := true; exact go
+  · let q : Pt := (1, 0); let d : Pt := (0, 1); let color : Bool := false; exact go
+  · let q : Pt := (0, 0); let d : Pt := (0, 1); let color : Bool := true; exact go
+  · let q : Pt := (1, 0); let d : Pt := (-1, 0); let color : Bool := false; exact go
+  · let q : Pt := (0, 1); let d : Pt := (0, -1); let color : Bool := false; exact go
+  · let q : Pt := (1, 1); let d : Pt := (-1, 0); let color : Bool := true; exact go
+  · let q : Pt := (0, 1); let d : Pt := (1, 0); let color : Bool := false; exact go
+  · let q : Pt := (1, 1); let d : Pt := (0, -1); let color : Bool := true; exact go
 
 private def port (p : Pt) (i : Fin 4) : GridEdge :=
   let z := diagonal p
