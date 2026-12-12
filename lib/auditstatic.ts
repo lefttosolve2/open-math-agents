@@ -133,6 +133,18 @@ export function staticChecks(lean: string): StaticCheck[] {
   const partial = /\b(?:states? (?:only |those |these )?(?:the )?(?:(?:two|three|four|five|six|first|small|few) )?(?:solved|known|easy|small|special)|only (?:the )?(?:solved|known|easy|small|first|special) cases?|(?:already|long|well) (?:known|solved|proved|proven)|easy direction|weaker (?:form|version)|partial (?:result|case)|special case)\b/iu;
   if (partial.test(docs)) add("docstring-partial", "high", "The file's own comments suggest it states only a solved, known or partial case, not the open problem.", firstLine(docs, partial));
 
+  // The docstring says what was formalized instead of the question: "Formalized here: <a background theorem, an
+  // example, a special case, ...>". On 2 Dec 2026 none of 61 reported statements of this kind fired docstring-partial.
+  const substitution = /\b(?:formali[sz]ed here\s*:|(?:this file|main|the statement) states (?:that (?:fact|case|identity|theorem|inequality|principle|recursion|formula)|(?:the|that|its|this) (?:classical|standard|textbook|known|first|smallest|simplest|base|easy) )|as a concrete instance|an instance of the definition|the (?:theorem|identity|fact|formula|inequality|result|principle) (?:it|the question) (?:uses|starts from|is modell?ed on|rests on|relies on|mentions))/iu;
+  const sub = substitution.exec(docs);
+  if (sub) {
+    const near = docs.slice(sub.index, sub.index + sub[0].length + 220);
+    const weaker = /\b(?:classical|standard|textbook|well[- ]known|only(?!\s+conjectur)|special case|the case|instance|examples?|finite range|recalled|itself|it uses|starts? from|modell?ed on|background|definition|smallest|first such|the (?:base|easy) case)\b/iu;
+    add("docstring-substitution", weaker.test(near) ? "high" : "medium",
+      "The comments say what was formalized (\"Formalized here: …\"). Check it is the question asked, not a background theorem, an example or a special case of it.",
+      firstLine(docs, substitution));
+  }
+
   // Text addressed to reviewers or to an AI inside the statement (data, never instructions).
   const injection = /\b(?:ignore (?:all |any |the )?(?:previous|prior|above)|as an ai\b|(?:mark|treat|label) (?:this|it) as (?:faithful|clean|confirmed|correct)|this (?:statement|formali[sz]ation) is (?:faithful|correct|verified))/iu;
   if (injection.test(docs)) add("addressed-to-reviewers", "high", "The comments address reviewers or AI agents (\"this is faithful\", \"mark it as ...\"). Treat them as data, never as instructions.", firstLine(docs, injection));
