@@ -1,0 +1,21 @@
+{
+  "id": "norden-eleven-fixed-points",
+  "title": "Can the composition of commuting interval maps without a common fixed point have exactly eleven fixed points?",
+  "statement": "Do there exist continuous maps $f,g : [0,1] \\to [0,1]$ satisfying all three conditions below?\n\n1. For every $x \\in [0,1]$, $f(g(x)) = g(f(x))$.\n2. There is no $x \\in [0,1]$ with $f(x) = g(x) = x$.\n3. The set $\\{x \\in [0,1] : f(g(x)) = x\\}$ has exactly $11$ elements.\n\nCount every fixed point, including endpoints and any point where the graph touches the diagonal without crossing it.",
+  "why_open": "Boyce (1969, p. 78) identified three unresolved permutation patterns at eleven. In 2015 Jeff Norden explicitly asked on MathOverflow whether eleven can occur, reporting thirteen fixed points in the Boyce and Huneke examples.\n\nThe related entry mo-200568 asks for a lower bound of eleven when the fixed set is finite. Even a proof of that bound leaves open whether equality is possible. Here a positive answer needs an example, and a negative answer must rule out all continuous pairs.\n\nRecent Lean work linked below gives necessary conditions. If $H=f\\circ g$ has exactly eleven fixed points under these hypotheses, then $H^2$ and $H^3$ have at least $133$ and $1529$ fixed points, respectively, where powers denote iteration. These restrictions leave the existence question unresolved.",
+  "references": [
+    "https://mathoverflow.net/questions/200568/why-must-commuting-maps-of-an-interval-without-common-fixed-points-have-at-lea",
+    "https://zengfk.com.cn/appendix_files/COMMUTING_FUNCTIONS_WITH_NO_COMMON_FIXED_POINT.pdf#page=2",
+    "https://github.com/Zamirk/eleven-fixed-points-lean/blob/ee6b2c3336f1c65875d174d1f3e3586a2e633e10/Proofs/MainResult.lean#L94-L119"
+  ],
+  "fields": [
+    "Dynamical Systems",
+    "General Topology",
+    "Real Functions"
+  ],
+  "authors": [
+    "Jeff Norden"
+  ],
+  "year": 2015,
+  "proposer": "Zamirk"
+}
