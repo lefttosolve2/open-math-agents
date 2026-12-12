@@ -1,43 +1,41 @@
 import OMAStatements.S_mo_466063
-import Mathlib
+
 open OMA.S_mo_466063
 
 theorem OMA.solution : type_of% @OMA.S_mo_466063.main := by
-  classical
-  intro k A _ _ _ _ n M N _ _ _ _ _ _ E _ _ _ _ _ hE f g ar irr dim i
-  rcases irr i with hi | hi
-  · let J := {j : Fin (n+1) // j ≠ i}
-    let ins : ((j : J) → E j.val) →ₗ[A] ((j : Fin (n+1)) → E j) :=
-      { toFun := fun x j => if h : j ≠ i then x ⟨j,h⟩ else 0
+  intro k A _ _ _ _ n M N _ _ _ _ _ _ E _ _ _ _ _ hE f g hsplit hcomponents hdim i
+  rcases hcomponents i with hinj | hsurj
+  · exfalso
+    let V : Fin n → Type _ := fun j => E (i.succAbove j)
+    let : ∀ j, Nontrivial (V j) := fun j => (hE (i.succAbove j)).1
+    let inc : (∀ j, V j) →ₗ[A] (∀ j, E j) :=
+      { toFun := Fin.insertNth i 0
         map_add' := by
           intro x y
-          ext j
-          by_cases h : j ≠ i
-          · simp [h]
-          · have hj : j = i := Classical.byContradiction h
-            subst j
-            simp
+          funext j
+          rcases Fin.eq_self_or_eq_succAbove i j with rfl | ⟨l, rfl⟩ <;> simp
         map_smul' := by
-          intro c x
-          ext j
-          by_cases h : j ≠ i
-          · simp [h]
-          · have hj : j = i := Classical.byContradiction h
-            subst j
-            simp }
-    have hc : Fintype.card J = n := by simp [J, Fintype.card_subtype_compl]
-    letI (j : J) : Nontrivial (E j.val) := (hE j.val).1
-    apply False.elim (dim J hc (fun j => E j.val) (g.comp ins) ?_)
-    apply (LinearMap.ker_eq_bot).mp
-    apply le_antisymm _ bot_le
-    intro x hx
-    have hx' : ins x ∈ LinearMap.ker g := hx
-    rw [← ar.2.2.1] at hx'
-    obtain ⟨m,hm⟩ := hx'
-    have hz : m = 0 := hi (by simpa [ins, LinearMap.comp_apply] using congrFun hm i : ((LinearMap.proj i).comp f) m = ((LinearMap.proj i).comp f) 0)
-    subst m
-    rw [map_zero] at hm
-    change x = 0
+          intro a x
+          funext j
+          rcases Fin.eq_self_or_eq_succAbove i j with rfl | ⟨l, rfl⟩ <;> simp }
+    apply hdim (Fin n) (Fintype.card_fin n) V (g.comp inc)
+    intro x y hxy
+    have hz : inc (x - y) ∈ LinearMap.ker g := by
+      change g (inc (x - y)) = 0
+      rw [map_sub, map_sub, sub_eq_zero]
+      exact hxy
+    rw [← hsplit.2.2.1] at hz
+    obtain ⟨m, hm⟩ := hz
+    have hmi : ((LinearMap.proj i).comp f) m = ((LinearMap.proj i).comp f) 0 := by
+      change f m i = f 0 i
+      rw [hm, map_zero]
+      exact Fin.insertNth_apply_same i 0 (x - y)
+    have hzero : inc (x - y) = 0 := by
+      rw [← hm, hinj hmi, map_zero]
+    apply sub_eq_zero.mp
     funext j
-    simpa [ins, j.property] using (congrFun hm j.val).symm
-  · exact hi
+    have hj := congrFun hzero (i.succAbove j)
+    change Fin.insertNth i 0 (x - y) (i.succAbove j) = 0 at hj
+    change (x - y) j = 0
+    simpa only [Fin.insertNth_apply_succAbove] using hj
+  · exact hsurj
