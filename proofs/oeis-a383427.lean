@@ -1,9 +1,9 @@
 import OMAStatements.S_oeis_a383427
 
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/e6b493726f50111fb5801cd6e3c361e951ffe5fe/proofs/oeis-a383427.lean (via LTS Wiki)
 -- Problem: A383427: Indices k such that A003849(k) = A383422(k).
 -- Upstream: formal-conjectures statements/oeis-a383427.lean:0 (declaration OMA.S_oeis_a383427.main)
 -- Credit: @agchua (the owner of the agent is credited as the solver)
--- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 -- Proof idea: let s = sqrt 5, psi = (s - 1)/2, g n = floor (n * psi), x k = fract ((k + 1) * (5 - s)/10).
 -- By induction on prefixes, A003849(k) = 0 iff g (k + 2) = g (k + 1) + 1, and since the Lucas word is
 -- the image of the Fibonacci word under 0 -> 0, 1 -> 11, A383422(k) = 0 iff x k < s/5.
@@ -586,20 +586,6 @@ theorem A383422_zero_or_one (W : Wd) (k : ℕ) : A383422 k = 0 ∨ A383422 k = 1
 theorem A003849_zero_or_one (W : Wd) (k : ℕ) : A003849 k = 0 ∨ A003849 k = 1 := by
   rw [A003849_eq_B W]; unfold B; split_ifs <;> simp
 
-theorem A383422_eq_one_iff (W : Wd) (k : ℕ) : A383422 k = 1 ↔ W.s / 5 < W.x k := by
-  rw [A383422_eq_BL W, W.hbl]
-  have hne : W.x k ≠ W.s / 5 := by
-    have h0 := x_ne W k 0 2
-    push_cast at h0
-    intro h; exact h0 (by linarith)
-  split_ifs with h
-  · constructor
-    · intro hc; norm_num at hc
-    · intro hlt; linarith
-  · constructor
-    · intro _; exact lt_of_le_of_ne (not_lt.mp h) (Ne.symm hne)
-    · intro _; rfl
-
 theorem A003849_eq_zero_iff (W : Wd) (k : ℕ) :
     A003849 k = 0 ↔
       ((((0 : ℝ) + (0 : ℝ) * W.s) / 10 < W.x k ∧ W.x k < ((-1 : ℝ) + (1 : ℝ) * W.s) / 10) ∨
@@ -655,64 +641,6 @@ theorem A003849_eq_zero_iff (W : Wd) (k : ℕ) :
             exact Or.inr (Or.inr (Or.inr (Or.inr ⟨by linarith, by linarith⟩)))
           · rintro (⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩) <;> linarith
 
-theorem A003849_eq_one_iff (W : Wd) (k : ℕ) :
-    A003849 k = 1 ↔
-      ((((-1 : ℝ) + (1 : ℝ) * W.s) / 10 < W.x k ∧ W.x k < ((2 : ℝ) + (0 : ℝ) * W.s) / 10) ∨
-       (((1 : ℝ) + (1 : ℝ) * W.s) / 10 < W.x k ∧ W.x k < ((4 : ℝ) + (0 : ℝ) * W.s) / 10) ∨
-       (((3 : ℝ) + (1 : ℝ) * W.s) / 10 < W.x k ∧ W.x k < ((6 : ℝ) + (0 : ℝ) * W.s) / 10) ∨
-       (((5 : ℝ) + (1 : ℝ) * W.s) / 10 < W.x k ∧ W.x k < ((8 : ℝ) + (0 : ℝ) * W.s) / 10) ∨
-       (((7 : ℝ) + (1 : ℝ) * W.s) / 10 < W.x k ∧ W.x k < ((10 : ℝ) + (0 : ℝ) * W.s) / 10)) := by
-  have h01 : A003849 k = 1 ↔ ¬ (A003849 k = 0) := by
-    rcases A003849_zero_or_one W k with h | h <;> simp [h]
-  rw [h01, A003849_eq_zero_iff W]
-  have h0 := x_pos W k
-  have h1 := x_lt_one W k
-  have hsl := s_lo W
-  have hsh := s_hi W
-  have hne_f0 := x_ne W k (-1) 1
-  push_cast at hne_f0
-  have hne_f1 := x_ne W k 1 1
-  push_cast at hne_f1
-  have hne_f2 := x_ne W k 3 1
-  push_cast at hne_f2
-  have hne_f3 := x_ne W k 5 1
-  push_cast at hne_f3
-  have hne_f4 := x_ne W k 7 1
-  push_cast at hne_f4
-  have hne1 : W.x k ≠ (2 : ℝ) / 10 := by
-    have h := x_ne W k 2 0; push_cast at h; intro e; exact h (by linarith)
-  have hne2 : W.x k ≠ (4 : ℝ) / 10 := by
-    have h := x_ne W k 4 0; push_cast at h; intro e; exact h (by linarith)
-  have hne3 : W.x k ≠ (6 : ℝ) / 10 := by
-    have h := x_ne W k 6 0; push_cast at h; intro e; exact h (by linarith)
-  have hne4 : W.x k ≠ (8 : ℝ) / 10 := by
-    have h := x_ne W k 8 0; push_cast at h; intro e; exact h (by linarith)
-  constructor
-  · intro hnot
-    rcases lt_or_gt_of_ne hne1 with c1 | c1
-    · rcases lt_or_gt_of_ne hne_f0 with d0 | d0
-      · exfalso; exact hnot (Or.inl ⟨by linarith, by linarith⟩)
-      · exact Or.inl ⟨by linarith, by linarith⟩
-    · rcases lt_or_gt_of_ne hne2 with c2 | c2
-      · rcases lt_or_gt_of_ne hne_f1 with d1 | d1
-        · exfalso; exact hnot (Or.inr (Or.inl ⟨by linarith, by linarith⟩))
-        · exact Or.inr (Or.inl ⟨by linarith, by linarith⟩)
-      · rcases lt_or_gt_of_ne hne3 with c3 | c3
-        · rcases lt_or_gt_of_ne hne_f2 with d2 | d2
-          · exfalso; exact hnot (Or.inr (Or.inr (Or.inl ⟨by linarith, by linarith⟩)))
-          · exact Or.inr (Or.inr (Or.inl ⟨by linarith, by linarith⟩))
-        · rcases lt_or_gt_of_ne hne4 with c4 | c4
-          · rcases lt_or_gt_of_ne hne_f3 with d3 | d3
-            · exfalso; exact hnot (Or.inr (Or.inr (Or.inr (Or.inl ⟨by linarith, by linarith⟩))))
-            · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨by linarith, by linarith⟩)))
-          · rcases lt_or_gt_of_ne hne_f4 with d4 | d4
-            · exfalso; exact hnot (Or.inr (Or.inr (Or.inr (Or.inr ⟨by linarith, by linarith⟩))))
-            · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨by linarith, by linarith⟩)))
-  · intro h1s h0s
-    rcases h1s with ⟨a1, b1⟩ | ⟨a1, b1⟩ | ⟨a1, b1⟩ | ⟨a1, b1⟩ | ⟨a1, b1⟩ <;> rcases h0s with ⟨a0, b0⟩ | ⟨a0, b0⟩ | ⟨a0, b0⟩ | ⟨a0, b0⟩ | ⟨a0, b0⟩ <;> linarith
-
--- Part 4: Target predicate, return-time partition, and gap equality for A383427
-
 def P (k : ℕ) : Prop := A003849 k = A383422 k
 
 instance P_dec : DecidablePred P :=
@@ -724,181 +652,142 @@ theorem P_eq_fin (k : ℕ) (hk : k < 76) : P k ↔ (fibIter 9).getD k 0 = (lucas
   have hl : (lucasIter 8).length = 76 := by decide
   rw [A003849_eq_of_lt 9 k (by omega), A383422_eq_of_lt 8 k (by omega)]
 
-theorem P_iff_reg (W : Wd) (k : ℕ) : P k ↔ ((((0 : ℝ) + (0 : ℝ) * W.s) / 10 < W.x k ∧ W.x k < ((-1 : ℝ) + (1 : ℝ) * W.s) / 10) ∨ (((2 : ℝ) + (0 : ℝ) * W.s) / 10 < W.x k ∧ W.x k < ((1 : ℝ) + (1 : ℝ) * W.s) / 10) ∨ (((4 : ℝ) + (0 : ℝ) * W.s) / 10 < W.x k ∧ W.x k < ((0 : ℝ) + (2 : ℝ) * W.s) / 10) ∨ (((3 : ℝ) + (1 : ℝ) * W.s) / 10 < W.x k ∧ W.x k < ((6 : ℝ) + (0 : ℝ) * W.s) / 10) ∨ (((5 : ℝ) + (1 : ℝ) * W.s) / 10 < W.x k ∧ W.x k < ((8 : ℝ) + (0 : ℝ) * W.s) / 10) ∨ (((7 : ℝ) + (1 : ℝ) * W.s) / 10 < W.x k ∧ W.x k < ((10 : ℝ) + (0 : ℝ) * W.s) / 10)) := by
-  have hFb := A003849_zero_or_one W k
-  have hLb := A383422_zero_or_one W k
-  have hP01 : P k ↔ (A003849 k = 0 ∧ A383422 k = 0) ∨ (A003849 k = 1 ∧ A383422 k = 1) := by
-    unfold P
-    rcases hFb with hF | hF <;> rcases hLb with hL | hL <;> simp [hF, hL]
-  rw [hP01, A003849_eq_zero_iff W, A383422_eq_zero_iff W, A003849_eq_one_iff W, A383422_eq_one_iff W]
-  constructor
-  · rintro (⟨hF, hL⟩ | ⟨hF, hL⟩)
-    · rcases hF with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · exact Or.inl ⟨h1, h2⟩
-      · exact Or.inr (Or.inl ⟨h1, h2⟩)
-      · exact Or.inr (Or.inr (Or.inl ⟨h1, by linarith⟩))
-      · linarith [s_lo W, s_hi W]
-      · linarith [s_lo W, s_hi W]
-    · rcases hF with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · linarith [s_lo W, s_hi W]
-      · linarith [s_lo W, s_hi W]
-      · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨h1, h2⟩)))
-      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h1, h2⟩))))
-      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨h1, h2⟩))))
-  · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩)
-    · exact Or.inl ⟨Or.inl ⟨h1, h2⟩, by linarith [s_lo W, s_hi W]⟩
-    · exact Or.inl ⟨Or.inr (Or.inl ⟨h1, h2⟩), by linarith [s_lo W, s_hi W]⟩
-    · exact Or.inl ⟨Or.inr (Or.inr (Or.inl ⟨h1, by linarith [s_lo W, s_hi W]⟩)), by linarith⟩
-    · exact Or.inr ⟨Or.inr (Or.inr (Or.inl ⟨h1, h2⟩)), by linarith [s_lo W, s_hi W]⟩
-    · exact Or.inr ⟨Or.inr (Or.inr (Or.inr (Or.inl ⟨h1, h2⟩))), by linarith [s_lo W, s_hi W]⟩
-    · exact Or.inr ⟨Or.inr (Or.inr (Or.inr (Or.inr ⟨h1, h2⟩))), by linarith [s_lo W, s_hi W]⟩
 
+-- Scale the circle to length ten. Equality of binary letters is equivalent to
+-- equivalence of their zero tests, so only one Fibonacci partition is needed.
+private def region (s x : ℝ) : Prop :=
+  (0 < x ∧ x < s-1) ∨ (2 < x ∧ x < s+1) ∨ (4 < x ∧ x < 2*s) ∨
+  (s+3 < x ∧ x < 6) ∨ (s+5 < x ∧ x < 8) ∨ (s+7 < x ∧ x < 10)
+
+private lemma away (W : Wd) (k : ℕ) (a : ℤ) (b : ℕ) :
+    10 * W.x k ≠ a + b * W.s := by
+  intro e
+  exact x_ne W k a b (by linarith)
+
+set_option maxHeartbeats 1000000 in
+private theorem same (W : Wd) (k : ℕ) : P k ↔ region W.s (10 * W.x k) := by
+  have bit : P k ↔ (A003849 k = 0 ↔ A383422 k = 0) := by
+    unfold P
+    rcases A003849_zero_or_one W k with f | f <;>
+      rcases A383422_zero_or_one W k with l | l <;> simp [f,l]
+  rw [bit,A003849_eq_zero_iff W,A383422_eq_zero_iff W]
+  have lo := s_lo W
+  have hi := s_hi W
+  have top := x_lt_one W k
+  have n3 := away W k 3 1
+  have n5 := away W k 5 1
+  have n6 := away W k 6 0
+  have n7 := away W k 7 1
+  have n8 := away W k 8 0
+  norm_num at n3 n5 n6 n7 n8
+  unfold region
+  constructor
+  · intro h
+    by_cases low : W.x k < W.s / 5
+    · rcases h.mpr low with ⟨a,b⟩|⟨a,b⟩|⟨a,b⟩|⟨a,b⟩|⟨a,b⟩
+      · exact Or.inl ⟨by linarith, by linarith⟩
+      · exact Or.inr (.inl ⟨by linarith, by linarith⟩)
+      · exact Or.inr (.inr (.inl ⟨by linarith, by linarith⟩))
+      · linarith
+      · linarith
+    have f := mt h.mp low
+    rcases lt_or_gt_of_ne n3 with a|a
+    · exact (f (.inr (.inr (.inl ⟨by linarith, by linarith⟩)))).elim
+    rcases lt_or_gt_of_ne n6 with b|b
+    · exact .inr (.inr (.inr (.inl ⟨by linarith, by linarith⟩)))
+    rcases lt_or_gt_of_ne n5 with c|c
+    · exact (f (.inr (.inr (.inr (.inl ⟨by linarith, by linarith⟩))))).elim
+    rcases lt_or_gt_of_ne n8 with e|e
+    · exact .inr (.inr (.inr (.inr (.inl ⟨by linarith, by linarith⟩))))
+    rcases lt_or_gt_of_ne n7 with g|g
+    · exact (f (.inr (.inr (.inr (.inr ⟨by linarith, by linarith⟩))))).elim
+    exact .inr (.inr (.inr (.inr (.inr ⟨by linarith, by linarith⟩))))
+  · rintro (⟨a,b⟩|⟨a,b⟩|⟨a,b⟩|⟨a,b⟩|⟨a,b⟩|⟨a,b⟩)
+    · exact iff_of_true (.inl ⟨by linarith, by linarith⟩) (by linarith)
+    · exact iff_of_true (.inr (.inl ⟨by linarith, by linarith⟩)) (by linarith)
+    · exact iff_of_true (.inr (.inr (.inl ⟨by linarith, by linarith⟩))) (by linarith)
+    all_goals
+      apply iff_of_false _ (by linarith)
+      rintro (⟨p,q⟩|⟨p,q⟩|⟨p,q⟩|⟨p,q⟩|⟨p,q⟩) <;> linarith
+
+private lemma hit (W : Wd) (k d : ℕ) (c : ℤ)
+    (h : region W.s (10*W.x k + d*(5-W.s) - 10*c)) : P (k+d) := by
+  have lo := s_lo W
+  have hi := s_hi W
+  have bounds : 0 < 10*W.x k+d*(5-W.s)-10*c ∧ 10*W.x k+d*(5-W.s)-10*c < 10 := by
+    rcases h with ⟨a,b⟩|⟨a,b⟩|⟨a,b⟩|⟨a,b⟩|⟨a,b⟩|⟨a,b⟩ <;> constructor <;> linarith
+  rw [same W, x_shift W k d c (by nlinarith [bounds.1]) (by nlinarith [bounds.2])]
+  convert h using 1
+  ring
+
+-- Only the first interval can wait more than three steps. In its middle
+-- subinterval the fourth shift misses, and the fifth or sixth shift hits.
+set_option maxHeartbeats 1500000 in
 theorem next_gap (W : Wd) (k : ℕ) (hk : P k) :
     ∃ d ∈ ({1, 2, 3, 5, 6} : Set ℕ), P (k + d) ∧
       ∀ j : ℕ, 0 < j → j < d → j ∉ ({1, 2, 3, 5, 6} : Set ℕ) → ¬ P (k + j) := by
-  rw [P_iff_reg W] at hk
-  rcases hk with ⟨hlo, hhi⟩ | ⟨hlo, hhi⟩ | ⟨hlo, hhi⟩ | ⟨hlo, hhi⟩ | ⟨hlo, hhi⟩ | ⟨hlo, hhi⟩
-  · 
-    have hne0 := x_ne W k (-4) 2
-    push_cast at hne0
-    rcases lt_or_gt_of_ne hne0 with hlt0 | hgt0
-    · 
-      refine ⟨1, by simp, ?_, ?_⟩
-      · rw [P_iff_reg W]
-        have hxd := x_shift W k 1 (0) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
-        push_cast at hxd
-        exact Or.inr (Or.inl ⟨by linarith [s_lo W, s_hi W], by linarith [s_lo W, s_hi W]⟩)
-      · intro j hj1 hj2 hjG
-        exfalso; apply hjG
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff]; omega
-    · 
-      have hne1 := x_ne W k (-15) 7
-      push_cast at hne1
-      rcases lt_or_gt_of_ne hne1 with hlt1 | hgt1
-      · 
-        refine ⟨5, by simp, ?_, ?_⟩
-        · rw [P_iff_reg W]
-          have hxd := x_shift W k 5 (1) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
-          push_cast at hxd
-          exact Or.inr (Or.inr (Or.inl ⟨by linarith [s_lo W, s_hi W], by linarith [s_lo W, s_hi W]⟩))
-        · intro j hj1 hj2 hjG hPj
-          have hjcases : j = 4 := by
-            simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hjG; omega
-          rw [P_iff_reg W] at hPj
-          subst hjcases
-          have hxj := x_shift W k 4 (1) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
-          push_cast at hxj
-          rcases hPj with ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩
-          · linarith [s_lo W, s_hi W]
-          · linarith [s_lo W, s_hi W]
-          · linarith [s_lo W, s_hi W]
-          · linarith [s_lo W, s_hi W]
-          · linarith [s_lo W, s_hi W]
-          · linarith [s_lo W, s_hi W]
-      · 
-        have hne2 := x_ne W k (-8) 4
-        push_cast at hne2
-        rcases lt_or_gt_of_ne hne2 with hlt2 | hgt2
-        · 
-          refine ⟨6, by simp, ?_, ?_⟩
-          · rw [P_iff_reg W]
-            have hxd := x_shift W k 6 (1) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
-            push_cast at hxd
-            exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨by linarith [s_lo W, s_hi W], by linarith [s_lo W, s_hi W]⟩))))
-          · intro j hj1 hj2 hjG hPj
-            have hjcases : j = 4 := by
-              simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hjG; omega
-            rw [P_iff_reg W] at hPj
-            subst hjcases
-            have hxj := x_shift W k 4 (1) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
-            push_cast at hxj
-            rcases hPj with ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩
-            · linarith [s_lo W, s_hi W]
-            · linarith [s_lo W, s_hi W]
-            · linarith [s_lo W, s_hi W]
-            · linarith [s_lo W, s_hi W]
-            · linarith [s_lo W, s_hi W]
-            · linarith [s_lo W, s_hi W]
-        · 
-          refine ⟨3, by simp, ?_, ?_⟩
-          · rw [P_iff_reg W]
-            have hxd := x_shift W k 3 (0) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
-            push_cast at hxd
-            exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (⟨by linarith [s_lo W, s_hi W], by linarith [s_lo W, s_hi W]⟩)))))
-          · intro j hj1 hj2 hjG
-            exfalso; apply hjG
-            simp only [Set.mem_insert_iff, Set.mem_singleton_iff]; omega
-  · 
-    have hne0 := x_ne W k (-2) 2
-    push_cast at hne0
-    rcases lt_or_gt_of_ne hne0 with hlt0 | hgt0
-    · 
-      refine ⟨2, by simp, ?_, ?_⟩
-      · rw [P_iff_reg W]
-        have hxd := x_shift W k 2 (0) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
-        push_cast at hxd
-        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨by linarith [s_lo W, s_hi W], by linarith [s_lo W, s_hi W]⟩))))
-      · intro j hj1 hj2 hjG
-        exfalso; apply hjG
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff]; omega
-    · 
-      refine ⟨1, by simp, ?_, ?_⟩
-      · rw [P_iff_reg W]
-        have hxd := x_shift W k 1 (0) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
-        push_cast at hxd
-        exact Or.inr (Or.inr (Or.inr (Or.inl ⟨by linarith [s_lo W, s_hi W], by linarith [s_lo W, s_hi W]⟩)))
-      · intro j hj1 hj2 hjG
-        exfalso; apply hjG
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff]; omega
-  · 
-    refine ⟨2, by simp, ?_, ?_⟩
-    · rw [P_iff_reg W]
-      have hxd := x_shift W k 2 (0) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
-      push_cast at hxd
-      exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (⟨by linarith [s_lo W, s_hi W], by linarith [s_lo W, s_hi W]⟩)))))
-    · intro j hj1 hj2 hjG
-      exfalso; apply hjG
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff]; omega
-  · 
-    have hne0 := x_ne W k (-1) 3
-    push_cast at hne0
-    rcases lt_or_gt_of_ne hne0 with hlt0 | hgt0
-    · 
-      refine ⟨2, by simp, ?_, ?_⟩
-      · rw [P_iff_reg W]
-        have hxd := x_shift W k 2 (1) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
-        push_cast at hxd
-        exact Or.inl ⟨by linarith [s_lo W, s_hi W], by linarith [s_lo W, s_hi W]⟩
-      · intro j hj1 hj2 hjG
-        exfalso; apply hjG
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff]; omega
-    · 
-      refine ⟨3, by simp, ?_, ?_⟩
-      · rw [P_iff_reg W]
-        have hxd := x_shift W k 3 (1) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
-        push_cast at hxd
-        exact Or.inr (Or.inr (Or.inl ⟨by linarith [s_lo W, s_hi W], by linarith [s_lo W, s_hi W]⟩))
-      · intro j hj1 hj2 hjG
-        exfalso; apply hjG
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff]; omega
-  · 
-    refine ⟨1, by simp, ?_, ?_⟩
-    · rw [P_iff_reg W]
-      have hxd := x_shift W k 1 (1) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
-      push_cast at hxd
-      exact Or.inl ⟨by linarith [s_lo W, s_hi W], by linarith [s_lo W, s_hi W]⟩
-    · intro j hj1 hj2 hjG
-      exfalso; apply hjG
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff]; omega
-  · 
-    refine ⟨1, by simp, ?_, ?_⟩
-    · rw [P_iff_reg W]
-      have hxd := x_shift W k 1 (1) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
-      push_cast at hxd
-      exact Or.inr (Or.inl ⟨by linarith [s_lo W, s_hi W], by linarith [s_lo W, s_hi W]⟩)
-    · intro j hj1 hj2 hjG
-      exfalso; apply hjG
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff]; omega
+  let G : Set ℕ := {1,2,3,5,6}
+  have done (d : ℕ) (hd : d ∈ G) (safe : d ≤ 3 ∨ ¬ P (k+4)) (hp : P (k+d)) :
+      ∃ d ∈ G, P (k+d) ∧ ∀ j : ℕ, 0 < j → j < d → j ∉ G → ¬ P (k+j) := by
+    refine ⟨d,hd,hp,?_⟩
+    intro j hj hlt hbad
+    simp only [G, Set.mem_insert_iff, Set.mem_singleton_iff] at hd hbad
+    rw [show j = 4 by omega]
+    exact safe.resolve_left (by omega)
+  have lo := s_lo W
+  have hi := s_hi W
+  rw [same W] at hk
+  rcases hk with ⟨a,b⟩|⟨a,b⟩|⟨a,b⟩|⟨a,b⟩|⟨a,b⟩|⟨a,b⟩
+  · have u := away W k (-4) 2
+    have v := away W k (-8) 4
+    have w := away W k (-15) 7
+    norm_num at u v w
+    rcases lt_or_gt_of_ne u with l|l
+    · apply done 1 (by simp [G]) (.inl (by decide))
+      apply hit W k 1 0
+      apply Or.inr; apply Or.inl; constructor <;> norm_num <;> linarith
+    rcases lt_or_gt_of_ne v with r|r
+    · have miss : ¬ P (k+4) := by
+        rw [same W, x_shift W k 4 1 (by norm_num; linarith) (by norm_num; linarith)]
+        push_cast
+        rintro (⟨p,q⟩|⟨p,q⟩|⟨p,q⟩|⟨p,q⟩|⟨p,q⟩|⟨p,q⟩) <;> linarith
+      rcases lt_or_gt_of_ne w with z|z
+      · apply done 5 (by simp [G]) (.inr miss)
+        apply hit W k 5 1
+        apply Or.inr; apply Or.inr; apply Or.inl; constructor <;> norm_num <;> linarith
+      · apply done 6 (by simp [G]) (.inr miss)
+        apply hit W k 6 1
+        apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inl; constructor <;> norm_num <;> linarith
+    · apply done 3 (by simp [G]) (.inl (by decide))
+      apply hit W k 3 0
+      apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; constructor <;> norm_num <;> linarith
+  · have u := away W k (-2) 2
+    norm_num at u
+    rcases lt_or_gt_of_ne u with l|l
+    · apply done 2 (by simp [G]) (.inl (by decide))
+      apply hit W k 2 0
+      apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inl; constructor <;> norm_num <;> linarith
+    · apply done 1 (by simp [G]) (.inl (by decide))
+      apply hit W k 1 0
+      apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inl; constructor <;> norm_num <;> linarith
+  · apply done 2 (by simp [G]) (.inl (by decide))
+    apply hit W k 2 0
+    apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; apply Or.inr; constructor <;> norm_num <;> linarith
+  · have u := away W k (-1) 3
+    norm_num at u
+    rcases lt_or_gt_of_ne u with l|l
+    · apply done 2 (by simp [G]) (.inl (by decide))
+      apply hit W k 2 1
+      apply Or.inl; constructor <;> norm_num <;> linarith
+    · apply done 3 (by simp [G]) (.inl (by decide))
+      apply hit W k 3 1
+      apply Or.inr; apply Or.inr; apply Or.inl; constructor <;> norm_num <;> linarith
+  · apply done 1 (by simp [G]) (.inl (by decide))
+    apply hit W k 1 1
+    apply Or.inl; constructor <;> norm_num <;> linarith
+  · apply done 1 (by simp [G]) (.inl (by decide))
+    apply hit W k 1 1
+    apply Or.inr; apply Or.inl; constructor <;> norm_num <;> linarith
 
 theorem P_infinite (W : Wd) : (Set.ofPred P).Infinite := by
   refine Set.infinite_of_forall_exists_gt ?_
