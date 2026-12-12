@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_338461
-import Mathlib
 namespace OMA.S_mo_338461
 
 theorem ext_of_sphere {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (S : Set E) (c : E) (r : ℝ)
@@ -18,16 +17,9 @@ theorem ext_of_sphere {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ 
     have h1 := (strictConvex_closedBall ℝ c r).openSegment_subset (hball hy) (hball hz) hyz hxyz
     have hr : r ≠ 0 := by
       rintro rfl
-      apply hyz
-      have a := hball hy
-      have b := hball hz
-      rw [Metric.closedBall_zero, Set.mem_singleton_iff] at a b
-      rw [a, b]
+      exact hyz (by have ay := hball hy; have az := hball hz; simp_all)
     rw [interior_closedBall c hr] at h1
-    have h2 := hS hx
-    rw [Metric.mem_sphere] at h2
-    rw [Metric.mem_ball] at h1
-    linarith
+    exact (Metric.mem_ball.mp h1).ne (Metric.mem_sphere.mp (hS hx))
 
 end OMA.S_mo_338461
 
