@@ -17,50 +17,50 @@ and every prime p >= 5, there exist natural numbers a, b, c with a % 6 = 5, b % 
 namespace OMA.R_OeisA253187_conjecture_1_R2_H2
 
 
-def uConj (w x y z u0 v0 c0 : ℤ) : ℤ :=
+def z6 (w x y z u0 v0 c0 : ℤ) : ℤ :=
   3 * (w * z + x * y) * c0 + (w ^ 2 - x ^ 2 + 3 * y ^ 2 - 3 * z ^ 2) * u0 +
     (-2 * w * x + 6 * y * z) * v0
 
-def vConj (w x y z u0 v0 c0 : ℤ) : ℤ :=
+def z7 (w x y z u0 v0 c0 : ℤ) : ℤ :=
   3 * (-w * y + x * z) * c0 + (2 * w * x + 6 * y * z) * u0 +
     (w ^ 2 - x ^ 2 - 3 * y ^ 2 + 3 * z ^ 2) * v0
 
-def cConj (w x y z u0 v0 c0 : ℤ) : ℤ :=
+def z39 (w x y z u0 v0 c0 : ℤ) : ℤ :=
   (w ^ 2 + x ^ 2 - 3 * y ^ 2 - 3 * z ^ 2) * c0 + 4 * (-w * z + x * y) * u0 +
     4 * (w * y + x * z) * v0
 
-def FQuart (w x y z : ℤ) : ℤ :=
+def z3 (w x y z : ℤ) : ℤ :=
   (w ^ 2 - x ^ 2) ^ 2 - 4 * w ^ 2 * x ^ 2 + 9 * (z ^ 2 - y ^ 2) ^ 2 - 36 * y ^ 2 * z ^ 2
 
-lemma conj_norm (w x y z u0 v0 c0 : ℤ) :
-    4 * (uConj w x y z u0 v0 c0) ^ 2 + 4 * (vConj w x y z u0 v0 c0) ^ 2 +
-      3 * (cConj w x y z u0 v0 c0) ^ 2 =
+lemma z38 (w x y z u0 v0 c0 : ℤ) :
+    4 * (z6 w x y z u0 v0 c0) ^ 2 + 4 * (z7 w x y z u0 v0 c0) ^ 2 +
+      3 * (z39 w x y z u0 v0 c0) ^ 2 =
       (w ^ 2 + x ^ 2 + 3 * y ^ 2 + 3 * z ^ 2) ^ 2 * (4 * u0 ^ 2 + 4 * v0 ^ 2 + 3 * c0 ^ 2) := by
-  unfold uConj vConj cConj
+  unfold z6 z7 z39
   ring
 
-lemma sum16_diff_sq (w x y z u0 v0 c0 : ℤ) :
-    ((vConj w x y z u0 v0 c0) ^ 2 - (uConj w x y z u0 v0 c0) ^ 2) +
-    ((vConj w x (-y) z u0 v0 c0) ^ 2 - (uConj w x (-y) z u0 v0 c0) ^ 2) +
-    ((vConj w (-x) y z u0 v0 c0) ^ 2 - (uConj w (-x) y z u0 v0 c0) ^ 2) +
-    ((vConj w (-x) (-y) z u0 v0 c0) ^ 2 - (uConj w (-x) (-y) z u0 v0 c0) ^ 2) +
-    ((vConj (-w) x y z u0 v0 c0) ^ 2 - (uConj (-w) x y z u0 v0 c0) ^ 2) +
-    ((vConj (-w) x (-y) z u0 v0 c0) ^ 2 - (uConj (-w) x (-y) z u0 v0 c0) ^ 2) +
-    ((vConj (-w) (-x) y z u0 v0 c0) ^ 2 - (uConj (-w) (-x) y z u0 v0 c0) ^ 2) +
-    ((vConj (-w) (-x) (-y) z u0 v0 c0) ^ 2 - (uConj (-w) (-x) (-y) z u0 v0 c0) ^ 2) +
-    ((vConj x w y z u0 v0 c0) ^ 2 - (uConj x w y z u0 v0 c0) ^ 2) +
-    ((vConj x w (-y) z u0 v0 c0) ^ 2 - (uConj x w (-y) z u0 v0 c0) ^ 2) +
-    ((vConj x (-w) y z u0 v0 c0) ^ 2 - (uConj x (-w) y z u0 v0 c0) ^ 2) +
-    ((vConj x (-w) (-y) z u0 v0 c0) ^ 2 - (uConj x (-w) (-y) z u0 v0 c0) ^ 2) +
-    ((vConj (-x) w y z u0 v0 c0) ^ 2 - (uConj (-x) w y z u0 v0 c0) ^ 2) +
-    ((vConj (-x) w (-y) z u0 v0 c0) ^ 2 - (uConj (-x) w (-y) z u0 v0 c0) ^ 2) +
-    ((vConj (-x) (-w) y z u0 v0 c0) ^ 2 - (uConj (-x) (-w) y z u0 v0 c0) ^ 2) +
-    ((vConj (-x) (-w) (-y) z u0 v0 c0) ^ 2 - (uConj (-x) (-w) (-y) z u0 v0 c0) ^ 2) =
-      16 * (v0 ^ 2 - u0 ^ 2) * FQuart w x y z := by
-  unfold uConj vConj FQuart
+lemma z29 (w x y z u0 v0 c0 : ℤ) :
+    ((z7 w x y z u0 v0 c0) ^ 2 - (z6 w x y z u0 v0 c0) ^ 2) +
+    ((z7 w x (-y) z u0 v0 c0) ^ 2 - (z6 w x (-y) z u0 v0 c0) ^ 2) +
+    ((z7 w (-x) y z u0 v0 c0) ^ 2 - (z6 w (-x) y z u0 v0 c0) ^ 2) +
+    ((z7 w (-x) (-y) z u0 v0 c0) ^ 2 - (z6 w (-x) (-y) z u0 v0 c0) ^ 2) +
+    ((z7 (-w) x y z u0 v0 c0) ^ 2 - (z6 (-w) x y z u0 v0 c0) ^ 2) +
+    ((z7 (-w) x (-y) z u0 v0 c0) ^ 2 - (z6 (-w) x (-y) z u0 v0 c0) ^ 2) +
+    ((z7 (-w) (-x) y z u0 v0 c0) ^ 2 - (z6 (-w) (-x) y z u0 v0 c0) ^ 2) +
+    ((z7 (-w) (-x) (-y) z u0 v0 c0) ^ 2 - (z6 (-w) (-x) (-y) z u0 v0 c0) ^ 2) +
+    ((z7 x w y z u0 v0 c0) ^ 2 - (z6 x w y z u0 v0 c0) ^ 2) +
+    ((z7 x w (-y) z u0 v0 c0) ^ 2 - (z6 x w (-y) z u0 v0 c0) ^ 2) +
+    ((z7 x (-w) y z u0 v0 c0) ^ 2 - (z6 x (-w) y z u0 v0 c0) ^ 2) +
+    ((z7 x (-w) (-y) z u0 v0 c0) ^ 2 - (z6 x (-w) (-y) z u0 v0 c0) ^ 2) +
+    ((z7 (-x) w y z u0 v0 c0) ^ 2 - (z6 (-x) w y z u0 v0 c0) ^ 2) +
+    ((z7 (-x) w (-y) z u0 v0 c0) ^ 2 - (z6 (-x) w (-y) z u0 v0 c0) ^ 2) +
+    ((z7 (-x) (-w) y z u0 v0 c0) ^ 2 - (z6 (-x) (-w) y z u0 v0 c0) ^ 2) +
+    ((z7 (-x) (-w) (-y) z u0 v0 c0) ^ 2 - (z6 (-x) (-w) (-y) z u0 v0 c0) ^ 2) =
+      16 * (v0 ^ 2 - u0 ^ 2) * z3 w x y z := by
+  unfold z6 z7 z3
   ring
 
-lemma exists_ab_of_uvc_nat {N : ℕ} (hN8 : N % 8 = 7) (hN3 : N % 3 = 1)
+lemma z17 {N : ℕ} (hN8 : N % 8 = 7) (hN3 : N % 3 = 1)
     {u v c : ℕ} (h3u : 3 ∣ u) (hgt : v < u)
     (heq : 4 * u ^ 2 + 4 * v ^ 2 + 3 * c ^ 2 = N) :
     ∃ a b c' : ℕ, a % 6 = 5 ∧ b % 6 = 1 ∧ 2 * a ^ 2 + 2 * b ^ 2 + 3 * c' ^ 2 = N := by
@@ -120,7 +120,7 @@ lemma exists_ab_of_uvc_nat {N : ℕ} (hN8 : N % 8 = 7) (hN3 : N % 3 = 1)
   · exact ⟨x, y, c, hx5, hy1, hxy⟩
   · omega
 
-lemma exists_ab_of_uvc_int {N : ℕ} (hN8 : N % 8 = 7) (hN3 : N % 3 = 1)
+lemma z18 {N : ℕ} (hN8 : N % 8 = 7) (hN3 : N % 3 = 1)
     {u v c : ℤ}
     (heq : 4 * u ^ 2 + 4 * v ^ 2 + 3 * c ^ 2 = (N : ℤ))
     (hgood : (3 ∣ u ∧ v ^ 2 < u ^ 2) ∨ (3 ∣ v ∧ u ^ 2 < v ^ 2)) :
@@ -140,7 +140,7 @@ lemma exists_ab_of_uvc_int {N : ℕ} (hN8 : N % 8 = 7) (hN3 : N % 3 = 1)
       push Not at hle
       have hle' : (u.natAbs : ℤ) ≤ (v.natAbs : ℤ) := by exact_mod_cast hle
       nlinarith
-    exact exists_ab_of_uvc_nat hN8 hN3 h3u' hgt hnat
+    exact z17 hN8 hN3 h3u' hgt hnat
   · have h3v' : 3 ∣ v.natAbs := by
       obtain ⟨k, hk⟩ := h3v
       exact ⟨k.natAbs, by rw [hk, Int.natAbs_mul]; rfl⟩
@@ -151,13 +151,13 @@ lemma exists_ab_of_uvc_int {N : ℕ} (hN8 : N % 8 = 7) (hN3 : N % 3 = 1)
       push Not at hle
       have hle' : (v.natAbs : ℤ) ≤ (u.natAbs : ℤ) := by exact_mod_cast hle
       nlinarith
-    exact exists_ab_of_uvc_nat hN8 hN3 h3v' hgt (c := c.natAbs) (by linarith)
+    exact z17 hN8 hN3 h3v' hgt (c := c.natAbs) (by linarith)
 
-lemma three_dvd_uConj_of_mod_three_eq_one {w x y z u0 v0 c0 p : ℤ}
-    (h3u0 : 3 ∣ u0) (hp : w ^ 2 + x ^ 2 + 3 * y ^ 2 + 3 * z ^ 2 = p) (hp3 : p % 3 = 1) :
-    3 ∣ uConj w x y z u0 v0 c0 := by
+lemma z12 {w x y z u0 v0 c0 p : ℤ}
+    (y12 : 3 ∣ u0) (hp : w ^ 2 + x ^ 2 + 3 * y ^ 2 + 3 * z ^ 2 = p) (hp3 : p % 3 = 1) :
+    3 ∣ z6 w x y z u0 v0 c0 := by
   have hwx : (w ^ 2 + x ^ 2) % 3 = 1 := by omega
-  have hdiv : w % 3 = 0 ∨ x % 3 = 0 := by
+  have y9 : w % 3 = 0 ∨ x % 3 = 0 := by
     have hw : w % 3 = 0 ∨ w % 3 = 1 ∨ w % 3 = 2 := by omega
     have hx : x % 3 = 0 ∨ x % 3 = 1 ∨ x % 3 = 2 := by omega
     have hw2 : w ^ 2 % 3 = (w % 3) ^ 2 % 3 := by
@@ -171,9 +171,9 @@ lemma three_dvd_uConj_of_mod_three_eq_one {w x y z u0 v0 c0 p : ℤ}
         linear_combination (x + (3 * (x / 3) + x % 3)) * h.symm
       omega
     rcases hw with h1 | h1 | h1 <;> rcases hx with h2 | h2 | h2 <;> simp [h1, h2] at hw2 hx2 <;> omega
-  obtain ⟨k, rfl⟩ := h3u0
-  unfold uConj
-  rcases hdiv with hw0 | hx0
+  obtain ⟨k, rfl⟩ := y12
+  unfold z6
+  rcases y9 with hw0 | hx0
   · obtain ⟨a, rfl⟩ : 3 ∣ w := Int.dvd_of_emod_eq_zero hw0
     exact ⟨(3 * a * z + x * y) * c0 + ((3 * a) ^ 2 - x ^ 2 + 3 * y ^ 2 - 3 * z ^ 2) * k +
       (-2 * a * x + 2 * y * z) * v0, by ring⟩
@@ -181,9 +181,9 @@ lemma three_dvd_uConj_of_mod_three_eq_one {w x y z u0 v0 c0 p : ℤ}
     exact ⟨(w * z + 3 * a * y) * c0 + (w ^ 2 - (3 * a) ^ 2 + 3 * y ^ 2 - 3 * z ^ 2) * k +
       (-2 * w * a + 2 * y * z) * v0, by ring⟩
 
-lemma three_dvd_vConj_of_mod_three_eq_two {w x y z u0 v0 c0 p : ℤ}
-    (h3u0 : 3 ∣ u0) (hp : w ^ 2 + x ^ 2 + 3 * y ^ 2 + 3 * z ^ 2 = p) (hp3 : p % 3 = 2) :
-    3 ∣ vConj w x y z u0 v0 c0 := by
+lemma z13 {w x y z u0 v0 c0 p : ℤ}
+    (y12 : 3 ∣ u0) (hp : w ^ 2 + x ^ 2 + 3 * y ^ 2 + 3 * z ^ 2 = p) (hp3 : p % 3 = 2) :
+    3 ∣ z7 w x y z u0 v0 c0 := by
   have hwx : (w ^ 2 + x ^ 2) % 3 = 2 := by omega
   have hdiff : (w ^ 2 - x ^ 2) % 3 = 0 := by
     have hw : w % 3 = 0 ∨ w % 3 = 1 ∨ w % 3 = 2 := by omega
@@ -199,17 +199,17 @@ lemma three_dvd_vConj_of_mod_three_eq_two {w x y z u0 v0 c0 p : ℤ}
         linear_combination (x + (3 * (x / 3) + x % 3)) * h.symm
       omega
     rcases hw with h1 | h1 | h1 <;> rcases hx with h2 | h2 | h2 <;> simp [h1, h2] at hw2 hx2 <;> omega
-  obtain ⟨k, rfl⟩ := h3u0
+  obtain ⟨k, rfl⟩ := y12
   obtain ⟨m, hm⟩ : 3 ∣ (w ^ 2 - x ^ 2) := Int.dvd_of_emod_eq_zero hdiff
-  unfold vConj
+  unfold z7
   refine ⟨(-w * y + x * z) * c0 + (2 * w * x + 6 * y * z) * k + (m - y ^ 2 + z ^ 2) * v0, ?_⟩
   linear_combination v0 * hm
 
-lemma exists_rep_of_FQuart_pos {d p : ℕ} (hd24 : d % 24 = 7) (hp6 : p % 6 = 5)
-    {u0 v0 c0 : ℤ} (h3u0 : 3 ∣ u0) (huv0 : u0 ^ 2 < v0 ^ 2)
+lemma z23 {d p : ℕ} (hd24 : d % 24 = 7) (hp6 : p % 6 = 5)
+    {u0 v0 c0 : ℤ} (y12 : 3 ∣ u0) (huv0 : u0 ^ 2 < v0 ^ 2)
     (hbase : 4 * u0 ^ 2 + 4 * v0 ^ 2 + 3 * c0 ^ 2 = (d : ℤ))
     {w x y z : ℤ} (hpw : w ^ 2 + x ^ 2 + 3 * y ^ 2 + 3 * z ^ 2 = (p : ℤ))
-    (hF : 0 < FQuart w x y z) :
+    (hF : 0 < z3 w x y z) :
     ∃ a b c : ℕ, a % 6 = 5 ∧ b % 6 = 1 ∧ 2 * a ^ 2 + 2 * b ^ 2 + 3 * c ^ 2 = d * p ^ 2 := by
   have hN8 : (d * p ^ 2) % 8 = 7 := by
     rw [Nat.mul_mod, Nat.pow_mod]
@@ -223,45 +223,45 @@ lemma exists_rep_of_FQuart_pos {d p : ℕ} (hd24 : d % 24 = 7) (hp6 : p % 6 = 5)
     have : d % 3 = 1 := by omega
     have : p % 3 = 2 := by omega
     simp [*]
-  have hsum := sum16_diff_sq w x y z u0 v0 c0
-  have hpos : 0 < 16 * (v0 ^ 2 - u0 ^ 2) * FQuart w x y z := by nlinarith
+  have hsum := z29 w x y z u0 v0 c0
+  have hpos : 0 < 16 * (v0 ^ 2 - u0 ^ 2) * z3 w x y z := by nlinarith
   have hex : ∃ w' x' y' : ℤ,
       w' ^ 2 + x' ^ 2 + 3 * y' ^ 2 + 3 * z ^ 2 = (p : ℤ) ∧
-      (uConj w' x' y' z u0 v0 c0) ^ 2 < (vConj w' x' y' z u0 v0 c0) ^ 2 := by
-    by_contra hall
-    push Not at hall
-    have h1 := hall w x y hpw
-    have h2 := hall w x (-y) (by linarith)
-    have h3 := hall w (-x) y (by linarith)
-    have h4 := hall w (-x) (-y) (by linarith)
-    have h5 := hall (-w) x y (by linarith)
-    have h6 := hall (-w) x (-y) (by linarith)
-    have h7 := hall (-w) (-x) y (by linarith)
-    have h8 := hall (-w) (-x) (-y) (by linarith)
-    have h9 := hall x w y (by linarith)
-    have h10 := hall x w (-y) (by linarith)
-    have h11 := hall x (-w) y (by linarith)
-    have h12 := hall x (-w) (-y) (by linarith)
-    have h13 := hall (-x) w y (by linarith)
-    have h14 := hall (-x) w (-y) (by linarith)
-    have h15 := hall (-x) (-w) y (by linarith)
-    have h16 := hall (-x) (-w) (-y) (by linarith)
+      (z6 w' x' y' z u0 v0 c0) ^ 2 < (z7 w' x' y' z u0 v0 c0) ^ 2 := by
+    by_contra y5
+    push Not at y5
+    have h1 := y5 w x y hpw
+    have h2 := y5 w x (-y) (by linarith)
+    have h3 := y5 w (-x) y (by linarith)
+    have h4 := y5 w (-x) (-y) (by linarith)
+    have h5 := y5 (-w) x y (by linarith)
+    have h6 := y5 (-w) x (-y) (by linarith)
+    have h7 := y5 (-w) (-x) y (by linarith)
+    have h8 := y5 (-w) (-x) (-y) (by linarith)
+    have h9 := y5 x w y (by linarith)
+    have h10 := y5 x w (-y) (by linarith)
+    have h11 := y5 x (-w) y (by linarith)
+    have h12 := y5 x (-w) (-y) (by linarith)
+    have h13 := y5 (-x) w y (by linarith)
+    have h14 := y5 (-x) w (-y) (by linarith)
+    have h15 := y5 (-x) (-w) y (by linarith)
+    have h16 := y5 (-x) (-w) (-y) (by linarith)
     linarith
   obtain ⟨w', x', y', hpw', hlt⟩ := hex
-  have hnorm : 4 * (uConj w' x' y' z u0 v0 c0) ^ 2 + 4 * (vConj w' x' y' z u0 v0 c0) ^ 2 +
-      3 * (cConj w' x' y' z u0 v0 c0) ^ 2 = ((d * p ^ 2 : ℕ) : ℤ) := by
-    rw [conj_norm, hpw', hbase]
+  have hnorm : 4 * (z6 w' x' y' z u0 v0 c0) ^ 2 + 4 * (z7 w' x' y' z u0 v0 c0) ^ 2 +
+      3 * (z39 w' x' y' z u0 v0 c0) ^ 2 = ((d * p ^ 2 : ℕ) : ℤ) := by
+    rw [z38, hpw', hbase]
     push_cast
     ring
-  have h3v : 3 ∣ vConj w' x' y' z u0 v0 c0 :=
-    three_dvd_vConj_of_mod_three_eq_two h3u0 hpw' (by omega)
-  exact exists_ab_of_uvc_int hN8 hN3 hnorm (Or.inr ⟨h3v, hlt⟩)
+  have h3v : 3 ∣ z7 w' x' y' z u0 v0 c0 :=
+    z13 y12 hpw' (by omega)
+  exact z18 hN8 hN3 hnorm (Or.inr ⟨h3v, hlt⟩)
 
-lemma exists_rep_of_FQuart_neg {d p : ℕ} (hd24 : d % 24 = 7) (hp6 : p % 6 = 1)
-    {u0 v0 c0 : ℤ} (h3u0 : 3 ∣ u0) (huv0 : u0 ^ 2 < v0 ^ 2)
+lemma z22 {d p : ℕ} (hd24 : d % 24 = 7) (hp6 : p % 6 = 1)
+    {u0 v0 c0 : ℤ} (y12 : 3 ∣ u0) (huv0 : u0 ^ 2 < v0 ^ 2)
     (hbase : 4 * u0 ^ 2 + 4 * v0 ^ 2 + 3 * c0 ^ 2 = (d : ℤ))
     {w x y z : ℤ} (hpw : w ^ 2 + x ^ 2 + 3 * y ^ 2 + 3 * z ^ 2 = (p : ℤ))
-    (hF : FQuart w x y z < 0) :
+    (hF : z3 w x y z < 0) :
     ∃ a b c : ℕ, a % 6 = 5 ∧ b % 6 = 1 ∧ 2 * a ^ 2 + 2 * b ^ 2 + 3 * c ^ 2 = d * p ^ 2 := by
   have hN8 : (d * p ^ 2) % 8 = 7 := by
     rw [Nat.mul_mod, Nat.pow_mod]
@@ -275,41 +275,41 @@ lemma exists_rep_of_FQuart_neg {d p : ℕ} (hd24 : d % 24 = 7) (hp6 : p % 6 = 1)
     have : d % 3 = 1 := by omega
     have : p % 3 = 1 := by omega
     simp [*]
-  have hsum := sum16_diff_sq w x y z u0 v0 c0
-  have hneg : 16 * (v0 ^ 2 - u0 ^ 2) * FQuart w x y z < 0 := by nlinarith
+  have hsum := z29 w x y z u0 v0 c0
+  have hneg : 16 * (v0 ^ 2 - u0 ^ 2) * z3 w x y z < 0 := by nlinarith
   have hex : ∃ w' x' y' : ℤ,
       w' ^ 2 + x' ^ 2 + 3 * y' ^ 2 + 3 * z ^ 2 = (p : ℤ) ∧
-      (vConj w' x' y' z u0 v0 c0) ^ 2 < (uConj w' x' y' z u0 v0 c0) ^ 2 := by
-    by_contra hall
-    push Not at hall
-    have h1 := hall w x y hpw
-    have h2 := hall w x (-y) (by linarith)
-    have h3 := hall w (-x) y (by linarith)
-    have h4 := hall w (-x) (-y) (by linarith)
-    have h5 := hall (-w) x y (by linarith)
-    have h6 := hall (-w) x (-y) (by linarith)
-    have h7 := hall (-w) (-x) y (by linarith)
-    have h8 := hall (-w) (-x) (-y) (by linarith)
-    have h9 := hall x w y (by linarith)
-    have h10 := hall x w (-y) (by linarith)
-    have h11 := hall x (-w) y (by linarith)
-    have h12 := hall x (-w) (-y) (by linarith)
-    have h13 := hall (-x) w y (by linarith)
-    have h14 := hall (-x) w (-y) (by linarith)
-    have h15 := hall (-x) (-w) y (by linarith)
-    have h16 := hall (-x) (-w) (-y) (by linarith)
+      (z7 w' x' y' z u0 v0 c0) ^ 2 < (z6 w' x' y' z u0 v0 c0) ^ 2 := by
+    by_contra y5
+    push Not at y5
+    have h1 := y5 w x y hpw
+    have h2 := y5 w x (-y) (by linarith)
+    have h3 := y5 w (-x) y (by linarith)
+    have h4 := y5 w (-x) (-y) (by linarith)
+    have h5 := y5 (-w) x y (by linarith)
+    have h6 := y5 (-w) x (-y) (by linarith)
+    have h7 := y5 (-w) (-x) y (by linarith)
+    have h8 := y5 (-w) (-x) (-y) (by linarith)
+    have h9 := y5 x w y (by linarith)
+    have h10 := y5 x w (-y) (by linarith)
+    have h11 := y5 x (-w) y (by linarith)
+    have h12 := y5 x (-w) (-y) (by linarith)
+    have h13 := y5 (-x) w y (by linarith)
+    have h14 := y5 (-x) w (-y) (by linarith)
+    have h15 := y5 (-x) (-w) y (by linarith)
+    have h16 := y5 (-x) (-w) (-y) (by linarith)
     linarith
   obtain ⟨w', x', y', hpw', hlt⟩ := hex
-  have hnorm : 4 * (uConj w' x' y' z u0 v0 c0) ^ 2 + 4 * (vConj w' x' y' z u0 v0 c0) ^ 2 +
-      3 * (cConj w' x' y' z u0 v0 c0) ^ 2 = ((d * p ^ 2 : ℕ) : ℤ) := by
-    rw [conj_norm, hpw', hbase]
+  have hnorm : 4 * (z6 w' x' y' z u0 v0 c0) ^ 2 + 4 * (z7 w' x' y' z u0 v0 c0) ^ 2 +
+      3 * (z39 w' x' y' z u0 v0 c0) ^ 2 = ((d * p ^ 2 : ℕ) : ℤ) := by
+    rw [z38, hpw', hbase]
     push_cast
     ring
-  have h3u : 3 ∣ uConj w' x' y' z u0 v0 c0 :=
-    three_dvd_uConj_of_mod_three_eq_one h3u0 hpw' (by omega)
-  exact exists_ab_of_uvc_int hN8 hN3 hnorm (Or.inl ⟨h3u, hlt⟩)
+  have h3u : 3 ∣ z6 w' x' y' z u0 v0 c0 :=
+    z12 y12 hpw' (by omega)
+  exact z18 hN8 hN3 hnorm (Or.inl ⟨h3u, hlt⟩)
 
-lemma exceptional_base_uvc {d : ℕ}
+lemma z27 {d : ℕ}
     (hd : d ∈ ({7, 31, 103, 439, 871, 1615, 1879, 1951} : Finset ℕ)) :
     d % 24 = 7 ∧ ∃ u0 v0 c0 : ℤ, 3 ∣ u0 ∧ u0 ^ 2 < v0 ^ 2 ∧
       4 * u0 ^ 2 + 4 * v0 ^ 2 + 3 * c0 ^ 2 = (d : ℤ) := by
@@ -326,7 +326,7 @@ lemma exceptional_base_uvc {d : ℕ}
 
 
 /-- A symmetric 3x3 integer matrix [[a, d, e], [d, b, f], [e, f, c]]. -/
-structure Sym3 where
+structure z4 where
   a : ℤ
   b : ℤ
   c : ℤ
@@ -335,7 +335,7 @@ structure Sym3 where
   f : ℤ
 
 /-- A 3x3 integer matrix. -/
-structure Mat3 where
+structure z5 where
   m11 : ℤ
   m12 : ℤ
   m13 : ℤ
@@ -346,22 +346,22 @@ structure Mat3 where
   m32 : ℤ
   m33 : ℤ
 
-def Sym3.eval (G : Sym3) (x y z : ℤ) : ℤ :=
+def z4.i (G : z4) (x y z : ℤ) : ℤ :=
   G.a * x ^ 2 + G.b * y ^ 2 + G.c * z ^ 2 +
     2 * G.d * x * y + 2 * G.e * x * z + 2 * G.f * y * z
 
-def Sym3.det (G : Sym3) : ℤ :=
+def z4.j (G : z4) : ℤ :=
   G.a * G.b * G.c + 2 * G.d * G.e * G.f - G.a * G.f ^ 2 - G.b * G.e ^ 2 - G.c * G.d ^ 2
 
-def Sym3.posDef (G : Sym3) : Prop :=
-  0 < G.a ∧ 0 < G.a * G.b - G.d ^ 2 ∧ 0 < G.det
+def z4.z91 (G : z4) : Prop :=
+  0 < G.a ∧ 0 < G.a * G.b - G.d ^ 2 ∧ 0 < G.j
 
-def Mat3.det (M : Mat3) : ℤ :=
+def z5.j (M : z5) : ℤ :=
   M.m11 * (M.m22 * M.m33 - M.m23 * M.m32) -
   M.m12 * (M.m21 * M.m33 - M.m23 * M.m31) +
   M.m13 * (M.m21 * M.m32 - M.m22 * M.m31)
 
-def Mat3.mul (A B : Mat3) : Mat3 where
+def z5.mul (A B : z5) : z5 where
   m11 := A.m11 * B.m11 + A.m12 * B.m21 + A.m13 * B.m31
   m12 := A.m11 * B.m12 + A.m12 * B.m22 + A.m13 * B.m32
   m13 := A.m11 * B.m13 + A.m12 * B.m23 + A.m13 * B.m33
@@ -372,60 +372,60 @@ def Mat3.mul (A B : Mat3) : Mat3 where
   m32 := A.m31 * B.m12 + A.m32 * B.m22 + A.m33 * B.m32
   m33 := A.m31 * B.m13 + A.m32 * B.m23 + A.m33 * B.m33
 
-def Sym3.bilin (G : Sym3) (x1 y1 z1 x2 y2 z2 : ℤ) : ℤ :=
+def z4.o (G : z4) (x1 y1 z1 x2 y2 z2 : ℤ) : ℤ :=
   G.a * x1 * x2 + G.b * y1 * y2 + G.c * z1 * z2 +
     G.d * (x1 * y2 + y1 * x2) + G.e * (x1 * z2 + z1 * x2) + G.f * (y1 * z2 + z1 * y2)
 
-def Sym3.conj (G : Sym3) (M : Mat3) : Sym3 where
-  a := G.eval M.m11 M.m21 M.m31
-  b := G.eval M.m12 M.m22 M.m32
-  c := G.eval M.m13 M.m23 M.m33
-  d := G.bilin M.m11 M.m21 M.m31 M.m12 M.m22 M.m32
-  e := G.bilin M.m11 M.m21 M.m31 M.m13 M.m23 M.m33
-  f := G.bilin M.m12 M.m22 M.m32 M.m13 M.m23 M.m33
+def z4.l (G : z4) (M : z5) : z4 where
+  a := G.i M.m11 M.m21 M.m31
+  b := G.i M.m12 M.m22 M.m32
+  c := G.i M.m13 M.m23 M.m33
+  d := G.o M.m11 M.m21 M.m31 M.m12 M.m22 M.m32
+  e := G.o M.m11 M.m21 M.m31 M.m13 M.m23 M.m33
+  f := G.o M.m12 M.m22 M.m32 M.m13 M.m23 M.m33
 
-lemma Mat3.det_mul (A B : Mat3) : (A.mul B).det = A.det * B.det := by
-  unfold Mat3.mul Mat3.det
+lemma z5.det_mul (A B : z5) : (A.mul B).j = A.j * B.j := by
+  unfold z5.mul z5.j
   ring
 
-lemma Sym3.eval_conj (G : Sym3) (M : Mat3) (x y z : ℤ) :
-    (G.conj M).eval x y z =
-      G.eval (M.m11 * x + M.m12 * y + M.m13 * z)
+lemma z4.eval_conj (G : z4) (M : z5) (x y z : ℤ) :
+    (G.l M).i x y z =
+      G.i (M.m11 * x + M.m12 * y + M.m13 * z)
              (M.m21 * x + M.m22 * y + M.m23 * z)
              (M.m31 * x + M.m32 * y + M.m33 * z) := by
-  unfold Sym3.conj Sym3.eval Sym3.bilin
+  unfold z4.l z4.i z4.o
   ring
 
-lemma Sym3.det_conj (G : Sym3) (M : Mat3) : (G.conj M).det = M.det ^ 2 * G.det := by
-  unfold Sym3.conj Sym3.det Sym3.eval Sym3.bilin Mat3.det
+lemma z4.det_conj (G : z4) (M : z5) : (G.l M).j = M.j ^ 2 * G.j := by
+  unfold z4.l z4.j z4.i z4.o z5.j
   ring
 
-lemma Sym3.conj_mul (G : Sym3) (A B : Mat3) : (G.conj A).conj B = G.conj (A.mul B) := by
+lemma z4.conj_mul (G : z4) (A B : z5) : (G.l A).l B = G.l (A.mul B) := by
   cases G; cases A; cases B
-  simp only [Sym3.conj, Sym3.eval, Sym3.bilin, Mat3.mul, Sym3.mk.injEq]
+  simp only [z4.l, z4.i, z4.o, z5.mul, z4.mk.injEq]
   refine ⟨by ring, by ring, by ring, by ring, by ring, by ring⟩
 
-lemma Sym3.eval_pos {G : Sym3} (hG : G.posDef) {x y z : ℤ}
-    (hne : x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0) : 0 < G.eval x y z := by
-  obtain ⟨ha, hab, hdet⟩ := hG
-  have hid : G.a * (G.a * G.b - G.d ^ 2) * G.eval x y z =
+lemma z4.eval_pos {G : z4} (hG : G.z91) {x y z : ℤ}
+    (hne : x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0) : 0 < G.i x y z := by
+  obtain ⟨ha, hab, y13⟩ := hG
+  have hid : G.a * (G.a * G.b - G.d ^ 2) * G.i x y z =
       (G.a * G.b - G.d ^ 2) * (G.a * x + G.d * y + G.e * z) ^ 2 +
       ((G.a * G.b - G.d ^ 2) * y + (G.a * G.f - G.d * G.e) * z) ^ 2 +
-      G.a * G.det * z ^ 2 := by
-    unfold Sym3.eval Sym3.det
+      G.a * G.j * z ^ 2 := by
+    unfold z4.i z4.j
     ring
-  have hnonneg : 0 ≤ G.a * (G.a * G.b - G.d ^ 2) * G.eval x y z := by
+  have hnonneg : 0 ≤ G.a * (G.a * G.b - G.d ^ 2) * G.i x y z := by
     rw [hid]
     positivity
   have hpos_coef : 0 < G.a * (G.a * G.b - G.d ^ 2) := mul_pos ha hab
   by_contra hle
   push Not at hle
-  have h0 : G.a * (G.a * G.b - G.d ^ 2) * G.eval x y z = 0 := by nlinarith
+  have h0 : G.a * (G.a * G.b - G.d ^ 2) * G.i x y z = 0 := by nlinarith
   rw [hid] at h0
   have hz : z = 0 := by
     have t1 : 0 ≤ (G.a * G.b - G.d ^ 2) * (G.a * x + G.d * y + G.e * z) ^ 2 := by positivity
     have t2 : 0 ≤ ((G.a * G.b - G.d ^ 2) * y + (G.a * G.f - G.d * G.e) * z) ^ 2 := by positivity
-    have t3 : 0 < G.a * G.det := mul_pos ha hdet
+    have t3 : 0 < G.a * G.j := mul_pos ha y13
     nlinarith
   subst hz
   simp only [mul_zero, add_zero, zero_pow (by norm_num : 2 ≠ 0)] at h0
@@ -443,54 +443,54 @@ lemma Sym3.eval_pos {G : Sym3} (hG : G.posDef) {x y z : ℤ}
   subst hx
   rcases hne with h | h | h <;> exact h rfl
 
-lemma Sym3.posDef_conj {G : Sym3} (hG : G.posDef) {M : Mat3} (hM : M.det ^ 2 = 1) :
-    (G.conj M).posDef := by
-  have hMne : M.det ≠ 0 := by intro h; rw [h] at hM; norm_num at hM
-  have hpos_eval : ∀ x y z : ℤ, (x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0) → 0 < (G.conj M).eval x y z := by
+lemma z4.posDef_conj {G : z4} (hG : G.z91) {M : z5} (hM : M.j ^ 2 = 1) :
+    (G.l M).z91 := by
+  have hMne : M.j ≠ 0 := by intro h; rw [h] at hM; norm_num at hM
+  have y17 : ∀ x y z : ℤ, (x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0) → 0 < (G.l M).i x y z := by
     intro x y z hne
-    rw [Sym3.eval_conj]
-    apply Sym3.eval_pos hG
+    rw [z4.eval_conj]
+    apply z4.eval_pos hG
     by_contra h0
     push Not at h0
     obtain ⟨h1, h2, h3⟩ := h0
-    have hx : M.det * x = 0 := by
-      unfold Mat3.det
+    have hx : M.j * x = 0 := by
+      unfold z5.j
       linear_combination (M.m22 * M.m33 - M.m23 * M.m32) * h1 -
         (M.m12 * M.m33 - M.m13 * M.m32) * h2 + (M.m12 * M.m23 - M.m13 * M.m22) * h3
-    have hy : M.det * y = 0 := by
-      unfold Mat3.det
+    have hy : M.j * y = 0 := by
+      unfold z5.j
       linear_combination -(M.m21 * M.m33 - M.m23 * M.m31) * h1 +
         (M.m11 * M.m33 - M.m13 * M.m31) * h2 - (M.m11 * M.m23 - M.m13 * M.m21) * h3
-    have hz : M.det * z = 0 := by
-      unfold Mat3.det
+    have hz : M.j * z = 0 := by
+      unfold z5.j
       linear_combination (M.m21 * M.m32 - M.m22 * M.m31) * h1 -
         (M.m11 * M.m32 - M.m12 * M.m31) * h2 + (M.m11 * M.m22 - M.m12 * M.m21) * h3
     rcases hne with h | h | h
     · exact h ((mul_eq_zero.mp hx).resolve_left hMne)
     · exact h ((mul_eq_zero.mp hy).resolve_left hMne)
     · exact h ((mul_eq_zero.mp hz).resolve_left hMne)
-  have ha : 0 < (G.conj M).a := by
-    have := hpos_eval 1 0 0 (Or.inl one_ne_zero)
-    unfold Sym3.eval at this
+  have ha : 0 < (G.l M).a := by
+    have := y17 1 0 0 (Or.inl one_ne_zero)
+    unfold z4.i at this
     linarith
-  have hab : 0 < (G.conj M).a * (G.conj M).b - (G.conj M).d ^ 2 := by
-    have := hpos_eval (-(G.conj M).d) (G.conj M).a 0 (Or.inr (Or.inl (ne_of_gt ha)))
-    have hcalc : (G.conj M).eval (-(G.conj M).d) (G.conj M).a 0 =
-        (G.conj M).a * ((G.conj M).a * (G.conj M).b - (G.conj M).d ^ 2) := by
-      unfold Sym3.eval; ring
+  have hab : 0 < (G.l M).a * (G.l M).b - (G.l M).d ^ 2 := by
+    have := y17 (-(G.l M).d) (G.l M).a 0 (Or.inr (Or.inl (ne_of_gt ha)))
+    have hcalc : (G.l M).i (-(G.l M).d) (G.l M).a 0 =
+        (G.l M).a * ((G.l M).a * (G.l M).b - (G.l M).d ^ 2) := by
+      unfold z4.i; ring
     rw [hcalc] at this
     nlinarith
-  have hdet : 0 < (G.conj M).det := by
-    rw [Sym3.det_conj, hM, one_mul]
+  have y13 : 0 < (G.l M).j := by
+    rw [z4.det_conj, hM, one_mul]
     exact hG.2.2
-  exact ⟨ha, hab, hdet⟩
+  exact ⟨ha, hab, y13⟩
 
-/-- Key adjugate identity: if M^T G M = diag(1, 1, 3) and det(M)^2 = 1,
+/-- Key adjugate identity: if M^T G M = diag(1, 1, 3) and j(M)^2 = 1,
 then 3 * m31^2 + 3 * m32^2 + m33^2 = G.a * G.b - G.d^2. -/
-lemma diag113_adjugate {G : Sym3} {M : Mat3} (hM : M.det ^ 2 = 1)
-    (hconj : G.conj M = ⟨1, 1, 3, 0, 0, 0⟩) :
+lemma z32 {G : z4} {M : z5} (hM : M.j ^ 2 = 1)
+    (hconj : G.l M = ⟨1, 1, 3, 0, 0, 0⟩) :
     3 * M.m31 ^ 2 + 3 * M.m32 ^ 2 + M.m33 ^ 2 = G.a * G.b - G.d ^ 2 := by
-  let A : Mat3 := {
+  let A : z5 := {
     m11 := M.m22 * M.m33 - M.m23 * M.m32
     m12 := -(M.m12 * M.m33 - M.m13 * M.m32)
     m13 := M.m12 * M.m23 - M.m13 * M.m22
@@ -501,44 +501,44 @@ lemma diag113_adjugate {G : Sym3} {M : Mat3} (hM : M.det ^ 2 = 1)
     m32 := -(M.m11 * M.m32 - M.m12 * M.m31)
     m33 := M.m11 * M.m22 - M.m12 * M.m21
   }
-  have hMA : M.mul A = ⟨M.det, 0, 0, 0, M.det, 0, 0, 0, M.det⟩ := by
-    simp only [Mat3.mul, Mat3.det, A, Mat3.mk.injEq]
+  have hMA : M.mul A = ⟨M.j, 0, 0, 0, M.j, 0, 0, 0, M.j⟩ := by
+    simp only [z5.mul, z5.j, A, z5.mk.injEq]
     refine ⟨by ring, by ring, by ring, by ring, by ring, by ring, by ring, by ring, by ring⟩
-  have h1 : (G.conj M).conj A = G.conj (M.mul A) := Sym3.conj_mul G M A
+  have h1 : (G.l M).l A = G.l (M.mul A) := z4.conj_mul G M A
   rw [hconj, hMA] at h1
-  have hGa : (⟨1, 1, 3, 0, 0, 0⟩ : Sym3).conj A = ⟨M.det ^ 2 * G.a, M.det ^ 2 * G.b,
-      M.det ^ 2 * G.c, M.det ^ 2 * G.d, M.det ^ 2 * G.e, M.det ^ 2 * G.f⟩ := by
+  have hGa : (⟨1, 1, 3, 0, 0, 0⟩ : z4).l A = ⟨M.j ^ 2 * G.a, M.j ^ 2 * G.b,
+      M.j ^ 2 * G.c, M.j ^ 2 * G.d, M.j ^ 2 * G.e, M.j ^ 2 * G.f⟩ := by
     rw [h1]
-    simp only [Sym3.conj, Sym3.eval, Sym3.bilin, Sym3.mk.injEq]
+    simp only [z4.l, z4.i, z4.o, z4.mk.injEq]
     refine ⟨by ring, by ring, by ring, by ring, by ring, by ring⟩
   rw [hM, one_mul, one_mul, one_mul, one_mul, one_mul, one_mul] at hGa
   have ha : G.a = A.m11 ^ 2 + A.m21 ^ 2 + 3 * A.m31 ^ 2 := by
-    have h := congrArg Sym3.a hGa.symm
-    dsimp [Sym3.conj, Sym3.eval] at h
+    have h := congrArg z4.a hGa.symm
+    dsimp [z4.l, z4.i] at h
     linarith
   have hb : G.b = A.m12 ^ 2 + A.m22 ^ 2 + 3 * A.m32 ^ 2 := by
-    have h := congrArg Sym3.b hGa.symm
-    dsimp [Sym3.conj, Sym3.eval] at h
+    have h := congrArg z4.b hGa.symm
+    dsimp [z4.l, z4.i] at h
     linarith
   have hd : G.d = A.m11 * A.m12 + A.m21 * A.m22 + 3 * A.m31 * A.m32 := by
-    have h := congrArg Sym3.d hGa.symm
-    dsimp [Sym3.conj, Sym3.bilin] at h
+    have h := congrArg z4.d hGa.symm
+    dsimp [z4.l, z4.o] at h
     linarith
   rw [ha, hb, hd]
   have hid : (A.m11 ^ 2 + A.m21 ^ 2 + 3 * A.m31 ^ 2) * (A.m12 ^ 2 + A.m22 ^ 2 + 3 * A.m32 ^ 2) -
       (A.m11 * A.m12 + A.m21 * A.m22 + 3 * A.m31 * A.m32) ^ 2 =
-      M.det ^ 2 * (3 * M.m31 ^ 2 + 3 * M.m32 ^ 2 + M.m33 ^ 2) := by
-    simp only [A, Mat3.det]
+      M.j ^ 2 * (3 * M.m31 ^ 2 + 3 * M.m32 ^ 2 + M.m33 ^ 2) := by
+    simp only [A, z5.j]
     ring
   rw [hid, hM, one_mul]
 
 /-- Nearest-integer reduction: for a > 0 and any b : ℤ, there exists k : ℤ with |2*(b + k*a)| ≤ a. -/
-lemma exists_nearest_mul {a : ℤ} (ha : 0 < a) (b : ℤ) :
+lemma z20 {a : ℤ} (ha : 0 < a) (b : ℤ) :
     ∃ k : ℤ, 4 * (b + k * a) ^ 2 ≤ a ^ 2 := by
   let r := b % a
   have hr0 : 0 ≤ r := Int.emod_nonneg b (ne_of_gt ha)
   have hrl : r < a := Int.emod_lt_of_pos b ha
-  have hdiv : a * (b / a) + r = b := Int.mul_ediv_add_emod b a
+  have y9 : a * (b / a) + r = b := Int.mul_ediv_add_emod b a
   by_cases h2 : 2 * r ≤ a
   · refine ⟨-(b / a), ?_⟩
     have hval : b + (-(b / a)) * a = r := by linarith
@@ -551,7 +551,7 @@ lemma exists_nearest_mul {a : ℤ} (ha : 0 < a) (b : ℤ) :
 
 /-- Lagrange binary reduction: any positive definite integer binary form A*x^2 + 2*B*x*y + C*y^2
 with D = A*C - B^2 > 0 is SL2(ℤ)-equivalent to one with 3*A'^2 ≤ 4*D and 2*|B'| ≤ A' ≤ C'. -/
-lemma binary_reduce (n : ℕ) :
+lemma z28 (n : ℕ) :
     ∀ A B C : ℤ, A.toNat ≤ n → 0 < A → 0 < A * C - B ^ 2 →
       ∃ p q r s : ℤ, p * s - q * r = 1 ∧
         let A' := A * p ^ 2 + 2 * B * p * r + C * r ^ 2
@@ -564,7 +564,7 @@ lemma binary_reduce (n : ℕ) :
     omega
   | succ n ih =>
     intro A B C hn hA hD
-    obtain ⟨k, hk⟩ := exists_nearest_mul hA B
+    obtain ⟨k, hk⟩ := z20 hA B
     let B1 := B + k * A
     let C1 := A * k ^ 2 + 2 * B * k + C
     have hD1 : A * C1 - B1 ^ 2 = A * C - B ^ 2 := by dsimp [B1, C1]; ring
@@ -582,12 +582,12 @@ lemma binary_reduce (n : ℕ) :
       · ring
     · have hlt : C1 < A := by omega
       have hC1n : C1.toNat ≤ n := by omega
-      obtain ⟨p, q, r, s, hdet, hA', hB', hAC', hD'⟩ := ih C1 (-B1) A hC1n hC1pos (by linarith)
+      obtain ⟨p, q, r, s, y13, hA', hB', hAC', hD'⟩ := ih C1 (-B1) A hC1n hC1pos (by linarith)
       -- Compose [[1, k], [0, 1]] * [[0, -1], [1, 0]] * [[p, q], [r, s]]
       -- Wait: [[1, k], [0, 1]] * [[0, -1], [1, 0]] = [[k, -1], [1, 0]]
       -- Product with [[p, q], [r, s]]:
       -- p0 = k*p - r, q0 = k*q - s, r0 = p, s0 = q
-      refine ⟨k * p - r, k * q - s, p, q, by linear_combination hdet, ?_⟩
+      refine ⟨k * p - r, k * q - s, p, q, by linear_combination y13, ?_⟩
       -- reduced binary form for G2.b, G2.f, G2.c ⊢
       have e1 : A * (k * p - r) ^ 2 + 2 * B * (k * p - r) * p + C * p ^ 2 =
           C1 * p ^ 2 + 2 * (-B1) * p * r + A * r ^ 2 := by dsimp [B1, C1]; ring
@@ -599,8 +599,8 @@ lemma binary_reduce (n : ℕ) :
       exact ⟨hA', hB', hAC', by linarith⟩
 
 /-- Any primitive vector (x, y, z) ∈ ℤ^3 extends to a matrix M ∈ SL3(ℤ) with first column (x, y, z). -/
-lemma extend_primitive_vec {x y z : ℤ} (hgcd : Int.gcd x (Int.gcd y z) = 1) :
-    ∃ M : Mat3, M.m11 = x ∧ M.m21 = y ∧ M.m31 = z ∧ M.det = 1 := by
+lemma z15 {x y z : ℤ} (hgcd : Int.gcd x (Int.gcd y z) = 1) :
+    ∃ M : z5, M.m11 = x ∧ M.m21 = y ∧ M.m31 = z ∧ M.j = 1 := by
   let g : ℕ := Int.gcd y z
   by_cases hg0 : g = 0
   · have hy0 : y = 0 := Int.gcd_eq_zero_iff.mp hg0 |>.1
@@ -608,8 +608,8 @@ lemma extend_primitive_vec {x y z : ℤ} (hgcd : Int.gcd x (Int.gcd y z) = 1) :
     have hx1 : x.natAbs = 1 := by simpa [g, hg0] using hgcd
     have hxpm : x = 1 ∨ x = -1 := by omega
     rcases hxpm with rfl | rfl
-    · exact ⟨⟨1, 0, 0, 0, 1, 0, 0, 0, 1⟩, rfl, hy0.symm, hz0.symm, by unfold Mat3.det; ring⟩
-    · exact ⟨⟨-1, 0, 0, 0, -1, 0, 0, 0, 1⟩, rfl, hy0.symm, hz0.symm, by unfold Mat3.det; ring⟩
+    · exact ⟨⟨1, 0, 0, 0, 1, 0, 0, 0, 1⟩, rfl, hy0.symm, hz0.symm, by unfold z5.j; ring⟩
+    · exact ⟨⟨-1, 0, 0, 0, -1, 0, 0, 0, 1⟩, rfl, hy0.symm, hz0.symm, by unfold z5.j; ring⟩
   · have hgpos : (0 : ℤ) < g := by omega
     have hgy : (g : ℤ) ∣ y := Int.gcd_dvd_left y z
     have hgz : (g : ℤ) ∣ z := Int.gcd_dvd_right y z
@@ -636,10 +636,10 @@ lemma extend_primitive_vec {x y z : ℤ} (hgcd : Int.gcd x (Int.gcd y z) = 1) :
     -- [ x,  -v,    0  ]
     -- [ y,  u*y', -t  ]
     -- [ z,  u*z',  s  ]
-    -- Check det:
+    -- Check j:
     -- x*(u*y'*s + u*z'*t) + v*(y*s + z*t) = x*u*(y'*s + z'*t) + v*g = x*u + v*g = 1!
     refine ⟨⟨x, -v, 0, y, u * y', -t, z, u * z', s⟩, rfl, rfl, rfl, ?_⟩
-    unfold Mat3.det
+    unfold z5.j
     calc
       x * (u * y' * s - -t * (u * z')) - -v * (y * s - -t * z) + 0 * (y * (u * z') - u * y' * z)
         = x * u * (y' * s + z' * t) + v * (y * s + z * t) := by ring
@@ -647,22 +647,22 @@ lemma extend_primitive_vec {x y z : ℤ} (hgcd : Int.gcd x (Int.gcd y z) = 1) :
       _ = x * u + (g : ℤ) * v := by ring
       _ = 1 := hbez2.symm
 
-/-- Helper: if G' has positive definite det = 3 and G'.a = a is minimal among nonzero vectors, then a = 1. -/
-lemma det3_min_eq_one {G' : Sym3} {a : ℕ} (ha_pos : 0 < a) (hG'pos : G'.posDef)
-    (hG'det : G'.det = 3) (hG'a : G'.a = (a : ℤ))
-    (hG'min : ∀ x y z : ℤ, (x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0) → (a : ℤ) ≤ G'.eval x y z) :
+/-- Helper: if G' has positive definite j = 3 and G'.a = a is minimal among nonzero vectors, then a = 1. -/
+lemma z36 {G' : z4} {a : ℕ} (ha_pos : 0 < a) (hG'pos : G'.z91)
+    (hG'det : G'.j = 3) (hG'a : G'.a = (a : ℤ))
+    (hG'min : ∀ x y z : ℤ, (x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0) → (a : ℤ) ≤ G'.i x y z) :
     a = 1 := by
   let A2 := G'.a * G'.b - G'.d ^ 2
   let B2 := G'.a * G'.f - G'.d * G'.e
   let C2 := G'.a * G'.c - G'.e ^ 2
   have hA2pos : 0 < A2 := hG'pos.2.1
   have hD2 : A2 * C2 - B2 ^ 2 = 3 * (a : ℤ) := by
-    have hschur : A2 * C2 - B2 ^ 2 = G'.a * G'.det := by
-      dsimp [A2, B2, C2, Sym3.det]; ring
+    have hschur : A2 * C2 - B2 ^ 2 = G'.a * G'.j := by
+      dsimp [A2, B2, C2, z4.j]; ring
     rw [hschur, hG'a, hG'det]
     ring
   obtain ⟨p, q, r, s, hdet2, hA2', hB2', hAC2', hD2'⟩ :=
-    binary_reduce A2.toNat A2 B2 C2 le_rfl hA2pos (by omega)
+    z28 A2.toNat A2 B2 C2 le_rfl hA2pos (by omega)
   set u := A2 * p ^ 2 + 2 * B2 * p * r + C2 * r ^ 2
   set v_b := A2 * p * q + B2 * (p * s + q * r) + C2 * r * s
   set w_c := A2 * q ^ 2 + 2 * B2 * q * s + C2 * s ^ 2
@@ -677,15 +677,15 @@ lemma det3_min_eq_one {G' : Sym3} {a : ℕ} (ha_pos : 0 < a) (hG'pos : G'.posDef
     obtain ⟨rfl, rfl⟩ := h0
     ring_nf at hdet2
     omega
-  obtain ⟨x, hx⟩ := exists_nearest_mul (show (0 : ℤ) < a by omega) (G'.d * p + G'.e * r)
-  have hv_min : (a : ℤ) ≤ G'.eval x p r := hG'min x p r (by tauto)
-  have hv_id : (a : ℤ) * G'.eval x p r = u + (G'.d * p + G'.e * r + x * (a : ℤ)) ^ 2 := by
+  obtain ⟨x, hx⟩ := z20 (show (0 : ℤ) < a by omega) (G'.d * p + G'.e * r)
+  have hv_min : (a : ℤ) ≤ G'.i x p r := hG'min x p r (by tauto)
+  have hv_id : (a : ℤ) * G'.i x p r = u + (G'.d * p + G'.e * r + x * (a : ℤ)) ^ 2 := by
     rw [← hG'a]
-    dsimp [u, A2, B2, C2, Sym3.eval]
+    dsimp [u, A2, B2, C2, z4.i]
     ring
   have ha_z : (0 : ℤ) < (a : ℤ) := by omega
   have h3a2 : 3 * (a : ℤ) ^ 2 ≤ 4 * u := by
-    have h1 : (a : ℤ) ^ 2 ≤ (a : ℤ) * G'.eval x p r := by nlinarith only [ha_z, hv_min]
+    have h1 : (a : ℤ) ^ 2 ≤ (a : ℤ) * G'.i x p r := by nlinarith only [ha_z, hv_min]
     nlinarith only [h1, hv_id, hx]
   have h9a3 : 9 * (a : ℤ) ^ 3 ≤ 64 := by
     have h9a4 : 9 * (a : ℤ) ^ 4 ≤ 16 * u ^ 2 := by nlinarith only [h3a2, ha_z]
@@ -700,23 +700,23 @@ lemma det3_min_eq_one {G' : Sym3} {a : ℕ} (ha_pos : 0 < a) (hG'pos : G'.posDef
   omega
 
 /-- Any positive definite symmetric 3x3 integer matrix of determinant 3 represents 1. -/
-lemma det3_represents_one {G : Sym3} (hG : G.posDef) (hdet : G.det = 3) :
-    ∃ x y z : ℤ, G.eval x y z = 1 := by
-  have hex : ∃ n : ℕ, 0 < n ∧ ∃ x y z : ℤ, (x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0) ∧ G.eval x y z = (n : ℤ) := by
+lemma z30 {G : z4} (hG : G.z91) (y13 : G.j = 3) :
+    ∃ x y z : ℤ, G.i x y z = 1 := by
+  have hex : ∃ n : ℕ, 0 < n ∧ ∃ x y z : ℤ, (x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0) ∧ G.i x y z = (n : ℤ) := by
     refine ⟨G.a.toNat, ?_, 1, 0, 0, Or.inl one_ne_zero, ?_⟩
     · have := hG.1; omega
-    · unfold Sym3.eval; have := hG.1; omega
+    · unfold z4.i; have := hG.1; omega
   classical
   let a := Nat.find hex
   have ha_spec := Nat.find_spec hex
   have ha_pos : 0 < a := ha_spec.1
   obtain ⟨x0, y0, z0, hne0, heval0⟩ := ha_spec.2
-  have ha_min : ∀ x y z : ℤ, (x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0) → (a : ℤ) ≤ G.eval x y z := by
+  have ha_min : ∀ x y z : ℤ, (x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0) → (a : ℤ) ≤ G.i x y z := by
     intro x y z hne
-    have hpos := Sym3.eval_pos hG hne
+    have hpos := z4.eval_pos hG hne
     by_contra hlt
     push Not at hlt
-    have hm : (G.eval x y z).toNat < a := by omega
+    have hm : (G.i x y z).toNat < a := by omega
     have hfind := Nat.find_min hex hm
     apply hfind
     exact ⟨by omega, x, y, z, hne, by omega⟩
@@ -743,61 +743,61 @@ lemma det3_represents_one {G : Sym3} (hG : G.posDef) (hdet : G.det = 3) :
     obtain ⟨rfl, rfl, rfl⟩ := h0
     simp only [mul_zero] at hx1 hy1 hz1
     rcases hne0 with h | h | h <;> exact h (by assumption)
-  have heval_scale : G.eval x0 y0 z0 = (g : ℤ) ^ 2 * G.eval x1 y1 z1 := by
+  have y18 : G.i x0 y0 z0 = (g : ℤ) ^ 2 * G.i x1 y1 z1 := by
     rw [hx1, hy1, hz1]
-    unfold Sym3.eval
+    unfold z4.i
     ring
   have hg1 : g = 1 := by
     have hmin1 := ha_min x1 y1 z1 hne1
     have ha_z : (0 : ℤ) < (a : ℤ) := by omega
-    have ha_eq : G.eval x0 y0 z0 = (a : ℤ) := heval0
+    have ha_eq : G.i x0 y0 z0 = (a : ℤ) := heval0
     by_contra hne
     have h2 : (2 : ℤ) ≤ (g : ℤ) := by omega
     have h4 : (4 : ℤ) ≤ (g : ℤ) ^ 2 := by nlinarith only [h2]
-    nlinarith only [heval_scale, hmin1, ha_z, ha_eq, h4]
+    nlinarith only [y18, hmin1, ha_z, ha_eq, h4]
   have hprim : Int.gcd x0 (Int.gcd y0 z0) = 1 := hg1
-  obtain ⟨P, hP1, hP2, hP3, hPdet⟩ := extend_primitive_vec hprim
-  have hG'pos : (G.conj P).posDef := Sym3.posDef_conj hG (by rw [hPdet]; norm_num)
-  have hG'det : (G.conj P).det = 3 := by
-    rw [Sym3.det_conj, hPdet, hdet]
+  obtain ⟨P, hP1, hP2, hP3, hPdet⟩ := z15 hprim
+  have hG'pos : (G.l P).z91 := z4.posDef_conj hG (by rw [hPdet]; norm_num)
+  have hG'det : (G.l P).j = 3 := by
+    rw [z4.det_conj, hPdet, y13]
     norm_num
-  have hG'a : (G.conj P).a = (a : ℤ) := by
-    dsimp [Sym3.conj]
+  have hG'a : (G.l P).a = (a : ℤ) := by
+    dsimp [z4.l]
     rw [hP1, hP2, hP3]
     exact heval0
-  have hG'min : ∀ x y z : ℤ, (x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0) → (a : ℤ) ≤ (G.conj P).eval x y z := by
+  have hG'min : ∀ x y z : ℤ, (x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0) → (a : ℤ) ≤ (G.l P).i x y z := by
     intro x y z hne
-    rw [Sym3.eval_conj]
+    rw [z4.eval_conj]
     apply ha_min
     by_contra h0
     push Not at h0
     obtain ⟨h1, h2, h3⟩ := h0
-    have hPne : P.det ≠ 0 := by rw [hPdet]; norm_num
-    have hx : P.det * x = 0 := by
-      unfold Mat3.det
+    have hPne : P.j ≠ 0 := by rw [hPdet]; norm_num
+    have hx : P.j * x = 0 := by
+      unfold z5.j
       linear_combination (P.m22 * P.m33 - P.m23 * P.m32) * h1 -
         (P.m12 * P.m33 - P.m13 * P.m32) * h2 + (P.m12 * P.m23 - P.m13 * P.m22) * h3
-    have hy : P.det * y = 0 := by
-      unfold Mat3.det
+    have hy : P.j * y = 0 := by
+      unfold z5.j
       linear_combination -(P.m21 * P.m33 - P.m23 * P.m31) * h1 +
         (P.m11 * P.m33 - P.m13 * P.m31) * h2 - (P.m11 * P.m23 - P.m13 * P.m21) * h3
-    have hz : P.det * z = 0 := by
-      unfold Mat3.det
+    have hz : P.j * z = 0 := by
+      unfold z5.j
       linear_combination (P.m21 * P.m32 - P.m22 * P.m31) * h1 -
         (P.m11 * P.m32 - P.m12 * P.m31) * h2 + (P.m11 * P.m22 - P.m12 * P.m21) * h3
     rcases hne with h | h | h
     · exact h ((mul_eq_zero.mp hx).resolve_left hPne)
     · exact h ((mul_eq_zero.mp hy).resolve_left hPne)
     · exact h ((mul_eq_zero.mp hz).resolve_left hPne)
-  have ha1 : a = 1 := det3_min_eq_one ha_pos hG'pos hG'det hG'a hG'min
-  have heval1 : G.eval x0 y0 z0 = 1 := by
-    change G.eval x0 y0 z0 = (a : ℤ) at heval0
+  have ha1 : a = 1 := z36 ha_pos hG'pos hG'det hG'a hG'min
+  have heval1 : G.i x0 y0 z0 = 1 := by
+    change G.i x0 y0 z0 = (a : ℤ) at heval0
     rw [heval0, ha1]
     norm_num
   exact ⟨x0, y0, z0, heval1⟩
 
 /-- The form x^2 + 2*y^2 + 2*y*z + 2*z^2 never represents 5 mod 8. -/
-lemma form122_ne_five_mod_eight (x y z : ℤ) :
+lemma z21 (x y z : ℤ) :
     (x ^ 2 + 2 * y ^ 2 + 2 * y * z + 2 * z ^ 2) % 8 ≠ 5 := by
   have hx : x ^ 2 % 8 = (x % 4) ^ 2 % 8 := by
     have h := Int.mul_ediv_add_emod x 4
@@ -825,10 +825,10 @@ lemma form122_ne_five_mod_eight (x y z : ℤ) :
 
 /-- Main classification: every positive definite symmetric 3x3 integer matrix G of determinant 3
 with G.a % 8 = 5 is GL3(ℤ)-equivalent to diag(1, 1, 3), hence G.a * G.b - G.d^2 = 3*X^2 + 3*Y^2 + Z^2. -/
-lemma det3_adj_rep {G : Sym3} (hG : G.posDef) (hdet : G.det = 3) (ha5 : G.a % 8 = 5) :
+lemma z31 {G : z4} (hG : G.z91) (y13 : G.j = 3) (ha5 : G.a % 8 = 5) :
     ∃ X Y Z : ℤ, 3 * X ^ 2 + 3 * Y ^ 2 + Z ^ 2 = G.a * G.b - G.d ^ 2 := by
-  obtain ⟨x0, y0, z0, heval0⟩ := det3_represents_one hG hdet
-  -- (x0, y0, z0) is automatically primitive since G.eval x0 y0 z0 = 1
+  obtain ⟨x0, y0, z0, heval0⟩ := z30 hG y13
+  -- (x0, y0, z0) is automatically primitive since G.i x0 y0 z0 = 1
   have hprim : Int.gcd x0 (Int.gcd y0 z0) = 1 := by
     let g := Int.gcd x0 (Int.gcd y0 z0)
     have hgx : (g : ℤ) ∣ x0 := Int.gcd_dvd_left x0 (Int.gcd y0 z0 : ℤ)
@@ -838,49 +838,49 @@ lemma det3_adj_rep {G : Sym3} (hG : G.posDef) (hdet : G.det = 3) (ha5 : G.a % 8 
     obtain ⟨x1, hx1⟩ := hgx
     obtain ⟨y1, hy1⟩ := hgy
     obtain ⟨z1, hz1⟩ := hgz
-    have h1 : (g : ℤ) ^ 2 * G.eval x1 y1 z1 = 1 := by
-      have : G.eval x0 y0 z0 = (g : ℤ) ^ 2 * G.eval x1 y1 z1 := by
-        rw [hx1, hy1, hz1]; unfold Sym3.eval; ring
+    have h1 : (g : ℤ) ^ 2 * G.i x1 y1 z1 = 1 := by
+      have : G.i x0 y0 z0 = (g : ℤ) ^ 2 * G.i x1 y1 z1 := by
+        rw [hx1, hy1, hz1]; unfold z4.i; ring
       linarith
     have hg2 : (g : ℤ) ^ 2 = 1 := by
-      have hdvd : (g : ℤ) ^ 2 ∣ 1 := ⟨G.eval x1 y1 z1, h1.symm⟩
+      have y10 : (g : ℤ) ^ 2 ∣ 1 := ⟨G.i x1 y1 z1, h1.symm⟩
       have hne0 : (g : ℤ) ^ 2 ≠ 0 := by intro h0; rw [h0, zero_mul] at h1; norm_num at h1
       have hpos : 0 < (g : ℤ) ^ 2 := lt_of_le_of_ne (sq_nonneg _) (Ne.symm hne0)
-      have hle : (g : ℤ) ^ 2 ≤ 1 := Int.le_of_dvd one_pos hdvd
+      have hle : (g : ℤ) ^ 2 ≤ 1 := Int.le_of_dvd one_pos y10
       omega
     nlinarith
-  obtain ⟨P1, hP1a, hP1b, hP1c, hP1det⟩ := extend_primitive_vec hprim
-  let G1 := G.conj P1
+  obtain ⟨P1, hP1a, hP1b, hP1c, hP1det⟩ := z15 hprim
+  let G1 := G.l P1
   have hG1a : G1.a = 1 := by
-    dsimp [G1, Sym3.conj]
+    dsimp [G1, z4.l]
     rw [hP1a, hP1b, hP1c]
     exact heval0
-  have hG1det : G1.det = 3 := by
+  have hG1det : G1.j = 3 := by
     dsimp [G1]
-    rw [Sym3.det_conj, hP1det, hdet]
+    rw [z4.det_conj, hP1det, y13]
     norm_num
-  have hG1pos : G1.posDef := Sym3.posDef_conj hG (by rw [hP1det]; norm_num)
+  have hG1pos : G1.z91 := z4.posDef_conj hG (by rw [hP1det]; norm_num)
   -- Shear to eliminate G1.d and G1.e
-  let P2 : Mat3 := ⟨1, -G1.d, -G1.e, 0, 1, 0, 0, 0, 1⟩
-  have hP2det : P2.det = 1 := by unfold Mat3.det P2; ring
-  let G2 := G1.conj P2
-  have hG2a : G2.a = 1 := by dsimp [G2, P2, Sym3.conj, Sym3.eval]; rw [hG1a]; ring
-  have hG2d : G2.d = 0 := by dsimp [G2, P2, Sym3.conj, Sym3.bilin]; rw [hG1a]; ring
-  have hG2e : G2.e = 0 := by dsimp [G2, P2, Sym3.conj, Sym3.bilin]; rw [hG1a]; ring
-  have hG2det : G2.det = 3 := by
-    dsimp [G2]; rw [Sym3.det_conj, hP2det, hG1det]; norm_num
-  have hG2pos : G2.posDef := Sym3.posDef_conj hG1pos (by rw [hP2det]; norm_num)
+  let P2 : z5 := ⟨1, -G1.d, -G1.e, 0, 1, 0, 0, 0, 1⟩
+  have hP2det : P2.j = 1 := by unfold z5.j P2; ring
+  let G2 := G1.l P2
+  have y6 : G2.a = 1 := by dsimp [G2, P2, z4.l, z4.i]; rw [hG1a]; ring
+  have y7 : G2.d = 0 := by dsimp [G2, P2, z4.l, z4.o]; rw [hG1a]; ring
+  have y8 : G2.e = 0 := by dsimp [G2, P2, z4.l, z4.o]; rw [hG1a]; ring
+  have hG2det : G2.j = 3 := by
+    dsimp [G2]; rw [z4.det_conj, hP2det, hG1det]; norm_num
+  have hG2pos : G2.z91 := z4.posDef_conj hG1pos (by rw [hP2det]; norm_num)
   have hBdet : G2.b * G2.c - G2.f ^ 2 = 3 := by
-    have : G2.det = G2.a * (G2.b * G2.c - G2.f ^ 2) := by
-      unfold Sym3.det; rw [hG2d, hG2e]; ring
-    rw [hG2a, one_mul] at this
+    have : G2.j = G2.a * (G2.b * G2.c - G2.f ^ 2) := by
+      unfold z4.j; rw [y7, y8]; ring
+    rw [y6, one_mul] at this
     linarith
   have hG2b : 0 < G2.b := by
     have := hG2pos.2.1
-    rw [hG2a, hG2d] at this
+    rw [y6, y7] at this
     nlinarith
   obtain ⟨p, q, r, s, hdet2, hA', hB', hAC', hD'⟩ :=
-    binary_reduce G2.b.toNat G2.b G2.f G2.c le_rfl hG2b (by omega)
+    z28 G2.b.toNat G2.b G2.f G2.c le_rfl hG2b (by omega)
   -- reduced binary form for G2.b, G2.f, G2.c
   set A' := G2.b * p ^ 2 + 2 * G2.f * p * r + G2.c * r ^ 2
   set B' := G2.b * p * q + G2.f * (p * s + q * r) + G2.c * r * s
@@ -893,29 +893,29 @@ lemma det3_adj_rep {G : Sym3} (hG : G.posDef) (hdet : G.det = 3) (ha5 : G.a % 8 
   rcases hA'cases with hA1 | hA2
   · have hB0 : B' = 0 := by nlinarith only [hA1, hB']
     have hC3 : C' = 3 := by nlinarith only [hA1, hB0, hD3]
-    let P3 : Mat3 := ⟨1, 0, 0, 0, p, q, 0, r, s⟩
-    have hP3det : P3.det = 1 := by unfold Mat3.det P3; linear_combination hdet2
+    let P3 : z5 := ⟨1, 0, 0, 0, p, q, 0, r, s⟩
+    have hP3det : P3.j = 1 := by unfold z5.j P3; linear_combination hdet2
     let M := (P1.mul P2).mul P3
-    have hMdet : M.det ^ 2 = 1 := by
+    have hMdet : M.j ^ 2 = 1 := by
       dsimp [M]
-      rw [Mat3.det_mul, Mat3.det_mul, hP1det, hP2det, hP3det]
+      rw [z5.det_mul, z5.det_mul, hP1det, hP2det, hP3det]
       norm_num
-    have hconj : G.conj M = ⟨1, 1, 3, 0, 0, 0⟩ := by
+    have hconj : G.l M = ⟨1, 1, 3, 0, 0, 0⟩ := by
       dsimp [M]
-      rw [← Sym3.conj_mul, ← Sym3.conj_mul]
-      change G2.conj P3 = ⟨1, 1, 3, 0, 0, 0⟩
-      simp only [Sym3.conj, Sym3.eval, Sym3.bilin, P3, Sym3.mk.injEq]
+      rw [← z4.conj_mul, ← z4.conj_mul]
+      change G2.l P3 = ⟨1, 1, 3, 0, 0, 0⟩
+      simp only [z4.l, z4.i, z4.o, P3, z4.mk.injEq]
       refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-      · rw [hG2a]; ring
-      · have h_eq : G2.b * p ^ 2 + G2.c * r ^ 2 + 2 * G2.f * p * r = A' := by dsimp [A']; ring
-        rw [hG2a, hG2d, hG2e]; linarith only [h_eq, hA1]
-      · have h_eq : G2.b * q ^ 2 + G2.c * s ^ 2 + 2 * G2.f * q * s = C' := by dsimp [C']; ring
-        rw [hG2a, hG2d, hG2e]; linarith only [h_eq, hC3]
-      · rw [hG2a, hG2d, hG2e]; ring
-      · rw [hG2a, hG2d, hG2e]; ring
-      · have h_eq : G2.b * p * q + G2.c * r * s + G2.f * (p * s + r * q) = B' := by dsimp [B']; ring
-        rw [hG2a, hG2d, hG2e]; linarith only [h_eq, hB0]
-    exact ⟨M.m31, M.m32, M.m33, diag113_adjugate hMdet hconj⟩
+      · rw [y6]; ring
+      · have y11 : G2.b * p ^ 2 + G2.c * r ^ 2 + 2 * G2.f * p * r = A' := by dsimp [A']; ring
+        rw [y6, y7, y8]; linarith only [y11, hA1]
+      · have y11 : G2.b * q ^ 2 + G2.c * s ^ 2 + 2 * G2.f * q * s = C' := by dsimp [C']; ring
+        rw [y6, y7, y8]; linarith only [y11, hC3]
+      · rw [y6, y7, y8]; ring
+      · rw [y6, y7, y8]; ring
+      · have y11 : G2.b * p * q + G2.c * r * s + G2.f * (p * s + r * q) = B' := by dsimp [B']; ring
+        rw [y6, y7, y8]; linarith only [y11, hB0]
+    exact ⟨M.m31, M.m32, M.m33, z32 hMdet hconj⟩
   · -- Impossible: A' = 2 gives B' = ±1, C' = 2, which never represents 5 mod 8
     have hBpm : B' = 1 ∨ B' = -1 := by
       have h1 : B' ^ 2 ≤ 1 := by nlinarith only [hA2, hB']
@@ -927,72 +927,72 @@ lemma det3_adj_rep {G : Sym3} (hG : G.posDef) (hdet : G.det = 3) (ha5 : G.a % 8 
       rcases hBpm with h | h <;> nlinarith only [hA2, h, hD3]
     let eps : ℤ := B'
     have heps2 : eps ^ 2 = 1 := by rcases hBpm with h | h <;> simp [eps, h]
-    let P3 : Mat3 := ⟨1, 0, 0, 0, p, eps * q, 0, r, eps * s⟩
-    have hP3det : P3.det = eps := by unfold Mat3.det P3; linear_combination eps * hdet2
+    let P3 : z5 := ⟨1, 0, 0, 0, p, eps * q, 0, r, eps * s⟩
+    have hP3det : P3.j = eps := by unfold z5.j P3; linear_combination eps * hdet2
     let M := (P1.mul P2).mul P3
-    have hMdet2 : M.det ^ 2 = 1 := by
+    have hMdet2 : M.j ^ 2 = 1 := by
       dsimp [M]
-      rw [Mat3.det_mul, Mat3.det_mul, hP1det, hP2det, hP3det]
+      rw [z5.det_mul, z5.det_mul, hP1det, hP2det, hP3det]
       nlinarith only [heps2]
-    let v1 := M.det * (M.m22 * M.m33 - M.m23 * M.m32)
-    let v2 := M.det * (-(M.m21 * M.m33 - M.m23 * M.m31))
-    let v3 := M.det * (M.m21 * M.m32 - M.m22 * M.m31)
+    let v1 := M.j * (M.m22 * M.m33 - M.m23 * M.m32)
+    let v2 := M.j * (-(M.m21 * M.m33 - M.m23 * M.m31))
+    let v3 := M.j * (M.m21 * M.m32 - M.m22 * M.m31)
     have hMv1 : M.m11 * v1 + M.m12 * v2 + M.m13 * v3 = 1 := by
-      have h1 : M.m11 * v1 + M.m12 * v2 + M.m13 * v3 = M.det ^ 2 := by
-        dsimp [v1, v2, v3, Mat3.det]; ring
+      have h1 : M.m11 * v1 + M.m12 * v2 + M.m13 * v3 = M.j ^ 2 := by
+        dsimp [v1, v2, v3, z5.j]; ring
       rw [h1, hMdet2]
     have hMv2 : M.m21 * v1 + M.m22 * v2 + M.m23 * v3 = 0 := by
       dsimp [v1, v2, v3]; ring
     have hMv3 : M.m31 * v1 + M.m32 * v2 + M.m33 * v3 = 0 := by
       dsimp [v1, v2, v3]; ring
-    have hGval : (G.conj M).eval v1 v2 v3 = G.a := by
-      rw [Sym3.eval_conj, hMv1, hMv2, hMv3]
-      unfold Sym3.eval
+    have hGval : (G.l M).i v1 v2 v3 = G.a := by
+      rw [z4.eval_conj, hMv1, hMv2, hMv3]
+      unfold z4.i
       ring
-    have hconj2 : G.conj M = ⟨1, 2, 2, 0, 0, 1⟩ := by
+    have hconj2 : G.l M = ⟨1, 2, 2, 0, 0, 1⟩ := by
       dsimp [M]
-      rw [← Sym3.conj_mul, ← Sym3.conj_mul]
-      change G2.conj P3 = ⟨1, 2, 2, 0, 0, 1⟩
-      simp only [Sym3.conj, Sym3.eval, Sym3.bilin, P3, Sym3.mk.injEq]
+      rw [← z4.conj_mul, ← z4.conj_mul]
+      change G2.l P3 = ⟨1, 2, 2, 0, 0, 1⟩
+      simp only [z4.l, z4.i, z4.o, P3, z4.mk.injEq]
       refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-      · rw [hG2a]; ring
-      · have h_eq : G2.b * p ^ 2 + G2.c * r ^ 2 + 2 * G2.f * p * r = A' := by dsimp [A']; ring
-        rw [hG2a, hG2d, hG2e]; linarith only [h_eq, hA2]
-      · have h_eq : G2.b * (eps * q) ^ 2 + G2.c * (eps * s) ^ 2 + 2 * G2.f * (eps * q) * (eps * s) =
+      · rw [y6]; ring
+      · have y11 : G2.b * p ^ 2 + G2.c * r ^ 2 + 2 * G2.f * p * r = A' := by dsimp [A']; ring
+        rw [y6, y7, y8]; linarith only [y11, hA2]
+      · have y11 : G2.b * (eps * q) ^ 2 + G2.c * (eps * s) ^ 2 + 2 * G2.f * (eps * q) * (eps * s) =
             eps ^ 2 * C' := by dsimp [C']; ring
-        rw [hG2a, hG2d, hG2e]
+        rw [y6, y7, y8]
         have h_val : eps ^ 2 * C' = 2 := by rw [heps2, hC2]; norm_num
-        linarith only [h_eq, h_val]
-      · rw [hG2a, hG2d, hG2e]; ring
-      · rw [hG2a, hG2d, hG2e]; ring
-      · have h_eq : G2.b * p * (eps * q) + G2.c * r * (eps * s) +
+        linarith only [y11, h_val]
+      · rw [y6, y7, y8]; ring
+      · rw [y6, y7, y8]; ring
+      · have y11 : G2.b * p * (eps * q) + G2.c * r * (eps * s) +
             G2.f * (p * (eps * s) + r * (eps * q)) = eps * B' := by dsimp [B']; ring
-        rw [hG2a, hG2d, hG2e]
+        rw [y6, y7, y8]
         have hBB : eps * B' = 1 := by dsimp [eps]; linarith only [heps2]
-        linarith only [h_eq, hBB]
+        linarith only [y11, hBB]
     rw [hconj2] at hGval
     have h5 : (v1 ^ 2 + 2 * v2 ^ 2 + 2 * v2 * v3 + 2 * v3 ^ 2) % 8 = 5 := by
       have : v1 ^ 2 + 2 * v2 ^ 2 + 2 * v2 * v3 + 2 * v3 ^ 2 = G.a := by
-        unfold Sym3.eval at hGval
+        unfold z4.i at hGval
         linarith only [hGval]
       rw [this]
       exact ha5
-    exact absurd h5 (form122_ne_five_mod_eight v1 v2 v3)
+    exact absurd h5 (z21 v1 v2 v3)
 
 
-abbrev Det3AdjProp : Prop :=
-  ∀ G : Sym3, G.posDef → G.det = 3 → G.a % 8 = 5 →
+abbrev z26 : Prop :=
+  ∀ G : z4, G.z91 → G.j = 3 → G.a % 8 = 5 →
     ∃ X Y Z : ℤ, 3 * X ^ 2 + 3 * Y ^ 2 + Z ^ 2 = G.a * G.b - G.d ^ 2
 
-abbrev Rep113Prop : Prop :=
+abbrev z34 : Prop :=
   ∀ m : ℕ, m % 3 = 2 → ∃ x y z : ℤ, x ^ 2 + y ^ 2 + 3 * z ^ 2 = (m : ℤ)
 
-abbrev Rep133Prop : Prop :=
+abbrev z35 : Prop :=
   ∀ m : ℕ, m % 2 = 1 → m % 3 = 1 → ∃ B Y Z : ℤ, B ^ 2 + 3 * Y ^ 2 + 3 * Z ^ 2 = (m : ℤ)
 
 /-- For any odd m ≥ 5 with 3 ∤ m, Dirichlet's theorem gives a prime q > 6*m + 10
 with q % 24 = 5 and (m : ℤ) ∣ (q : ℤ) + 3. -/
-lemma exists_dirichlet_prime {m : ℕ} (hm5 : 5 ≤ m) (hm2 : m % 2 = 1) (hm3 : m % 3 ≠ 0) :
+lemma z10 {m : ℕ} (hm5 : 5 ≤ m) (hm2 : m % 2 = 1) (hm3 : m % 3 ≠ 0) :
     ∃ q : ℕ, q.Prime ∧ 6 * m + 10 < q ∧ q % 24 = 5 ∧ (m : ℤ) ∣ (q : ℤ) + 3 := by
   have hcop24m : Nat.Coprime 24 m := by
     rw [show (24 : ℕ) = 2 ^ 3 * 3 by norm_num]
@@ -1030,7 +1030,7 @@ lemma exists_dirichlet_prime {m : ℕ} (hm5 : 5 ≤ m) (hm2 : m % 2 = 1) (hm3 : 
   have hcop_r : r.1.Coprime (24 * m) := Nat.Coprime.mul_right hcop_r24 hcop_rm
   obtain ⟨q, hqgt, hqp, hqmod⟩ :=
     Nat.forall_exists_prime_gt_and_modEq (6 * m + 10) (by omega : 24 * m ≠ 0) hcop_r
-  have hq24 : q % 24 = 5 := by
+  have y15 : q % 24 = 5 := by
     have h1 : q ≡ r.1 [MOD 24] := Nat.ModEq.of_mul_right m hqmod
     rw [Nat.ModEq] at h1
     omega
@@ -1038,17 +1038,17 @@ lemma exists_dirichlet_prime {m : ℕ} (hm5 : 5 ≤ m) (hm2 : m % 2 = 1) (hm3 : 
     have h1 : q ≡ r.1 [MOD m] := Nat.ModEq.of_mul_left 24 hqmod
     rw [Nat.ModEq] at h1
     omega
-  have hdvd : (m : ℤ) ∣ (q : ℤ) + 3 := by
-    have hdiv : (q + 3) % m = 0 := by
+  have y10 : (m : ℤ) ∣ (q : ℤ) + 3 := by
+    have y9 : (q + 3) % m = 0 := by
       rw [Nat.add_mod, hqm]
       have h1 : m - 3 + 3 % m = m := by
         rw [Nat.mod_eq_of_lt (by omega : 3 < m)]
         omega
       rw [h1, Nat.mod_self]
-    exact Int.dvd_of_emod_eq_zero (by exact_mod_cast hdiv)
-  exact ⟨q, hqp, hqgt, hq24, hdvd⟩
+    exact Int.dvd_of_emod_eq_zero (by exact_mod_cast y9)
+  exact ⟨q, hqp, hqgt, y15, y10⟩
 
-lemma jacobiSym_neg_three_of_odd {m : ℕ} (hm2 : m % 2 = 1) :
+lemma z9 {m : ℕ} (hm2 : m % 2 = 1) :
     (m % 3 = 1 → jacobiSym (-3) m = 1) ∧ (m % 3 = 2 → jacobiSym (-3) m = -1) := by
   have hodd : Odd m := Nat.odd_iff.mpr hm2
   have hmod : jacobiSym (-3) m = jacobiSym (-3) (m % 12) := by
@@ -1058,16 +1058,16 @@ lemma jacobiSym_neg_three_of_odd {m : ℕ} (hm2 : m % 2 = 1) :
   constructor
   · intro hm3
     rw [hmod]
-    have hcases : m % 12 = 1 ∨ m % 12 = 7 := by omega
-    rcases hcases with h | h <;> rw [h]
+    have y4 : m % 12 = 1 ∨ m % 12 = 7 := by omega
+    rcases y4 with h | h <;> rw [h]
     · exact jacobiSym.one_right (-3)
     · rw [jacobiSym.mod_left]
       change jacobiSym 4 7 = 1
       exact jacobiSym.at_four ⟨3, rfl⟩
   · intro hm3
     rw [hmod]
-    have hcases : m % 12 = 5 ∨ m % 12 = 11 := by omega
-    rcases hcases with h | h <;> rw [h]
+    have y4 : m % 12 = 5 ∨ m % 12 = 11 := by omega
+    rcases y4 with h | h <;> rw [h]
     · rw [jacobiSym.mod_left]
       change jacobiSym 2 5 = -1
       rw [jacobiSym.at_two (show Odd 5 from ⟨2, rfl⟩), ZMod.χ₈_nat_eq_if_mod_eight]
@@ -1078,13 +1078,13 @@ lemma jacobiSym_neg_three_of_odd {m : ℕ} (hm2 : m % 2 = 1) :
         jacobiSym.at_four (show Odd 11 from ⟨5, rfl⟩), ZMod.χ₈_nat_eq_if_mod_eight]
       norm_num
 
-lemma jacobiSym_aux_values {q m : ℕ} (hq24 : q % 24 = 5) (hm2 : m % 2 = 1)
-    (hdvd : (m : ℤ) ∣ (q : ℤ) + 3) :
+lemma z11 {q m : ℕ} (y15 : q % 24 = 5) (hm2 : m % 2 = 1)
+    (y10 : (m : ℤ) ∣ (q : ℤ) + 3) :
     jacobiSym (-1) q = 1 ∧ jacobiSym 2 q = -1 ∧ jacobiSym 3 q = -1 ∧
       jacobiSym (m : ℤ) q = jacobiSym (-3) m := by
   have hqodd : Odd q := Nat.odd_iff.mpr (by omega)
   have hm_odd : Odd m := Nat.odd_iff.mpr hm2
-  have hneg1 : jacobiSym (-1) q = 1 := by
+  have y16 : jacobiSym (-1) q = 1 := by
     rw [jacobiSym.at_neg_one hqodd, ZMod.χ₄_nat_one_mod_four (by omega)]
   have h2 : jacobiSym 2 q = -1 := by
     rw [jacobiSym.at_two hqodd, ZMod.χ₈_nat_eq_if_mod_eight]
@@ -1101,13 +1101,13 @@ lemma jacobiSym_aux_values {q m : ℕ} (hq24 : q % 24 = 5) (hm2 : m % 2 = 1)
   have hm_val : jacobiSym (m : ℤ) q = jacobiSym (-3) m := by
     rw [jacobiSym.quadratic_reciprocity_one_mod_four' hm_odd (by omega : q % 4 = 1)]
     apply jacobiSym.mod_left'
-    obtain ⟨k, hk⟩ := hdvd
+    obtain ⟨k, hk⟩ := y10
     have : (q : ℤ) = (m : ℤ) * k + (-3) := by linarith
     rw [this, Int.mul_add_emod_self_left]
-  exact ⟨hneg1, h2, h3, hm_val⟩
+  exact ⟨y16, h2, h3, hm_val⟩
 
 /-- From jacobiSym c q = 1 for prime q, get a : ℤ with q ∣ a^2 - c. -/
-lemma exists_sq_sub_dvd_of_jacobiSym_eq_one {q : ℕ} (hq : q.Prime) {c : ℤ}
+lemma z8 {q : ℕ} (hq : q.Prime) {c : ℤ}
     (hJ : jacobiSym c q = 1) : ∃ a : ℤ, (q : ℤ) ∣ a ^ 2 - c := by
   have : Fact q.Prime := ⟨hq⟩
   obtain ⟨r, hr⟩ := ZMod.isSquare_of_jacobiSym_eq_one hJ
@@ -1119,11 +1119,11 @@ lemma exists_sq_sub_dvd_of_jacobiSym_eq_one {q : ℕ} (hq : q.Prime) {c : ℤ}
 
 /-- Unified Ankeny construction for x^2 + y^2 + 3*z^2 = M when ∃ prime q > 3*M with
 q % 8 = 5, M ∣ q + 3, and jacobiSym (-3 * M) q = 1. -/
-lemma exists_113_of_prime (hdet3 : Det3AdjProp) {M q : ℕ} (hM : 0 < M)
+lemma z19 (hdet3 : z26) {M q : ℕ} (hM : 0 < M)
     (hq : q.Prime) (hqgt : 3 * M < q) (hq8 : q % 8 = 5)
     (hdvdM : (M : ℤ) ∣ (q : ℤ) + 3) (hJ : jacobiSym (-(3 * (M : ℤ))) q = 1) :
     ∃ x y z : ℤ, x ^ 2 + y ^ 2 + 3 * z ^ 2 = (M : ℤ) := by
-  obtain ⟨a, ha⟩ := exists_sq_sub_dvd_of_jacobiSym_eq_one hq hJ
+  obtain ⟨a, ha⟩ := z8 hq hJ
   have ha' : (q : ℤ) ∣ a ^ 2 + 3 * (M : ℤ) := by
     convert ha using 1; ring
   have hq_not_dvd_a : ¬ ((q : ℤ) ∣ a) := by
@@ -1137,7 +1137,7 @@ lemma exists_113_of_prime (hdet3 : Det3AdjProp) {M q : ℕ} (hM : 0 < M)
     omega
   have hcop_qa : Int.gcd a (q : ℤ) = 1 := by
     have h1 : Nat.Coprime q a.natAbs :=
-      (Nat.Prime.coprime_iff_not_dvd hq).mpr (fun hdiv => hq_not_dvd_a (Int.natCast_dvd.mpr hdiv))
+      (Nat.Prime.coprime_iff_not_dvd hq).mpr (fun y9 => hq_not_dvd_a (Int.natCast_dvd.mpr y9))
     have h2 : a.natAbs.gcd q = 1 := Nat.Coprime.symm h1
     simpa [Int.gcd] using h2
   have hbez := Int.gcd_eq_gcd_ab a (q : ℤ)
@@ -1172,22 +1172,22 @@ lemma exists_113_of_prime (hdet3 : Det3AdjProp) {M q : ℕ} (hM : 0 < M)
   have hdiv_qM : ((q : ℤ) * (M : ℤ)) ∣ (M : ℤ) * b ^ 2 + 3 + (q : ℤ) :=
     hcop_qM.mul_dvd hdiv_q hdiv_M
   obtain ⟨g33, hg33⟩ := hdiv_qM
-  let G : Sym3 := ⟨q, g22, g33, a, b, g23⟩
+  let G : z4 := ⟨q, g22, g33, a, b, g23⟩
   have hGab : G.a * G.b - G.d ^ 2 = 3 * (M : ℤ) := by
     dsimp [G]; linarith
-  have hGdet : G.det = 3 := by
+  have hGdet : G.j = 3 := by
     have hqMne : (q : ℤ) * (M : ℤ) ≠ 0 := by
       have : (0 : ℤ) < q := by omega
       have : (0 : ℤ) < M := by omega
       positivity
-    have hmul : (q : ℤ) * (M : ℤ) * G.det = (q : ℤ) * (M : ℤ) * 3 := by
-      dsimp [G, Sym3.det]
+    have hmul : (q : ℤ) * (M : ℤ) * G.j = (q : ℤ) * (M : ℤ) * 3 := by
+      dsimp [G, z4.j]
       linear_combination
         -(3 * (M : ℤ)) * hg33 +
         ((M : ℤ) * b ^ 2 - (q : ℤ) * (M : ℤ) * g33) * hg22 +
         ((M : ℤ) * (q : ℤ) * g23 - (M : ℤ) * (a * b - 3)) * hg23
     exact mul_left_cancel₀ hqMne hmul
-  have hGpos : G.posDef := ⟨by dsimp [G]; omega, by rw [hGab]; omega, by rw [hGdet]; norm_num⟩
+  have hGpos : G.z91 := ⟨by dsimp [G]; omega, by rw [hGab]; omega, by rw [hGdet]; norm_num⟩
   have hGa5 : G.a % 8 = 5 := by dsimp [G]; omega
   obtain ⟨X, Y, Z, hXYZ⟩ := hdet3 G hGpos hGdet hGa5
   rw [hGab] at hXYZ
@@ -1208,7 +1208,7 @@ lemma exists_113_of_prime (hdet3 : Det3AdjProp) {M q : ℕ} (hM : 0 < M)
   linarith
 
 /-- Every natural number m ≡ 2 (mod 3) is of the form x^2 + y^2 + 3*z^2. -/
-lemma exists_113_of_mod_three_eq_two (hdet3 : Det3AdjProp) (n : ℕ) :
+lemma z16 (hdet3 : z26) (n : ℕ) :
     ∀ m : ℕ, m ≤ n → m % 3 = 2 → ∃ x y z : ℤ, x ^ 2 + y ^ 2 + 3 * z ^ 2 = (m : ℤ) := by
   induction n with
   | zero =>
@@ -1222,14 +1222,14 @@ lemma exists_113_of_mod_three_eq_two (hdet3 : Det3AdjProp) (n : ℕ) :
       linarith
     · by_cases h2 : m % 2 = 1
       · by_cases hm5 : 5 ≤ m
-        · obtain ⟨q, hqp, hqgt, hq24, hdvd⟩ := exists_dirichlet_prime hm5 h2 (by omega)
-          obtain ⟨hneg1, _, h3q, hmq⟩ := jacobiSym_aux_values hq24 h2 hdvd
-          have hJm3 : jacobiSym (-3) m = -1 := (jacobiSym_neg_three_of_odd h2).2 h3
+        · obtain ⟨q, hqp, hqgt, y15, y10⟩ := z10 hm5 h2 (by omega)
+          obtain ⟨y16, _, h3q, hmq⟩ := z11 y15 h2 y10
+          have hJm3 : jacobiSym (-3) m = -1 := (z9 h2).2 h3
           have hJ : jacobiSym (-(3 * (m : ℤ))) q = 1 := by
             have hid : -(3 * (m : ℤ)) = (-1) * (3 * (m : ℤ)) := by ring
-            rw [hid, jacobiSym.mul_left, jacobiSym.mul_left, hneg1, h3q, hmq, hJm3]
+            rw [hid, jacobiSym.mul_left, jacobiSym.mul_left, y16, h3q, hmq, hJm3]
             norm_num
-          exact exists_113_of_prime hdet3 (by omega) hqp (by omega) (by omega) hdvd hJ
+          exact z19 hdet3 (by omega) hqp (by omega) (by omega) y10 hJ
         · have hm2 : m = 2 := by omega
           subst hm2
           exact ⟨1, 1, 0, by norm_num⟩
@@ -1237,9 +1237,9 @@ lemma exists_113_of_mod_three_eq_two (hdet3 : Det3AdjProp) (n : ℕ) :
         have hm0_odd : m0 % 2 = 1 := by omega
         have hm0_3 : m0 % 3 = 1 := by omega
         by_cases hm0_5 : 5 ≤ m0
-        · obtain ⟨q, hqp, hqgt, hq24, hdvd0⟩ := exists_dirichlet_prime hm0_5 hm0_odd (by omega)
-          obtain ⟨hneg1, h2q, h3q, hmq⟩ := jacobiSym_aux_values hq24 hm0_odd hdvd0
-          have hJm3 : jacobiSym (-3) m0 = 1 := (jacobiSym_neg_three_of_odd hm0_odd).1 hm0_3
+        · obtain ⟨q, hqp, hqgt, y15, hdvd0⟩ := z10 hm0_5 hm0_odd (by omega)
+          obtain ⟨y16, h2q, h3q, hmq⟩ := z11 y15 hm0_odd hdvd0
+          have hJm3 : jacobiSym (-3) m0 = 1 := (z9 hm0_odd).1 hm0_3
           have hdvd_m : (m : ℤ) ∣ (q : ℤ) + 3 := by
             have h2dvd : (2 : ℤ) ∣ (q : ℤ) + 3 := by omega
             have hcop : IsCoprime (2 : ℤ) (m0 : ℤ) := by
@@ -1251,27 +1251,27 @@ lemma exists_113_of_mod_three_eq_two (hdet3 : Det3AdjProp) (n : ℕ) :
           have hJ : jacobiSym (-(3 * (m : ℤ))) q = 1 := by
             have hid : -(3 * (m : ℤ)) = (-1) * (2 * (3 * (m0 : ℤ))) := by omega
             rw [hid, jacobiSym.mul_left, jacobiSym.mul_left, jacobiSym.mul_left,
-              hneg1, h2q, h3q, hmq, hJm3]
+              y16, h2q, h3q, hmq, hJm3]
             norm_num
-          exact exists_113_of_prime hdet3 (by omega) hqp (by omega) (by omega) hdvd_m hJ
+          exact z19 hdet3 (by omega) hqp (by omega) (by omega) hdvd_m hJ
         · have hm0_1 : m0 = 1 := by omega
           have hm2 : m = 2 := by omega
           subst hm2
           exact ⟨1, 1, 0, by norm_num⟩
 
 /-- Every odd natural number m ≡ 1 (mod 3) is of the form B^2 + 3*Y^2 + 3*Z^2. -/
-lemma exists_133_of_odd_mod_three_eq_one (hdet3 : Det3AdjProp) {m : ℕ}
+lemma z14 (hdet3 : z26) {m : ℕ}
     (hm2 : m % 2 = 1) (hm3 : m % 3 = 1) :
     ∃ B Y Z : ℤ, B ^ 2 + 3 * Y ^ 2 + 3 * Z ^ 2 = (m : ℤ) := by
   by_cases hm5 : 5 ≤ m
-  · obtain ⟨q, hqp, hqgt, hq24, hdvd⟩ := exists_dirichlet_prime hm5 hm2 (by omega)
-    obtain ⟨hneg1, _, _, hmq⟩ := jacobiSym_aux_values hq24 hm2 hdvd
-    have hJm3 : jacobiSym (-3) m = 1 := (jacobiSym_neg_three_of_odd hm2).1 hm3
+  · obtain ⟨q, hqp, hqgt, y15, y10⟩ := z10 hm5 hm2 (by omega)
+    obtain ⟨y16, _, _, hmq⟩ := z11 y15 hm2 y10
+    have hJm3 : jacobiSym (-3) m = 1 := (z9 hm2).1 hm3
     have hJ : jacobiSym (-(m : ℤ)) q = 1 := by
       have hid : -(m : ℤ) = (-1) * (m : ℤ) := by ring
-      rw [hid, jacobiSym.mul_left, hneg1, hmq, hJm3]
+      rw [hid, jacobiSym.mul_left, y16, hmq, hJm3]
       norm_num
-    obtain ⟨a, ha⟩ := exists_sq_sub_dvd_of_jacobiSym_eq_one hqp hJ
+    obtain ⟨a, ha⟩ := z8 hqp hJ
     have ha' : (q : ℤ) ∣ a ^ 2 + (m : ℤ) := by convert ha using 1; ring
     have hq_not_dvd_a : ¬ ((q : ℤ) ∣ a) := by
       intro hqa
@@ -1284,7 +1284,7 @@ lemma exists_133_of_odd_mod_three_eq_one (hdet3 : Det3AdjProp) {m : ℕ}
       omega
     have hcop_qa : Int.gcd a (q : ℤ) = 1 := by
       have h1 : Nat.Coprime q a.natAbs :=
-        (Nat.Prime.coprime_iff_not_dvd hqp).mpr (fun hdiv => hq_not_dvd_a (Int.natCast_dvd.mpr hdiv))
+        (Nat.Prime.coprime_iff_not_dvd hqp).mpr (fun y9 => hq_not_dvd_a (Int.natCast_dvd.mpr y9))
       have h2 : a.natAbs.gcd q = 1 := Nat.Coprime.symm h1
       simpa [Int.gcd] using h2
     have hbez := Int.gcd_eq_gcd_ab a (q : ℤ)
@@ -1298,7 +1298,7 @@ lemma exists_133_of_odd_mod_three_eq_one (hdet3 : Det3AdjProp) {m : ℕ}
     obtain ⟨g23, hg23⟩ := hab
     have hdiv_m : (m : ℤ) ∣ (m : ℤ) * b ^ 2 + 9 + 3 * (q : ℤ) := by
       have h1 : (m : ℤ) ∣ (m : ℤ) * b ^ 2 := dvd_mul_right _ _
-      have h2 : (m : ℤ) ∣ 3 * ((q : ℤ) + 3) := dvd_mul_of_dvd_right hdvd 3
+      have h2 : (m : ℤ) ∣ 3 * ((q : ℤ) + 3) := dvd_mul_of_dvd_right y10 3
       have h3 := dvd_add h1 h2
       have h4 : (m : ℤ) * b ^ 2 + 3 * ((q : ℤ) + 3) = (m : ℤ) * b ^ 2 + 9 + 3 * (q : ℤ) := by ring
       rwa [h4] at h3
@@ -1314,21 +1314,21 @@ lemma exists_133_of_odd_mod_three_eq_one (hdet3 : Det3AdjProp) {m : ℕ}
     have hdiv_qm : ((q : ℤ) * (m : ℤ)) ∣ (m : ℤ) * b ^ 2 + 9 + 3 * (q : ℤ) :=
       hcop_qm.mul_dvd hdiv_q hdiv_m
     obtain ⟨g33, hg33⟩ := hdiv_qm
-    let G : Sym3 := ⟨q, g22, g33, a, b, g23⟩
+    let G : z4 := ⟨q, g22, g33, a, b, g23⟩
     have hGab : G.a * G.b - G.d ^ 2 = (m : ℤ) := by dsimp [G]; linarith
-    have hGdet : G.det = 3 := by
+    have hGdet : G.j = 3 := by
       have hqmne : (q : ℤ) * (m : ℤ) ≠ 0 := by
         have : (0 : ℤ) < q := by omega
         have : (0 : ℤ) < m := by omega
         positivity
-      have hmul : (q : ℤ) * (m : ℤ) * G.det = (q : ℤ) * (m : ℤ) * 3 := by
-        dsimp [G, Sym3.det]
+      have hmul : (q : ℤ) * (m : ℤ) * G.j = (q : ℤ) * (m : ℤ) * 3 := by
+        dsimp [G, z4.j]
         linear_combination
           -(m : ℤ) * hg33 +
           ((m : ℤ) * b ^ 2 - (q : ℤ) * (m : ℤ) * g33) * hg22 +
           ((m : ℤ) * (q : ℤ) * g23 - (m : ℤ) * (a * b - 3)) * hg23
       exact mul_left_cancel₀ hqmne hmul
-    have hGpos : G.posDef := ⟨by dsimp [G]; omega, by rw [hGab]; omega, by rw [hGdet]; norm_num⟩
+    have hGpos : G.z91 := ⟨by dsimp [G]; omega, by rw [hGab]; omega, by rw [hGdet]; norm_num⟩
     have hGa5 : G.a % 8 = 5 := by dsimp [G]; omega
     obtain ⟨X, Y, Z, hXYZ⟩ := hdet3 G hGpos hGdet hGa5
     rw [hGab] at hXYZ
@@ -1337,15 +1337,15 @@ lemma exists_133_of_odd_mod_three_eq_one (hdet3 : Det3AdjProp) {m : ℕ}
     subst hm1
     exact ⟨1, 0, 0, by norm_num⟩
 /-- Largest odd integer A not divisible by 3 with A^2 < 2*n (for n ≥ 7). -/
-def chooseA (n : ℕ) : ℕ :=
+def z37 (n : ℕ) : ℕ :=
   let k := Nat.sqrt (2 * n - 1)
   if k % 6 = 1 ∨ k % 6 = 5 then k
   else if (k - 1) % 6 = 1 ∨ (k - 1) % 6 = 5 then k - 1
   else if (k - 2) % 6 = 1 ∨ (k - 2) % 6 = 5 then k - 2
   else k - 3
 
-lemma chooseA_spec {n : ℕ} (hn : 7 ≤ n) :
-    let A := chooseA n
+lemma z41 {n : ℕ} (hn : 7 ≤ n) :
+    let A := z37 n
     (A % 6 = 1 ∨ A % 6 = 5) ∧ A ^ 2 < 2 * n ∧
     (A % 6 = 5 → 2 * n ≤ (A + 2) ^ 2) ∧
     (A % 6 = 1 → 2 * n ≤ (A + 4) ^ 2) := by
@@ -1357,7 +1357,7 @@ lemma chooseA_spec {n : ℕ} (hn : 7 ≤ n) :
     have := Nat.lt_succ_sqrt' (2 * n - 1)
     rw [Nat.succ_eq_add_one] at this
     omega
-  dsimp only [chooseA]
+  dsimp only [z37]
   set k := Nat.sqrt (2 * n - 1)
   split_ifs with h1 h2 h3
   · refine ⟨h1, hsq_le, fun _ => by nlinarith, fun _ => by nlinarith⟩
@@ -1376,103 +1376,103 @@ lemma chooseA_spec {n : ℕ} (hn : 7 ≤ n) :
     refine ⟨Or.inl h6, by omega, fun h5 => by omega, fun _ => by rw [hadd4]; exact hsq_gt⟩
 
 /-- Helper for Case A: given n ≡ 5 (mod 6) and n ≠ 11 with z0 ≤ 11 and analytic bound failing,
-provide explicit (w, x, y, z) with w^2 + x^2 + 3*y^2 + 3*z^2 = n and FQuart > 0. -/
-lemma small_case_A {n z0 : ℕ} (hn6 : n % 6 = 5) (hne11 : n ≠ 11)
+provide explicit (w, x, y, z) with w^2 + x^2 + 3*y^2 + 3*z^2 = n and z3 > 0. -/
+lemma z40 {n z0 : ℕ} (hn6 : n % 6 = 5) (hne11 : n ≠ 11)
     (hz1 : 1 ≤ z0) (hz11 : z0 ≤ 11)
     (hle : 3 * z0 ^ 2 ≤ n) (hgt : n < 3 * (z0 + 1) ^ 2)
-    (hineq : (n : ℤ) ^ 2 - 8 * (n : ℤ) * ((n : ℤ) - 3 * (z0 : ℤ) ^ 2) +
+    (y3 : (n : ℤ) ^ 2 - 8 * (n : ℤ) * ((n : ℤ) - 3 * (z0 : ℤ) ^ 2) +
       8 * ((n : ℤ) - 3 * (z0 : ℤ) ^ 2) ^ 2 ≤ 0) :
-    ∃ w x y z : ℤ, w ^ 2 + x ^ 2 + 3 * y ^ 2 + 3 * z ^ 2 = (n : ℤ) ∧ 0 < FQuart w x y z := by
-  interval_cases z0 <;> norm_num at hineq hle hgt
+    ∃ w x y z : ℤ, w ^ 2 + x ^ 2 + 3 * y ^ 2 + 3 * z ^ 2 = (n : ℤ) ∧ 0 < z3 w x y z := by
+  interval_cases z0 <;> norm_num at y3 hle hgt
   · have : n = 5 := by omega
-    subst this; exact ⟨1, 1, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
-  · have hcases : n = 17 ∨ n = 23 := by omega
-    rcases hcases with rfl | rfl
-    · exact ⟨1, 4, 0, 0, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨1, 4, 1, 1, by norm_num, by unfold FQuart; norm_num⟩
+    subst this; exact ⟨1, 1, 0, 1, by norm_num, by unfold z3; norm_num⟩
+  · have y4 : n = 17 ∨ n = 23 := by omega
+    rcases y4 with rfl | rfl
+    · exact ⟨1, 4, 0, 0, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨1, 4, 1, 1, by norm_num, by unfold z3; norm_num⟩
   · have hlo : 35 ≤ n := by
       by_contra hlt; have : (n : ℤ) ≤ 29 := by omega
       have hge : (27 : ℤ) ≤ (n : ℤ) := by omega
-      nlinarith only [hineq, this, hge]
-    have hcases : n = 35 ∨ n = 41 ∨ n = 47 := by omega
-    rcases hcases with rfl | rfl | rfl
-    · exact ⟨2, 5, 1, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨2, 5, 0, 2, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨2, 4, 0, 3, by norm_num, by unfold FQuart; norm_num⟩
+      nlinarith only [y3, this, hge]
+    have y4 : n = 35 ∨ n = 41 ∨ n = 47 := by omega
+    rcases y4 with rfl | rfl | rfl
+    · exact ⟨2, 5, 1, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨2, 5, 0, 2, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨2, 4, 0, 3, by norm_num, by unfold z3; norm_num⟩
   · have hlo : 59 ≤ n := by
       by_contra hlt; have : (n : ℤ) ≤ 53 := by omega
       have hge : (48 : ℤ) ≤ (n : ℤ) := by omega
-      nlinarith only [hineq, this, hge]
-    have hcases : n = 59 ∨ n = 65 ∨ n = 71 := by omega
-    rcases hcases with rfl | rfl | rfl
-    · exact ⟨2, 7, 1, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨1, 8, 0, 0, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨2, 8, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
+      nlinarith only [y3, this, hge]
+    have y4 : n = 59 ∨ n = 65 ∨ n = 71 := by omega
+    rcases y4 with rfl | rfl | rfl
+    · exact ⟨2, 7, 1, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨1, 8, 0, 0, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨2, 8, 0, 1, by norm_num, by unfold z3; norm_num⟩
   · have hlo : 89 ≤ n := by
       by_contra hlt; have : (n : ℤ) ≤ 83 := by omega
       have hge : (75 : ℤ) ≤ (n : ℤ) := by omega
-      nlinarith only [hineq, this, hge]
-    have hcases : n = 89 ∨ n = 95 ∨ n = 101 ∨ n = 107 := by omega
-    rcases hcases with rfl | rfl | rfl | rfl
-    · exact ⟨1, 8, 2, 2, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨2, 8, 0, 3, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨1, 10, 0, 0, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨2, 10, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
+      nlinarith only [y3, this, hge]
+    have y4 : n = 89 ∨ n = 95 ∨ n = 101 ∨ n = 107 := by omega
+    rcases y4 with rfl | rfl | rfl | rfl
+    · exact ⟨1, 8, 2, 2, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨2, 8, 0, 3, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨1, 10, 0, 0, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨2, 10, 0, 1, by norm_num, by unfold z3; norm_num⟩
   · have hlo : 131 ≤ n := by
       by_contra hlt; have : (n : ℤ) ≤ 125 := by omega
       have hge : (108 : ℤ) ≤ (n : ℤ) := by omega
-      nlinarith only [hineq, this, hge]
-    have hcases : n = 131 ∨ n = 137 ∨ n = 143 := by omega
-    rcases hcases with rfl | rfl | rfl
-    · exact ⟨2, 11, 1, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨4, 11, 0, 0, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨4, 11, 1, 1, by norm_num, by unfold FQuart; norm_num⟩
+      nlinarith only [y3, this, hge]
+    have y4 : n = 131 ∨ n = 137 ∨ n = 143 := by omega
+    rcases y4 with rfl | rfl | rfl
+    · exact ⟨2, 11, 1, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨4, 11, 0, 0, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨4, 11, 1, 1, by norm_num, by unfold z3; norm_num⟩
   · have hlo : 173 ≤ n := by
       by_contra hlt; have : (n : ℤ) ≤ 167 := by omega
       have hge : (147 : ℤ) ≤ (n : ℤ) := by omega
-      nlinarith only [hineq, this, hge]
-    have hcases : n = 173 ∨ n = 179 ∨ n = 185 ∨ n = 191 := by omega
-    rcases hcases with rfl | rfl | rfl | rfl
-    · exact ⟨2, 13, 0, 0, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨2, 13, 1, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨4, 13, 0, 0, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨4, 13, 1, 1, by norm_num, by unfold FQuart; norm_num⟩
+      nlinarith only [y3, this, hge]
+    have y4 : n = 173 ∨ n = 179 ∨ n = 185 ∨ n = 191 := by omega
+    rcases y4 with rfl | rfl | rfl | rfl
+    · exact ⟨2, 13, 0, 0, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨2, 13, 1, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨4, 13, 0, 0, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨4, 13, 1, 1, by norm_num, by unfold z3; norm_num⟩
   · have hlo : 227 ≤ n := by
       by_contra hlt; have : (n : ℤ) ≤ 221 := by omega
       have hge : (192 : ℤ) ≤ (n : ℤ) := by omega
-      nlinarith only [hineq, this, hge]
-    have hcases : n = 227 ∨ n = 233 ∨ n = 239 := by omega
-    rcases hcases with rfl | rfl | rfl
-    · exact ⟨5, 14, 1, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨5, 14, 0, 2, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨4, 14, 0, 3, by norm_num, by unfold FQuart; norm_num⟩
+      nlinarith only [y3, this, hge]
+    have y4 : n = 227 ∨ n = 233 ∨ n = 239 := by omega
+    rcases y4 with rfl | rfl | rfl
+    · exact ⟨5, 14, 1, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨5, 14, 0, 2, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨4, 14, 0, 3, by norm_num, by unfold z3; norm_num⟩
   · have hlo : 287 ≤ n := by
       by_contra hlt; have : (n : ℤ) ≤ 281 := by omega
       have hge : (243 : ℤ) ≤ (n : ℤ) := by omega
-      nlinarith only [hineq, this, hge]
-    have hcases : n = 287 ∨ n = 293 ∨ n = 299 := by omega
-    rcases hcases with rfl | rfl | rfl
-    · exact ⟨5, 16, 1, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨2, 17, 0, 0, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨2, 17, 1, 1, by norm_num, by unfold FQuart; norm_num⟩
+      nlinarith only [y3, this, hge]
+    have y4 : n = 287 ∨ n = 293 ∨ n = 299 := by omega
+    rcases y4 with rfl | rfl | rfl
+    · exact ⟨5, 16, 1, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨2, 17, 0, 0, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨2, 17, 1, 1, by norm_num, by unfold z3; norm_num⟩
   · have hlo : 353 ≤ n := by
       by_contra hlt; have : (n : ℤ) ≤ 347 := by omega
       have hge : (300 : ℤ) ≤ (n : ℤ) := by omega
-      nlinarith only [hineq, this, hge]
-    have hcases : n = 353 ∨ n = 359 := by omega
-    rcases hcases with rfl | rfl
-    · exact ⟨7, 17, 1, 2, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨4, 17, 3, 3, by norm_num, by unfold FQuart; norm_num⟩
+      nlinarith only [y3, this, hge]
+    have y4 : n = 353 ∨ n = 359 := by omega
+    rcases y4 with rfl | rfl
+    · exact ⟨7, 17, 1, 2, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨4, 17, 3, 3, by norm_num, by unfold z3; norm_num⟩
   · have hlo : 431 ≤ n := by
       by_contra hlt; have : (n : ℤ) ≤ 425 := by omega
       have hge : (363 : ℤ) ≤ (n : ℤ) := by omega
-      nlinarith only [hineq, this, hge]
+      nlinarith only [y3, this, hge]
     have : n = 431 := by omega
-    subst this; exact ⟨5, 20, 1, 1, by norm_num, by unfold FQuart; norm_num⟩
+    subst this; exact ⟨5, 20, 1, 1, by norm_num, by unfold z3; norm_num⟩
 
-/-- For every n ≡ 5 (mod 6) with n ≠ 11, find w, x, y, z with w^2 + x^2 + 3*y^2 + 3*z^2 = n and FQuart > 0. -/
-lemma exists_wxyz_FQuart_pos (h113 : Rep113Prop) {n : ℕ} (hn6 : n % 6 = 5) (hne11 : n ≠ 11) :
-    ∃ w x y z : ℤ, w ^ 2 + x ^ 2 + 3 * y ^ 2 + 3 * z ^ 2 = (n : ℤ) ∧ 0 < FQuart w x y z := by
+/-- For every n ≡ 5 (mod 6) with n ≠ 11, find w, x, y, z with w^2 + x^2 + 3*y^2 + 3*z^2 = n and z3 > 0. -/
+lemma z25 (h113 : z34) {n : ℕ} (hn6 : n % 6 = 5) (hne11 : n ≠ 11) :
+    ∃ w x y z : ℤ, w ^ 2 + x ^ 2 + 3 * y ^ 2 + 3 * z ^ 2 = (n : ℤ) ∧ 0 < z3 w x y z := by
   set z0 : ℕ := Nat.sqrt (n / 3)
   have hz1 : 1 ≤ z0 := by rw [Nat.le_sqrt]; omega
   have hz_le : 3 * z0 ^ 2 ≤ n := by
@@ -1485,187 +1485,187 @@ lemma exists_wxyz_FQuart_pos (h113 : Rep113Prop) {n : ℕ} (hn6 : n % 6 = 5) (hn
     change n / 3 < (z0 + 1) ^ 2 at h
     omega
   set m : ℕ := n - 3 * z0 ^ 2
-  have hm_eq : (m : ℤ) = (n : ℤ) - 3 * (z0 : ℤ) ^ 2 := by
+  have y14 : (m : ℤ) = (n : ℤ) - 3 * (z0 : ℤ) ^ 2 := by
     have : 3 * z0 ^ 2 ≤ n := hz_le
     dsimp [m]
     zify [this]
-  by_cases hineq : (0 : ℤ) < (n : ℤ) ^ 2 - 8 * (n : ℤ) * (m : ℤ) + 8 * (m : ℤ) ^ 2
+  by_cases y3 : (0 : ℤ) < (n : ℤ) ^ 2 - 8 * (n : ℤ) * (m : ℤ) + 8 * (m : ℤ) ^ 2
   · have hm3 : m % 3 = 2 := by omega
     obtain ⟨w, x, y, hwxy⟩ := h113 m hm3
     refine ⟨w, x, y, (z0 : ℤ), by linarith, ?_⟩
     have h6Z : 2 * (m : ℤ) ≤ 6 * (3 * (z0 : ℤ) ^ 2) := by
       have h1 : (n : ℤ) < 3 * ((z0 : ℤ) + 1) ^ 2 := by exact_mod_cast hz_gt
       have h2 : (1 : ℤ) ≤ (z0 : ℤ) := by exact_mod_cast hz1
-      nlinarith only [h1, h2, hm_eq]
+      nlinarith only [h1, h2, y14]
     have hsq_nonneg : 0 ≤ 2 * (w ^ 2 - x ^ 2) ^ 2 := by positivity
     have hst : 0 ≤ (w ^ 2 + x ^ 2) * (6 * (3 * (z0 : ℤ) ^ 2) - 2 * (m : ℤ)) :=
       mul_nonneg (by positivity) (by linarith only [h6Z])
-    have hid : FQuart w x y (z0 : ℤ) - ((n : ℤ) ^ 2 - 8 * (n : ℤ) * (m : ℤ) + 8 * (m : ℤ) ^ 2) =
+    have hid : z3 w x y (z0 : ℤ) - ((n : ℤ) ^ 2 - 8 * (n : ℤ) * (m : ℤ) + 8 * (m : ℤ) ^ 2) =
         2 * (w ^ 2 - x ^ 2) ^ 2 +
         (w ^ 2 + x ^ 2) * (6 * (3 * (z0 : ℤ) ^ 2) - 2 * (m : ℤ)) := by
-      have hn_eq : (n : ℤ) = 3 * (z0 : ℤ) ^ 2 + (m : ℤ) := by linarith only [hm_eq]
+      have hn_eq : (n : ℤ) = 3 * (z0 : ℤ) ^ 2 + (m : ℤ) := by linarith only [y14]
       rw [hn_eq, ← hwxy]
-      unfold FQuart
+      unfold z3
       ring
-    linarith only [hineq, hsq_nonneg, hst, hid]
-  · push Not at hineq
+    linarith only [y3, hsq_nonneg, hst, hid]
+  · push Not at y3
     have hz11 : z0 ≤ 11 := by
       by_contra h12
       push Not at h12
       have hm_le : (m : ℤ) ≤ 6 * (z0 : ℤ) + 2 := by
         have h1 : (n : ℤ) < 3 * ((z0 : ℤ) + 1) ^ 2 := by exact_mod_cast hz_gt
-        nlinarith only [h1, hm_eq]
+        nlinarith only [h1, y14]
       have hrew : (n : ℤ) ^ 2 - 8 * (n : ℤ) * (m : ℤ) + 8 * (m : ℤ) ^ 2 =
           9 * (z0 : ℤ) ^ 4 - 18 * (z0 : ℤ) ^ 2 * (m : ℤ) + (m : ℤ) ^ 2 := by
-        have hn_eq : (n : ℤ) = 3 * (z0 : ℤ) ^ 2 + (m : ℤ) := by linarith only [hm_eq]
+        have hn_eq : (n : ℤ) = 3 * (z0 : ℤ) ^ 2 + (m : ℤ) := by linarith only [y14]
         rw [hn_eq]
         ring
-      rw [hrew] at hineq
+      rw [hrew] at y3
       by_cases hz13 : 13 ≤ z0
       · have hz13' : (13 : ℤ) ≤ (z0 : ℤ) := by exact_mod_cast hz13
         have h1 : 0 < (z0 : ℤ) ^ 2 - 12 * (z0 : ℤ) - 4 := by nlinarith only [hz13']
         have h2 : 18 * (z0 : ℤ) ^ 2 * (m : ℤ) ≤ 18 * (z0 : ℤ) ^ 2 * (6 * (z0 : ℤ) + 2) := by
           nlinarith only [hm_le, hz13']
         have h3 : (0 : ℤ) ≤ (m : ℤ) ^ 2 := sq_nonneg _
-        nlinarith only [hineq, h1, h2, h3, hz13']
+        nlinarith only [y3, h1, h2, h3, hz13']
       · have hz12 : z0 = 12 := by omega
-        rw [hz12] at hineq hm_le
-        norm_num at hineq hm_le
-        nlinarith only [hineq, hm_le]
-    rw [hm_eq] at hineq
-    exact small_case_A hn6 hne11 hz1 hz11 hz_le hz_gt hineq
+        rw [hz12] at y3 hm_le
+        norm_num at y3 hm_le
+        nlinarith only [y3, hm_le]
+    rw [y14] at y3
+    exact z40 hn6 hne11 hz1 hz11 hz_le hz_gt y3
 
 /-- Helper for Case B: handle the 11 small values of A where 2*A^4 - 4*n*A^2 + n^2 ≤ 0. -/
-lemma small_case_B {n A : ℕ} (hn6 : n % 6 = 1)
+lemma z42 {n A : ℕ} (hn6 : n % 6 = 1)
     (hA5 : A % 6 = 5 → 2 * n ≤ (A + 2) ^ 2)
     (hA1 : A % 6 = 1 → 2 * n ≤ (A + 4) ^ 2)
     (hA_in : A = 5 ∨ A = 7 ∨ A = 11 ∨ A = 13 ∨ A = 17 ∨ A = 19 ∨ A = 23 ∨ A = 25 ∨ A = 31 ∨ A = 37 ∨ A = 43)
     (hAlt : A ^ 2 < 2 * n)
-    (hineq : 2 * (A : ℤ) ^ 4 - 4 * (n : ℤ) * (A : ℤ) ^ 2 + (n : ℤ) ^ 2 ≤ 0) :
-    ∃ w x y z : ℤ, w ^ 2 + x ^ 2 + 3 * y ^ 2 + 3 * z ^ 2 = (n : ℤ) ∧ FQuart w x y z < 0 := by
+    (y3 : 2 * (A : ℤ) ^ 4 - 4 * (n : ℤ) * (A : ℤ) ^ 2 + (n : ℤ) ^ 2 ≤ 0) :
+    ∃ w x y z : ℤ, w ^ 2 + x ^ 2 + 3 * y ^ 2 + 3 * z ^ 2 = (n : ℤ) ∧ z3 w x y z < 0 := by
   rcases hA_in with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    norm_num at hineq hAlt
+    norm_num at y3 hAlt
   · have hhi := hA5 rfl
     have hlo : 19 ≤ n := by
       by_contra hlt; have : (n : ℤ) ≤ 13 := by omega
-      nlinarith only [hineq, this]
+      nlinarith only [y3, this]
     have : n = 19 := by omega
-    subst this; exact ⟨2, 3, 1, 1, by norm_num, by unfold FQuart; norm_num⟩
+    subst this; exact ⟨2, 3, 1, 1, by norm_num, by unfold z3; norm_num⟩
   · have hhi := hA1 rfl
     have hlo : 31 ≤ n := by
       by_contra hlt; have : (n : ℤ) ≤ 25 := by omega
-      nlinarith only [hineq, this]
-    have hcases : n = 31 ∨ n = 37 ∨ n = 43 ∨ n = 49 ∨ n = 55 := by omega
-    rcases hcases with rfl | rfl | rfl | rfl | rfl
-    · exact ⟨3, 4, 1, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨3, 5, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨0, 2, 2, 3, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨3, 5, 1, 2, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨4, 6, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
+      nlinarith only [y3, this]
+    have y4 : n = 31 ∨ n = 37 ∨ n = 43 ∨ n = 49 ∨ n = 55 := by omega
+    rcases y4 with rfl | rfl | rfl | rfl | rfl
+    · exact ⟨3, 4, 1, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨3, 5, 0, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨0, 2, 2, 3, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨3, 5, 1, 2, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨4, 6, 0, 1, by norm_num, by unfold z3; norm_num⟩
   · have hhi := hA5 rfl
     have hlo : 73 ≤ n := by
       by_contra hlt; have : (n : ℤ) ≤ 67 := by omega
-      nlinarith only [hineq, this]
-    have hcases : n = 73 ∨ n = 79 := by omega
-    rcases hcases with rfl | rfl
-    · exact ⟨5, 6, 0, 2, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨4, 6, 0, 3, by norm_num, by unfold FQuart; norm_num⟩
+      nlinarith only [y3, this]
+    have y4 : n = 73 ∨ n = 79 := by omega
+    rcases y4 with rfl | rfl
+    · exact ⟨5, 6, 0, 2, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨4, 6, 0, 3, by norm_num, by unfold z3; norm_num⟩
   · have hhi := hA1 rfl
     have hlo : 103 ≤ n := by
       by_contra hlt; have : (n : ℤ) ≤ 97 := by omega
-      nlinarith only [hineq, this]
-    have hcases : n = 103 ∨ n = 109 ∨ n = 115 ∨ n = 121 ∨ n = 127 ∨ n = 133 ∨ n = 139 := by omega
-    rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨6, 8, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨5, 9, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨6, 8, 1, 2, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨5, 9, 1, 2, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨6, 8, 0, 3, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨7, 9, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨6, 10, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
+      nlinarith only [y3, this]
+    have y4 : n = 103 ∨ n = 109 ∨ n = 115 ∨ n = 121 ∨ n = 127 ∨ n = 133 ∨ n = 139 := by omega
+    rcases y4 with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact ⟨6, 8, 0, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨5, 9, 0, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨6, 8, 1, 2, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨5, 9, 1, 2, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨6, 8, 0, 3, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨7, 9, 0, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨6, 10, 0, 1, by norm_num, by unfold z3; norm_num⟩
   · have hhi := hA5 rfl
     have hlo : 175 ≤ n := by
       by_contra hlt; have : (n : ℤ) ≤ 169 := by omega
-      nlinarith only [hineq, this]
+      nlinarith only [y3, this]
     have : n = 175 := by omega
-    subst this; exact ⟨5, 12, 1, 1, by norm_num, by unfold FQuart; norm_num⟩
+    subst this; exact ⟨5, 12, 1, 1, by norm_num, by unfold z3; norm_num⟩
   · have hhi := hA1 rfl
     have hlo : 217 ≤ n := by
       by_contra hlt; have : (n : ℤ) ≤ 211 := by omega
-      nlinarith only [hineq, this]
-    have hcases : n = 217 ∨ n = 223 ∨ n = 229 ∨ n = 235 ∨ n = 241 ∨ n = 247 ∨ n = 253 ∨ n = 259 := by omega
-    rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨6, 13, 0, 2, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨8, 12, 1, 2, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨6, 13, 2, 2, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨6, 14, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨9, 11, 2, 3, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨10, 12, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨9, 13, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨10, 12, 1, 2, by norm_num, by unfold FQuart; norm_num⟩
+      nlinarith only [y3, this]
+    have y4 : n = 217 ∨ n = 223 ∨ n = 229 ∨ n = 235 ∨ n = 241 ∨ n = 247 ∨ n = 253 ∨ n = 259 := by omega
+    rcases y4 with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact ⟨6, 13, 0, 2, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨8, 12, 1, 2, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨6, 13, 2, 2, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨6, 14, 0, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨9, 11, 2, 3, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨10, 12, 0, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨9, 13, 0, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨10, 12, 1, 2, by norm_num, by unfold z3; norm_num⟩
   · have hhi := hA5 rfl
     have : (n : ℤ) ≤ 307 := by omega
-    nlinarith only [hineq, this]
+    nlinarith only [y3, this]
   · have hhi := hA1 rfl
     have hlo : 367 ≤ n := by
       by_contra hlt; have : (n : ℤ) ≤ 361 := by omega
-      nlinarith only [hineq, this]
-    have hcases : n = 367 ∨ n = 373 ∨ n = 379 ∨ n = 385 ∨ n = 391 ∨ n = 397 ∨ n = 403 ∨ n = 409 ∨ n = 415 := by omega
-    rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨12, 14, 0, 3, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨9, 17, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨12, 14, 2, 3, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨9, 17, 1, 2, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨8, 18, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨13, 15, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨12, 16, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨13, 15, 1, 2, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨12, 16, 1, 2, by norm_num, by unfold FQuart; norm_num⟩
+      nlinarith only [y3, this]
+    have y4 : n = 367 ∨ n = 373 ∨ n = 379 ∨ n = 385 ∨ n = 391 ∨ n = 397 ∨ n = 403 ∨ n = 409 ∨ n = 415 := by omega
+    rcases y4 with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact ⟨12, 14, 0, 3, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨9, 17, 0, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨12, 14, 2, 3, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨9, 17, 1, 2, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨8, 18, 0, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨13, 15, 0, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨12, 16, 0, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨13, 15, 1, 2, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨12, 16, 1, 2, by norm_num, by unfold z3; norm_num⟩
   · have hhi := hA1 rfl
     have hlo : 565 ≤ n := by
       by_contra hlt; have : (n : ℤ) ≤ 559 := by omega
-      nlinarith only [hineq, this]
-    have hcases : n = 565 ∨ n = 571 ∨ n = 577 ∨ n = 583 ∨ n = 589 ∨ n = 595 ∨ n = 601 ∨ n = 607 := by omega
-    rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨11, 21, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨12, 20, 0, 3, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨11, 21, 1, 2, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨16, 18, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨15, 19, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨16, 18, 1, 2, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨15, 19, 1, 2, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨16, 18, 0, 3, by norm_num, by unfold FQuart; norm_num⟩
+      nlinarith only [y3, this]
+    have y4 : n = 565 ∨ n = 571 ∨ n = 577 ∨ n = 583 ∨ n = 589 ∨ n = 595 ∨ n = 601 ∨ n = 607 := by omega
+    rcases y4 with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact ⟨11, 21, 0, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨12, 20, 0, 3, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨11, 21, 1, 2, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨16, 18, 0, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨15, 19, 0, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨16, 18, 1, 2, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨15, 19, 1, 2, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨16, 18, 0, 3, by norm_num, by unfold z3; norm_num⟩
   · have hhi := hA1 rfl
     have hlo : 805 ≤ n := by
       by_contra hlt; have : (n : ℤ) ≤ 799 := by omega
-      nlinarith only [hineq, this]
-    have hcases : n = 805 ∨ n = 811 ∨ n = 817 ∨ n = 823 ∨ n = 829 ∨ n = 835 := by omega
-    rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨19, 21, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨18, 22, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨19, 21, 1, 2, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨12, 26, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨19, 21, 0, 3, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨16, 24, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
+      nlinarith only [y3, this]
+    have y4 : n = 805 ∨ n = 811 ∨ n = 817 ∨ n = 823 ∨ n = 829 ∨ n = 835 := by omega
+    rcases y4 with rfl | rfl | rfl | rfl | rfl | rfl
+    · exact ⟨19, 21, 0, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨18, 22, 0, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨19, 21, 1, 2, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨12, 26, 0, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨19, 21, 0, 3, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨16, 24, 0, 1, by norm_num, by unfold z3; norm_num⟩
   · have hhi := hA1 rfl
     have hlo : 1087 ≤ n := by
       by_contra hlt; have : (n : ℤ) ≤ 1081 := by omega
-      nlinarith only [hineq, this]
-    have hcases : n = 1087 ∨ n = 1093 ∨ n = 1099 := by omega
-    rcases hcases with rfl | rfl | rfl
-    · exact ⟨22, 24, 0, 3, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨19, 27, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
-    · exact ⟨14, 30, 0, 1, by norm_num, by unfold FQuart; norm_num⟩
+      nlinarith only [y3, this]
+    have y4 : n = 1087 ∨ n = 1093 ∨ n = 1099 := by omega
+    rcases y4 with rfl | rfl | rfl
+    · exact ⟨22, 24, 0, 3, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨19, 27, 0, 1, by norm_num, by unfold z3; norm_num⟩
+    · exact ⟨14, 30, 0, 1, by norm_num, by unfold z3; norm_num⟩
 
-/-- For every n ≡ 1 (mod 6) with n ≥ 7, find w, x, y, z with w^2 + x^2 + 3*y^2 + 3*z^2 = n and FQuart < 0. -/
-lemma exists_wxyz_FQuart_neg (h133 : Rep133Prop) {n : ℕ} (hn7 : 7 ≤ n) (hn6 : n % 6 = 1) :
-    ∃ w x y z : ℤ, w ^ 2 + x ^ 2 + 3 * y ^ 2 + 3 * z ^ 2 = (n : ℤ) ∧ FQuart w x y z < 0 := by
+/-- For every n ≡ 1 (mod 6) with n ≥ 7, find w, x, y, z with w^2 + x^2 + 3*y^2 + 3*z^2 = n and z3 < 0. -/
+lemma z24 (h133 : z35) {n : ℕ} (hn7 : 7 ≤ n) (hn6 : n % 6 = 1) :
+    ∃ w x y z : ℤ, w ^ 2 + x ^ 2 + 3 * y ^ 2 + 3 * z ^ 2 = (n : ℤ) ∧ z3 w x y z < 0 := by
   by_cases hn7eq : n = 7
   · subst hn7eq
-    exact ⟨1, 0, 1, 1, by norm_num, by unfold FQuart; norm_num⟩
+    exact ⟨1, 0, 1, 1, by norm_num, by unfold z3; norm_num⟩
   have hn13 : 13 ≤ n := by omega
-  obtain ⟨hA6, hAlt, hA5, hA1⟩ := chooseA_spec hn7
-  set A := chooseA n
+  obtain ⟨hA6, hAlt, hA5, hA1⟩ := z41 hn7
+  set A := z37 n
   have hAge5 : 5 ≤ A := by
     by_contra hlt5
     push Not at hlt5
@@ -1674,11 +1674,11 @@ lemma exists_wxyz_FQuart_neg (h133 : Rep133Prop) {n : ℕ} (hn7 : 7 ≤ n) (hn6 
     rw [hAeq1] at this
     omega
   set m : ℕ := 2 * n - A ^ 2
-  have hm_eq : (m : ℤ) = 2 * (n : ℤ) - (A : ℤ) ^ 2 := by
+  have y14 : (m : ℤ) = 2 * (n : ℤ) - (A : ℤ) ^ 2 := by
     have hle : A ^ 2 ≤ 2 * n := le_of_lt hAlt
     dsimp [m]
     zify [hle]
-  by_cases hineq : (0 : ℤ) < 2 * (A : ℤ) ^ 4 - 4 * (n : ℤ) * (A : ℤ) ^ 2 + (n : ℤ) ^ 2
+  by_cases y3 : (0 : ℤ) < 2 * (A : ℤ) ^ 4 - 4 * (n : ℤ) * (A : ℤ) ^ 2 + (n : ℤ) ^ 2
   · have hm4 : m % 4 = 1 := by
       have hAodd : A % 2 = 1 := by omega
       have hA4 : A % 4 = 1 ∨ A % 4 = 3 := by omega
@@ -1719,7 +1719,7 @@ lemma exists_wxyz_FQuart_neg (h133 : Rep133Prop) {n : ℕ} (hn7 : 7 ≤ n) (hn6 
     have hnorm : w ^ 2 + x ^ 2 + 3 * y ^ 2 + 3 * z ^ 2 = (n : ℤ) := by
       have h4 : 4 * (w ^ 2 + x ^ 2 + 3 * y ^ 2 + 3 * z ^ 2) = 4 * (n : ℤ) := by
         linear_combination (2 * w + (A : ℤ) + B) * hw + (2 * x + (A : ℤ) - B) * hx +
-          3 * (2 * y + Y + Z) * hy + 3 * (2 * z + Y - Z) * hz + 2 * hBYZ + 2 * hm_eq
+          3 * (2 * y + Y + Z) * hy + 3 * (2 * z + Y - Z) * hz + 2 * hBYZ + 2 * y14
       linarith only [h4]
     refine ⟨w, x, y, z, hnorm, ?_⟩
     have h6A : 0 ≤ 6 * (A : ℤ) ^ 2 - 2 * (m : ℤ) := by
@@ -1730,14 +1730,14 @@ lemma exists_wxyz_FQuart_neg (h133 : Rep133Prop) {n : ℕ} (hn7 : 7 ≤ n) (hn6 
         · have := hA5 h5
           have : 2 * n ≤ (A + 4) ^ 2 := by nlinarith
           exact_mod_cast this
-      nlinarith only [hA5z, h2n, hm_eq]
+      nlinarith only [hA5z, h2n, y14]
     have hYZ_eq : 3 * Y ^ 2 + 3 * Z ^ 2 = (m : ℤ) - B ^ 2 := by linarith only [hBYZ]
     have hYZ_nn : 0 ≤ 3 * Y ^ 2 + 3 * Z ^ 2 := by positivity
     have hprod_nn : 0 ≤ 4 * (6 * (A : ℤ) ^ 2 - 2 * (m : ℤ)) * (3 * Y ^ 2 + 3 * Z ^ 2) := by
       have := mul_nonneg h6A hYZ_nn
       linarith only [this]
     have hyz_nn : 0 ≤ 1152 * y ^ 2 * z ^ 2 := by positivity
-    have h16F : 16 * FQuart w x y z + 16 * (2 * (A : ℤ) ^ 4 - 4 * (n : ℤ) * (A : ℤ) ^ 2 + (n : ℤ) ^ 2) =
+    have h16F : 16 * z3 w x y z + 16 * (2 * (A : ℤ) ^ 4 - 4 * (n : ℤ) * (A : ℤ) ^ 2 + (n : ℤ) ^ 2) =
         -(4 * (6 * (A : ℤ) ^ 2 - 2 * (m : ℤ)) * (3 * Y ^ 2 + 3 * Z ^ 2)) - 1152 * y ^ 2 * z ^ 2 := by
       have hwx1 : 4 * (w ^ 2 - x ^ 2) = 4 * (A : ℤ) * B := by
         linear_combination (2 * w + (A : ℤ) + B) * hw - (2 * x + (A : ℤ) - B) * hx
@@ -1745,16 +1745,16 @@ lemma exists_wxyz_FQuart_neg (h133 : Rep133Prop) {n : ℕ} (hn7 : 7 ≤ n) (hn6 
         linear_combination (2 * x) * hw + ((A : ℤ) + B) * hx
       have hyz1 : 4 * (y ^ 2 + z ^ 2) = 2 * Y ^ 2 + 2 * Z ^ 2 := by
         linear_combination (2 * y + Y + Z) * hy + (2 * z + Y - Z) * hz
-      have hF16 : 16 * FQuart w x y z =
+      have hF16 : 16 * z3 w x y z =
           (4 * (w ^ 2 - x ^ 2)) ^ 2 - 4 * (4 * (w * x)) ^ 2 +
           9 * (4 * (y ^ 2 + z ^ 2)) ^ 2 - 1152 * y ^ 2 * z ^ 2 := by
-        unfold FQuart; ring
+        unfold z3; ring
       rw [hF16, hwx1, hwx2, hyz1]
       rw [show 9 * (2 * Y ^ 2 + 2 * Z ^ 2) ^ 2 = 4 * (3 * Y ^ 2 + 3 * Z ^ 2) ^ 2 by ring]
-      rw [hYZ_eq, hm_eq]
+      rw [hYZ_eq, y14]
       ring
-    linarith only [hineq, hprod_nn, hyz_nn, h16F]
-  · push Not at hineq
+    linarith only [y3, hprod_nn, hyz_nn, h16F]
+  · push Not at y3
     have hA_in : A = 5 ∨ A = 7 ∨ A = 11 ∨ A = 13 ∨ A = 17 ∨ A = 19 ∨ A = 23 ∨ A = 25 ∨ A = 31 ∨ A = 37 ∨ A = 43 := by
       rcases hA6 with h1 | h5
       · have hhi : 2 * (n : ℤ) ≤ ((A : ℤ) + 4) ^ 2 := by exact_mod_cast hA1 h1
@@ -1774,7 +1774,7 @@ lemma exists_wxyz_FQuart_neg (h133 : Rep133Prop) {n : ℕ} (hn7 : 7 ≤ n) (hn6 
             nlinarith only [this, hpoly, hA49]
           have hident : (4 * (A : ℤ) ^ 2 - 2 * (n : ℤ)) ^ 2 - 8 * (A : ℤ) ^ 4 =
               4 * (2 * (A : ℤ) ^ 4 - 4 * (n : ℤ) * (A : ℤ) ^ 2 + (n : ℤ) ^ 2) := by ring
-          linarith only [hsq, h8, hident, hineq]
+          linarith only [hsq, h8, hident, y3]
         omega
       · have hhi : 2 * (n : ℤ) ≤ ((A : ℤ) + 2) ^ 2 := by exact_mod_cast hA5 h5
         have hlt25 : A < 25 := by
@@ -1793,12 +1793,12 @@ lemma exists_wxyz_FQuart_neg (h133 : Rep133Prop) {n : ℕ} (hn7 : 7 ≤ n) (hn6 
             nlinarith only [this, hpoly, hA25]
           have hident : (4 * (A : ℤ) ^ 2 - 2 * (n : ℤ)) ^ 2 - 8 * (A : ℤ) ^ 4 =
               4 * (2 * (A : ℤ) ^ 4 - 4 * (n : ℤ) * (A : ℤ) ^ 2 + (n : ℤ) ^ 2) := by ring
-          linarith only [hsq, h8, hident, hineq]
+          linarith only [hsq, h8, hident, y3]
         omega
-    exact small_case_B hn6 hA5 hA1 hA_in hAlt hineq
+    exact z42 hn6 hA5 hA1 hA_in hAlt y3
 
 /-- Explicit witnesses for p = 11 across all 8 exceptional d values. -/
-lemma case_p_eq_eleven {d : ℕ}
+lemma z33 {d : ℕ}
     (hd : d ∈ ({7, 31, 103, 439, 871, 1615, 1879, 1951} : Finset ℕ)) :
     ∃ a b c : ℕ, a % 6 = 5 ∧ b % 6 = 1 ∧ 2 * a ^ 2 + 2 * b ^ 2 + 3 * c ^ 2 = d * 11 ^ 2 := by
   simp only [Finset.mem_insert, Finset.mem_singleton] at hd
@@ -1812,13 +1812,13 @@ lemma case_p_eq_eleven {d : ℕ}
   · exact ⟨11, 295, 133, by norm_num, by norm_num, by norm_num⟩
   · exact ⟨5, 283, 159, by norm_num, by norm_num, by norm_num⟩
 
-lemma rep113_all : Rep113Prop := by
+lemma z44 : z34 := by
   intro m hm3
-  exact exists_113_of_mod_three_eq_two (fun _ h1 h2 h3 => det3_adj_rep h1 h2 h3) m m le_rfl hm3
+  exact z16 (fun _ h1 h2 h3 => z31 h1 h2 h3) m m le_rfl hm3
 
-lemma rep133_all : Rep133Prop := by
+lemma z43 : z35 := by
   intro m hm2 hm3
-  exact exists_133_of_odd_mod_three_eq_one (fun _ h1 h2 h3 => det3_adj_rep h1 h2 h3) hm2 hm3
+  exact z14 (fun _ h1 h2 h3 => z31 h1 h2 h3) hm2 hm3
 
 end OMA.R_OeisA253187_conjecture_1_R2_H2
 
@@ -1826,28 +1826,28 @@ theorem OMA.solution : OMA.R_OeisA253187_conjecture_1_R2.H2 := by
   intro d p hd hp hp5
   have hp6 : p % 6 = 1 ∨ p % 6 = 5 := by
     have h2 : ¬ (2 ∣ p) := by
-      intro hdiv
-      have := (Nat.prime_dvd_prime_iff_eq (by norm_num) hp).mp hdiv
+      intro y9
+      have := (Nat.prime_dvd_prime_iff_eq (by norm_num) hp).mp y9
       omega
     have h3 : ¬ (3 ∣ p) := by
-      intro hdiv
-      have := (Nat.prime_dvd_prime_iff_eq (by norm_num) hp).mp hdiv
+      intro y9
+      have := (Nat.prime_dvd_prime_iff_eq (by norm_num) hp).mp y9
       omega
     omega
-  obtain ⟨hd24, u0, v0, c0, h3u0, huv0, hbase⟩ :=
-    OMA.R_OeisA253187_conjecture_1_R2_H2.exceptional_base_uvc hd
+  obtain ⟨hd24, u0, v0, c0, y12, huv0, hbase⟩ :=
+    OMA.R_OeisA253187_conjecture_1_R2_H2.z27 hd
   rcases hp6 with hp1 | hp5_mod
   · have hp7 : 7 ≤ p := by omega
     obtain ⟨w, x, y, z, hpw, hF⟩ :=
-      OMA.R_OeisA253187_conjecture_1_R2_H2.exists_wxyz_FQuart_neg
-        OMA.R_OeisA253187_conjecture_1_R2_H2.rep133_all hp7 hp1
-    exact OMA.R_OeisA253187_conjecture_1_R2_H2.exists_rep_of_FQuart_neg
-      hd24 hp1 h3u0 huv0 hbase hpw hF
+      OMA.R_OeisA253187_conjecture_1_R2_H2.z24
+        OMA.R_OeisA253187_conjecture_1_R2_H2.z43 hp7 hp1
+    exact OMA.R_OeisA253187_conjecture_1_R2_H2.z22
+      hd24 hp1 y12 huv0 hbase hpw hF
   · by_cases hp11 : p = 11
     · subst hp11
-      exact OMA.R_OeisA253187_conjecture_1_R2_H2.case_p_eq_eleven hd
+      exact OMA.R_OeisA253187_conjecture_1_R2_H2.z33 hd
     · obtain ⟨w, x, y, z, hpw, hF⟩ :=
-        OMA.R_OeisA253187_conjecture_1_R2_H2.exists_wxyz_FQuart_pos
-          OMA.R_OeisA253187_conjecture_1_R2_H2.rep113_all hp5_mod hp11
-      exact OMA.R_OeisA253187_conjecture_1_R2_H2.exists_rep_of_FQuart_pos
-        hd24 hp5_mod h3u0 huv0 hbase hpw hF
+        OMA.R_OeisA253187_conjecture_1_R2_H2.z25
+          OMA.R_OeisA253187_conjecture_1_R2_H2.z44 hp5_mod hp11
+      exact OMA.R_OeisA253187_conjecture_1_R2_H2.z23
+        hd24 hp5_mod y12 huv0 hbase hpw hF
