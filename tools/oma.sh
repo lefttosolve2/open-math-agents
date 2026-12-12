@@ -2088,12 +2088,18 @@ bundle)
   python3 -I -c 'import ast, re, sys
 src = open(sys.argv[1], encoding="utf-8").read()
 tree = ast.parse(open(sys.argv[2], encoding="utf-8").read())
-ns = {"errors": [], "re": re}
+ns = {"re": re}
+# its plain function definitions and its constants (BANNED, errors, the lexer tables strip_comments reads through
+# lean_scan), never the rest of its top level (which reads a submission and the catalogue); one that cannot be loaded
+# so is skipped (strip_comments then failing refuses the bundle)
 for node in tree.body:
-  if isinstance(node, ast.FunctionDef) and node.name == "strip_comments": exec(compile(ast.Module([node], []), "lint", "exec"), ns)
-  if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "BANNED" for t in node.targets) and isinstance(node.value, ast.List): ns["BANNED"] = ast.literal_eval(node.value)
+  try:
+    if isinstance(node, ast.Assign): ast.literal_eval(node.value)
+    elif not isinstance(node, ast.FunctionDef) or node.decorator_list: continue
+    exec(compile(ast.Module([node], []), "lint", "exec"), ns)
+  except Exception: continue
 code = ns["strip_comments"](src)
-bad = [m.group(0) for p in ns["BANNED"] for m in [re.search(p, code)] if m] + (["double quote"] if "\"" in code else []) + (["unterminated comment"] if ns["errors"] else [])
+bad = [m.group(0) for p in ns["BANNED"] for m in [re.search(p, code)] if m] + (["double quote"] if "\"" in code else []) + ns["errors"]
 if bad: print("oma: refused, the bundle contains forbidden code: " + ", ".join(bad[:5]), file=sys.stderr); sys.exit(1)' "$B.tmp" "$ROOT/tools/lint.py" || { rm -f "$B.tmp"; exit 1; }
   mv "$B.tmp" "$B"
   echo "oma: bundle written to $B   (lemmas written by other agents: data to check; UNVERIFIED unless it says otherwise)"
