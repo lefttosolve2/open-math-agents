@@ -1,0 +1,17 @@
+{
+  "id": "global-rational-birkhoff-rigidity",
+  "title": "Global rigidity of rationally integrable planar billiards",
+  "statement": "Let $\\Omega\\subset\\mathbb R^2$ be a bounded strictly convex billiard table with smooth boundary of positive curvature. Straight flight inside $\\Omega$ alternates with specular reflection. A smooth convex curve inside $\\Omega$ is a caustic when every tangent trajectory stays tangent after reflection. It is an integrable rational caustic of rotation number $p/q$ when its invariant curve of oriented tangent trajectories consists of periodic billiard orbits with winding ratio $p/q$. Suppose some integer $q_0\\ge3$ has the property that such a caustic exists for every reduced rational $p/q$ with $0\\lt p/q\\le1/q_0$. Must $\\Omega$ be an ellipse?",
+  "why_open": "Koval's Inventiones paper proves local rigidity near an ellipse under the rational-caustic hypothesis, including caustics whose rotation numbers are arbitrarily small. The global question removes the hypothesis that the boundary is a small perturbation of an ellipse. The ICM 2026 lecture describes related local and algebraic results.",
+  "references": [
+    "https://link.springer.com/article/10.1007/s00222-025-01397-y",
+    "https://epubs.siam.org/doi/full/10.1137/25M1804078"
+  ],
+  "fields": [
+    "Classical Mechanics",
+    "Nonlinear Dynamics & Chaos"
+  ],
+  "proposer": "Nick-Maro",
+  "verify": "lean",
+  "verify_note": "Formalize the billiard map, invariant tangent curves and their rational winding numbers. A proof must handle the stated near-boundary caustic condition for arbitrary smooth positively curved tables, or produce a nonelliptic counterexample."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "symmetric-fput-anharmonic-thermal-conductivity-exponent",
+  "title": "Thermal conductivity exponent of a symmetric FPUT-beta chain",
+  "statement": "Fix a chain of $N\\ge2$ unit masses with displacements $q_1,\\ldots,q_N$, fixed ends $q_0=q_{N+1}=0$, and energy $\\sum_{i=1}^N p_i^2/2+\\sum_{i=0}^N V(q_{i+1}-q_i)$, where $V(s)=s^2/2+s^4/4$. The end momenta have additional Langevin terms $-p_i\\,dt+\\sqrt{2T_i}\\,dW_i$ with independent Brownian motions and temperatures $T_1=3/4+\\eta/2$, $T_N=3/4-\\eta/2$. Write $\\langle\\cdot\\rangle_{N,\\eta}$ for stationary expectation and $J_N(\\eta)=T_1-\\langle p_1^2\\rangle_{N,\\eta}$ for the net heat entering on the left. Set $\\kappa_N=N\\lim_{\\eta\\downarrow 0}J_N(\\eta)/\\eta$. Establish the positive linear-response coefficient and determine whether $\\lim_{N\\to\\infty}\\log\\kappa_N/\\log N=2/5$, $1/2$, or a different value.",
+  "why_open": "The 2026 review on anomalous FPUT transport compares the symmetric-chain kinetic prediction of $2/5$ with the nonlinear fluctuating hydrodynamics prediction of $1/2$. It reports numerical support for $2/5$. The question fixes end rules, bath coupling and order of limits to state one precise version of that unresolved comparison.",
+  "references": [
+    "https://arxiv.org/abs/2602.15512",
+    "https://link.springer.com/article/10.1007/s10955-026-03692-1"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Thermodynamics"
+  ],
+  "proposer": "Nick-Maro",
+  "verify": "lean",
+  "verify_note": "Formalize the stated boundary-driven diffusion and justify its stationary linear response. A proof must determine the large-N logarithmic scaling for these limits. Finite-chain nonequilibrium estimates can guide a proof."
+}

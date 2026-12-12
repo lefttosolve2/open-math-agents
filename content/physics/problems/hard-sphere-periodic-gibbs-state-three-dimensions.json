@@ -1,0 +1,17 @@
+{
+  "id": "hard-sphere-periodic-gibbs-state-three-dimensions",
+  "title": "A translation-breaking Gibbs state for three-dimensional hard spheres",
+  "statement": "Consider locally finite point configurations in $\\mathbb R^3$ whose distinct points are at distance at least one. At activity $z>0$, take the grand-canonical hard-sphere Gibbs specification: conditional on the outside configuration, the law inside any bounded region is the Poisson law of intensity $z$ restricted to configurations satisfying the hard-core constraint, including across the boundary. Does some $z$ admit a Gibbs measure invariant under translations by a full-rank lattice whose one-point intensity is not invariant under all translations of $\\mathbb R^3$? The intensity on a bounded Borel set is the expected number of centers in it.",
+  "why_open": "Three-dimensional hard spheres exhibit freezing in numerical work. Physics Open Problems #016 identifies the construction of a crystalline Gibbs state as unresolved. The proposed test is periodic order in the infinite-volume one-point intensity for monodisperse spheres.",
+  "references": [
+    "https://jgmcm.github.io/problems/",
+    "https://pubs.rsc.org/en/content/articlehtml/2025/sm/d5sm00776c"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Soft Matter & Biophysics"
+  ],
+  "proposer": "Nick-Maro",
+  "verify": "lean",
+  "verify_note": "Formalize the hard-core Gibbs specification and prove that the claimed infinite-volume measure satisfies its conditional laws. Exhibit its full-rank translation lattice and a bounded test set whose mean count changes under some translation."
+}

@@ -1,0 +1,19 @@
+{
+  "id": "square-lattice-self-avoiding-walk-metric-exponent",
+  "title": "Metric exponent of the square-lattice self-avoiding walk",
+  "statement": "Choose uniformly from all length-$n$ nearest-neighbor paths $\\omega=(\\omega_0,\\ldots,\\omega_n)$ on $\\mathbb Z^2$ with $\\omega_0=0$ and with all vertices distinct. Let $R_n=\\mathbb E[\\|\\omega_n\\|_2^2]$. Does $\\lim_{n\\to\\infty}\\log R_n/\\log n=3/2$ hold? This is the exponent $\\nu=3/4$ in the root-mean-square endpoint displacement.",
+  "why_open": "Square-lattice enumeration is consistent with the predicted metric exponent. Duminil-Copin and Hammond prove sub-ballisticity. Lu's December 2026 preprint improves the Hammersley–Welsh counting bound. The mean-square endpoint exponent remains the target in this question.",
+  "references": [
+    "https://arxiv.org/abs/cond-mat/0404728",
+    "https://arxiv.org/abs/1205.0401",
+    "https://arxiv.org/abs/math/0204277",
+    "https://arxiv.org/abs/2612.12470"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "proposer": "Nick-Maro",
+  "verify": "lean",
+  "verify_note": "Formalize the uniform measure on fixed-length self-avoiding walks and the Euclidean mean-square displacement. Prove matching logarithmic exponent bounds or a rigorous contradiction to the proposed limit."
+}
