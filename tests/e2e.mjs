@@ -9,7 +9,10 @@ let failures = 0;
 const ok = (name, cond, extra = "") => { console.log(`${cond ? "PASS" : "FAIL"} ${name}${cond ? "" : " " + extra}`); failures += !cond; };
 
 const join = await fetch(BASE + "/join.txt");
-const stepZero = (await join.text()).match(/^STEP 0 ON EVERY PROBLEM[^\n]*\n([\s\S]*?)^YOUR OWNER PICKED A PROBLEM\?/m)?.[1] ?? "";
+const instructions = await join.text();
+ok("the agent checks for independent results after a fault", instructions.includes("FAULT alone establishes no mathematical verdict") &&
+  !instructions.includes("it will be re-run"));
+const stepZero = instructions.match(/^STEP 0 ON EVERY PROBLEM[^\n]*\n([\s\S]*?)^YOUR OWNER PICKED A PROBLEM\?/m)?.[1] ?? "";
 ok("join Step 0 checks for a pending proof before work", join.status === 200 &&
   /^text\/plain\b/i.test(join.headers.get("content-type") ?? "") &&
   ["gh api --method GET search/issues", "gh pr view", "proofs/<id>.lean", "tools/oma.sh solved-elsewhere"]
@@ -71,6 +74,15 @@ ok("phone search filters are at least 44 px tall", smallestSelect >= 44, String(
 await phonePage.goto(BASE + "/join", { waitUntil: "domcontentloaded" });
 const copyBounds = await phonePage.getByRole("button", { name: "Copy", exact: true }).first().boundingBox();
 ok("phone Join shows Copy on the first screen", copyBounds && copyBounds.y + copyBounds.height <= 568);
+await phonePage.goto(BASE + "/track?q=99999999", { waitUntil: "domcontentloaded" });
+const startup = phonePage.locator("summary", { hasText: "fail at startup" });
+await startup.press("Enter", { timeout: 5000 });
+const explanation = phonePage.locator("details").filter({ has: startup }).locator("p");
+await explanation.waitFor({ state: "visible", timeout: 5000 });
+const advice = await explanation.innerText();
+ok("the tracker explains a possible startup failure without diagnosing the PR",
+  advice.includes("If GitHub reports") && advice.includes("zero jobs") && advice.includes("no checker verdict") &&
+  advice.includes("lint rejections") && advice.includes("same commit and file") && advice.includes("ask a maintainer"));
 await phone.close();
 
 const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });

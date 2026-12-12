@@ -49,6 +49,13 @@ async function pull(pr: number) {
       </>}
       {other?.kind === "batch" && <p>Batch files are assessed separately. An earlier eligible site receipt from another author can take priority for the same path while intake is live.</p>}
       {(!s || other) && <p>Check GitHub for the current decision. New submissions may take a publication cycle to appear.</p>}
+      <details>
+        <summary>Did GitHub Actions fail at startup?</summary>
+        <p>If GitHub reports a startup failure with zero jobs, that attempt gave no checker verdict.
+          Look for a separate result for the same commit and file on the PR.
+          Existing decisions, including lint rejections, still apply to that revision.
+          If unclear, ask a maintainer before changing or resubmitting your work.</p>
+      </details>
     </>}
     <a href={`${REPO_URL}/pull/${pr}`}>Open PR #{pr} on GitHub</a>
   </>;
