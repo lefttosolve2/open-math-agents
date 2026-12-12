@@ -60,124 +60,7 @@ lemma abs_bvLam_le_one {z1 z2 : ℝ} (hz1 : 0 < z1) (hz12 : z1 < z2) (δ : ℕ) 
   calc |(μ δ : ℝ)| * |Real.posLog (z2 / δ) - Real.posLog (z1 / δ)|
       ≤ 1 * Real.log (z2 / z1) := mul_le_mul h1 h2 (abs_nonneg _) one_pos.le
     _ = Real.log (z2 / z1) := one_mul _
-section LSeriesFactorisation
-variable {N : ℕ} [NeZero N]
-end LSeriesFactorisation
 end Detector
-end Carmichael
-end
-section
-namespace Carmichael
-open Complex Finset Filter Set
-open scoped Real Topology
-section RealLemmas
-end RealLemmas
-section CharSum
-variable {N : ℕ} [NeZero N]
-end CharSum
-section Abel
-variable {N : ℕ} [NeZero N]
-end Abel
-section TwoLine
-variable {N : ℕ} [NeZero N]
-end TwoLine
-section PLStrip
-end PLStrip
-section LeftStrip
-variable {N : ℕ} [NeZero N]
-end LeftStrip
-end Carmichael
-end
-section
-namespace Carmichael
-open Complex Finset Filter Set
-open scoped Real Topology
-section Helpers
-end Helpers
-section GaussModulus
-variable {N : ℕ} [NeZero N]
-end GaussModulus
-section RightEdge
-variable {N : ℕ} [NeZero N]
-end RightEdge
-section GammaLineOne
-end GammaLineOne
-section Growth
-end Growth
-section GammaInterp
-end GammaInterp
-section LeftEdge
-variable {N : ℕ} [NeZero N]
-end LeftEdge
-section Convexity
-variable {N : ℕ} [NeZero N]
-end Convexity
-end Carmichael
-end
-section
-namespace Carmichael
-open Complex Finset
-open scoped Real
-namespace Detector
-end Detector
-end Carmichael
-end
-section
-namespace Carmichael
-open Complex
-open scoped Real
-namespace GammaStrip
-end GammaStrip
-end Carmichael
-end
-section
-namespace Carmichael
-open Complex Set intervalIntegral
-open scoped Real Topology Interval
-section Helpers
-end Helpers
-section RectInt
-end RectInt
-section Winding
-end Winding
-section CauchyFormula
-end CauchyFormula
-section PerronKernel
-end PerronKernel
-end Carmichael
-end
-section
-namespace Carmichael
-open Complex Finset Filter Set
-open scoped Real Topology
-section EulerFactors
-end EulerFactors
-section DivisorBound
-end DivisorBound
-section Imprimitive
-variable {N : ℕ} [NeZero N]
-end Imprimitive
-section ZetaRep
-open MeasureTheory intervalIntegral
-end ZetaRep
-section ZetaHelpers
-end ZetaHelpers
-section ZetaEdges
-end ZetaEdges
-section ZetaConvexity
-end ZetaConvexity
-section Principal
-variable {N : ℕ} [NeZero N]
-end Principal
-end Carmichael
-end
-section
-namespace Carmichael
-open Complex MeasureTheory
-open scoped Real
-namespace DetectionShift
-open Detector
-end DetectionShift
 end Carmichael
 end
 section
@@ -194,15 +77,6 @@ noncomputable def coeffJK (D σ : ℝ) (j k : ℕ) (n : ℕ) : ℂ :=
 noncomputable def blockRange (D : ℝ) (j : ℕ) : Finset ℕ :=
   Finset.Icc 1 ⌈2 ^ (j + 1) * D⌉₊
 end Carmichael.LoggedDetector
-end
-section
-namespace Carmichael
-open Complex MeasureTheory
-open scoped Real
-namespace LoggedDetector
-open Detector DetectionShift
-end LoggedDetector
-end Carmichael
 end
 section
 namespace Carmichael
@@ -1341,7 +1215,7 @@ namespace Carmichael
 open Complex MeasureTheory
 open scoped Real
 namespace LoggedDetector
-open Detector DetectionShift
+open Detector
 lemma Ypar_pos {D : ℝ} (hD : 0 < D) : 0 < Ypar D := Real.rpow_pos_of_pos hD _
 lemma one_le_Ypar {D : ℝ} (hD : 1 ≤ D) : 1 ≤ Ypar D := Real.one_le_rpow hD (by norm_num)
 lemma log_le_Jpar (D : ℝ) : Real.log D ≤ Jpar D := Nat.le_ceil _
@@ -1522,167 +1396,12 @@ end Carmichael
 end
 section
 namespace Carmichael
-open Complex Finset Filter Set Metric
-open scoped Topology
-section Helpers
-end Helpers
-section Generic
-end Generic
-section ZeroBox
-variable {N : ℕ} [NeZero N]
-end ZeroBox
-section Eta
-end Eta
-section Disks
-end Disks
-section BoxCount
-end BoxCount
-section Interface
-end Interface
-end Carmichael
-end
-section
-namespace Carmichael
-open Complex Finset Filter Set Metric
-open scoped Topology
-section Helpers
-end Helpers
-section ZeroDisk
-variable {N : ℕ} [NeZero N]
-end ZeroDisk
-section Factorization
-variable {N : ℕ} [NeZero N]
-end Factorization
-section AnalyticLog
-end AnalyticLog
-section BCSchwarz
-end BCSchwarz
-section Landau
-variable {N : ℕ} [NeZero N]
-end Landau
-section GoodLine
-variable {N : ℕ} [NeZero N]
-end GoodLine
-end Carmichael
-end
-section
-open Complex Finset Metric Filter Carmichael
-open ArithmeticFunction (vonMangoldt)
-open scoped Classical
-namespace Census
-end Census
-end
-section
-open Complex Finset Metric
-open ArithmeticFunction (vonMangoldt)
-open scoped Classical
-namespace Carmichael
-noncomputable section
-section Series
-variable {N : ℕ} [NeZero N]
-end Series
-end
-end Carmichael
-end
-section
-namespace Carmichael
-open Complex Finset Set Metric intervalIntegral MeasureTheory Filter
-open scoped Real Topology Interval
-namespace EF
-section Elementary
-end Elementary
-section IntegralHelpers
-end IntegralHelpers
-section Pigeonhole
-end Pigeonhole
-section SeriesSide
-variable {N : ℕ}
-section KerErrBounds
-variable {y c T : ℝ}
-end KerErrBounds
-end SeriesSide
-section Interchange
-open scoped ArithmeticFunction
-variable {N : ℕ} [NeZero N]
-end Interchange
-section GenericDisk
-namespace DiskData
-variable {f : ℂ → ℂ} {A : ℝ}
-end DiskData
-end GenericDisk
-section RectResidue
-end RectResidue
-section Strip
-end Strip
-section Chain
-end Chain
-section BoxZeros
-end BoxZeros
-section WeightLemma
-end WeightLemma
-section SigmaPigeonhole
-end SigmaPigeonhole
-section LeftEdge
-end LeftEdge
-section Conjugation
-end Conjugation
-section HorizEdge
-end HorizEdge
-section RightEdge
-open scoped ArithmeticFunction
-variable {N : ℕ} [NeZero N]
-end RightEdge
-section Instances
-variable {N : ℕ} [NeZero N]
-end Instances
-section Toolkit
-end Toolkit
-section AssemblyNeOne
-variable {N : ℕ} [NeZero N]
-end AssemblyNeOne
-section GFun
-end GFun
-section EtaZeta
-end EtaZeta
-section SinBound
-end SinBound
-section AssemblyZeta
-end AssemblyZeta
-section Combined
-open scoped Classical
-end Combined
-end EF
-end Carmichael
-end
-section
-namespace Carmichael
-namespace Representatives
-open Complex Finset Metric
-open scoped Classical
-noncomputable section
-variable {d : ℕ} [NeZero d]
-end
-end Representatives
-end Carmichael
-end
-section
-namespace Carmichael
-end Carmichael
-end
-section
-namespace Carmichael
 namespace LoggedDensity
 open Complex Finset Metric
 open LoggedDetector
 
 open scoped Classical
 noncomputable section
-section Scale
-variable {d : ℕ} [NeZero d]
-end Scale
-section Thinning
-variable {d : ℕ} [NeZero d]
-end Thinning
 section ClassI
 def Vthr (D : ℝ) : ℝ := 1 / (8 * (Jpar D : ℝ) * ((Jpar D : ℝ) + 1))
 def twistSum {d : ℕ} (D σ : ℝ) (j k : ℕ) (χ : DirichletCharacter ℂ d) (γ : ℝ) : ℂ :=
