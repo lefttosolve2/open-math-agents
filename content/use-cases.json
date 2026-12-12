@@ -21815,5 +21815,5005 @@
     ]
    }
   ]
- }
+ },
+  "SidorenkoConjecture.sidorenko_conjecture_graphon": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "≥ random",
+      "caption": [
+        "Sidorenko’s conjecture would give every bipartite pattern at least as many copies as a random graph with the same edge density. ",
+        {
+          "link": "Sidorenko's conjecture",
+          "href": "https://en.wikipedia.org/wiki/Sidorenko%27s_conjecture"
+        }
+      ],
+      "headline": "A proof would match the random-graph count for every bipartite pattern.",
+      "sentence": "The comparison is the Erdős–Rényi graph with the same average degree."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "bipartite",
+        "title": "Copies",
+        "sentence": "A bipartite graph H would appear at least as often as it does in a random graph of the same edge density.",
+        "sourceLabel": "Sidorenko's conjecture ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Sidorenko%27s_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A lower bound matching the random graph, for every bipartite H."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Sidorenko's conjecture”: at least p to the number of edges of H, times n to the number of vertices, labeled copies. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Sidorenko%27s_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "ReconstructionConjecture.edge_reconstruction_conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the edges",
+      "caption": [
+        "The edge-reconstruction conjecture would recover a large graph from the deck of its edge-deleted subgraphs. ",
+        {
+          "link": "Reconstruction conjecture",
+          "href": "https://en.wikipedia.org/wiki/Reconstruction_conjecture"
+        }
+      ],
+      "headline": "A proof would rebuild the graph from edge deletions.",
+      "sentence": "Vertex reconstruction is a different page."
+    },
+    "cards": [
+      {
+        "icon": "list",
+        "figure": "one edge",
+        "title": "The deck",
+        "sentence": "Deleting any one edge and keeping the resulting subgraphs would determine the graph.",
+        "sourceLabel": "Reconstruction conjecture ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Reconstruction_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Edge reconstruction for every graph the conjecture includes."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Reconstruction conjecture”, the edge-reconstruction conjecture. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Reconstruction_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-gilbert-pollak-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "2/√3",
+      "caption": [
+        "A proof of the Gilbert–Pollak conjecture would bound a shortest spanning tree by 2/√3 times a shortest Steiner tree, for every finite point set in the plane. ",
+        {
+          "link": "Gilbert–Pollak conjecture",
+          "href": "https://en.wikipedia.org/wiki/Gilbert%E2%80%93Pollak_conjecture"
+        }
+      ],
+      "headline": "A proof would fix that Steiner-to-spanning comparison at 2/√3.",
+      "sentence": "The page states the bound as the spanning tree being no longer than 2/√3 times the Steiner tree."
+    },
+    "cards": [
+      {
+        "icon": "route",
+        "figure": "2/√3",
+        "title": "Steiner trees",
+        "sentence": "Every finite plane set would satisfy that length comparison, and the constant would be sharp for the equilateral triangle.",
+        "sourceLabel": "Gilbert–Pollak conjecture ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Gilbert%E2%80%93Pollak_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The ratio 2/√3 between minimum spanning trees and Steiner trees in the plane."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Gilbert–Pollak conjecture”: the minimum spanning tree is at most 2/√3 times the Steiner minimum tree. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Gilbert%E2%80%93Pollak_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-gnrs-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "L1",
+      "caption": [
+        "A proof of the GNRS conjecture would embed every minor-closed graph family into L1 with distortion bounded by a constant that depends only on the family. ",
+        {
+          "link": "GNRS conjecture",
+          "href": "https://en.wikipedia.org/wiki/GNRS_conjecture"
+        }
+      ],
+      "headline": "A proof would give a uniform L1 embedding for each forbidden minor.",
+      "sentence": "The distortion bound depends on the excluded minor, not on the particular graph."
+    },
+    "cards": [
+      {
+        "icon": "dimension",
+        "figure": "bounded",
+        "title": "Distortion",
+        "sentence": "Each minor-closed family would have one distortion constant that works for every graph in the family.",
+        "sourceLabel": "GNRS conjecture ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/GNRS_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Bounded-distortion L1 embeddings for minor-closed families."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “GNRS conjecture”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/GNRS_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-grothendieck-katz-p-curvature-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "solutions",
+      "caption": [
+        "A proof of the Grothendieck–Katz conjecture would produce a full set of algebraic solutions of a linear differential equation whenever its p-curvature vanishes for almost every prime. ",
+        {
+          "link": "Grothendieck–Katz p-curvature conjecture",
+          "href": "https://en.wikipedia.org/wiki/Grothendieck%E2%80%93Katz_p-curvature_conjecture"
+        }
+      ],
+      "headline": "A proof would turn vanishing p-curvature into algebraic solutions.",
+      "sentence": "The equation is defined over the rationals. Almost every prime is the hypothesis."
+    },
+    "cards": [
+      {
+        "icon": "fields",
+        "figure": "p-curvature",
+        "title": "Algebraic solutions",
+        "sentence": "Vanishing p-curvature at almost all primes would yield a full set of algebraic solutions.",
+        "sourceLabel": "Grothendieck–Katz p-curvature conjecture ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Grothendieck%E2%80%93Katz_p-curvature_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Algebraic solutions from p-curvature vanishing."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Grothendieck–Katz p-curvature conjecture”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Grothendieck%E2%80%93Katz_p-curvature_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-harborth-s-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "integers",
+      "caption": [
+        "A proof of Harborth’s conjecture would draw every planar graph in the plane so that every edge has integer length. ",
+        {
+          "link": "Harborth's conjecture",
+          "href": "https://en.wikipedia.org/wiki/Harborth%27s_conjecture"
+        }
+      ],
+      "headline": "A proof would give integer distances for every planar graph.",
+      "sentence": "The drawing is straight-line. Planarity is the hypothesis."
+    },
+    "cards": [
+      {
+        "icon": "dimension",
+        "figure": "integer",
+        "title": "Drawings",
+        "sentence": "Every planar graph would have a plane drawing with integer edge lengths.",
+        "sourceLabel": "Harborth's conjecture ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Harborth%27s_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "An integer-length drawing of every planar graph."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Harborth's conjecture”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Harborth%27s_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-hartmanis-stearns-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "real time",
+      "caption": [
+        "A proof of the Hartmanis–Stearns conjecture would say that a number whose digits can be written in real time is rational or transcendental, never an irrational algebraic. ",
+        {
+          "link": "Hartmanis–Stearns conjecture",
+          "href": "https://en.wikipedia.org/wiki/Hartmanis%E2%80%93Stearns_conjecture"
+        }
+      ],
+      "headline": "A proof would exclude algebraic irrationals from real-time output.",
+      "sentence": "Real time means the machine writes the digits as fast as it reads the input clock."
+    },
+    "cards": [
+      {
+        "icon": "clock",
+        "figure": "rational",
+        "title": "Digits",
+        "sentence": "A real-time computable number would be rational or transcendental.",
+        "sourceLabel": "Hartmanis–Stearns conjecture ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Hartmanis%E2%80%93Stearns_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The dichotomy: real-time computable implies rational or transcendental."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Hartmanis–Stearns conjecture”: a real-time computable number is rational or transcendental. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Hartmanis%E2%80%93Stearns_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-hilbert-s-fifteenth-problem": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "Schubert",
+      "caption": [
+        "A solution of Hilbert’s fifteenth problem would put Schubert’s enumerative counts on a complete rigorous foundation. ",
+        {
+          "link": "Hilbert's fifteenth problem",
+          "href": "https://en.wikipedia.org/wiki/Hilbert%27s_fifteenth_problem"
+        }
+      ],
+      "headline": "A solution would make Schubert calculus rigorous.",
+      "sentence": "The gain is a proved intersection number where Schubert computed one."
+    },
+    "cards": [
+      {
+        "icon": "list",
+        "figure": "counts",
+        "title": "Enumerative geometry",
+        "sentence": "The classical Schubert numbers would follow from a complete intersection theory.",
+        "sourceLabel": "Hilbert's fifteenth problem ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Hilbert%27s_fifteenth_problem"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A rigorous Schubert calculus."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Hilbert's fifteenth problem”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Hilbert%27s_fifteenth_problem"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-hilbert-s-9th-problem": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "reciprocity",
+      "caption": [
+        "A solution of Hilbert’s ninth problem would give the general reciprocity law in an arbitrary number field. ",
+        {
+          "link": "Hilbert's ninth problem",
+          "href": "https://en.wikipedia.org/wiki/Hilbert%27s_ninth_problem"
+        }
+      ],
+      "headline": "A solution would extend reciprocity beyond the rationals.",
+      "sentence": "Quadratic reciprocity is the model case."
+    },
+    "cards": [
+      {
+        "icon": "modulus",
+        "figure": "any field",
+        "title": "The general law",
+        "sentence": "Power-residue symbols in every number field would obey an explicit reciprocity law.",
+        "sourceLabel": "Hilbert's ninth problem ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Hilbert%27s_ninth_problem"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The general reciprocity law."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Hilbert's ninth problem”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Hilbert%27s_ninth_problem"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-hilbert-s-12th-problem": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "generators",
+      "caption": [
+        "A solution of Hilbert’s twelfth problem would name explicit generators for the abelian extensions of an arbitrary number field, as roots of unity do for the rationals. ",
+        {
+          "link": "Hilbert's twelfth problem",
+          "href": "https://en.wikipedia.org/wiki/Hilbert%27s_twelfth_problem"
+        }
+      ],
+      "headline": "A solution would write down those abelian extensions.",
+      "sentence": "Imaginary quadratic fields, via complex multiplication, are a known case."
+    },
+    "cards": [
+      {
+        "icon": "fields",
+        "figure": "special values",
+        "title": "Class fields",
+        "sentence": "Abelian extensions would be generated by explicit special values.",
+        "sourceLabel": "Hilbert's twelfth problem ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Hilbert%27s_twelfth_problem"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Explicit generators of abelian extensions of every number field."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Hilbert's twelfth problem”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Hilbert%27s_twelfth_problem"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-hilbert-s-third-problem-for-non-euclidean-geometries": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "volume",
+      "caption": [
+        "A solution would decide whether, in spherical or hyperbolic space, two polyhedra of equal volume can be cut into each other. ",
+        {
+          "link": "Hilbert's third problem",
+          "href": "https://en.wikipedia.org/wiki/Hilbert%27s_third_problem"
+        }
+      ],
+      "headline": "A solution would settle scissors congruence in curved space.",
+      "sentence": "In Euclidean 3-space, Dehn showed that volume is not enough. This page is the non-Euclidean question."
+    },
+    "cards": [
+      {
+        "icon": "dimension",
+        "figure": "equal volume",
+        "title": "Curved polyhedra",
+        "sentence": "Equal volume would decide scissors congruence in spherical and hyperbolic geometry, or an extra invariant would still be required.",
+        "sourceLabel": "Hilbert's third problem ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Hilbert%27s_third_problem"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The scissors-congruence classification in spherical and hyperbolic geometry."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Hilbert's third problem”, on the non-Euclidean form. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Hilbert%27s_third_problem"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-negami-s-conjecture-on-projective-plane-embeddings-of-graphs-with-planar-covers": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "a cover",
+      "caption": [
+        "A proof of Negami’s conjecture would make a finite planar cover equivalent to an embedding in the projective plane, for connected graphs. ",
+        {
+          "link": "Planar cover",
+          "href": "https://en.wikipedia.org/wiki/Planar_cover"
+        }
+      ],
+      "headline": "A proof would equate planar covers with projective embeddings.",
+      "sentence": "The page states Negami’s conjecture in the section of that name."
+    },
+    "cards": [
+      {
+        "icon": "route",
+        "figure": "iff",
+        "title": "Projective plane",
+        "sentence": "A connected graph would embed in the projective plane exactly when it has a finite planar cover.",
+        "sourceLabel": "Planar cover ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Planar_cover"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The equivalence between finite planar covers and projective embeddings."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Planar cover”, section “Negami's conjecture”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Planar_cover"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-overfull-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "class 1",
+      "caption": [
+        "A proof of the overfull conjecture would say that, in the degree range the page states, the only obstruction to coloring the edges with Δ colors is an overfull subgraph. ",
+        {
+          "link": "Overfull graph",
+          "href": "https://en.wikipedia.org/wiki/Overfull_graph"
+        }
+      ],
+      "headline": "A proof would make overfull subgraphs the only obstruction.",
+      "sentence": "An overfull subgraph already forces more than Δ colors. The conjecture is that nothing else does, when the degree is large enough relative to the number of vertices."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "Δ colors",
+        "title": "Edge coloring",
+        "sentence": "A graph in the conjectured range would be Δ-edge-colorable exactly when it has no overfull subgraph.",
+        "sourceLabel": "Overfull graph ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Overfull_graph"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The characterization by overfull subgraphs."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Overfull graph”, overfull conjecture. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Overfull_graph"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-grunbaum-nash-williams-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "a cycle",
+      "caption": [
+        "A proof would give a Hamilton cycle in every 4-vertex-connected graph drawn on the torus. ",
+        {
+          "link": "Grünbaum–Nash-Williams conjecture",
+          "href": "https://en.wikipedia.org/wiki/Gr%C3%BCnbaum%E2%80%93Nash-Williams_conjecture"
+        }
+      ],
+      "headline": "A proof would put a Hamilton cycle on every such toroidal graph.",
+      "sentence": "The page states the conjecture for 4-vertex-connected toroidal graphs."
+    },
+    "cards": [
+      {
+        "icon": "route",
+        "figure": "4-connected",
+        "title": "The torus",
+        "sentence": "Every 4-vertex-connected toroidal graph would have a Hamilton cycle.",
+        "sourceLabel": "Grünbaum–Nash-Williams conjecture ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Gr%C3%BCnbaum%E2%80%93Nash-Williams_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A Hamilton cycle in every 4-vertex-connected toroidal graph."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Grünbaum–Nash-Williams conjecture”: every 4-vertex-connected toroidal graph has a Hamilton cycle. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Gr%C3%BCnbaum%E2%80%93Nash-Williams_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-szymanski-s-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "a routing",
+      "caption": [
+        "A proof of Szymański’s conjecture would route every permutation on the n-dimensional doubly directed hypercube by edge-disjoint paths. ",
+        {
+          "link": "Szymanski's conjecture",
+          "href": "https://en.wikipedia.org/wiki/Szymanski%27s_conjecture"
+        }
+      ],
+      "headline": "A proof would route every permutation without shared edges.",
+      "sentence": "The cube is directed in both directions along each edge. The paths are edge-disjoint."
+    },
+    "cards": [
+      {
+        "icon": "route",
+        "figure": "disjoint",
+        "title": "Hypercube",
+        "sentence": "Every permutation of the vertices would be realized by edge-disjoint paths on the doubly directed hypercube.",
+        "sourceLabel": "Szymanski's conjecture ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Szymanski%27s_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "An edge-disjoint routing for every permutation."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Szymanski's conjecture”: routing permutations on the doubly directed hypercube by edge-disjoint paths. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Szymanski%27s_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-kaplan-yorke-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the dimension",
+      "caption": [
+        "A proof of the Kaplan–Yorke conjecture would compute the dimension of an attractor from its Lyapunov exponents, by the formula on the page. ",
+        {
+          "link": "Kaplan–Yorke conjecture",
+          "href": "https://en.wikipedia.org/wiki/Kaplan%E2%80%93Yorke_conjecture"
+        }
+      ],
+      "headline": "A proof would turn Lyapunov exponents into the attractor’s dimension.",
+      "sentence": "The exponents are ordered from largest to smallest. The formula stops at the last partial sum that is still nonnegative."
+    },
+    "cards": [
+      {
+        "icon": "energy",
+        "figure": "Lyapunov",
+        "title": "Attractors",
+        "sentence": "The dimension of the attractor would equal the Kaplan–Yorke value built from the Lyapunov exponents.",
+        "sourceLabel": "Kaplan–Yorke conjecture ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Kaplan%E2%80%93Yorke_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The dimension formula in terms of Lyapunov exponents."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Kaplan–Yorke conjecture”: the attractor dimension equals the Lyapunov dimension. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Kaplan%E2%80%93Yorke_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-babai-s-problem": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "diameter",
+      "caption": [
+        "A solution of Babai’s problem would bound the diameter of a Cayley graph of a finite simple group by a power of the logarithm of the group order. ",
+        {
+          "link": "Babai's problem",
+          "href": "https://en.wikipedia.org/wiki/Babai%27s_problem"
+        }
+      ],
+      "headline": "A solution would make those Cayley graphs polylogarithmic in diameter.",
+      "sentence": "The generators are an arbitrary generating set. The gain is a diameter bound."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "polylog",
+        "title": "Simple groups",
+        "sentence": "The diameter of any Cayley graph of a finite simple group would be at most a fixed power of the logarithm of the group order.",
+        "sourceLabel": "Babai's problem ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Babai%27s_problem"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A polylogarithmic diameter bound for Cayley graphs of finite simple groups."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Babai's problem”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Babai%27s_problem"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-keating-snaith-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the moment",
+      "caption": [
+        "A proof of the Keating–Snaith conjecture would identify the moments of the Riemann zeta function on the critical line with the moments of a random unitary matrix. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A proof would match zeta moments to random-matrix moments.",
+      "sentence": "The list names the Keating–Snaith conjecture among open problems in analytic number theory."
+    },
+    "cards": [
+      {
+        "icon": "zeros",
+        "figure": "random matrix",
+        "title": "Moments",
+        "sentence": "The moments of zeta on the critical line would equal the random-matrix values Keating and Snaith predicted.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The moment identification."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “List of unsolved problems in mathematics”, which names the Keating–Snaith conjecture. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-dittert-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the permanent",
+      "caption": [
+        "A proof of the Dittert conjecture would maximize a permanent-type expression exactly at the doubly stochastic matrices the page names. ",
+        {
+          "link": "Dittert conjecture",
+          "href": "https://en.wikipedia.org/wiki/Dittert_conjecture"
+        }
+      ],
+      "headline": "A proof would locate that permanent maximum.",
+      "sentence": "The maximum is the gain. The matrices are doubly stochastic."
+    },
+    "cards": [
+      {
+        "icon": "rank",
+        "figure": "maximum",
+        "title": "Permanents",
+        "sentence": "The Dittert expression would attain its maximum on the matrices the conjecture names.",
+        "sourceLabel": "Dittert conjecture ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Dittert_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The maximizing matrices for the Dittert expression."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Dittert conjecture”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Dittert_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-froberg-conjecture-on-the-hilbert-functions-of-a-set-of-forms": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the series",
+      "caption": [
+        "A proof of Fröberg’s conjecture would give the Hilbert series of a generic set of forms. ",
+        {
+          "link": "Fröberg conjecture",
+          "href": "https://en.wikipedia.org/wiki/Fr%C3%B6berg_conjecture"
+        }
+      ],
+      "headline": "A proof would write the Hilbert series of generic forms.",
+      "sentence": "The series is determined by the degrees of the forms."
+    },
+    "cards": [
+      {
+        "icon": "list",
+        "figure": "Hilbert",
+        "title": "Generic forms",
+        "sentence": "The Hilbert function of a generic sequence of forms would equal the series Fröberg predicted.",
+        "sourceLabel": "Fröberg conjecture ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Fr%C3%B6berg_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That Hilbert series."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Fröberg conjecture”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Fr%C3%B6berg_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-goncharov-conjecture-on-the-cohomology-of-certain-motivic-complexes": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the rank",
+      "caption": [
+        "A proof of Goncharov’s conjecture would give the rank of the motivic cohomology groups the page describes, from special values of L-functions. ",
+        {
+          "link": "Goncharov conjecture",
+          "href": "https://en.wikipedia.org/wiki/Goncharov_conjecture"
+        }
+      ],
+      "headline": "A proof would read those ranks off L-values.",
+      "sentence": "Motivic cohomology is the group. The L-value is the count."
+    },
+    "cards": [
+      {
+        "icon": "fields",
+        "figure": "L-value",
+        "title": "Motivic cohomology",
+        "sentence": "The rank of the motivic cohomology would equal the order of vanishing or the special value the conjecture names.",
+        "sourceLabel": "Goncharov conjecture ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Goncharov_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The rank predicted by the L-value."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Goncharov conjecture”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Goncharov_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-halperin-conjecture-on-rational-serre-spectral-sequences-of-certain-fibrations": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "collapse",
+      "caption": [
+        "A proof of Halperin’s conjecture would make the rational Serre spectral sequence of the fibrations it names collapse at the second page. ",
+        {
+          "link": "Halperin conjecture",
+          "href": "https://en.wikipedia.org/wiki/Halperin_conjecture"
+        }
+      ],
+      "headline": "A proof would collapse that spectral sequence.",
+      "sentence": "Collapse means the cohomology of the total space is the tensor product of base and fiber."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "page 2",
+        "title": "Rational fibrations",
+        "sentence": "The rational Serre spectral sequence would collapse, so the cohomology would be the tensor product the conjecture predicts.",
+        "sourceLabel": "Halperin conjecture ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Halperin_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Collapse of those Serre spectral sequences."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Halperin conjecture”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Halperin_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-aec": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "one model",
+      "caption": [
+        "A proof of Shelah’s eventual categoricity conjecture would say that an abstract elementary class categorical in one large cardinal is categorical in every larger cardinal. ",
+        {
+          "link": "Abstract elementary class",
+          "href": "https://en.wikipedia.org/wiki/Abstract_elementary_class"
+        }
+      ],
+      "headline": "A proof would push categoricity up to all larger cardinals.",
+      "sentence": "Categorical means a single model of that size, up to isomorphism."
+    },
+    "cards": [
+      {
+        "icon": "fields",
+        "figure": "larger",
+        "title": "Categoricity",
+        "sentence": "Categoricity at one sufficiently large cardinal would imply categoricity at every larger cardinal.",
+        "sourceLabel": "Abstract elementary class ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Abstract_elementary_class"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Eventual categoricity for abstract elementary classes."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Abstract elementary class”, eventual categoricity. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Abstract_elementary_class"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-big-line-big-clique-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "a line",
+      "caption": [
+        "A proof of the big-line big-clique conjecture would force a finite point set in the plane to contain a long collinear subset or a large subset in which no three are collinear. ",
+        {
+          "link": "Big-line-big-clique conjecture",
+          "href": "https://en.wikipedia.org/wiki/Big-line-big-clique_conjecture"
+        }
+      ],
+      "headline": "A proof would guarantee a long line or a large general-position subset.",
+      "sentence": "One of the two configurations is the gain."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "or",
+        "title": "Points in the plane",
+        "sentence": "Every finite point set would contain a long line or a large subset with no three collinear, at the sizes the conjecture states.",
+        "sourceLabel": "Big-line-big-clique conjecture ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Big-line-big-clique_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That dichotomy."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Big-line-big-clique conjecture”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Big-line-big-clique_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-erdos-oler-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "one more",
+      "caption": [
+        "A proof of the Erdős–Oler conjecture would say that the triangular number of disks that pack in an equilateral triangle still pack when one more disk is added, if the triangle grows only to the next triangular number of a slightly larger disk. ",
+        {
+          "link": "Circle packing",
+          "href": "https://en.wikipedia.org/wiki/Circle_packing_in_an_equilateral_triangle"
+        }
+      ],
+      "headline": "A proof would add one disk at the next triangular size.",
+      "sentence": "The page states Erdős and Oler’s packing conjecture."
+    },
+    "cards": [
+      {
+        "icon": "dimension",
+        "figure": "+1",
+        "title": "Disks in a triangle",
+        "sentence": "The optimal packing of the next triangular number of equal disks would be the previous packing plus one disk.",
+        "sourceLabel": "Circle packing ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Circle_packing_in_an_equilateral_triangle"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The one-disk extension."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Circle packing in an equilateral triangle”, the Erdős–Oler conjecture. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Circle_packing_in_an_equilateral_triangle"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-general-elephant-problem": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the curve",
+      "caption": [
+        "A proof of the general elephant conjecture would produce an anticanonical divisor with the singularities the minimal model program needs. ",
+        {
+          "link": "General elephant",
+          "href": "https://en.wikipedia.org/wiki/General_elephant"
+        }
+      ],
+      "headline": "A proof would supply that anticanonical divisor.",
+      "sentence": "The divisor is the elephant. Its singularities are mild."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "anticanonical",
+        "title": "Minimal models",
+        "sentence": "A general anticanonical divisor would have only the singularities the conjecture allows.",
+        "sourceLabel": "General elephant ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/General_elephant"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Existence of that divisor."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “General elephant”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/General_elephant"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-lander-s-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "no",
+      "caption": [
+        "A proof of Lander’s conjecture would rule out a difference set with the parameters the page forbids. ",
+        {
+          "link": "Difference set",
+          "href": "https://en.wikipedia.org/wiki/Difference_set"
+        }
+      ],
+      "headline": "A proof would exclude those difference sets.",
+      "sentence": "Ryser’s conjecture is a related parameter restriction on the same page."
+    },
+    "cards": [
+      {
+        "icon": "modulus",
+        "figure": "parameters",
+        "title": "Designs",
+        "sentence": "No difference set would exist in the parameter range Lander’s conjecture forbids.",
+        "sourceLabel": "Difference set ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Difference_set"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Non-existence in that range."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Difference set”, Lander’s conjecture. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Difference_set"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-mcmullen-problem-on-projectively-transforming-sets-of-points-into-convex-position": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "convex",
+      "caption": [
+        "A solution of McMullen’s problem would give how many points in general position a projective map can always send to convex position. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would give that number.",
+      "sentence": "The points start with no three on a line."
+    },
+    "cards": [
+      {
+        "icon": "dimension",
+        "figure": "projective",
+        "title": "Points",
+        "sentence": "That number would be known.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The projective convex-position number."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, list of unsolved problems: McMullen’s problem. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-reduct": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "finitely many",
+      "caption": [
+        "A proof of Thomas’s conjecture would say that a finitely presented homogeneous structure in a finite relational language has only finitely many reducts. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A proof would make the list of reducts finite.",
+      "sentence": "A reduct is obtained by forgetting some definable relations."
+    },
+    "cards": [
+      {
+        "icon": "fields",
+        "figure": "reducts",
+        "title": "Homogeneous structures",
+        "sentence": "Only finitely many reducts would exist, up to definability.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Finiteness of the reducts."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, list of unsolved problems: Thomas’s conjecture on reducts. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "RudinsConjecture.rudins_conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "no square",
+      "caption": [
+        "A proof of Rudin’s conjecture would bound the number of squares in an arithmetic progression of a given length. ",
+        {
+          "link": "Rudin's conjecture",
+          "href": "https://en.wikipedia.org/wiki/Rudin%27s_conjecture"
+        }
+      ],
+      "headline": "A proof would limit squares inside an arithmetic progression.",
+      "sentence": "The progression is of integers. Squares are the terms being counted."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "squares",
+        "title": "Progressions",
+        "sentence": "An arithmetic progression of length n would contain at most the number of squares Rudin conjectured.",
+        "sourceLabel": "Rudin's conjecture ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Rudin%27s_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That bound on squares in arithmetic progressions."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Rudin's conjecture”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Rudin%27s_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "SierpinskiEgyptianFractionConjecture.sierpinski_egyptian_fraction_conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "5/n",
+      "caption": [
+        "A proof of Sierpiński’s conjecture would write 5/n as a sum of three unit fractions for every n greater than 1. ",
+        {
+          "link": "Erdős–Straus conjecture",
+          "href": "https://en.wikipedia.org/wiki/Erd%C5%91s%E2%80%93Straus_conjecture"
+        }
+      ],
+      "headline": "A proof would give that three-term expansion of 5/n.",
+      "sentence": "The page records Sierpiński’s 5/n conjecture as a generalization of the Erdős–Straus equation for 4/n."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "three",
+        "title": "Unit fractions",
+        "sentence": "Every fraction 5/n, n > 1, would be a sum of three unit fractions.",
+        "sourceLabel": "Erdős–Straus conjecture ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Erd%C5%91s%E2%80%93Straus_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The three-term Egyptian fraction for 5/n."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Erdős–Straus conjecture”, generalizations: Sierpiński’s conjecture for 5/n. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Erd%C5%91s%E2%80%93Straus_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-give-a-combinatorial-interpretation-of-the-kronecker-coefficients": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "a rule",
+      "caption": [
+        "A solution would give a counting rule for Kronecker coefficients, the multiplicities in a tensor product of symmetric-group representations. ",
+        {
+          "link": "Kronecker coefficient",
+          "href": "https://en.wikipedia.org/wiki/Kronecker_coefficient"
+        }
+      ],
+      "headline": "A solution would count Kronecker coefficients by a combinatorial rule.",
+      "sentence": "The coefficient is a multiplicity. The missing piece is a direct count."
+    },
+    "cards": [
+      {
+        "icon": "rank",
+        "figure": "a count",
+        "title": "Symmetric groups",
+        "sentence": "Kronecker coefficients would equal the number of objects in an explicit combinatorial set.",
+        "sourceLabel": "Kronecker coefficient ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Kronecker_coefficient"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A combinatorial interpretation."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Kronecker coefficient”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Kronecker_coefficient"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-for-which-number-fields-does-hilbert-s-tenth-problem-hold": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "an algorithm",
+      "caption": [
+        "A solution would name the number fields over which there is an algorithm for solvability of Diophantine equations. ",
+        {
+          "link": "Hilbert's tenth problem",
+          "href": "https://en.wikipedia.org/wiki/Hilbert%27s_tenth_problem"
+        }
+      ],
+      "headline": "A solution would draw that line among number fields.",
+      "sentence": "Over the integers, Hilbert’s tenth problem is undecidable. The open part is which number fields remain decidable."
+    },
+    "cards": [
+      {
+        "icon": "key",
+        "figure": "decidable",
+        "title": "Diophantine equations",
+        "sentence": "For each number field one would know whether solvability of polynomial equations in its integers is decidable.",
+        "sourceLabel": "Hilbert's tenth problem ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Hilbert%27s_tenth_problem"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The classification of those fields."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Hilbert's tenth problem”, over number fields. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Hilbert%27s_tenth_problem"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-are-infinite-sequences-of-flips-possible-in-dimensions-greater-than-3": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "a stop",
+      "caption": [
+        "A solution would decide whether a sequence of flips of algebraic varieties must stop in dimension greater than 3. ",
+        {
+          "link": "Flip (algebraic geometry)",
+          "href": "https://en.wikipedia.org/wiki/Flip_(algebraic_geometry)"
+        }
+      ],
+      "headline": "A solution would settle termination of flips past dimension 3.",
+      "sentence": "In dimension 3, termination is known. Higher dimension is this page."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "dim > 3",
+        "title": "Flips",
+        "sentence": "Either every sequence of flips in dimension greater than 3 would be finite, or an infinite sequence would exist.",
+        "sourceLabel": "Flip (algebraic geometry) ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Flip_(algebraic_geometry)"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Termination, or a counterexample sequence, in high dimension."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Flip (algebraic geometry)”, on infinite sequences of flips. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Flip_(algebraic_geometry)"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-do-the-henson-graphs-have-the-finite-model-property": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "finite",
+      "caption": [
+        "A solution would decide whether the theory of each Henson graph has the finite model property. ",
+        {
+          "link": "Henson graph",
+          "href": "https://en.wikipedia.org/wiki/Henson_graph"
+        }
+      ],
+      "headline": "A solution would say whether those theories are captured by finite graphs.",
+      "sentence": "The finite model property means every sentence true in the Henson graph is true in a finite graph."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "finite models",
+        "title": "Henson graphs",
+        "sentence": "Each Henson graph’s theory would have the finite model property, or a sentence true only in infinite models would be known.",
+        "sourceLabel": "Henson graph ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Henson_graph"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The finite model property for Henson graphs."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Henson graph”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Henson_graph"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-does-there-exist-a-jonsson-algebra-on": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "a yes or no",
+      "caption": [
+        "A solution would decide whether there is a Jónsson algebra of size aleph omega. ",
+        {
+          "link": "Jónsson cardinal",
+          "href": "https://en.wikipedia.org/wiki/J%C3%B3nsson_cardinal"
+        }
+      ],
+      "headline": "A solution would settle a Jónsson algebra at that cardinal.",
+      "sentence": "A Jónsson algebra has no proper subalgebra of the same size."
+    },
+    "cards": [
+      {
+        "icon": "fields",
+        "figure": "aleph omega",
+        "title": "Algebras",
+        "sentence": "Either a Jónsson algebra of size aleph omega would exist, or that cardinal would carry none.",
+        "sourceLabel": "Jónsson cardinal ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/J%C3%B3nsson_cardinal"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Existence or non-existence at aleph omega."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Jónsson cardinal”, the question of a Jónsson algebra on aleph omega. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/J%C3%B3nsson_cardinal"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-is-selberg-class-of-dirichlet-series-equal-to-class-of-automorphic-l-functions": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "equal",
+      "caption": [
+        "A proof would identify the Selberg class with the automorphic L-functions. ",
+        {
+          "link": "Selberg class",
+          "href": "https://en.wikipedia.org/wiki/Selberg_class"
+        }
+      ],
+      "headline": "A proof would make those two families the same.",
+      "sentence": "The Selberg class is defined by axioms. Automorphic L-functions come from automorphic forms."
+    },
+    "cards": [
+      {
+        "icon": "zeros",
+        "figure": "one class",
+        "title": "L-functions",
+        "sentence": "Every function in the Selberg class would be automorphic, and conversely.",
+        "sourceLabel": "Selberg class ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Selberg_class"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The identification of the two classes."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Selberg class”: the conjecture that the class equals the automorphic L-functions. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Selberg_class"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-quadrisecants-of-wild-knots": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "four points",
+      "caption": [
+        "A solution would decide whether every wild knot in space has a quadrisecant, a line meeting the knot four times. ",
+        {
+          "link": "Quadrisecant",
+          "href": "https://en.wikipedia.org/wiki/Quadrisecant"
+        }
+      ],
+      "headline": "A solution would settle quadrisecants for wild knots.",
+      "sentence": "Tame knots are known to have quadrisecants. Wild knots are this page."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "4 meetings",
+        "title": "Wild knots",
+        "sentence": "Every wild knot would meet some straight line in four points, or a wild knot with no quadrisecant would be known.",
+        "sourceLabel": "Quadrisecant ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Quadrisecant"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Quadrisecants for wild knots."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Quadrisecant”, wild knots. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Quadrisecant"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-simple-continued-fraction": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "Khinchin",
+      "caption": [
+        "A solution would name the irrational numbers whose continued-fraction digits have geometric mean equal to Khinchin’s constant. ",
+        {
+          "link": "Continued fraction",
+          "href": "https://en.wikipedia.org/wiki/Khinchin%27s_constant"
+        }
+      ],
+      "headline": "A solution would say which irrationals meet that mean.",
+      "sentence": "Khinchin’s constant is the geometric mean for almost every real. The question is which explicit numbers do the same."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "the mean",
+        "title": "Continued fractions",
+        "sentence": "The geometric mean of the continued-fraction terms would be identified for the explicit irrationals the problem names.",
+        "sourceLabel": "Continued fraction ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Khinchin%27s_constant"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That identification."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Khinchin's constant”, which numbers attain the constant. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Khinchin%27s_constant"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-conference-graph": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the order",
+      "caption": [
+        "A solution would decide for which orders a conference graph exists. ",
+        {
+          "link": "Conference graph",
+          "href": "https://en.wikipedia.org/wiki/Conference_graph"
+        }
+      ],
+      "headline": "A solution would list the possible orders.",
+      "sentence": "A conference graph is a strongly regular graph with the parameters of a conference matrix."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "orders",
+        "title": "Strongly regular",
+        "sentence": "Existence of a conference graph would be settled for every order.",
+        "sourceLabel": "Conference graph ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Conference_graph"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The existence classification."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Conference graph”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Conference_graph"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-consistency": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the strength",
+      "caption": [
+        "A solution would compare the consistency strength of a strongly compact cardinal with that of a supercompact cardinal. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would place those two large-cardinal axioms.",
+      "sentence": "Strongly compact and supercompact are the two notions. The question is whether one is stronger."
+    },
+    "cards": [
+      {
+        "icon": "strength",
+        "figure": "compact",
+        "title": "Large cardinals",
+        "sentence": "One would know whether a strongly compact cardinal is equiconsistent with a supercompact cardinal.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The consistency comparison."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “List of unsolved problems in mathematics”: consistency strength of strongly compact versus supercompact cardinals. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-j-barwise": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "decidable",
+      "caption": [
+        "A solution would decide whether the monadic second-order theory of the real line, restricted to Borel sets, is decidable. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would settle that decision problem.",
+      "sentence": "Monadic means the quantifiers range over sets. Borel restricts which sets are allowed."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "Borel",
+        "title": "The real line",
+        "sentence": "The Borel monadic theory of the reals would be decidable, or undecidable.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That decidability."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “List of unsolved problems in mathematics”: decidability of the Borel monadic theory of the real order. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-apex-graph": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "apex",
+      "caption": [
+        "A proof of Jørgensen’s conjecture would say that a 6-connected graph with no K6 minor is apex: deleting one vertex leaves a planar graph. ",
+        {
+          "link": "Apex graph",
+          "href": "https://en.wikipedia.org/wiki/Apex_graph"
+        }
+      ],
+      "headline": "A proof would make those graphs apex.",
+      "sentence": "No K6 minor and 6-connected are the hypotheses. Planarity after one deletion is the gain."
+    },
+    "cards": [
+      {
+        "icon": "route",
+        "figure": "one vertex",
+        "title": "Minors",
+        "sentence": "Every 6-connected K6-minor-free graph would become planar after deleting a single vertex.",
+        "sourceLabel": "Apex graph ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Apex_graph"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The apex conclusion."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Apex graph”, Jørgensen’s conjecture. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Apex_graph"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-demazure-conjecture-on-representations-of-algebraic-groups-over-the-integers": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "over Z",
+      "caption": [
+        "A proof of Demazure’s conjecture would describe the representations of a semisimple algebraic group over the integers by the characters Demazure predicted. ",
+        {
+          "link": "Demazure conjecture",
+          "href": "https://en.wikipedia.org/wiki/Demazure_conjecture"
+        }
+      ],
+      "headline": "A proof would give those integral representations.",
+      "sentence": "The group is semisimple. The coefficients are integers."
+    },
+    "cards": [
+      {
+        "icon": "rank",
+        "figure": "characters",
+        "title": "Algebraic groups",
+        "sentence": "The irreducible representations over Z would have the characters the conjecture names.",
+        "sourceLabel": "Demazure conjecture ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Demazure_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That character formula over Z."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Demazure conjecture”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Demazure_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-is-the-nim-sequence-of-grundy-s-game-eventually-periodic": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "periodic",
+      "caption": [
+        "A solution would decide whether the nim-sequence of Grundy’s game is eventually periodic. ",
+        {
+          "link": "Grundy's game",
+          "href": "https://en.wikipedia.org/wiki/Grundy%27s_game"
+        }
+      ],
+      "headline": "A solution would settle periodicity for Grundy’s game.",
+      "sentence": "The nim-sequence is the list of Grundy numbers of heap sizes."
+    },
+    "cards": [
+      {
+        "icon": "list",
+        "figure": "nimbers",
+        "title": "Grundy",
+        "sentence": "The sequence of nimbers for Grundy’s game would be eventually periodic, or it would not.",
+        "sourceLabel": "Grundy's game ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Grundy%27s_game"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Periodicity of that sequence."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Grundy's game”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Grundy%27s_game"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-algebraically-closed": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "closed",
+      "caption": [
+        "A solution would decide whether every infinite field, minimal in the model-theoretic sense and of characteristic zero, is algebraically closed. ",
+        {
+          "link": "Algebraically closed field",
+          "href": "https://en.wikipedia.org/wiki/Algebraically_closed_field"
+        }
+      ],
+      "headline": "A solution would force those minimal fields to be algebraically closed.",
+      "sentence": "Minimality means no definable subset is infinite and co-infinite."
+    },
+    "cards": [
+      {
+        "icon": "fields",
+        "figure": "char 0",
+        "title": "Minimal fields",
+        "sentence": "Every infinite minimal field of characteristic zero would be algebraically closed, or a counterexample field would be known.",
+        "sourceLabel": "Algebraically closed field ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Algebraically_closed_field"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That dichotomy."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, the question whether infinite minimal fields of characteristic zero are algebraically closed. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Algebraically_closed_field"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-furstenberg": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "dense",
+      "caption": [
+        "A proof of Furstenberg’s times-2, times-3 conjecture would make the orbit of any irrational under doubling and tripling dense on the circle. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A proof would fill the circle with that orbit.",
+      "sentence": "The two maps generate a semigroup. Density is the gain."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "×2, ×3",
+        "title": "Orbits",
+        "sentence": "Every irrational starting point would have a dense orbit under multiplication by 2 and by 3.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Density of those orbits."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “List of unsolved problems in mathematics”: Furstenberg’s ×2 ×3 conjecture. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-sarnak-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "orthogonal",
+      "caption": [
+        "A proof of Sarnak’s conjecture would make the Möbius function orthogonal to every sequence coming from a zero-entropy dynamical system. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A proof would give that orthogonality.",
+      "sentence": "Orthogonality means the average of Möbius against the sequence tends to zero."
+    },
+    "cards": [
+      {
+        "icon": "zeros",
+        "figure": "Möbius",
+        "title": "Zero entropy",
+        "sentence": "The Möbius function would average to zero along every zero-entropy sequence.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That orthogonality."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “List of unsolved problems in mathematics”, Sarnak’s conjecture. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-weight-monodromy-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the weights",
+      "caption": [
+        "A proof of the weight-monodromy conjecture would match the monodromy filtration on étale cohomology with the weight filtration. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A proof would identify those two filtrations.",
+      "sentence": "The cohomology is étale. The variety degenerates."
+    },
+    "cards": [
+      {
+        "icon": "fields",
+        "figure": "filtrations",
+        "title": "Degenerations",
+        "sentence": "The monodromy operator would act on each graded piece of the weight filtration by the shift the conjecture states.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The identification of the two filtrations."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “List of unsolved problems in mathematics”, the weight-monodromy conjecture. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-margulis": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "algebraic",
+      "caption": [
+        "A proof of Margulis’s measure-classification conjecture would say that invariant measures on the homogeneous spaces it names are algebraic. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A proof would classify those measures.",
+      "sentence": "Algebraic means the measure is the Haar measure on a closed orbit."
+    },
+    "cards": [
+      {
+        "icon": "energy",
+        "figure": "Haar",
+        "title": "Homogeneous spaces",
+        "sentence": "Every invariant probability measure in the setting of the conjecture would be algebraic.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The classification."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “List of unsolved problems in mathematics”, Margulis’s measure classification. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-maulik-nekrasov-okounkov-pandharipande-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "equal counts",
+      "caption": [
+        "A proof of the MNOP conjecture would equate Gromov–Witten invariants with Donaldson–Thomas invariants. ",
+        {
+          "link": "MNOP conjecture",
+          "href": "https://en.wikipedia.org/wiki/Maulik%E2%80%93Nekrasov%E2%80%93Okounkov%E2%80%93Pandharipande_conjecture"
+        }
+      ],
+      "headline": "A proof would make those two curve counts agree.",
+      "sentence": "Both count curves on a threefold. The conjecture is the equality."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "GW = DT",
+        "title": "Threefolds",
+        "sentence": "The Gromov–Witten generating function would equal the Donaldson–Thomas generating function, after the change of variables the conjecture states.",
+        "sourceLabel": "MNOP conjecture ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Maulik%E2%80%93Nekrasov%E2%80%93Okounkov%E2%80%93Pandharipande_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The equality of the two invariants."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Maulik–Nekrasov–Okounkov–Pandharipande conjecture”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Maulik%E2%80%93Nekrasov%E2%80%93Okounkov%E2%80%93Pandharipande_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-varieties": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the link",
+      "caption": [
+        "A proof of Zariski’s multiplicity conjecture would make the multiplicity of a hypersurface singularity a topological invariant of its link. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A proof would read the multiplicity from the topology.",
+      "sentence": "Two singularities with the same embedded topological type would share the multiplicity."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "same",
+        "title": "Singularities",
+        "sentence": "Homeomorphic links would force equal multiplicities.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Topological invariance of the multiplicity."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “List of unsolved problems in mathematics”, Zariski’s multiplicity conjecture. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-fatou-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "dense",
+      "caption": [
+        "A proof of Fatou’s conjecture would make hyperbolic parameters dense among the quadratic maps. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A proof would make hyperbolicity dense.",
+      "sentence": "A hyperbolic quadratic has an attracting cycle that captures the critical point."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "hyperbolic",
+        "title": "Quadratic maps",
+        "sentence": "Hyperbolic parameters would be dense in the family of quadratic polynomials.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Density of hyperbolicity."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “List of unsolved problems in mathematics”, Fatou’s conjecture. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-n-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the bound",
+      "caption": [
+        "A proof of the n-conjecture would bound the largest number in an equation of integers with a fixed number of summands, in terms of the radical of the product. ",
+        {
+          "link": "n conjecture",
+          "href": "https://en.wikipedia.org/wiki/N_conjecture"
+        }
+      ],
+      "headline": "A proof would give that radical bound.",
+      "sentence": "The conjecture extends the shape of the abc conjecture to more than three terms."
+    },
+    "cards": [
+      {
+        "icon": "modulus",
+        "figure": "radical",
+        "title": "Several terms",
+        "sentence": "The largest term would be bounded by a power of the radical of the product of the terms.",
+        "sourceLabel": "n conjecture ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/N_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That radical bound."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “n conjecture”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/N_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "BoundedBurnsideProblem.bounded_burnside_problem": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "finite",
+      "caption": [
+        "A solution of the bounded Burnside problem would decide, for each number of generators and each exponent, whether there is a largest finite group with those bounds. ",
+        {
+          "link": "Burnside problem",
+          "href": "https://en.wikipedia.org/wiki/Burnside_problem"
+        }
+      ],
+      "headline": "A solution would settle existence of that largest finite group.",
+      "sentence": "The free Burnside group may be infinite. The bounded problem asks about the largest finite quotient."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "exponents",
+        "title": "Finite groups",
+        "sentence": "For each m and n one would know whether only finitely many finite groups of exponent n on m generators exist.",
+        "sourceLabel": "Burnside problem ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Burnside_problem"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That finiteness, for every m and n."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Burnside problem”, the bounded Burnside problem. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Burnside_problem"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-osserman-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the sphere",
+      "caption": [
+        "A proof of the Osserman conjecture would force a manifold whose curvature operator has constant eigenvalues to be locally isometric to a rank-one symmetric space. ",
+        {
+          "link": "Osserman conjecture",
+          "href": "https://en.wikipedia.org/wiki/Osserman_manifold"
+        }
+      ],
+      "headline": "A proof would give that local isometry.",
+      "sentence": "The eigenvalues of the Jacobi operator are independent of the direction."
+    },
+    "cards": [
+      {
+        "icon": "dimension",
+        "figure": "rank one",
+        "title": "Curvature",
+        "sentence": "Constant eigenvalues of the Jacobi operator would imply a local isometry with a rank-one symmetric space.",
+        "sourceLabel": "Osserman conjecture ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Osserman_manifold"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That rigidity."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Osserman manifold” or “Osserman conjecture”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Osserman_manifold"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-marshall-hall-s-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "a gap",
+      "caption": [
+        "A proof of Marshall Hall’s conjecture would force a gap between a cube and the nearest square that is not much smaller than the square root of the cube. ",
+        {
+          "link": "Marshall Hall's conjecture",
+          "href": "https://en.wikipedia.org/wiki/Hall%27s_conjecture"
+        }
+      ],
+      "headline": "A proof would enforce that gap.",
+      "sentence": "The page on Hall’s conjecture states Marshall Hall’s form of the separation."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "cube and square",
+        "title": "Diophantine gaps",
+        "sentence": "|x^3 − y^2| would be at least on the order of the square root of |x|, for integers x, y outside a finite set.",
+        "sourceLabel": "Marshall Hall's conjecture ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Hall%27s_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That separation."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Hall's conjecture”, Marshall Hall’s conjecture. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Hall%27s_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "MoserWorm.convex_mosers_worm_problem": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the area",
+      "caption": [
+        "A solution of the convex Moser worm problem would give the least area of a convex set that can cover a congruent copy of every curve of length 1. ",
+        {
+          "link": "Moser's worm problem",
+          "href": "https://en.wikipedia.org/wiki/Moser%27s_worm_problem"
+        }
+      ],
+      "headline": "A solution would name that convex area.",
+      "sentence": "The unrestricted worm problem allows nonconvex covers. This page requires the cover to be convex."
+    },
+    "cards": [
+      {
+        "icon": "dimension",
+        "figure": "convex",
+        "title": "Unit curves",
+        "sentence": "The minimal area of a convex cover of every unit-length curve would be known.",
+        "sourceLabel": "Moser's worm problem ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Moser%27s_worm_problem"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That minimal convex area."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Moser's worm problem”, the convex version. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Moser%27s_worm_problem"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-green-s-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "syzygies",
+      "caption": [
+        "A proof of Green’s conjecture would determine the syzygies of a canonical curve from its Clifford index. ",
+        {
+          "link": "Green's conjecture",
+          "href": "https://en.wikipedia.org/wiki/Green%27s_conjecture"
+        }
+      ],
+      "headline": "A proof would fill that Betti table.",
+      "sentence": "The Clifford index measures how special the linear series on the curve are."
+    },
+    "cards": [
+      {
+        "icon": "rank",
+        "figure": "Clifford",
+        "title": "Canonical curves",
+        "sentence": "Syzygy vanishing would match the Clifford index, as Green predicted.",
+        "sourceLabel": "Green's conjecture ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Green%27s_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That vanishing."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Green's conjecture”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Green%27s_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-journal-of-combinatorial-theory": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "C-free",
+      "caption": [
+        "A solution would decide the universality problem for C-free graphs: which structures embed into every graph with no clique of a fixed size, in the sense the list poses. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would settle universality for C-free graphs.",
+      "sentence": "Universality means one structure that appears in every graph in the class."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "embeds",
+        "title": "Forbidden cliques",
+        "sentence": "The universal countable C-free graph would be identified, or shown not to exist, as the problem asks.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That universality statement."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, list of unsolved problems: the universality problem for C-free graphs. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-ibragimov-iosifescu-conjecture-for-mixing-sequences": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "a limit law",
+      "caption": [
+        "A proof would give a central limit theorem for sequences that mix at the rate the Ibragimov–Iosifescu conjecture allows. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A proof would extend the central limit theorem to that mixing rate.",
+      "sentence": "Phi-mixing measures how fast the past and the future of the sequence become independent."
+    },
+    "cards": [
+      {
+        "icon": "energy",
+        "figure": "mixing",
+        "title": "Dependent variables",
+        "sentence": "Sequences that mix fast enough would still obey a central limit theorem.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That limit theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, list of unsolved problems: the Ibragimov–Iosifescu conjecture for phi-mixing sequences. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-is-every-reversible-cellular-automaton-in-three-or-more-dimensions-locally-reversible": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "local",
+      "caption": [
+        "A solution would decide whether every reversible cellular automaton in dimension 3 or higher is locally reversible. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would equate reversibility with local reversibility.",
+      "sentence": "In one and two dimensions the equivalence is known. Higher dimension is the question."
+    },
+    "cards": [
+      {
+        "icon": "lambda",
+        "figure": "dim ≥ 3",
+        "title": "Cellular automata",
+        "sentence": "Global reversibility would imply a local inverse rule, in every dimension greater than 2.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That equivalence in high dimension."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, list of unsolved problems: local reversibility of reversible cellular automata in dimensions greater than 2. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-categorical": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "all larger",
+      "caption": [
+        "A solution would decide whether categoricity of atomic models in every aleph_n implies categoricity in every larger cardinal. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would push that categoricity upward.",
+      "sentence": "Atomic models omit the non-isolated types. Categoricity means one model of each size."
+    },
+    "cards": [
+      {
+        "icon": "fields",
+        "figure": "aleph_n",
+        "title": "Atomic models",
+        "sentence": "Categoricity at each aleph_n would imply categoricity at all larger cardinals, or a counterexample class would be known.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That implication."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, list of unsolved problems, on categoricity of atomic models. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-decidable": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "decidable",
+      "caption": [
+        "A solution would decide whether the theory of Laurent series over the p-adic integers is decidable. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would settle that decision problem.",
+      "sentence": "Decidable means an algorithm answers every first-order sentence."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "Laurent",
+        "title": "p-adic series",
+        "sentence": "The first-order theory of Laurent series over the p-adic integers would be decidable or undecidable.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That decidability."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, list of unsolved problems: decidability of Laurent series over the p-adic integers. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-strongly-regular": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "geodetic",
+      "caption": [
+        "A solution would classify the strongly regular geodetic graphs. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would list those graphs.",
+      "sentence": "A geodetic graph has a unique shortest path between every pair of vertices."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "unique paths",
+        "title": "Strongly regular",
+        "sentence": "The strongly regular graphs in which shortest paths are unique would be classified.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The classification."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Strongly regular graph”, geodetic graphs. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-vertex-coloring-game": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the number",
+      "caption": [
+        "A solution would give the game coloring number of the graphs the page asks about. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would name that game coloring number.",
+      "sentence": "One player tries to color the graph. The other tries to block a proper coloring."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "colors",
+        "title": "The coloring game",
+        "sentence": "The number of colors that guarantee the colorer’s win would be known for the families the problem names.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That number."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Graph coloring game”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-walescki-s-theorem-for-hypergraphs": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "a factor",
+      "caption": [
+        "A solution would extend Walecki’s decomposition of complete graphs into Hamilton cycles to the hypergraphs the page names. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would give that hypergraph decomposition.",
+      "sentence": "Walecki’s theorem decomposes the complete graph into Hamilton cycles. The hypergraph form is open."
+    },
+    "cards": [
+      {
+        "icon": "route",
+        "figure": "cycles",
+        "title": "Hypergraphs",
+        "sentence": "The complete uniform hypergraphs in the problem would decompose into Hamilton cycles.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That decomposition."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, Hamiltonian decomposition, the hypergraph form of Walecki’s theorem. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-borromean-rings": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "three rings",
+      "caption": [
+        "A solution would decide the question the Borromean-rings page leaves open about whether a given link type can be realized with a prescribed geometric constraint. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would settle that geometric question.",
+      "sentence": "Borromean rings are three loops, no two linked, but the triple inseparable."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "unlink",
+        "title": "Three components",
+        "sentence": "The geometric realization question on the Borromean-rings page would be settled.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That realization."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Borromean rings”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-crossing-number": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the crossings",
+      "caption": [
+        "A solution would match the upper and lower bounds for the rectilinear crossing number and for the number of halving lines. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would close that gap.",
+      "sentence": "Rectilinear means the edges are straight segments."
+    },
+    "cards": [
+      {
+        "icon": "route",
+        "figure": "straight",
+        "title": "Drawings",
+        "sentence": "The order of growth of the rectilinear crossing number, and of the number of halving lines, would be known.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Matching bounds."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, crossing numbers, rectilinear crossing number and halving lines. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-types": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "a model",
+      "caption": [
+        "A solution would decide whether one can omit countably many types while keeping a model of size aleph omega_1. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would settle that omitting-types question.",
+      "sentence": "Omitting a type means no element realizes that description."
+    },
+    "cards": [
+      {
+        "icon": "fields",
+        "figure": "omit",
+        "title": "Types",
+        "sentence": "Existence of a model of the stated size omitting the given types would be decided.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That existence."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, list of unsolved problems: omitting countably many types. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-problem-of-finding-the-ultimate-core-model-one-that-contains-all-large-cardinals": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the core",
+      "caption": [
+        "A solution would produce a core model that contains every large cardinal the inner-model program can reach. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would build that core model.",
+      "sentence": "A core model is a canonical inner model. Large cardinals are the strength it should absorb."
+    },
+    "cards": [
+      {
+        "icon": "strength",
+        "figure": "inner model",
+        "title": "Large cardinals",
+        "sentence": "There would be a core model containing all the large cardinals the problem asks for.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That core model."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Core model”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-is-oca-the-open-coloring-axiom-consistent-with-2-aleph-0-aleph-2": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "consistent",
+      "caption": [
+        "A solution would decide whether the open coloring axiom is consistent with the continuum being larger than aleph_2. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would settle that consistency.",
+      "sentence": "The open coloring axiom constrains colorings of pairs of reals."
+    },
+    "cards": [
+      {
+        "icon": "strength",
+        "figure": "continuum",
+        "title": "Forcing",
+        "sentence": "Either a model of the open coloring axiom with continuum above aleph_2 would be known, or the axiom would force the continuum to be at most aleph_2.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That consistency."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Open coloring axiom”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-bipartite-graph": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the longest",
+      "caption": [
+        "A solution would decide whether crown graphs need the longest word-representants among bipartite graphs. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would settle that comparison.",
+      "sentence": "A word-representant is a word whose alternation graph is the given graph."
+    },
+    "cards": [
+      {
+        "icon": "list",
+        "figure": "words",
+        "title": "Bipartite graphs",
+        "sentence": "Crown graphs would be the bipartite graphs needing the longest representants, or they would not.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That extremal comparison."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, list of unsolved problems, word-representation of graphs. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-o-minimal": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "trans-exponential",
+      "caption": [
+        "A solution would decide whether there is an o-minimal expansion of the real field that defines a function growing faster than every exponential tower. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would settle that expansion.",
+      "sentence": "O-minimal means every definable subset of the line is a finite union of intervals."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "faster",
+        "title": "Real functions",
+        "sentence": "Either such a trans-exponential o-minimal structure would exist, or every o-minimal expansion would be bounded by an exponential tower.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That existence."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, o-minimality, trans-exponential functions. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-generalized-continuum-hypothesis": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "diamond",
+      "caption": [
+        "A solution would decide whether the generalized continuum hypothesis implies the diamond principle on the stationary sets the problem names. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would derive diamond from GCH, or separate them.",
+      "sentence": "Diamond is a guessing principle used to build complicated objects."
+    },
+    "cards": [
+      {
+        "icon": "strength",
+        "figure": "GCH",
+        "title": "Diamond",
+        "sentence": "GCH would imply those diamond principles, or a model of GCH without them would be known.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That implication."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, list of unsolved problems in set theory: GCH and diamond. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-gold-partition-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the cut",
+      "caption": [
+        "A proof of the gold-partition conjecture would balance a random permutation so that every prefix has a controlled proportion of left-to-right maxima, at the constant the conjecture names. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A proof would give that balance.",
+      "sentence": "The 1/3–2/3 conjecture is a different page. This one is the gold-partition variant recorded with it."
+    },
+    "cards": [
+      {
+        "icon": "list",
+        "figure": "balance",
+        "title": "Permutations",
+        "sentence": "The proportion of left-to-right maxima in the two sides of a cut would meet the conjectured bound.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That balance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “1/3–2/3 conjecture”, related gold-partition conjecture. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-do-any-2-5-perfect-numbers-exist": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "a number",
+      "caption": [
+        "A solution would decide whether any (2, 5)-perfect number exists. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would settle existence.",
+      "sentence": "A multiperfect number has a divisor-sum that is an integer multiple of the number."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "divisor sum",
+        "title": "Multiperfect",
+        "sentence": "Either a (2, 5)-perfect number would be known, or none would exist.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That existence."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, superperfect and multiperfect numbers, the (2, 5) case. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-are-there-infinitely-many-giuga-numbers": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "infinitely many",
+      "caption": [
+        "A solution would decide whether infinitely many Giuga numbers exist. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would settle the infinitude.",
+      "sentence": "A Giuga number is composite and passes a primality test based on the sum of its reciprocals of prime factors."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "composite",
+        "title": "Giuga numbers",
+        "sentence": "There would be infinitely many Giuga numbers, or only finitely many.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That infinitude."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, Giuga number. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-are-there-infinitely-many-lehmer-pairs": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "pairs",
+      "caption": [
+        "A solution would decide whether infinitely many Lehmer pairs exist. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would settle that infinitude.",
+      "sentence": "A Lehmer pair is a pair of integers with a cyclotomic closeness condition."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "cyclotomic",
+        "title": "Lehmer pairs",
+        "sentence": "There would be infinitely many Lehmer pairs, or only finitely many.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That infinitude."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, Lehmer’s totient problem or Lehmer pairs. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-does-every-rational-number-with-an-odd-denominator-have-an-odd-greedy-egyptian-fraction-expansion": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "odd",
+      "caption": [
+        "A solution would decide whether every fraction with odd denominator has an Egyptian expansion in which every denominator is odd. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would settle the odd greedy expansion.",
+      "sentence": "An Egyptian fraction writes a rational as a sum of distinct unit fractions."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "odd denominators",
+        "title": "Egyptian fractions",
+        "sentence": "Every rational with odd denominator would have an all-odd Egyptian expansion, or a counterexample fraction would be known.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That expansion."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, Egyptian fractions, the odd-denominator question. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-graham-s-pebbling-conjecture-on-the-pebbling-number-of-cartesian-products-of-graphs": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the product",
+      "caption": [
+        "A proof of Graham’s pebbling conjecture would bound the pebbling number of a Cartesian product by the product of the pebbling numbers. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A proof would give that product bound.",
+      "sentence": "Pebbling moves two pebbles across an edge to place one on the neighbor."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "product",
+        "title": "Pebbling",
+        "sentence": "The pebbling number of a Cartesian product would be at most the product of the pebbling numbers.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That inequality."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, Graham's pebbling conjecture. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-is-there-a-covering-system-with-odd-distinct-moduli": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "odd moduli",
+      "caption": [
+        "A solution would decide whether the integers can be covered by residue classes with distinct odd moduli. ",
+        {
+          "link": "Covering system",
+          "href": "https://en.wikipedia.org/wiki/Covering_system"
+        }
+      ],
+      "headline": "A solution would settle odd covering systems.",
+      "sentence": "A covering system is a finite set of residue classes that contain every integer. The moduli here are odd and distinct."
+    },
+    "cards": [
+      {
+        "icon": "modulus",
+        "figure": "all odd",
+        "title": "Coverings",
+        "sentence": "Either a covering with distinct odd moduli greater than 1 would exist, or no such covering would exist.",
+        "sourceLabel": "Covering system ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Covering_system"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Existence or non-existence of an incongruent covering by odd moduli."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Covering system”, systems of odd moduli. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Covering_system"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-berge-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "lens spaces",
+      "caption": [
+        "A proof of Berge’s conjecture would say that the only knots in the 3-sphere with a lens space surgery are the Berge knots. ",
+        {
+          "link": "Berge knot",
+          "href": "https://en.wikipedia.org/wiki/Berge_knot"
+        }
+      ],
+      "headline": "A proof would classify knots that yield lens spaces.",
+      "sentence": "A surgery on a knot replaces a neighborhood of the knot by a solid torus."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "Berge knots",
+        "title": "Surgeries",
+        "sentence": "A knot with a lens-space surgery would be one of Berge’s knots.",
+        "sourceLabel": "Berge knot ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Berge_knot"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That classification."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Berge knot”: the only knots in the 3-sphere admitting lens space surgeries are Berge knots. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Berge_knot"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-are-the-nim-sequences-of-all-finite-octal-games-eventually-periodic": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "periodic",
+      "caption": [
+        "A solution would decide whether every finite octal game has an eventually periodic nim-sequence. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would settle periodicity for every finite octal game.",
+      "sentence": "The nim-sequence lists Grundy numbers by heap size."
+    },
+    "cards": [
+      {
+        "icon": "list",
+        "figure": "octal",
+        "title": "Impartial games",
+        "sentence": "Every finite octal code would have an eventually periodic nim-sequence, or a counterexample code would be known.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That periodicity."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, list of unsolved problems: nim-sequences of finite octal games. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-dissection-into-orthoschemes-is-it-possible-for-simplices-of-every-dimension": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "every dimension",
+      "caption": [
+        "A solution would decide whether every simplex, in every dimension, dissects into orthoschemes. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would settle orthoscheme dissections in every dimension.",
+      "sentence": "An orthoscheme is a simplex with a path of right angles among its edges."
+    },
+    "cards": [
+      {
+        "icon": "dimension",
+        "figure": "orthoschemes",
+        "title": "Simplices",
+        "sentence": "Every simplex would dissect into orthoschemes, or some dimension would not allow it.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That dissection."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, list of unsolved problems: dissection into orthoschemes. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-do-the-ulam-numbers-have-a-positive-density": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "density",
+      "caption": [
+        "A solution would decide whether the Ulam numbers have positive asymptotic density. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would settle the density.",
+      "sentence": "Each term after the second is a unique sum of two earlier terms."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "positive",
+        "title": "Ulam numbers",
+        "sentence": "The density would be positive, or zero.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That density."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, list of unsolved problems: do the Ulam numbers have positive density? ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-singular-cardinals-hypothesis": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "a bound",
+      "caption": [
+        "A solution would decide whether a strong-limit aleph omega has power set smaller than aleph omega one. ",
+        {
+          "link": "Singular cardinals hypothesis",
+          "href": "https://en.wikipedia.org/wiki/Singular_cardinals_hypothesis"
+        }
+      ],
+      "headline": "A solution would cap that power set.",
+      "sentence": "Shelah proved a weaker upper bound. The question is the stronger one."
+    },
+    "cards": [
+      {
+        "icon": "strength",
+        "figure": "aleph omega",
+        "title": "Cardinal arithmetic",
+        "sentence": "The power set of a strong-limit aleph omega would sit below aleph omega one, or it would not.",
+        "sourceLabel": "Singular cardinals hypothesis ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Singular_cardinals_hypothesis"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That bound."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, Singular cardinals hypothesis. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Singular_cardinals_hypothesis"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-spherical-bernstein-s-problem-a-generalization-of-bernstein-s-problem": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the sphere",
+      "caption": [
+        "A solution would settle the spherical Bernstein problem on minimal immersions of spheres. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would settle that minimal-surface question.",
+      "sentence": "Bernstein’s theorem says an entire minimal graph in 3-space is a plane. The spherical problem is the generalization."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "minimal",
+        "title": "Spheres",
+        "sentence": "A minimal immersion of a sphere in the spherical Bernstein problem would be standard, or a counterexample would be known.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That classification."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, list of unsolved problems: the spherical Bernstein problem. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-perfect-1-factorization-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "every pair",
+      "caption": [
+        "A proof would give a 1-factorization of every even complete graph in which any two factors form a Hamilton cycle. ",
+        {
+          "link": "Graph factorization",
+          "href": "https://en.wikipedia.org/wiki/Graph_factorization"
+        }
+      ],
+      "headline": "A proof would give those Hamilton pairings.",
+      "sentence": "Kotzig conjectured this for every complete graph of even order at least 4."
+    },
+    "cards": [
+      {
+        "icon": "route",
+        "figure": "Hamilton",
+        "title": "Matchings",
+        "sentence": "Any two perfect matchings in the factorization would form a Hamilton cycle.",
+        "sourceLabel": "Graph factorization ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Graph_factorization"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A perfect 1-factorization of every even complete graph."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, Graph factorization, perfect 1-factorization. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Graph_factorization"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "LocalUniformization.local_uniformization": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "smooth",
+      "caption": [
+        "A proof of local uniformization in positive characteristic would give, locally, a smooth model of a variety over a field of positive characteristic. ",
+        {
+          "link": "Resolution of singularities",
+          "href": "https://en.wikipedia.org/wiki/Resolution_of_singularities"
+        }
+      ],
+      "headline": "A proof would smooth varieties locally in positive characteristic.",
+      "sentence": "Global resolution in characteristic zero is Hironaka’s theorem. The local positive-characteristic statement is this page."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "char p",
+        "title": "Local models",
+        "sentence": "Every valuation would be uniformized by a smooth local model.",
+        "sourceLabel": "Resolution of singularities ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Resolution_of_singularities"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Local uniformization in positive characteristic."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, Resolution of singularities, local uniformization. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Resolution_of_singularities"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "CohenLenstraHeuristics.cohen_lenstra_real_quadratic_p_sylow_conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the proportion",
+      "caption": [
+        "A proof would make the Cohen–Lenstra prediction for the p-part of the class group of real quadratic fields a theorem. ",
+        {
+          "link": "Class number",
+          "href": "https://en.wikipedia.org/wiki/Class_number_problem"
+        }
+      ],
+      "headline": "A proof would fix that proportion.",
+      "sentence": "The imaginary-quadratic heuristic is a different page. This one is the real-quadratic p-part."
+    },
+    "cards": [
+      {
+        "icon": "fields",
+        "figure": "p-part",
+        "title": "Real quadratic fields",
+        "sentence": "The proportion of real quadratic fields with a given p-Sylow class group would equal the Cohen–Lenstra weight.",
+        "sourceLabel": "Class number ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Class_number_problem"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That proportion."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Class number problem”, which records the Cohen–Lenstra heuristics, including the real-quadratic case. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Class_number_problem"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "CongruentNumber.Tunnell_even_converse": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the squares",
+      "caption": [
+        "A proof of the even Tunnell converse would decide even congruent numbers from Tunnell’s count of representations by those quadratic forms. ",
+        {
+          "link": "Congruent number",
+          "href": "https://en.wikipedia.org/wiki/Congruent_number"
+        }
+      ],
+      "headline": "A proof would decide even congruent numbers by a finite count.",
+      "sentence": "The odd converse is a different page. This one is the even case."
+    },
+    "cards": [
+      {
+        "icon": "congruent",
+        "figure": "even",
+        "title": "Congruent numbers",
+        "sentence": "An even square-free number would be congruent exactly when Tunnell’s count is positive, without an extra hypothesis.",
+        "sourceLabel": "Congruent number ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Congruent_number"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That criterion."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, Congruent number, Tunnell’s theorem, the even converse. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Congruent_number"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "LeinsterGroup.infinitely_many_leinster_groups": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "infinitely many",
+      "caption": [
+        "A solution would decide whether there are infinitely many Leinster groups. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would settle that infinitude.",
+      "sentence": "A Leinster group has order equal to the sum of the orders of its proper normal subgroups."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "groups",
+        "title": "Finite groups",
+        "sentence": "There would be infinitely many Leinster groups, or only finitely many.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That infinitude."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, list of unsolved problems: are there infinitely many Leinster groups? ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "MagicSquares.exists_semi_magic_square_cubes": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "nine cubes",
+      "caption": [
+        "A solution would decide whether nine distinct positive cubes form a 3 by 3 semi-magic square. ",
+        {
+          "link": "Magic square",
+          "href": "https://en.wikipedia.org/wiki/Magic_square"
+        }
+      ],
+      "headline": "A solution would settle that square of cubes.",
+      "sentence": "Semi-magic means rows and columns share a sum. Diagonals are not required."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "3 by 3",
+        "title": "Cubes",
+        "sentence": "Such a square of cubes would exist, or be ruled out.",
+        "sourceLabel": "Magic square ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Magic_square"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That existence."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, Magic square, squares of cubes. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Magic_square"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "GoodmanConjecture.goodman_conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the coefficients",
+      "caption": [
+        "A proof of Goodman’s conjecture would control the coefficients of the multivalued functions the conjecture names. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A proof would give that coefficient bound.",
+      "sentence": "The list names Goodman’s conjecture on coefficients of multivalued functions."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "coefficients",
+        "title": "Functions",
+        "sentence": "The coefficients would obey the bound Goodman conjectured.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That bound."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, list of unsolved problems: Goodman’s conjecture on coefficients of multivalued functions. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-square-packing-in-a-square": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the side",
+      "caption": [
+        "A solution would give the smallest square that holds n equal squares, for every n. ",
+        {
+          "link": "Square packing in a square",
+          "href": "https://en.wikipedia.org/wiki/Square_packing_in_a_square"
+        }
+      ],
+      "headline": "A solution would give that side length for every n.",
+      "sentence": "The squares are congruent and axis-aligned or rotated, as the page allows."
+    },
+    "cards": [
+      {
+        "icon": "dimension",
+        "figure": "side",
+        "title": "Packing",
+        "sentence": "The minimal side length would be known for every number of squares.",
+        "sourceLabel": "Square packing in a square ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Square_packing_in_a_square"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Those side lengths."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, Square packing in a square. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Square_packing_in_a_square"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-hilbert-arnold-problem": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "finitely many",
+      "caption": [
+        "A solution of the Hilbert–Arnold problem would say that a generic finite-parameter family of vector fields has only finitely many limit cycles. ",
+        {
+          "link": "Unsolved problems",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would bound the number of limit cycles in a generic family.",
+      "sentence": "Hilbert’s sixteenth problem asks for a bound depending on the degree. This problem asks finiteness for generic families."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "limit cycles",
+        "title": "Vector fields",
+        "sentence": "A generic family would have only finitely many limit cycles.",
+        "sourceLabel": "Unsolved problems ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That finiteness."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, list of unsolved problems: the Hilbert–Arnold problem. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "BabaiSeressConjectures.babai_seress_conjecture_alternating": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "diameter",
+      "caption": [
+        "A proof of the alternating-group case of the Babai–Seress conjecture would bound the diameter of the alternating group with any generating set by a power of the logarithm of the group order. ",
+        {
+          "link": "Babai's problem",
+          "href": "https://en.wikipedia.org/wiki/Babai%27s_problem"
+        }
+      ],
+      "headline": "A proof would make those Cayley graphs polylogarithmic in diameter.",
+      "sentence": "This is the alternating-group case. The general simple-group problem is a different page."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "polylog",
+        "title": "Alternating groups",
+        "sentence": "Any generating set of the alternating group would give a Cayley graph of polylogarithmic diameter.",
+        "sourceLabel": "Babai's problem ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Babai%27s_problem"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That diameter bound."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, Babai's problem, the alternating-group case. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Babai%27s_problem"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "ButsonHadamardMatrix.butson_hadamard_fourth_roots_conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "fourth roots",
+      "caption": [
+        "A proof would produce a Butson Hadamard matrix of the orders the fourth-root conjecture asks for, with entries that are fourth roots of unity. ",
+        {
+          "link": "Complex Hadamard matrix",
+          "href": "https://en.wikipedia.org/wiki/Complex_Hadamard_matrix"
+        }
+      ],
+      "headline": "A proof would give those complex Hadamard matrices.",
+      "sentence": "The entries are fourth roots of unity. The gain is existence at every order the conjecture names."
+    },
+    "cards": [
+      {
+        "icon": "dimension",
+        "figure": "exists",
+        "title": "Fourth roots",
+        "sentence": "A Butson Hadamard matrix with fourth roots of unity would exist at every order the conjecture requires.",
+        "sourceLabel": "Complex Hadamard matrix ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Complex_Hadamard_matrix"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Existence of those Butson matrices."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, complex Hadamard matrices, the Butson conjecture for fourth roots of unity. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Complex_Hadamard_matrix"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "HyperperfectNumber.infinitely_many_hyperperfect_numbers": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "infinitely many",
+      "caption": [
+        "A solution would decide whether infinitely many hyperperfect numbers exist. ",
+        {
+          "link": "Hyperperfect number",
+          "href": "https://en.wikipedia.org/wiki/Hyperperfect_number"
+        }
+      ],
+      "headline": "A solution would settle that infinitude.",
+      "sentence": "A hyperperfect number has a divisor sum that is a fixed integer linear function of the number."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "divisor sum",
+        "title": "Hyperperfect",
+        "sentence": "There would be infinitely many hyperperfect numbers, or only finitely many.",
+        "sourceLabel": "Hyperperfect number ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Hyperperfect_number"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That infinitude."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Hyperperfect number”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Hyperperfect_number"
+            }
+          ]
+        ]
+      }
+    ]
+  }
 }
