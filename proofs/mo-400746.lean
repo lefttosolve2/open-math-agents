@@ -89,11 +89,7 @@ private theorem epic : CategoryTheory.Epi (CommRingCat.ofHom (frobenius R 2)) :=
     have pairL := good _ hlm
     have pairR := good _ hmr
     simp only [mon_add,map_mul] at pairL pairR ⊢
-    calc
-      _ = f.hom (mon l) * (f.hom (mon m) * f.hom (mon r)) := mul_assoc ..
-      _ = f.hom (mon l) * (g.hom (mon m) * g.hom (mon r)) := by rw [pairR]
-      _ = (f.hom (mon l) * f.hom (mon m)) * g.hom (mon r) := by rw [good m hm,mul_assoc]
-      _ = _ := by rw [pairL]
+    grind
 
 private def witness : M := ⟨(fun _ => 1,-1),
   ⟨fun _ => zero_le_one,Or.inr ⟨0,1,zero_lt_one,fun _ _ => le_rfl⟩⟩⟩
@@ -104,7 +100,7 @@ private theorem no_half (y : M) : y+y ≠ witness := by
   change y.val.2 + y.val.2 = -1 at hv
   obtain ⟨a,b,hab,hf⟩ := y.property.2.resolve_left (by linarith)
   let i := (a+b)/2
-  have hi : i ∈ Ioo a b := by dsimp [i]; constructor <;> linarith
+  have hi : i ∈ Ioo a b := by grind
   have hw := congrArg (fun z : M => z.val.1 i) h
   change y.val.1 i + y.val.1 i = 1 at hw
   linarith [hf i hi]

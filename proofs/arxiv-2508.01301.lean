@@ -31,9 +31,9 @@ lemma OMA.P2508.pairs {r : ℕ} (f : Fin r → ℤ) :
         (if i = k then f i ^ 2 else 0) := by
     intro i k
     rcases lt_trichotomy i k with h | h | h
-    · rw [if_pos h, if_neg (not_lt.mpr h.le), if_neg h.ne]; ring
-    · subst h; rw [if_neg (lt_irrefl _), if_pos rfl]; ring
-    · rw [if_neg (not_lt.mpr h.le), if_pos h, if_neg h.ne']; ring
+    · omega
+    · grind
+    · grind
   have hsym : (∑ i : Fin r, ∑ k : Fin r, if k < i then f k * f i else 0) =
       ∑ i : Fin r, ∑ k : Fin r, if i < k then f i * f k else 0 := Finset.sum_comm
   have hdiag : (∑ i : Fin r, ∑ k : Fin r, if i = k then f i ^ 2 else (0 : ℤ)) = ∑ i, f i ^ 2 := by

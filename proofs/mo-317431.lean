@@ -42,7 +42,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_317431.main) := by
       · intro hx
         rcases hx.lt_or_eq with hx | hx
         · exact Or.inl hx
-        · exact Or.inr ⟨⟨0, by simp [hx]⟩, hx.le⟩
+        · simp_all
       · rintro (hx | ⟨_, hx⟩) <;> linarith
     rw [this]; exact hI.union hS
   have hcl : IsClopen (Set.Iic (0:ℝ)) := by
@@ -51,7 +51,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_317431.main) := by
     rw [← isOpen_compl_iff, this]; exact hP
   rcases isClopen_iff.mp hcl with h0 | h0
   · have : (0:ℝ) ∈ Set.Iic (0:ℝ) := Set.mem_Iic.mpr le_rfl
-    rw [h0] at this; exact absurd this (Set.notMem_empty _)
+    grind
   · have : (1:ℝ) ∈ (Set.univ : Set ℝ) := Set.mem_univ _
     rw [← h0] at this
-    exact absurd (Set.mem_Iic.mp this) (by norm_num)
+    grind

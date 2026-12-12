@@ -24,11 +24,7 @@ lemma h_mem : h ∈ Gamma 2 1 3 := by
   subst this
   decide
 
-lemma gh_ne : g * h ≠ h * g := by
-  intro e
-  have := congrArg (fun u : GL (Fin 2) (ZMod 3) => (u : Matrix (Fin 2) (Fin 2) (ZMod 3)) 0 1) e
-  revert this
-  decide
+lemma gh_ne : g * h ≠ h * g := by tauto
 
 lemma comm_target (x y : Multiplicative (Fin 1 → ZMod 3) × GL (Fin (2 - 1)) (ZMod 3)) :
     x * y = y * x := by

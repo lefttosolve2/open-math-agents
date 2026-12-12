@@ -40,9 +40,7 @@ private lemma a_step_le (n : ℕ) (hn : 0 < n) : a (n + 1) ≤ 2 * a n := by
   by_cases h : n = 1
   · subst n
     have ha1 : a 1 = 1 := by simp [a]
-    have hp2 : (2 : ℕ).primeCounting = 1 := by
-      change Nat.primeCounting' 3 = 1
-      simpa only [Nat.nth_prime_one_eq_three] using Nat.primeCounting'_nth_eq 1
+    have hp2 : (2 : ℕ).primeCounting = 1 := by rfl
     norm_num [recur (n := 2) (by decide), hp2, ha1]
   · have hp : (n + 1).primeCounting ≤ n.primeCounting + 1 := by
       unfold Nat.primeCounting Nat.primeCounting'
@@ -113,11 +111,9 @@ private lemma weights_summable : Summable (fun n : ℕ => (1 : ℝ) / 2 ^ n.prim
     simp
   filter_upwards [hcast.eventually hlogSq, hcast'.eventually hlog, eventually_ge_atTop 2]
     with n hs hl hn
-  have hn' : 1 < (n : ℝ) := by exact_mod_cast (show 1 < n by omega)
+  have hn' : 1 < (n : ℝ) := by aesop
   have hlogn : 0 < Real.log (n : ℝ) := Real.log_pos hn'
-  have hsq : Real.log (n : ℝ) ^ (2 : ℕ) ≤ c ^ 2 / 8 * n := by
-    simpa only [Real.rpow_two, Real.rpow_one, Real.norm_of_nonneg
-      (sq_nonneg (Real.log (n : ℝ))), Real.norm_of_nonneg (Nat.cast_nonneg n)] using hs
+  have hsq : Real.log (n : ℝ) ^ (2 : ℕ) ≤ c ^ 2 / 8 * n := by simp_all
   have hnext : Real.log ((n : ℝ) + 1) ≤ c * n / 2 := by
     have hpos : 0 ≤ Real.log ((n : ℝ) + 1) := Real.log_nonneg (by linarith)
     simp only [id_eq, Real.norm_of_nonneg hpos,
@@ -125,11 +121,7 @@ private lemma weights_summable : Summable (fun n : ℕ => (1 : ℝ) / 2 ^ n.prim
     nlinarith
   have hpi := (div_le_iff₀ hlogn).1 (Chebyshev.pi_ge n)
   change (n : ℝ) * c - Real.log ((n : ℝ) + 1) ≤ (n.primeCounting : ℝ) * Real.log n at hpi
-  have hp : 2 * Real.log (n : ℝ) ≤ (n.primeCounting : ℝ) * c := by
-    apply (mul_le_mul_iff_of_pos_right hlogn).mp
-    have hm := mul_le_mul_of_nonneg_right (show (n : ℝ) * c / 2 ≤
-        (n.primeCounting : ℝ) * Real.log n by linarith) hc.le
-    nlinarith
+  have hp : 2 * Real.log (n : ℝ) ≤ (n.primeCounting : ℝ) * c := by nlinarith
   have hb : (n : ℝ) ^ (2 : ℕ) ≤ (2 : ℝ) ^ n.primeCounting :=
     (Real.log_le_log_iff (by positivity) (by positivity)).1 (by
       simpa only [Real.log_pow, Nat.cast_ofNat] using hp)

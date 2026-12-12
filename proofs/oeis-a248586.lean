@@ -14,13 +14,8 @@ def T (m k : ℕ) : ℤ := (k : ℤ) ^ 3 * ((m + 3).choose k : ℤ) * ((2 * k).c
 theorem a_ext (n N : ℕ) (h : n + 1 ≤ N) : a n = ∑ i ∈ range N, F n i := by
   unfold a F
   apply Finset.sum_subset
-  · intro i hi
-    simp only [Finset.mem_range] at hi ⊢
-    omega
-  · intro i hiN hi
-    simp only [Finset.mem_range, not_lt] at hiN hi
-    rw [Nat.choose_eq_zero_of_lt (by omega)]
-    simp
+  · grind
+  · grind
 
 theorem rel_up (n k : ℕ) :
     ((n : ℤ) + 1) * (n.choose k : ℤ) = ((n : ℤ) + 1 - k) * ((n + 1).choose k : ℤ) := by
@@ -30,8 +25,7 @@ theorem rel_up (n k : ℕ) :
       rw [e]
     push_cast [Nat.cast_sub h] at e'
     linear_combination e'
-  · rw [Nat.choose_eq_zero_of_lt (by omega), Nat.choose_eq_zero_of_lt h]
-    simp
+  · grind
 
 theorem rel_right (n k : ℕ) :
     ((k : ℤ) + 1) * (n.choose (k + 1) : ℤ) = ((n : ℤ) - k) * (n.choose k : ℤ) := by
@@ -41,8 +35,7 @@ theorem rel_right (n k : ℕ) :
       rw [e]
     push_cast [Nat.cast_sub h] at e'
     linear_combination e'
-  · rw [Nat.choose_eq_zero_of_lt (by omega), Nat.choose_eq_zero_of_lt h]
-    simp
+  · grind
 
 theorem rel_central (k : ℕ) :
     ((k : ℤ) + 1) ^ 2 * ((2 * (k + 1)).choose (k + 1) : ℤ) ^ 2 =

@@ -37,16 +37,11 @@ lemma runsAux_pos (l : List Bool) (b : Bool) (c : ℕ) (hc : 1 ≤ c) :
     intro r hr
     by_cases hx : x = b
     · simp only [runsAux, hx, if_true] at hr
-      exact ih b (c + 1) (by omega) r hr
+      grind
     · simp only [runsAux, hx, if_false, List.mem_cons] at hr
       rcases hr with rfl | hr
       · exact hc
       · exact ih x 1 le_rfl r hr
-
-lemma runs_pos (l : List Bool) : ∀ r ∈ runs l, 1 ≤ r := by
-  cases l with
-  | nil => simp [runs]
-  | cons x l => exact runsAux_pos l x 1 le_rfl
 
 lemma partsAux_succ (rs : List ℕ) (p : ℕ) (hp : 1 ≤ p) (hrs : ∀ r ∈ rs, 1 ≤ r) :
     partsAux (p + 1) rs = (partsAux p rs).map (· + 1) := by
@@ -124,7 +119,7 @@ lemma P_cons (b : Bool) {q : ℕ} (hq : q ≠ 0) :
     have hr : runs (c :: c :: l) = (h0 + 1) :: t := by
       simp only [runs, runsAux, if_true]
       exact h2
-    have hr' : runs (c :: l) = h0 :: t := by simp only [runs]; exact h1
+    have hr' : runs (c :: l) = h0 :: t := by tauto
     rw [hr, hr']
     simp only [parts, List.map_cons]
     rw [partsAux_succ t h0 (hpos h0 (by simp)) (fun x hx => hpos x (by simp [hx]))]
@@ -136,10 +131,7 @@ lemma P_cons (b : Bool) {q : ℕ} (hq : q ≠ 0) :
 
 lemma M_zero : M 0 = 0 := by simp [M, P, parts, runs]
 
-lemma M_one : M 1 = {1} := by
-  have h : Nat.bits 1 = [true] := by
-    simp
-  simp [M, P, h, runs, runsAux, parts, partsAux]
+lemma M_one : M 1 = {1} := by rfl
 
 lemma M_even {q : ℕ} (hq : q ≠ 0) :
     M (2 * q) = if q % 2 = 0 then (M q).map (· + 1) else 1 ::ₘ M q := by
@@ -173,18 +165,14 @@ lemma M_cases {k : ℕ} (hk : k ≠ 0) :
     have hM := M_even hq
     rw [← e] at hM
     rcases Nat.mod_two_eq_zero_or_one (k / 2) with hq2 | hq2
-    · left; rw [if_pos hq2] at hM; exact ⟨hM, hq, by omega⟩
-    · right; rw [if_neg (by omega)] at hM; exact ⟨hM, Or.inr (by omega)⟩
+    · grind
+    · grind
   · have e : k = 2 * (k / 2) + 1 := by omega
     have hM := M_odd (k / 2)
     rw [← e] at hM
     by_cases hc : k / 2 ≠ 0 ∧ (k / 2) % 2 = 1
-    · left; rw [if_pos hc] at hM; exact ⟨hM, hc.1, by omega⟩
-    · right; rw [if_neg hc] at hM
-      refine ⟨hM, ?_⟩
-      by_cases h0 : k / 2 = 0
-      · exact Or.inl h0
-      · exact Or.inr (by omega)
+    · grind
+    · grind
 
 lemma M_pos (k : ℕ) : ∀ x ∈ M k, 1 ≤ x := by
   induction k using Nat.strong_induction_on with
@@ -193,15 +181,8 @@ lemma M_pos (k : ℕ) : ∀ x ∈ M k, 1 ≤ x := by
     · simp [M_zero]
     · have hlt : k / 2 < k := Nat.div_lt_self hk (by norm_num)
       rcases M_cases (by omega : k ≠ 0) with ⟨hM, -, -⟩ | ⟨hM, -⟩
-      · intro x hx
-        rw [hM, Multiset.mem_map] at hx
-        obtain ⟨y, -, rfl⟩ := hx
-        omega
-      · intro x hx
-        rw [hM, Multiset.mem_cons] at hx
-        rcases hx with rfl | hx
-        · exact le_rfl
-        · exact ih _ hlt x hx
+      · simp_all
+      · grind
 
 lemma M_eq_zero {k : ℕ} (h : M k = 0) : k = 0 := by
   induction k using Nat.strong_induction_on with
@@ -211,8 +192,7 @@ lemma M_eq_zero {k : ℕ} (h : M k = 0) : k = 0 := by
     rcases M_cases hk with ⟨hM, hq, -⟩ | ⟨hM, -⟩
     · rw [hM, Multiset.map_eq_zero] at h
       exact hq (ih _ hlt h)
-    · rw [hM] at h
-      exact Multiset.cons_ne_zero h
+    · simp_all
 
 lemma one_not_mem_map (S : Multiset ℕ) (hS : ∀ x ∈ S, 1 ≤ x) : 1 ∉ S.map (· + 1) := by
   intro h
@@ -243,17 +223,17 @@ lemma M_inj : ∀ k₁ k₂ : ℕ, M k₁ = M k₂ → k₁ = k₂ := by
       omega
     · -- map vs cons: impossible
       exfalso
-      have h1 : 1 ∈ M k₂ := by rw [h₂]; exact Multiset.mem_cons_self _ _
+      have h1 : 1 ∈ M k₂ := by grind
       rw [← h, h₁] at h1
       exact one_not_mem_map _ (M_pos _) h1
     · exfalso
-      have h1 : 1 ∈ M k₁ := by rw [h₁]; exact Multiset.mem_cons_self _ _
+      have h1 : 1 ∈ M k₁ := by grind
       rw [h, h₂] at h1
       exact one_not_mem_map _ (M_pos _) h1
     · -- both cons
       have hm : M (k₁ / 2) = M (k₂ / 2) := by
         rw [h₁, h₂] at h
-        exact (Multiset.cons_inj_right 1).mp h
+        simp_all
       have hq := ih _ hlt _ hm
       rcases hc₁ with hc₁ | hc₁ <;> rcases hc₂ with hc₂ | hc₂ <;> omega
 
@@ -302,11 +282,7 @@ lemma M_surj : ∀ S : Multiset ℕ, (∀ x ∈ S, 1 ≤ x) → ∃ k, M k = S :
         · refine ⟨2 * q, ?_⟩
           rw [M_even (by omega), if_neg (by omega), hq, Multiset.cons_erase h1]
     · -- all parts at least two: subtract one from each
-      have hS2 : ∀ x ∈ S, 2 ≤ x := by
-        intro x hx
-        have := hS x hx
-        have hne : x ≠ 1 := fun e => h1 (e ▸ hx)
-        omega
+      have hS2 : ∀ x ∈ S, 2 ≤ x := by grind
       set S' := S.map (· - 1)
       have hS' : ∀ x ∈ S', 1 ≤ x := by
         intro x hx
@@ -343,11 +319,7 @@ lemma M_pow (n : ℕ) : M (2 ^ n - 1) = if n = 0 then 0 else {n} := by
         have : 2 ^ (m + 1) = 2 * 2 ^ m := by ring
         have : 1 ≤ 2 ^ m := Nat.one_le_two_pow
         omega
-      have hne : 2 ^ n - 1 ≠ 0 := by
-        have : 2 ≤ 2 ^ n := by
-          calc 2 = 2 ^ 1 := by norm_num
-            _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-        omega
+      have hne : 2 ^ n - 1 ≠ 0 := by omega
       rw [if_pos ⟨hne, hodd⟩, ih, if_neg (by omega)]
       simp
 
