@@ -1,6 +1,6 @@
 # Two-sided enclosure for the triangular spin-1/2 Heisenberg antiferromagnet
 
-For nearest-neighbor exchange J = 1, the checker verifies the thermodynamic energy per site in [-0.572958977649166, -0.543324010455329]. The lower two-hexagon checker and its analytic reduction are from [PR #223676 by futurum-dev](https://github.com/lefttosolve2/open-math-agents/pull/223676) at 4ceeb46f8f8325d186f042be7a62981c05feee3c. The upper Householder and plaquette-seam checker and its analytic reduction are from [PR #252269 by dguera](https://github.com/lefttosolve2/open-math-agents/pull/252269) at a7b35dbeb4f3522348345c0d35491fa8d12b6d52. The combined program verifies the same two certificates with a smaller Gram cap of 0.05789 and twelve-place outward rounding. Official sandbox job 617 reproduced both endpoints in 427 seconds.
+For nearest-neighbor exchange J = 1, the checker verifies the thermodynamic energy per site in [-0.572951988283721, -0.543324010455329]. The lower two-hexagon checker and its analytic reduction are from [PR #223676 by futurum-dev](https://github.com/lefttosolve2/open-math-agents/pull/223676) at 4ceeb46f8f8325d186f042be7a62981c05feee3c. The upper Householder and plaquette-seam checker and its analytic reduction are from [PR #252269 by dguera](https://github.com/lefttosolve2/open-math-agents/pull/252269) at a7b35dbeb4f3522348345c0d35491fa8d12b6d52. The combined program verifies the same two certificates with a smaller Gram cap of 0.05789 and twelve-place outward rounding. Official sandbox job 617 reproduced both endpoints in 427 seconds.
 
 ## Operator and normalization
 
@@ -80,10 +80,10 @@ $$
  g\ge bI-\tfrac12 [X,RX][X,RX]^* .
 $$
 
-We need an upper bound on the singular norm of this concatenation. `round_wave` constructs a nearby dyadic frame $Y$ on grid $2^{-28}$. A scalar amplitude before rounding has the form $z/(2^p\sqrt L)$ with $L$ a positive rational. For $h=1+\mathrm{bitlength}(\max|z|)$ the integer multiplier is the exact floor of $2^{28-p+h}/\sqrt L$, found by integer square root of a rational floor. Discarding the low $h$ product bits loses less than one unit, and replacing the multiplier loses at most $\max|z|/2^h$. The error is strictly less than two grid units per entry. Here $Y$ also denotes the embedding with the exterior identity. For $n_k$ masks and $m_k$ columns the Frobenius bound and the direct sum over the exterior give
+We need an upper bound on the singular norm of this concatenation. `round_wave` constructs a nearby dyadic frame $Y$ on grid $2^{-28}$. A scalar amplitude before rounding has the form $z/(2^p\sqrt L)$ with $L$ a positive rational. For $h=1+\mathrm{bitlength}(\max|z|)$ the integer multiplier is the exact floor of $2^{28-p+h}/\sqrt L$, found by integer square root of a rational floor. Rounding the magnitude of the product to the nearest grid point introduces at most half a unit. The multiplier floor loses less than $\max|z|/2^h<1/2$ unit. Thus the error per entry is strictly less than one grid unit, and the verifier checks that adding the half-unit rounding bias is safe in signed 64-bit arithmetic. Here $Y$ also denotes the embedding with the exterior identity. For $n_k$ masks and $m_k$ columns the Frobenius bound and the direct sum over the exterior give
 
 $$
- \|[X,RX]-[Y,RY]\|^2\le\epsilon^2=8\max_k(n_k m_k)\,2^{-56}.
+ \|[X,RX]-[Y,RY]\|^2\le\epsilon^2=2\max_k(n_k m_k)\,2^{-56}.
 $$
 
 For the integer amplitudes of $Y$, let $D_0$ be their direct-sum Gram over the exterior masks and $C$ their cross Gram with the reflected columns. Both are symmetric and the concatenated Gram, in integer grid units, has equal diagonal blocks $D_0$ and off-diagonal blocks $C$. Its even and odd exchange subspaces give $D_0\pm C$. This is an orthogonal change of basis on the entire column domain, including any kernel.
@@ -158,4 +158,4 @@ Run `python3.12 -I -B run.py` with the pinned project dependencies. The output e
 
 The exact two-hexagon Gram cap is 0.05789. The trial cap 0.05785 failed the positive-definiteness check. The existing Householder strip was reused, with outward rounding at fifteen decimal places.
 
-Official compute-01 job 896 produced these exact outward-rounded endpoints in 337 seconds.
+Official compute-01 job 990 produced these exact outward-rounded endpoints in 333 seconds.

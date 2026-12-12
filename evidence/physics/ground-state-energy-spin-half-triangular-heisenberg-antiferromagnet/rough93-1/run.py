@@ -906,14 +906,15 @@ def corrected(J, sampled, powers):
 
 
 def round_wave(raw, power, norm2):
-    # raw / (2^power sqrt(norm2)) rounded to WGRID bits, with error
-    # strictly below 2 grid units. isqrt operates on an exact rational floor.
+    # The multiplier floor changes the scaled raw amplitude by <1/2.
+    # Nearest-integer rounding adds at most another 1/2 grid unit.
     m = magnitude(raw)
     h = m.bit_length()+1
     scale2 = Fraction(2)**(2*(WGRID-power+h))/norm2
     mult = math.isqrt(scale2.numerator//scale2.denominator)
-    require(h < 63 and m*mult < I64 and mult < I64, "wave quantization")
-    val = np.sign(raw)*((np.abs(raw)*mult) >> h)
+    half = 1 << (h-1)
+    require(h < 63 and m*mult+half < I64 and mult < I64, "wave quantization")
+    val = np.sign(raw)*((np.abs(raw)*mult + half) >> h)
     require(magnitude(val) < (1 << 31), "wave storage")
     return val.astype(np.int32)
 
@@ -1214,7 +1215,7 @@ def finish(pts, masks, Y, b, gram_cap):
     blocks,A,B,cols = overlap(pts,masks,Y)
     # One copy per exterior mask is a direct sum, so take max over local
     # Frobenius errors, not a sum over all 32 masks. Two copies cost sqrt(2).
-    err2 = Fraction(8*max(V.size for V in Y.values()),1 << (2*WGRID))
+    err2 = Fraction(2*max(V.size for V in Y.values()),1 << (2*WGRID))
     capgrid = math.floor(gram_cap*(1 << (2*WGRID)))
     cap = Fraction(capgrid,1 << (2*WGRID))
     perms, signs = reflection_action(pts,masks,Y,cols)
