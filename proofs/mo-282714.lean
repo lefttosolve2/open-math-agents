@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_282714
-import Mathlib
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -13,9 +12,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_282714.main := by
   change ∀ X, F.map (δ.app X) ≫ T.μ.app (F.obj X) = δ.app (F.obj X) ≫ F.map (T.μ.app X) at hf
   have tri (X : C) : F.map (u.app X) ≫ c.app (F.obj X) = 𝟙 (F.obj X) := by
     change F.map (T.η.app X ≫ δ.app X) ≫ (T.μ.app (F.obj X) ≫ ε.app (F.obj X)) = _
-    have hu : F.map (T.η.app X) ≫ T.μ.app X = 𝟙 (F.obj X) := T.right_unit X
     have hm : F.map (F.map (T.η.app X)) ≫ F.map (T.μ.app X) = 𝟙 (F.obj (F.obj X)) := by
-      rw [← F.map_comp, hu]
+      rw [← F.map_comp, T.right_unit X]
       exact F.map_id _
     rw [F.map_comp, Category.assoc, ← Category.assoc (F.map (δ.app X)), hf X,
       ← Category.assoc (F.map (T.η.app X)), ← Category.assoc (F.map (T.η.app X)), mn]
@@ -27,9 +25,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_282714.main := by
     rw [F.map_comp, Category.assoc, ← Category.assoc (δ.app (F.obj X)), ← hf X,
       ← Category.assoc (T.η.app (F.obj X)), ← Category.assoc (T.η.app (F.obj X)), ← un (δ.app X),
       Category.assoc (δ.app X)]
-    have hu : T.η.app (F.obj (F.obj X)) ≫ T.μ.app (F.obj X) = 𝟙 (F.obj (F.obj X)) := T.left_unit (F.obj X)
     change (δ.app X ≫ (T.η.app (F.obj (F.obj X)) ≫ T.μ.app (F.obj X))) ≫ F.map (ε.app X) = _
-    rw [hu]
+    rw [T.left_unit (F.obj X)]
     exact (congrArg (fun f => f ≫ F.map (ε.app X)) (Category.comp_id (δ.app X))).trans (hd X)
   let adj : F ⊣ F := Adjunction.mkOfUnitCounit
     { unit := u
