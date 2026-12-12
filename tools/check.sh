@@ -63,9 +63,9 @@ if [ -n "${OMA_FC_TEMPLATE:-}" ]; then
     exit 2
   fi
 fi
-field() { python3 -I -c 'import json,sys;print(json.loads(sys.argv[1])[sys.argv[2]])' "$LINT" "$1"; }
+field() { python3 -I -c 'import json,sys;print(json.loads(sys.argv[1])[sys.argv[2]])' "$LINT" "$1" | tr -d '\r'; }
 MODULE="$(field imports)"; THM="$(field theorem)"
-WANT="$(python3 -I -c 'import json;print(json.load(open("'"$ROOT"'/data/catalog.json"))["meta"]["upstreamCommit"])')"
+WANT="$(python3 -I -c 'import json;print(json.load(open("'"$ROOT"'/data/catalog.json"))["meta"]["upstreamCommit"])' | tr -d '\r')"
 HAVE="$(git -C "$FC" rev-parse HEAD 2>/dev/null || echo none)"
 [ "$HAVE" = "$WANT" ] || { emit fault "formal-conjectures checkout is at $HAVE, expected $WANT (run tools/oma.sh setup)"; exit 2; }
 cd "$FC"
@@ -140,7 +140,7 @@ fi
 lap lean
 SUB="OMASubmission_$$.lean"
 # A problem that asks for a value: audit with the placeholder's value skipped (tools/oma_audit.lean).
-SKIP="$(python3 -I -c 'import json,sys;print(" ".join(json.loads(sys.argv[1]).get("skipAxiomsOf") or []))' "$LINT")"
+SKIP="$(python3 -I -c 'import json,sys;print(" ".join(json.loads(sys.argv[1]).get("skipAxiomsOf") or []))' "$LINT" | tr -d '\r')"
 # Statement guard. `theorem OMA.solution : type_of% @X` elaborates with namespace OMA open, so a file that also
 # declared its own OMA.X (or, in a reduction, a lemma named X inside its namespace) would prove that instead of the
 # catalogue's statement and still pass the axiom audit. (Reported privately by Ryan of Sentria, 28 Nov 2026.)
