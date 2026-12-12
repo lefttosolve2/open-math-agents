@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R3_H2_R1
+open Finset
 
 -- Step Erdos101.erdos_101.R3.H2.R2.H2.R2.H2.R3.H2.R1.H2: hypothesis H2 of reduction Erdos101.erdos_101.R3.H2.R2.H2.R2.H2.R3.H2.R1
 -- Credit: @dogaozden
@@ -15,7 +16,7 @@ private lemma od_lines_subset_image (k : ℕ) (S : Finset ℝ²) :
       ↑((S ×ˢ S).image (fun pq : ℝ² × ℝ² => line[ℝ, pq.1, pq.2])) := by
   intro L hL
   rcases hL.1 with ⟨p, hp, q, hq, _, rfl⟩
-  exact Finset.mem_coe.mpr (Finset.mem_image.mpr ⟨(p, q), Finset.mem_product.mpr ⟨hp, hq⟩, rfl⟩)
+  exact mem_coe.mpr (mem_image.mpr ⟨(p, q), mem_product.mpr ⟨hp, hq⟩, rfl⟩)
 
 private lemma od_line_eq_of_two {S : Set ℝ²} {L1 L2 : AffineSubspace ℝ ℝ²}
     (h1 : L1 ∈ linesWithPointsFor 4 S) (h2 : L2 ∈ linesWithPointsFor 4 S)
@@ -34,7 +35,7 @@ private lemma od_card_P {S : Finset ℝ²} {L : AffineSubspace ℝ ℝ²}
   have hset : ((L : Set ℝ²) ∩ (S : Set ℝ²)) =
       ((S.filter (fun p => p ∈ L) : Finset ℝ²) : Set ℝ²) := by
     ext p
-    simp only [Set.mem_inter_iff, SetLike.mem_coe, Finset.coe_filter, Finset.mem_coe,
+    simp only [Set.mem_inter_iff, SetLike.mem_coe, coe_filter, mem_coe,
       Set.mem_setOf_eq, and_comm]
   rw [hset, Set.ncard_coe_finset] at hncard
   exact hncard
@@ -45,29 +46,29 @@ private lemma od_pair_bound (S : Finset ℝ²) (A : Finset (AffineSubspace ℝ �
   let F : AffineSubspace ℝ ℝ² → Finset (ℝ² × ℝ²) := fun L => (S.filter (fun p => p ∈ L)).offDiag
   have hF12 : ∀ L ∈ A, (F L).card = 12 := fun L hL => by
     dsimp only [F]
-    rw [Finset.offDiag_card _, od_card_P (hA L hL)]
+    rw [offDiag_card _, od_card_P (hA L hL)]
   have hdisj : (A : Set (AffineSubspace ℝ ℝ²)).PairwiseDisjoint F := by
     intro L1 hL1 L2 hL2 hne
     dsimp only [Function.onFun]
-    rw [Finset.disjoint_left]
+    rw [disjoint_left]
     intro pq hpq1 hpq2
-    obtain ⟨hp1, hq1, hpq_ne⟩ := Finset.mem_offDiag.mp hpq1
-    obtain ⟨hp2, hq2, _⟩ := Finset.mem_offDiag.mp hpq2
-    exact hne (od_line_eq_of_two (hA L1 (Finset.mem_coe.mp hL1))
-      (hA L2 (Finset.mem_coe.mp hL2)) hpq_ne
-      (Finset.mem_filter.mp hp1).2 (Finset.mem_filter.mp hq1).2
-      (Finset.mem_filter.mp hp2).2 (Finset.mem_filter.mp hq2).2)
+    obtain ⟨hp1, hq1, hpq_ne⟩ := mem_offDiag.mp hpq1
+    obtain ⟨hp2, hq2, _⟩ := mem_offDiag.mp hpq2
+    exact hne (od_line_eq_of_two (hA L1 (mem_coe.mp hL1))
+      (hA L2 (mem_coe.mp hL2)) hpq_ne
+      (mem_filter.mp hp1).2 (mem_filter.mp hq1).2
+      (mem_filter.mp hp2).2 (mem_filter.mp hq2).2)
   have hsub : A.biUnion F ⊆ S.offDiag := by
     intro pq hpq
-    obtain ⟨L, _, hm⟩ := Finset.mem_biUnion.mp hpq
-    obtain ⟨hp, hq, hne⟩ := Finset.mem_offDiag.mp hm
-    exact Finset.mem_offDiag.mpr ⟨(Finset.mem_filter.mp hp).1, (Finset.mem_filter.mp hq).1, hne⟩
+    obtain ⟨L, _, hm⟩ := mem_biUnion.mp hpq
+    obtain ⟨hp, hq, hne⟩ := mem_offDiag.mp hm
+    exact mem_offDiag.mpr ⟨(mem_filter.mp hp).1, (mem_filter.mp hq).1, hne⟩
   have hbi : (A.biUnion F).card = 12 * A.card := by
-    rw [Finset.card_biUnion hdisj, Finset.sum_congr rfl hF12, Finset.sum_const, smul_eq_mul, mul_comm]
+    rw [card_biUnion hdisj, sum_congr rfl hF12, sum_const, smul_eq_mul, mul_comm]
   calc
     12 * A.card = (A.biUnion F).card := hbi.symm
-    _ ≤ S.offDiag.card := Finset.card_le_card hsub
-    _ = S.card * S.card - S.card := Finset.offDiag_card S
+    _ ≤ S.offDiag.card := card_le_card hsub
+    _ = S.card * S.card - S.card := offDiag_card S
 
 private lemma od_lines_finset (S : Finset ℝ²) :
     ∃ A : Finset (AffineSubspace ℝ ℝ²), (A : Set (AffineSubspace ℝ ℝ²)) =
@@ -77,16 +78,16 @@ private lemma od_lines_finset (S : Finset ℝ²) :
   ext L
   constructor
   · intro h
-    exact (Finset.mem_filter.mp (Finset.mem_coe.mp h)).2
+    exact (mem_filter.mp (mem_coe.mp h)).2
   · intro h
-    exact Finset.mem_coe.mpr
-      (Finset.mem_filter.mpr ⟨Finset.mem_coe.mp (od_lines_subset_image 4 S h), h⟩)
+    exact mem_coe.mpr
+      (mem_filter.mpr ⟨mem_coe.mp (od_lines_subset_image 4 S h), h⟩)
 
 private lemma od_t4_pair (U : Finset ℝ²) :
     12 * (linesWithPointsFor 4 (U : Set ℝ²)).ncard ≤ U.card * U.card - U.card := by
   obtain ⟨A, hA⟩ := od_lines_finset U
   rw [← hA, Set.ncard_coe_finset]
-  exact od_pair_bound U A (fun L hL => by rw [← hA]; exact Finset.mem_coe.mpr hL)
+  exact od_pair_bound U A (fun L hL => by rw [← hA]; exact mem_coe.mpr hL)
 
 private lemma od_t4_le_sq (S : Finset ℝ²) :
     (linesWithPointsFor 4 (S : Set ℝ²)).ncard ≤ S.card ^ 2 := by
