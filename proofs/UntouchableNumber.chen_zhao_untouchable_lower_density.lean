@@ -1,8 +1,4 @@
 import FormalConjectures.Wikipedia.UntouchableNumber
-import Mathlib.NumberTheory.LSeries.PrimesInAP
-import Mathlib.Analysis.Normed.Group.Tannery
-import Mathlib.Analysis.PSeries
-import Mathlib.NumberTheory.Chebyshev
 
 /-! Quantitative lower density of nonaliquot numbers.
 
@@ -17,7 +13,7 @@ open scoped Topology BigOperators ArithmeticFunction.sigma
 namespace OMA.ChenZhao
 
 open ArithmeticFunction.vonMangoldt in
-private theorem primeReciprocalDiverges {q : ℕ} [NeZero q] {a : ZMod q}
+private theorem q5 {q : ℕ} [NeZero q] {a : ZMod q}
     (ha : IsUnit a) :
     ¬ Summable (fun n : ℕ => if n.Prime ∧ (n : ZMod q) = a then (n : ℝ)⁻¹ else 0) := by
   intro hs
@@ -91,7 +87,7 @@ private theorem primeReciprocalDiverges {q : ℕ} [NeZero q] {a : ZMod q}
   have hpos : (0 : ℝ) < q.totient := by exact_mod_cast q.totient.pos_of_neZero
   exact (not_lt_of_ge hbad) (inv_pos.mpr hpos)
 
-private theorem totientReal (n : ℕ) :
+private theorem q42 (n : ℕ) :
     (n.totient : ℝ) = (n : ℝ) * ∏ p ∈ n.primeFactors, (1 - (p : ℝ)⁻¹) := by
   have h := congrArg (fun r : ℚ => (r : ℝ)) (Nat.totient_eq_mul_prod_factors n)
   push_cast at h
@@ -99,7 +95,7 @@ private theorem totientReal (n : ℕ) :
 
 -- A finite set of primes outside any prescribed set can have arbitrarily small
 -- product of the factors 1 - 1/p, by divergence of the prime reciprocal sum.
-private theorem smallTotient {q : ℕ} [NeZero q] {a : ZMod q} (ha : IsUnit a)
+private theorem q35 {q : ℕ} [NeZero q] {a : ZMod q} (ha : IsUnit a)
     (excluded : Finset ℕ) {c : ℝ} (hc : 0 < c) :
     ∃ v : ℕ, 0 < v ∧ (∀ p ∈ v.primeFactors, (p : ZMod q) = a ∧ p ∉ excluded) ∧
       (v.totient : ℝ) < c * v := by
@@ -111,7 +107,7 @@ private theorem smallTotient {q : ℕ} [NeZero q] {a : ZMod q} (ha : IsUnit a)
     summable_of_ne_finset_zero (s := excluded) fun p hp => by simp [discarded, hp]
   have hnot : ¬ Summable remaining := by
     intro h
-    apply primeReciprocalDiverges ha
+    apply q5 ha
     convert h.add hdiscard using 1
     funext p
     by_cases hpr : p.Prime <;> by_cases hp : p ∈ excluded <;>
@@ -145,20 +141,20 @@ private theorem smallTotient {q : ℕ} [NeZero q] {a : ZMod q} (ha : IsUnit a)
         _ < c := by
           rw [← Real.exp_log hc]
           exact Real.exp_lt_exp.mpr (by linarith)
-    rw [totientReal, hqf, mul_comm c]
+    rw [q42, hqf, mul_comm c]
     exact mul_lt_mul_of_pos_left bound (by exact_mod_cast hq)
 
-private def coprimeUpTo (q x : ℕ) : Finset ℕ :=
+private def q43 (q x : ℕ) : Finset ℕ :=
   (Icc 1 x).filter fun n => q.Coprime n
 
-private theorem cardCoprimeUpTo {q : ℕ} (hq : 0 < q) (x : ℕ) :
-    (coprimeUpTo q x).card ≤ (x / q + 1) * q.totient := by
+private theorem q22 {q : ℕ} (hq : 0 < q) (x : ℕ) :
+    (q43 q x).card ≤ (x / q + 1) * q.totient := by
   let residues := (range q).filter fun r => q.Coprime r
   have hres : residues.card = q.totient := (Nat.totient_eq_card_coprime q).symm
   rw [← hres, ← card_range (x / q + 1), ← card_product]
   apply card_le_card_of_injOn (fun n => (n / q, n % q))
   · intro n hn
-    have hn' := mem_filter.mp (show n ∈ coprimeUpTo q x from hn)
+    have hn' := mem_filter.mp (show n ∈ q43 q x from hn)
     have hx : n ≤ x := (mem_Icc.mp hn'.1).2
     have hr : q.Coprime (n % q) := by
       change q.gcd (n % q) = 1
@@ -174,16 +170,16 @@ private theorem cardCoprimeUpTo {q : ℕ} (hq : 0 < q) (x : ℕ) :
     change a % q = b % q at e₂
     simpa only [Nat.mod_add_div] using congrArg₂ (fun d r => r + q * d) e₁ e₂
 
-private theorem eventuallyCoprime {q : ℕ} (hq : 0 < q) {c : ℝ} (hc : 0 < c)
+private theorem q17 {q : ℕ} (hq : 0 < q) {c : ℝ} (hc : 0 < c)
     (ht : (q.totient : ℝ) ≤ (c / 2) * q) :
-    ∀ᶠ x : ℕ in atTop, ((coprimeUpTo q x).card : ℝ) ≤ c * x := by
+    ∀ᶠ x : ℕ in atTop, ((q43 q x).card : ℝ) ≤ c * x := by
   filter_upwards [eventually_ge_atTop q] with x hx
   have hbound : (x / q + 1) * q ≤ 2 * x := by
     rw [add_mul, one_mul, two_mul]
     exact Nat.add_le_add (Nat.div_mul_le_self x q) hx
   calc
     _ ≤ ((x / q + 1 : ℕ) : ℝ) * (q.totient : ℝ) := by
-      exact_mod_cast cardCoprimeUpTo hq x
+      exact_mod_cast q22 hq x
     _ ≤ ((x / q + 1 : ℕ) : ℝ) * ((c / 2) * q) :=
       mul_le_mul_of_nonneg_left ht (by positivity)
     _ = (c / 2) * (((x / q + 1 : ℕ) : ℝ) * q) := by ring
@@ -191,12 +187,12 @@ private theorem eventuallyCoprime {q : ℕ} (hq : 0 < q) {c : ℝ} (hc : 0 < c)
       mul_le_mul_of_nonneg_left (by exact_mod_cast hbound) (by positivity)
     _ = c * x := by ring
 
-private theorem commonPrime {q n : ℕ} (hq : q ≠ 0) (hn : n ≠ 0) (h : ¬ q.Coprime n) :
+private theorem q44 {q n : ℕ} (hq : q ≠ 0) (hn : n ≠ 0) (h : ¬ q.Coprime n) :
     ∃ p ∈ q.primeFactors, p ∈ n.primeFactors := by
   obtain ⟨p, hp, hpq, hpn⟩ := Nat.Prime.not_coprime_iff_dvd.mp h
   exact ⟨p, Nat.mem_primeFactors.mpr ⟨hp, hpq, hq⟩, Nat.mem_primeFactors.mpr ⟨hp, hpn, hn⟩⟩
 
-private theorem cardMultiples {d : ℕ} (hd : 0 < d) (x : ℕ) :
+private theorem q29 {d : ℕ} (hd : 0 < d) (x : ℕ) :
     ((Icc 1 x).filter fun n => d ∣ n).card ≤ x / d := by
   have hquot : (Icc 1 (x / d)).card = x / d := by simp [Nat.card_Icc]
   rw [← hquot]
@@ -213,12 +209,12 @@ private theorem cardMultiples {d : ℕ} (hd : 0 < d) (x : ℕ) :
 
 open scoped ArithmeticFunction.sigma
 
-private def squareMultiple (P x : ℕ) : Finset ℕ :=
+private def q26 (P x : ℕ) : Finset ℕ :=
   (Icc 1 x).filter fun n => ∃ p ∈ Icc P x, p ^ 2 ∣ n
 
 -- A tail of the convergent p-series bounds the frequency of large square divisors.
-private theorem largeSquareDivisors {c : ℝ} (hc : 0 < c) :
-    ∃ P : ℕ, 3 ≤ P ∧ ∀ x : ℕ, ((squareMultiple P x).card : ℝ) ≤ c * x := by
+private theorem q9 {c : ℝ} (hc : 0 < c) :
+    ∃ P : ℕ, 3 ≤ P ∧ ∀ x : ℕ, ((q26 P x).card : ℝ) ≤ c * x := by
   classical
   let f : ℕ → ℝ := fun p => 1 / (p : ℝ) ^ 2
   have hf : Summable f := Real.summable_one_div_nat_pow.mpr (by decide)
@@ -230,18 +226,18 @@ private theorem largeSquareDivisors {c : ℝ} (hc : 0 < c) :
   obtain ⟨P, hP, hsmall⟩ := ((eventually_ge_atTop 3).and (htail.eventually_lt_const hc)).exists
   refine ⟨P, hP, fun x => ?_⟩
   let T := fun i : ℕ => (Icc 1 x).filter fun n => (i + P) ^ 2 ∣ n
-  have hincl : squareMultiple P x ⊆ (range (x + 1)).biUnion T := by
+  have hincl : q26 P x ⊆ (range (x + 1)).biUnion T := by
     intro n hn
     obtain ⟨hn, p, hp, hd⟩ := mem_filter.mp hn
     obtain ⟨hp₁, hp₂⟩ := mem_Icc.mp hp
     refine mem_biUnion.mpr ⟨p - P, mem_range.mpr (by omega), mem_filter.mpr ⟨hn, ?_⟩⟩
     simpa only [Nat.sub_add_cancel hp₁] using hd
-  have hcard : (squareMultiple P x).card ≤ ∑ i ∈ range (x + 1), (T i).card :=
+  have hcard : (q26 P x).card ≤ ∑ i ∈ range (x + 1), (T i).card :=
     (card_le_card hincl).trans card_biUnion_le
   have hterm (i : ℕ) : ((T i).card : ℝ) ≤ (x : ℝ) * f (i + P) := by
     have hm : 0 < (i + P) ^ 2 := by positivity
     have hd : ((T i).card : ℝ) ≤ ((x / ((i + P) ^ 2) : ℕ) : ℝ) := by
-      exact_mod_cast cardMultiples hm x
+      exact_mod_cast q29 hm x
     refine hd.trans ?_
     dsimp [f]
     rw [mul_one_div]
@@ -256,13 +252,13 @@ private theorem largeSquareDivisors {c : ℝ} (hc : 0 < c) :
       exact (summable_nat_add_iff P).2 hf |>.sum_le_tsum _ (fun _ _ => by positivity)
     _ ≤ c * x := by rw [mul_comm c]; gcongr
 
-private def aliquot (n : ℕ) : ℕ := ∑ d ∈ n.properDivisors, d
+private def q53 (n : ℕ) : ℕ := ∑ d ∈ n.properDivisors, d
 
-private theorem sigmaEq (n : ℕ) : σ 1 n = aliquot n + n := by
+private theorem q54 (n : ℕ) : σ 1 n = q53 n + n := by
   rw [ArithmeticFunction.sigma_one_apply, Nat.sum_divisors_eq_sum_properDivisors_add_self]
   rfl
 
-private theorem scaleAliquot (k t : ℕ) (ht : 0 < t) : t * aliquot k ≤ aliquot (k * t) := by
+private theorem q36 (k t : ℕ) (ht : 0 < t) : t * q53 k ≤ q53 (k * t) := by
   let f : ℕ → ℕ := fun d => d * t
   have hf : Function.Injective f := fun a b h => Nat.eq_of_mul_eq_mul_right ht h
   have hs : k.properDivisors.image f ⊆ (k * t).properDivisors := by
@@ -272,11 +268,11 @@ private theorem scaleAliquot (k t : ℕ) (ht : 0 < t) : t * aliquot k ≤ aliquo
     exact Nat.mem_properDivisors.mpr ⟨Nat.mul_dvd_mul_right had t, Nat.mul_lt_mul_of_pos_right hal ht⟩
   calc
     _ = ∑ d ∈ k.properDivisors.image f, d := by
-      rw [sum_image (fun a _ b _ h => hf h), aliquot, mul_sum]
+      rw [sum_image (fun a _ b _ h => hf h), q53, mul_sum]
       exact sum_congr rfl fun i _ => Nat.mul_comm t i
-    _ ≤ aliquot (k * t) := sum_le_sum_of_subset_of_nonneg hs (fun _ _ _ => Nat.zero_le _)
+    _ ≤ q53 (k * t) := sum_le_sum_of_subset_of_nonneg hs (fun _ _ _ => Nat.zero_le _)
 
-private theorem factorizationEvenOfOddSigma {n : ℕ} (hn : Odd n) (hs : Odd (σ 1 n))
+private theorem q2 {n : ℕ} (hn : Odd n) (hs : Odd (σ 1 n))
     (p : ℕ) (hp : p ∈ n.primeFactors) : Even (n.factorization p) := by
   have hn0 : n ≠ 0 := by rintro rfl; norm_num at hn
   have hpr := Nat.prime_of_mem_primeFactors hp
@@ -298,10 +294,10 @@ private theorem factorizationEvenOfOddSigma {n : ℕ} (hn : Odd n) (hs : Odd (σ
   rw [Nat.even_iff]
   omega
 
-private theorem oddPreimageSquare {n : ℕ} (hn : Odd n) (hs : 2 ∣ aliquot n) :
+private theorem q18 {n : ℕ} (hn : Odd n) (hs : 2 ∣ q53 n) :
     ∃ r : ℕ, n = r ^ 2 := by
   have hsigma : Odd (σ 1 n) := by
-    rw [sigmaEq]
+    rw [q54]
     exact (even_iff_two_dvd.mpr hs).add_odd hn
   refine ⟨∏ p ∈ n.primeFactors, p ^ (n.factorization p / 2), ?_⟩
   rw [← prod_pow]
@@ -313,17 +309,17 @@ private theorem oddPreimageSquare {n : ℕ} (hn : Odd n) (hs : 2 ∣ aliquot n) 
       intro p hp
       rw [← pow_mul]
       congr 1
-      have hp' := Nat.even_iff.mp (factorizationEvenOfOddSigma hn hsigma p hp)
+      have hp' := Nat.even_iff.mp (q2 hn hsigma p hp)
       omega
 
-private theorem primeSquareAliquot {p : ℕ} (hp : p.Prime) : aliquot (p ^ 2) = p + 1 := by
-  have hs := sigmaEq (p ^ 2)
+private theorem q11 {p : ℕ} (hp : p.Prime) : q53 (p ^ 2) = p + 1 := by
+  have hs := q54 (p ^ 2)
   rw [ArithmeticFunction.sigma_one_apply_prime_pow hp] at hs
   simp [sum_range_succ] at hs
   omega
 
-private theorem compositeSquareAliquot {k r : ℕ} (hk : 2 ≤ k) (hr : k * k ≤ r)
-    (hnp : ¬ r.Prime) : k * r ≤ aliquot (r ^ 2) := by
+private theorem q6 {k r : ℕ} (hk : 2 ≤ k) (hr : k * k ≤ r)
+    (hnp : ¬ r.Prime) : k * r ≤ q53 (r ^ 2) := by
   have hr₂ : 2 ≤ r := (hk.trans (Nat.le_mul_of_pos_right _ (by omega))).trans hr
   obtain ⟨a, had, ha₂, hal⟩ := Nat.exists_dvd_of_not_prime2 hr₂ hnp
   obtain ⟨b, hb⟩ := had
@@ -352,28 +348,28 @@ private theorem compositeSquareAliquot {k r : ℕ} (hk : 2 ≤ k) (hr : k * k �
       Nat.mul_lt_mul_of_pos_right hdr (by omega)⟩
   exact (Nat.mul_le_mul_right r hkd).trans (single_le_sum (f := id) (fun _ _ => Nat.zero_le _) hmem)
 
-private theorem castDivLe (x : ℕ) {k : ℕ} (hk : 0 < k) : ((x / k : ℕ) : ℝ) ≤ (x : ℝ) / k := by
+private theorem q48 (x : ℕ) {k : ℕ} (hk : 0 < k) : ((x / k : ℕ) : ℝ) ≤ (x : ℝ) / k := by
   rw [le_div_iff₀ (by exact_mod_cast hk)]
   exact_mod_cast Nat.div_mul_le_self x k
 
 open scoped Classical in
-private def badSigma (q x : ℕ) : Finset ℕ :=
+private def q52 (q x : ℕ) : Finset ℕ :=
   (Icc 1 x).filter fun n => ¬ q ∣ σ 1 n
 
-private theorem eventuallyBadSigma {q : ℕ} (hq : 0 < q) {c : ℝ} (hc : 0 < c) :
-    ∀ᶠ x : ℕ in atTop, ((badSigma q x).card : ℝ) ≤ c * x := by
+private theorem q12 {q : ℕ} (hq : 0 < q) {c : ℝ} (hc : 0 < c) :
+    ∀ᶠ x : ℕ in atTop, ((q52 q x).card : ℝ) ≤ c * x := by
   let _ : NeZero q := ⟨hq.ne'⟩
-  obtain ⟨P, _, hsq⟩ := largeSquareDivisors (half_pos hc)
-  obtain ⟨v, hv, hprimes, htot⟩ := smallTotient
+  obtain ⟨P, _, hsq⟩ := q9 (half_pos hc)
+  obtain ⟨v, hv, hprimes, htot⟩ := q35
     (show IsUnit (-1 : ZMod q) from isUnit_one.neg) (range P) (half_pos (half_pos hc))
-  filter_upwards [eventuallyCoprime hv (half_pos hc) htot.le] with x hcop
-  have hsub : badSigma q x ⊆ coprimeUpTo v x ∪ squareMultiple P x := by
+  filter_upwards [q17 hv (half_pos hc) htot.le] with x hcop
+  have hsub : q52 q x ⊆ q43 v x ∪ q26 P x := by
     intro n hn
     obtain ⟨hnI, hnS⟩ := mem_filter.mp hn
     have hn0 : 0 < n := (mem_Icc.mp hnI).1
     by_cases hcv : v.Coprime n
     · exact mem_union_left _ (mem_filter.mpr ⟨hnI, hcv⟩)
-    obtain ⟨p, hpv, hpn⟩ := commonPrime hv.ne' hn0.ne' hcv
+    obtain ⟨p, hpv, hpn⟩ := q44 hv.ne' hn0.ne' hcv
     have hp := Nat.prime_of_mem_primeFactors hpn
     have hpd := Nat.dvd_of_mem_primeFactors hpn
     have hpP : P ≤ p := Nat.le_of_not_gt fun hpP => (hprimes p hpv).2 (mem_range.mpr hpP)
@@ -396,39 +392,39 @@ private theorem eventuallyBadSigma {q : ℕ} (hq : 0 < q) {c : ℝ} (hc : 0 < c)
     simpa [sum_range_succ, add_comm] using hqdp
   have hcard := (card_le_card hsub).trans (card_union_le _ _)
   calc
-    _ ≤ ((coprimeUpTo v x).card : ℝ) + ((squareMultiple P x).card : ℝ) := by
+    _ ≤ ((q43 v x).card : ℝ) + ((q26 P x).card : ℝ) := by
       exact_mod_cast hcard
     _ ≤ (c / 2) * x + (c / 2) * x := add_le_add hcop (hsq x)
     _ = c * x := by ring
 
-private def oddValues (k x : ℕ) : Finset ℕ :=
-  ((Nat.primesLE x).image fun r => r + 1) ∪ ((Icc 1 (x / k)).image fun r => aliquot (r ^ 2))
+private def q49 (k x : ℕ) : Finset ℕ :=
+  ((Nat.primesLE x).image fun r => r + 1) ∪ ((Icc 1 (x / k)).image fun r => q53 (r ^ 2))
 
-private theorem mem_oddValues {k x m : ℕ} (hk : 2 ≤ k) (hx : k ^ 3 ≤ x)
-    (hm : Odd m) (hpos : 0 < aliquot m) (he : Even (aliquot m)) (hle : aliquot m ≤ x) :
-    aliquot m ∈ oddValues k x := by
-  obtain ⟨r, hr⟩ := oddPreimageSquare hm he.two_dvd
+private theorem q30 {k x m : ℕ} (hk : 2 ≤ k) (hx : k ^ 3 ≤ x)
+    (hm : Odd m) (hpos : 0 < q53 m) (he : Even (q53 m)) (hle : q53 m ≤ x) :
+    q53 m ∈ q49 k x := by
+  obtain ⟨r, hr⟩ := q18 hm he.two_dvd
   have hr0 : 0 < r := by
     by_contra! hh
     have : r = 0 := by omega
     simp [this] at hr
-    simp [hr, aliquot] at hpos
+    simp [hr, q53] at hpos
   subst m
   by_cases hp : r.Prime
-  · have hv := primeSquareAliquot hp
+  · have hv := q11 hp
     exact mem_union_left _ (mem_image.mpr ⟨r, Nat.mem_primesLE.mpr ⟨by omega, hp⟩, hv.symm⟩)
   · have hrx : r ≤ x / k := by
       apply (Nat.le_div_iff_mul_le (by omega : 0 < k)).mpr
       by_cases hh : k * k ≤ r
-      · exact (by simpa [Nat.mul_comm] using compositeSquareAliquot hk hh hp :
-          r * k ≤ aliquot (r ^ 2)).trans hle
+      · exact (by simpa [Nat.mul_comm] using q6 hk hh hp :
+          r * k ≤ q53 (r ^ 2)).trans hle
       · calc
           r * k ≤ (k * k) * k := Nat.mul_le_mul_right _ (by omega)
           _ = k ^ 3 := by ring
           _ ≤ x := hx
     exact mem_union_right _ (mem_image.mpr ⟨r, mem_Icc.mpr ⟨hr0, hrx⟩, rfl⟩)
 
-private theorem eventually_prime_count_small {c : ℝ} (hc : 0 < c) :
+private theorem q1 {c : ℝ} (hc : 0 < c) :
     ∀ᶠ x : ℕ in atTop, ((Nat.primesLE x).card : ℝ) ≤ c * x := by
   have h := tendsto_natCast_atTop_atTop (R := ℝ)
   have hl := Real.tendsto_log_atTop.comp h
@@ -445,9 +441,9 @@ private theorem eventually_prime_count_small {c : ℝ} (hc : 0 < c) :
       simpa only [mul_comm, mul_left_comm, mul_assoc] using
         mul_le_mul_of_nonneg_right hlog' (Nat.cast_nonneg (α := ℝ) x))
 
-private theorem eventually_odd_count_small {c : ℝ} (hc : 0 < c) :
+private theorem q3 {c : ℝ} (hc : 0 < c) :
     ∃ k : ℕ, 2 ≤ k ∧ ∀ᶠ x : ℕ in atTop,
-      k ^ 3 ≤ x ∧ ((oddValues k x).card : ℝ) ≤ c * x := by
+      k ^ 3 ≤ x ∧ ((q49 k x).card : ℝ) ≤ c * x := by
   obtain ⟨k, hk⟩ := exists_nat_gt (max 2 (2 / c))
   have hk₂ : 2 ≤ k := by
     exact_mod_cast (le_max_left (2 : ℝ) (2 / c)).trans hk.le
@@ -457,22 +453,22 @@ private theorem eventually_odd_count_small {c : ℝ} (hc : 0 < c) :
     apply (div_le_iff₀ hkpos).mpr
     nlinarith
   refine ⟨k, hk₂, ?_⟩
-  filter_upwards [eventually_ge_atTop (k ^ 3), eventually_prime_count_small (half_pos hc)]
+  filter_upwards [eventually_ge_atTop (k ^ 3), q1 (half_pos hc)]
     with x hx hp
   refine ⟨hx, ?_⟩
-  have hcard : (oddValues k x).card ≤ (Nat.primesLE x).card + x / k := by
+  have hcard : (q49 k x).card ≤ (Nat.primesLE x).card + x / k := by
     apply (card_union_le _ _).trans
     refine Nat.add_le_add card_image_le (card_image_le.trans ?_)
     simp [Nat.card_Icc]
   calc
     _ ≤ ((Nat.primesLE x).card : ℝ) + ((x / k : ℕ) : ℝ) := by exact_mod_cast hcard
-    _ ≤ (c / 2) * x + (x : ℝ) / k := add_le_add hp (castDivLe x (by omega))
+    _ ≤ (c / 2) * x + (x : ℝ) / k := add_le_add hp (q48 x (by omega))
     _ ≤ c * x := by
       have ht := mul_le_mul_of_nonneg_right hkinv (Nat.cast_nonneg (α := ℝ) x)
       rw [div_mul_eq_mul_div, one_mul] at ht
       linarith
 
-private theorem castDivSubOne (x : ℕ) {q : ℕ} (hq : 0 < q) :
+private theorem q31 (x : ℕ) {q : ℕ} (hq : 0 < q) :
     (x : ℝ) / q - 1 ≤ ((x / q : ℕ) : ℝ) := by
   have h := Nat.mod_add_div x q
   have hm := Nat.mod_lt x hq
@@ -482,10 +478,10 @@ private theorem castDivSubOne (x : ℕ) {q : ℕ} (hq : 0 < q) :
   have h'' := (div_le_iff₀ hq').mpr (by linarith : (x : ℝ) ≤ ((x / q : ℕ) + 1) * q)
   linarith
 
-private theorem cardCoprimeMultiple (q k : ℕ) :
-    (coprimeUpTo q (q * k)).card = q.totient * k := by
+private theorem q10 (q k : ℕ) :
+    (q43 q (q * k)).card = q.totient * k := by
   induction k with
-  | zero => simp [coprimeUpTo]
+  | zero => simp [q43]
   | succ k ih =>
     have hsplit : Icc 1 (q * (k + 1)) =
         Icc 1 (q * k) ∪ Ico (q * k + 1) (q * k + 1 + q) := by
@@ -500,31 +496,31 @@ private theorem cardCoprimeMultiple (q k : ℕ) :
       have h₁ := (mem_Icc.mp (mem_filter.mp hn).1).2
       have h₂ := (mem_Ico.mp (mem_filter.mp hm).1).1
       omega
-    rw [coprimeUpTo, hsplit, filter_union, card_union_of_disjoint hd,
-      Nat.filter_coprime_Ico_eq_totient, ← coprimeUpTo, ih, Nat.mul_succ]
+    rw [q43, hsplit, filter_union, card_union_of_disjoint hd,
+      Nat.filter_coprime_Ico_eq_totient, ← q43, ih, Nat.mul_succ]
 
-private theorem cardCoprimeAtLeast (q x : ℕ) :
-    q.totient * (x / q) ≤ (coprimeUpTo q x).card := by
-  rw [← cardCoprimeMultiple]
+private theorem q13 (q x : ℕ) :
+    q.totient * (x / q) ≤ (q43 q x).card := by
+  rw [← q10]
   apply card_le_card
   intro n hn
   obtain ⟨h, hc⟩ := mem_filter.mp hn
   exact mem_filter.mpr ⟨mem_Icc.mpr ⟨(mem_Icc.mp h).1,
     (mem_Icc.mp h).2.trans (Nat.mul_comm q (x / q) ▸ Nat.div_mul_le_self x q)⟩, hc⟩
 
-private def goodDivisors (q : ℕ) : Finset ℕ :=
-  q.divisors.filter (fun d => Even d ∧ d < aliquot d)
+private def q37 (q : ℕ) : Finset ℕ :=
+  q.divisors.filter (fun d => Even d ∧ d < q53 d)
 
-private noncomputable def term (q d : ℕ) : ℝ :=
-  (q / d).totient / (q : ℝ) * ((aliquot d : ℝ) - d) / aliquot d
+private noncomputable def q56 (q d : ℕ) : ℝ :=
+  (q / d).totient / (q : ℝ) * ((q53 d : ℝ) - d) / q53 d
 
-private def classValues (q d x : ℕ) : Finset ℕ :=
-  (coprimeUpTo (q / d) (x / d)).image (fun m => d * m)
+private def q45 (q d x : ℕ) : Finset ℕ :=
+  (q43 (q / d) (x / d)).image (fun m => d * m)
 
-private def regularValues (q d x : ℕ) : Finset ℕ :=
-  (coprimeUpTo (q / d) (x / aliquot d)).image (fun m => aliquot (d * m))
+private def q32 (q d x : ℕ) : Finset ℕ :=
+  (q43 (q / d) (x / q53 d)).image (fun m => q53 (d * m))
 
-private theorem class_mem {q d y x : ℕ} (h : y ∈ classValues q d x) (hd : d ∣ q) :
+private theorem q50 {q d y x : ℕ} (h : y ∈ q45 q d x) (hd : d ∣ q) :
     0 < y ∧ y ≤ x ∧ q.gcd y = d := by
   obtain ⟨m, hm, rfl⟩ := mem_image.mp h
   obtain ⟨hmI, hmC⟩ := mem_filter.mp hm
@@ -544,14 +540,14 @@ private theorem class_mem {q d y x : ℕ} (h : y ∈ classValues q d x) (hd : d 
     conv_lhs => rw [hq]
     rw [Nat.gcd_mul_left, hmC, mul_one]
 
-private theorem card_classes {q d : ℕ} (hq : 0 < q) (hd : d ∈ goodDivisors q) (x : ℕ) :
-    term q d * x - 2 * ((q / d).totient : ℝ) ≤
-      (((classValues q d x) \ (regularValues q d x)).card : ℝ) := by
+private theorem q38 {q d : ℕ} (hq : 0 < q) (hd : d ∈ q37 q) (x : ℕ) :
+    q56 q d * x - 2 * ((q / d).totient : ℝ) ≤
+      (((q45 q d x) \ (q32 q d x)).card : ℝ) := by
   obtain ⟨hdD, _, hds⟩ := mem_filter.mp hd
   have hdq := Nat.dvd_of_mem_divisors hdD
   have hd0 : 0 < d := Nat.pos_of_dvd_of_pos hdq hq
   let a := q / d
-  let s := aliquot d
+  let s := q53 d
   have hs : 0 < s := by omega
   have hda : d * a = q := Nat.mul_div_cancel' hdq
   have ha : 0 < a := by
@@ -559,26 +555,26 @@ private theorem card_classes {q d : ℕ} (hq : 0 < q) (hd : d ∈ goodDivisors q
     intro h
     rw [h, mul_zero] at hda
     omega
-  let A := classValues q d x
-  let B := regularValues q d x
+  let A := q45 q d x
+  let B := q32 q d x
   have hA : (a.totient : ℝ) * ((x : ℝ) / q - 1) ≤ A.card := by
-    have hb := cardCoprimeAtLeast a (x / d)
+    have hb := q13 a (x / d)
     rw [Nat.div_div_eq_div_mul, hda] at hb
-    have hc : A.card = (coprimeUpTo a (x / d)).card := by
+    have hc : A.card = (q43 a (x / d)).card := by
       exact card_image_of_injective _ (fun y z hh => Nat.eq_of_mul_eq_mul_left hd0 hh)
     rw [hc]
-    exact (mul_le_mul_of_nonneg_left (castDivSubOne x hq) (by positivity)).trans
+    exact (mul_le_mul_of_nonneg_left (q31 x hq) (by positivity)).trans
       (by exact_mod_cast hb)
   have hB : (B.card : ℝ) ≤ (a.totient : ℝ) * ((x : ℝ) / (s * a) + 1) := by
     have hb : B.card ≤ (x / s / a + 1) * a.totient :=
-      card_image_le.trans (cardCoprimeUpTo ha (x / s))
+      card_image_le.trans (q22 ha (x / s))
     rw [Nat.div_div_eq_div_mul] at hb
     calc
       _ ≤ (((x / (s * a) : ℕ) : ℝ) + 1) * (a.totient : ℝ) := by exact_mod_cast hb
       _ ≤ _ := by
         rw [mul_comm (a.totient : ℝ)]
         gcongr
-        simpa only [Nat.cast_mul] using castDivLe x (show 0 < s * a by positivity)
+        simpa only [Nat.cast_mul] using q48 x (show 0 < s * a by positivity)
   have hAB : (A.card : ℝ) ≤ ((A \ B).card : ℝ) + B.card := by
     have hh : A.card ≤ ((A \ B) ∪ B).card :=
       card_le_card (fun m hm => by
@@ -586,7 +582,7 @@ private theorem card_classes {q d : ℕ} (hq : 0 < q) (hd : d ∈ goodDivisors q
         · exact mem_union_right _ h
         · exact mem_union_left _ (mem_sdiff.mpr ⟨hm,h⟩))
     exact_mod_cast hh.trans (card_union_le _ _)
-  have heq : term q d * x =
+  have heq : q56 q d * x =
       (a.totient : ℝ) * ((x : ℝ) / q - (x : ℝ) / (s * a)) := by
     have hd' : (0 : ℝ) < d := by positivity
     have hs' : (0 : ℝ) < s := by positivity
@@ -599,7 +595,7 @@ private theorem card_classes {q d : ℕ} (hq : 0 < q) (hd : d ∈ goodDivisors q
   change _ ≤ ((A \ B).card : ℝ)
   linarith
 
-private theorem gcd_sum_zero {q y m : ℕ} (h : q ∣ y + m) : q.gcd y = q.gcd m := by
+private theorem q39 {q y m : ℕ} (h : q ∣ y + m) : q.gcd y = q.gcd m := by
   have hy : q.gcd y ∣ q := Nat.gcd_dvd_left _ _
   have hm : q.gcd m ∣ q := Nat.gcd_dvd_left _ _
   apply Nat.dvd_antisymm
@@ -610,63 +606,63 @@ private theorem gcd_sum_zero {q y m : ℕ} (h : q ∣ y + m) : q.gcd y = q.gcd m
     have hp := Nat.dvd_sub (hm.trans h) (Nat.gcd_dvd_right q m)
     simpa only [Nat.add_sub_cancel_right] using hp
 
-private theorem mem_regularValues {q d m x : ℕ} (hq : q ∣ σ 1 m)
-    (hdq : d ∣ q) (hd : 0 < d) (hm : 0 < m) (hx : aliquot m ≤ x)
-    (hgcd : q.gcd (aliquot m) = d) (hs : 0 < aliquot d) :
-    aliquot m ∈ regularValues q d x := by
-  rw [sigmaEq] at hq
-  have hg := (gcd_sum_zero hq).symm.trans hgcd
+private theorem q19 {q d m x : ℕ} (hq : q ∣ σ 1 m)
+    (hdq : d ∣ q) (hd : 0 < d) (hm : 0 < m) (hx : q53 m ≤ x)
+    (hgcd : q.gcd (q53 m) = d) (hs : 0 < q53 d) :
+    q53 m ∈ q32 q d x := by
+  rw [q54] at hq
+  have hg := (q39 hq).symm.trans hgcd
   obtain ⟨t, ht⟩ : d ∣ m := hg ▸ Nat.gcd_dvd_right q m
   have ht0 : 0 < t := by rw [ht] at hm; exact Nat.pos_of_mul_pos_left hm
   have hc : (q / d).Coprime t := by
     rw [ht, ← Nat.mul_div_cancel' hdq, Nat.gcd_mul_left] at hg
     exact Nat.eq_of_mul_eq_mul_left hd (hg.trans (Nat.mul_one d).symm)
-  have hscale := scaleAliquot d t ht0
+  have hscale := q36 d t ht0
   rw [← ht] at hscale
   exact mem_image.mpr ⟨t, mem_filter.mpr ⟨mem_Icc.mpr ⟨ht0,
-    (Nat.le_div_iff_mul_le hs).mpr (hscale.trans hx)⟩, hc⟩, congrArg aliquot ht.symm⟩
+    (Nat.le_div_iff_mul_le hs).mpr (hscale.trans hx)⟩, hc⟩, congrArg q53 ht.symm⟩
 
-private def candidateValues (q x : ℕ) : Finset ℕ :=
-  (goodDivisors q).biUnion (fun d => classValues q d x \ regularValues q d x)
+private def q23 (q x : ℕ) : Finset ℕ :=
+  (q37 q).biUnion (fun d => q45 q d x \ q32 q d x)
 
-private theorem count_candidates {q : ℕ} (hq : 0 < q) (x : ℕ) :
-    (∑ d ∈ goodDivisors q, term q d) * (x : ℝ) -
-      ∑ d ∈ goodDivisors q, 2 * ((q / d).totient : ℝ) ≤ (candidateValues q x).card := by
-  have hp : (goodDivisors q : Set ℕ).PairwiseDisjoint
-      (fun d => classValues q d x \ regularValues q d x) := by
+private theorem q21 {q : ℕ} (hq : 0 < q) (x : ℕ) :
+    (∑ d ∈ q37 q, q56 q d) * (x : ℝ) -
+      ∑ d ∈ q37 q, 2 * ((q / d).totient : ℝ) ≤ (q23 q x).card := by
+  have hp : (q37 q : Set ℕ).PairwiseDisjoint
+      (fun d => q45 q d x \ q32 q d x) := by
     intro a ha b hb hab
-    change Disjoint (classValues q a x \ regularValues q a x)
-      (classValues q b x \ regularValues q b x)
+    change Disjoint (q45 q a x \ q32 q a x)
+      (q45 q b x \ q32 q b x)
     rw [Finset.disjoint_left]
     intro y hya hyb
-    have hga := (class_mem (mem_sdiff.mp hya).1
+    have hga := (q50 (mem_sdiff.mp hya).1
       (Nat.dvd_of_mem_divisors (mem_filter.mp ha).1)).2.2
-    have hgb := (class_mem (mem_sdiff.mp hyb).1
+    have hgb := (q50 (mem_sdiff.mp hyb).1
       (Nat.dvd_of_mem_divisors (mem_filter.mp hb).1)).2.2
     exact hab (hga.symm.trans hgb)
-  rw [candidateValues, card_biUnion hp, Nat.cast_sum, sum_mul, ← sum_sub_distrib]
-  exact sum_le_sum (fun d hd => card_classes hq hd x)
+  rw [q23, card_biUnion hp, Nat.cast_sum, sum_mul, ← sum_sub_distrib]
+  exact sum_le_sum (fun d hd => q38 hq hd x)
 
-private noncomputable def untouchablesUpTo (x : ℕ) : Finset ℕ :=
+private noncomputable def q57 (x : ℕ) : Finset ℕ :=
   open Classical in (Icc 1 x).filter (fun n => n.IsUntouchable)
 
-private theorem eventual_untouchable_count {q : ℕ} (hq : 0 < q) {c : ℝ} (hc : 0 < c) :
+private theorem q4 {q : ℕ} (hq : 0 < q) {c : ℝ} (hc : 0 < c) :
     ∀ᶠ x : ℕ in atTop,
-      ((∑ d ∈ goodDivisors q, term q d) - c) * (x : ℝ) -
-        ∑ d ∈ goodDivisors q, 2 * ((q / d).totient : ℝ) ≤ (untouchablesUpTo x).card := by
+      ((∑ d ∈ q37 q, q56 q d) - c) * (x : ℝ) -
+        ∑ d ∈ q37 q, 2 * ((q / d).totient : ℝ) ≤ (q57 x).card := by
   classical
   have hscale : Tendsto (fun x : ℕ => 2 * x) atTop atTop :=
     tendsto_atTop_mono (fun x => by dsimp [id]; omega) tendsto_id
-  obtain ⟨k, hk, hodd⟩ := eventually_odd_count_small (half_pos hc)
-  filter_upwards [hscale.eventually (eventuallyBadSigma hq (c := c / 4) (by positivity)),
+  obtain ⟨k, hk, hodd⟩ := q3 (half_pos hc)
+  filter_upwards [hscale.eventually (q12 hq (c := c / 4) (by positivity)),
     hodd] with x hs ho
-  let B := (badSigma q (2 * x)).image aliquot
-  let D := oddValues k x
+  let B := (q52 q (2 * x)).image q53
+  let D := q49 k x
   have hb : (B.card : ℝ) ≤ (c / 4) * ((2 * x : ℕ) : ℝ) := by
-    have hcard : (B.card : ℝ) ≤ (badSigma q (2 * x)).card := by
-      exact_mod_cast (card_image_le : B.card ≤ (badSigma q (2 * x)).card)
+    have hcard : (B.card : ℝ) ≤ (q52 q (2 * x)).card := by
+      exact_mod_cast (card_image_le : B.card ≤ (q52 q (2 * x)).card)
     exact hcard.trans hs
-  have hsubset : candidateValues q x ⊆ untouchablesUpTo x ∪ (B ∪ D) := by
+  have hsubset : q23 q x ⊆ q57 x ∪ (B ∪ D) := by
     intro y hy
     obtain ⟨d, hd, hy⟩ := mem_biUnion.mp hy
     obtain ⟨hyA, hyB⟩ := mem_sdiff.mp hy
@@ -674,83 +670,83 @@ private theorem eventual_untouchable_count {q : ℕ} (hq : 0 < q) {c : ℝ} (hc 
     have hdq := Nat.dvd_of_mem_divisors hdD
     have hd0 := Nat.pos_of_dvd_of_pos hdq hq
     have hds := (mem_filter.mp hd).2.2
-    obtain ⟨hy0, hyX, hg⟩ := class_mem hyA hdq
+    obtain ⟨hy0, hyX, hg⟩ := q50 hyA hdq
     have hye : Even y :=
       even_iff_two_dvd.mpr ((mem_filter.mp hd).2.1.two_dvd.trans
         (hg ▸ Nat.gcd_dvd_right q y))
     by_cases hu : y.IsUntouchable
     · exact mem_union_left _ (mem_filter.mpr ⟨mem_Icc.mpr ⟨hy0, hyX⟩, hu⟩)
     apply mem_union_right
-    have hpre : ∃ m : ℕ, aliquot m = y := by
-      simpa only [Nat.IsUntouchable, not_not, aliquot] using hu
+    have hpre : ∃ m : ℕ, q53 m = y := by
+      simpa only [Nat.IsUntouchable, not_not, q53] using hu
     obtain ⟨m, hm⟩ := hpre
     have hm0 : 0 < m := by
       by_contra! h
-      simp [show m = 0 by omega, aliquot] at hm
+      simp [show m = 0 by omega, q53] at hm
       omega
     by_cases hme : Even m
     · have hmX : m ≤ 2 * x := by
         obtain ⟨u, he⟩ := hme.two_dvd
-        have h := scaleAliquot 2 u (by omega)
-        rw [← he, show aliquot 2 = 1 by decide, mul_one, hm] at h
+        have h := q36 2 u (by omega)
+        rw [← he, show q53 2 = 1 by decide, mul_one, hm] at h
         omega
       by_cases hdiv : q ∣ σ 1 m
       · exfalso
         apply hyB
         rw [← hm] at hg hyX ⊢
-        exact mem_regularValues hdiv hdq hd0 hm0 hyX hg (by omega)
+        exact q19 hdiv hdq hd0 hm0 hyX hg (by omega)
       · exact mem_union_left _ (mem_image.mpr ⟨m, mem_filter.mpr
           ⟨mem_Icc.mpr ⟨hm0, hmX⟩, hdiv⟩, hm⟩)
-    · exact mem_union_right _ (hm ▸ mem_oddValues hk ho.1 (Nat.not_even_iff_odd.mp hme)
+    · exact mem_union_right _ (hm ▸ q30 hk ho.1 (Nat.not_even_iff_odd.mp hme)
         (hm ▸ hy0) (hm ▸ hye) (hm ▸ hyX))
-  have hcard : (candidateValues q x).card ≤ (untouchablesUpTo x).card +
+  have hcard : (q23 q x).card ≤ (q57 x).card +
       (B.card + D.card) := (card_le_card hsubset).trans ((card_union_le _ _).trans
         (Nat.add_le_add_left (card_union_le _ _) _))
-  have hh : ((candidateValues q x).card : ℝ) ≤ (untouchablesUpTo x).card +
+  have hh : ((q23 q x).card : ℝ) ≤ (q57 x).card +
       ((B.card : ℝ) + D.card) := by exact_mod_cast hcard
   push_cast at hb
-  linarith [count_candidates hq x, ho.2]
+  linarith [q21 hq x, ho.2]
 
-private def modulusFactors : List (ℕ × ℕ) :=
+private def q27 : List (ℕ × ℕ) :=
   [(2, 6), (3, 4), (5, 2), (7, 2), (11, 1), (13, 1), (17, 1), (19, 1),
     (23, 1), (29, 1), (31, 1), (37, 1)]
 
-private def productModulus : List (ℕ × ℕ) → ℕ
+private def q28 : List (ℕ × ℕ) → ℕ
   | [] => 1
-  | (p, a) :: rest => p ^ a * productModulus rest
+  | (p, a) :: rest => p ^ a * q28 rest
 
-private def scale : ℕ := 10 ^ 12
+private def q55 : ℕ := 10 ^ 12
 
-private def divisorSumPrimePower (p k : ℕ) : ℕ := (p ^ (k + 1) - 1) / (p - 1)
+private def q8 (p k : ℕ) : ℕ := (p ^ (k + 1) - 1) / (p - 1)
 
-private def totientPrimePower (p : ℕ) : ℕ → ℕ
+private def q20 (p : ℕ) : ℕ → ℕ
   | 0 => 1
   | k + 1 => p ^ k * (p - 1)
 
-private def lowerWeight (q d s t : ℕ) : ℕ :=
-  if d % 2 = 0 then scale * t * (s - 2 * d) / (q * (s - d)) else 0
+private def q46 (q d s t : ℕ) : ℕ :=
+  if d % 2 = 0 then q55 * t * (s - 2 * d) / (q * (s - d)) else 0
 
-private def evaluateWeights (q : ℕ) : List (ℕ × ℕ) → ℕ → ℕ → ℕ → ℕ
-  | [], d, s, t => lowerWeight q d s t
+private def q24 (q : ℕ) : List (ℕ × ℕ) → ℕ → ℕ → ℕ → ℕ
+  | [], d, s, t => q46 q d s t
   | (p, a) :: rest, d, s, t => ((List.range (a + 1)).map fun k =>
-      evaluateWeights q rest (d * p ^ k) (s * divisorSumPrimePower p k)
-        (t * totientPrimePower p (a - k))).sum
+      q24 q rest (d * p ^ k) (s * q8 p k)
+        (t * q20 p (a - k))).sum
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 40000000 in
-private theorem numeric_bound :
-    60000100000 ≤ evaluateWeights (productModulus modulusFactors) modulusFactors 1 1 1 := by
+private theorem q33 :
+    60000100000 ≤ q24 (q28 q27) q27 1 1 1 := by
   decide +kernel
 
-private def ValidFactors : List (ℕ × ℕ) → Prop
+private def q40 : List (ℕ × ℕ) → Prop
   | [] => True
-  | (p, _) :: rest => p.Prime ∧ p.Coprime (productModulus rest) ∧ ValidFactors rest
+  | (p, _) :: rest => p.Prime ∧ p.Coprime (q28 rest) ∧ q40 rest
 
-private theorem factors_valid : ValidFactors modulusFactors := by
-  norm_num [modulusFactors, ValidFactors, productModulus, Nat.Coprime]
+private theorem q34 : q40 q27 := by
+  norm_num [q27, q40, q28, Nat.Coprime]
 
-private theorem productModulus_pos {L : List (ℕ × ℕ)} (hL : ValidFactors L) :
-    0 < productModulus L := by
+private theorem q14 {L : List (ℕ × ℕ)} (hL : q40 L) :
+    0 < q28 L := by
   induction L with
   | nil => decide
   | cons head rest ih =>
@@ -758,7 +754,7 @@ private theorem productModulus_pos {L : List (ℕ × ℕ)} (hL : ValidFactors L)
     obtain ⟨hp, _, hr⟩ := hL
     exact Nat.mul_pos (pow_pos hp.pos _) (ih hr)
 
-private theorem sumDivisorsCoprime {s t : ℕ} (hs : 0 < s) (ht : 0 < t) (h : s.Coprime t)
+private theorem q15 {s t : ℕ} (hs : 0 < s) (ht : 0 < t) (h : s.Coprime t)
     (f : ℕ → ℕ) :
     (∑ a ∈ s.divisors, ∑ b ∈ t.divisors, f (a * b)) = ∑ c ∈ (s * t).divisors, f c := by
   rw [← sum_product']
@@ -783,37 +779,37 @@ private theorem sumDivisorsCoprime {s t : ℕ} (hs : 0 < s) (ht : 0 < t) (h : s.
   · intros
     rfl
 
-private def certifiedWeight (q d : ℕ) : ℕ :=
-  lowerWeight q d (σ 1 d) ((q / d).totient)
+private def q25 (q d : ℕ) : ℕ :=
+  q46 q d (σ 1 d) ((q / d).totient)
 
-private theorem listSumRange (f : ℕ → ℕ) (n : ℕ) :
+private theorem q41 (f : ℕ → ℕ) (n : ℕ) :
     ((List.range n).map f).sum = ∑ k ∈ range n, f k := by
   induction n with
   | zero => simp
   | succ n ih => rw [List.range_succ, List.map_append, List.sum_append, ih, sum_range_succ]; simp
 
-private theorem evaluateWeights_eq {L : List (ℕ × ℕ)} (hL : ValidFactors L)
+private theorem q16 {L : List (ℕ × ℕ)} (hL : q40 L)
     {q : ℕ} (d w : ℕ) (hd : 0 < d) (hw : 0 < w)
-    (hq : q = d * w * productModulus L)
-    (hdc : d.Coprime (productModulus L)) (hwc : w.Coprime (productModulus L)) :
-    evaluateWeights q L d (σ 1 d) w.totient =
-      ∑ i ∈ (productModulus L).divisors, certifiedWeight q (d * i) := by
+    (hq : q = d * w * q28 L)
+    (hdc : d.Coprime (q28 L)) (hwc : w.Coprime (q28 L)) :
+    q24 q L d (σ 1 d) w.totient =
+      ∑ i ∈ (q28 L).divisors, q25 q (d * i) := by
   induction L generalizing d w with
   | nil =>
     have hqw : q / d = w := by
-      rw [hq, productModulus, mul_one, Nat.mul_div_cancel_left _ hd]
-    simp [evaluateWeights, productModulus, certifiedWeight, hqw]
+      rw [hq, q28, mul_one, Nat.mul_div_cancel_left _ hd]
+    simp [q24, q28, q25, hqw]
   | cons head L ih =>
     obtain ⟨p, a⟩ := head
     obtain ⟨hp, hpr, htail⟩ := hL
-    let r := productModulus L
-    have hr : 0 < r := productModulus_pos htail
+    let r := q28 L
+    have hr : 0 < r := q14 htail
     have hpc : (p ^ a).Coprime r := hpr.pow_left _
     change q = d * w * (p ^ a * r) at hq
     change d.Coprime (p ^ a * r) at hdc
     change w.Coprime (p ^ a * r) at hwc
-    simp only [evaluateWeights, productModulus, listSumRange]
-    rw [← sumDivisorsCoprime (pow_pos hp.pos _) hr hpc, Nat.sum_divisors_prime_pow hp]
+    simp only [q24, q28, q41]
+    rw [← q15 (pow_pos hp.pos _) hr hpc, Nat.sum_divisors_prime_pow hp]
     apply sum_congr rfl
     intro k hk
     have hk' : k ≤ a := by have := mem_range.mp hk; omega
@@ -825,17 +821,17 @@ private theorem evaluateWeights_eq {L : List (ℕ × ℕ)} (hL : ValidFactors L)
       (hdc.of_dvd_right (dvd_mul_left _ _)).mul_left (hpr.pow_left _)
     have hwr : (w * p ^ (a - k)).Coprime r :=
       (hwc.of_dvd_right (dvd_mul_left _ _)).mul_left (hpr.pow_left _)
-    have hnews : σ 1 (d * p ^ k) = σ 1 d * divisorSumPrimePower p k := by
+    have hnews : σ 1 (d * p ^ k) = σ 1 d * q8 p k := by
       rw [ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hda,
         ArithmeticFunction.sigma_one_apply_prime_pow hp, Nat.geomSum_eq hp.two_le]
       rfl
     have hnewt : (w * p ^ (a - k)).totient =
-        w.totient * totientPrimePower p (a - k) := by
+        w.totient * q20 p (a - k) := by
       rw [Nat.totient_mul hwa]
       cases h : a - k with
-      | zero => simp [totientPrimePower]
+      | zero => simp [q20]
       | succ e => rw [Nat.totient_prime_pow_succ hp]; rfl
-    have hnq : q = (d * p ^ k) * (w * p ^ (a - k)) * productModulus L := by
+    have hnq : q = (d * p ^ k) * (w * p ^ (a - k)) * q28 L := by
       calc
         q = d * w * (p ^ a * r) := hq
         _ = d * w * ((p ^ k * p ^ (a - k)) * r) := by rw [← pow_add, Nat.add_sub_cancel' hk']
@@ -845,55 +841,55 @@ private theorem evaluateWeights_eq {L : List (ℕ × ℕ)} (hL : ValidFactors L)
         (Nat.mul_pos hw (pow_pos hp.pos _)) hnq hdr hwr]
     exact sum_congr rfl fun i _ => by rw [mul_assoc]
 
-private theorem weight_le {q : ℕ} (hq : 0 < q) (d : ℕ) :
-    (certifiedWeight q d : ℝ) ≤
-      if Even d ∧ d < aliquot d then (scale : ℝ) * term q d else 0 := by
-  have hσ := sigmaEq d
+private theorem q51 {q : ℕ} (hq : 0 < q) (d : ℕ) :
+    (q25 q d : ℝ) ≤
+      if Even d ∧ d < q53 d then (q55 : ℝ) * q56 q d else 0 := by
+  have hσ := q54 d
   by_cases he : Even d
   · have he' := Nat.even_iff.mp he
-    by_cases hs : d < aliquot d
-    · have hf : 0 < q * aliquot d := Nat.mul_pos hq (by omega)
-      have hb := castDivLe (scale * (q / d).totient * (aliquot d - d)) hf
-      have h₁ : σ 1 d - d = aliquot d := by omega
-      have h₂ : σ 1 d - 2 * d = aliquot d - d := by omega
-      simp only [certifiedWeight, lowerWeight, he', if_true, h₁, h₂, he, hs, and_self]
+    by_cases hs : d < q53 d
+    · have hf : 0 < q * q53 d := Nat.mul_pos hq (by omega)
+      have hb := q48 (q55 * (q / d).totient * (q53 d - d)) hf
+      have h₁ : σ 1 d - d = q53 d := by omega
+      have h₂ : σ 1 d - 2 * d = q53 d - d := by omega
+      simp only [q25, q46, he', if_true, h₁, h₂, he, hs, and_self]
       push_cast [Nat.cast_sub hs.le] at hb
       apply hb.trans_eq
-      unfold term
+      unfold q56
       rw [div_mul_eq_mul_div]
       field_simp
     · have h₂ : σ 1 d - 2 * d = 0 := by omega
-      simp [certifiedWeight, lowerWeight, he, he', hs, h₂]
+      simp [q25, q46, he, he', hs, h₂]
   · have he' := mt Nat.even_iff.mpr he
-    simp [certifiedWeight, lowerWeight, he, he']
+    simp [q25, q46, he, he']
 
-private theorem certified_lower_bound :
+private theorem q7 :
     (600001 / 10000000 : ℝ) ≤
-      ∑ d ∈ goodDivisors (productModulus modulusFactors), term (productModulus modulusFactors) d := by
-  let q := productModulus modulusFactors
-  have hq : 0 < q := productModulus_pos factors_valid
-  have heval : evaluateWeights q modulusFactors 1 1 1 =
-      ∑ d ∈ q.divisors, certifiedWeight q d := by
-    simpa using evaluateWeights_eq factors_valid (q := q) 1 1 (by decide) (by decide)
+      ∑ d ∈ q37 (q28 q27), q56 (q28 q27) d := by
+  let q := q28 q27
+  have hq : 0 < q := q14 q34
+  have heval : q24 q q27 1 1 1 =
+      ∑ d ∈ q.divisors, q25 q d := by
+    simpa using q16 q34 (q := q) 1 1 (by decide) (by decide)
       (by simp [q]) (by simp) (by simp)
-  have hsum : ((∑ d ∈ q.divisors, certifiedWeight q d : ℕ) : ℝ) ≤
-      (scale : ℝ) * (∑ d ∈ goodDivisors q, term q d) := by
-    rw [Nat.cast_sum, goodDivisors, mul_sum]
+  have hsum : ((∑ d ∈ q.divisors, q25 q d : ℕ) : ℝ) ≤
+      (q55 : ℝ) * (∑ d ∈ q37 q, q56 q d) := by
+    rw [Nat.cast_sum, q37, mul_sum]
     simp only [sum_filter]
-    exact sum_le_sum (fun d _ => weight_le hq d)
-  have hnum : (60000100000 : ℝ) ≤ ((∑ d ∈ q.divisors, certifiedWeight q d : ℕ) : ℝ) := by
-    exact_mod_cast (heval ▸ numeric_bound)
+    exact sum_le_sum (fun d _ => q51 hq d)
+  have hnum : (60000100000 : ℝ) ≤ ((∑ d ∈ q.divisors, q25 q d : ℕ) : ℝ) := by
+    exact_mod_cast (heval ▸ q33)
   have h := hnum.trans hsum
-  norm_num [scale] at h
-  change (600001 / 10000000 : ℝ) ≤ ∑ d ∈ goodDivisors q, term q d
+  norm_num [q55] at h
+  change (600001 / 10000000 : ℝ) ≤ ∑ d ∈ q37 q, q56 q d
   linarith
-private theorem countInIio (x : ℕ) : (untouchablesUpTo x).card ≤
+private theorem q47 (x : ℕ) : (q57 x).card ≤
     ({n : ℕ | n.IsUntouchable} ∩ Set.Iio (x + 1)).ncard := by
   classical
   rw [← Set.ncard_coe_finset]
   apply Set.ncard_le_ncard _ (Set.finite_Iio _ |>.subset Set.inter_subset_right)
   intro n hn
-  obtain ⟨hI, hU⟩ := mem_filter.mp (show n ∈ untouchablesUpTo x from hn)
+  obtain ⟨hI, hU⟩ := mem_filter.mp (show n ∈ q57 x from hn)
   exact ⟨hU, Nat.lt_succ_of_le (mem_Icc.mp hI).2⟩
 
 end OMA.ChenZhao
@@ -902,27 +898,27 @@ open OMA.ChenZhao
 
 theorem OMA.solution : type_of% @UntouchableNumber.chen_zhao_untouchable_lower_density := by
   classical
-  let q := productModulus modulusFactors
+  let q := q28 q27
   let S : Set ℕ := {n | n.IsUntouchable}
-  let e := ∑ d ∈ goodDivisors q, 2 * ((q / d).totient : ℝ)
+  let e := ∑ d ∈ q37 q, 2 * ((q / d).totient : ℝ)
   let c : ℝ := 1 / 100000000
-  have hq : 0 < q := productModulus_pos factors_valid
+  have hq : 0 < q := q14 q34
   have hc : 0 < c := by norm_num [c]
-  have hmain := eventual_untouchable_count hq hc
-  have hcompute : (600001 / 10000000 : ℝ) ≤ ∑ d ∈ goodDivisors q, term q d :=
-    certified_lower_bound
+  have hmain := q4 hq hc
+  have hcompute : (600001 / 10000000 : ℝ) ≤ ∑ d ∈ q37 q, q56 q d :=
+    q7
   have hlower : ∀ᶠ x : ℕ in atTop, (6 / 100 : ℝ) * ((x : ℝ) + 1) ≤
-      (untouchablesUpTo x).card := by
+      (q57 x).card := by
     have hlarge := (tendsto_natCast_atTop_atTop (R := ℝ)).eventually_ge_atTop ((e + 6 / 100) / c)
     filter_upwards [hmain, hlarge] with x hx hxlarge
     have he : e + 6 / 100 ≤ c * (x : ℝ) := by
       rw [mul_comm c]
       exact (div_le_iff₀ hc).mp hxlarge
-    have hcoef : (6 / 100 : ℝ) + c ≤ (∑ d ∈ goodDivisors q, term q d) - c := by
+    have hcoef : (6 / 100 : ℝ) + c ≤ (∑ d ∈ q37 q, q56 q d) - c := by
       dsimp [c]
       linarith
     have hmul := mul_le_mul_of_nonneg_right hcoef (Nat.cast_nonneg (α := ℝ) x)
-    change ((∑ d ∈ goodDivisors q, term q d) - c) * (x : ℝ) - e ≤ _ at hx
+    change ((∑ d ∈ q37 q, q56 q d) - c) * (x : ℝ) - e ≤ _ at hx
     calc
       _ ≤ (6 / 100 + c) * (x : ℝ) - e := by nlinarith only [he]
       _ ≤ _ := (sub_le_sub_right hmul e).trans hx
@@ -940,7 +936,7 @@ theorem OMA.solution : type_of% @UntouchableNumber.chen_zhao_untouchable_lower_d
   have hnx : n = x + 1 := by dsimp [x]; omega
   have hx : K ≤ x := by dsimp [x]; omega
   have hcard : (6 / 100 : ℝ) * ((x : ℝ) + 1) ≤ ((S ∩ Set.Iio (x + 1)).ncard : ℝ) :=
-    (hK x hx).trans (by exact_mod_cast countInIio x)
+    (hK x hx).trans (by exact_mod_cast q47 x)
   have hden : (Set.Iio (x + 1)).ncard = x + 1 := by simp
   rw [hnx]
   change (6 / 100 : ℝ) ≤ ((S ∩ Set.univ ∩ Set.Iio (x + 1)).ncard : ℝ) /
