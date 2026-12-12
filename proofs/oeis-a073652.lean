@@ -5,6 +5,11 @@ import Mathlib.Tactic.NormNum.Prime
 
 namespace OMA.A073652Certificate
 
+lemma eqFactor {n q x : ℕ} (hq : Nat.Prime q) (hqx : q ∣ x ^ n)
+    (hp : Nat.Prime x := by norm_num) : q = x :=
+  (Nat.prime_dvd_prime_iff_eq hq hp).mp (hq.dvd_of_dvd_pow hqx)
+
+
 -- Lucas certificates for the large primes in the recursive factorization.
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 2000000 in
@@ -16,19 +21,19 @@ lemma prime214499 : Nat.Prime 214499 := by
     obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
     rcases hx with rfl | rfl | rfl
-    · have e := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
+    · have e := eqFactor hq hqx
       subst q
       rw [show (214499-1)/2 = 107249 by decide]
       have h : (2 : ZMod 214499) ^ 107249 = 214498 := by reduce_mod_char
       rw [h]
       decide
-    · have e := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
+    · have e := eqFactor hq hqx
       subst q
       rw [show (214499-1)/23 = 9326 by decide]
       have h : (2 : ZMod 214499) ^ 9326 = 185594 := by reduce_mod_char
       rw [h]
       decide
-    · have e := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
+    · have e := eqFactor hq hqx
       subst q
       rw [show (214499-1)/4663 = 46 by decide]
       have h : (2 : ZMod 214499) ^ 46 = 179606 := by reduce_mod_char
@@ -45,31 +50,31 @@ lemma prime1123145497 : Nat.Prime 1123145497 := by
     obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
     rcases hx with rfl | rfl | rfl | rfl | rfl
-    · have e := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
+    · have e := eqFactor hq hqx
       subst q
       rw [show (1123145497-1)/2 = 561572748 by decide]
       have h : (7 : ZMod 1123145497) ^ 561572748 = 1123145496 := by reduce_mod_char
       rw [h]
       decide
-    · have e := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
+    · have e := eqFactor hq hqx
       subst q
       rw [show (1123145497-1)/3 = 374381832 by decide]
       have h : (7 : ZMod 1123145497) ^ 374381832 = 927043689 := by reduce_mod_char
       rw [h]
       decide
-    · have e := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
+    · have e := eqFactor hq hqx
       subst q
       rw [show (1123145497-1)/11 = 102104136 by decide]
       have h : (7 : ZMod 1123145497) ^ 102104136 = 659957048 := by reduce_mod_char
       rw [h]
       decide
-    · have e := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
+    · have e := eqFactor hq hqx
       subst q
       rw [show (1123145497-1)/283 = 3968712 by decide]
       have h : (7 : ZMod 1123145497) ^ 3968712 = 74363002 := by reduce_mod_char
       rw [h]
       decide
-    · have e := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
+    · have e := eqFactor hq hqx
       subst q
       rw [show (1123145497-1)/5011 = 224136 by decide]
       have h : (7 : ZMod 1123145497) ^ 224136 = 721078355 := by reduce_mod_char
@@ -86,31 +91,31 @@ lemma prime90101681149415123 : Nat.Prime 90101681149415123 := by
     obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
     rcases hx with rfl | rfl | rfl | rfl | rfl
-    · have e := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
+    · have e := eqFactor hq hqx
       subst q
       rw [show (90101681149415123-1)/2 = 45050840574707561 by decide]
       have h : (2 : ZMod 90101681149415123) ^ 45050840574707561 = 90101681149415122 := by reduce_mod_char
       rw [h]
       decide
-    · have e := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
+    · have e := eqFactor hq hqx
       subst q
       rw [show (90101681149415123-1)/11 = 8191061922674102 by decide]
       have h : (2 : ZMod 90101681149415123) ^ 8191061922674102 = 51489351161927587 := by reduce_mod_char
       rw [h]
       decide
-    · have e := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
+    · have e := eqFactor hq hqx
       subst q
       rw [show (90101681149415123-1)/17 = 5300098891142066 by decide]
       have h : (2 : ZMod 90101681149415123) ^ 5300098891142066 = 54830448443859626 := by reduce_mod_char
       rw [h]
       decide
-    · have e := (Nat.prime_dvd_prime_iff_eq hq prime214499).mp (hq.dvd_of_dvd_pow hqx)
+    · have e := eqFactor hq hqx prime214499
       subst q
       rw [show (90101681149415123-1)/214499 = 420056415878 by decide]
       have h : (2 : ZMod 90101681149415123) ^ 420056415878 = 25556038284909152 := by reduce_mod_char
       rw [h]
       decide
-    · have e := (Nat.prime_dvd_prime_iff_eq hq prime1123145497).mp (hq.dvd_of_dvd_pow hqx)
+    · have e := eqFactor hq hqx prime1123145497
       subst q
       rw [show (90101681149415123-1)/1123145497 = 80222626 by decide]
       have h : (2 : ZMod 90101681149415123) ^ 80222626 = 10377935100401827 := by reduce_mod_char
@@ -127,37 +132,37 @@ lemma prime47867742232066880047611079 : Nat.Prime 47867742232066880047611079 := 
     obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
     rcases hx with rfl | rfl | rfl | rfl | rfl | rfl
-    · have e := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
+    · have e := eqFactor hq hqx
       subst q
       rw [show (47867742232066880047611079-1)/2 = 23933871116033440023805539 by decide]
       have h : (3 : ZMod 47867742232066880047611079) ^ 23933871116033440023805539 = 47867742232066880047611078 := by reduce_mod_char
       rw [h]
       decide
-    · have e := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
+    · have e := eqFactor hq hqx
       subst q
       rw [show (47867742232066880047611079-1)/3 = 15955914077355626682537026 by decide]
       have h : (3 : ZMod 47867742232066880047611079) ^ 15955914077355626682537026 = 26020822284154653968409069 := by reduce_mod_char
       rw [h]
       decide
-    · have e := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
+    · have e := eqFactor hq hqx
       subst q
       rw [show (47867742232066880047611079-1)/7 = 6838248890295268578230154 by decide]
       have h : (3 : ZMod 47867742232066880047611079) ^ 6838248890295268578230154 = 16157057824763774760193163 := by reduce_mod_char
       rw [h]
       decide
-    · have e := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
+    · have e := eqFactor hq hqx
       subst q
       rw [show (47867742232066880047611079-1)/29 = 1650611801105754484400382 by decide]
       have h : (3 : ZMod 47867742232066880047611079) ^ 1650611801105754484400382 = 600484904193366477240646 := by reduce_mod_char
       rw [h]
       decide
-    · have e := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)
+    · have e := eqFactor hq hqx
       subst q
       rw [show (47867742232066880047611079-1)/62311 = 768206933479913338698 by decide]
       have h : (3 : ZMod 47867742232066880047611079) ^ 768206933479913338698 = 13641911983459170918771049 := by reduce_mod_char
       rw [h]
       decide
-    · have e := (Nat.prime_dvd_prime_iff_eq hq prime90101681149415123).mp (hq.dvd_of_dvd_pow hqx)
+    · have e := eqFactor hq hqx prime90101681149415123
       subst q
       rw [show (47867742232066880047611079-1)/90101681149415123 = 531263586 by decide]
       have h : (3 : ZMod 47867742232066880047611079) ^ 531263586 = 11722344862565265680785999 := by reduce_mod_char
