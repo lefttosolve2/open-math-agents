@@ -1,5 +1,5 @@
 import OMAReductions.R_arxiv_2609_05358_R1_H2_R1
-import Mathlib
+open Finset
 
 open OMA.S_arxiv_2609_05358
 
@@ -11,9 +11,9 @@ private theorem mex0 (t : Finset ℕ) : mex t = 0 ↔ 0 ∉ t := by
 
 private theorem low {a b x : ℕ} (hab : a<b) (hx : x<a) : grundy {a,b} x=0 := by
   rw [grundy,mex0]; intro hm
-  obtain ⟨s,_,_⟩ := Finset.mem_image.mp hm
-  obtain ⟨hm,_,hs⟩ := Finset.mem_filter.mp s.property
-  simp only [Finset.mem_insert,Finset.mem_singleton] at hm; omega
+  obtain ⟨s,_,_⟩ := mem_image.mp hm
+  obtain ⟨hm,_,hs⟩ := mem_filter.mp s.property
+  simp only [mem_insert,mem_singleton] at hm; omega
 
 private theorem zero_iff {a b x : ℕ} (ha : 0<a) (hab : a<b) (hb : b≤2*a) (hx : x<a+b) :
     grundy {a,b} x=0 ↔ x<a := by
@@ -25,7 +25,7 @@ private theorem zero_iff {a b x : ℕ} (ha : 0<a) (hab : a<b) (hb : b≤2*a) (hx
     · exact ⟨b,by simp,⟨by omega,by omega⟩,by omega⟩
   obtain ⟨s,hm,hr,hs⟩ := hmove
   rw [grundy,mex0] at he
-  exact he (Finset.mem_image.mpr ⟨⟨s,Finset.mem_filter.mpr ⟨hm,hr⟩⟩,Finset.mem_attach _ _,low hab hs⟩)
+  exact he (mem_image.mpr ⟨⟨s,mem_filter.mpr ⟨hm,hr⟩⟩,mem_attach _ _,low hab hs⟩)
 
 private theorem bounds {a b : ℕ} (ha : 0<a) (hab : a<b) (hb : b≤2*a) (z : ZMod (a+b)) :
     (z ∈ Zset a b ↔ z.val<a) ∧ (z ∈ Dset a b ↔ a≤z.val ∧ z.val<b) ∧
@@ -35,14 +35,14 @@ private theorem bounds {a b : ℕ} (ha : 0<a) (hab : a<b) (hb : b≤2*a) (z : ZM
   have aux (s : Finset ℕ) (hh : ∀ x ∈ s, x<a+b) :
       z ∈ s.image (fun x : ℕ => (x : ZMod (a+b))) ↔ z.val ∈ s := by
     constructor
-    · rintro h; obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp h
+    · rintro h; obtain ⟨x,hx,rfl⟩ := mem_image.mp h
       rwa [ZMod.val_natCast_of_lt (hh x hx)]
-    · intro h; exact Finset.mem_image.mpr ⟨z.val,h,ZMod.natCast_zmod_val _⟩
+    · intro h; exact mem_image.mpr ⟨z.val,h,ZMod.natCast_zmod_val _⟩
   unfold Zset Dset Lam
-  rw [aux _ (fun x hx => Finset.mem_range.mp (Finset.mem_filter.mp hx).1),
-      aux _ (fun x hx => by have := (Finset.mem_Ico.mp (Finset.mem_filter.mp hx).1).2; omega),
-      aux _ (fun x hx => by have := (Finset.mem_Ico.mp (Finset.mem_filter.mp hx).1).2; omega)]
-  simp only [Finset.mem_filter,Finset.mem_range,Finset.mem_Ico,ne_eq,zero_iff ha hab hb zv]; omega
+  rw [aux _ (fun x hx => mem_range.mp (mem_filter.mp hx).1),
+      aux _ (fun x hx => by have := (mem_Ico.mp (mem_filter.mp hx).1).2; omega),
+      aux _ (fun x hx => by have := (mem_Ico.mp (mem_filter.mp hx).1).2; omega)]
+  simp only [mem_filter,mem_range,mem_Ico,ne_eq,zero_iff ha hab hb zv]; omega
 
 private theorem sum_cases {m : ℕ} [NeZero m] (u v : ZMod m) :
     (u+v).val=u.val+v.val ∨ (u+v).val+m=u.val+v.val := by
@@ -65,35 +65,35 @@ theorem OMA.solution : OMA.R_arxiv_2609_05358_R1_H2_R1.H1 := by
     have pos : 0<C.val := by omega
     have hzero : (0 : ZMod (a+b)) ∈ Zset a b := (hz 0).1.mpr (by simpa)
     rcases h with h | h | h
-    · apply Finset.disjoint_left.mp h ((hz C).1.mpr (by omega))
-      exact Finset.mem_image.mpr ⟨0,hzero,zero_add _⟩
+    · apply disjoint_left.mp h ((hz C).1.mpr (by omega))
+      exact mem_image.mpr ⟨0,hzero,zero_add _⟩
     · have e : (D-C).val=b-a-C.val := by rw [ZMod.val_sub (by omega),hd]
-      apply Finset.disjoint_left.mp h (Finset.mem_filter.mpr ⟨(hz (D-C)).1.mpr (by omega),by omega⟩)
-      exact Finset.mem_image.mpr ⟨0,hzero,zero_add _⟩
+      apply disjoint_left.mp h (mem_filter.mpr ⟨(hz (D-C)).1.mpr (by omega),by omega⟩)
+      exact mem_image.mpr ⟨0,hzero,zero_add _⟩
     · let A : ZMod (a+b) := a
       have hA : A.val=a := ZMod.val_natCast_of_lt (by omega)
       have e : (A+C).val=a+C.val := by rw [ZMod.val_add_of_lt (by omega),hA]
       have hm : A ∈ Dset a b := (hz A).2.1.mpr (by omega)
-      exact Finset.disjoint_left.mp h.2 (Finset.mem_image.mpr ⟨A,hm,rfl⟩) ((hz (A+C)).2.2.mpr (by omega))
+      exact disjoint_left.mp h.2 (mem_image.mpr ⟨A,hm,rfl⟩) ((hz (A+C)).2.2.mpr (by omega))
   · intro h
     by_cases h1 : C.val=0 ∨ b ≤ C.val
-    · right; left; apply Finset.disjoint_left.mpr; intro x hx hm
-      obtain ⟨_,hx⟩ := Finset.mem_filter.mp hx
-      obtain ⟨z,hz',he⟩ := Finset.mem_image.mp hm
+    · right; left; apply disjoint_left.mpr; intro x hx hm
+      obtain ⟨_,hx⟩ := mem_filter.mp hx
+      obtain ⟨z,hz',he⟩ := mem_image.mp hm
       change z+(D-C)=x at he
       have eq : x+C=z+D := by rw [← he]; abel
       have wz := (hz z).1.mp hz'
       have small : (z+D).val=z.val+D.val := ZMod.val_add_of_lt (by omega)
       have w := sum_cases x C; rw [eq,small] at w; omega
     · by_cases h2 : a ≤ C.val
-      · left; apply Finset.disjoint_left.mpr; intro x hx hm
-        obtain ⟨z,hz',rfl⟩ := Finset.mem_image.mp hm
+      · left; apply disjoint_left.mpr; intro x hx hm
+        obtain ⟨z,hz',rfl⟩ := mem_image.mp hm
         have wz := (hz z).1.mp hz'; have wx := (hz (z+C)).1.mp hx
         have w := sum_cases z C; omega
       · right; right
         have ex (z : ZMod (a+b)) (wz : a≤z.val ∧ z.val<b) : b≤(z+C).val := by
           rw [ZMod.val_add_of_lt (by omega)]; omega
-        constructor <;> apply Finset.disjoint_left.mpr <;> intro x hx hm <;>
-          obtain ⟨z,hz',rfl⟩ := Finset.mem_image.mp hx
+        constructor <;> apply disjoint_left.mpr <;> intro x hx hm <;>
+          obtain ⟨z,hz',rfl⟩ := mem_image.mp hx
         · have w := ex z ((hz z).2.2.mp hz'); have u := (hz (z+C)).1.mp hm; omega
         · have w := ex z ((hz z).2.1.mp hz'); have u := (hz (z+C)).2.2.mp hm; omega
