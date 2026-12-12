@@ -1,8 +1,4 @@
 import OMAReductions.R_Erdos128_erdos_128_R1_H2_R1_H1_R1
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
-import Mathlib.Combinatorics.SimpleGraph.Clique
-import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
-import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Tactic
 
 /-!
@@ -18,7 +14,7 @@ namespace Erdos128TwoFifths
 open Finset SimpleGraph
 
 /-- Exact bridge between induced edgeSet.ncard and Finset directed adjacency sum. -/
-lemma two_mul_induce_edgeSet_ncard {V : Type} [DecidableEq V]
+lemma e2m {V : Type} [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V) :
     2 * (G.induce (S : Set V)).edgeSet.ncard = ∑ u ∈ S, #(S.filter (G.Adj u)) := by
   classical
@@ -40,7 +36,7 @@ lemma two_mul_induce_edgeSet_ncard {V : Type} [DecidableEq V]
     exact ⟨v, hv, hadj, rfl⟩
 
 /-- Directed edge count in a union of a disjoint independent set I and a set S. -/
-lemma sum_adj_union_indep {V : Type} [DecidableEq V]
+lemma sau {V : Type} [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] {I S : Finset V}
     (hdisj : Disjoint I S)
     (hI : ∀ x ∈ I, ∀ y ∈ I, ¬ G.Adj x y) :
@@ -69,8 +65,8 @@ lemma sum_adj_union_indep {V : Type} [DecidableEq V]
   omega
 
 /-- Number of r-subsets of R containing a fixed element w ∈ R. -/
-lemma card_powersetCard_mem {V : Type} [DecidableEq V]
-    (R : Finset V) {r : ℕ} {w : V} (hw : w ∈ R) (hr : 1 ≤ r) :
+lemma cpm {V : Type} [DecidableEq V]
+    (R : Finset V) {r : ℕ} {w : V} (hw : w ∈ R) (hr : 2 ≤ r) :
     #((R.powersetCard r).filter (w ∈ ·)) = (#R - 1).choose (r - 1) := by
   have hbij : #((R.powersetCard r).filter (w ∈ ·)) = #((R.erase w).powersetCard (r - 1)) := by
     refine Finset.card_bij (fun S _ => S.erase w) ?_ ?_ ?_
@@ -91,7 +87,7 @@ lemma card_powersetCard_mem {V : Type} [DecidableEq V]
   rw [hbij, Finset.card_powersetCard, Finset.card_erase_of_mem hw]
 
 /-- Number of r-subsets of R containing two distinct fixed elements u, v ∈ R. -/
-lemma card_powersetCard_mem_pair {V : Type} [DecidableEq V]
+lemma cpm2 {V : Type} [DecidableEq V]
     (R : Finset V) {r : ℕ} {u v : V}
     (hu : u ∈ R) (hv : v ∈ R) (huv : u ≠ v) (hr : 2 ≤ r) :
     #((R.powersetCard r).filter (fun S => u ∈ S ∧ v ∈ S)) = (#R - 2).choose (r - 2) := by
@@ -131,11 +127,11 @@ lemma card_powersetCard_mem_pair {V : Type} [DecidableEq V]
     show #R - 1 - 1 = #R - 2 by omega]
 
 /-- Master exact averaging identity over all r-subsets S ⊆ R added to a disjoint independent set I. -/
-lemma avg_indep_union_ge {V : Type} [DecidableEq V]
+lemma avge {V : Type} [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] {I R : Finset V} {r T : ℕ}
     (hdisj : Disjoint I R)
     (hI : ∀ x ∈ I, ∀ y ∈ I, ¬ G.Adj x y)
-    (hr1 : 1 ≤ r) (hrR : r ≤ #R) (hR2 : 2 ≤ #R)
+    (hr2 : 2 ≤ r) (hrR : r ≤ #R) (hR2 : 2 ≤ #R)
     (hbound : ∀ S ∈ R.powersetCard r, T ≤ 2 * (G.induce ((I ∪ S : Finset V) : Set V)).edgeSet.ncard) :
     T * #R * (#R - 1) ≤
       2 * r * (#R - 1) * (∑ w ∈ R, #(I.filter (G.Adj w))) +
@@ -147,13 +143,13 @@ lemma avg_indep_union_ge {V : Type} [DecidableEq V]
       _ ≤ _ := Finset.sum_le_sum hbound
   have hsum_eq : ∑ S ∈ R.powersetCard r, 2 * (G.induce ((I ∪ S : Finset V) : Set V)).edgeSet.ncard =
       2 * (#R - 1).choose (r - 1) * (∑ w ∈ R, #(I.filter (G.Adj w))) +
-      (if 2 ≤ r then (#R - 2).choose (r - 2) * (∑ u ∈ R, #(R.filter (G.Adj u))) else 0) := by
+      (#R - 2).choose (r - 2) * (∑ u ∈ R, #(R.filter (G.Adj u))) := by
     have hstep : ∀ S ∈ R.powersetCard r,
         2 * (G.induce ((I ∪ S : Finset V) : Set V)).edgeSet.ncard =
         2 * (∑ w ∈ S, #(I.filter (G.Adj w))) + ∑ u ∈ S, #(S.filter (G.Adj u)) := by
       intro S hS
-      rw [two_mul_induce_edgeSet_ncard]
-      exact sum_adj_union_indep G (hdisj.mono_right (Finset.mem_powersetCard.mp hS).1) hI
+      rw [e2m]
+      exact sau G (hdisj.mono_right (Finset.mem_powersetCard.mp hS).1) hI
     rw [Finset.sum_congr rfl hstep, Finset.sum_add_distrib, ← Finset.mul_sum]
     congr 1
     · have h1 : ∑ S ∈ R.powersetCard r, ∑ w ∈ S, #(I.filter (G.Adj w)) =
@@ -174,68 +170,58 @@ lemma avg_indep_union_ge {V : Type} [DecidableEq V]
       rw [Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro w hw
-      rw [card_powersetCard_mem R hw hr1]
-    · by_cases hr2 : 2 ≤ r
-      · rw [if_pos hr2]
-        have h2 : ∑ S ∈ R.powersetCard r, ∑ u ∈ S, #(S.filter (G.Adj u)) =
-            ∑ u ∈ R, ∑ v ∈ R.filter (G.Adj u), #((R.powersetCard r).filter (fun S => u ∈ S ∧ v ∈ S)) := by
-          calc ∑ S ∈ R.powersetCard r, ∑ u ∈ S, #(S.filter (G.Adj u))
-              = ∑ S ∈ R.powersetCard r, ∑ u ∈ R, ∑ v ∈ R.filter (G.Adj u),
-                  if u ∈ S ∧ v ∈ S then 1 else 0 := by
-                apply Finset.sum_congr rfl
-                intro S hS
-                have hSR := (Finset.mem_powersetCard.mp hS).1
-                calc ∑ u ∈ S, #(S.filter (G.Adj u))
-                    = ∑ u ∈ R, if u ∈ S then #(S.filter (G.Adj u)) else 0 := by
-                      rw [← Finset.sum_filter, Finset.filter_mem_eq_inter, Finset.inter_eq_right.mpr hSR]
-                  _ = ∑ u ∈ R, ∑ v ∈ R.filter (G.Adj u), if u ∈ S ∧ v ∈ S then 1 else 0 := by
-                      apply Finset.sum_congr rfl
-                      intro u _
-                      by_cases hu : u ∈ S
-                      · simp only [hu, true_and, if_true, ← Finset.card_filter]
-                        congr 1
-                        ext v
-                        simp only [Finset.mem_filter]
-                        exact ⟨fun ⟨hv, hadj⟩ => ⟨⟨hSR hv, hadj⟩, hv⟩, fun ⟨⟨_, hadj⟩, hv⟩ => ⟨hv, hadj⟩⟩
-                      · simp [hu]
-            _ = ∑ u ∈ R, ∑ S ∈ R.powersetCard r, ∑ v ∈ R.filter (G.Adj u),
-                  if u ∈ S ∧ v ∈ S then 1 else 0 := Finset.sum_comm
-            _ = ∑ u ∈ R, ∑ v ∈ R.filter (G.Adj u), ∑ S ∈ R.powersetCard r,
-                  if u ∈ S ∧ v ∈ S then 1 else 0 := by
-                apply Finset.sum_congr rfl
-                intro u _
-                exact Finset.sum_comm
-            _ = _ := by
-                apply Finset.sum_congr rfl
-                intro u _
-                apply Finset.sum_congr rfl
-                intro v _
-                rw [← Finset.card_filter]
-        rw [h2, Finset.mul_sum]
+      rw [cpm R hw hr2]
+    · have h2 : ∑ S ∈ R.powersetCard r, ∑ u ∈ S, #(S.filter (G.Adj u)) =
+          ∑ u ∈ R, ∑ v ∈ R.filter (G.Adj u), #((R.powersetCard r).filter (fun S => u ∈ S ∧ v ∈ S)) := by
+        calc ∑ S ∈ R.powersetCard r, ∑ u ∈ S, #(S.filter (G.Adj u))
+            = ∑ S ∈ R.powersetCard r, ∑ u ∈ R, ∑ v ∈ R.filter (G.Adj u),
+                if u ∈ S ∧ v ∈ S then 1 else 0 := by
+              apply Finset.sum_congr rfl
+              intro S hS
+              have hSR := (Finset.mem_powersetCard.mp hS).1
+              calc ∑ u ∈ S, #(S.filter (G.Adj u))
+                  = ∑ u ∈ R, if u ∈ S then #(S.filter (G.Adj u)) else 0 := by
+                    rw [← Finset.sum_filter, Finset.filter_mem_eq_inter, Finset.inter_eq_right.mpr hSR]
+                _ = ∑ u ∈ R, ∑ v ∈ R.filter (G.Adj u), if u ∈ S ∧ v ∈ S then 1 else 0 := by
+                    apply Finset.sum_congr rfl
+                    intro u _
+                    by_cases hu : u ∈ S
+                    · simp only [hu, true_and, if_true, ← Finset.card_filter]
+                      congr 1
+                      ext v
+                      simp only [Finset.mem_filter]
+                      exact ⟨fun ⟨hv, hadj⟩ => ⟨⟨hSR hv, hadj⟩, hv⟩, fun ⟨⟨_, hadj⟩, hv⟩ => ⟨hv, hadj⟩⟩
+                    · simp [hu]
+          _ = ∑ u ∈ R, ∑ S ∈ R.powersetCard r, ∑ v ∈ R.filter (G.Adj u),
+                if u ∈ S ∧ v ∈ S then 1 else 0 := Finset.sum_comm
+          _ = ∑ u ∈ R, ∑ v ∈ R.filter (G.Adj u), ∑ S ∈ R.powersetCard r,
+                if u ∈ S ∧ v ∈ S then 1 else 0 := by
+              apply Finset.sum_congr rfl
+              intro u _
+              exact Finset.sum_comm
+          _ = _ := by
+              apply Finset.sum_congr rfl
+              intro u _
+              apply Finset.sum_congr rfl
+              intro v _
+              rw [← Finset.card_filter]
+      rw [h2, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro u hu
+      have hinner : ∑ v ∈ R.filter (G.Adj u), #((R.powersetCard r).filter (fun S => u ∈ S ∧ v ∈ S)) =
+          ∑ _v ∈ R.filter (G.Adj u), (#R - 2).choose (r - 2) := by
         apply Finset.sum_congr rfl
-        intro u hu
-        have hinner : ∑ v ∈ R.filter (G.Adj u), #((R.powersetCard r).filter (fun S => u ∈ S ∧ v ∈ S)) =
-            ∑ _v ∈ R.filter (G.Adj u), (#R - 2).choose (r - 2) := by
-          apply Finset.sum_congr rfl
-          intro v hv
-          have hv' := Finset.mem_filter.mp hv
-          exact card_powersetCard_mem_pair R hu hv'.1 (G.ne_of_adj hv'.2) hr2
-        rw [hinner, Finset.sum_const, smul_eq_mul, mul_comm]
-      · rw [if_neg hr2]
-        have hr_eq : r = 1 := by omega
-        apply Finset.sum_eq_zero
-        intro S hS
-        have hScard : #S = 1 := by rw [(Finset.mem_powersetCard.mp hS).2, hr_eq]
-        obtain ⟨a, rfl⟩ := Finset.card_eq_one.mp hScard
-        simp
+        intro v hv
+        have hv' := Finset.mem_filter.mp hv
+        exact cpm2 R hu hv'.1 (G.ne_of_adj hv'.2) hr2
+      rw [hinner, Finset.sum_const, smul_eq_mul, mul_comm]
   rw [hsum_eq] at hsum_le
   have hpos : 0 < (#R).choose r := Nat.choose_pos hrR
   have hc1 : (#R).choose r * r = #R * (#R - 1).choose (r - 1) := by
     have := Nat.add_one_mul_choose_eq (#R - 1) (r - 1)
     rw [show #R - 1 + 1 = #R by omega, show r - 1 + 1 = r by omega] at this
     linarith
-  have hc2 : 2 ≤ r → (#R).choose r * r * (r - 1) = #R * (#R - 1) * (#R - 2).choose (r - 2) := by
-    intro hr2
+  have hc2 : (#R).choose r * r * (r - 1) = #R * (#R - 1) * (#R - 2).choose (r - 2) := by
     have hstep1 : (#R - 1).choose (r - 1) * (r - 1) = (#R - 1) * (#R - 2).choose (r - 2) := by
       have := Nat.add_one_mul_choose_eq (#R - 2) (r - 2)
       rw [show #R - 2 + 1 = #R - 1 by omega, show r - 2 + 1 = r - 1 by omega] at this
@@ -246,51 +232,36 @@ lemma avg_indep_union_ge {V : Type} [DecidableEq V]
       _ = #R * ((#R - 1) * (#R - 2).choose (r - 2)) := by rw [hstep1]
       _ = #R * (#R - 1) * (#R - 2).choose (r - 2) := by ring
   have hmul := Nat.mul_le_mul_left (#R * (#R - 1)) hsum_le
-  by_cases hr2 : 2 ≤ r
-  · rw [if_pos hr2] at hmul
-    have hkey : (#R).choose r * (T * #R * (#R - 1)) ≤
-        (#R).choose r * (2 * r * (#R - 1) * (∑ w ∈ R, #(I.filter (G.Adj w))) +
-          r * (r - 1) * (∑ u ∈ R, #(R.filter (G.Adj u)))) := by
-      calc (#R).choose r * (T * #R * (#R - 1))
-          = #R * (#R - 1) * ((#R).choose r * T) := by ring
-        _ ≤ #R * (#R - 1) * (2 * (#R - 1).choose (r - 1) * (∑ w ∈ R, #(I.filter (G.Adj w))) +
-              (#R - 2).choose (r - 2) * (∑ u ∈ R, #(R.filter (G.Adj u)))) := hmul
-        _ = 2 * (#R * (#R - 1).choose (r - 1)) * (#R - 1) * (∑ w ∈ R, #(I.filter (G.Adj w))) +
-            (#R * (#R - 1) * (#R - 2).choose (r - 2)) * (∑ u ∈ R, #(R.filter (G.Adj u))) := by ring
-        _ = 2 * ((#R).choose r * r) * (#R - 1) * (∑ w ∈ R, #(I.filter (G.Adj w))) +
-            ((#R).choose r * r * (r - 1)) * (∑ u ∈ R, #(R.filter (G.Adj u))) := by rw [← hc1, ← hc2 hr2]
-        _ = _ := by ring
-    exact Nat.le_of_mul_le_mul_left hkey hpos
-  · rw [if_neg hr2, add_zero] at hmul
-    have hr_eq : r = 1 := by omega
-    subst hr_eq
-    have hkey : (#R).choose 1 * (T * #R * (#R - 1)) ≤
-        (#R).choose 1 * (2 * 1 * (#R - 1) * (∑ w ∈ R, #(I.filter (G.Adj w))) +
-          1 * (1 - 1) * (∑ u ∈ R, #(R.filter (G.Adj u)))) := by
-      calc (#R).choose 1 * (T * #R * (#R - 1))
-          = #R * (#R - 1) * ((#R).choose 1 * T) := by ring
-        _ ≤ #R * (#R - 1) * (2 * (#R - 1).choose (1 - 1) * (∑ w ∈ R, #(I.filter (G.Adj w)))) := hmul
-        _ = 2 * (#R * (#R - 1).choose (1 - 1)) * (#R - 1) * (∑ w ∈ R, #(I.filter (G.Adj w))) := by ring
-        _ = 2 * ((#R).choose 1 * 1) * (#R - 1) * (∑ w ∈ R, #(I.filter (G.Adj w))) := by rw [← hc1]
-        _ = _ := by simp; ring
-    exact Nat.le_of_mul_le_mul_left hkey hpos
+  have hkey : (#R).choose r * (T * #R * (#R - 1)) ≤
+      (#R).choose r * (2 * r * (#R - 1) * (∑ w ∈ R, #(I.filter (G.Adj w))) +
+        r * (r - 1) * (∑ u ∈ R, #(R.filter (G.Adj u)))) := by
+    calc (#R).choose r * (T * #R * (#R - 1))
+        = #R * (#R - 1) * ((#R).choose r * T) := by ring
+      _ ≤ #R * (#R - 1) * (2 * (#R - 1).choose (r - 1) * (∑ w ∈ R, #(I.filter (G.Adj w))) +
+            (#R - 2).choose (r - 2) * (∑ u ∈ R, #(R.filter (G.Adj u)))) := hmul
+      _ = 2 * (#R * (#R - 1).choose (r - 1)) * (#R - 1) * (∑ w ∈ R, #(I.filter (G.Adj w))) +
+          (#R * (#R - 1) * (#R - 2).choose (r - 2)) * (∑ u ∈ R, #(R.filter (G.Adj u))) := by ring
+      _ = 2 * ((#R).choose r * r) * (#R - 1) * (∑ w ∈ R, #(I.filter (G.Adj w))) +
+          ((#R).choose r * r * (r - 1)) * (∑ u ∈ R, #(R.filter (G.Adj u))) := by rw [← hc1, ← hc2]
+      _ = _ := by ring
+  exact Nat.le_of_mul_le_mul_left hkey hpos
 
 /-- Strict version of the master averaging lemma. -/
-lemma avg_indep_union_gt {V : Type} [DecidableEq V]
+lemma avggt {V : Type} [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] {I R : Finset V} {r T : ℕ}
     (hdisj : Disjoint I R)
     (hI : ∀ x ∈ I, ∀ y ∈ I, ¬ G.Adj x y)
-    (hr1 : 1 ≤ r) (hrR : r ≤ #R) (hR2 : 2 ≤ #R)
+    (hr2 : 2 ≤ r) (hrR : r ≤ #R) (hR2 : 2 ≤ #R)
     (hbound : ∀ S ∈ R.powersetCard r, T < 2 * (G.induce ((I ∪ S : Finset V) : Set V)).edgeSet.ncard) :
     T * #R * (#R - 1) <
       2 * r * (#R - 1) * (∑ w ∈ R, #(I.filter (G.Adj w))) +
       r * (r - 1) * (∑ u ∈ R, #(R.filter (G.Adj u))) := by
-  have hge := avg_indep_union_ge G hdisj hI hr1 hrR hR2 (fun S hS => Nat.succ_le_of_lt (hbound S hS))
+  have hge := avge G hdisj hI hr2 hrR hR2 (fun S hS => Nat.succ_le_of_lt (hbound S hS))
   have hpos : 0 < #R * (#R - 1) := Nat.mul_pos (by omega) (by omega)
   nlinarith
 
 /-- In a triangle-free graph, no three pairwise adjacent vertices exist. -/
-lemma not_adj_of_cliqueFree_three {V : Type} {G : SimpleGraph V}
+lemma na3 {V : Type} {G : SimpleGraph V}
     (hTF : G.CliqueFree 3) {a b c : V} (hab : G.Adj a b) (hbc : G.Adj b c) (hac : G.Adj a c) :
     False := by
   classical
@@ -308,11 +279,11 @@ lemma not_adj_of_cliqueFree_three {V : Type} {G : SimpleGraph V}
     · simp [hne_ab, hne_ac]
 
 /-- In a triangle-free graph, every neighborhood (filtered to any set) is an independent set. -/
-lemma filter_adj_indep {V : Type} {G : SimpleGraph V} [DecidableRel G.Adj]
+lemma fai {V : Type} {G : SimpleGraph V} [DecidableRel G.Adj]
     (hTF : G.CliqueFree 3) (A : Finset V) (v : V) :
     ∀ x ∈ A.filter (G.Adj v), ∀ y ∈ A.filter (G.Adj v), ¬ G.Adj x y := by
   intro x hx y hy hxy
-  exact not_adj_of_cliqueFree_three hTF (Finset.mem_filter.mp hx).2 hxy (Finset.mem_filter.mp hy).2
+  exact na3 hTF (Finset.mem_filter.mp hx).2 hxy (Finset.mem_filter.mp hy).2
 
 /-- Theorem A (Master α < 2n/5 theorem): 12-line elementary all-finite-n proof of Razborov (2021). -/
 theorem five_mul_indep_lt_two_mul_card {V : Type} [Fintype V] (G : SimpleGraph V)
@@ -355,7 +326,7 @@ theorem five_mul_indep_lt_two_mul_card {V : Type} [Fintype V] (G : SimpleGraph V
     obtain ⟨S, hSI, hScard⟩ := Finset.exists_subset_card_eq hka
     have hpos := hk_cond S hScard
     have hzero : 2 * (G.induce (S : Set V)).edgeSet.ncard = 0 := by
-      rw [two_mul_induce_edgeSet_ncard]
+      rw [e2m]
       apply Finset.sum_eq_zero
       intro u hu
       rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
@@ -386,7 +357,7 @@ theorem five_mul_indep_lt_two_mul_card {V : Type} [Fintype V] (G : SimpleGraph V
     have hdisj : Disjoint (I.filter (G.Adj u)) (I.filter (G.Adj v)) := by
       rw [Finset.disjoint_left]
       intro x hxu hxv
-      exact not_adj_of_cliqueFree_three hTF huv (Finset.mem_filter.mp hxv).2 (Finset.mem_filter.mp hxu).2
+      exact na3 hTF huv (Finset.mem_filter.mp hxv).2 (Finset.mem_filter.mp hxu).2
     have hunion : #(I.filter (G.Adj u)) + #(I.filter (G.Adj v)) ≤ #I := by
       rw [← Finset.card_union_of_disjoint hdisj]
       exact Finset.card_le_card (Finset.union_subset (Finset.filter_subset _ _) (Finset.filter_subset _ _))
@@ -445,7 +416,7 @@ theorem five_mul_indep_lt_two_mul_card {V : Type} [Fintype V] (G : SimpleGraph V
       rw [Finset.card_union_of_disjoint (hdisj_IR₀.mono_right hSR₀), hScard]
       omega
     have hgt := h_gt_ar (I ∪ S) hcard_IS
-    rw [two_mul_induce_edgeSet_ncard, sum_adj_union_indep G (hdisj_IR₀.mono_right hSR₀) hI] at hgt
+    rw [e2m, sau G (hdisj_IR₀.mono_right hSR₀) hI] at hgt
     have hSS : ∑ u ∈ S, #(S.filter (G.Adj u)) = 0 := by
       apply Finset.sum_eq_zero
       intro u hu
@@ -499,7 +470,7 @@ theorem five_mul_indep_lt_two_mul_card {V : Type} [Fintype V] (G : SimpleGraph V
               intro x hx
               simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
               rcases hx with (⟨_, h⟩ | ⟨_, h⟩) | ⟨_, h⟩ <;> exact h
-            exact (Finset.card_le_card hsub).trans (hI_le _ (filter_adj_indep hTF Finset.univ w))
+            exact (Finset.card_le_card hsub).trans (hI_le _ (fai hTF Finset.univ w))
         _ = m₀ * α := by rw [Finset.sum_const, smul_eq_mul]
     -- (F2): e₁ ≤ α * (r - 1)
     have hF2 : e₁ ≤ α * (r - 1) := by
@@ -518,13 +489,13 @@ theorem five_mul_indep_lt_two_mul_card {V : Type} [Fintype V] (G : SimpleGraph V
             intro x _
             have hmem : R₀.filter (G.Adj x) ∈ indepR₀ :=
               Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr (Finset.filter_subset _ _),
-                filter_adj_indep hTF R₀ x⟩
+                fai hTF R₀ x⟩
             have hle := hJ_max _ hmem
             omega
         _ = α * (r - 1) := by rw [Finset.sum_const, smul_eq_mul]
     -- (F3): averaging over r-subsets S ⊆ R₀ added to I
     have hF3_raw : α * r * m₀ * (m₀ - 1) < 2 * r * (m₀ - 1) * e₁ + r * (r - 1) * d₀ := by
-      refine avg_indep_union_gt G hdisj_IR₀ hI hr1 (by omega) hm₀2 ?_
+      refine avggt G hdisj_IR₀ hI (by omega) (by omega) hm₀2 ?_
       intro S hS
       apply h_gt_ar (I ∪ S)
       rw [Finset.card_union_of_disjoint (hdisj_IR₀.mono_right (Finset.mem_powersetCard.mp hS).1),
@@ -535,7 +506,7 @@ theorem five_mul_indep_lt_two_mul_card {V : Type} [Fintype V] (G : SimpleGraph V
       nlinarith
     -- (F4): averaging over r₁-subsets S' ⊆ R₀ added to R₁
     have hF4 : α * r * m₀ * (m₀ - 1) < 2 * r₁ * (m₀ - 1) * e₂ + r₁ * (r₁ - 1) * d₀ := by
-      refine avg_indep_union_gt G hdisj_R₁R₀ hR₁_indep (by omega) (by omega) hm₀2 ?_
+      refine avggt G hdisj_R₁R₀ hR₁_indep (by omega) (by omega) hm₀2 ?_
       intro S hS
       apply h_gt_ar (R₁ ∪ S)
       rw [Finset.card_union_of_disjoint (hdisj_R₁R₀.mono_right (Finset.mem_powersetCard.mp hS).1),
