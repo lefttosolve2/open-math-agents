@@ -1,6 +1,6 @@
 # Enclosure for fixed polyhex growth
 
-For edge-connected fixed polyhexes counted up to translation, this program certifies [5.0740, 5.54]. The lower refinement expands the width-23 catalogue from 73 million to 80 million positions. Job 667 audited all 159,999,998 state and choice pairs on 79,999,999 live states and certified the new endpoint. Job 670 independently checked the upper endpoint.
+For edge-connected fixed polyhexes counted up to translation, this program certifies [5.07405, 5.535]. The lower refinement expands the width-23 catalogue from 73 million to 80 million positions. Job 667 audited all 159,999,998 state and choice pairs on 79,999,999 live states and certified the new endpoint. Job 670 independently checked the upper endpoint.
 
 ## Lower bound from a twisted cylinder
 

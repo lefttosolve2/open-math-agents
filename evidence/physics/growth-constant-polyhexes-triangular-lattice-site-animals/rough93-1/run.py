@@ -536,7 +536,7 @@ def verify_lower():
     print("audited state/choice pairs", checked, "at seconds", time.perf_counter()-start,
           file=sys.stderr)
     x = iterate(s, seed, cuts, STEPS, initial=warm)
-    for candidate in ('5.0740',):
+    for candidate in ('5.07405', '5.0740'):
         try:
             long_rows = verify(x, s, WIDTH, seed, Fraction(candidate), cuts)
             break
@@ -966,7 +966,7 @@ def enclosure():
 
     print("state count",T,"terms",sum(map(len,transitions.values())),flush=True)
     S_scale = 10 ** 9
-    for end in ('5.54',):
+    for end in ('5.535', '5.54'):
         z_frac = 1/Fraction(end)
         try:
             u_float = find_float_witness(transitions,T, float(z_frac)*1.000005)
