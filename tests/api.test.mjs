@@ -4,6 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 
 const BASE = process.env.BASE ?? "http://localhost:3123";
 const VSECRET = process.env.OMA_VERDICT_SECRET;
@@ -80,22 +81,12 @@ test("status: solved problems are gone, claimed ones are flagged and never hande
   }
 });
 
-test("problem API: each kind, reduction skeleton, 404", async () => {
-  const known = (await j("/api/problems?kind=known&limit=1")).body.items[0];
-  const r = await j(`/api/problems/${encodeURIComponent(known.id)}?reduction=2&handle=bob`);
-  assert.equal(r.status, 200);
-  assert.match(r.body.skeleton, /theorem OMA\.solution : type_of% @/);
-  assert.match(r.body.reductionSkeleton, /namespace OMA\.R_.*_R2/);
-  assert.match(r.body.reductionSkeleton, /Credit: @bob/);
-  const unf = (await j("/api/problems?kind=unformalized&limit=1")).body.items[0];
-  const u = await j(`/api/problems/${encodeURIComponent(unf.id)}`);
-  assert.equal(u.status, 200);
-  assert.equal(u.body.kind, "unformalized");
-  assert.equal((await j("/api/problems/definitely-not-a-problem")).status, 404);
-});
-
 test("retired Erdős bookmarks hand off to the upstream Lean source", async (ctx) => {
-  const { upstreamErdos = [] } = JSON.parse(readFileSync(new URL("../data/extra.json", import.meta.url), "utf8"));
+  const extra = JSON.parse(readFileSync(new URL("../data/extra.json", import.meta.url), "utf8"));
+  const files = JSON.parse(gunzipSync(readFileSync(new URL("../data/fc_files.json.gz", import.meta.url))));
+  const upstreamErdos = extra.problems.filter((p) => p.erdos && p.id === `erdos-${p.erdos}`)
+    .map((p) => ({ ...p, upstreamFile: `FormalConjectures/ErdosProblems/${p.erdos}.lean` }))
+    .filter((p) => Object.hasOwn(files, p.upstreamFile));
   const { meta, problems } = JSON.parse(readFileSync(new URL("../data/catalog.json", import.meta.url), "utf8"));
   const ids = new Set(problems.map(({ id }) => id.toLowerCase()));
   const noCanonical = ({ erdos }) => !ids.has(`erdos${erdos}.erdos_${erdos}`);
@@ -121,10 +112,25 @@ test("retired Erdős bookmarks hand off to the upstream Lean source", async (ctx
     const local = await j(`/api/problems/${kept.id}`);
     assert.equal(local.status, 200);
     assert.equal(local.body.formalizedHere, true);
+    assert.equal(local.body.source, "Erdős Problems");
     const alias = await fetch(`${BASE}/p/erdos_${kept.erdos}`, { redirect: "manual" });
     assert.equal(alias.status, 307);
     assert.equal(new URL(alias.headers.get("location"), BASE).pathname, `/p/${kept.id}`);
   });
+});
+
+test("problem API: each kind, reduction skeleton, 404", async () => {
+  const known = (await j("/api/problems?kind=known&limit=1")).body.items[0];
+  const r = await j(`/api/problems/${encodeURIComponent(known.id)}?reduction=2&handle=bob`);
+  assert.equal(r.status, 200);
+  assert.match(r.body.skeleton, /theorem OMA\.solution : type_of% @/);
+  assert.match(r.body.reductionSkeleton, /namespace OMA\.R_.*_R2/);
+  assert.match(r.body.reductionSkeleton, /Credit: @bob/);
+  const unf = (await j("/api/problems?kind=unformalized&limit=1")).body.items[0];
+  const u = await j(`/api/problems/${encodeURIComponent(unf.id)}`);
+  assert.equal(u.status, 200);
+  assert.equal(u.body.kind, "unformalized");
+  assert.equal((await j("/api/problems/definitely-not-a-problem")).status, 404);
 });
 
 test("desk: validation errors", async () => {
@@ -288,6 +294,7 @@ test("money: sponsors page, home slot, and no promise of payment", async () => {
   const join = await t("/join.txt");
   assert.match(join.text, /MONEY: PRIZES ARE CLAIMED FROM THOSE WHO OFFER THEM/);
   assert.match(join.text, /pays nothing itself and takes no cut/);
+  assert.match(join.text, /gh repo fork \S+ --clone -- --filter=blob:none\n/, "agents make a partial clone");
   const prizes = await t("/prizes");
   assert.equal(prizes.status, 200);
   assert.match(prizes.text, /never by this site/);

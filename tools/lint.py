@@ -11,7 +11,7 @@ Four kinds of file:
   statements/<id>.lean          states, for the first time, a problem that had no Lean statement (data/extra.json);
                                 compiles with exactly one sorry (the body of main); merged only after human review
 
-Why so strict: Lean can run arbitrary code while it compiles (#eval, macros, elab, initialize, run_tac ...).
+Why so strict: Lean can run arbitrary code while it compiles (#eval, macros, elab, initialize, run_tac, run_meta, simprocs ...).
 A submission must not be able to touch the CI runner or forge its own verdict, so everything that could
 execute code at compile time is refused outright. Keep the naming rules identical to lib/steps.ts.
 """
@@ -38,9 +38,7 @@ for _p in PROBLEMS.values():
     if _p["kind"] == "open" and re.match(r"(proved|disproved|solved)\b", _p.get("erdosState") or "") and not re.search(r"\.variants?\.", _p["id"]):
         _p["kind"] = "known"
 _extra_path = os.path.join(os.path.dirname(os.path.abspath(catalog_path)), "extra.json")
-_extra = json.load(open(_extra_path, encoding="utf-8")) if os.path.exists(_extra_path) else {}
-UPSTREAM_ERDOS = {p["id"]: p["upstreamFile"] for p in _extra.get("upstreamErdos", [])}
-EXTRA = {p["id"] for p in _extra.get("problems", [])} | UPSTREAM_ERDOS.keys()
+EXTRA = {p["id"] for p in json.load(open(_extra_path, encoding="utf-8"))["problems"]} if os.path.exists(_extra_path) else set()
 # The long tail waits for statements too: OEIS / MathOverflow / Math.SE / curated (extra2.json) and the MathOverflow
 # dump (extra3.json.gz). Only their ids matter here.
 _data_dir = Path(os.path.abspath(catalog_path)).parent
@@ -241,6 +239,16 @@ def read_code(p):
     return strip_comments(raw.decode("utf-8", "replace"))
 
 
+def upstream_erdos_file(pid):
+    # See scripts/build_data.mjs. Keep this lookup off the ordinary proof path.
+    m = re.fullmatch(r"erdos-([1-9][0-9]*)", pid)
+    if not m or pid not in EXTRA:
+        return None
+    path = f"FormalConjectures/ErdosProblems/{m[1]}.lean"
+    with gzip.open(_data_dir / "fc_files.json.gz", "rt", encoding="utf-8") as source:
+        return path if path in json.load(source) else None
+
+
 def describe_target(tid):
     """What a reduction or a step may target: a catalogue problem, or a step of a merged reduction."""
     if tid in PROBLEMS:
@@ -278,8 +286,8 @@ if ms:
     pid = ms.group(1)
     ftype = "statement"
     target = {"kind": "statement", "import": "Mathlib", "statement": "", "decl": None}
-    if pid in UPSTREAM_ERDOS:
-        errors.append(f"{pid} is already formalized upstream in {UPSTREAM_ERDOS[pid]}")
+    if source := upstream_erdos_file(pid):
+        errors.append(f"{pid} is already formalized upstream in {source}")
     elif not is_extra(pid):
         errors.append(f"{pid} is not a problem waiting for a statement")
 elif mp:
@@ -287,8 +295,8 @@ elif mp:
     target = describe_target(pid)
     ftype = "proof" if (pid in PROBLEMS or is_extra(pid)) else "step"
     if target is None:
-        if pid in UPSTREAM_ERDOS:
-            errors.append(f"{pid} has no merged local statement; its upstream statement is in {UPSTREAM_ERDOS[pid]}")
+        if source := upstream_erdos_file(pid):
+            errors.append(f"{pid} has no merged local statement; its upstream statement is in {source}")
         elif is_extra(pid):
             out["missingPrerequisite"] = f"statements/{pid}.lean"
             errors.append(f"{pid} has no Lean statement yet: send statements/{pid}.lean first (it must be reviewed and merged)")
@@ -353,8 +361,14 @@ if "\u0000" in code:
 BANNED = [
     r"\bsorry\b", r"\badmit\b", r"\baxiom\b", r"\baxioms\b", r"\bnative_decide\b", r"\bunsafe\b", r"\bpartial\b",
     r"\bopaque\b", r"\bimplemented_by\b", r"\bextern\b", r"\bmacro\w*", r"\bsyntax\w*", r"\belab\w*", r"\bnotation\w*",
-    r"\binfix[lr]?\b", r"\bprefix\b", r"\bpostfix\b", r"\binitialize\b", r"\bbuiltin_initialize\b", r"\brun_cmd\b",
-    r"\brun_tac\b", r"\brun_elab\b", r"\bby_elab\b", r"\battribute\b", r"\bdeclare_\w+", r"\bmeta\b", r"\bIO\b",
+    r"\binfix[lr]?\b", r"\bprefix\b", r"\bpostfix\b", r"\binitialize\b", r"\bbuiltin_initialize\b",
+    r"\brun_(cmd|elab|meta|tac)\w*", r"(?m)^run_\w+", r"\bin\s+run_\w+", r"\bby_elab\b", r"\battribute\b", r"\bdeclare_\w+",
+    r"\bmeta\b", r"\bIO\b", r"\bd?simproc\w*", r"\bregister_\w+",
+    r"\baddDecl\w*", r"\bwithOptions\b", r"\bskipKernel\w*", r"\bdebug\.", r"\bsorryAx\b",
+    r"\b(Base|E)IO\b", r"\bunsafe\w*IO\b", r"MessageData", r"\b(MonadLog|logMessage)\b",
+    r"\b(CommandElabM|CoreM|TermElabM|MetaM|TacticM)\b", r"\b(Repr|ToString|ToFormat)\s*\(?\s*((List|Array)\s*\(?\s*)?(Lean\.)?Name\b",
+    r"\bexport\b[^()]*«", r"\bexport\b[^()]*\([^)]*(«|\b(solution|disproof|main)\b)",
+    r"\bdbg\w*", r"\b(reduceBool|reduceNat|ofReduceBool|ofReduceNat|trustCompiler)\b", r"\bElab\.",
     r"\bLean\.(Elab|Meta|Compiler|Environment|IR|ofReduceBool|trustCompiler)", r"\bdecide\s*:=\s*true", r"\bimport\s+Lean\b",
     r"#(eval|print|check|reduce|exit|guard|help|lint|find|synth|where|show|time|output|widget|html|norm_num|simp|conv|"
     r"parse|test|explode|long_names|search|loogle|leansearch|moogle|import|min_imports|unused|sample|allow|define|stop|"
@@ -371,8 +385,8 @@ for m in re.finditer(r"@\[([^\]]*)\]", code):
     if m.group(1).strip() not in ("simp", "local simp"):
         errors.append(f"attribute @[{m.group(1)}] not allowed (only @[simp], @[local simp])")
 
-for m in re.finditer(r"\bset_option\s+([\w.]+)\s+(\S+)(\s+in\b)?", code):
-    name, val, has_in = m.group(1), m.group(2), m.group(3)
+for m in re.finditer(r"\bset_option\b(\s+([\w.]+)\s+(\S+)(\s+in\b)?)?", code):
+    name, val, has_in = m.group(2) or "", m.group(3) or "", m.group(4)
     if name not in ("maxHeartbeats", "maxRecDepth", "synthInstance.maxHeartbeats", "synthInstance.maxSize") or not val.isdigit() or not has_in:
         errors.append(f"set_option {name} {val} not allowed (only numeric maxHeartbeats/maxRecDepth/synthInstance.* with `in`)")
 

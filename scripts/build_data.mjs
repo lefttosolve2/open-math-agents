@@ -9,13 +9,15 @@
 // Run after scripts/build_statements.mjs. Usage: node scripts/build_data.mjs
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
 
-const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), "..");
+// fileURLToPath, not URL.pathname: on Windows pathname is "/C:/..." and path.join
+// then looks for "C:\C:\...".
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const D = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, "data", f), "utf8"));
 const catalog = D("catalog.json");
 const extra = D("extra.json");
-const upstreamErdos = extra.upstreamErdos ?? [];
 const e2 = D("extra2.json");
 const statements = D("statements.json");
 const overrides = D("status_overrides.json").entries;
@@ -44,9 +46,24 @@ function settledUpstream(p) {
   return { ...p, kind: "known", category: "research solved (per erdosproblems.com)" };
 }
 
+// formal-conjectures files every problem of its Millennium/ folder under "Millennium Prize", including nearby
+// conjectures that carry no Clay prize (NP ≠ coNP, P = BPP, the extended Riemann hypothesis, BSD over number fields,
+// the open smooth cases of Poincaré). Only the Clay problems themselves keep that source; the others are listed as
+// related. Keep CLAY_IDS in sync with CLAY in lib/catalog.ts (plus the Poincaré conjecture, whose prize was awarded).
+const CLAY_IDS = new Set([
+  "ComplexityTheory.P_ne_NP",
+  "NavierStokes.navier_stokes_existence_and_smoothness_R3",
+  "NavierStokes.navier_stokes_existence_and_smoothness_periodic",
+  "WeierstrassCurve.Affine.Rat.weakBSD",
+  "WeierstrassCurve.Affine.Rat.strongBSD",
+  "PoincareConjecture.poincare_conjecture",
+]);
+const MILLENNIUM_RELATED = "Related to the Millennium Prize problems";
+const millenniumSource = (p) => (p.source === "Millennium Prize" && !CLAY_IDS.has(p.id) ? { ...p, source: MILLENNIUM_RELATED } : p);
+
 function fameOf(p) {
   const base = {
-    "Millennium Prize": 100, "Hilbert's Problems": 95, "Wikipedia": 85, "Green's 100 Open Problems": 78, "Kourovka Notebook": 60,
+    "Millennium Prize": 100, [MILLENNIUM_RELATED]: 90, "Hilbert's Problems": 95, "Wikipedia": 85, "Green's 100 Open Problems": 78, "Kourovka Notebook": 60,
     "MathOverflow": 58, "Erdős Problems": 62, "OEIS": 42, "Wikipedia list (not formalized)": 80, "Open Problem Garden": 45,
     "Erdős Problems (not formalized)": 58,
   };
@@ -64,10 +81,31 @@ const formalized = (p) => {
   return st ? { ...p, kind: "open", category: "research open (formalized here)", decl: st.decl, module: st.module, lean: st.lean, file: st.file, formalizedHere: true } : p;
 };
 
+const files = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, "data", "fc_files.json.gz"))).toString("utf8"));
+// The proof catalogue skips declarations with a linked proof. The pinned files
+// still cover these numbers. Keep the source records for proposal deduplication
+// and join them with local statements only at build time.
+const retiredErdosFiles = {};
+const extras = [];
+for (const problem of extra.problems) {
+  let p = problem;
+  if (p.erdos && p.id === `erdos-${p.erdos}`) {
+    const file = `FormalConjectures/ErdosProblems/${p.erdos}.lean`;
+    if (Object.hasOwn(files, file)) {
+      if (!statements[p.id]) {
+        retiredErdosFiles[p.id] = file;
+        continue;
+      }
+      p = { ...p, source: "Erdős Problems" };
+    }
+  }
+  // Changing the display source must not change fame or the level tie-breaker.
+  extras.push(formalized({ ...p, fame: fameOf(problem) }));
+}
+
 const core = [
-  ...catalog.problems.map((p) => ({ ...settledUpstream(textbookIsKnown(p)), fame: fameOf(textbookIsKnown(p)) })),
-  ...extra.problems.concat(upstreamErdos.filter((p) => statements[p.id]))
-    .map((p) => formalized({ ...p, fame: fameOf(p) })),
+  ...catalog.problems.map(millenniumSource).map((p) => ({ ...settledUpstream(textbookIsKnown(p)), fame: fameOf(textbookIsKnown(p)) })),
+  ...extras,
   ...e2.rows.map(([id, title, si, fields, statement, ref, authors, fame, difficulty, tags, area, posts]) => formalized({
     id, title, source: e2.sources[si], kind: "unformalized", category: "unformalized", fields, tags, statement, ref, authors, fame, difficulty,
     area, decl: "", lean: "", module: "", file: "", line: 0, prize: null, erdos: null, erdosState: null, forumPosts: posts, license: e2.licenses[e2.sources[si]],
@@ -186,7 +224,7 @@ function texPlain(s) {
   }
   t = t
     .replace(/\^\s*\{([^{}]*)\}/g, script(SUP, "^")).replace(/\^\s*([0-9A-Za-z+-])/g, (m, c) => SUP[c] ?? m)
-    .replace(/_\s*\{([^{}]*)\}/g, script(SUB, "_")).replace(/_\s*([0-9a-z])(?![a-z])/g, (m, c) => SUB[c] ?? m)
+    .replace(/_\s*\{([^{}]*)\}/g, script(SUB, "_")).replace(/_\s*(\d+(?![a-z\d])|[0-9a-z](?![a-z]))/g, (m, c) => [...c].every((d) => SUB[d]) ? [...c].map((d) => SUB[d]).join("") : m)
     .replace(/\\([A-Za-z]+)(\s?)/g, (m, w, sp) => (w in TEX ? TEX[w] + sp : w + " "))
     .replace(/\\[,;!: ]/g, " ")
     .replace(/\*\*([^*]+)\*\*/g, "$1").replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:]|$)/g, "$1$2")
@@ -211,8 +249,6 @@ const rows = all.map((p) => [
   p.id, p.title, sources.indexOf(p.source), KINDS.indexOf(p.kind), p.fields ?? [], [], p.difficulty, p.fame, // tags: searched in D1, not kept in memory
   p.prize ?? null, p.forumPosts ?? 0, p.erdos ?? null, p.decl ?? "", p.qid ? 1 : 0,
 ]);
-const retiredErdosFiles = Object.fromEntries(upstreamErdos.filter((p) => !statements[p.id])
-  .map((p) => [p.id, p.upstreamFile]));
 fs.mkdirSync(path.join(ROOT, "data", "gen"), { recursive: true });
 fs.writeFileSync(path.join(ROOT, "data", "gen", "cards.json"), JSON.stringify({
   meta: { ...catalog.meta, extra: extra.meta, extra2: e2.meta, extra3: e3.meta, moBuckets: MO_BUCKETS }, sources, kinds: KINDS, rows, retiredErdosFiles,
@@ -253,7 +289,6 @@ for (const p of core) {
   const extraText = [p.source, ...(p.fields ?? []), ...(p.tags ?? []), p.erdos ? `erdos ${p.erdos} erdős ${p.erdos}` : ""].join(" ");
   out.push(`INSERT INTO fts (id, title, statement, decl, extra) VALUES (${q(p.id)}, ${q(p.title)}, ${q((p.statement ?? "").replace(/[\\${}_^]/g, " ").slice(0, 12000))}, ${q((p.decl ?? "").replace(/[._]/g, " "))}, ${q(extraText)});`);
 }
-const files = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, "data", "fc_files.json.gz"))).toString("utf8"));
 for (const [p, content] of Object.entries(files)) parts(content).forEach((s, i) => out.push(`INSERT INTO upstream_file VALUES (${q(p)}, ${i}, ${q(s)});`));
 const version = `${catalog.meta.upstreamCommit.slice(0, 12)}-${core.length}-${Object.keys(statements).length}`;
 out.push(`INSERT OR REPLACE INTO meta VALUES ('version', ${q(version)});`);
