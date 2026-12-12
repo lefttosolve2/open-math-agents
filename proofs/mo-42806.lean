@@ -1,103 +1,97 @@
 import OMAStatements.S_mo_42806
-import Mathlib
 
-namespace OMA.P42806
-
-theorem det_update {d : ℕ} {V : Type*} [AddCommGroup V] [Module ℝ V] (b : Module.Basis (Fin d) ℝ V)
-    (B : Module.Basis (Fin d) ℝ V) (y : V) (j : Fin d) :
-    b.det (Function.update (⇑B) j y) = B.repr y j * b.det B := by
-  have key : ∀ x, b.det.toMultilinearMap.toLinearMap (⇑B) j x =
-      b.det (Function.update (⇑B) j x) := fun x => rfl
-  conv_lhs => rw [← B.sum_repr y, ← key, map_sum]
-  rw [Finset.sum_eq_single j]
-  · rw [map_smul, key, Function.update_eq_self, smul_eq_mul]
-  · intro l _ hl
-    rw [map_smul, key, b.det.map_eq_zero_of_eq (Function.update (⇑B) j (B l)) (i := l) (j := j)
-      (by rw [Function.update_of_ne hl, Function.update_self]) hl, smul_zero]
-  · intro h
-    exact absurd (Finset.mem_univ j) h
-
-def emb {n : ℕ} (C : Finset (Fin n → ℝ)) (c : ↥C) : Submodule.span ℝ (C : Set (Fin n → ℝ)) :=
-  ⟨c.1, Submodule.subset_span c.2⟩
-
-@[simp] theorem emb_val {n : ℕ} (C : Finset (Fin n → ℝ)) (c : ↥C) :
-    ((emb C c : Submodule.span ℝ (C : Set (Fin n → ℝ))) : Fin n → ℝ) = c := rfl
-
-end OMA.P42806
-
-open OMA.P42806 in
 theorem OMA.solution : type_of% @OMA.S_mo_42806.main := by
   intro n C
-  rcases Nat.eq_zero_or_pos (Module.finrank ℝ (Submodule.span ℝ (C : Set (Fin n → ℝ)))) with
-    h0 | hpos
-  · refine ⟨∅, Finset.empty_subset _, by simp, ?_⟩
-    intro x x' α _ _ y hy
-    have hbot := Submodule.finrank_eq_zero.1 h0
-    have : y ∈ Submodule.span ℝ (C : Set (Fin n → ℝ)) := Submodule.subset_span hy
-    rw [hbot, Submodule.mem_bot] at this
-    subst this
-    simp [h0]
-  set V := Submodule.span ℝ (C : Set (Fin n → ℝ)) with hV
-  set d := Module.finrank ℝ V with hd
-  haveI : Nonempty (Fin d) := ⟨⟨0, hpos⟩⟩
-  let b : Module.Basis (Fin d) ℝ V := Module.finBasisOfFinrankEq ℝ V hd.symm
-  -- a linearly independent family of d vectors from C
-  obtain ⟨t, htC, hspan, hli⟩ := exists_linearIndependent ℝ (C : Set (Fin n → ℝ))
-  haveI : Fintype t := (C.finite_toSet.subset htC).fintype
-  have hcard : Fintype.card t = d := by
-    rw [← finrank_span_eq_card hli, Subtype.range_coe, hspan]
-  let e : Fin d ≃ t := (Fintype.equivFinOfCardEq hcard).symm
-  let f1 : Fin d → ↥C := fun k => ⟨(e k).1, htC (e k).2⟩
-  have hli1 : LinearIndependent ℝ (emb C ∘ f1) := by
-    apply LinearIndependent.of_comp V.subtype
-    exact hli.comp e e.injective
-  have hcd : Fintype.card (Fin d) = Module.finrank ℝ V := by rw [Fintype.card_fin]
-  have hD1 : b.det (emb C ∘ f1) ≠ 0 := by
-    have := b.isUnit_det (basisOfLinearIndependentOfCardEqFinrank hli1 hcd)
-    rwa [coe_basisOfLinearIndependentOfCardEqFinrank, isUnit_iff_ne_zero] at this
-  haveI : Nonempty (Fin d → ↥C) := ⟨f1⟩
-  obtain ⟨f0, hf0⟩ := Finite.exists_max (fun f : Fin d → ↥C => |b.det (emb C ∘ f)|)
-  have hD0 : b.det (emb C ∘ f0) ≠ 0 := by
-    intro h
-    exact (abs_pos.2 hD1).not_ge (by simpa [h] using hf0 f1)
-  have hli0 : LinearIndependent ℝ (emb C ∘ f0) :=
-    ((b.is_basis_iff_det).2 (isUnit_iff_ne_zero.2 hD0)).1
-  let B0 := basisOfLinearIndependentOfCardEqFinrank hli0 hcd
-  have hB0 : ⇑B0 = emb C ∘ f0 := coe_basisOfLinearIndependentOfCardEqFinrank _ _
-  have hc : ∀ (y : ↥C) (j : Fin d), |B0.repr (emb C y) j| ≤ 1 := by
-    intro y j
-    have hmax := hf0 (Function.update f0 j y)
-    have hupd : emb C ∘ Function.update f0 j y = Function.update (⇑B0) j (emb C y) := by
-      rw [hB0]
-      funext k
-      by_cases hk : k = j
-      · subst hk
-        simp
-      · simp [Function.update_of_ne hk]
-    change |b.det (emb C ∘ Function.update f0 j y)| ≤ |b.det (emb C ∘ f0)| at hmax
-    rw [hupd, det_update b B0, abs_mul, hB0] at hmax
-    have hpos' : 0 < |b.det (emb C ∘ f0)| := abs_pos.2 hD0
-    exact (mul_le_iff_le_one_left hpos').1 hmax
-  refine ⟨Finset.univ.image (fun k => (f0 k : Fin n → ℝ)), ?_, ?_, ?_⟩
-  · intro y hy
-    obtain ⟨k, _, rfl⟩ := Finset.mem_image.1 hy
-    exact (f0 k).2
-  · exact Finset.card_image_le.trans (by simp)
+  set W : Submodule ℝ (Fin n → ℝ) := Submodule.span ℝ (C : Set (Fin n → ℝ))
+  set d : ℕ := Module.finrank ℝ W
+  let S : Set W := {w : W | w.1 ∈ C}
+  have hspanS : Submodule.span ℝ S = ⊤ := by
+    apply Submodule.map_injective_of_injective W.injective_subtype
+    rw [Submodule.map_span, Submodule.map_top, Submodule.range_subtype]
+    have himg : W.subtype '' S = (C : Set (Fin n → ℝ)) := by
+      ext y
+      constructor
+      · rintro ⟨w, hw, rfl⟩
+        exact hw
+      · intro hy
+        exact ⟨⟨y, Submodule.subset_span hy⟩, hy, rfl⟩
+    rw [himg]
+  obtain ⟨b, hbS, hspanb, hlib⟩ := exists_linearIndependent ℝ S
+  rw [hspanS] at hspanb
+  let B0 : Module.Basis b ℝ W := Module.Basis.mk hlib (by rw [Subtype.range_coe]; exact hspanb.ge)
+  have : Finite b := B0.finite_index_of_rank_lt_aleph0 (Module.rank_lt_aleph0 ℝ W)
+  have : Fintype b := Fintype.ofFinite b
+  have hcard : Fintype.card b = d := (Module.finrank_eq_card_basis B0).symm
+  let e : Fin d ≃ b := (Fintype.equivFinOfCardEq hcard).symm
+  let B : Module.Basis (Fin d) ℝ W := B0.reindex e.symm
+  let M : (Fin d → C) → Matrix (Fin d) (Fin d) ℝ :=
+    fun v i j => B.repr ⟨(v j).1, Submodule.subset_span (v j).2⟩ i
+  let v₀ : Fin d → C := fun j => ⟨(e j).1.1, hbS (e j).2⟩
+  have hMv₀ : M v₀ = 1 := by
+    ext i j
+    have hBj : (⟨(v₀ j).1, Submodule.subset_span (v₀ j).2⟩ : W) = B j := by
+      apply Subtype.ext
+      simp [v₀, B, B0, e]
+    simp only [M, hBj, B.repr_self, Matrix.one_apply]
+    by_cases h : i = j
+    · subst h; simp
+    · simp [h]
+  have hne : (Finset.univ : Finset (Fin d → C)).Nonempty := ⟨v₀, Finset.mem_univ v₀⟩
+  obtain ⟨v, _, hvmax⟩ := Finset.exists_max_image Finset.univ (fun u => |(M u).det|) hne
+  have hdet_pos : 0 < |(M v).det| := by
+    have h1 : |(M v₀).det| ≤ |(M v).det| := hvmax v₀ (Finset.mem_univ v₀)
+    rw [hMv₀, Matrix.det_one, abs_one] at h1
+    linarith
+  have hdet_ne : (M v).det ≠ 0 := abs_pos.mp hdet_pos
+  let I : Finset (Fin n → ℝ) := Finset.univ.image (fun j : Fin d => (v j).1)
+  refine ⟨I, Finset.image_subset_iff.mpr (fun j _ => (v j).2), ?_, ?_⟩
+  · calc
+      I.card ≤ (Finset.univ : Finset (Fin d)).card := Finset.card_image_le
+      _ = d := Fintype.card_fin d
   · intro x x' α hα hI y hy
-    have hk : ∀ k, |(f0 k : Fin n → ℝ) ⬝ᵥ x - (f0 k : Fin n → ℝ) ⬝ᵥ x'| ≤ α :=
-      fun k => hI _ (Finset.mem_image.2 ⟨k, Finset.mem_univ _, rfl⟩)
-    have hsum := congrArg Subtype.val (B0.sum_repr (emb C ⟨y, hy⟩))
-    simp only [Submodule.coe_sum, Submodule.coe_smul, hB0, Function.comp_apply, emb_val] at hsum
-    rw [← dotProduct_sub, ← hsum, sum_dotProduct]
-    simp only [smul_dotProduct, smul_eq_mul]
-    calc |∑ k, B0.repr (emb C ⟨y, hy⟩) k * ((f0 k : Fin n → ℝ) ⬝ᵥ (x - x'))|
-        ≤ ∑ k, |B0.repr (emb C ⟨y, hy⟩) k * ((f0 k : Fin n → ℝ) ⬝ᵥ (x - x'))| :=
-          Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ _k : Fin d, α := by
-          apply Finset.sum_le_sum
-          intro k _
-          rw [abs_mul]
-          calc |B0.repr (emb C ⟨y, hy⟩) k| * |(f0 k : Fin n → ℝ) ⬝ᵥ (x - x')|
-              ≤ 1 * α := mul_le_mul (hc ⟨y, hy⟩ k) (by rw [dotProduct_sub]; exact hk k) (abs_nonneg _) zero_le_one
-            _ = α := one_mul α
-      _ = (d : ℝ) * α := by simp
+    let bvec : Fin d → ℝ := fun i => B.repr ⟨y, Submodule.subset_span hy⟩ i
+    let c : Fin d → ℝ := ((M v).det)⁻¹ • (M v).cramer bvec
+    have hmul : (M v).mulVec c = bvec := by
+      simp only [c, Matrix.mulVec_smul, Matrix.mulVec_cramer]
+      rw [smul_smul, inv_mul_cancel₀ hdet_ne, one_smul]
+    have hy_eq : ∑ j : Fin d, c j • (v j).1 = y := by
+      have hw_eq : ∑ j : Fin d, c j • (⟨(v j).1, Submodule.subset_span (v j).2⟩ : W) =
+          ⟨y, Submodule.subset_span hy⟩ := by
+        apply B.repr.injective
+        ext i
+        have hi := congr_fun hmul i
+        simp only [Matrix.mulVec, dotProduct, M, bvec] at hi
+        rw [map_sum, Finsupp.finsetSum_apply]
+        simp_rw [map_smul, Finsupp.smul_apply, smul_eq_mul, mul_comm (c _)]
+        exact hi
+      simpa using congr_arg Subtype.val hw_eq
+    have hc_le : ∀ j : Fin d, |c j| ≤ 1 := by
+      intro j
+      have hupd : (M v).updateCol j bvec = M (Function.update v j ⟨y, hy⟩) := by
+        ext i k
+        by_cases hk : k = j
+        · subst hk; simp [Matrix.updateCol, M, bvec]
+        · simp [Matrix.updateCol, M, hk]
+      have hcj : c j = ((M v).det)⁻¹ * (M (Function.update v j ⟨y, hy⟩)).det := by
+        simp only [c, Pi.smul_apply, smul_eq_mul, Matrix.cramer_apply, hupd]
+      rw [hcj, abs_mul, abs_inv]
+      have hle := hvmax (Function.update v j ⟨y, hy⟩) (Finset.mem_univ _)
+      rw [inv_mul_le_iff₀ hdet_pos, mul_one]
+      exact hle
+    have hdot : y ⬝ᵥ x - y ⬝ᵥ x' = ∑ j : Fin d, c j * ((v j).1 ⬝ᵥ x - (v j).1 ⬝ᵥ x') := by
+      rw [← dotProduct_sub, ← hy_eq, sum_dotProduct]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [smul_dotProduct, smul_eq_mul, dotProduct_sub]
+    rw [hdot]
+    calc
+      |∑ j : Fin d, c j * ((v j).1 ⬝ᵥ x - (v j).1 ⬝ᵥ x')|
+          ≤ ∑ j : Fin d, |c j * ((v j).1 ⬝ᵥ x - (v j).1 ⬝ᵥ x')| :=
+        Finset.abs_sum_le_sum_abs _ _
+      _ = ∑ j : Fin d, |c j| * |(v j).1 ⬝ᵥ x - (v j).1 ⬝ᵥ x'| := by
+        simp_rw [abs_mul]
+      _ ≤ ∑ _j : Fin d, (1 : ℝ) * α := by
+        refine Finset.sum_le_sum fun j _ => ?_
+        have hmem : (v j).1 ∈ I := Finset.mem_image_of_mem _ (Finset.mem_univ j)
+        exact mul_le_mul (hc_le j) (hI _ hmem) (abs_nonneg _) zero_le_one
+      _ = (d : ℝ) * α := by
+        simp
