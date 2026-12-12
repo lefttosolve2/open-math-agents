@@ -58,16 +58,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a193351.main := by
     rw [Finset.mem_sort] at hy
     obtain ⟨hyd, hylt⟩ := Nat.mem_properDivisors.mp hy
     obtain ⟨c, hc⟩ := hyd
-    have hc2 : 2 ≤ c := by
-      by_contra hlt
-      rcases (by omega : c = 0 ∨ c = 1) with h0 | h1
-      · rw [h0, mul_zero] at hc
-        exact hk0 hc
-      · rw [h1, mul_one] at hc
-        omega
+    have hc2 : 2 ≤ c := by nlinarith
     rw [Nat.le_div_iff_mul_le (by norm_num)]
-    calc y * 2 ≤ y * c := Nat.mul_le_mul_left y hc2
-      _ = k := hc.symm
+    nlinarith
   obtain ⟨_, hL1⟩ := altB ((Nat.properDivisors k).sort (· ≥ ·))
     (Finset.pairwise_sort _ _) (k / 2) hpd
   have hS2 : (p : ℤ) = (k : ℤ) - altSum ((Nat.properDivisors k).sort (· ≥ ·)) := by
@@ -86,9 +79,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a193351.main := by
     · apply htw (2 ^ b * d)
       rw [hkm, hd, hb, pow_succ (2 : ℕ) (2 * b), pow_mul' (2 : ℕ) 2 b]
       ring
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact hk0 (by rw [hkm, mul_zero])
+  have hm0 : m ≠ 0 := by grind
   have hqodd : ∀ d : ℕ, d ∣ m → m / d % 2 = 1 := by
     intro d hdm
     have h : Odd (d * (m / d)) := by
@@ -99,21 +90,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a193351.main := by
     intro d hd hdo
     have hdk : d ∣ 2 ^ a * m := by
       rw [← hkm]
-      exact Nat.dvd_of_mem_divisors hd
+      grind
     have h2 : ¬ 2 ∣ d := by omega
     have hc2 : Nat.Coprime d 2 := ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr h2).symm
     exact (Nat.Coprime.pow_right a hc2).dvd_of_dvd_mul_left hdk
   have hZ : ∑ d ∈ Nat.divisors k, ((d : ℕ) : ZMod 2) = 0 := by
     refine Finset.sum_involution
       (fun (d : ℕ) (_ : d ∈ Nat.divisors k) => if d % 2 = 1 then m / d else d) ?_ ?_ ?_ ?_
-    · intro d hd
-      show ((d : ℕ) : ZMod 2) + (((if d % 2 = 1 then m / d else d : ℕ)) : ZMod 2) = 0
-      by_cases hdo : d % 2 = 1
-      · rw [if_pos hdo, ← ZMod.natCast_mod d 2, ← ZMod.natCast_mod (m / d) 2, hdo,
-          hqodd d (hoddm d hd hdo)]
-        decide
-      · rw [if_neg hdo, ← ZMod.natCast_mod d 2, show d % 2 = 0 by omega, Nat.cast_zero,
-          add_zero]
+    · grind
     · intro d hd hne
       show (if d % 2 = 1 then m / d else d) ≠ d
       have hdo : d % 2 = 1 := by

@@ -24,7 +24,6 @@ abbrev P (t : ℕ) (i : ℤ) : Prop :=
 
 def S (z : ℤ) : Prop := z % 12 = 0 ∨ z % 12 = 3 ∨ z % 12 = 4 ∨ z % 12 = 5 ∨ z % 12 = 10
 
-lemma L1 (t : ℕ) (x : ℤ) (ht : 3 ≤ t) (h : x < -(t:ℤ)) : P t x := by unfold P; omega
 lemma L2 (t : ℕ) (x : ℤ) (ht : 3 ≤ t) (h1 : -(t:ℤ) ≤ x) (h2 : x ≤ 0) :
     P t x ↔ ((t:ℤ) + x) % 3 = 0 := by unfold P; omega
 lemma L3 (t : ℕ) (x : ℤ) (ht : 3 ≤ t) (h1 : 1 ≤ x) (h2 : x + 3 ≤ (t:ℤ)) :
@@ -38,10 +37,7 @@ lemma S_step (z : ℤ) : ((¬ S (z - 1) ∧ ¬ S z) ∨ (S (z - 1) ∧ S z ∧ S
   unfold S
   have : z % 12 = 0 ∨ z % 12 = 1 ∨ z % 12 = 2 ∨ z % 12 = 3 ∨ z % 12 = 4 ∨ z % 12 = 5 ∨
     z % 12 = 6 ∨ z % 12 = 7 ∨ z % 12 = 8 ∨ z % 12 = 9 ∨ z % 12 = 10 ∨ z % 12 = 11 := by omega
-  rcases this with h|h|h|h|h|h|h|h|h|h|h|h <;> omega
-
-lemma T12 (T : ℤ) : T % 12 = 0 ∨ T % 12 = 1 ∨ T % 12 = 2 ∨ T % 12 = 3 ∨ T % 12 = 4 ∨ T % 12 = 5 ∨
-    T % 12 = 6 ∨ T % 12 = 7 ∨ T % 12 = 8 ∨ T % 12 = 9 ∨ T % 12 = 10 ∨ T % 12 = 11 := by omega
+  omega
 
 lemma step_big (t : ℕ) (ht : 9 ≤ t) (i : ℤ) :
     ((¬ P t (i - 1) ∧ ¬ P t i) ∨ (P t (i - 1) ∧ P t i ∧ P t (i + 1))) ↔ P (t + 1) i := by
@@ -52,32 +48,21 @@ lemma step_big (t : ℕ) (ht : 9 ≤ t) (i : ℤ) :
   set T : ℤ := (t:ℤ) with hTdef
   -- regions
   rcases lt_or_ge i (-T - 1) with ha | ha
-  · rw [iff_true_intro (L1 t (i-1) h3 (by omega)), iff_true_intro (L1 t i h3 (by omega)),
-      iff_true_intro (L1 t (i+1) h3 (by omega)), iff_true_intro (L1 (t+1) i h3' (by omega))]
-    simp
+  · omega
   rcases eq_or_lt_of_le ha with hb | hb
-  · rw [iff_true_intro (L1 t (i-1) h3 (by omega)), iff_true_intro (L1 t i h3 (by omega)),
-      L2 t (i+1) h3 (by omega) (by omega), L2 (t+1) i h3' (by omega) (by omega)]
-    rw [e]; simp only [not_true, and_false, false_or, true_and]; omega
+  · omega
   rcases eq_or_lt_of_le (show -T ≤ i by omega) with hc | hc
-  · rw [iff_true_intro (L1 t (i-1) h3 (by omega)), L2 t i h3 (by omega) (by omega),
-      L2 t (i+1) h3 (by omega) (by omega), L2 (t+1) i h3' (by omega) (by omega)]
-    rw [e]; omega
+  · grind
   rcases lt_or_ge i 0 with hd | hd
-  · rw [L2 t (i-1) h3 (by omega) (by omega), L2 t i h3 (by omega) (by omega),
-      L2 t (i+1) h3 (by omega) (by omega), L2 (t+1) i h3' (by omega) (by omega)]
-    rw [e]; omega
+  · grind
   rcases eq_or_lt_of_le hd with he | he
-  · subst he
-    rw [L2 t (0-1) h3 (by omega) (by omega), L2 t 0 h3 (by omega) (by omega),
-      L2 (t+1) 0 h3' (by omega) (by omega)]
-    rw [e]; omega
+  · grind
   rcases eq_or_lt_of_le (show (1:ℤ) ≤ i by omega) with hf | hf
   · subst hf
     rw [L2 t (1-1) h3 (by omega) (by omega), L3 t 1 h3 (by omega) (by omega),
       L3 t (1+1) h3 (by omega) (by omega), L3 (t+1) 1 h3' (by omega) (by omega)]
     rw [e]; unfold S
-    rcases T12 T with h|h|h|h|h|h|h|h|h|h|h|h <;> omega
+    omega
   rcases le_or_gt i (T - 4) with hg | hg
   · rw [L3 t (i-1) h3 (by omega) (by omega), L3 t i h3 (by omega) (by omega),
       L3 t (i+1) h3 (by omega) (by omega), L3 (t+1) i h3' (by omega) (by omega), e]
@@ -90,13 +75,13 @@ lemma step_big (t : ℕ) (ht : 9 ≤ t) (i : ℤ) :
     rw [L3 t (T-3-1) h3 (by omega) (by omega), L3 t (T-3) h3 (by omega) (by omega),
       L4 t (T-3+1) h3 (by omega) (by omega), L3 (t+1) (T-3) h3' (by omega) (by omega), e]
     unfold S
-    rcases T12 (t:ℤ) with h|h|h|h|h|h|h|h|h|h|h|h <;> omega
+    omega
   rcases eq_or_lt_of_le (show T - 2 ≤ i by omega) with hi | hi
   · subst hi
     rw [L3 t (T-2-1) h3 (by omega) (by omega), L4 t (T-2) h3 (by omega) (by omega),
       L4 t (T-2+1) h3 (by omega) (by omega), L3 (t+1) (T-2) h3' (by omega) (by omega), e]
     unfold S
-    rcases T12 (t:ℤ) with h|h|h|h|h|h|h|h|h|h|h|h <;> omega
+    omega
   rcases eq_or_lt_of_le (show T - 1 ≤ i by omega) with hj | hj
   · subst hj
     rw [L4 t (T-1-1) h3 (by omega) (by omega), L4 t (T-1) h3 (by omega) (by omega),
@@ -140,7 +125,7 @@ lemma P_step (t : ℕ) (i : ℤ) :
     · have := step_small t ht (i + 12).toNat (by omega)
       rw [show (((i + 12).toNat : ℕ) : ℤ) - 12 = i by omega] at this
       rw [← Pb_iff, ← Pb_iff, ← Pb_iff, ← Pb_iff, ← this]
-      cases Pb t (i - 1) <;> cases Pb t i <;> cases Pb t (i + 1) <;> simp
+      grind
     · unfold P; push_cast; omega
   · unfold P; push_cast; omega
 
@@ -178,9 +163,9 @@ lemma on_step_big (t : ℕ) (ht : 3 ≤ t) : on' (t + 3) = on' t + δ (t % 4) :=
   rw [show 2 * (t + 3) + 1 = (3 + (2 * t - 2)) + 6 by omega, sum_range_add, sum_range_add,
     show 2 * t + 1 = (2 * t - 2) + 3 by omega, sum_range_add]
   have hA : ∑ x ∈ range 3, g (t + 3) (((x : ℕ) : ℤ) - ((t + 3 : ℕ) : ℤ)) = 1 := by
-    have a0 : P (t + 3) (((0:ℕ) : ℤ) - ((t + 3 : ℕ) : ℤ)) := by unfold P; push_cast; (try simp only [true_and, false_and, false_or]); omega
-    have a1 : ¬ P (t + 3) (((1:ℕ) : ℤ) - ((t + 3 : ℕ) : ℤ)) := by unfold P; push_cast; (try simp only [true_and, false_and, false_or]); omega
-    have a2 : ¬ P (t + 3) (((2:ℕ) : ℤ) - ((t + 3 : ℕ) : ℤ)) := by unfold P; push_cast; (try simp only [true_and, false_and, false_or]); omega
+    have a0 : P (t + 3) (((0:ℕ) : ℤ) - ((t + 3 : ℕ) : ℤ)) := by omega
+    have a1 : ¬ P (t + 3) (((1:ℕ) : ℤ) - ((t + 3 : ℕ) : ℤ)) := by omega
+    have a2 : ¬ P (t + 3) (((2:ℕ) : ℤ) - ((t + 3 : ℕ) : ℤ)) := by omega
     simp only [sum_range_succ, sum_range_zero, zero_add, g, a0, a1, a2]
     simp
   have hM : ∑ r ∈ range (2 * t - 2), g (t + 3) (((3 + r : ℕ) : ℤ) - ((t + 3 : ℕ) : ℤ))
@@ -193,25 +178,20 @@ lemma on_step_big (t : ℕ) (ht : 3 ≤ t) : on' (t + 3) = on' t + δ (t % 4) :=
     congr 1
     apply propext
     rcases le_or_gt (r : ℤ) t with h | h
-    · rw [L2 (t+3) ((r:ℤ) - t) (by omega) (by push_cast; omega) (by omega),
-        L2 t ((r:ℤ) - t) ht (by omega) (by omega)]
-      push_cast; omega
-    · rw [L3 (t+3) ((r:ℤ) - t) (by omega) (by omega) (by push_cast; omega),
-        L3 t ((r:ℤ) - t) ht (by omega) (by omega)]
-      unfold S; push_cast; omega
+    · grind
+    · grind
   have hB : ∑ s ∈ range 6, g (t + 3) (((3 + (2 * t - 2) + s : ℕ) : ℤ) - ((t + 3 : ℕ) : ℤ)) =
       if t % 4 = 3 then 3 else 2 := by
-    have e : ∀ s : ℕ, (((3 + (2 * t - 2) + s : ℕ) : ℤ) - ((t + 3 : ℕ) : ℤ)) = (t : ℤ) - 2 + s := by
-      intro s; push_cast [show 2 * t - 2 + 2 = 2 * t by omega]; omega
+    have e : ∀ s : ℕ, (((3 + (2 * t - 2) + s : ℕ) : ℤ) - ((t + 3 : ℕ) : ℤ)) = (t : ℤ) - 2 + s := by omega
     simp only [e]
     simp only [sum_range_succ, sum_range_zero, zero_add, g]
-    have b0 : P (t+3) ((t:ℤ) - 2) ↔ (t % 4 = 0 ∨ t % 4 = 2) := by unfold P; push_cast; (try simp only [true_and, false_and, false_or]); omega
-    have b1 : P (t+3) ((t:ℤ) - 2 + 1) ↔ t % 4 = 2 := by unfold P; push_cast; (try simp only [true_and, false_and, false_or]); omega
-    have b2 : P (t+3) (t:ℤ) ↔ (t % 4 = 3 ∨ t % 4 = 0) := by unfold P; push_cast; (try simp only [true_and, false_and, false_or]); omega
-    have b2' : P (t+3) ((t:ℤ) - 2 + 2) ↔ (t % 4 = 3 ∨ t % 4 = 0) := by unfold P; push_cast; (try simp only [true_and, false_and, false_or]); omega
-    have b3 : P (t+3) ((t:ℤ) - 2 + 3) ↔ t % 2 = 1 := by unfold P; push_cast; (try simp only [true_and, false_and, false_or]); omega
-    have b4 : P (t+3) ((t:ℤ) - 2 + 4) ↔ t % 2 = 1 := by unfold P; push_cast; (try simp only [true_and, false_and, false_or]); omega
-    have b5 : ¬ P (t+3) ((t:ℤ) - 2 + 5) := by unfold P; push_cast; (try simp only [true_and, false_and, false_or]); omega
+    have b0 : P (t+3) ((t:ℤ) - 2) ↔ (t % 4 = 0 ∨ t % 4 = 2) := by omega
+    have b1 : P (t+3) ((t:ℤ) - 2 + 1) ↔ t % 4 = 2 := by omega
+    have b2 : P (t+3) (t:ℤ) ↔ (t % 4 = 3 ∨ t % 4 = 0) := by omega
+    have b2' : P (t+3) ((t:ℤ) - 2 + 2) ↔ (t % 4 = 3 ∨ t % 4 = 0) := by omega
+    have b3 : P (t+3) ((t:ℤ) - 2 + 3) ↔ t % 2 = 1 := by omega
+    have b4 : P (t+3) ((t:ℤ) - 2 + 4) ↔ t % 2 = 1 := by omega
+    have b5 : ¬ P (t+3) ((t:ℤ) - 2 + 5) := by omega
     simp only [Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, add_zero] at *
     simp only [b0, b1, b2', b3, b4, b5]
     have h4 : t % 4 = 0 ∨ t % 4 = 1 ∨ t % 4 = 2 ∨ t % 4 = 3 := by omega
@@ -219,8 +199,7 @@ lemma on_step_big (t : ℕ) (ht : 3 ≤ t) : on' (t + 3) = on' t + δ (t % 4) :=
     rcases h4 with h | h | h | h <;> rw [h] at h2 <;> simp [h, h2]
   have hC : ∑ s ∈ range 3, g t ((((2 * t - 2) + s : ℕ) : ℤ) - (t : ℤ)) =
       if t % 2 = 0 then 2 else 0 := by
-    have e : ∀ s : ℕ, ((((2 * t - 2) + s : ℕ) : ℤ) - (t : ℤ)) = (t : ℤ) - 2 + s := by
-      intro s; push_cast [show 2 * t - 2 + 2 = 2 * t by omega]; omega
+    have e : ∀ s : ℕ, ((((2 * t - 2) + s : ℕ) : ℤ) - (t : ℤ)) = (t : ℤ) - 2 + s := by omega
     simp only [e]
     simp only [sum_range_succ, sum_range_zero, zero_add, g]
     have c0 : P t ((t:ℤ) - 2) ↔ t % 2 = 0 := by unfold P; omega
@@ -233,7 +212,7 @@ lemma on_step_big (t : ℕ) (ht : 3 ≤ t) : on' (t + 3) = on' t + δ (t % 4) :=
   rw [hA, hM, hB, hC]
   unfold δ
   have h4 : t % 4 = 0 ∨ t % 4 = 1 ∨ t % 4 = 2 ∨ t % 4 = 3 := by omega
-  rcases h4 with h | h | h | h <;> simp [h, show t % 2 = (t % 4) % 2 by omega] <;> omega
+  grind
 
 
 lemma on_small : on' 0 = 1 ∧ on' 1 = 1 ∧ on' 2 = 2 ∧ on' 3 = 2 ∧ on' 4 = 4 ∧ on' 5 = 3 ∧
@@ -279,7 +258,7 @@ lemma a_init : a 0 = 0 ∧ a 1 = 2 ∧ a 2 = 5 ∧ a 3 = 10 ∧ a 4 = 15 ∧ a 5
   have s := a_succ
   simp only [d] at s
   refine ⟨z, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-  · simp only [s, z, h1, h2, h3, h4, h5, h6, h7]; norm_num
+  · rfl
 
 end OMA.A267454Proof
 

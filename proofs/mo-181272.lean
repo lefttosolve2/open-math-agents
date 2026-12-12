@@ -20,10 +20,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_181272.main := by
     have hI : Complex.I ≠ 0 := Complex.I_ne_zero
     have h2' : a - b' = c - d' := mul_left_cancel₀ hI h2
     have h4' : a' + b = c' + d := mul_left_cancel₀ hI h4
-    have ha : a = c := by linear_combination (h1 + h2') / 2
-    have hb' : b' = d' := by linear_combination (h1 - h2') / 2
-    have ha' : a' = c' := by linear_combination (h3 + h4') / 2
-    have hb : b = d := by linear_combination (h4' - h3) / 2
+    have ha : a = c := by grind
+    have hb' : b' = d' := by grind
+    have ha' : a' = c' := by grind
+    have hb : b = d := by grind
     subst ha hb ha' hb'
     rfl
   · obtain ⟨⟨w, x⟩, ⟨y, z⟩⟩ := q

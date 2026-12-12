@@ -50,11 +50,7 @@ theorem cube_square (P : Polynomial ℚ) (hP : IsPowerSum 3 P) :
 
 /-- `w^2 = 1 + 2^k` only for `k = 3`. -/
 theorem sq_eq (w k : ℕ) (h : w ^ 2 = 1 + 2 ^ k) : k = 3 := by
-  have hw : 1 ≤ w := by
-    rcases Nat.eq_zero_or_pos w with rfl | hw
-    · simp at h
-      exact absurd h.symm (by positivity)
-    · exact hw
+  have hw : 1 ≤ w := by grind
   have hmul : (w - 1) * (w + 1) = 2 ^ k := by
     have : (w - 1) * (w + 1) + 1 = w ^ 2 := by
       obtain ⟨v, rfl⟩ : ∃ v, w = v + 1 := ⟨w - 1, by omega⟩
@@ -80,12 +76,9 @@ theorem sq_eq (w k : ℕ) (h : w ^ 2 = 1 + 2 ^ k) : k = 3 := by
     omega
   · -- 4 ∣ 2^j and 4 ∣ 2^(i+2), so 4 ∣ 2
     rcases j with _ | _ | j
-    · rw [pow_succ, pow_succ] at hd; norm_num at hd
-    · rw [pow_succ, pow_succ] at hd; norm_num at hd
-    · have e1 : (2 : ℕ) ^ (i + 1 + 1) = 2 ^ i * 2 * 2 := by ring
-      have e2 : (2 : ℕ) ^ (j + 1 + 1) = 2 ^ j * 2 * 2 := by ring
-      rw [e1, e2] at hd
-      omega
+    · omega
+    · grind
+    · omega
 
 /-- `y^s = 1 + 2^k` with `s ≥ 2` forces `k = 3`. -/
 theorem int_pow_eq (y : ℤ) (s k : ℕ) (hs : 2 ≤ s) (h : y ^ s = 1 + 2 ^ k) : k = 3 := by
@@ -111,7 +104,7 @@ theorem int_pow_eq (y : ℤ) (s k : ℕ) (hs : 2 ≤ s) (h : y ^ s = 1 + 2 ^ k) 
       have : Odd (y ^ s) := by
         rw [h]; obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
         exact ⟨2 ^ k', by ring⟩
-      exact (Int.odd_pow.1 this).resolve_right (by omega)
+      grind
     set g := ∑ i ∈ range s, y ^ i with hg
     have hgm : g * (y - 1) = 2 ^ k := by rw [hg, geom_sum_mul, h]; ring
     have hgodd : Odd g := by

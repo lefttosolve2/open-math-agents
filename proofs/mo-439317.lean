@@ -34,12 +34,8 @@ private theorem altitude_area_relation {k t : K} {a b c h : K × K}
   unfold AltitudeEquation at hf ⊢
   rw [pairing_interpolate] at hf
   let delta := linePairing k a c b c - linePairing k a b b c
-  have hb : linePairing k a b b c = -t * delta := by
-    dsimp only [delta]
-    linear_combination hf
-  have hc : linePairing k a c b c = (1 - t) * delta := by
-    dsimp only [delta]
-    linear_combination hf
+  have hb : linePairing k a b b c = -t * delta := by grind
+  have hc : linePairing k a c b c = (1 - t) * delta := by grind
   have harea :
       orientation a b c * linePairing k a h b c =
         orientation a h c * linePairing k a b b c +
@@ -48,16 +44,8 @@ private theorem altitude_area_relation {k t : K} {a b c h : K × K}
     ring
   rw [hb, hc] at harea
   constructor
-  · intro hh
-    rw [hh, mul_zero] at harea
-    have hzero :
-        (t * orientation a h c - (1 - t) * orientation a b h) * delta = 0 := by
-      linear_combination harea
-    exact sub_eq_zero.mp ((mul_eq_zero.mp hzero).resolve_right hs)
-  · intro hr
-    have hzero : orientation a b c * linePairing k a h b c = 0 := by
-      linear_combination harea - delta * hr
-    exact (mul_eq_zero.mp hzero).resolve_left hn
+  · grind
+  · grind
 
 /-- Symmetry of the line pairing gives a cyclic identity for the altitude equations. -/
 private theorem cyclic_pairing (k : K) (a b c h : K × K) :
@@ -92,12 +80,8 @@ private theorem altitude_intersection_unique {k t s : K} {a b c h w : K × K}
       (1 - s + s * t) * z p = t * (1 - s) * orientation a b c := by
     linear_combination t * (1 - s) * hsplit p - (1 - s) * areaA p hpA + t * areaB p hpB
   have hz : z h = z w := mul_left_cancel₀ hd ((areaC h ha hb).trans (areaC w wa wb).symm)
-  have hy : y h = y w := by
-    apply mul_left_cancel₀ ht
-    rw [areaA h ha, areaA w wa, hz]
-  have hx : x h = x w := by
-    apply mul_left_cancel₀ hs
-    rw [← areaB h hb, ← areaB w wb, hz]
+  have hy : y h = y w := by grind
+  have hx : x h = x w := by grind
   have coords₁ (p : K × K) :
       orientation a b c * p.1 = x p * a.1 + y p * b.1 + z p * c.1 := by
     simp only [x, y, z, orientation]
@@ -107,10 +91,8 @@ private theorem altitude_intersection_unique {k t s : K} {a b c h w : K × K}
     simp only [x, y, z, orientation]
     ring
   apply Prod.ext
-  · apply mul_left_cancel₀ hn
-    rw [coords₁, coords₁, hx, hy, hz]
-  · apply mul_left_cancel₀ hn
-    rw [coords₂, coords₂, hx, hy, hz]
+  · grind
+  · grind
 
 variable [LinearOrder K] [IsOrderedRing K]
 
@@ -175,7 +157,7 @@ private theorem altitude_equation_iff_on_altitude (G : NeutralPlane K)
     obtain ⟨_, _, unique⟩ := G.perpendicularFoot a ha b hb c hc hn
     have heq := (unique foot ⟨hfoot, hfootSide, hfootPerp⟩).trans
       (unique d ⟨hd, hSide, hFoot⟩).symm
-    exact hLine.2 (heq ▸ hfootLine)
+    grind
 
 end
 

@@ -9,11 +9,8 @@ lemma drop_sub {k c : ℕ} {l : List ℕ} : dropEvery k c l ⊆ l := by
   | cons x l ih =>
     simp only [dropEvery]
     split
-    · exact fun _ h => List.mem_cons_of_mem _ (ih h)
-    · intro a ha
-      rcases List.mem_cons.mp ha with h | h
-      · exact List.mem_cons.mpr (Or.inl h)
-      · exact List.mem_cons_of_mem _ (ih h)
+    · grind
+    · grind
 
 lemma drop_last (k c n : ℕ) (l : List ℕ) :
     dropEvery k c (l ++ [n]) =
@@ -153,16 +150,14 @@ lemma run (n R : ℕ) : ∀ (m : ℕ) (pre : List ℕ),
     have hRcast : ((R-1:ℕ):ℤ) = (R:ℤ)-1 := by omega
     by_cases hmR : R = m
     · have hA0 : alg n m = 0 := by simpa [hmR] using hA
-      have hBm : alg ((n:ℤ)-1) m = m := by
-        rw [hB, hRcast, hmR, show (m:ℤ)-1-m = -1 by linear_combination]
-        simp
+      have hBm : alg ((n:ℤ)-1) m = m := by grind
       have heA : alg n (m+1) = (m:ℤ)+1 := by
         rw [alg,hA0]
-        simp only [Int.zero_emod, sub_zero, zero_sub, abs_neg, abs_of_nonneg (by omega : (0:ℤ) ≤ m+1)]
+        rfl
       have heB : alg ((n:ℤ)-1) (m+1) = (m:ℤ)+1 := by
         rw [alg,hBm]
         rw [Int.emod_eq_of_lt (by omega) (by omega)]
-        rw [show (m:ℤ)-(m+1)-m = -(m+1) by linear_combination, abs_neg, abs_of_nonneg (by omega)]
+        grind
       have a0 := answer_short hold (by rw [hpre]; simp; omega)
       refine ⟨m+1, by omega, heA.trans heB.symm, extend_first hfirst (by omega), ?_⟩
       simp [a0, hA0, hBm]
@@ -171,8 +166,7 @@ lemma run (n R : ℕ) : ∀ (m : ℕ) (pre : List ℕ),
         rw [hA, abs_of_nonneg (by omega)]
       have hb : alg ((n:ℤ)-1) m = (m:ℤ)*(((R-1:ℕ):ℤ)-m) := by
         rw [hB, abs_of_nonneg (by omega)]
-      have delta : alg n m - alg ((n:ℤ)-1) m = m := by
-        rw [ha,hb,hRcast]; linear_combination
+      have delta : alg n m - alg ((n:ℤ)-1) m = m := by grind
       have distinct := extend_first hfirst (by omega)
       have haNext : alg n (m+1) = ((m:ℤ)+1)*|((R:ℤ)-(R/(m+1):ℕ))-((m:ℤ)+1)| := by
         rw [alg,ha]; simpa only [Nat.cast_add,Nat.cast_one] using transform m R
@@ -207,7 +201,7 @@ lemma run (n R : ℕ) : ∀ (m : ℕ) (pre : List ℕ),
           have hnmod : ((R-1)+1)%(m+1) ≠ 0 := by rwa [addOne]
           simpa only [addOne] using (Nat.succ_div_of_mod_ne_zero hnmod).symm
         have hrsmall : R' < R := by dsimp [R']; omega
-        have hp : survivors n m = dropEvery (m+1) 1 pre ++ [n] := by rwa [if_neg divides] at hafter
+        have hp : survivors n m = dropEvery (m+1) 1 pre ++ [n] := by grind
         have hrs : R' = (dropEvery (m+1) 1 pre).length + 1 := by
           have hlen := congrArg List.length hp
           rw [survivor_step _ _ hm,hpre,drop_length] at hlen
@@ -217,11 +211,11 @@ lemma run (n R : ℕ) : ∀ (m : ℕ) (pre : List ℕ),
         · exact fun hh => hn (drop_sub hh)
         · have hrz : (R' : ℤ) = (R : ℤ) - ((R/(m+1):ℕ):ℤ) := Nat.cast_sub (Nat.div_le_self _ _)
           rw [haNext,hrz]
-          simp only [Nat.cast_add, Nat.cast_one]
+          rfl
         · have he : R' - 1 = (R - 1) - (R/(m+1)) := by dsimp [R']; omega
           have hqle : R/(m+1) ≤ R-1 := by dsimp [R'] at hmle; omega
           rw [hbNext,hdm,he,Nat.cast_sub hqle]
-          simp only [Nat.cast_add, Nat.cast_one]
+          rfl
         · exact distinct
 
 end OMA.Flavius

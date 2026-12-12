@@ -30,17 +30,13 @@ lemma card_piFinset_cons {α : Type*} [DecidableEq α] (s : Finset α) {L : ℕ}
     · simpa using hv
     · simpa using hy.1 j
   · intro y₁ _ y₂ _ e
-    simpa using congrArg Fin.tail e
+    simp_all
   · intro x hx
     simp only [Finset.mem_filter, Fintype.mem_piFinset] at hx
     obtain ⟨⟨hmem, hp⟩, h0⟩ := hx
     refine ⟨Fin.tail x, ?_, ?_⟩
-    · simp only [Finset.mem_filter, Fintype.mem_piFinset]
-      refine ⟨fun i => hmem i.succ, ?_⟩
-      rw [← h0, Fin.cons_self_tail]
-      exact hp
-    · show Fin.cons v (Fin.tail x) = x
-      rw [← h0, Fin.cons_self_tail]
+    · aesop
+    · aesop
 
 lemma chain_cons {α : Type*} (R : α → α → Prop) {L : ℕ} (v : α) (y : Fin (L + 1) → α) :
     (∀ i : Fin (L + 1), R ((Fin.cons v y : Fin (L + 2) → α) i.castSucc)
@@ -55,19 +51,7 @@ lemma cnt_from {α : Type*} [DecidableEq α] (s : Finset α) (R : α → α → 
     ∀ (L : ℕ) (v : α), ((Fintype.piFinset fun _ : Fin L => s).filter
       (fun y => ∀ i : Fin L, R ((Fin.cons v y : Fin (L + 1) → α) i.castSucc)
         ((Fin.cons v y : Fin (L + 1) → α) i.succ))).card = chainCnt s R L v
-  | 0, v => by
-    rw [chainCnt]
-    have hu : (Fintype.piFinset fun _ : Fin 0 => s) = {Fin.elim0} := by
-      ext g
-      simp only [Fintype.mem_piFinset, Finset.mem_singleton]
-      constructor
-      · intro _
-        funext i
-        exact i.elim0
-      · intro _ i
-        exact i.elim0
-    rw [hu, Finset.filter_singleton]
-    simp
+  | 0, v => by rfl
   | L + 1, v => by
     rw [chainCnt, Finset.sum_filter, card_piFinset_cons]
     refine Finset.sum_congr rfl (fun w _ => ?_)
@@ -76,10 +60,8 @@ lemma cnt_from {α : Type*} [DecidableEq α] (s : Finset α) (R : α → α → 
     · rw [if_pos hw, ← cnt_from s R L w]
       congr 1
       ext z
-      simp only [Finset.mem_filter, hw, true_and]
-    · rw [if_neg hw, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-      intro z _ hz
-      exact hw hz.1
+      grind
+    · simp_all
 
 /-- Arrays with R between consecutive entries, counted through chainCnt. -/
 theorem card_chain {α : Type*} [DecidableEq α] (s : Finset α) (R : α → α → Prop) [DecidableRel R]
@@ -132,44 +114,23 @@ lemma filter_Rd (x : ℤ) (h0 : 0 ≤ x) :
 lemma sum_Icc_zero (g : ℤ → ℚ) :
     ∑ w ∈ Finset.Icc (0 : ℤ) n, g w = ∑ u ∈ Finset.range (n + 1), g u := by
   apply Finset.sum_nbij' (fun w : ℤ => w.toNat) (fun u : ℕ => (u : ℤ))
-  · intro w hw
-    simp only [Finset.mem_Icc] at hw
-    simp only [Finset.mem_range]
-    omega
-  · intro u hu
-    simp only [Finset.mem_range] at hu
-    simp only [Finset.mem_Icc]
-    omega
-  · intro w hw
-    simp only [Finset.mem_Icc] at hw
-    simp only [Int.toNat_of_nonneg hw.1]
+  · simp
+  · simp
+  · grind
   · intro u _
     simp
-  · intro w hw
-    simp only [Finset.mem_Icc] at hw
-    simp only [Int.toNat_of_nonneg hw.1]
+  · grind
 
 /-- A sum over Icc (x - n) (-1) as a sum over range. -/
 lemma sum_Icc_neg (g : ℤ → ℚ) (x : ℤ) (hx : x ≤ n) :
     ∑ w ∈ Finset.Icc (x - n) (-1), g w = ∑ u ∈ Finset.range (n - x).toNat, g (-(u + 1 : ℤ)) := by
   apply Finset.sum_nbij' (fun w : ℤ => (-w - 1).toNat) (fun u : ℕ => -((u : ℤ) + 1))
-  · intro w hw
-    simp only [Finset.mem_Icc] at hw
-    simp only [Finset.mem_range]
-    omega
-  · intro u hu
-    simp only [Finset.mem_range] at hu
-    simp only [Finset.mem_Icc]
-    omega
-  · intro w hw
-    simp only [Finset.mem_Icc] at hw
-    omega
+  · grind
+  · grind
+  · grind
   · intro u _
     omega
-  · intro w hw
-    simp only [Finset.mem_Icc] at hw
-    congr 1
-    omega
+  · grind
 
 /-- The split of the continuations of 0 ≤ x ≤ n into entries ≥ 0 and entries < 0. -/
 lemma cnt_split (L : ℕ) (x : ℤ) (h0 : 0 ≤ x) (hx : x ≤ n) (g : ℤ → ℚ)
@@ -178,10 +139,7 @@ lemma cnt_split (L : ℕ) (x : ℤ) (h0 : 0 ≤ x) (hx : x ≤ n) (g : ℤ → �
       ∑ u ∈ Finset.range (n + 1), g u + ∑ u ∈ Finset.range (n - x).toNat, g (u + 1 : ℤ) := by
   rw [chainCnt, filter_Rd n x h0]
   push_cast
-  have hsplit : Finset.Icc (x - n) n = Finset.Icc (x - n) (-1) ∪ Finset.Icc 0 (n : ℤ) := by
-    ext w
-    simp only [Finset.mem_union, Finset.mem_Icc]
-    omega
+  have hsplit : Finset.Icc (x - n) n = Finset.Icc (x - n) (-1) ∪ Finset.Icc 0 (n : ℤ) := by grind
   have hdisj : Disjoint (Finset.Icc (x - n) (-1)) (Finset.Icc 0 (n : ℤ)) := by
     rw [Finset.disjoint_left]
     intro w h1 h2
@@ -192,22 +150,18 @@ lemma cnt_split (L : ℕ) (x : ℤ) (h0 : 0 ≤ x) (hx : x ≤ n) (g : ℤ → �
   · rw [sum_Icc_zero n (fun w => (chainCnt (Finset.Icc (-(n : ℤ)) n) (Rd n) L w : ℚ))]
     refine Finset.sum_congr rfl (fun u hu => ?_)
     rw [Finset.mem_range] at hu
-    rw [hg u (by rw [abs_of_nonneg (by positivity)]; omega), abs_of_nonneg (by positivity)]
+    grind
   · rw [sum_Icc_neg n (fun w => (chainCnt (Finset.Icc (-(n : ℤ)) n) (Rd n) L w : ℚ)) x hx]
     refine Finset.sum_congr rfl (fun u hu => ?_)
     rw [Finset.mem_range] at hu
-    rw [hg _ (by rw [abs_le]; constructor <;> omega),
-      abs_of_neg (by omega : -((u : ℤ) + 1) < 0), neg_neg]
+    grind
 
 /-- The total over -n..n from the values on 0..n. -/
 lemma total_split (L : ℕ) (g : ℤ → ℚ)
     (hg : ∀ w : ℤ, |w| ≤ n → (chainCnt (Finset.Icc (-(n : ℤ)) n) (Rd n) L w : ℚ) = g |w|) :
     (∑ v ∈ Finset.Icc (-(n : ℤ)) n, (chainCnt (Finset.Icc (-(n : ℤ)) n) (Rd n) L v : ℚ)) =
       2 * ∑ u ∈ Finset.range (n + 1), g u - g 0 := by
-  have hsplit : Finset.Icc (-(n : ℤ)) n = Finset.Icc (-(n : ℤ)) (-1) ∪ Finset.Icc 0 (n : ℤ) := by
-    ext w
-    simp only [Finset.mem_union, Finset.mem_Icc]
-    omega
+  have hsplit : Finset.Icc (-(n : ℤ)) n = Finset.Icc (-(n : ℤ)) (-1) ∪ Finset.Icc 0 (n : ℤ) := by grind
   have hdisj : Disjoint (Finset.Icc (-(n : ℤ)) (-1)) (Finset.Icc 0 (n : ℤ)) := by
     rw [Finset.disjoint_left]
     intro w h1 h2

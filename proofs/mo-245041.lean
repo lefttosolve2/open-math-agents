@@ -28,9 +28,7 @@ private lemma rad_pos (x y b s : ℝ) (hs : s ≠ 0) :
 
 private lemma add_sqrt_pos (x y b s : ℝ) (hs : s ≠ 0) :
     0 < (x + s) + Real.sqrt ((x + s) ^ 2 + (s ^ 2 + (y + b * s) ^ 2)) := by
-  have hq : 0 < s ^ 2 + (y + b * s) ^ 2 := by
-    have hs2 : 0 < s ^ 2 := sq_pos_of_ne_zero hs
-    positivity
+  have hq : 0 < s ^ 2 + (y + b * s) ^ 2 := by positivity
   have hlt : (x + s) ^ 2 < (x + s) ^ 2 + (s ^ 2 + (y + b * s) ^ 2) := by linarith
   have h1 : |x + s| < Real.sqrt ((x + s) ^ 2 + (s ^ 2 + (y + b * s) ^ 2)) := by
     rw [← Real.sqrt_sq_eq_abs]
@@ -40,9 +38,7 @@ private lemma add_sqrt_pos (x y b s : ℝ) (hs : s ≠ 0) :
 
 private lemma sub_sqrt_pos (x y b s : ℝ) (hs : s ≠ 0) :
     0 < Real.sqrt ((x + s) ^ 2 + (s ^ 2 + (y + b * s) ^ 2)) - (x + s) := by
-  have hq : 0 < s ^ 2 + (y + b * s) ^ 2 := by
-    have hs2 : 0 < s ^ 2 := sq_pos_of_ne_zero hs
-    positivity
+  have hq : 0 < s ^ 2 + (y + b * s) ^ 2 := by positivity
   have hlt : (x + s) ^ 2 < (x + s) ^ 2 + (s ^ 2 + (y + b * s) ^ 2) := by linarith
   have h1 : |x + s| < Real.sqrt ((x + s) ^ 2 + (s ^ 2 + (y + b * s) ^ 2)) := by
     rw [← Real.sqrt_sq_eq_abs]
@@ -127,26 +123,14 @@ private lemma deriv_pair_nonpos_alg (x y b t r1 r2 u1 u2 v1 v2 : ℝ)
     (hr2_sq : r2 ^ 2 = (x + -t) ^ 2 + ((-t) ^ 2 + (y + b * -t) ^ 2)) :
     3 / 2 * (r1 + x - b * y - b ^ 2 * t) / u1 -
     3 / 2 * (r2 + x - b * y - b ^ 2 * -t) / u2 ≤ 0 := by
-  have h4t : 4 * t = u1 ^ 2 - u2 ^ 2 - v1 ^ 2 + v2 ^ 2 := by
-    linarith only [hu1_sq, hu2_sq, hv1_sq, hv2_sq]
-  have hq1 : u1 ^ 2 * v1 ^ 2 = t ^ 2 + (y + b * t) ^ 2 := by
-    have : u1 ^ 2 * v1 ^ 2 = r1 ^ 2 - (x + t) ^ 2 := by nlinarith only [hu1_sq, hv1_sq]
-    linarith only [this, hr1_sq]
-  have hq2 : u2 ^ 2 * v2 ^ 2 = t ^ 2 + (y - b * t) ^ 2 := by
-    have : u2 ^ 2 * v2 ^ 2 = r2 ^ 2 - (x + -t) ^ 2 := by nlinarith only [hu2_sq, hv2_sq]
-    have hneg : ((-t) ^ 2 + (y + b * -t) ^ 2) = t ^ 2 + (y - b * t) ^ 2 := by ring
-    linarith only [this, hr2_sq, hneg]
+  have h4t : 4 * t = u1 ^ 2 - u2 ^ 2 - v1 ^ 2 + v2 ^ 2 := by grind
+  have hq1 : u1 ^ 2 * v1 ^ 2 = t ^ 2 + (y + b * t) ^ 2 := by grind
+  have hq2 : u2 ^ 2 * v2 ^ 2 = t ^ 2 + (y - b * t) ^ 2 := by grind
   have huv1_pos : 0 < u1 * v1 := mul_pos hu1_pos hv1_pos
   have huv2_pos : 0 < u2 * v2 := mul_pos hu2_pos hv2_pos
-  have huv1_ge : t ≤ u1 * v1 := by
-    have hsq : t ^ 2 ≤ (u1 * v1) ^ 2 := by nlinarith only [hq1, sq_nonneg (y + b * t)]
-    nlinarith only [hsq, ht, huv1_pos]
-  have huv2_ge : t ≤ u2 * v2 := by
-    have hsq : t ^ 2 ≤ (u2 * v2) ^ 2 := by nlinarith only [hq2, sq_nonneg (y - b * t)]
-    nlinarith only [hsq, ht, huv2_pos]
-  have hprod_ge : t ^ 2 ≤ u1 * v1 * (u2 * v2) := by
-    have h1 : 0 ≤ (u1 * v1 - t) * (u2 * v2 - t) := mul_nonneg (by linarith only [huv1_ge]) (by linarith only [huv2_ge])
-    nlinarith only [h1, ht, huv1_ge, huv2_ge]
+  have huv1_ge : t ≤ u1 * v1 := by nlinarith
+  have huv2_ge : t ≤ u2 * v2 := by nlinarith
+  have hprod_ge : t ^ 2 ≤ u1 * v1 * (u2 * v2) := by nlinarith
   have hs1s2 : (y + b * t) * (y - b * t) ≤ u1 * v1 * (u2 * v2) - t ^ 2 := by
     have hdiff : (u1 * v1 * (u2 * v2) - t ^ 2) ^ 2 - ((y + b * t) * (y - b * t)) ^ 2 =
         t ^ 2 * (u1 * v1 - u2 * v2) ^ 2 := by
@@ -161,15 +145,8 @@ private lemma deriv_pair_nonpos_alg (x y b t r1 r2 u1 u2 v1 v2 : ℝ)
     have hnn : 0 ≤ t ^ 2 * (u1 * v1 - u2 * v2) ^ 2 := by positivity
     have hge : ((y + b * t) * (y - b * t)) ^ 2 ≤ (u1 * v1 * (u2 * v2) - t ^ 2) ^ 2 := by
       linarith only [hdiff, hnn]
-    nlinarith only [hge, hprod_ge]
-  have hlower : (u1 * v1 - u2 * v2) ^ 2 + 4 * t ^ 2 ≤ 4 * (t ^ 2 + b ^ 2 * t ^ 2) := by
-    have hid : 4 * (t ^ 2 + b ^ 2 * t ^ 2) =
-        u1 ^ 2 * v1 ^ 2 + u2 ^ 2 * v2 ^ 2 + 2 * t ^ 2 - 2 * ((y + b * t) * (y - b * t)) := by
-      have hring : 4 * (t ^ 2 + b ^ 2 * t ^ 2) =
-          (t ^ 2 + (y + b * t) ^ 2) + (t ^ 2 + (y - b * t) ^ 2) + 2 * t ^ 2 -
-            2 * ((y + b * t) * (y - b * t)) := by ring
-      linarith only [hring, hq1, hq2]
-    nlinarith only [hid, hs1s2]
+    nlinarith
+  have hlower : (u1 * v1 - u2 * v2) ^ 2 + 4 * t ^ 2 ≤ 4 * (t ^ 2 + b ^ 2 * t ^ 2) := by grind
   have hsos : (u1 - u2) * (4 * t * u1 * u2 + u1 ^ 2 * v1 ^ 2 - u2 ^ 2 * v2 ^ 2) ≤
       ((u1 * v1 - u2 * v2) ^ 2 + 4 * t ^ 2) * (u1 + u2) := by
     have hid : 4 * (((u1 * v1 - u2 * v2) ^ 2 + 4 * t ^ 2) * (u1 + u2) -
@@ -185,9 +162,7 @@ private lemma deriv_pair_nonpos_alg (x y b t r1 r2 u1 u2 v1 v2 : ℝ)
         4 * u1 * u2 * (u1 + u2) * (v1 - v2) ^ 2 := by
       positivity
     linarith only [hid, hnn]
-  have hqdiff : u1 ^ 2 * v1 ^ 2 - u2 ^ 2 * v2 ^ 2 = 4 * b * y * t := by
-    have hring : (t ^ 2 + (y + b * t) ^ 2) - (t ^ 2 + (y - b * t) ^ 2) = 4 * b * y * t := by ring
-    linarith only [hring, hq1, hq2]
+  have hqdiff : u1 ^ 2 * v1 ^ 2 - u2 ^ 2 * v2 ^ 2 = 4 * b * y * t := by grind
   have hmain4t : (u1 - u2) * (4 * t * u1 * u2 + 4 * b * y * t) ≤
       4 * (t ^ 2 + b ^ 2 * t ^ 2) * (u1 + u2) := by
     have hmul : ((u1 * v1 - u2 * v2) ^ 2 + 4 * t ^ 2) * (u1 + u2) ≤
@@ -198,13 +173,7 @@ private lemma deriv_pair_nonpos_alg (x y b t r1 r2 u1 u2 v1 v2 : ℝ)
       linarith only [hqdiff]
     rw [heq]
     linarith only [hsos, hmul]
-  have hmain : (u1 - u2) * (u1 * u2 + b * y) ≤ (1 + b ^ 2) * t * (u1 + u2) := by
-    have hfac : 4 * t * ((1 + b ^ 2) * t * (u1 + u2) - (u1 - u2) * (u1 * u2 + b * y)) =
-        4 * (t ^ 2 + b ^ 2 * t ^ 2) * (u1 + u2) - (u1 - u2) * (4 * t * u1 * u2 + 4 * b * y * t) := by
-      ring
-    have hnn : 0 ≤ 4 * t * ((1 + b ^ 2) * t * (u1 + u2) - (u1 - u2) * (u1 * u2 + b * y)) := by
-      linarith only [hfac, hmain4t]
-    nlinarith only [hnn, ht]
+  have hmain : (u1 - u2) * (u1 * u2 + b * y) ≤ (1 + b ^ 2) * t * (u1 + u2) := by nlinarith
   have hnum : (r1 + x - b * y - b ^ 2 * t) * u2 ≤ (r2 + x - b * y - b ^ 2 * -t) * u1 := by
     have hr1_eq : r1 + x = u1 ^ 2 - t := by linarith only [hu1_sq]
     have hr2_eq : r2 + x = u2 ^ 2 + t := by linarith only [hu2_sq]
@@ -212,7 +181,7 @@ private lemma deriv_pair_nonpos_alg (x y b t r1 r2 u1 u2 v1 v2 : ℝ)
         (1 + b ^ 2) * t * (u1 + u2) - (u1 - u2) * (u1 * u2 + b * y) := by
       rw [hr1_eq, hr2_eq]
       ring
-    linarith only [hdiff, hmain]
+    grind
   have hdiv : (r1 + x - b * y - b ^ 2 * t) / u1 ≤ (r2 + x - b * y - b ^ 2 * -t) / u2 := by
     rw [div_le_div_iff₀ hu1_pos hu2_pos]
     exact hnum

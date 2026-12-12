@@ -19,9 +19,7 @@ lemma OMA.aux_exp_le (t : ℝ) (ht : 0 < t) (n : ℕ) (hn : 0 < n) (r : ℝ) (hr
             apply mul_le_mul_of_nonneg_right hc2
             positivity
       nlinarith
-    calc 1 + r ≤ c * (t * r / n + 1) := h3
-      _ ≤ c * Real.exp (t * r / n) := by
-        apply mul_le_mul_of_nonneg_left h2 (by linarith)
+    nlinarith
   have h5 : (1 + r) ^ n ≤ c ^ n * Real.exp (t * r) := by
     have h6 : (1 + r) ^ n ≤ (c * Real.exp (t * r / n)) ^ n :=
       pow_le_pow_left₀ (by linarith) h1 n
@@ -112,7 +110,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_440419.main := by
       apply integrable_one_add_norm
       rw [finrank_euclideanSpace_fin]
       simp [n]
-    exact (h0.const_mul _).const_mul _
+    fun_prop
   have hbound : ∀ s : ℝ, 1 / 2 ≤ s → ∀ ξ : E, a s ξ ≤ g ξ := by
     intro s hs ξ
     have h1 := OMA.aux_symbol_le t ht s hs ‖ξ‖ (norm_nonneg _)
@@ -120,10 +118,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_440419.main := by
     calc a s ξ ≤ Real.exp t * Real.exp (-t * ‖ξ‖) := h1
       _ ≤ g ξ := mul_le_mul_of_nonneg_left h2 (Real.exp_pos t).le
   have hapos : ∀ s ξ, 0 < a s ξ := fun s ξ => Real.exp_pos _
-  have hmeas : ∀ s : ℝ, Measurable (a s) := by
-    intro s
-    show Measurable fun ξ : E => Real.exp (-t * ‖ξ‖ ^ (2 * s))
-    fun_prop
+  have hmeas : ∀ s : ℝ, Measurable (a s) := by fun_prop
   have hint : ∀ s : ℝ, 1 / 2 ≤ s → Integrable (a s) := by
     intro s hs
     refine hg.mono' (hmeas s).aestronglyMeasurable (Eventually.of_forall fun ξ => ?_)
@@ -151,11 +146,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_440419.main := by
         have h1 : ContinuousAt (fun s : ℝ => ‖ξ‖ ^ (2 * s)) 1 := by
           have h2 : ContinuousAt (fun u : ℝ => ‖ξ‖ ^ u) (2 * 1) :=
             Real.continuousAt_const_rpow' (by norm_num)
-          exact ContinuousAt.comp (f := fun s : ℝ => 2 * s) h2
-            (continuous_const.mul continuous_id).continuousAt
+          fun_prop
         have h3 : ContinuousAt (fun s : ℝ => a s ξ) 1 :=
           Real.continuous_exp.continuousAt.comp (continuousAt_const.mul h1)
-        exact (h3.sub continuousAt_const).abs
+        fun_prop
       have := hc.tendsto
       simp only [sub_self, abs_zero] at this
       exact this.mono_left nhdsWithin_le_nhds
@@ -176,12 +170,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_440419.main := by
       Complex.exp (Complex.I * ((inner ℝ x ξ : ℝ) : ℂ)) * ((a s ξ : ℝ) : ℂ)) := by
     intro s hs
     refine (hint s hs).mono' ?_ (Eventually.of_forall fun ξ => ?_)
-    · apply Measurable.aestronglyMeasurable
-      have := hmeas s
-      fun_prop
+    · fun_prop
     · rw [norm_mul, mul_comm Complex.I, Complex.norm_exp_ofReal_mul_I, one_mul,
         Complex.norm_real]
-      exact le_of_eq (Real.norm_of_nonneg (hapos s ξ).le)
+      aesop
   have hsub : ‖(∫ ξ : E, Complex.exp (Complex.I * ((inner ℝ x ξ : ℝ) : ℂ)) * ((a s ξ : ℝ) : ℂ)) -
       ∫ ξ : E, Complex.exp (Complex.I * ((inner ℝ x ξ : ℝ) : ℂ)) * ((a 1 ξ : ℝ) : ℂ)‖
       ≤ ∫ ξ : E, |a s ξ - a 1 ξ| := by

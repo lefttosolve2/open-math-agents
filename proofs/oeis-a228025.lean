@@ -12,13 +12,13 @@ private theorem series_bound (t : ℝ) (ht : 0 ≤ t) (hu : t<1) :
   have tail := (hasSum_nat_add_iff' 1).mpr hf
   have hzero : ∑ i ∈ range 1, f i = 2*t := by simp [f]
   rw [hzero] at tail
-  have ht2 : t^2<1 := by nlinarith [mul_pos (by linarith : 0<1-t) (by linarith : 0<1+t)]
+  have ht2 : t^2<1 := by nlinarith
   have hg := (hasSum_geometric_of_lt_one (sq_nonneg t) ht2).mul_left ((2/3)*t^3)
   have less (n : ℕ) : f (n+1) ≤ ((2/3)*t^3)*(t^2)^n := by
     have hh : 2*(1/(2*((n+1:ℕ):ℝ)+1)) ≤ 2/3 := by
       rw [mul_one_div,div_le_div_iff₀ (by positivity) (by norm_num)]
-      push_cast; linarith [Nat.cast_nonneg (α:=ℝ) n]
-    have hpow : t^(2*(n+1)+1)=t^3*(t^2)^n := by rw [←pow_mul,←pow_add]; congr 1; omega
+      grind
+    have hpow : t^(2*(n+1)+1)=t^3*(t^2)^n := by ring
     dsimp only [f]; rw [hpow,←mul_assoc]
     exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hh (by positivity)) (by positivity)
   have lo : 0 ≤ log (1+t)-log (1-t)-2*t := by
@@ -28,30 +28,30 @@ private theorem series_bound (t : ℝ) (ht : 0 ≤ t) (hu : t<1) :
   have hden : 0<1-t^2 := by linarith
   have hz : 0≤(2/3)*t^3 := by positivity
   calc
-    _ ≤ (2/3)*t^3/(1-t^2) := by simpa only [div_eq_mul_inv] using hle
+    _ ≤ (2/3)*t^3/(1-t^2) := by grind
     _ ≤ (2/3)*t^3/(1-t^2)^2 := by
       apply div_le_div_of_nonneg_left hz (by positivity)
-      nlinarith [mul_nonneg (sq_nonneg t) hden.le]
+      nlinarith
 
 private lemma step (k : ℕ) :
     let A := 2*(k:ℝ)+1
     let B := 2*((k+1:ℕ):ℝ)+1
     0 ≤ log (B/A)-1/(k+1) ∧ log (B/A)-1/(k+1) ≤ (1/A^2-1/B^2)/6 := by
   let m : ℝ := (k:ℝ)+1
-  have mp : 1 ≤ m := by dsimp [m]; linarith [Nat.cast_nonneg (α:=ℝ) k]
+  have mp : 1 ≤ m := by grind
   let t := 1/(2*m)
   have tp : 0<t := by dsimp [t]; positivity
   have ts : t<1 := by dsimp [t]; apply (div_lt_iff₀ (by positivity)).mpr; linarith
   have hn := series_bound t tp.le ts
   have eqlog : log ((2*m+1)/(2*m-1))=log (1+t)-log (1-t) := by
     rw [←log_div (by linarith : 1+t ≠ 0) (by linarith : 1-t ≠ 0)]
-    congr 1; dsimp [t]; field_simp
+    grind
   have eqnum : (2/3)*t^3/(1-t^2)^2 = (1/(2*m-1)^2-1/(2*m+1)^2)/6 := by
     dsimp [t]
     have h1 : 2*m-1 ≠ 0 := by linarith
     have h2 : 2*m+1 ≠ 0 := by linarith
-    have h3 : 1-4*m^2 ≠ 0 := by nlinarith [sq_nonneg (m-1)]
-    have h4 : 1-(1/(2*m))^2 ≠ 0 := by change 1-t^2 ≠ 0; nlinarith [mul_pos (by linarith : 0<1-t) (by linarith : 0<1+t)]
+    have h3 : 1-4*m^2 ≠ 0 := by grind
+    have h4 : 1-(1/(2*m))^2 ≠ 0 := by grind
     have hm : m ≠ 0 := by linarith
     have hh : 1-(1/(2*m))^2=((2*m-1)*(2*m+1))/(2*m)^2 := by field_simp; ring
     rw [hh,div_pow,mul_pow]
@@ -108,8 +108,8 @@ private lemma center_step {a b : ℕ} (good : Good a b) :
 
 private theorem good_step {a b : ℕ} (g : Good a b) : Good b (candidate a b) := by
   have h := g.lt
-  have A : 0<oddCenter a := by dsimp [oddCenter]; positivity
-  have B : 0<oddCenter b := by dsimp [oddCenter]; positivity
+  have A : 0<oddCenter a := by grind
+  have B : 0<oddCenter b := by grind
   have S := center_step g
   have H := g.invariant
   refine ⟨by omega,by dsimp [candidate]; omega,?_,?_,?_⟩
@@ -132,15 +132,15 @@ private lemma bracket {a b : ℕ} (g : Good a b) :
   have hbc : b<c := (good_step g).lt
   have ha : 3 ≤ A := by
     have hh : (1:ℝ) ≤ a := by exact_mod_cast g.start
-    dsimp [A,oddCenter]; linarith
-  have Hb : 0<B := by dsimp [B,oddCenter]; positivity
-  have Hc : 0<C := by dsimp [C,oddCenter]; positivity
+    grind
+  have Hb : 0<B := by grind
+  have Hc : 0<C := by grind
   have HA : A*C=B^2+2 := by
     change oddCenter a*oddCenter (candidate a b)=(oddCenter b)^2+2
     rw [center_step g]; nlinarith [g.invariant]
   have hp : oddCenter (c-1)=C-2 := by
     dsimp [C,oddCenter]; rw [Nat.cast_sub (by omega : 1 ≤ c)]; push_cast; ring
-  have hp' : 0<C-2 := by rw [←hp]; dsimp [oddCenter]; positivity
+  have hp' : 0<C-2 := by grind
   have E₁ := HarmonicMidpoint.block a b hab.le
   change 0 ≤ log (B/A)-(h b-h a) ∧ log (B/A)-(h b-h a) ≤ (1/A^2-1/B^2)/6 at E₁
   have E₂ := HarmonicMidpoint.block b c hbc.le
@@ -148,9 +148,7 @@ private lemma bracket {a b : ℕ} (g : Good a b) :
   have E₃ := (HarmonicMidpoint.block b (c-1) (by omega)).1
   change 0 ≤ log (oddCenter (c-1)/B)-(h (c-1)-h b) at E₃
   rw [hp] at E₃
-  have B2 : 1 ≤ B^2 := by
-    have hhh : 1≤B := by dsimp [B,oddCenter]; linarith [Nat.cast_nonneg (α:=ℝ) b]
-    nlinarith [sq_nonneg (B-1)]
+  have B2 : 1 ≤ B^2 := by nlinarith
   constructor
   · have logb := log_le_sub_one_of_pos (show 0<A*(C-2)/B^2 by positivity)
     rw [←log_product (by linarith) Hb hp'] at logb
@@ -278,7 +276,7 @@ private theorem ratio_gap (n : ℕ) :
   have hsum : z+x=4*y+1 := by dsimp [x,y,z]; exact_mod_cast affine n
   have hi := (adjacent n).invariant
   change (2*x+1)^2+(2*y+1)^2+2=4*(2*x+1)*(2*y+1) at hi
-  have hdet : y^2-x*z=y := by linear_combination hi/4-x*hsum
+  have hdet : y^2-x*z=y := by grind
   change y/x-z/y=1/x
   calc
     _ = (y^2-x*z)/(x*y) := by field_simp
@@ -290,34 +288,33 @@ private theorem limits :
   let A (n : ℕ) := oddCenter (a n)
   let w (n : ℕ) := (A n)⁻¹
   let r (n : ℕ) := A (n+1)/A n
-  have pos (n : ℕ) : 0<A n := by dsimp [A,oddCenter]; positivity
+  have pos (n : ℕ) : 0<A n := by grind
   have large (n : ℕ) : 1<A n := by
     have h : (1:ℝ) ≤ a n := by exact_mod_cast (adjacent n).start
-    dsimp [A,oddCenter]; linarith
+    grind
   have wT : Tendsto w atTop (𝓝 0) := by
     apply tendsto_inv_atTop_zero.comp
     apply tendsto_atTop_mono (f := fun n : ℕ ↦ (n:ℝ)) _ tendsto_natCast_atTop_atTop
     intro n
     have h : n ≤ a n := (strictMono_nat_of_lt_succ fun j ↦ (adjacent j).lt).id_le n
     have hh : (n:ℝ) ≤ a n := by exact_mod_cast h
-    dsimp [A,oddCenter]; linarith [Nat.cast_nonneg (α:=ℝ) n]
+    grind
   have rr (n : ℕ) : r n=2+sqrt (3-2*(w n)^2) := by
     have hi := (adjacent n).invariant
     change A n^2+A (n+1)^2+2=4*A n*A (n+1) at hi
     have hp := (adjacent n).double
     change 2*(A n)<A (n+1) at hp
     have hnum : 0 ≤ r n-2 := by dsimp [r]; linarith [(lt_div_iff₀ (pos n)).2 hp]
-    have hsq : (r n-2)^2 = 3-2*(w n)^2 := by
-      dsimp [r,w]; field_simp [ne_of_gt (pos n)]; nlinarith
+    have hsq : (r n-2)^2 = 3-2*(w n)^2 := by grind
     rw [←hsq,sqrt_sq hnum]; ring
   have rT : Tendsto r atTop (𝓝 (2+sqrt 3)) := by
     have H : Tendsto (fun n ↦ 2+sqrt (3-2*w n^2)) atTop (𝓝 (2+sqrt (3-2*(0:ℝ)^2))) :=
       tendsto_const_nhds.add ((tendsto_const_nhds.sub (tendsto_const_nhds.mul (wT.pow 2))).sqrt)
-    simpa only [←rr,ne_eq,OfNat.ofNat_ne_zero,not_false_eq_true,zero_pow,mul_zero,sub_zero] using H
+    grind
   constructor
   · have hrew (n : ℕ) : (a (n+1):ℝ)/a n=(r n-w n)/(1-w n) := by
       have hn : (a n:ℝ) ≠ 0 := by exact_mod_cast (ne_of_gt (by have := (adjacent n).start; omega : 0<a n))
-      have hD : 1-w n ≠ 0 := by dsimp [w]; have := inv_lt_one_of_one_lt₀ (large n); linarith
+      have hD : 1-w n ≠ 0 := by grind
       dsimp [r,w,A,oddCenter] at *
       field_simp; ring
     have H := (rT.sub wT).div (tendsto_const_nhds.sub wT) (by norm_num : (1:ℝ)-0 ≠ 0)
@@ -336,7 +333,7 @@ private theorem limits :
       simpa using (wT.pow 2).div_const 6
     have poslim : 2+sqrt 3 ≠ 0 := by positivity
     have HT := (rT.log poslim).sub errT
-    simpa [d,sub_sub_cancel] using HT
+    grind
 
 theorem result : OMA.S_oeis_a228025.Statement := by
   exact ⟨eq_comp,by rw [eq_comp]; decide,recurrence,series,ratio_gap,limits⟩

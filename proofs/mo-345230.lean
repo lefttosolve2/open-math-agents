@@ -17,7 +17,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_345230.main := by
     change extendedChar (χ i) (ε i) ((a : K) * x i) = _
     by_cases hi : x i = 0
     · by_cases hc : χ i = 1
-      · simp [extendedChar, hi, hc, MulChar.one_apply a.isUnit]
+      · simp_all
       · simp [extendedChar, hi, hε i hc]
     · simp [extendedChar, hi, mul_ne_zero a.ne_zero hi, map_mul]
   have hmul (a b : Kˣ) : c (a * b) = c a * c b := by
@@ -34,26 +34,16 @@ theorem OMA.solution : type_of% @OMA.S_mo_345230.main := by
           c b * S = ∑ a : Kˣ, c (b * a) := by
             simp [S, Finset.mul_sum, hmul]
           _ = S := Equiv.sum_comp (Equiv.mulLeft b) c
-      have hz : (c b - 1) * S = 0 := by rw [sub_mul, hs, one_mul, sub_self]
-      exact (mul_eq_zero.mp hz).resolve_left (sub_ne_zero.mpr hb)
+      have hz : (c b - 1) * S = 0 := by grind
+      grind
   have hnorm (a : Kˣ) (p q : A) (hp : normalized p) (hq : normalized q)
       (h : (a : K) • p = q) : a = 1 ∧ p = q := by
     obtain ⟨i, hi, hpi⟩ := hp
     obtain ⟨j, hj, hqj⟩ := hq
     have hcoord (k : Fin (n+1)) : (a : K) * p k = q k := congrFun h k
-    have hij : i = j := by
-      rcases lt_trichotomy i j with hh | hh | hh
-      · have hz := hcoord i
-        rw [hi, hqj i hh, mul_one] at hz
-        exact (a.ne_zero hz).elim
-      · exact hh
-      · have hz := hcoord j
-        rw [hj, hpi j hh, mul_zero] at hz
-        exact (zero_ne_one hz).elim
+    have hij : i = j := by grind
     subst j
-    have ha : a = 1 := by
-      apply Units.ext
-      simpa only [hi, hj, mul_one, Units.val_one] using hcoord i
+    have ha : a = 1 := by aesop
     exact ⟨ha, by simpa [ha] using h⟩
   let C := X.erase 0
   let t : {p // p ∈ P} × Kˣ → {x // x ∈ C} := fun z =>
@@ -83,7 +73,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_345230.main := by
         apply hx.1
         funext i
         by_contra hi
-        exact he ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩⟩
+        aesop
       let j := I.min' hI
       have hj : x.1 j ≠ 0 := (Finset.mem_filter.mp (I.min'_mem hI)).2
       let a := Units.mk0 (x.1 j) hj
