@@ -79,10 +79,7 @@ private theorem atom_iff_band (v : Fin 2 → ℕ) : Atom exampleMonoid v ↔ ban
         · have hh' := hb.1
           rw [hh, weight_zero] at hh'
           norm_num at hh'
-        · have htail := (weight_lengths (b :: l) ht).1
-          rw [hh, weight_zero] at htail
-          simp at htail
-          linarith [show (0 : ℝ) ≤ l.length by positivity]
+        · grind
   · intro hb
     refine ⟨band_mem hb, ?_, ?_⟩
     · intro hz
@@ -104,7 +101,7 @@ private theorem example_simple : Simple exampleMonoid := by
   · by_contra! h
     have hz : v 0 = 0 := by omega
     rw [weight, hz, Nat.cast_zero, mul_zero, zero_sub] at hweight
-    linarith [show (0 : ℝ) ≤ v 1 by positivity]
+    grind
   · simp [band, weight, sqrt_bounds.1.le]
 
 
@@ -122,7 +119,7 @@ private theorem pell_weight (n : ℕ) :
     have hs := Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
     have step : weight (pellVector (n + 1)) = (3 - 2 * Real.sqrt 2) * weight (pellVector n) := by
       simp [weight, pellVector, Nat.cast_add, Nat.cast_mul]
-      linear_combination (2 * (pellVector n 0 : ℝ)) * hs
+      grind
     rw [step, ih, pow_succ]
     ring
 
@@ -145,12 +142,12 @@ private theorem weight_arbitrarily_small {ε : ℝ} (hε : 0 < ε) :
 private theorem ratios_upper : Real.sqrt 2 ∈ upperBounds (ratios exampleMonoid) := by
   intro r hr
   rcases hr with h | ⟨a, b, _, hb, ha, hb', hab, h⟩
-  · simpa only [h] using sqrt_bounds.1.le
+  · simp_all
   · have hA := (weight_lengths a (fun x hx => (atom_iff_band x).mp (ha x hx))).1
     have hB := (weight_lengths b (fun x hx => (atom_iff_band x).mp (hb' x hx))).2
     rw [h, div_le_iff₀ (Nat.cast_pos.mpr hb)]
     rw [hab] at hA
-    exact hA.trans (by simpa only [mul_comm] using hB)
+    grind
 
 -- Two multiples of the same vector have weights near the ends of the band.
 private theorem ratios_close (c : ℝ) (hc : c < Real.sqrt 2) :
@@ -186,11 +183,8 @@ private theorem ratios_close (c : ℝ) (hc : c < Real.sqrt 2) :
   have hn : band (n • v) := by
     unfold band
     rw [weight_nsmul]
-    exact ⟨by linarith [sqrt_bounds.1], hnhi⟩
-  have hmpos : 0 < m := by
-    by_contra! h
-    have heq : m = 0 := by omega
-    norm_num [heq] at hmlo
+    grind
+  have hmpos : 0 < m := by positivity
   have hnpos : 0 < n := by
     by_contra! h
     have heq : n = 0 := by omega
@@ -208,7 +202,7 @@ private theorem ratios_close (c : ℝ) (hc : c < Real.sqrt 2) :
     obtain ⟨_, rfl⟩ := List.mem_replicate.mp hx
     exact (atom_iff_band _).mpr hn
   · simp only [List.sum_replicate, ← mul_nsmul, mul_comm]
-  · simp only [List.length_replicate]
+  · simp
   · rw [lt_div_iff₀ (Nat.cast_pos.mpr hmpos)]
     apply lt_of_mul_lt_mul_right _ hδ.le
     rw [mul_assoc]

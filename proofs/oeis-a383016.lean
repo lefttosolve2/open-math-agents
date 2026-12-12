@@ -81,8 +81,7 @@ private lemma sum_floor_mul_a382883_prime_pow {p : ℕ} (hp : Nat.Prime p) {e : 
       ext j; simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Icc]; omega
     rw [hrange, Finset.sum_insert (by simp)] at hrec
     simp only [pow_zero, valCount_one, Nat.cast_one, a382883_one, mul_one] at hrec
-    have hsplit : Finset.Icc 1 e = insert e (Finset.Icc 1 (e - 1)) := by
-      ext j; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+    have hsplit : Finset.Icc 1 e = insert e (Finset.Icc 1 (e - 1)) := by grind
     rw [hsplit, Finset.sum_insert (by simp; omega)]
     rw [Nat.div_self (by omega), Nat.cast_one, one_mul]
     have hcongr : ∑ j ∈ Finset.Icc 1 (e - 1), ((e / j : ℕ) : ℤ) * a382883 (p ^ j) =
@@ -101,10 +100,7 @@ private lemma div_sub_pred_div {e j : ℕ} (he : 1 ≤ e) (hj : 1 ≤ j) :
   by_cases hdvd : j ∣ e
   · rw [if_pos hdvd]
     rcases hdvd with ⟨q, rfl⟩
-    have hq : 1 ≤ q := by
-      by_contra h0
-      have : q = 0 := by omega
-      subst this; omega
+    have hq : 1 ≤ q := by grind
     have h1 : j * q / j = q := Nat.mul_div_right q (by omega)
     have h2 : (j * q - 1) / j = q - 1 := by
       have hrew : j * q - 1 = j * (q - 1) + (j - 1) := by
@@ -115,9 +111,7 @@ private lemma div_sub_pred_div {e j : ℕ} (he : 1 ≤ e) (hj : 1 ≤ j) :
     rw [h1, h2]
     omega
   · rw [if_neg hdvd]
-    have hmod : 0 < e % j := by
-      by_contra h0
-      exact hdvd (Nat.dvd_of_mod_eq_zero (by omega))
+    have hmod : 0 < e % j := by omega
     have hdiv : (e - 1) / j = e / j := by
       have h1 := Nat.div_add_mod e j
       have h2 : e - 1 = j * (e / j) + (e % j - 1) := by omega
@@ -132,8 +126,7 @@ private lemma sum_divisors_a382883_prime_pow {p : ℕ} (hp : Nat.Prime p) {e : �
     ∑ d ∈ e.divisors, a382883 (p ^ d) = 0 := by
   have h1 := sum_floor_mul_a382883_prime_pow hp (by omega : 1 ≤ e)
   have h2 := sum_floor_mul_a382883_prime_pow hp (by omega : 1 ≤ e - 1)
-  have hsplit : Finset.Icc 1 e = insert e (Finset.Icc 1 (e - 1)) := by
-    ext j; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+  have hsplit : Finset.Icc 1 e = insert e (Finset.Icc 1 (e - 1)) := by grind
   have h2' : ∑ j ∈ Finset.Icc 1 e, (((e - 1) / j : ℕ) : ℤ) * a382883 (p ^ j) = -1 := by
     rw [hsplit, Finset.sum_insert (by simp; omega)]
     rw [Nat.div_eq_of_lt (by omega), Nat.cast_zero, zero_mul, zero_add]
@@ -162,7 +155,7 @@ private lemma sum_divisors_a382883_prime_pow {p : ℕ} (hp : Nat.Prime p) {e : �
     ext d
     simp only [Finset.mem_filter, Finset.mem_Icc, Nat.mem_divisors]
     constructor
-    · rintro ⟨⟨_, _⟩, hdvd⟩; exact ⟨hdvd, by omega⟩
+    · omega
     · rintro ⟨hdvd, _⟩
       exact ⟨⟨Nat.pos_of_dvd_of_pos hdvd (by omega), Nat.le_of_dvd (by omega) hdvd⟩, hdvd⟩
   rw [← hsum_eq, hdiff]
@@ -194,9 +187,6 @@ private lemma infinite_isA053810 : {k : ℕ | IsA053810 k}.Infinite := by
     exact ⟨Nat.nth Nat.Prime n, 2, Nat.nth_mem_of_infinite Nat.infinite_setOfPred_prime n,
       Nat.prime_two, rfl⟩
 
-private lemma infinite_isA383016 : {k : ℕ | IsA383016 k}.Infinite :=
-  infinite_isA053810.mono fun _ hk => isA383016_of_isA053810 hk
-
 theorem solve :
     ∃ f : ℕ → ℕ, StrictMono f ∧ ∀ n : ℕ, 1 ≤ n → 1 ≤ f n ∧ a383016 (f n) = a053810 n := by
   classical
@@ -207,9 +197,7 @@ theorem solve :
   refine ⟨f, ?_, ?_⟩
   · intro a b hab
     by_cases ha : a = 0
-    · subst ha
-      simp only [f, ↓reduceIte, show b ≠ 0 by omega]
-      omega
+    · grind
     · have hb : b ≠ 0 := by omega
       simp only [f, ha, hb, ↓reduceIte]
       have hlt : Nat.nth IsA053810 (a - 1) < Nat.nth IsA053810 (b - 1) :=
@@ -223,7 +211,7 @@ theorem solve :
     refine ⟨by simp only [f, hne, ↓reduceIte]; omega, ?_⟩
     simp only [f, a383016, a053810, hne, ↓reduceIte, Nat.add_eq_zero_iff, one_ne_zero, and_false,
       Nat.add_sub_cancel]
-    exact Nat.nth_count (hmem (n - 1))
+    simp_all
 
 end OMA.A383016Proof
 

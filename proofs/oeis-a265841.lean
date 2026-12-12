@@ -21,10 +21,10 @@ theorem count (n : ℕ) (t : ℝ) (ht : 0 < t) : ((sets n).card : ℝ) ≤ exp (
   let w := fun k : ℕ => exp (-(k:ℝ)*t)
   have h (S : Finset ℕ) (hs : S ∈ sets n) : ∏ k ∈ S, w k = exp (-(n:ℝ)*t) := by
     have hs' : S.sum id = n := (mem_filter.mp hs).2
-    have hh : ∑ k ∈ S, (k:ℝ) = n := by rw [← Nat.cast_sum]; exact_mod_cast hs'
+    have hh : ∑ k ∈ S, (k:ℝ) = n := by aesop
     dsimp [w]; rw [← Real.exp_sum, ← sum_mul, Finset.sum_neg_distrib, hh]
   have H : (sets n).card * exp (-(n:ℝ)*t) ≤ exp (1/t) := calc
-    _ = ∑ S ∈ sets n, ∏ k ∈ S, w k := by simp_rw [sum_congr rfl h]; simp
+    _ = ∑ S ∈ sets n, ∏ k ∈ S, w k := by simp_all
     _ ≤ ∑ S ∈ (Icc 1 n).powerset, ∏ k ∈ S, w k := sum_le_sum_of_subset_of_nonneg (filter_subset _ _) (by intros; exact prod_nonneg fun i hi => (exp_pos _).le)
     _ = _ := (prod_one_add _).symm
     _ ≤ exp (∑ k ∈ Icc 1 n, w k) := prod_one_add_le_exp_sum _ (fun _ => (exp_pos _).le)
@@ -54,8 +54,8 @@ theorem upper (d n : ℕ) (x : ℝ) (hx : 1 ≤ x) (hsize : 2*(n:ℝ) ≤ x^2) :
     have hc := card_sq S hp
     rw [hn] at hc
     have hc' : (S.card:ℝ) * (S.card+1) ≤ 2*(n:ℝ) := by exact_mod_cast hc
-    have hcx : (S.card:ℝ) ≤ x := by by_contra! hh; nlinarith [mul_self_lt_mul_self hx'.le hh, show (0:ℝ) ≤ S.card by positivity]
-    have hsum : ∑ k ∈ S, (k:ℝ) = n := by rw [← Nat.cast_sum]; exact_mod_cast hn
+    have hcx : (S.card:ℝ) ≤ x := by nlinarith
+    have hsum : ∑ k ∈ S, (k:ℝ) = n := by aesop
     have hlog (k : ℕ) (hk : k ∈ S) : log (k:ℝ) ≤ log x + k/x := by
       have hk' : 0 < (k:ℝ) := by exact_mod_cast hp k hk
       have H := log_le_sub_one_of_pos (div_pos hk' hx'); rw [Real.log_div hk'.ne' hx'.ne'] at H; linarith
@@ -69,7 +69,7 @@ theorem upper (d n : ℕ) (x : ℝ) (hx : 1 ≤ x) (hsize : 2*(n:ℝ) ≤ x^2) :
   unfold coeff; push_cast
   calc
     _ ≤ ∑ _S ∈ sets n, exp ((d:ℝ)*(x*log x+n/x)) := sum_le_sum hw
-    _ = _ := by rw [sum_const, nsmul_eq_mul]
+    _ = _ := by aesop
     _ ≤ _ := mul_le_mul_of_nonneg_right H (exp_pos _).le
     _ = _ := by rw [← exp_add]; congr 1; ring
 
@@ -88,10 +88,8 @@ theorem lower (d n m : ℕ) (hn : m*(m+1)/2+m < n) : m.factorial^d ≤ coeff d n
   have hk' : k ∉ s := fun h => (not_le_of_gt hk) (mem_Icc.mp h).2
   have H : insert k s ∈ sets n := by
     apply mem_filter.mpr; constructor
-    · apply mem_powerset.mpr; intro i hi; rcases mem_insert.mp hi with rfl | hi
-      · exact mem_Icc.mpr ⟨by omega, Nat.sub_le _ _⟩
-      · obtain ⟨ha,hb⟩ := mem_Icc.mp hi; exact mem_Icc.mpr ⟨ha,by omega⟩
-    · rw [sum_insert hk']; change n - s.sum id + s.sum id = n; omega
+    · grind
+    · grind
   refine le_trans ?_ (single_le_sum (f := fun S : Finset ℕ => ∏ k ∈ S, k^d) (fun i _ => Nat.zero_le _) H)
   rw [prod_insert hk', prod_pow, show (∏ i ∈ s, i) = m.factorial from hfac]
   exact Nat.le_mul_of_pos_left _ (pow_pos (by omega : 0 < k) d)
@@ -133,12 +131,12 @@ lemma squeeze (A : ℕ → ℝ) {d C : ℝ} (hd : 0 < d)
     all_goals simp only [Pi.div_apply]
     · apply (le_div_iff₀ (mul_pos q p)).2
       calc
-        _ = x n * (d * log (x n) - C) := by field_simp [hd.ne', right_ne_zero_of_mul p.ne']; ring
+        _ = x n * (d * log (x n) - C) := by grind
         _ ≤ _ := l
     · apply (div_le_iff₀ (mul_pos q p)).2
       calc
         _ ≤ _ := u
-        _ = _ := by field_simp [hd.ne', right_ne_zero_of_mul p.ne']; ring
+        _ = _ := by grind
   · filter_upwards [hp,hx] with n h k using (mul_pos k h).ne'
 end W842
 open Filter Real Finset
@@ -170,7 +168,7 @@ lemma W842.bounds (d n : ℕ) (hz : 6 ≤ x n) :
   have hm2 : z-2 < (m:ℝ)+1 := Nat.lt_floor_add_one _
   have hm3 : (1:ℕ) ≤ m := by exact_mod_cast (show (1:ℝ) ≤ m by linarith)
   have Hn : m*(m+1)+2*m < 2*n := by
-    have H : (m:ℝ)*(m+1)+2*m < 2*n := by nlinarith [mul_self_le_mul_self (show 0≤(m:ℝ)+2 by positivity) (show (m:ℝ)+2≤z by linarith)]
+    have H : (m:ℝ)*(m+1)+2*m < 2*n := by nlinarith
     exact_mod_cast H
   have hw := lower d n m (by omega)
   have hp : (0:ℝ) < (m.factorial:ℝ)^d := by positivity
@@ -184,8 +182,8 @@ lemma W842.bounds (d n : ℕ) (hz : 6 ≤ x n) :
   rw [hdiv] at U'
   change z*_ ≤ _ ∧ _ ≤ z*_
   constructor
-  · nlinarith [mul_le_mul_of_nonneg_left H (show 0≤(d:ℝ) by positivity)]
-  · nlinarith [mul_nonneg (show 0≤(d:ℝ) by positivity) hzpos.le]
+  · nlinarith
+  · nlinarith
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a265841.main := by
   apply W842.squeeze (C := 20) _ (by norm_num)
@@ -194,4 +192,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a265841.main := by
     simpa only [Nat.cast_ofNat, Nat.cast_mul, show (5:ℝ)*4 = 20 by norm_num] using (W842.bounds 4 n h).1
   · have e := (W842.bounds 4 n h).2
     change log (coeff 4 n:ℝ) ≤ _
-    exact e.trans (mul_le_mul_of_nonneg_left (by norm_num) (sqrt_nonneg _))
+    grind

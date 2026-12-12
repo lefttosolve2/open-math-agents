@@ -14,12 +14,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_327079.main := by
   obtain ⟨C, hCc, hCn⟩ := exists_compact_mem_nhds (0 : LaurentSeries K)
   obtain ⟨γ, hγ⟩ := Valued.mem_nhds_zero.mp hCn
   set e : ℤᵐ⁰ := MonoidWithZeroHom.ValueGroup₀.embedding γ.1 with he
-  have he0 : e ≠ 0 := by
-    intro h
-    have : γ.1 = 0 := by
-      apply MonoidWithZeroHom.ValueGroup₀.embedding_injective
-      rw [← he, h, map_zero]
-    exact γ.ne_zero this
+  have he0 : e ≠ 0 := by simp_all
   have key : ∀ x : LaurentSeries K, Valued.v x < e → x ∈ C := fun x hx =>
     hγ (Valued.v.restrict_lt_iff_lt_embedding.mpr hx)
   set N : ℤ := 1 - log e with hN

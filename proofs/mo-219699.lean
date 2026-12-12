@@ -39,29 +39,25 @@ lemma bern_mo219699 (m : ℕ) : ∃ P : ℝ[X], P.natDegree ≤ 2 * m ∧
   refine ⟨∑ j ∈ s, C ((2 * m).choose j : ℝ) * X ^ j * (1 - X) ^ (2 * m - j), ?_, ?_, ?_⟩
   · apply natDegree_sum_le_of_forall_le
     intro j hj
-    have hj' : j ≤ 2 * m := by
-      simp only [hs, Finset.mem_filter, Finset.mem_range] at hj; omega
+    have hj' : j ≤ 2 * m := by grind
     calc (C ((2 * m).choose j : ℝ) * X ^ j * (1 - X) ^ (2 * m - j)).natDegree
         ≤ (C ((2 * m).choose j : ℝ) * X ^ j).natDegree + ((1 - X : ℝ[X]) ^ (2 * m - j)).natDegree :=
           natDegree_mul_le
       _ ≤ j + (2 * m - j) := by
           apply add_le_add
-          · exact (natDegree_C_mul_le _ _).trans (by rw [natDegree_X_pow])
+          · grind
           · refine natDegree_pow_le.trans ?_
             have : (1 - X : ℝ[X]).natDegree ≤ 1 := by
               refine (natDegree_sub_le _ _).trans ?_
               simp
-            calc (2 * m - j) * (1 - X : ℝ[X]).natDegree ≤ (2 * m - j) * 1 :=
-                  Nat.mul_le_mul_left _ this
-              _ = 2 * m - j := by ring
+            nlinarith
       _ = 2 * m := by omega
   · intro v hv
     have hv1 : |v| ≤ 1 := by linarith
     simp only [eval_finsetSum, eval_mul, eval_C, eval_pow, eval_X, eval_sub, eval_one]
     have := sumbound_mo219699 m s (Finset.filter_subset _ _) (fun j => v ^ j * (1 - v) ^ (2 * m - j))
       ((1 / 16) ^ m * (17 / 16) ^ (2 * m)) ?_ (by positivity)
-    · simp only [mul_assoc] at this ⊢
-      linarith
+    · grind
     · intro j hj
       simp only [hs, Finset.mem_filter, Finset.mem_range] at hj
       rw [abs_mul, abs_pow, abs_pow]
@@ -74,7 +70,7 @@ lemma bern_mo219699 (m : ℕ) : ∃ P : ℝ[X], P.natDegree ≤ 2 * m ∧
         calc |1 - v| ^ (2 * m - j) ≤ (17 / 16) ^ (2 * m - j) := pow_le_pow_left₀ (abs_nonneg _) h1 _
           _ ≤ (17 / 16) ^ (2 * m) := pow_le_pow_right₀ (by norm_num) (by omega)
   · intro v hv
-    have hv1 : |1 - v| ≤ 1 / 16 := by rw [abs_sub_comm]; exact hv
+    have hv1 : |1 - v| ≤ 1 / 16 := by grind
     have hall : (∑ j ∈ Finset.range (2 * m + 1), ((2 * m).choose j : ℝ) * (v ^ j * (1 - v) ^ (2 * m - j))) = 1 := by
       have h := (add_pow v (1 - v) (2 * m)).symm
       rw [show v + (1 - v) = 1 by ring, one_pow] at h
@@ -87,14 +83,7 @@ lemma bern_mo219699 (m : ℕ) : ∃ P : ℝ[X], P.natDegree ≤ 2 * m ∧
     simp only [eval_finsetSum, eval_mul, eval_C, eval_pow, eval_X, eval_sub, eval_one]
     have := sumbound_mo219699 m t (Finset.filter_subset _ _) (fun j => v ^ j * (1 - v) ^ (2 * m - j))
       ((1 / 16) ^ m * (17 / 16) ^ (2 * m)) ?_ (by positivity)
-    · have hS : (∑ j ∈ s, ((2 * m).choose j : ℝ) * v ^ j * (1 - v) ^ (2 * m - j)) =
-          ∑ j ∈ s, ((2 * m).choose j : ℝ) * (v ^ j * (1 - v) ^ (2 * m - j)) :=
-        Finset.sum_congr rfl (fun _ _ => by ring)
-      have e : (∑ j ∈ s, ((2 * m).choose j : ℝ) * v ^ j * (1 - v) ^ (2 * m - j)) - 1 =
-          -(∑ j ∈ t, ((2 * m).choose j : ℝ) * (v ^ j * (1 - v) ^ (2 * m - j))) := by
-        rw [hS]; linarith
-      rw [e, abs_neg]
-      linarith
+    · grind
     · intro j hj
       simp only [ht, Finset.mem_filter, Finset.mem_range] at hj
       rw [abs_mul, abs_pow, abs_pow, mul_comm ((1 / 16 : ℝ) ^ m)]
@@ -114,7 +103,7 @@ lemma err_mo219699 (s Δ w η ε K : ℝ) (hs : 0 ≤ s) (hw : |w| ≤ η) (hη1
   rw [show (s + Δ * w) ^ 2 - s ^ 2 = Δ * w * (2 * s + Δ * w) by ring, abs_mul, abs_mul]
   have h1 : |2 * s + Δ * w| ≤ 2 * s + |Δ| := by
     calc |2 * s + Δ * w| ≤ |2 * s| + |Δ * w| := abs_add_le _ _
-      _ = 2 * s + |Δ| * |w| := by rw [abs_of_nonneg (show (0:ℝ) ≤ 2 * s by linarith), abs_mul]
+      _ = 2 * s + |Δ| * |w| := by grind
       _ ≤ 2 * s + |Δ| * 1 := by gcongr; linarith
       _ = 2 * s + |Δ| := by ring
   calc |Δ| * |w| * |2 * s + Δ * w| ≤ |Δ| * η * (2 * s + |Δ|) := by
@@ -163,7 +152,7 @@ lemma core_mo219699 (y0 y1 a b c d L R : ℝ) (f : ℝ → ℝ) (hy0 : 0 ≤ y0)
   have hKε0 : 0 < K / ε := by positivity
   have hlKε : Real.log (K / ε) = Real.log K - Real.log ε :=
     Real.log_div (by linarith) hε.ne'
-  have hlam : Real.log (1 / ε) = - Real.log ε := by rw [one_div, Real.log_inv]
+  have hlam : Real.log (1 / ε) = - Real.log ε := by simp
   have hlam2 : Real.log 2 ≤ Real.log (1 / ε) :=
     Real.log_le_log (by norm_num) (by rw [le_div_iff₀ hε]; linarith)
   have hlKε0 : 0 ≤ Real.log (K / ε) := by rw [hlKε]; linarith
@@ -192,8 +181,7 @@ lemma core_mo219699 (y0 y1 a b c d L R : ℝ) (f : ℝ → ℝ) (hy0 : 0 ≤ y0)
       exact Nat.mul_le_mul_right _ hPdeg
     have hdp : (q ^ 2).natDegree ≤ 4 * m * D := by
       refine natDegree_pow_le.trans ?_
-      calc 2 * q.natDegree ≤ 2 * (2 * m * D) := Nat.mul_le_mul_left _ hdq
-        _ = 4 * m * D := by ring
+      grind
     have hdpR : ((q ^ 2).natDegree : ℝ) ≤ 4 * m * D := by exact_mod_cast hdp
     have hmR : (m : ℝ) ≤ ((Real.log K / Real.log 2 + 1) / Real.log 3 + 1 / Real.log 2) *
         Real.log (1 / ε) := by
@@ -237,7 +225,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_219699.main := by
     push_neg at hcon
     have m1 : max a c ∈ Set.Icc a b := ⟨le_max_left _ _, max_le hab hcon.1⟩
     have m2 : max a c ∈ Set.Icc c d := ⟨le_max_right _ _, max_le hcon.2 hcd⟩
-    exact Set.disjoint_left.mp hdisj m1 m2
+    grind
   have sub1 : Set.Icc a b ⊆ Set.Icc (min a c) (max b d) :=
     Set.Icc_subset_Icc (min_le_left _ _) (le_max_left _ _)
   have sub2 : Set.Icc c d ⊆ Set.Icc (min a c) (max b d) :=
@@ -247,15 +235,15 @@ theorem OMA.solution : type_of% @OMA.S_mo_219699.main := by
       (by fun_prop) ?_ ?_ sub1 sub2
     · intro x hx
       have : (x - b) / (c - b) ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by linarith [hx.2]) (by linarith)
-      rw [min_eq_right (by linarith), max_eq_left this]
+      grind
     · intro x hx
       have : 1 ≤ (x - b) / (c - b) := by rw [le_div_iff₀ (by linarith)]; linarith [hx.1]
-      rw [min_eq_left this, max_eq_right (by norm_num)]
+      grind
   · refine core_mo219699 y0 y1 a b c d _ _ (fun x => max 0 (min 1 ((a - x) / (a - d)))) hy0 hy1
       (by fun_prop) ?_ ?_ sub1 sub2
     · intro x hx
       have : (a - x) / (a - d) ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by linarith [hx.1]) (by linarith)
-      rw [min_eq_right (by linarith), max_eq_left this]
+      grind
     · intro x hx
       have : 1 ≤ (a - x) / (a - d) := by rw [le_div_iff₀ (by linarith)]; linarith [hx.2]
-      rw [min_eq_left this, max_eq_right (by norm_num)]
+      grind

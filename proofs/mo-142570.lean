@@ -18,5 +18,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_142570.main := by
   have h1 := hm 1
   rw [hc] at h2
   push_cast at h1 h2
-  have : Complex.I = 0 := by linear_combination (1/2 : ℂ) * h2 - 2 * h1
-  exact Complex.I_ne_zero this
+  have : Complex.I = 0 := by grind
+  simp_all

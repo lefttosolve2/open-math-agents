@@ -61,10 +61,7 @@ private theorem strip_twos (e n : ℕ) (hpos : 0 < n)
 private abbrev small := (Finset.Icc 1 2624).filter (fun t => t.primeFactorsList.length = 7)
 
 private theorem count : a058933 (41 * 2 ^ 24) = 49 := by
-  have len : (41 * 2 ^ 24 : ℕ).primeFactorsList.length = 25 := by
-    change cardFactors (41 * 2 ^ 24) = 25
-    rw [cardFactors_mul (by decide) (by decide), cardFactors_apply_prime (by decide : Nat.Prime 41),
-      cardFactors_apply_prime_pow Nat.prime_two]
+  have len : (41 * 2 ^ 24 : ℕ).primeFactorsList.length = 25 := by simp
   unfold a058933
   rw [len]
   let scale : ℕ ↪ ℕ := ⟨fun t => 2 ^ 18 * t, fun _ _ h => Nat.eq_of_mul_eq_mul_left (by decide) h⟩
@@ -77,7 +74,7 @@ private theorem count : a058933 (41 * 2 ^ 24) = 49 := by
     · rintro ⟨⟨hn, hupper⟩, hlen⟩
       obtain ⟨t, ht, htmax, htlen, hnt⟩ :=
         strip_twos 18 n hn (by exact hupper) (by exact hlen)
-      exact ⟨t, ⟨⟨ht, htmax⟩, htlen⟩, hnt.symm⟩
+      tauto
     · rintro ⟨t, ⟨⟨ht, htmax⟩, htlen⟩, rfl⟩
       change (1 ≤ 262144 * t ∧ 262144 * t ≤ 687865856) ∧ cardFactors (2 ^ 18 * t) = 25
       refine ⟨by omega, ?_⟩

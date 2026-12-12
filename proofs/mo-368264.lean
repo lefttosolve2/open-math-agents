@@ -12,8 +12,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_368264.main := by
       Matrix.tail_cons, map_zero, sub_zero, map_neg, sub_neg_eq_add]
     have h : (X - C Complex.I) * (X + C Complex.I) = X ^ 2 + 1 := by
       have hc : C Complex.I ^ 2 = -1 := by rw [← C_pow, Complex.I_sq, C_neg, C_1]
-      linear_combination (-1 : ℂ[X]) * hc
-    linear_combination (-X : ℂ[X]) * h
+      grind
+    grind
   · intro h
     have hI : Complex.I ∈ IntermediateField.adjoin ℚ (Set.range ![0, Complex.I, -Complex.I]) :=
       IntermediateField.subset_adjoin _ _ ⟨1, rfl⟩
@@ -24,8 +24,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_368264.main := by
   · unfold OMA.S_mo_368264.IsResolvent
     simp only [MvPolynomial.aeval_X, Matrix.cons_val_one]
     apply le_antisymm
-    · exact IntermediateField.adjoin.mono _ _ _ (by
-        rintro _ rfl; exact ⟨1, rfl⟩)
+    · aesop
     · rw [IntermediateField.adjoin_le_iff]
       rintro _ ⟨i, rfl⟩
       have hI : Complex.I ∈ IntermediateField.adjoin ℚ {Complex.I} :=
@@ -38,4 +37,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_368264.main := by
     have := @h 1 (Equiv.swap 0 2) (by
       simp [OMA.S_mo_368264.conjValue, Equiv.swap_apply_of_ne_of_ne])
     have h2 := congrArg (fun s : Equiv.Perm (Fin 3) => s 0) this
-    simp [Equiv.swap_apply_left] at h2
+    tauto
