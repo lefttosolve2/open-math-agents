@@ -1,75 +1,11 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H3_R3
 import Mathlib
-/-! Six-prime abundance contradiction. Uses the structural reduction of @Tomabana
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1 (balance_q lower_kill far_step kk_le)
+/-! Six-prime abundance contradiction. Uses the structural reduction of 
 and the balance and leaf-weight lemmas of the merged ancestor reductions. -/
 namespace Hard257
 open Finset
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
-theorem balance_q {m K K' : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hK0 : 0 < K)
-    (E : (2 ^ m + 1) * K' * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * K * ∏ p ∈ P, p) :
-    (1 + 1 / (2 : ℚ) ^ m) * ((K' : ℚ) / K) * ∏ p ∈ P, (1 + 1 / (p : ℚ)) = 2 := by
-  have hpos : ∀ p ∈ P, 0 < p := fun p hp => (hP p hp).1.pos
-  have hKq : (0 : ℚ) < K := by exact_mod_cast hK0
-  have hY : (0 : ℚ) < ∏ p ∈ P, (p : ℚ) :=
-    Finset.prod_pos fun p hp => by exact_mod_cast hpos p hp
-  have hcast : ((2 : ℚ) ^ m + 1) * K' * ∏ p ∈ P, ((p : ℚ) + 1) =
-      2 ^ (m + 1) * K * ∏ p ∈ P, (p : ℚ) := by
-    have h := congrArg (Nat.cast : ℕ → ℚ) E
-    push_cast at h
-    exact h
-  have e : ∏ p ∈ P, (1 + 1 / (p : ℚ)) = (∏ p ∈ P, ((p : ℚ) + 1)) / ∏ p ∈ P, (p : ℚ) := by
-    rw [← Finset.prod_div_distrib]
-    refine Finset.prod_congr rfl fun p hp => ?_
-    have : (0 : ℚ) < p := by exact_mod_cast hpos p hp
-    field_simp
-  have h2 : (0 : ℚ) < (2 : ℚ) ^ m := by positivity
-  rw [e]
-  field_simp
-  rw [pow_succ] at hcast
-  linarith
-
-
-theorem lower_kill {m e z : ℕ} {P S : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hz : z.Prime)
-    (E : (2 ^ m + 1) * (1 + z ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * z ^ e * ∏ p ∈ P, p)
-    (hS : S ⊆ P) (h2 : (2 : ℚ) ≤ ∏ p ∈ S, (1 + 1 / (p : ℚ))) : False := by
-  have hb := balance_q hP (pow_pos hz.pos e) E
-  have hle : ∏ p ∈ S, (1 + 1 / (p : ℚ)) ≤ ∏ p ∈ P, (1 + 1 / (p : ℚ)) :=
-    Finset.prod_le_prod_of_subset_of_one_le hS (fun p _ => by positivity) (fun p _ _ => by
-      have : (0 : ℚ) ≤ 1 / (p : ℚ) := by positivity
-      linarith)
-  have ht : (0 : ℚ) < 1 / (2 : ℚ) ^ m := by positivity
-  have hzq : (0 : ℚ) < ((z ^ e : ℕ) : ℚ) := by exact_mod_cast pow_pos hz.pos e
-  have hK : (1 : ℚ) ≤ ((1 + z ^ e : ℕ) : ℚ) / ((z ^ e : ℕ) : ℚ) := by
-    rw [le_div_iff₀ hzq, Nat.cast_add, Nat.cast_one]
-    linarith
-  have hP2 : (2 : ℚ) ≤ ∏ p ∈ P, (1 + 1 / (p : ℚ)) := h2.trans hle
-  have h3 : (1 + 1 / (2 : ℚ) ^ m) * 1 ≤
-      (1 + 1 / (2 : ℚ) ^ m) * (((1 + z ^ e : ℕ) : ℚ) / ((z ^ e : ℕ) : ℚ)) :=
-    mul_le_mul_of_nonneg_left hK (by linarith)
-  have h4 : (1 + 1 / (2 : ℚ) ^ m) * (((1 + z ^ e : ℕ) : ℚ) / ((z ^ e : ℕ) : ℚ)) * 2 ≤
-      (1 + 1 / (2 : ℚ) ^ m) * (((1 + z ^ e : ℕ) : ℚ) / ((z ^ e : ℕ) : ℚ)) *
-        ∏ p ∈ P, (1 + 1 / (p : ℚ)) :=
-    mul_le_mul_of_nonneg_left hP2 (by positivity)
-  linarith
-
-
-theorem far_step {c N p : ℕ} {wp bc : ℚ} (hN : 2 ≤ N) (hNp : N ≤ p)
-    (hwp : wp ≤ ((p : ℚ) + 1) / ((p : ℚ) - 1))
-    (hw : (1 + 1 / (c : ℚ)) * (((N : ℚ) + 1) / ((N : ℚ) - 1)) ≤ bc) :
-    (1 + 1 / (c : ℚ)) * wp ≤ bc :=
-  (mul_le_mul_of_nonneg_left (hwp.trans (B_anti hN hNp)) (by positivity)).trans hw
-
-
-theorem kk_le {z e a b : ℕ} (ha : 1 ≤ a) (hz : a ≤ z) (he : b ≤ e) :
-    (((1 + z ^ e : ℕ) : ℚ) / ((z ^ e : ℕ) : ℚ)) ≤ ((1 + a ^ b : ℕ) : ℚ) / ((a ^ b : ℕ) : ℚ) := by
-  have hab : a ^ b ≤ z ^ e :=
-    (Nat.pow_le_pow_left hz b).trans (Nat.pow_le_pow_right (by omega) he)
-  have ha0 : 0 < a ^ b := pow_pos (by omega) b
-  have hab' : ((a ^ b : ℕ) : ℚ) ≤ ((z ^ e : ℕ) : ℚ) := by exact_mod_cast hab
-  have ha0' : (0 : ℚ) < ((a ^ b : ℕ) : ℚ) := by exact_mod_cast ha0
-  rw [div_le_div_iff₀ (lt_of_lt_of_le ha0' hab') ha0', Nat.cast_add, Nat.cast_add, Nat.cast_one]
-  linarith
-
 def B (p : ℕ) : ℚ := ((p:ℚ)+1)/((p:ℚ)-1)
 def A (p : ℕ) : ℚ := 1+1/(p:ℚ)
 def S : Finset ℕ := {3,5,7,13,79,631}
@@ -467,7 +403,6 @@ lemma z2_fiber {p : ℕ} (hp : p.Prime) (h : ∃ k, 1 ≤ k ∧ p+1=2^k*257^2) :
   rw [←mul_assoc,←pow_add,show k-2+2=k by omega]
   exact hEq
 
-
 def beta (p : ℕ) : ℚ :=
   if p = 3 then 121345213440/74772752265 else
   if p = 5 then 30336303360/24924250755 else
@@ -779,7 +714,6 @@ theorem contradiction {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime �
     (mul_nonneg hM0 (mul_nonneg hZ10 (mul_nonneg hZ20 hZ30))) (by positivity))
   norm_num [beta,B] at hfinal
 end Hard257
-
 
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (kernel_balance_one)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (simple_of_unique_repeated)

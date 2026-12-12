@@ -1,14 +1,10 @@
 import OMAStatements.S_oeis_a397551
 import Mathlib
+open OMA.S_oeis_a397551 (weightSum signedWeight subsets representations repeatedValues balancedSupports minimalSupports weightedSupports halfSize primitiveWeight)
 
 namespace PascalSubsetSums
 
 open Finset
-
-def weightSum (weight : ℕ → ℕ) (s : Finset ℕ) : ℕ := ∑ i ∈ s, weight i
-
-def signedWeight (weight : ℕ → ℕ) (a b : Finset ℕ) : ℤ :=
-  (weightSum weight a : ℤ) - weightSum weight b
 
 def search (weight : ℕ → ℕ) : ℕ → ℤ → Finset (Finset ℕ × Finset ℕ)
   | 0, d => if d=0 then {(∅,∅)} else ∅
@@ -127,14 +123,6 @@ namespace PascalSubsetSums
 
 open Finset
 
-def subsets (k : ℕ) : Finset (Finset ℕ) := (range k).powerset
-
-def representations (weight : ℕ → ℕ) (k s : ℕ) : Finset (Finset ℕ) :=
-  (subsets k).filter (fun a => weightSum weight a=s)
-
-def repeatedValues (weight : ℕ → ℕ) (k : ℕ) : Finset ℕ :=
-  ((subsets k).image (weightSum weight)).filter (fun s => 1 < (representations weight k s).card)
-
 theorem mem_repeatedValues (weight : ℕ → ℕ) (k s : ℕ) :
     s∈repeatedValues weight k ↔ ∃ a b : Finset ℕ, a⊆range k ∧ b⊆range k ∧
       a≠b ∧ weightSum weight a=s ∧ weightSum weight b=s := by
@@ -145,17 +133,6 @@ theorem mem_repeatedValues (weight : ℕ → ℕ) (k s : ℕ) :
     exact ⟨a,b,ha,hb,hne,hsa,hsb⟩
   · rintro ⟨a,b,ha,hb,hne,hsa,hsb⟩
     exact ⟨⟨a,ha,hsa⟩,a,⟨ha,hsa⟩,b,⟨hb,hsb⟩,hne⟩
-
-noncomputable def balancedSupports (weight : ℕ → ℕ) (k : ℕ) : Finset (Finset ℕ) := by
-  classical
-  exact (subsets k).filter fun s => ∃ a b : Finset ℕ,
-    a ∪ b=s ∧ a≠b ∧ Disjoint a b ∧ signedWeight weight a b=0
-
-def minimalSupports (supports : Finset (Finset ℕ)) : Finset (Finset ℕ) :=
-  supports.filter (fun s => (supports.filter (fun t => t ⊂ s)).card=0)
-
-def weightedSupports (k : ℕ) (supports : Finset (Finset ℕ)) : ℕ :=
-  ∑ s ∈ minimalSupports supports, 2^(k-s.card)
 
 def relationPairs (weight : ℕ → ℕ) (k : ℕ) : Finset (Finset ℕ × Finset ℕ) :=
   (search weight k 0).filter (fun ab => ab.1≠ab.2)
@@ -294,12 +271,7 @@ theorem balancedSupports_congr_on {a b : ℕ → ℕ} {k : ℕ} (h : ∀ j < k, 
     rw [← weightSum_congr_on hx h,← weightSum_congr_on hy h] at hd
     exact ⟨hs,x,y,rfl,hne,hdisj,hd⟩
 
-def halfSize (n : ℕ) : ℕ := (n-1)/2+1
-
 def a397551 (n : ℕ) : ℕ := (repeatedValues (n.choose ·) (halfSize n)).card
-
-noncomputable def primitiveWeight (n : ℕ) : ℕ :=
-  weightedSupports (halfSize n) (balancedSupports (n.choose ·) (halfSize n))
 
 private def row35 : List ℕ :=
   [1,35,595,6545,52360,324632,1623160,6724520,23535820,70607460,183579396,
@@ -331,7 +303,6 @@ theorem a397551_conjecture_false :
   have he := h 35 (by decide)
   rw [row35_counts.1,row35_counts.2] at he
   norm_num at he
-
 
 end PascalSubsetSums
 

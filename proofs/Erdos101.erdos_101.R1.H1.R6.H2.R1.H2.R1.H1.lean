@@ -1,7 +1,8 @@
 import OMAReductions.R_Erdos101_erdos_101_R1_H1_R6_H2_R1_H2_R1
+open OMA.R_Erdos101_erdos_101_R1 (four_lines_finite four_points line_through)
+open OMA.R_Erdos101_erdos_101_R1_H1_R6_H2_R1_H2_R1 (chart_injective)
 /-! Pullback of a polynomial under the two-pencil projective coordinate chart.
-Uses the two-centre construction of @bennybuoy (#73058, #67278),
-the affine frame of @Dolcruz (R4.H2.R2), and the private H2/H4 and #76474 chart proofs. -/
+the affine frame of  (R4.H2.R2), and the private H2/H4 and #76474 chart proofs. -/
 open EuclideanGeometry MvPolynomial
 open scoped Classical
 noncomputable section
@@ -76,47 +77,6 @@ end Chart
 
 namespace MarkedPencil
 noncomputable section
-lemma four_lines_finite (S : Finset ℝ²) :
-    (linesWithPointsFor 4 (S : Set ℝ²)).Finite := by
-  apply (S.finite_toSet.image2 (fun p q => line[ℝ, p, q]) S.finite_toSet).subset
-  rintro L ⟨⟨p, hp, q, hq, _, he⟩, _⟩
-  exact ⟨p, hp, q, hq, he⟩
-
-lemma four_points {S : Finset ℝ²} {L : AffineSubspace ℝ ℝ²}
-    (hL : L ∈ linesWithPointsFor 4 (S : Set ℝ²)) :
-    (S.filter (fun p => p ∈ L)).card = 4 := by
-  have he : ((S.filter (fun p => p ∈ L) : Finset ℝ²) : Set ℝ²) = (L : Set ℝ²) ∩ S := by
-    ext p
-    simp [and_comm]
-  rw [← Set.ncard_coe_finset, he]
-  exact hL.2
-
-lemma line_through {S : Finset ℝ²} {L : AffineSubspace ℝ ℝ²}
-    (hL : L ∈ linesWithPointsFor 4 (S : Set ℝ²)) {p q : ℝ²}
-    (hp : p ∈ L) (hq : q ∈ L) (hne : p ≠ q) : line[ℝ, p, q] = L := by
-  obtain ⟨⟨a, _, b, _, _, rfl⟩, _⟩ := hL
-  exact affineSpan_pair_eq_of_mem_of_mem_of_ne hp hq hne
-
-lemma chart_injective (g : ℝ² ≃ᵃ[ℝ] ℝ²) :
-    Set.InjOn (fun p : ℝ² =>
-      (WithLp.toLp 2 ![g p 0 / g p 1, (g p 0 - 1) / g p 1] : ℝ²))
-      {p | g p 1 ≠ 0} := by
-  intro p hp q hq he
-  change g p 1 ≠ 0 at hp
-  change g q 1 ≠ 0 at hq
-  have hx := congrArg (fun v : ℝ² => v 0) he
-  have hy := congrArg (fun v : ℝ² => v 1) he
-  change g p 0 / g p 1 = g q 0 / g q 1 at hx
-  change (g p 0 - 1) / g p 1 = (g q 0 - 1) / g q 1 at hy
-  rw [div_eq_div_iff hp hq] at hx hy
-  have hd : g p 1 = g q 1 := by linarith only [hx, hy]
-  apply g.injective
-  ext i
-  fin_cases i
-  · rw [hd] at hx
-    exact mul_right_cancel₀ hq hx
-  · exact hd
-
 def det (a b x : ℝ²) : ℝ := (b 0-a 0)*(x 1-a 1)-(b 1-a 1)*(x 0-a 0)
 
 lemma mem_iff (a b x : ℝ²) (hne : a ≠ b) : x ∈ line[ℝ,a,b] ↔ det a b x = 0 := by
@@ -189,7 +149,6 @@ theorem line_card_le_four {S : Finset ℝ²} (hcap : NonCollinearFor 5 (S : Set 
   apply hcap (T : Set ℝ²) (Finset.coe_subset.mpr (hTsub.trans (Finset.filter_subset ..)))
     T.finite_toSet (by simpa using hTcard)
   exact collinear_finset_of_subset_line fun p hp => (Finset.mem_filter.mp (hTsub hp)).2
-
 
 set_option maxHeartbeats 1000000 in
 lemma coords_eq {a b : ℝ²} (h0 : a 0 = b 0) (h1 : a 1 = b 1) : a = b := by
@@ -269,7 +228,6 @@ lemma exists_frame_affineEquiv {q1 q2 q3 : ℝ²}
       field_simp [hD]
       rw [this]
       ring
-
 
 lemma equiv_line (g : ℝ² ≃ᵃ[ℝ] ℝ²) (a b x : ℝ²) :
     g x ∈ line[ℝ,g a,g b] ↔ x ∈ line[ℝ,a,b] := by

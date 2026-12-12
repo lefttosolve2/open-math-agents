@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H2_R2_H2_R1_H4_R1
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (S_mem S_sq)
 /- References:
 Repository reduction Erdos1052.erdos_1052.R1.H2.R1.H1.R1 (2026), S_mem and S_sq.
 https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.lean
@@ -10,36 +11,6 @@ open Finset
 open scoped BigOperators
 
 namespace Erdos1052Residual13
-
-private theorem S_mem {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
-    (hK : ∀ c : ℕ, c.Prime → c ∣ K → c ∈ N)
-    (E : (2 ^ m + 1) * K' * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * K * ∏ p ∈ P, p)
-    {c : ℕ} (hc : c.Prime) (hc2 : c ≠ 2) (hcz : c ∉ N)
-    (hd : c ∣ (2 ^ m + 1) * K' * ∏ p ∈ P, (p + 1)) : c ∈ P := by
-  rw [E] at hd
-  rcases (Nat.Prime.dvd_mul hc).mp hd with h | h
-  · rcases (Nat.Prime.dvd_mul hc).mp h with h | h
-    · exact absurd ((Nat.prime_dvd_prime_iff_eq hc Nat.prime_two).mp (hc.dvd_of_dvd_pow h)) hc2
-    · exact absurd (hK c hc h) hcz
-  · obtain ⟨p, hp, hcp⟩ := (Prime.dvd_finsetProd_iff hc.prime _).mp h
-    rwa [(Nat.prime_dvd_prime_iff_eq hc (hP p hp).1).mp hcp]
-
-private theorem S_sq {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
-    (hK : ∀ c : ℕ, c.Prime → c ∣ K → c ∈ N)
-    (E : (2 ^ m + 1) * K' * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * K * ∏ p ∈ P, p)
-    {c : ℕ} (hc : c.Prime) (hc2 : c ≠ 2) (hcz : c ∉ N) :
-    ¬ c * c ∣ (2 ^ m + 1) * K' * ∏ p ∈ P, (p + 1) := by
-  intro hd
-  have hcP : c ∈ P := S_mem hP hK E hc hc2 hcz ((dvd_mul_right c c).trans hd)
-  rw [E, ← Finset.mul_prod_erase P (fun p => p) hcP, mul_left_comm] at hd
-  have h1 : c ∣ 2 ^ (m + 1) * K * ∏ p ∈ P.erase c, p := Nat.dvd_of_mul_dvd_mul_left hc.pos hd
-  rcases (Nat.Prime.dvd_mul hc).mp h1 with h | h
-  · rcases (Nat.Prime.dvd_mul hc).mp h with h | h
-    · exact absurd ((Nat.prime_dvd_prime_iff_eq hc Nat.prime_two).mp (hc.dvd_of_dvd_pow h)) hc2
-    · exact absurd (hK c hc h) hcz
-  · obtain ⟨p, hp, hcp⟩ := (Prime.dvd_finsetProd_iff hc.prime _).mp h
-    have := (Nat.prime_dvd_prime_iff_eq hc (hP p (Finset.mem_of_mem_erase hp)).1).mp hcp
-    exact (Finset.ne_of_mem_erase hp) this.symm
 
 -- Each prime outside L is assigned a divisor in U, and no divisor is used twice.
 private theorem forest_weight {U L : Finset ℕ} (w : ℕ → ℚ) (f : ℕ → ℕ)

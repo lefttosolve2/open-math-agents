@@ -1,24 +1,13 @@
 import OMAReductions.R_oeis_a269424_R1
+open OMA.S_oeis_a269424 (InClass Adjacent RecordEnding)
 
 /-! Proof of oeis-a269424.R1.H1: there are infinitely many record gaps between consecutive primes
-`≡ 1 (mod 8)`. This is the merged proof of oeis-a269513.R1.H1 (credit: @58trgrgy2s-oss), whose
 statement is the same with the class `≡ 5 (mod 8)`, with the residue changed to `1` and the base
 class prime changed to `17`. Gaps between consecutive class primes are unbounded (`n! + 2, ..., n! + n`
 are composite and Dirichlet gives class primes past any bound); for any `N`, the adjacent pair with
 gap `> N` whose upper endpoint is least is a record, and its endpoint exceeds `N`. -/
 
 namespace OMA.P_oeis_a269424_R1_H1
-
-def InClass (p : ℕ) : Prop :=
-  p.Prime ∧ p % 8 = 1
-
-def Adjacent (p q : ℕ) : Prop :=
-  InClass p ∧ InClass q ∧ p < q ∧
-    ∀ r : ℕ, p < r → r < q → ¬ InClass r
-
-def RecordEnding (q : ℕ) : Prop :=
-  ∃ p, Adjacent p q ∧
-    ∀ u v : ℕ, v < q → Adjacent u v → v - u < q - p
 
 lemma exists_class_gt (n : ℕ) : ∃ p, n < p ∧ InClass p := by
   have hu : IsUnit (1 : ZMod 8) := by decide

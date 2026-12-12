@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_186004
+open OMA.S_mo_186004 (planeTop planeSigma Ambient projectedDist uniformKernel tail)
 
 /-! A trace bound on the orthogonal complement, followed by invariant averaging and Markov’s inequality. -/
 
@@ -20,15 +21,6 @@ section
 namespace FelixProj
 open MeasureTheory
 noncomputable section
-
-/-- The usual gap topology, induced by the operator norm on orthogonal projectors. -/
-def planeTop (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] :
-    TopologicalSpace (Submodule ℝ E) :=
-  TopologicalSpace.induced (fun K : Submodule ℝ E => (K.starProjection : E →L[ℝ] E)) inferInstance
-
-/-- Borel sets of the space of subspaces. -/
-def planeSigma (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] :
-    MeasurableSpace (Submodule ℝ E) := @borel _ (planeTop E)
 
 end
 end FelixProj
@@ -345,23 +337,7 @@ namespace FelixProj
 open MeasureTheory Module Filter
 open scoped InnerProductSpace Topology
 noncomputable section
-abbrev Ambient (n : ℕ) := EuclideanSpace ℝ (Fin n)
 local instance {n : ℕ} : MeasurableSpace (Submodule ℝ (Ambient n)) := planeSigma (Ambient n)
-
-/-- Actual distance from zero to the image of the affine plane x+L under
-orthogonal projection onto the complement of K. K is the kernel. -/
-def projectedDist {n : ℕ} (L K : Submodule ℝ (Ambient n)) (x : Ambient n) : ℝ :=
-  sInf (Set.range (fun l : L => ‖Kᗮ.orthogonalProjectionOnto (x + (l : Ambient n))‖))
-
-/-- Haar-uniformity on the Grassmannian of k-planes: fixed dimension and
-invariance in law under every ambient real orthogonal transformation. -/
-def uniformKernel {n : ℕ} (μ : Measure (Submodule ℝ (Ambient n))) (k : ℕ) : Prop :=
-  (∀ᵐ (K : Submodule ℝ (Ambient n)) ∂μ, finrank ℝ K = k) ∧
-  ∀ g : Ambient n ≃ₗᵢ[ℝ] Ambient n,
-    Measure.map (fun K : Submodule ℝ (Ambient n) => K.map g.toLinearEquiv.toLinearMap) μ = μ
-
-def tail {n : ℕ} (μ : Measure (Submodule ℝ (Ambient n))) (L : Submodule ℝ (Ambient n))
-    (x : Ambient n) (t : ℝ) : ℝ := μ.real {K | projectedDist L K x ≤ t}
 
 /-- All affine dimensions and codimensions, followed by the polynomial tail
 asked for when both dimensions are O(sqrt n). -/
