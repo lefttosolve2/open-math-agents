@@ -41,9 +41,7 @@ private lemma first_step (s : ℕ) :
     have e := Nat.add_one_mul_choose_eq ((s+1)*n+s) n
     have he : (s+1)*n+s+1 = (s+1)*(n+1) := by ring
     rw [he] at e
-    have he' : (s+1)*Nat.choose ((s+1)*n+s) n = Nat.choose ((s+1)*(n+1)) (n+1) := by
-      apply Nat.mul_right_cancel (m := n+1) (by omega)
-      simpa [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm] using e
+    have he' : (s+1)*Nat.choose ((s+1)*n+s) n = Nat.choose ((s+1)*(n+1)) (n+1) := by nlinarith
     exact_mod_cast he'.symm
 
 noncomputable def Ran (s : ℕ) : ℕ → PowerSeries ℚ
@@ -87,13 +85,13 @@ private lemma ran_one_coeff (s n : ℕ) : coeff n (Ran s 1) = fussCatalan (s+1) 
   simp only [Ran, map_sub, coeff_C_mul, Bino, coeff_mk, Nat.add_zero,
     fussCatalan, binomialMoment, Nat.cast_add, Nat.cast_one, add_sub_cancel_right]
   have e := Nat.choose_mul_succ_eq ((s+1)*n) n
-  have hh : (s+1)*n+1-n = s*n+1 := by rw [Nat.add_mul, one_mul]; omega
+  have hh : (s+1)*n+1-n = s*n+1 := by grind
   rw [hh] at e
   have h : (Nat.choose ((s+1)*n) n : ℚ) * (((s : ℚ)+1)*n+1) =
       Nat.choose ((s+1)*n+1) n * ((s : ℚ)*n+1) := by exact_mod_cast e
   have hn : (s : ℚ)*n+1 ≠ 0 := by positivity
   apply (eq_div_iff hn).2
-  linear_combination (s : ℚ)*h
+  grind
 
 private lemma reciprocal (s : ℕ) :
     (Bino s 0)⁻¹ = C (s+1 : ℚ) * (Ran s 1)⁻¹ - C (s : ℚ) := by
@@ -126,7 +124,7 @@ private lemma toe_det (a : ℕ → ℚ) (a0 : a 0 = 1) (n : ℕ) : (toe a n).det
   · simp [toe, a0]
   · intro i j hij
     change (if j.val ≤ i.val then a (i.val-j.val) else 0) = 0
-    exact if_neg (not_le.mpr (show i.val < j.val from hij))
+    simp_all
 
 private lemma finite_prefix {N : ℕ} (i : Fin N) (f : ℕ → ℚ) :
     (∑ l : Fin N, if l.val ≤ i.val then f l.val else 0) =
@@ -157,10 +155,8 @@ private lemma toe_hankel {a g : ℕ → ℚ} (g0 : g 0 = 1)
       intro l hl
       have hl' := Finset.mem_range.mp hl
       simp only [Nat.add_sub_cancel]
-      rw [show i.val+j.val-(i.val-l)=l+j.val by omega]
-    · apply Finset.sum_congr rfl
-      intro l _
-      congr 2 <;> omega
+      grind
+    · grind
 
 private lemma reduced_det (g : ℕ → ℚ) (n : ℕ) :
     (reduced g n).det = (Matrix.of fun i j : Fin n => -g (i.val+j.val+2)).det := by
@@ -177,8 +173,8 @@ private lemma normalize_hankel (A : PowerSeries ℚ) (hA : constantCoeff A = 1) 
       (Matrix.of fun i j : Fin n => -coeff (i.val+j.val+2) A⁻¹).det := by
   let a := fun i => coeff i A
   let g := fun i => coeff i A⁻¹
-  have a0 : a 0 = 1 := by simpa [a, coeff_zero_eq_constantCoeff_apply] using hA
-  have g0 : g 0 = 1 := by simp [g, coeff_zero_eq_constantCoeff_apply, hA]
+  have a0 : a 0 = 1 := by aesop
+  have g0 : g 0 = 1 := by aesop
   have h := toe_hankel (a := a) g0 (fun m hm => by
     have hc := congrArg (coeff m) (PowerSeries.inv_mul_cancel A (by rw [hA]; decide))
     rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, coeff_one, if_neg (by omega)] at hc

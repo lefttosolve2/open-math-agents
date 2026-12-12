@@ -27,14 +27,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_401903.main := by
       apply (cancel_mono e.hom).mp
       apply biproduct.hom_ext
       intro i
-      simpa [Category.assoc] using H i
+      simp_all
     obtain ⟨i, hi⟩ := he
     letI : Simple ((S ∘ s) i) := (hS (s i)).1
     let r := p ≫ e.hom ≫ biproduct.π (S ∘ s) i
     letI : IsIso r := isIso_of_hom_simple hi
     refine ⟨e.hom ≫ biproduct.π (S ∘ s) i ≫ inv r, ?_⟩
     calc
-      _ = r ≫ inv r := by dsimp [r]; simp only [Category.assoc]
+      _ = r ≫ inv r := by grind
       _ = _ := IsIso.hom_inv_id r
   have hsimple (X : C) (hX : Simple X) :
       j.hom.app X ≫ (doubleDual C).map (j.hom.app X) = γ.iso.hom.app X := by
@@ -50,8 +50,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_401903.main := by
     have hp : p ≠ 0 := by
       intro H
       have H' := congrArg (fun f => f ≫ (J.inv ▷ D)) H
-      have hz : ExactPairing.coevaluation X D = 0 := by
-        simpa [p, Category.assoc, ← comp_whiskerRight] using H'
+      have hz : ExactPairing.coevaluation X D = 0 := by aesop
       have h := ExactPairing.evaluation_coevaluation X D
       rw [hz] at h
       simp at h
@@ -102,12 +101,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_401903.main := by
       rw [had]
       change ExactPairing.coevaluation X D ≫ ((d • J.hom) ▷ D) ≫ ev =
         d • (ExactPairing.coevaluation X D ≫ (J.hom ▷ D) ≫ ev)
-      rw [MonoidalLinear.smul_whiskerRight, Linear.smul_comp, Linear.comp_smul]
+      simp
     have h2 : d • traceFromDoubleDual a.inv = traceFromDoubleDual J.inv := by
       rw [← hda]
       change d • (ExactPairing.coevaluation D Q ≫ (D ◁ a.inv) ≫ ExactPairing.evaluation X D) =
         ExactPairing.coevaluation D Q ≫ (D ◁ (d • a.inv)) ≫ ExactPairing.evaluation X D
-      rw [MonoidalLinear.whiskerLeft_smul, Linear.smul_comp, Linear.comp_smul]
+      simp
     have hdd : d * d = 1 := by
       apply smul_left_injective k hn
       change (d * d) • traceToDoubleDual J.hom = (1 : k) • traceToDoubleDual J.hom

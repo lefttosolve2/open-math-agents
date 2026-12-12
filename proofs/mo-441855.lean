@@ -7,14 +7,14 @@ private theorem good : Sol F := by
   · apply ContDiffOn.smul (f := fun p : V × V => ‖p.2‖⁻¹) _ contDiff_snd.contDiffOn
     apply ContDiffOn.inv (f := fun p : V × V => ‖p.2‖)
     · exact contDiff_snd.contDiffOn.norm ℝ (fun x hx => hx)
-    · exact fun x hx => norm_ne_zero_iff.mpr hx
+    · simp
   · intro c d hd
     simp [F, norm_smul, Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _), hd]
 theorem OMA.solution : type_of% @OMA.S_mo_441855.main := by
   refine ⟨F, fun p => -F p, good, ⟨good.1.neg, ?_⟩, ?_⟩
   · intro c d hd
     obtain ⟨a,b,e⟩ := good.2 c d hd
-    exact ⟨by simpa using a, by simp [b], fun R hr => by simp [e R hr]⟩
+    simp_all
   · rintro ⟨h,hh⟩
     let d : V := EuclideanSpace.single 2 1
     have hd : ‖d‖ = 1 := by simp [d]
@@ -34,6 +34,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_441855.main := by
     have hz : (u : M) 0 1 = 0 := by
       change -((u : M) 0 1 * Complex.I) = Complex.I * (u : M) 0 1 at hc'
       apply (mul_eq_zero.mp (show (u : M) 0 1 * Complex.I = 0 by linear_combination -hc' / 2)).resolve_right Complex.I_ne_zero
-    have hz' : (u : M) 0 0 = 0 := by linear_combination he' / 2
+    have hz' : (u : M) 0 0 = 0 := by grind
     have hu := congrArg (fun m : M => m 0 0) (Unitary.coe_mul_star_self u)
     simp [Matrix.mul_apply, Fin.sum_univ_two, hz, hz'] at hu

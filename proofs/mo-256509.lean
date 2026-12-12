@@ -24,7 +24,7 @@ lemma scan_sound {L R : Type*} [Fintype L] [Fintype R] [DecidableEq L] [Decidabl
   · calc
       _ ≤ ((univ.powersetCard t).image (commonRight g)).card := card_filter_le _ _
       _ ≤ (univ.powersetCard t : Finset (Finset L)).card := card_image_le
-      _ = _ := by simp [card_powersetCard]
+      _ = _ := by simp
   · intro B h
     obtain ⟨_,hr,hk⟩ := mem_filter.mp h
     obtain ⟨A,hA,hn⟩ := exists_subset_card_eq hk
@@ -111,8 +111,7 @@ lemma plant_success (k m r n b t : ℕ) (p : I) (rows : (Fin b × Fin t) ↪ Fin
   let : IsProbabilityMeasure (blockLaw b n t p) := by unfold blockLaw; infer_instance
   refine measureReal_mono ?_ (measure_ne_top _ _)
   intro z hz
-  have win : ¬∀ i, z i ∉ cleanBlock n t := by
-    simpa only [anyClean,Set.mem_compl_iff,Set.mem_univ_pi] using hz
+  have win : ¬∀ i, z i ∉ cleanBlock n t := by tauto
   obtain ⟨i,hi⟩ := Classical.not_forall.mp win
   have h := Classical.not_not.mp hi
   apply clean_seed rows z (fill z) i
@@ -123,14 +122,7 @@ lemma required_columns {N : ℕ} (B : Finset (Fin N)) (p : I) :
       {v | ∀ j ∈ B, v j=true} = (p:ℝ)^B.card := by
   classical
   let S : Fin N → Set Bool := fun j => if j ∈ B then {true} else Set.univ
-  have eq : {v | ∀ j ∈ B, v j=true} = Set.univ.pi S := by
-    ext v
-    simp only [Set.mem_ofPred_eq,Set.mem_univ_pi]
-    constructor
-    · intro h j
-      by_cases z : j ∈ B <;> simp [S,z,h]
-    · intro h j hj
-      simpa [S,hj] using h j
+  have eq : {v | ∀ j ∈ B, v j=true} = Set.univ.pi S := by grind
   rw [eq,real_pi]
   have mass (j : Fin N) : (bernoulliMeasure true false p).real (S j)=if j∈B then (p:ℝ) else 1 := by
     by_cases hj : j∈B <;> simp [S,hj]
@@ -140,16 +132,7 @@ lemma rectangle_mass {M N : ℕ} (A : Finset (Fin M)) (B : Finset (Fin N)) (p : 
     (background M N p).real {g | completeOn g A B}=(p:ℝ)^(A.card*B.card) := by
   classical
   let S : Fin M → Set (Fin N → Bool) := fun i => if i∈A then {v | ∀ j∈B, v j=true} else Set.univ
-  have eq : {g | completeOn g A B}=Set.univ.pi S := by
-    ext g
-    simp only [Set.mem_ofPred_eq,Set.mem_univ_pi,completeOn]
-    constructor
-    · intro h i
-      by_cases hi : i∈A
-      · simpa [S,hi] using h i hi
-      · simp [S,hi]
-    · intro h i hi
-      simpa [S,hi] using h i
+  have eq : {g | completeOn g A B}=Set.univ.pi S := by aesop
   rw [eq,background,real_pi]
   have mass (i : Fin M) : (Measure.pi (fun _ : Fin N => bernoulliMeasure true false p)).real (S i)
       = if i∈A then (p:ℝ)^B.card else 1 := by
@@ -169,8 +152,8 @@ theorem false_positive (M N k r : ℕ) (p : I) :
       ⊆ ⋃ ab ∈ rows ×ˢ cols, event ab := by
     rintro g ⟨A,B,hA,hB,h⟩
     refine Set.mem_iUnion.mpr ⟨(A,B),Set.mem_iUnion.mpr ⟨mem_product.mpr ⟨?_,?_⟩,h⟩⟩
-    · exact mem_powersetCard.mpr ⟨subset_univ _,hA⟩
-    · exact mem_powersetCard.mpr ⟨subset_univ _,hB⟩
+    · grind
+    · grind
   calc
     _ ≤ μ.real (⋃ ab ∈ rows ×ˢ cols, event ab) := measureReal_mono sub (measure_ne_top _ _)
     _ ≤ ∑ ab ∈ rows ×ˢ cols, μ.real (event ab) := measureReal_biUnion_finset_le _ _
@@ -179,7 +162,7 @@ theorem false_positive (M N k r : ℕ) (p : I) :
       rintro ⟨A,B⟩ h
       obtain ⟨hA,hB⟩ := mem_product.mp h
       exact (rectangle_mass A B p).trans (by rw [(mem_powersetCard.mp hA).2,(mem_powersetCard.mp hB).2])
-    _ = _ := by simp [rows,cols,card_powersetCard,mul_assoc]
+    _ = _ := by aesop
 
 
 theorem exhaustive_iff (M N k r t : ℕ) (ht : t≤k) (g : OMA.S_mo_256509.Graph (Fin M) (Fin N))
@@ -247,7 +230,7 @@ theorem expected_checks (M N t r : ℕ) (p : I) : (∫ g, (checks g t r:ℝ) ∂
       rw [integral_finsetSum _ (fun B _ => integr S B)]
       apply sum_congr rfl
       intro B hB
-      rw [val,(mem_powersetCard.mp hS).2,(mem_powersetCard.mp hB).2]
+      grind
     _ = _ := by simp [rows,cols,card_powersetCard,mul_assoc]
 
 
@@ -263,17 +246,14 @@ lemma planted_rectangle_mass {M N : ℕ} (P A : Finset (Fin M)) (Q B : Finset (F
     by_cases hi : i∈P
     · simp only [wanted,if_pos hi,withPlant,hi,true_and,mem_sdiff]
       constructor
-      · intro h j hj; simpa [hj.2] using h j hj.1
-      · intro h j hj; by_cases hQ : j∈Q <;> simp [hQ,h,hj]
+      · grind
+      · grind
     · simp [wanted,hi,withPlant]
   have eq : {g | completeOn (withPlant g P Q) A B}=Set.univ.pi S := by
     ext g
     simp only [Set.mem_ofPred_eq,Set.mem_univ_pi,completeOn]
     constructor
-    · intro h i
-      by_cases hi : i∈A
-      · simpa [S,hi] using (point g i).mp (h i hi)
-      · simp [S,hi]
+    · aesop
     · intro h i hi
       apply (point g i).mpr
       simpa [S,hi] using h i

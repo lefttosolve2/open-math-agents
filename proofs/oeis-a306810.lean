@@ -63,8 +63,8 @@ lemma key (n : ℕ) : A 6 n - 2 * A 3 n + A 0 n = (-1) ^ n := by
     intro k _
     have h := bd k
     split_ifs at h ⊢ with hk
-    · subst hk; simp only [Nat.choose_zero_right, Nat.cast_one, pow_zero]; linear_combination h
-    · linear_combination (n.choose k : ℤ) * (-1) ^ k * h
+    · grind
+    · grind
   rw [sum_congr rfl this, sum_ite_eq']
   simp
 

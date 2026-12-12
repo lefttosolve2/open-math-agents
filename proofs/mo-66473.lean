@@ -20,24 +20,20 @@ theorem OMA.solution : type_of% @OMA.S_mo_66473.main := by
       exact ⟨b - a, by rw [map_sub] <;> abel⟩
   have key (x y : (d2 G A).ker) :
       proj x = proj y ↔ row G A x.val = row G A y.val := by
-    have hk (z : (d2 G A).ker) : proj z = 0 ↔ z ∈ (cob G A).range := by
-      exact QuotientAddGroup.eq_zero_iff z
+    have hk (z : (d2 G A).ker) : proj z = 0 ↔ z ∈ (cob G A).range := by aesop
     constructor
     · intro h
-      have hz : proj (y - x) = 0 := by rw [map_sub, h, sub_self]
+      have hz : proj (y - x) = 0 := by grind
       obtain ⟨a, ha⟩ := (hk _).mp hz
       have hd : d1 G A a = y.val - x.val := congrArg Subtype.val ha
       have he : x.val + d1 G A a = y.val := by rw [hd] <;> abel
-      exact (shift x.val a).symm.trans (congrArg (row G A) he)
+      grind
     · intro h
       have hy : y.val ∈ row G A x.val := by
         rw [h, memRow]
         exact ⟨0, by simp⟩
       obtain ⟨a, ha⟩ := (memRow _ _).mp hy
-      have he : cob G A a = y - x := by
-        apply Subtype.ext
-        change d1 G A a = y.val - x.val
-        rw [← ha] <;> abel
+      have he : cob G A a = y - x := by aesop
       have hz := (hk (y - x)).2 ⟨a, he⟩
       rw [map_sub, sub_eq_zero] at hz
       exact hz.symm
@@ -61,7 +57,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_66473.main := by
       obtain ⟨x, rfl⟩ := onto u
       obtain ⟨y, rfl⟩ := onto v
       intro h
-      exact (key x y).2 (congrArg Subtype.val h)
+      grind
     · rintro ⟨s, hs⟩
       obtain ⟨c, hc, rfl⟩ := (memRows s).1 hs
       let z : (d2 G A).ker := ⟨c, hc⟩

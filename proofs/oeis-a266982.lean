@@ -34,10 +34,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a266982.main := by
         symm; apply Nat.eq_sqrt'.2; constructor
         · by_cases hz : t = 0
           · simp [hz]
-          · have : t ^ 2 + 2 ≤ n := by nlinarith [show 1 ≤ t by omega]
-            omega
-        · have : 0 < (t + 1) ^ 2 := by positivity
-          dsimp [j] at hj; omega
+          · grind
+        · grind
       rw [hs, rb, if_pos (by omega : (j : ℤ) = 0 ∨ (j : ℤ) = 1)]
       by_cases ho : (t + 1) % 2 = 1 <;> simp [ho] <;> omega
     · have hs : (n - 2).sqrt = t + 1 := Eq.symm (Nat.eq_sqrt'.2 (by omega))
@@ -62,15 +60,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a266982.main := by
     rw [← sum_filter, hr]; simp
   have hsp : U.card + L.card + D.card = P.card := by
     simp only [U, L, D, card_eq_sum_ones, sum_filter, ← sum_add_distrib]
-    exact sum_congr rfl fun _ _ => by split_ifs <;> omega
-  have hsw : U.card = L.card := card_equiv (Equiv.prodComm ℕ ℕ) fun ⟨_, _⟩ => by
-    simp [U, L, P, Nat.mul_comm, and_comm, and_assoc, and_left_comm]
+    grind
+  have hsw : U.card = L.card := card_equiv (Equiv.prodComm ℕ ℕ) fun ⟨_, _⟩ => by grind
   have hdg : D.card = m.sqrt := by
     rw [show m.sqrt = (Ioc 0 m.sqrt).card by simp]
     refine card_bij' (fun x _ => x.1) (fun i _ => (i, i)) ?_ ?_ ?_ ?_
     · rintro ⟨i, j⟩ h; simp only [D, P, mem_filter, mem_product, mem_Ioc] at h ⊢; obtain ⟨⟨⟨⟨a, _⟩, _⟩, b⟩, rfl⟩ := h; exact ⟨a, Nat.le_sqrt.2 b⟩
     · intro i h; obtain ⟨a, b⟩ := mem_Ioc.1 h; simp [D, P, a, b.trans (Nat.sqrt_le_self m), Nat.le_sqrt.1 b]
-    · exact fun x h => Prod.ext rfl (mem_filter.1 h).2
+    · grind
     · intros; rfl
   change (∑ i ∈ Ioc 0 m, m / i) % 2 = m.sqrt % 2
   omega

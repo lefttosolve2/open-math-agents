@@ -17,7 +17,7 @@ theorem boxes_completary {ι U : Type} (R : Set (ι → U)) :
       refine ⟨fun i => decide (x i ∈ B i), x, hx, fun i => ?_⟩
       by_cases hb : x i ∈ B i
       · simpa [hb]
-      · simpa [hb] using (h i).resolve_right hb
+      · grind
     · rintro ⟨c, x, hx, h⟩
       refine ⟨x, hx, fun i => ?_⟩
       change x i ∈ A i ∨ x i ∈ B i
@@ -53,11 +53,11 @@ theorem pair_in_upgrade :
     have h0 : 0 ∈ Y (some j) := by
       have hle : Filter.principal ({0} : Set ℕ) ≤ Filter.principal (Y (some j)) :=
         le_sup_left.trans (hY (some j))
-      exact (Filter.principal_mono.mp hle) (Set.mem_singleton 0)
+      tauto
     have h1 : 1 ∈ Y (some j) := by
       have hle : Filter.principal ({1} : Set ℕ) ≤ Filter.principal (Y (some j)) :=
         le_sup_right.trans (hY (some j))
-      exact (Filter.principal_mono.mp hle) (Set.mem_singleton 1)
+      tauto
     by_cases hj : j = n + 1
     · simpa [x, hj] using h1
     · simpa [x, hj] using h0
@@ -87,10 +87,7 @@ theorem no_selection (c : Option ℕ → Bool) :
   have hEq : x (some k) = y (some k) :=
     (Set.mem_singleton_iff.mp (hx (some k))).trans
       (Set.mem_singleton_iff.mp (hy (some k))).symm
-  have hkl : k = l := by
-    by_contra hne
-    rw [hk k, hl k, if_pos rfl, if_neg hne] at hEq
-    exact Nat.one_ne_zero hEq
+  have hkl : k = l := by grind
   subst l
   exact (Nat.not_lt_of_ge (hy none)) hyl
 
