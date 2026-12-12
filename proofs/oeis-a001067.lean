@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a001067
-import Mathlib.Tactic
+
+-- Bernoulli table and recurrence adapted from the upstream proof
+-- https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a001067.lean
 
 open OMA.S_oeis_a001067
 
@@ -20,14 +22,10 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a001067.main) := by
       intro k hk
       have hk' := Finset.mem_range.mp hk
       rw [ih k hk' (hk'.trans hn)]
-  have numerator : absNumerator 10 = 174611 := by
-    rw [absNumerator, show (2 : ℕ) * 10 = 20 by decide,
-      bernoulli_eq_bernoulli'_of_ne_one (by decide), bern 20 (by decide)]
-    decide +kernel
   intro claim
-  have alternative := claim 10 (by decide)
-  rw [numerator] at alternative
-  rcases alternative with one | prime
-  · omega
-  · have := prime.eq_one_or_self_of_dvd 283 (show 283 ∣ 174611 from ⟨617, rfl⟩)
-    omega
+  specialize claim 10 (by decide)
+  rw [absNumerator, show (2 : ℕ) * 10 = 20 by decide,
+    bernoulli_eq_bernoulli'_of_ne_one (by decide), bern 20 (by decide)] at claim
+  -- The numerator is 174611 = 283 * 617.
+  rw [show (bernoulliTable 20 / (2 * ↑(10 : ℕ))).num.natAbs = 174611 by decide +kernel] at claim
+  norm_num at claim
