@@ -9,7 +9,8 @@ Source: https://oeis.org/A393032
 We certify six representations for the small block and one prefix per
 integer in the first window by kernel reduction. A larger fourth-power
 window would propagate this through 10²⁴. Beyond that point a putative
-counterexample forces a large set of missing prefixes.
+counterexample forces a large set of missing prefixes. We bound
+the collisions between square and cube sums using divisor counts.
 -/
 
 namespace OMA.R_oeis_a393032_R1_H2_R2
@@ -23,9 +24,9 @@ def H1 : Prop :=
 /-- A quantitative exceptional-set estimate for the same prefix problem.
 No restriction is placed on the locations of the missing integers. -/
 def H2 : Prop :=
-  ∀ t : ℕ, 1250 ≤ t → (∃ k : ℕ, t = 2^k) →
-    Set.ncard {r : ℕ | r ≤ (8*t)^6 ∧
-      ¬ ∃ L, Rep r L ∧ ∀ a ∈ L, 4 ≤ a.2} ≤ 13 * t^4
+  ∀ t : ℕ, 51 ≤ t →
+    Set.ncard {r : ℕ | r ≤ (t+1)^14 ∧
+      ¬ ∃ L, Rep r L ∧ ∀ a ∈ L, 4 ≤ a.2} ≤ t^11 / 61
 
 /-- Attaching a new term preserves the normalization when the first base
 is one. The singleton case must be excluded before appending. -/
@@ -317,7 +318,7 @@ lemma certified : (
       let S := ((F (min i 64) 17 &&& ((1 <<< 257156)-1)) <<< ((i+2)^2)) &&& ((1 <<< 257156)-1)
       prev h ||| (if h = 0 then S else S &&& prev (h-1)))
   have verified : ((F 64 17) >>> 234656 = (1 <<< 12265345) - 1) ∧
-      ((T 506 5 ||| (1 <<< 3135) ||| (1 <<< 3199)) >>> 2880 = (1 <<< 254276) - 1) := by
+      ((T 59 5 ||| (1 <<< 3135) ||| (1 <<< 3199)) >>> 2880 = (1 <<< 254276) - 1) := by
     unfold T F
     decide +kernel
   have hF := prefix_bits F (fun _ => rfl) (fun _ => rfl) (fun _ _ => rfl)
@@ -329,7 +330,7 @@ lemma certified : (
       decide_eq_true_eq, decide_eq_true_eq] at ht
     rcases ht with (ht|ht)|ht
     · obtain ⟨s,hs,hb⟩ := square_bits F T (fun i => hF i 17 le_rfl) (fun _ => rfl)
-        (fun _ _ => rfl) 506 5 n ht
+        (fun _ _ => rfl) 59 5 n ht
       exact six_of_finset s hs (fun a ha => (hb a ha).2)
     · exact special n (Or.inl ht.symm)
     · exact special n (Or.inr ht.symm)
@@ -589,15 +590,263 @@ theorem forced_holes (t n : ℕ) (ht : 1250 ≤ t) (htp : ∃ k : ℕ, t = 2^k)
   exact hcnt.trans ((Set.ncard_union_le _ _).trans
     (Nat.add_le_add_left ((Set.ncard_image_le hf).trans hA.le) _))
 
+/- A fully numerical form of the elementary divisor estimate. -/
+set_option maxHeartbeats 1800000 in
+lemma divisors_four (m : ℕ) (hm : m ≠ 0) :
+    m.divisors.card ^ 4 ≤ 12 ^ 4 * m := by
+  let C := fun p : ℕ => if p = 2 then 41 else if p = 3 then 10 else if p = 5 then 4
+    else if p = 7 then 3 else if p = 11 ∨ p = 13 then 2 else 1
+  have one (p : ℕ) : 1 ≤ C p := by unfold C; split_ifs <;> decide
+  have many : ∀ p : Fin 16, p.val.Prime → ∀ k : Fin 6, (k.val+1)^4 ≤ C p.val * p.val^k.val := by
+    unfold C
+    decide +kernel
+  have bound (p : ℕ) (hp : p.Prime) (k : ℕ) : (k+1)^4 ≤ C p * p^k := by
+    induction k with
+    | zero => simpa using one p
+    | succ k ih =>
+      by_cases h : k < 5
+      · by_cases hs : p < 16
+        · exact many ⟨p,hs⟩ hp ⟨k+1,by omega⟩
+        · have hinc : (k+1+1)^4 ≤ 16 * (k+1)^4 := by
+            have hh := Nat.pow_le_pow_left (show k+1+1 ≤ 2*(k+1) by omega) 4
+            rwa [mul_pow] at hh
+          rw [pow_succ p k, ← mul_assoc, mul_comm _ p]
+          exact hinc.trans (Nat.mul_le_mul (by omega) ih)
+      · have hinc : (k+1+1)^4 ≤ 2 * (k+1)^4 := by
+          obtain ⟨a, ha⟩ := Nat.exists_eq_add_of_le (show 5 ≤ k by omega)
+          rw [ha]
+          linarith only [Nat.zero_le a, Nat.zero_le (a^2), Nat.zero_le (a^3), Nat.zero_le (a^4)]
+        rw [pow_succ p k, ← mul_assoc, mul_comm _ p]
+        exact hinc.trans (Nat.mul_le_mul hp.two_le ih)
+  have cc : (∏ p ∈ m.primeFactors, C p) ≤ 12^4 := by
+    have aux : (∏ p ∈ Finset.range 16, C p) ≤ 12^4 := by unfold C; decide +kernel
+    let s := m.primeFactors ∩ Finset.range 16
+    have eq : (∏ p ∈ s, C p) = ∏ p ∈ m.primeFactors, C p := by
+      refine Finset.prod_subset Finset.inter_subset_left ?_
+      intro p hp hn
+      have : 16 ≤ p := by
+        by_contra! hl
+        exact hn (Finset.mem_inter.mpr ⟨hp,Finset.mem_range.mpr hl⟩)
+      unfold C
+      split_ifs <;> omega
+    rw [← eq]
+    exact (Finset.prod_le_prod_of_subset_of_one_le' Finset.inter_subset_right
+       (fun p _ _ => one p)).trans aux
+  rw [Nat.card_divisors hm, ← Finset.prod_pow]
+  calc
+    _ ≤ ∏ p ∈ m.primeFactors, C p * p^m.factorization p :=
+      Finset.prod_le_prod' fun p hp => bound p (Nat.prime_of_mem_primeFactors hp) _
+    _ ≤ 12^4 * m := by
+      rw [Finset.prod_mul_distrib, ← Nat.prod_primeFactors_pow_factorization hm]
+      exact Nat.mul_le_mul_right _ cc
+
+/-- Old row b²+u intersects new row a²+v only when b-a divides v-u.
+The divisor and the two offsets determine the whole intersection point. -/
+lemma row_overlap (B : Finset ℕ) (u v : ℕ) (h : u < v) :
+    ((B.image fun b => b^2+u) ∩ (B.image fun a => a^2+v)).card ≤
+      (v-u).divisors.card := by
+  let f := fun d : ℕ => (((v-u)/d + d)/2)^2 + u
+  refine le_trans (Finset.card_le_card (t := (v-u).divisors.image f) ?_) Finset.card_image_le
+  intro x hx
+  obtain ⟨hu,hv⟩ := Finset.mem_inter.mp hx
+  obtain ⟨b,_,hb⟩ := Finset.mem_image.mp hu
+  obtain ⟨a,_,ha⟩ := Finset.mem_image.mp hv
+  have hab : a < b := (Nat.pow_lt_pow_iff_left (by decide : 2 ≠ 0)).mp (by omega)
+  have hd : v-u = (b+a) * (b-a) := by rw [← Nat.sq_sub_sq]; omega
+  have hp : 0 < b-a := by omega
+  refine Finset.mem_image.mpr ⟨b-a, Nat.mem_divisors.mpr ⟨hd ▸ dvd_mul_left _ _, by omega⟩, ?_⟩
+  dsimp [f]
+  rw [hd, Nat.mul_div_cancel _ hp, show (b+a+(b-a))/2 = b by omega, hb]
+
+lemma many_rows (B : Finset ℕ) (c : ℕ → ℕ) (K W L : ℕ)
+    (inc : StrictMono c)
+    (sep : ∀ i j, i < j → j < K → (c j - c i).divisors.card ≤ L)
+    (reserve : W + K * L ≤ B.card) :
+    K * W ≤ ((Finset.range K).biUnion fun i => B.image (fun b => b^2+c i)).card := by
+  let R := fun i => B.image fun b => b^2+c i
+  let U := fun k => (Finset.range k).biUnion R
+  suffices h : ∀ k, k ≤ K → k * W ≤ (U k).card by exact h _ le_rfl
+  intro k
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    intro hk
+    have ih' := ih (by omega)
+    have full : (R k).card = B.card := by
+      refine Finset.card_image_iff.mpr ?_
+      intro x hx y hy e
+      exact Nat.pow_left_injective (by decide : 2 ≠ 0) (Nat.add_right_cancel e)
+    have small : (U k ∩ R k).card ≤ K * L := by
+      have cover : U k ∩ R k ⊆ (Finset.range k).biUnion (fun i => R i ∩ R k) := by
+        intro x hx
+        obtain ⟨hu,hr⟩ := Finset.mem_inter.mp hx
+        obtain ⟨i,hi,hx⟩ := Finset.mem_biUnion.mp hu
+        exact Finset.mem_biUnion.mpr ⟨i,hi,Finset.mem_inter.mpr ⟨hx,hr⟩⟩
+      refine (Finset.card_le_card cover).trans ?_
+      apply le_trans (Finset.card_biUnion_le_card_mul _ _ L ?_)
+      · rw [Finset.card_range]; exact Nat.mul_le_mul_right L (by omega)
+      · intro i hi
+        have lt := Finset.mem_range.mp hi
+        exact (row_overlap B _ _ (inc lt)).trans (sep i k lt hk)
+    have next : U (k+1) = U k ∪ R k := by
+      dsimp [U]
+      rw [Finset.range_add_one, Finset.biUnion_insert, Finset.union_comm]
+    have cr := Finset.card_union_add_card_inter (U k) (R k)
+    rw [next, Nat.succ_mul]
+    omega
+
+/- The 14th root scale. For t ≥ 7, we allow cubes with base
+t⁴ ≤ c ≤ 1.05 t⁴ and squares with 0.1 t⁷ − 1 < b < 0.9 t⁷.
+The gap between cubes in this block is at most t¹²/6. -/
+set_option maxHeartbeats 2000000 in
+lemma many_sums (t : ℕ) (ht : 7 ≤ t) :
+    ∃ S : Finset ℕ, t^11 ≤ 60*S.card ∧
+      ∀ a ∈ S, ∃ b c : ℕ, a = b^2 + c^3 ∧
+        c < b ∧ (t+1)^14 < c^4 ∧ a + 2 ≤ t^14 := by
+  let B := (Finset.range (4*t^7/5)).image fun j => t^7/10 + j
+  let f := fun j : ℕ => (t^4+j)^3
+  let K := t^4 / 20 + 1
+  let W := t^7 / 3 + 1
+  let S := (Finset.range K).biUnion fun j => B.image fun b => b^2 + f j
+  have t2 : 49 ≤ t^2 := Nat.pow_le_pow_left ht 2
+  have t3 : 343 ≤ t^3 := Nat.pow_le_pow_left ht 3
+  have t4 : 2401 ≤ t^4 := Nat.pow_le_pow_left ht 4
+  have t7 : 343*t^4 ≤ t^7 := by
+    linarith only [Nat.mul_le_mul_right (t^4) t3]
+  have t14 : 49*t^12 ≤ t^14 := by
+    linarith only [Nat.mul_le_mul_right (t^12) t2]
+  have inc : StrictMono f := fun i j h => Nat.pow_lt_pow_left (Nat.add_lt_add_left h _) (by decide)
+  have sep : ∀ i j, i < j → j < K → (f j - f i).divisors.card ≤ 8*t^3 := by
+    intro i j hij hj
+    have hgap : 6*f j ≤ 6*f i + t^12 := by
+      have hj' : 20*(t^4+j) ≤ 21*t^4 := by dsimp [K] at hj; omega
+      dsimp only [f]
+      linarith only [Nat.pow_le_pow_left hj' 3, Nat.pow_le_pow_left (Nat.le_add_right (t^4) i) 3,
+        Nat.zero_le (t^12)]
+    have he := divisors_four _ (Nat.sub_ne_zero_of_lt (inc hij))
+    apply (Nat.pow_le_pow_iff_left (by decide : 4 ≠ 0)).mp
+    have hu : 6 * (f j - f i) ≤ t^12 := by omega
+    linarith only [he, hu, Nat.zero_le (t^12)]
+  have reserve : W + K*(8*t^3) ≤ B.card := by
+    have hb : B.card = 4*t^7/5 := by
+      unfold B
+      rw [Finset.card_image_iff.mpr, Finset.card_range]
+      exact fun x _ y _ h => Nat.add_left_cancel h
+    have hk : 20*K ≤ t^4 + 20 := by unfold K; omega
+    have small : 2400*t^3 ≤ t^7 := by
+      linarith only [Nat.mul_le_mul_right (t^3) t4, Nat.zero_le (t^3)]
+    have kl : 20*(K*(8*t^3)) ≤ 8*t^7 + 160*t^3 := by
+      linarith only [Nat.mul_le_mul_right (8*t^3) hk]
+    unfold W
+    omega
+  refine ⟨S, ?_, ?_⟩
+  · have lower : K*W ≤ S.card := many_rows B f K W _ inc sep reserve
+    have k : t^4 ≤ 20*K := by unfold K; omega
+    have m : t^7 ≤ 3*W := by unfold W; omega
+    linarith only [lower, Nat.mul_le_mul k m]
+  intro a ha
+  obtain ⟨i, hi, hbi⟩ := Finset.mem_biUnion.mp ha
+  have hi' : i ≤ t^4 / 20 := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
+  obtain ⟨b,hb,rfl⟩ := Finset.mem_image.mp hbi
+  obtain ⟨j,hj,rfl⟩ := Finset.mem_image.mp hb
+  have hj' := Finset.mem_range.mp hj
+  refine ⟨t^7/10 + j,t^4 + i,rfl,by omega, ?_, ?_⟩
+  · have h0 : 7*(t+1) ≤ 8*t := by omega
+    have h1 : (t+1)^14 < t^16 := by
+      linarith only [Nat.pow_le_pow_left h0 14, Nat.mul_le_mul_right (t^14) t2,
+        show 0 < t^14 by positivity]
+    exact h1.trans_le (by
+      rw [show t^16 = (t^4)^4 by ring]
+      exact Nat.pow_le_pow_left (Nat.le_add_right _ _) _)
+  · have h0 : 10*(t^7/10+j) ≤ 9*t^7 := by omega
+    have h1 : t^4+i ≤ 2*t^4 := by omega
+    have h2 : 1000 ≤ t^12 := by
+      exact le_trans (by decide : 1000 ≤ 7^12) (Nat.pow_le_pow_left ht _)
+    dsimp only [f]
+    linarith only [Nat.pow_le_pow_left h0 2, Nat.pow_le_pow_left h1 3, t14, h2]
+
+/-- Even without the externally checked fourth-power window, a counterexample
+above one trillion forces many omissions among the sums with minimum exponent 4. -/
+lemma many_missing (n t : ℕ) (ht : 7 ≤ t)
+    (hl : t^14 ≤ n) (hu : n < (t+1)^14) (bad : ways n = 5) :
+    t^11 ≤ 60 * (Set.ncard {r : ℕ | r ≤ n ∧
+      ¬ ∃ L, Rep r L ∧ ∀ a ∈ L, 4 ≤ a.2} + 5) := by
+  obtain ⟨S, size, hs⟩ := many_sums t ht
+  let E := {r : ℕ | r ≤ n ∧ ¬ ∃ L, Rep r L ∧ ∀ a ∈ L, 4 ≤ a.2}
+  let A := {L | Rep n L}
+  let f := fun L : List (ℕ × ℕ) => (L.dropLast.dropLast.map (fun a => a.1 ^ a.2)).sum
+  have hE : E.Finite :=
+    (Set.finite_Iic n).subset (fun _ h => h.1)
+  have hA : A.ncard = 5 := bad
+  have hf : A.Finite := Set.finite_of_ncard_pos (by omega)
+  let R := S.image (fun a => n-a)
+  have card : R.card = S.card := by
+    refine Finset.card_image_iff.mpr ?_
+    intro x hx y hy hxy
+    obtain ⟨_,_,_,_,_,hx'⟩ := hs x hx
+    obtain ⟨_,_,_,_,_,hy'⟩ := hs y hy
+    dsimp at hxy
+    omega
+  have sub : (↑R : Set ℕ) ⊆ E ∪ (f '' A) := by
+    intro r hr
+    obtain ⟨a,ha,rfl⟩ := Finset.mem_image.mp hr
+    obtain ⟨b,c,he,lt,large,room⟩ := hs a ha
+    by_cases h : ∃ L, Rep (n-a) L ∧ ∀ x ∈ L, 4 ≤ x.2
+    · obtain ⟨L,hL,hB⟩ := h
+      have hc : n-a < c^4 := by omega
+      have base := power_bound hL hB hc
+      have cpos : 0 < c := by
+        by_contra! hn
+        rw [show c = 0 by omega] at hc
+        simp at hc
+      have hh := attach_two (c := c) (b := b) hL (by omega) cpos lt
+        (fun x hx => ⟨base x hx, hB x hx⟩)
+      rw [show n-a+c^3+b^2 = n by omega] at hh
+      right
+      refine ⟨_,hh,?_⟩
+      dsimp only [f]
+      rw [List.dropLast_concat, List.dropLast_concat]
+      exact hL.2.2.2.1
+    · exact Or.inl ⟨Nat.sub_le _ _, h⟩
+  have hcnt := Set.ncard_le_ncard sub (hE.union (hf.image f))
+  rw [Set.ncard_coe_finset, card] at hcnt
+  exact size.trans (Nat.mul_le_mul_left 60
+    (hcnt.trans ((Set.ncard_union_le _ _).trans
+       (Nat.add_le_add_left ((Set.ncard_image_le hf).trans hA.le) _))))
+
+/-- This alternative avoids the finite input entirely. A later term must
+already force this many holes at its own scale. -/
+theorem obstruction (n : ℕ) (hn : 2879 < n) (bad : ways n = 5) :
+    10^12 < n ∧ ∃ t : ℕ, 7 ≤ t ∧ t^14 ≤ n ∧ n < (t+1)^14 ∧
+      t^11 ≤ 60 * (Set.ncard {r : ℕ | r ≤ n ∧
+         ¬ ∃ L, Rep r L ∧ ∀ a ∈ L, 4 ≤ a.2} + 5) := by
+  have lg : 10^12 < n := by
+    by_contra! h
+    exact initial n hn h bad
+  obtain ⟨t,hlo,hhi⟩ := floor_pow n 14 (by decide)
+  have ht : 7 ≤ t := by
+    by_contra! h
+    have := Nat.pow_le_pow_left (show t+1 ≤ 7 by omega) 14
+    omega
+  exact ⟨lg,t,ht,hlo,hhi,many_missing n t ht hlo hhi bad⟩
+
 theorem main : H1 → H2 → OMA.R_oeis_a393032_R1.H2 := by
   intro h₁ h₂ n bad
   by_contra! hn
   by_cases hs : n ≤ 10^24
   · exact finite_bridge h₁ n hn hs bad
-  obtain ⟨t, ht, hp, hlow, hu⟩ := scale n (by omega)
-  have hcnt := forced_holes t n ht hp hlow hu bad
-  have hsmall := h₂ t ht hp
-  have : t ≤ t^4 := Nat.le_pow (by decide)
+  obtain ⟨_,t,_,_,hu,hc⟩ := obstruction n hn bad
+  have ht : 51 ≤ t := by
+    by_contra! h
+    have := Nat.pow_le_pow_left (show t+1 ≤ 51 by omega) 14
+    omega
+  have hm : Set.ncard {r : ℕ | r ≤ n ∧
+      ¬ ∃ L, Rep r L ∧ ∀ a ∈ L, 4 ≤ a.2} ≤ t^11/61 := by
+    apply le_trans _ (h₂ t ht)
+    apply Set.ncard_le_ncard
+    · exact fun r hr => ⟨hr.1.trans hu.le, hr.2⟩
+    · exact (Set.finite_Iic ((t+1)^14)).subset (fun _ h => h.1)
+  have := Nat.pow_le_pow_left ht 11
   omega
 
 end OMA.R_oeis_a393032_R1_H2_R2
