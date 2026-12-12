@@ -1,117 +1,115 @@
 import OMAReductions.R_PartitionParity_ono_swaminathan_quadratic_R2_H2_R1_H2_R1
+import Mathlib
 
-namespace A8PP
+/-! The odd divisors of 2n and n coincide. Complementary divisors cancel in
+characteristic two except for the middle divisor of a square. -/
 
-lemma two_add_self : ∀ x : ZMod 2, x + x = 0 := by decide
+namespace PartitionOnoArtinSchreier
 
-lemma cast_odd {d : ℕ} (hd : Odd d) : (d : ZMod 2) = 1 := by
-  rw [← ZMod.natCast_mod, Nat.odd_iff.mp hd, Nat.cast_one]
 
-lemma sum_odd (n : ℕ) :
-    ∑ d ∈ n.divisors, (d : ZMod 2) = ∑ d ∈ n.divisors.filter Odd, (d : ZMod 2) := by
-  refine (Finset.sum_filter_of_ne fun d _ hd => ?_).symm
-  by_contra hodd
-  rw [Nat.not_odd_iff_even] at hodd
-  exact hd ((ZMod.natCast_eq_zero_iff d 2).2 (even_iff_two_dvd.mp hodd))
+open Finset
 
-lemma odd_div_double (m : ℕ) : (2 * m).divisors.filter Odd = m.divisors.filter Odd := by
-  ext d
-  simp only [Finset.mem_filter, Nat.mem_divisors]
-  constructor
-  · rintro ⟨⟨hd, hm⟩, hodd⟩
-    refine ⟨⟨?_, by omega⟩, hodd⟩
-    have hnd : ¬ 2 ∣ d := by
-      have := Nat.odd_iff.mp hodd
-      omega
-    have hc : Nat.Coprime d 2 := ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hnd).symm
-    exact hc.dvd_of_dvd_mul_left hd
-  · rintro ⟨⟨hd, hm⟩, hodd⟩
-    exact ⟨⟨dvd_mul_of_dvd_right hd 2, by omega⟩, hodd⟩
+noncomputable def sigmaSeries : PowerSeries (ZMod 2) :=
+  PowerSeries.mk fun n => ∑ m ∈ n.divisors, (m : ZMod 2)
 
-lemma card_div_parity (n : ℕ) (hn : n ≠ 0) :
-    ∑ d ∈ n.divisors, (1 : ZMod 2) = if IsSquare n then 1 else 0 := by
-  rw [← Finset.sum_filter_add_sum_filter_not n.divisors (fun d => d * d = n)]
-  have h2 : ∑ d ∈ n.divisors.filter (fun d => ¬ d * d = n), (1 : ZMod 2) = 0 := by
-    refine Finset.sum_involution (fun d _ => n / d) ?_ ?_ ?_ ?_
+noncomputable def oddTheta : PowerSeries (ZMod 2) := by
+  classical
+  exact PowerSeries.mk fun n => if Odd n ∧ IsSquare n then 1 else 0
+
+
+
+open Finset PowerSeries
+
+/-- The odd divisors of twice an integer are precisely its original odd divisors. -/
+private theorem sigma_double (n : ℕ) :
+    (∑ d ∈ (2*n).divisors, (d : ZMod 2)) = ∑ d ∈ n.divisors, (d : ZMod 2) := by
+  classical
+  rcases eq_or_ne n 0 with rfl | hn
+  · simp
+  symm
+  apply Finset.sum_subset
+  · intro d hd
+    exact Nat.mem_divisors.mpr ⟨(Nat.dvd_of_mem_divisors hd).trans (dvd_mul_left n 2),
+      mul_ne_zero (by decide) hn⟩
+  intro d hd hnd
+  apply ZMod.natCast_eq_zero_iff_even.mpr
+  by_contra h
+  have hodd : Odd d := Nat.not_even_iff_odd.mp h
+  exact hnd (Nat.mem_divisors.mpr ⟨(Nat.coprime_two_right.mpr hodd).dvd_mul_left.mp
+    (Nat.dvd_of_mem_divisors hd), hn⟩)
+
+/-- Off-diagonal complementary divisors cancel in characteristic two. -/
+private theorem divisor_pairs_mod_two {n : ℕ} (hn : n ≠ 0) :
+    (∑ _d ∈ n.divisors, (1 : ZMod 2)) = if IsSquare n then 1 else 0 := by
+  classical
+  let diag (a : ℕ × ℕ) : ZMod 2 := if a.1 = a.2 then 1 else 0
+  let off (a : ℕ × ℕ) : ZMod 2 := if a.1 = a.2 then 0 else 1
+  have hoff : ∑ a ∈ n.divisorsAntidiagonal, off a = 0 := by
+    apply Finset.sum_involution (fun a _ => a.swap)
+    · rintro ⟨a,b⟩ _
+      by_cases h : a = b <;> simp [off, h, Ne.symm, CharTwo.add_self_eq_zero]
+    · rintro ⟨a,b⟩ _ h he
+      have h' : a = b := (congrArg Prod.snd he)
+      simp [off, h'] at h
     · intro a _
-      decide
-    · intro a ha _ heq
-      simp only [Finset.mem_filter, Nat.mem_divisors] at ha
-      obtain ⟨⟨hd, -⟩, hne⟩ := ha
-      apply hne
-      have h1 : a * (n / a) = n := Nat.mul_div_cancel' hd
-      rw [heq] at h1
-      exact h1
-    · intro a ha
-      simp only [Finset.mem_filter, Nat.mem_divisors] at ha ⊢
-      obtain ⟨⟨hd, hn0⟩, hne⟩ := ha
-      refine ⟨⟨Nat.div_dvd_of_dvd hd, hn0⟩, ?_⟩
-      intro h
-      apply hne
-      have h1 : a * (n / a) = n := Nat.mul_div_cancel' hd
-      have hq : 0 < n / a := Nat.pos_of_ne_zero (fun h0 => hn0 (by rw [← h1, h0, mul_zero]))
-      have hae : a = n / a := Nat.eq_of_mul_eq_mul_right hq (h1.trans h.symm)
-      calc a * a = a * (n / a) := by rw [← hae]
-        _ = n := h1
-    · intro a ha
-      simp only [Finset.mem_filter, Nat.mem_divisors] at ha
-      exact Nat.div_div_self ha.1.1 ha.1.2
-  rw [h2, add_zero]
-  split_ifs with hsq
-  · obtain ⟨r, hr⟩ := hsq
-    have hfil : n.divisors.filter (fun d => d * d = n) = {r} := by
-      ext d
-      simp only [Finset.mem_filter, Nat.mem_divisors, Finset.mem_singleton]
-      constructor
-      · rintro ⟨_, hd⟩
-        rw [hr] at hd
-        exact Nat.mul_self_inj.mp hd
-      · intro h
-        rw [h]
-        exact ⟨⟨⟨r, hr⟩, hn⟩, hr.symm⟩
-    rw [hfil, Finset.sum_singleton]
-  · have hfil : n.divisors.filter (fun d => d * d = n) = ∅ := by
-      rw [Finset.filter_eq_empty_iff]
-      intro d _ hd
-      exact hsq ⟨d, hd.symm⟩
-    rw [hfil, Finset.sum_empty]
-
-end A8PP
-
-open A8PP in
-theorem OMA.solution : OMA.R_PartitionParity_ono_swaminathan_quadratic_R2_H2_R1_H2_R1.H2 := by
-  unfold OMA.R_PartitionParity_ono_swaminathan_quadratic_R2_H2_R1_H2_R1.H2
-  intro S J
-  have sq := MvPowerSeries.map_frobenius_expand 2 (by decide) (f := S)
-  rw [ZMod.frobenius_zmod, MvPowerSeries.map_id] at sq
-  have hsq : S ^ 2 = S.expand 2 (by decide) :=
-    (show S.expand 2 (by decide) = S ^ 2 from sq).symm
-  rw [hsq]
-  ext n
-  rw [map_add, PowerSeries.coeff_expand]
-  rcases Nat.even_or_odd n with ⟨m, rfl⟩ | hodd
-  · have hdiv : 2 ∣ m + m := ⟨m, by ring⟩
-    rw [if_pos hdiv, show (m + m) / 2 = m by omega]
-    have hS : PowerSeries.coeff (m + m) S = PowerSeries.coeff m S := by
-      simp only [S, PowerSeries.coeff_mk]
-      rw [sum_odd, sum_odd m, show m + m = 2 * m by ring, odd_div_double]
-    have hJ : PowerSeries.coeff (m + m) J = 0 := by
-      simp only [J, PowerSeries.coeff_mk]
-      rw [if_neg]
-      rintro ⟨hodd, -⟩
-      exact (Nat.not_odd_iff_even.2 ⟨m, rfl⟩) hodd
-    rw [hS, hJ, two_add_self]
-  · have hnd : ¬ 2 ∣ n := by
-      have := Nat.odd_iff.mp hodd
-      omega
-    rw [if_neg hnd, zero_add]
-    have hn0 : n ≠ 0 := by
-      have := Nat.odd_iff.mp hodd
-      omega
-    simp only [S, J, PowerSeries.coeff_mk]
-    have h1 : ∑ d ∈ n.divisors, (d : ZMod 2) = ∑ d ∈ n.divisors, (1 : ZMod 2) := by
+      rfl
+    · exact fun a ha => Nat.swap_mem_divisorsAntidiagonal.mpr ha
+  calc
+    _ = ∑ a ∈ n.divisorsAntidiagonal, (1 : ZMod 2) :=
+      (Nat.sum_divisorsAntidiagonal (fun _ _ => (1 : ZMod 2))).symm
+    _ = ∑ a ∈ n.divisorsAntidiagonal, (diag a + off a) := by
       apply Finset.sum_congr rfl
-      intro d hd
-      exact cast_odd (Odd.of_dvd_nat hodd (Nat.dvd_of_mem_divisors hd))
-    rw [h1, card_div_parity n hn0]
-    by_cases hs : IsSquare n <;> simp [hs, hodd]
+      intro a _
+      by_cases h : a.1 = a.2 <;> simp [diag, off, h]
+    _ = ∑ a ∈ n.divisorsAntidiagonal, diag a := by rw [Finset.sum_add_distrib, hoff, add_zero]
+    _ = _ := by
+      split_ifs with hs
+      · obtain ⟨r, hr⟩ := hs
+        rw [Finset.sum_eq_single (r,r)]
+        · simp [diag]
+        · rintro ⟨a,b⟩ hab hne
+          have hp := (Nat.mem_divisorsAntidiagonal.mp hab).1
+          have h : a ≠ b := by
+            rintro rfl
+            have ha : a = r := by nlinarith [hr, hp]
+            exact hne (by simp [ha])
+          simp [diag, h]
+        · exact fun h => (h (Nat.mem_divisorsAntidiagonal.mpr ⟨hr.symm,hn⟩)).elim
+      · apply Finset.sum_eq_zero
+        rintro ⟨a,b⟩ hab
+        have hp := (Nat.mem_divisorsAntidiagonal.mp hab).1
+        have h : a ≠ b := by
+          rintro rfl
+          exact hs ⟨a, hp.symm⟩
+        simp [diag, h]
+
+/-- The divisor-sum series satisfies an Artin–Schreier equation whose right
+side records the odd squares. The power-series Frobenius calculation also
+appears in @justusklocke-cloud's parent reduction (open-math-agents #18755). -/
+theorem sigma_artin_schreier : sigmaSeries^2 + sigmaSeries = oddTheta := by
+  classical
+  have hsq : sigmaSeries ^ 2 = sigmaSeries.expand 2 (by decide) := by
+    have h := MvPowerSeries.map_frobenius_expand 2 (by decide) (f := sigmaSeries)
+    rw [ZMod.frobenius_zmod, MvPowerSeries.map_id] at h
+    exact h.symm
+  ext n
+  rw [map_add, hsq]
+  by_cases he : 2 ∣ n
+  · obtain ⟨k, rfl⟩ := he
+    rw [PowerSeries.coeff_expand_mul]
+    simp only [sigmaSeries, oddTheta, PowerSeries.coeff_mk]
+    rw [sigma_double]
+    have hodd : ¬ Odd (2*k) := by simp
+    simp [hodd, CharTwo.add_self_eq_zero]
+  · rw [PowerSeries.coeff_expand_of_not_dvd _ _ _ he, zero_add]
+    have hodd : Odd n := Nat.not_even_iff_odd.mp (fun h => he (even_iff_two_dvd.mp h))
+    simp only [sigmaSeries, oddTheta, PowerSeries.coeff_mk, hodd, true_and]
+    rw [← divisor_pairs_mod_two (n := n) (by rintro rfl; simp at he)]
+    exact Finset.sum_congr rfl fun d hd =>
+      (hodd.of_dvd_nat (Nat.dvd_of_mem_divisors hd)).natCast_zmod_two
+
+
+end PartitionOnoArtinSchreier
+
+theorem OMA.solution : OMA.R_PartitionParity_ono_swaminathan_quadratic_R2_H2_R1_H2_R1.H2 :=
+  PartitionOnoArtinSchreier.sigma_artin_schreier
