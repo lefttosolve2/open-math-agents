@@ -14,7 +14,7 @@ def H1 : Prop := ∀ n : ℕ, 55 < n → Squarefree n → 2 ≤ a n
 def H2 : Prop := ∀ p m : ℕ, p.Prime → 7 ≤ p →
     m ∈ ({1, 2, 5, 6, 7, 10, 23, 26, 31, 42, 55} : Finset ℕ) → 2 ≤ a (p^2*m)
 
-private theorem finiteReps (n : ℕ) :
+theorem finiteReps (n : ℕ) :
     Set.Finite {t : ℕ × ℕ × ℕ × ℕ | P n t.1 t.2.1 t.2.2.1 t.2.2.2} := by
   apply (Set.finite_Iic (n,n,n,n)).subset
   rintro ⟨x,y,z,w⟩ ht
