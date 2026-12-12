@@ -1,5 +1,5 @@
 import OMAReductions.R_Erdos396_erdos_396_R1_H2_R1_H2_R2_H2_R1
-import Mathlib
+open Finset
 
 -- Step Erdos396.erdos_396.R1.H2.R1.H2.R2.H2.R1.H1: hypothesis H1 of reduction Erdos396.erdos_396.R1.H2.R1.H2.R2.H2.R1
 -- Credit: @futurum-dev
@@ -14,25 +14,25 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R1_H2_R2_H2_R1.H1 := by
   have := Fact.mk hp
   show (n.descFactorial (8 + 1)).factorization p ≤ n.centralBinom.factorization p
   have key1 : (n.descFactorial (8 + 1)).factorization p
-      = ∑ i ∈ Finset.range (8 + 1), padicValNat p (n - i) := by
+      = ∑ i ∈ range (8 + 1), padicValNat p (n - i) := by
     rw [Nat.descFactorial_eq_prod_range, Nat.factorization_prod (fun i hi => by
-      have := Finset.mem_range.mp hi
+      have := mem_range.mp hi
       omega), Finsupp.finsetSum_apply]
-    exact Finset.sum_congr rfl fun i _ => Nat.factorization_def _ hp
+    exact sum_congr rfl fun i _ => Nat.factorization_def _ hp
   have key2 := Nat.factorization_choose' (p := p) (n := n) (k := n) (b := 2 * n + 1) hp
     (by have := Nat.log_le_self p (n + n); omega)
-  have hset : (Finset.Ico 1 (2 * n + 1)).filter (fun j => p ^ j ≤ n % p ^ j + n % p ^ j)
-      = (Finset.Ico 1 (2 * n + 1)).filter (fun j => p ^ j ≤ 2 * (n % p ^ j)) := by
+  have hset : (Ico 1 (2 * n + 1)).filter (fun j => p ^ j ≤ n % p ^ j + n % p ^ j)
+      = (Ico 1 (2 * n + 1)).filter (fun j => p ^ j ≤ 2 * (n % p ^ j)) := by
     ext j
-    simp only [Finset.mem_filter, two_mul]
+    simp only [mem_filter, two_mul]
   rw [key1, Nat.centralBinom_eq_two_mul_choose, two_mul, key2, hset]
   by_cases hex : ∃ i0, i0 ≤ 8 ∧ p ∣ n - i0
   · obtain ⟨i0, hi0, hdvd⟩ := hex
-    have hsingle : ∑ i ∈ Finset.range (8 + 1), padicValNat p (n - i)
+    have hsingle : ∑ i ∈ range (8 + 1), padicValNat p (n - i)
         = padicValNat p (n - i0) := by
-      apply Finset.sum_eq_single i0
+      apply sum_eq_single i0
       · intro j hj hne'
-        have hj' := Finset.mem_range.mp hj
+        have hj' := mem_range.mp hj
         apply padicValNat.eq_zero_of_not_dvd
         intro hdj
         rcases Nat.lt_or_gt_of_ne hne' with h | h
@@ -47,15 +47,15 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R1_H2_R2_H2_R1.H1 := by
           have := Nat.le_of_dvd (by omega) h1
           omega
       · intro hnot
-        exact absurd (Finset.mem_range.mpr (by omega)) hnot
+        exact absurd (mem_range.mpr (by omega)) hnot
     rw [hsingle]
     have hdesc : p ∣ n.descFactorial 9 := by
       rw [Nat.descFactorial_eq_prod_range]
-      exact hdvd.trans (Finset.dvd_prod_of_mem (fun i => n - i) (Finset.mem_range.mpr (by omega)))
+      exact hdvd.trans (dvd_prod_of_mem (fun i => n - i) (mem_range.mpr (by omega)))
     have hc := hcarry hdesc
     have hp2 : 17 * 17 < p ^ 2 := by nlinarith
-    have hcard : 1 ≤ ((Finset.Ico 1 (2 * n + 1)).filter (fun j => p ^ j ≤ 2 * (n % p ^ j))).card :=
-      Finset.card_pos.mpr ⟨2, Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ⟨by norm_num, by omega⟩, hc⟩⟩
+    have hcard : 1 ≤ ((Ico 1 (2 * n + 1)).filter (fun j => p ^ j ≤ 2 * (n % p ^ j))).card :=
+      card_pos.mpr ⟨2, mem_filter.mpr ⟨mem_Ico.mpr ⟨by norm_num, by omega⟩, hc⟩⟩
     refine le_trans ?_ hcard
     by_contra hgt
     rw [not_le] at hgt
@@ -65,10 +65,10 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R1_H2_R2_H2_R1.H1 := by
       rw [show n = i0 + p ^ 2 * m by omega, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
     rw [hmod] at hc
     omega
-  · have hzero : ∑ i ∈ Finset.range (8 + 1), padicValNat p (n - i) = 0 := by
-      apply Finset.sum_eq_zero
+  · have hzero : ∑ i ∈ range (8 + 1), padicValNat p (n - i) = 0 := by
+      apply sum_eq_zero
       intro j hj
-      have hj' := Finset.mem_range.mp hj
+      have hj' := mem_range.mp hj
       apply padicValNat.eq_zero_of_not_dvd
       intro hdj
       exact hex ⟨j, by omega, hdj⟩
