@@ -74,13 +74,8 @@ theorem P_good (t u : ℝ) (ht : 1 ≤ t) (hu : 0 < u) (hu2 : u < 1 / 2) :
     apply convexHull_min _ (good_convex t u hu hu2)
     intro p hp
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hp
-    rcases hp with rfl | rfl | rfl
-    · show Good t u (A t)
-      refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [A] <;> nlinarith
-    · show Good t u (B t)
-      refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [B] <;> nlinarith
-    · show Good t u (D u)
-      refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [D] <;> nlinarith
+    rcases hp with rfl | rfl | rfl <;>
+      refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [A, B, D] <;> nlinarith
   exact hsub hz
 
 theorem A_mem (t u : ℝ) : A t ∈ P t u := subset_convexHull ℝ _ (by simp)
@@ -114,99 +109,35 @@ theorem eqA (t u : ℝ) (ht : 1 ≤ t) (hu : 0 < u) (hu2 : u < 1 / 2) (z : Fin 3
   funext i
   fin_cases i <;> simp [A, h1, hz0, hz2]
 
-theorem lexB (t u : ℝ) (ht : 1 ≤ t) (hu : 0 < u) (hu2 : u < 1 / 2) (σ : Equiv.Perm (Fin 3))
-    (hσ : σ 0 = 0 ∨ (σ 0 = 2 ∧ σ 1 = 0)) :
-    LexMin (P t u) σ (B t) ∧ ∀ x, LexMin (P t u) σ x → x = B t := by
-  have hB0 : B t 0 = 0 := by simp [B]
-  have hB2 : B t 2 = 0 := by simp [B]
-  have hA2 : A t 2 = 0 := by simp [A]
+theorem lexVertex (t u : ℝ) (ht : 1 ≤ t) (hu : 0 < u) (hu2 : u < 1 / 2)
+    (s : Fin 3) (v : Fin 3 → ℝ) (hv : v ∈ P t u) (hs : v s = 0) (h2 : v 2 = 0)
+    (hn : ∀ z ∈ P t u, 0 ≤ z s) (he : ∀ z ∈ P t u, z s = 0 → z = v)
+    (σ : Equiv.Perm (Fin 3)) (hσ : σ 0 = s ∨ (σ 0 = 2 ∧ σ 1 = s)) :
+    LexMin (P t u) σ v ∧ ∀ x, LexMin (P t u) σ x → x = v := by
+  have hn2 z (hz : z ∈ P t u) := (P_good t u ht hu hu2 z hz).2.2.1
+  have hfirst (x : Fin 3 → ℝ) (hx : LexMin (P t u) σ x) :=
+    hx.2 0 v hv (fun j hj => (Fin.not_lt_zero j hj).elim)
   constructor
-  · refine ⟨B_mem t u, ?_⟩
+  · refine ⟨hv, ?_⟩
     intro i z hz hj
-    obtain ⟨g0, g1, g2, -, -, -, -⟩ := P_good t u ht hu hu2 z hz
     rcases hσ with h | ⟨h0, h1⟩
     · by_cases hi : i = 0
-      · subst hi
-        rw [h, hB0]
-        exact g0
-      · have := hj 0 (by
-          rcases Fin.pos_iff_ne_zero.2 hi with h'
-          exact h')
-        rw [h, hB0] at this
-        rw [eqB t u ht hu hu2 z hz this]
+      · simpa [hi, h, hs] using hn z hz
+      · rw [he z hz (by simpa [h, hs] using hj 0 (Fin.pos_iff_ne_zero.2 hi))]
     · fin_cases i
-      · simp only [Fin.zero_eta]
-        rw [h0, hB2]
-        exact g2
-      · have hz2 := hj 0 (by decide)
-        rw [h0, hB2] at hz2
-        simp only [Fin.mk_one]
-        rw [h1, hB0]
-        exact g0
-      · have hz2 := hj 0 (by decide)
-        have hz0 := hj 1 (by decide)
-        rw [h1, hB0] at hz0
-        rw [eqB t u ht hu hu2 z hz hz0]
+      · simpa [h0, h2] using hn2 z hz
+      · simpa [h1, hs] using hn z hz
+      · rw [he z hz (by simpa [h1, hs] using hj 1 (by decide))]
   · intro x hx
+    apply he x hx.1 (le_antisymm ?_ (hn x hx.1))
     rcases hσ with h | ⟨h0, h1⟩
-    · have := hx.2 0 (B t) (B_mem t u) (fun j hj => absurd hj (Fin.not_lt_zero j))
-      rw [h, hB0] at this
-      have hx0 := (P_good t u ht hu hu2 x hx.1).1
-      exact eqB t u ht hu hu2 x hx.1 (le_antisymm this hx0)
-    · have h2 := hx.2 0 (A t) (A_mem t u) (fun j hj => absurd hj (Fin.not_lt_zero j))
-      rw [h0, hA2] at h2
-      have hx2 : x 2 = 0 := le_antisymm h2 (P_good t u ht hu hu2 x hx.1).2.2.1
-      have h3 := hx.2 1 (B t) (B_mem t u) (by
-        intro j hj
+    · simpa [h, hs] using hfirst x hx
+    · have hx2 : x 2 = 0 := le_antisymm (by simpa [h0, h2] using hfirst x hx) (hn2 x hx.1)
+      have h := hx.2 1 v hv (fun j hj => by
         have : j = 0 := by omega
-        subst this
-        rw [h0, hB2, hx2])
-      rw [h1, hB0] at h3
-      exact eqB t u ht hu hu2 x hx.1 (le_antisymm h3 (P_good t u ht hu hu2 x hx.1).1)
-
-theorem lexA (t u : ℝ) (ht : 1 ≤ t) (hu : 0 < u) (hu2 : u < 1 / 2) (σ : Equiv.Perm (Fin 3))
-    (hσ : σ 0 = 1 ∨ (σ 0 = 2 ∧ σ 1 = 1)) :
-    LexMin (P t u) σ (A t) ∧ ∀ x, LexMin (P t u) σ x → x = A t := by
-  have hA1 : A t 1 = 0 := by simp [A]
-  have hA2 : A t 2 = 0 := by simp [A]
-  have hB2 : B t 2 = 0 := by simp [B]
-  constructor
-  · refine ⟨A_mem t u, ?_⟩
-    intro i z hz hj
-    obtain ⟨g0, g1, g2, -, -, -, -⟩ := P_good t u ht hu hu2 z hz
-    rcases hσ with h | ⟨h0, h1⟩
-    · by_cases hi : i = 0
-      · subst hi
-        rw [h, hA1]
-        exact g1
-      · have := hj 0 (Fin.pos_iff_ne_zero.2 hi)
-        rw [h, hA1] at this
-        rw [eqA t u ht hu hu2 z hz this]
-    · fin_cases i
-      · simp only [Fin.zero_eta]
-        rw [h0, hA2]
-        exact g2
-      · simp only [Fin.mk_one]
-        rw [h1, hA1]
-        exact g1
-      · have hz1 := hj 1 (by decide)
-        rw [h1, hA1] at hz1
-        rw [eqA t u ht hu hu2 z hz hz1]
-  · intro x hx
-    rcases hσ with h | ⟨h0, h1⟩
-    · have := hx.2 0 (A t) (A_mem t u) (fun j hj => absurd hj (Fin.not_lt_zero j))
-      rw [h, hA1] at this
-      exact eqA t u ht hu hu2 x hx.1 (le_antisymm this (P_good t u ht hu hu2 x hx.1).2.1)
-    · have h2 := hx.2 0 (B t) (B_mem t u) (fun j hj => absurd hj (Fin.not_lt_zero j))
-      rw [h0, hB2] at h2
-      have hx2 : x 2 = 0 := le_antisymm h2 (P_good t u ht hu hu2 x hx.1).2.2.1
-      have h3 := hx.2 1 (A t) (A_mem t u) (by
-        intro j hj
-        have : j = 0 := by omega
-        subst this
-        rw [h0, hA2, hx2])
-      rw [h1, hA1] at h3
-      exact eqA t u ht hu hu2 x hx.1 (le_antisymm h3 (P_good t u ht hu hu2 x hx.1).2.1)
+        subst j
+        rw [h0, h2, hx2])
+      simpa [h1, hs] using h
 
 theorem cases_sigma (σ : Equiv.Perm (Fin 3)) :
     (σ 0 = 0 ∨ (σ 0 = 2 ∧ σ 1 = 0)) ∨ (σ 0 = 1 ∨ (σ 0 = 2 ∧ σ 1 = 1)) := by
@@ -240,13 +171,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_348458.main := by
       rw [le_div_iff₀ hden] at hu3
       exact hu3
     nlinarith [mul_nonneg hC hb.le, mul_nonneg hC hu.le]
+  have lexA σ h := lexVertex t u ht hu hu2 1 (A t) (A_mem t u) (by simp [A])
+    (by simp [A]) (fun z hz => (P_good t u ht hu hu2 z hz).2.1) (eqA t u ht hu hu2) σ h
+  have lexB σ h := lexVertex t u ht hu hu2 0 (B t) (B_mem t u) (by simp [B])
+    (by simp [B]) (fun z hz => (P_good t u ht hu hu2 z hz).1) (eqB t u ht hu hu2) σ h
   refine ⟨u, hu, hu2, ?_, D_mem t u, ?_, ?_, ?_, ?_, ?_⟩
   · intro x hx i
     obtain ⟨g0, g1, g2, -, -, -, -⟩ := P_good t u ht hu hu2 x hx
-    fin_cases i
-    · exact g0
-    · exact g1
-    · exact g2
+    fin_cases i <;> assumption
   · simp [D, Fin.sum_univ_three]
     ring
   · intro z hz
@@ -256,17 +188,15 @@ theorem OMA.solution : type_of% @OMA.S_mo_348458.main := by
     nlinarith
   · intro σ
     rcases cases_sigma σ with h | h
-    · obtain ⟨h1, h2⟩ := lexB t u ht hu hu2 σ h
-      exact ⟨B t, h1, h2⟩
-    · obtain ⟨h1, h2⟩ := lexA t u ht hu hu2 σ h
-      exact ⟨A t, h1, h2⟩
+    · exact ⟨B t, lexB σ h⟩
+    · exact ⟨A t, lexA σ h⟩
   · intro σ x hx
     rcases cases_sigma σ with h | h
-    · rw [(lexB t u ht hu hu2 σ h).2 x hx]
+    · rw [(lexB σ h).2 x hx]
       refine ⟨by simp [B, Fin.sum_univ_three], ?_⟩
       rw [hcostB]
       exact hCD
-    · rw [(lexA t u ht hu hu2 σ h).2 x hx]
+    · rw [(lexA σ h).2 x hx]
       refine ⟨by simp [A, Fin.sum_univ_three], ?_⟩
       rw [hcostA]
       nlinarith
