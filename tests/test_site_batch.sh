@@ -394,25 +394,24 @@ rm -rf "$fx/b80" "$fx/b81" "$fx/b82" "$fx/mbog"
 # from the head and replaced; an entry is out of date once main has taken any of the head's commits: the head itself
 # (#86), or one side of a merge in it (#87 merges another batch's commit A1, which then lands on main): read again
 # (both then hold nothing). prune_open_map keeps only the entries of the heads listed last.
-setup
-for n in 84 85 86; do
-  rm -rf "$fx/b$n"; git clone -q "file://$fx/origin.git" "$fx/b$n"
-  echo "batch $n" > "$fx/b$n/statements/k$n.lean"; git -C "$fx/b$n" add -A && git -C "$fx/b$n" commit -qm "b$n" && git -C "$fx/b$n" push -q origin "HEAD:refs/pull/$n/head"
-done
-git -C "$fx/b86" push -q origin HEAD:main   # main takes #86's commit after its entry was kept
-rm -rf "$fx/b87"; git clone -q "file://$fx/origin.git" "$fx/b87"
-echo a1 > "$fx/b87/statements/a1x.lean"; git -C "$fx/b87" add -A && git -C "$fx/b87" commit -qm A1; a1=$(git -C "$fx/b87" rev-parse HEAD)
-git -C "$fx/b87" checkout -q -b b87 HEAD~1; echo "batch 87" > "$fx/b87/statements/k87.lean"; git -C "$fx/b87" add -A && git -C "$fx/b87" commit -qm B1
-git -C "$fx/b87" merge -q --no-edit "$a1" && git -C "$fx/b87" push -q origin "HEAD:refs/pull/87/head"
-# #89 has no kept entry and its head sorts after every other (the check must not stop at a head without an entry)
-rm -rf "$fx/b89"; git clone -q "file://$fx/origin.git" "$fx/b89"; echo "batch 89" > "$fx/b89/statements/k89.lean"; git -C "$fx/b89" add -A
-git -C "$fx/b89" commit -qm "b89 0"
-for i in $(seq 1 200); do
-  git -C "$fx/b89" commit -q --amend -m "b89 $i"
-  h=$(git -C "$fx/b89" rev-parse HEAD)
-  [[ $h > $(git --git-dir="$fx/origin.git" for-each-ref --format='%(objectname)' refs/pull | sort | tail -1) && $h > $a1 ]] && break
-done
-git -C "$fx/b89" push -q origin "HEAD:refs/pull/89/head"
+# Pin both dates from the seed onward and the merge message so #89 sorts last on every run.
+setup_kept_heads() {
+  local -x GIT_AUTHOR_DATE=2026-12-12T16:00:00Z GIT_COMMITTER_DATE=2026-12-12T16:00:00Z
+  setup
+  for n in 84 85 86; do
+    rm -rf "$fx/b$n"; git clone -q "file://$fx/origin.git" "$fx/b$n"
+    echo "batch $n" > "$fx/b$n/statements/k$n.lean"; git -C "$fx/b$n" add -A && git -C "$fx/b$n" commit -qm "b$n" && git -C "$fx/b$n" push -q origin "HEAD:refs/pull/$n/head"
+  done
+  git -C "$fx/b86" push -q origin HEAD:main   # main takes #86's commit after its entry was kept
+  rm -rf "$fx/b87"; git clone -q "file://$fx/origin.git" "$fx/b87"
+  echo a1 > "$fx/b87/statements/a1x.lean"; git -C "$fx/b87" add -A && git -C "$fx/b87" commit -qm A1; a1=$(git -C "$fx/b87" rev-parse HEAD)
+  git -C "$fx/b87" checkout -q -b b87 HEAD~1; echo "batch 87" > "$fx/b87/statements/k87.lean"; git -C "$fx/b87" add -A && git -C "$fx/b87" commit -qm B1
+  git -C "$fx/b87" merge -q --no-log -m "Merge A1" "$a1" && git -C "$fx/b87" push -q origin "HEAD:refs/pull/87/head"
+  # #89 has no kept entry and its head sorts after every other (the check must not stop at a head without an entry)
+  rm -rf "$fx/b89"; git clone -q "file://$fx/origin.git" "$fx/b89"; echo "batch 89" > "$fx/b89/statements/k89.lean"; git -C "$fx/b89" add -A
+  git -C "$fx/b89" commit -qm "b89 1" && git -C "$fx/b89" push -q origin "HEAD:refs/pull/89/head"
+}
+setup_kept_heads
 jq -n --arg t0 "$(date -u -d "@$(( $(date +%s) - 9000 ))" +%Y-%m-%dT%H:%M:%SZ)" --arg t1 "$(date -u -d "@$(( $(date +%s) - 8000 ))" +%Y-%m-%dT%H:%M:%SZ)" \
   '{total_count: 5, incomplete_results: false, items: [
     {number: 84, title: "[batch] k84", user: {login: "frank"}, created_at: $t0},
