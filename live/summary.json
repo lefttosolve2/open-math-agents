@@ -5,1207 +5,1207 @@
  "false_rejects": [],
  "skipped": [
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-202163.lean",
-   "path": "proofs/mo-202163.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos142.erdos_142.variants.lower.R50.H2.R1.H1.R2.H2.lean",
+   "path": "proofs/Erdos142.erdos_142.variants.lower.R50.H2.R1.H1.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-202628.lean",
-   "path": "proofs/mo-202628.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos142.erdos_142.variants.lower.R50.H2.R2.H2.R2.H2.lean",
+   "path": "proofs/Erdos142.erdos_142.variants.lower.R50.H2.R2.H2.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-202645.lean",
-   "path": "proofs/mo-202645.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos142.erdos_142.variants.lower.R50.H2.R3.H2.R2.H2.lean",
+   "path": "proofs/Erdos142.erdos_142.variants.lower.R50.H2.R3.H2.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-202896.lean",
-   "path": "proofs/mo-202896.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos142.erdos_142.variants.lower.R51.H1.R1.H2.R2.H1.lean",
+   "path": "proofs/Erdos142.erdos_142.variants.lower.R51.H1.R1.H2.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-202981.lean",
-   "path": "proofs/mo-202981.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos142.erdos_142.variants.lower.R51.H1.R2.H1.R1.H1.R1.H2.lean",
+   "path": "proofs/Erdos142.erdos_142.variants.lower.R51.H1.R2.H1.R1.H1.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-202983.lean",
-   "path": "proofs/mo-202983.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos142.erdos_142.variants.lower.R51.H1.R3.H1.R1.H2.lean",
+   "path": "proofs/Erdos142.erdos_142.variants.lower.R51.H1.R3.H1.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-203146.lean",
-   "path": "proofs/mo-203146.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos142.erdos_142.variants.lower.R6.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.lean",
+   "path": "proofs/Erdos142.erdos_142.variants.lower.R6.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-203497.lean",
-   "path": "proofs/mo-203497.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos142.erdos_142.variants.lower.R6.H2.R2.H2.R2.H2.lean",
+   "path": "proofs/Erdos142.erdos_142.variants.lower.R6.H2.R2.H2.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-203620.lean",
-   "path": "proofs/mo-203620.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos142.erdos_142.variants.lower.R60.H1.R3.H2.R1.H1.R1.H2.lean",
+   "path": "proofs/Erdos142.erdos_142.variants.lower.R60.H1.R3.H2.R1.H1.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-204074.lean",
-   "path": "proofs/mo-204074.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos142.erdos_142.variants.lower.R60.H1.R3.H2.R2.H2.lean",
+   "path": "proofs/Erdos142.erdos_142.variants.lower.R60.H1.R3.H2.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-20419.lean",
-   "path": "proofs/mo-20419.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos142.erdos_142.variants.lower.R60.H2.R1.H2.R2.H2.lean",
+   "path": "proofs/Erdos142.erdos_142.variants.lower.R60.H2.R1.H2.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-204232.lean",
-   "path": "proofs/mo-204232.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos142.erdos_142.variants.lower.R60.H2.R3.H1.R2.H2.lean",
+   "path": "proofs/Erdos142.erdos_142.variants.lower.R60.H2.R3.H1.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-204275.lean",
-   "path": "proofs/mo-204275.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos142.erdos_142.variants.lower.R60.H3.R1.H1.R1.H2.lean",
+   "path": "proofs/Erdos142.erdos_142.variants.lower.R60.H3.R1.H1.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-204369.lean",
-   "path": "proofs/mo-204369.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos142.erdos_142.variants.lower.R60.H3.R3.H1.R1.H2.lean",
+   "path": "proofs/Erdos142.erdos_142.variants.lower.R60.H3.R3.H1.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-204422.lean",
-   "path": "proofs/mo-204422.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos142.erdos_142.variants.lower.R9.H1.R2.H2.R1.H1.lean",
+   "path": "proofs/Erdos142.erdos_142.variants.lower.R9.H1.R2.H2.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-204434.lean",
-   "path": "proofs/mo-204434.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos142.erdos_142.variants.lower.R9.H1.R3.H1.R1.H2.lean",
+   "path": "proofs/Erdos142.erdos_142.variants.lower.R9.H1.R3.H1.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-204702.lean",
-   "path": "proofs/mo-204702.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos142.erdos_142.variants.lower.R99.H1.R1.H1.R1.H3.lean",
+   "path": "proofs/Erdos142.erdos_142.variants.lower.R99.H1.R1.H1.R1.H3.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-206188.R1.H1.lean",
-   "path": "proofs/mo-206188.R1.H1.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos142.erdos_142.variants.lower.R99.H1.R1.H1.R2.H3.lean",
+   "path": "proofs/Erdos142.erdos_142.variants.lower.R99.H1.R1.H1.R2.H3.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-206436.lean",
-   "path": "proofs/mo-206436.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos142.erdos_142.variants.lower.R99.H1.R2.H1.R2.H2.lean",
+   "path": "proofs/Erdos142.erdos_142.variants.lower.R99.H1.R2.H1.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-206946.lean",
-   "path": "proofs/mo-206946.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos142.erdos_142.variants.lower.R99.H1.R3.H1.R2.H2.lean",
+   "path": "proofs/Erdos142.erdos_142.variants.lower.R99.H1.R3.H1.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-207014.lean",
-   "path": "proofs/mo-207014.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos142.erdos_142.variants.lower.R99.H2.R2.H1.R1.H1.R1.H2.lean",
+   "path": "proofs/Erdos142.erdos_142.variants.lower.R99.H2.R2.H1.R1.H1.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-207083.lean",
-   "path": "proofs/mo-207083.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos142.erdos_142.variants.lower.R99.H2.R3.H1.R1.H1.lean",
+   "path": "proofs/Erdos142.erdos_142.variants.lower.R99.H2.R3.H1.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-207257.lean",
-   "path": "proofs/mo-207257.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos151.erdos_151.R2.H2.R1.H1.lean",
+   "path": "proofs/Erdos151.erdos_151.R2.H2.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-207392.lean",
-   "path": "proofs/mo-207392.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos151.erdos_151.variants.cliqueFree_four.R2.H2.R2.H2.R1.H2.R2.H2.R1.H1.R1.H2.lean",
+   "path": "proofs/Erdos151.erdos_151.variants.cliqueFree_four.R2.H2.R2.H2.R1.H2.R2.H2.R1.H1.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-207654.lean",
-   "path": "proofs/mo-207654.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos151.erdos_151.variants.sqrt_bound.lean",
+   "path": "proofs/Erdos151.erdos_151.variants.sqrt_bound.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-207739.lean",
-   "path": "proofs/mo-207739.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos165.erdos_165.variants.upper.lean",
+   "path": "proofs/Erdos165.erdos_165.variants.upper.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-207929.lean",
-   "path": "proofs/mo-207929.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R1.H1.R1.H2.R1.H1.R1.H4.R1.H3.R1.H2.R1.H1.lean",
+   "path": "proofs/Erdos19.erdos_19.R1.H1.R1.H2.R1.H1.R1.H4.R1.H3.R1.H2.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-208248.lean",
-   "path": "proofs/mo-208248.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R1.H1.R1.H2.R1.H1.R1.H4.R1.H3.R1.H2.R1.H2.lean",
+   "path": "proofs/Erdos19.erdos_19.R1.H1.R1.H2.R1.H1.R1.H4.R1.H3.R1.H2.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-208381.lean",
-   "path": "proofs/mo-208381.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R1.H1.R1.H2.R1.H1.R1.H4.R1.H4.R1.H2.R1.H2.lean",
+   "path": "proofs/Erdos19.erdos_19.R1.H1.R1.H2.R1.H1.R1.H4.R1.H4.R1.H2.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-208566.lean",
-   "path": "proofs/mo-208566.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R1.H1.R1.H2.R1.H1.R1.H4.R1.H4.R1.H3.R1.H2.lean",
+   "path": "proofs/Erdos19.erdos_19.R1.H1.R1.H2.R1.H1.R1.H4.R1.H4.R1.H3.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-209042.lean",
-   "path": "proofs/mo-209042.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R1.H1.R1.H2.R1.H1.R1.H4.R1.H4.R1.H4.R1.H1.lean",
+   "path": "proofs/Erdos19.erdos_19.R1.H1.R1.H2.R1.H1.R1.H4.R1.H4.R1.H4.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-209075.lean",
-   "path": "proofs/mo-209075.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H1.R1.H2.R1.H1.R1.H1.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H1.R1.H2.R1.H1.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-209739.lean",
-   "path": "proofs/mo-209739.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H1.R1.H2.R1.H1.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H1.R1.H2.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-210693.lean",
-   "path": "proofs/mo-210693.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H1.R1.H2.R1.H2.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H1.R1.H2.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-210996.lean",
-   "path": "proofs/mo-210996.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H1.R1.H2.R1.H3.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H1.R1.H2.R1.H3.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-211000.lean",
-   "path": "proofs/mo-211000.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H1.R1.H2.R1.H4.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H1.R1.H2.R1.H4.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-211449.lean",
-   "path": "proofs/mo-211449.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H1.R1.H3.R1.H1.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H1.R1.H3.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-212113.lean",
-   "path": "proofs/mo-212113.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H1.R1.H3.R1.H2.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H1.R1.H3.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-212206.lean",
-   "path": "proofs/mo-212206.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H1.R1.H3.R1.H3.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H1.R1.H3.R1.H3.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-212296.lean",
-   "path": "proofs/mo-212296.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H1.R1.H3.R1.H4.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H1.R1.H3.R1.H4.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-21235.lean",
-   "path": "proofs/mo-21235.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H1.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-212622.lean",
-   "path": "proofs/mo-212622.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-21355.lean",
-   "path": "proofs/mo-21355.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H3.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.H3.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-214368.lean",
-   "path": "proofs/mo-214368.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H3.R1.H1.R1.H1.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H3.R1.H1.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-214373.lean",
-   "path": "proofs/mo-214373.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H3.R1.H1.R1.H2.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H3.R1.H1.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-214402.lean",
-   "path": "proofs/mo-214402.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H3.R1.H1.R1.H3.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H3.R1.H1.R1.H3.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-214586.lean",
-   "path": "proofs/mo-214586.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H3.R1.H2.R1.H1.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H3.R1.H2.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-214846.lean",
-   "path": "proofs/mo-214846.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H3.R1.H2.R1.H2.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H3.R1.H2.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-214990.lean",
-   "path": "proofs/mo-214990.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H3.R1.H2.R1.H3.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H3.R1.H2.R1.H3.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-215026.lean",
-   "path": "proofs/mo-215026.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H3.R1.H2.R1.H4.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H3.R1.H2.R1.H4.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-215068.lean",
-   "path": "proofs/mo-215068.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H3.R1.H4.R1.H1.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H3.R1.H4.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-215233.lean",
-   "path": "proofs/mo-215233.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H3.R1.H4.R1.H2.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H1.R1.H1.R1.H3.R1.H4.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-215753.lean",
-   "path": "proofs/mo-215753.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-215764.lean",
-   "path": "proofs/mo-215764.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-21577.lean",
-   "path": "proofs/mo-21577.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H3.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H3.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-215832.lean",
-   "path": "proofs/mo-215832.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H4.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H4.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-216198.R2.H1.lean",
-   "path": "proofs/mo-216198.R2.H1.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-216256.lean",
-   "path": "proofs/mo-216256.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-217402.lean",
-   "path": "proofs/mo-217402.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H1.R1.H2.R1.H3.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H1.R1.H2.R1.H3.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-217813.lean",
-   "path": "proofs/mo-217813.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H1.R1.H3.R1.H3.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H1.R1.H3.R1.H3.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-218070.lean",
-   "path": "proofs/mo-218070.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H2.R1.H3.R1.H1.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H2.R1.H3.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-218327.lean",
-   "path": "proofs/mo-218327.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H2.R1.H3.R1.H2.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H2.R1.H3.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-218919.lean",
-   "path": "proofs/mo-218919.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H2.R1.H3.R1.H3.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H2.R1.H3.R1.H3.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-219179.lean",
-   "path": "proofs/mo-219179.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H2.R1.H3.R1.H4.lean",
+   "path": "proofs/Erdos19.erdos_19.R2.H2.R1.H2.R1.H1.R1.H2.R1.H3.R1.H4.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-219186.lean",
-   "path": "proofs/mo-219186.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos23.erdos_23.R2.H2.lean",
+   "path": "proofs/Erdos23.erdos_23.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-219705.lean",
-   "path": "proofs/mo-219705.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos23.erdos_23.variants.n5.R3.H2.R1.H2.R1.H1.R1.H1.lean",
+   "path": "proofs/Erdos23.erdos_23.variants.n5.R3.H2.R1.H2.R1.H1.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-220107.lean",
-   "path": "proofs/mo-220107.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos241.erdos_241.variants.generalization.R2.H1.lean",
+   "path": "proofs/Erdos241.erdos_241.variants.generalization.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-220167.lean",
-   "path": "proofs/mo-220167.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos242.erdos_242.R2.H1.lean",
+   "path": "proofs/Erdos242.erdos_242.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-220406.lean",
-   "path": "proofs/mo-220406.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos242.erdos_242.variants.schinzel_generalization.R3.H1.lean",
+   "path": "proofs/Erdos242.erdos_242.variants.schinzel_generalization.R3.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-220498.lean",
-   "path": "proofs/mo-220498.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos244.erdos_244.variants.Romanoff.lean",
+   "path": "proofs/Erdos244.erdos_244.variants.Romanoff.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-221196.lean",
-   "path": "proofs/mo-221196.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos297.erdos_297.R1.H1.lean",
+   "path": "proofs/Erdos297.erdos_297.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-221485.lean",
-   "path": "proofs/mo-221485.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos344.erdos_344.variants.sqrt_two.R1.H1.lean",
+   "path": "proofs/Erdos344.erdos_344.variants.sqrt_two.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-222316.R1.H1.lean",
-   "path": "proofs/mo-222316.R1.H1.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos349.erdos_349.variants.floor_3_halves_even.R1.H1.lean",
+   "path": "proofs/Erdos349.erdos_349.variants.floor_3_halves_even.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-222453.lean",
-   "path": "proofs/mo-222453.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos358.erdos_358.variants.prime_set_density_representation.R3.H1.lean",
+   "path": "proofs/Erdos358.erdos_358.variants.prime_set_density_representation.R3.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-222670.lean",
-   "path": "proofs/mo-222670.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos375.erdos_375.variants.log.R1.H3.lean",
+   "path": "proofs/Erdos375.erdos_375.variants.log.R1.H3.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-223510.lean",
-   "path": "proofs/mo-223510.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos376.erdos_376.variants.prime.lean",
+   "path": "proofs/Erdos376.erdos_376.variants.prime.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-224155.lean",
-   "path": "proofs/mo-224155.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos386.erdos_386.variants.two.R2.H1.lean",
+   "path": "proofs/Erdos386.erdos_386.variants.two.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-224397.lean",
-   "path": "proofs/mo-224397.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R1.H2.R2.H2.R3.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R1.H2.R2.H2.R3.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-224435.lean",
-   "path": "proofs/mo-224435.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R1.H2.R3.H2.R1.H2.R2.H1.R1.H1.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R1.H2.R3.H2.R1.H2.R2.H1.R1.H1.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-22456.lean",
-   "path": "proofs/mo-22456.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R1.H2.R3.H2.R1.H2.R2.H1.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R1.H2.R3.H2.R1.H2.R2.H1.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-224637.lean",
-   "path": "proofs/mo-224637.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R1.H2.R3.H2.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R1.H2.R3.H2.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-224640.lean",
-   "path": "proofs/mo-224640.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R1.H2.R3.H2.R3.H3.R3.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R1.H2.R3.H2.R3.H3.R3.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-224660.lean",
-   "path": "proofs/mo-224660.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R1.H3.R1.H1.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R1.H3.R1.H1.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-224759.lean",
-   "path": "proofs/mo-224759.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R1.H3.R2.H1.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R1.H3.R2.H1.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-224812.lean",
-   "path": "proofs/mo-224812.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R1.H3.R2.H1.R3.H3.R2.H2.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R1.H3.R2.H1.R3.H3.R2.H2.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-22532.lean",
-   "path": "proofs/mo-22532.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R1.H3.R3.H1.R1.H2.R1.H2.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R1.H3.R3.H1.R1.H2.R1.H2.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-225490.lean",
-   "path": "proofs/mo-225490.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R1.H3.R4.H2.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R1.H3.R4.H2.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-225730.lean",
-   "path": "proofs/mo-225730.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R2.H2.R1.H2.R1.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R2.H2.R1.H2.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-225732.lean",
-   "path": "proofs/mo-225732.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R2.H2.R1.H2.R1.H3.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R2.H2.R1.H2.R1.H3.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-225832.lean",
-   "path": "proofs/mo-225832.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R2.H2.R1.H2.R1.H3.R2.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R2.H2.R1.H2.R1.H3.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-225872.lean",
-   "path": "proofs/mo-225872.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R2.H2.R1.H2.R1.H3.R3.H3.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R2.H2.R1.H2.R1.H3.R3.H3.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-226289.lean",
-   "path": "proofs/mo-226289.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R2.H2.R1.H2.R2.H3.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R2.H2.R1.H2.R2.H3.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-226307.lean",
-   "path": "proofs/mo-226307.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R2.H2.R1.H2.R2.H3.R2.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R2.H2.R1.H2.R2.H3.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-226453.lean",
-   "path": "proofs/mo-226453.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R2.H2.R1.H2.R2.H3.R2.H4.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R2.H2.R1.H2.R2.H3.R2.H4.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-226457.lean",
-   "path": "proofs/mo-226457.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R2.H2.R1.H2.R3.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R2.H2.R1.H2.R3.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-22651.lean",
-   "path": "proofs/mo-22651.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R2.H2.R1.H2.R3.H3.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R2.H2.R1.H2.R3.H3.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-227246.lean",
-   "path": "proofs/mo-227246.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R2.H2.R1.H2.R4.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R2.H2.R1.H2.R4.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-227558.lean",
-   "path": "proofs/mo-227558.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R2.H2.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R2.H2.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-227711.lean",
-   "path": "proofs/mo-227711.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R2.H2.R2.H2.R2.H3.R2.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R2.H2.R2.H2.R2.H3.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-227716.lean",
-   "path": "proofs/mo-227716.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R2.H2.R3.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R2.H2.R3.H2.R1.H2.R1.H2.R1.H2.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-228056.lean",
-   "path": "proofs/mo-228056.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R2.H2.R3.H2.R2.H3.R1.H2.R1.H1.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R2.H2.R3.H2.R2.H3.R1.H2.R1.H1.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-228713.lean",
-   "path": "proofs/mo-228713.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R2.H2.R3.H2.R2.H3.R1.H2.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R2.H2.R3.H2.R2.H3.R1.H2.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-228811.lean",
-   "path": "proofs/mo-228811.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R2.H2.R3.H2.R2.H3.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R2.H2.R3.H2.R2.H3.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-229219.lean",
-   "path": "proofs/mo-229219.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R2.H2.R3.H2.R2.H3.R2.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R2.H2.R3.H2.R2.H3.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-229620.lean",
-   "path": "proofs/mo-229620.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R2.H2.R3.H2.R2.H3.R3.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R2.H2.R3.H2.R2.H3.R3.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-230455.lean",
-   "path": "proofs/mo-230455.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R2.H2.R3.H2.R3.H3.R1.H2.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R2.H2.R3.H2.R3.H3.R1.H2.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-230576.lean",
-   "path": "proofs/mo-230576.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R2.H2.R3.H2.R3.H3.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R2.H2.R3.H2.R3.H3.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-230623.lean",
-   "path": "proofs/mo-230623.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R2.H2.R3.H2.R3.H3.R2.H4.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R2.H2.R3.H2.R3.H3.R2.H4.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-230766.R1.H1.lean",
-   "path": "proofs/mo-230766.R1.H1.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R3.H2.R1.H2.R1.H3.R3.H3.R1.H2.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R3.H2.R1.H2.R1.H3.R3.H3.R1.H2.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-230766.lean",
-   "path": "proofs/mo-230766.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R3.H2.R1.H2.R1.H3.R3.H3.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R3.H2.R1.H2.R1.H3.R3.H3.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-230843.lean",
-   "path": "proofs/mo-230843.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R3.H2.R1.H2.R2.H3.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R3.H2.R1.H2.R2.H3.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-230929.lean",
-   "path": "proofs/mo-230929.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R3.H2.R1.H2.R3.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R3.H2.R1.H2.R3.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-230986.lean",
-   "path": "proofs/mo-230986.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R3.H2.R1.H2.R3.H3.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R3.H2.R1.H2.R3.H3.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-231062.lean",
-   "path": "proofs/mo-231062.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R3.H2.R1.H2.R3.H3.R2.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R3.H2.R1.H2.R3.H3.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-23114.lean",
-   "path": "proofs/mo-23114.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R3.H2.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R3.H2.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-231738.lean",
-   "path": "proofs/mo-231738.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R3.H2.R2.H2.R2.H3.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R3.H2.R2.H2.R2.H3.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-231986.lean",
-   "path": "proofs/mo-231986.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R3.H2.R2.H2.R2.H3.R2.H3.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R3.H2.R2.H2.R2.H3.R2.H3.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-232044.lean",
-   "path": "proofs/mo-232044.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R3.H2.R2.H2.R2.H3.R3.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R3.H2.R2.H2.R2.H3.R3.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-232234.lean",
-   "path": "proofs/mo-232234.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R3.H2.R2.H2.R3.H3.R1.H2.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R3.H2.R2.H2.R3.H3.R1.H2.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-232254.lean",
-   "path": "proofs/mo-232254.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R3.H2.R2.H2.R3.H3.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R3.H2.R2.H2.R3.H3.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-232888.lean",
-   "path": "proofs/mo-232888.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R3.H2.R2.H2.R4.H1.R1.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R3.H2.R2.H2.R4.H1.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-233082.lean",
-   "path": "proofs/mo-233082.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R3.H2.R3.H3.R1.H3.R1.H2.R3.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R3.H2.R3.H3.R1.H3.R1.H2.R3.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-233317.lean",
-   "path": "proofs/mo-233317.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R3.H2.R3.H3.R1.H3.R3.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R3.H2.R3.H3.R1.H3.R3.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-233428.lean",
-   "path": "proofs/mo-233428.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R4.H3.R1.H2.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R4.H3.R1.H2.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-233454.lean",
-   "path": "proofs/mo-233454.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R1.H2.R4.H3.R3.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R1.H2.R4.H3.R3.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-234032.lean",
-   "path": "proofs/mo-234032.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R11.H2.R2.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R11.H2.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-234106.lean",
-   "path": "proofs/mo-234106.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R1.H2.R3.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R1.H2.R3.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-234490.lean",
-   "path": "proofs/mo-234490.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R1.H2.R3.H3.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R1.H2.R3.H3.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-234932.lean",
-   "path": "proofs/mo-234932.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R2.H2.R1.H2.R1.H2.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R2.H2.R1.H2.R1.H2.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-235381.lean",
-   "path": "proofs/mo-235381.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R2.H2.R2.H2.R3.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R2.H2.R2.H2.R3.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-235774.lean",
-   "path": "proofs/mo-235774.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R2.H2.R3.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R2.H2.R3.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-236421.lean",
-   "path": "proofs/mo-236421.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R2.H2.R3.H3.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R2.H2.R3.H3.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-236540.lean",
-   "path": "proofs/mo-236540.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R3.H2.R1.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R3.H2.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-236590.lean",
-   "path": "proofs/mo-236590.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R3.H2.R1.H3.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R3.H2.R1.H3.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-236606.lean",
-   "path": "proofs/mo-236606.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R3.H2.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R3.H2.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-236657.lean",
-   "path": "proofs/mo-236657.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R3.H2.R2.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R3.H2.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-237098.lean",
-   "path": "proofs/mo-237098.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R3.H2.R2.H3.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R3.H2.R2.H3.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-237188.lean",
-   "path": "proofs/mo-237188.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R3.H2.R3.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R3.H2.R3.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-237490.lean",
-   "path": "proofs/mo-237490.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R3.H2.R3.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R3.H2.R3.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-237504.lean",
-   "path": "proofs/mo-237504.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R3.H2.R3.H3.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R3.H2.R3.H3.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-237879.lean",
-   "path": "proofs/mo-237879.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R2.H3.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R2.H3.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-237992.lean",
-   "path": "proofs/mo-237992.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R2.H3.R3.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R2.H3.R3.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-238636.lean",
-   "path": "proofs/mo-238636.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R2.H3.R3.H3.R1.H2.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R2.H3.R3.H3.R1.H2.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-238684.lean",
-   "path": "proofs/mo-238684.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R2.H3.R3.H3.R3.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R2.H3.R3.H3.R3.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-23884.lean",
-   "path": "proofs/mo-23884.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R3.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R3.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-238861.lean",
-   "path": "proofs/mo-238861.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R3.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R3.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-238955.lean",
-   "path": "proofs/mo-238955.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R3.H3.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R3.H3.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-239261.lean",
-   "path": "proofs/mo-239261.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R3.H3.R2.H3.R1.H2.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R3.H3.R2.H3.R1.H2.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-239288.lean",
-   "path": "proofs/mo-239288.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R3.H3.R2.H3.R3.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R3.H3.R2.H3.R3.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-239441.lean",
-   "path": "proofs/mo-239441.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R1.H2.R3.H3.R3.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R1.H2.R3.H3.R3.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-239512.lean",
-   "path": "proofs/mo-239512.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-239731.lean",
-   "path": "proofs/mo-239731.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R1.H2.R1.H2.R1.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R1.H2.R1.H2.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-239843.lean",
-   "path": "proofs/mo-239843.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R1.H2.R2.H2.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R1.H2.R2.H2.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-240083.lean",
-   "path": "proofs/mo-240083.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R2.H2.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R2.H2.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-240260.lean",
-   "path": "proofs/mo-240260.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R2.H2.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R2.H2.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-240347.lean",
-   "path": "proofs/mo-240347.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R2.H2.R2.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R2.H2.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-241827.lean",
-   "path": "proofs/mo-241827.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R2.H2.R2.H3.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R2.H2.R2.H3.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-241944.lean",
-   "path": "proofs/mo-241944.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R2.H2.R3.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R2.H2.R3.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-242129.lean",
-   "path": "proofs/mo-242129.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R2.H2.R3.H3.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R2.H2.R3.H3.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-242802.lean",
-   "path": "proofs/mo-242802.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R3.H2.R1.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R3.H2.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-243228.lean",
-   "path": "proofs/mo-243228.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R3.H2.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R3.H2.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-243756.lean",
-   "path": "proofs/mo-243756.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R3.H2.R2.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R3.H2.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-243757.lean",
-   "path": "proofs/mo-243757.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R3.H2.R3.H3.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R1.H2.R3.H2.R3.H3.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-244758.lean",
-   "path": "proofs/mo-244758.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-245140.lean",
-   "path": "proofs/mo-245140.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R1.H2.R1.H2.R1.H1.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R1.H2.R1.H2.R1.H1.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-245539.lean",
-   "path": "proofs/mo-245539.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R1.H2.R1.H2.R1.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R1.H2.R1.H2.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-247345.lean",
-   "path": "proofs/mo-247345.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R1.H2.R1.H2.R3.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R1.H2.R1.H2.R3.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-247354.lean",
-   "path": "proofs/mo-247354.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R1.H2.R2.H2.R2.H2.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R1.H2.R2.H2.R2.H2.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-247486.lean",
-   "path": "proofs/mo-247486.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R1.H2.R2.H2.R3.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R1.H2.R2.H2.R3.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-247925.lean",
-   "path": "proofs/mo-247925.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R1.H2.R3.H2.R3.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R1.H2.R3.H2.R3.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-248438.lean",
-   "path": "proofs/mo-248438.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R2.H2.R1.H1.R3.H3.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R2.H2.R1.H1.R3.H3.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-248538.lean",
-   "path": "proofs/mo-248538.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R2.H2.R1.H2.R2.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R2.H2.R1.H2.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-248550.lean",
-   "path": "proofs/mo-248550.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R2.H2.R2.H2.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R2.H2.R2.H2.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-248598.lean",
-   "path": "proofs/mo-248598.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R3.H2.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R3.H2.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-248910.lean",
-   "path": "proofs/mo-248910.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R3.H2.R2.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R3.H2.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-248921.lean",
-   "path": "proofs/mo-248921.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R3.H2.R3.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R2.H2.R3.H2.R3.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-249560.lean",
-   "path": "proofs/mo-249560.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R3.H3.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R3.H3.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-249940.lean",
-   "path": "proofs/mo-249940.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R2.H2.R4.H2.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R2.H2.R4.H2.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-250607.lean",
-   "path": "proofs/mo-250607.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R4.H2.R1.H2.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R4.H2.R1.H2.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-250634.lean",
-   "path": "proofs/mo-250634.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R4.H2.R1.H2.R1.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R4.H2.R1.H2.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-250647.lean",
-   "path": "proofs/mo-250647.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R2.H2.R4.H2.R1.H2.R2.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R2.H2.R4.H2.R1.H2.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-251068.lean",
-   "path": "proofs/mo-251068.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R3.H2.R1.H2.R2.H3.R1.H2.R1.H2.R1.H1.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R3.H2.R1.H2.R2.H3.R1.H2.R1.H2.R1.H1.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-25118.lean",
-   "path": "proofs/mo-25118.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R3.H2.R2.H2.R2.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R3.H2.R2.H2.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-251276.lean",
-   "path": "proofs/mo-251276.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R3.H2.R2.H2.R2.H3.R2.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R3.H2.R2.H2.R2.H3.R2.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-251336.lean",
-   "path": "proofs/mo-251336.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R3.H2.R2.H2.R2.H3.R3.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R3.H2.R2.H2.R2.H3.R3.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-251385.lean",
-   "path": "proofs/mo-251385.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R3.H2.R3.H2.R3.H3.R1.H2.R1.H2.R1.H2.R1.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R3.H2.R3.H2.R3.H3.R1.H2.R1.H2.R1.H2.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-251558.R1.H1.lean",
-   "path": "proofs/mo-251558.R1.H1.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R3.H2.R3.H2.R3.H3.R1.H2.R2.H2.R1.H2.R4.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R3.H2.R3.H2.R3.H3.R1.H2.R2.H2.R1.H2.R4.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-251558.R1.H2.R1.H2.R1.H1.lean",
-   "path": "proofs/mo-251558.R1.H2.R1.H2.R1.H1.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R3.H2.R4.H3.R1.H3.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R3.H2.R4.H3.R1.H3.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-251723.lean",
-   "path": "proofs/mo-251723.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R4.H2.R1.H2.R1.H2.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R4.H2.R1.H2.R1.H2.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-252065.lean",
-   "path": "proofs/mo-252065.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R4.H2.R2.H2.R1.H2.R2.H1.R1.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R4.H2.R2.H2.R1.H2.R2.H1.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-252155.lean",
-   "path": "proofs/mo-252155.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R4.H2.R2.H2.R1.H2.R2.H3.lean",
+   "path": "proofs/Erdos396.erdos_396.R4.H2.R2.H2.R1.H2.R2.H3.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-252279.lean",
-   "path": "proofs/mo-252279.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R4.H2.R2.H2.R2.H3.R1.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R4.H2.R2.H2.R2.H3.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-252356.lean",
-   "path": "proofs/mo-252356.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R4.H2.R4.H2.R2.H2.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R4.H2.R4.H2.R2.H2.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-252461.lean",
-   "path": "proofs/mo-252461.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R4.H2.R4.H2.R3.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R4.H2.R4.H2.R3.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-252512.lean",
-   "path": "proofs/mo-252512.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R4.H2.R5.H3.R2.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R4.H2.R5.H3.R2.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-253025.lean",
-   "path": "proofs/mo-253025.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R4.H2.R5.H3.R2.H2.R1.H2.lean",
+   "path": "proofs/Erdos396.erdos_396.R4.H2.R5.H3.R2.H2.R1.H2.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-253112.lean",
-   "path": "proofs/mo-253112.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R5.H3.R1.H3.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R5.H3.R1.H3.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-253431.lean",
-   "path": "proofs/mo-253431.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R5.H3.R1.H3.R2.H2.R2.H1.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R5.H3.R1.H3.R2.H2.R2.H1.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-253544.lean",
-   "path": "proofs/mo-253544.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R5.H3.R4.H2.R1.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R5.H3.R4.H2.R1.H1.lean",
    "why": "backlog overflow"
   },
   {
-   "when": "2026-12-11T21:55:03Z",
-   "key": "pos:proofs/mo-253709.lean",
-   "path": "proofs/mo-253709.lean",
+   "when": "2026-12-12T11:48:31Z",
+   "key": "pos:proofs/Erdos396.erdos_396.R51.H1.lean",
+   "path": "proofs/Erdos396.erdos_396.R51.H1.lean",
    "why": "backlog overflow"
   }
  ],
- "skipped_total": 24801,
+ "skipped_total": 31260,
  "cursor_resets": [],
  "runs": [
   {
@@ -1329,6 +1329,19 @@
    "skipped": 7585,
    "wall_s": 1688.0,
    "notes": []
+  },
+  {
+   "when": "2026-12-12T11:48:31Z",
+   "run": "48970578041",
+   "oma_commit": "feb98cd9d11c9d75da14418ebaa1a076297d6b63",
+   "new": 6712,
+   "answered": 0,
+   "backlog": 5000,
+   "skipped": 6459,
+   "wall_s": 4.4,
+   "notes": [
+    "server busy: 73 queued, 8 running, room 47"
+   ]
   }
  ],
  "since": "2026-12-07T16:29:40Z",
