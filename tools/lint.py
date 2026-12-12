@@ -30,8 +30,27 @@ rel = os.path.relpath(path).replace(os.sep, "/")
 errors = []
 out: dict[str, object] = {"file": rel}
 
+_IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_']*")
+
+
+def lean_module(rel):
+    """The module Lean actually gives a file: `FormalConjectures/a/b.lean` is `FormalConjectures.a.b`, but a path
+    segment that is not a bare identifier needs guillemets (`ErdosProblems/142`, and the pre-2007 arXiv directories
+    `Arxiv/math.0608009` whose name contains a dot). Same rule as scripts/ingest.py."""
+    body = rel[len("FormalConjectures/"):-5]
+    return "FormalConjectures." + ".".join(
+        p if _IDENT.fullmatch(p) else "«%s»" % p for p in body.split("/"))
+
+
 cat = json.load(open(catalog_path, encoding="utf-8"))
 PROBLEMS = {p["id"]: p for p in cat["problems"]}
+# A catalogue `module` that cannot be imported as written is unusable: the proof must open with `import <module>`, and
+# Lean rejects e.g. `FormalConjectures.Arxiv.math.0608009.DixmierConjecture` ("unexpected identifier after decimal
+# point") while lint simultaneously refuses the guillemet import Lean accepts. Twelve pre-2007 arXiv entries were in
+# that catch-22 (#6617). Derive the import from the file path, which is the definition, rather than from the field.
+for _p in PROBLEMS.values():
+    if _p.get("file"):
+        _p["module"] = lean_module(_p["file"])
 # formal-conjectures can lag behind erdosproblems.com: a main statement (not a variant) still tagged "research open"
 # whose Erdős problem is proved, disproved or solved is a known result. Same rule in scripts/build_data.mjs.
 for _p in PROBLEMS.values():
