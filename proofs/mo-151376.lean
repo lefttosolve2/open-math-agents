@@ -25,30 +25,26 @@ private noncomputable def baseInverse : Mat :=
      -1/5, -1/5, 2/5, -1/10;
      -1/5, -1/5, -1/10, 2/5]
 
-private lemma base_feasible : covariance 0 scales (1 / 2) 1 = baseCov := by
+lemma base_feasible : covariance 0 scales (1 / 2) 1 = baseCov := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [covariance, scales, baseCov, Matrix.diagonal_apply, Matrix.vecMulVec_apply]
+    norm_num [covariance, scales, baseCov, diagonal_apply, vecMulVec_apply]
 
-private lemma posDef_of_lower_quadratic {M : Mat} (hSymm : Mᵀ = M)
+lemma posDef_of_lower_quadratic {M : Mat} (hSymm : Mᵀ = M)
     (hBound : ∀ x : Fin 4 → ℝ, (1 / 4 : ℝ) * (∑ i, (x i) ^ 2) ≤
       x ⬝ᵥ (M *ᵥ x)) : M.PosDef := by
   refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_, ?_⟩
   · simpa [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial] using hSymm
   · intro x hx
-    have hCoordinate : ∃ i, x i ≠ 0 := by
-      by_contra h
-      push Not at h
-      exact hx (funext h)
-    obtain ⟨i, hi⟩ := hCoordinate
+    obtain ⟨i, hi⟩ := Function.ne_iff.mp hx
     have hS : 0 < ∑ j : Fin 4, (x j) ^ 2 :=
       (sq_pos_of_ne_zero hi).trans_le
         (single_le_sum (fun j _ ↦ sq_nonneg (x j)) (mem_univ i))
     simpa using (mul_pos (by norm_num : (0 : ℝ) < 1 / 4) hS).trans_le (hBound x)
 
-private lemma last_index : Fin.succ (2 : Fin 3) = (3 : Fin 4) := by decide
+private lemma last_index : Fin.succ (2 : Fin 3) = (3 : Fin 4) := rfl
 
-private lemma base_posDef : baseCov.PosDef := by
+lemma base_posDef : baseCov.PosDef := by
   apply posDef_of_lower_quadratic
   · ext i j
     fin_cases i <;> fin_cases j <;> norm_num [baseCov]
@@ -57,7 +53,7 @@ private lemma base_posDef : baseCov.PosDef := by
     nlinarith only [sq_nonneg (x 0 + x 1 + 2 * x 2 + 2 * x 3),
       sq_nonneg (x 0), sq_nonneg (x 1), sq_nonneg (x 2), sq_nonneg (x 3)]
 
-private lemma sample_posDef : sampleCov.PosDef := by
+lemma sample_posDef : sampleCov.PosDef := by
   apply posDef_of_lower_quadratic
   · ext i j
     fin_cases i <;> fin_cases j <;> norm_num [sampleCov, baseCov, normalMatrix]
@@ -68,37 +64,32 @@ private lemma sample_posDef : sampleCov.PosDef := by
       sq_nonneg (x 2 + x 3), sq_nonneg (x 0), sq_nonneg (x 1),
       sq_nonneg (x 2), sq_nonneg (x 3)]
 
-private lemma sample_data : ∃ X : Mat, empirical X = sampleCov := by
+lemma sample_data : ∃ X : Mat, empirical X = sampleCov := by
   obtain ⟨B, hB⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp sample_posDef.posSemidef.nonneg
   rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial] at hB
   refine ⟨(2 : ℝ) • Bᵀ, ?_⟩
-  rw [empirical, Matrix.transpose_smul, Matrix.transpose_transpose, Matrix.smul_mul,
-    Matrix.mul_smul, smul_smul, smul_smul]
-  norm_num
-  exact hB.symm
+  simp [empirical, ← hB]
+  norm_num [smul_smul]
 
 private lemma off_diagonal (u : Fin 4 → ℝ) (r s : ℝ) {i j : Fin 4} (h : i ≠ j) :
     covariance 0 u r s i j = r * (u i * u j) := by
-  simp [covariance, Matrix.diagonal_apply_ne _ h, Matrix.vecMulVec_apply]
+  simp [covariance, diagonal_apply_ne _ h, vecMulVec_apply]
 
-private lemma covariance_symmetric (u : Fin 4 → ℝ) (r s : ℝ) (i j : Fin 4) :
+lemma covariance_symmetric (u : Fin 4 → ℝ) (r s : ℝ) (i j : Fin 4) :
     covariance 0 u r s i j = covariance 0 u r s j i := by
   by_cases h : i = j
   · simp [h]
   · rw [off_diagonal u r s h, off_diagonal u r s (Ne.symm h), mul_comm (u i) (u j)]
 
-private lemma least_squares {X : Mat} (hX : empirical X = sampleCov)
+lemma least_squares {X : Mat} (hX : empirical X = sampleCov)
     (u : Fin 4 → ℝ) (r s : ℝ) :
     loss X baseCov ≤ loss X (covariance 0 u r s) := by
   let M := covariance 0 u r s
   have hSym := covariance_symmetric u r s
   have hMinor : M 0 1 * M 2 3 = M 0 2 * M 1 3 := by
-    change covariance 0 u r s 0 1 * covariance 0 u r s 2 3 =
+    show covariance 0 u r s 0 1 * covariance 0 u r s 2 3 =
       covariance 0 u r s 0 2 * covariance 0 u r s 1 3
-    rw [off_diagonal u r s (by decide : (0 : Fin 4) ≠ 1),
-      off_diagonal u r s (by decide : (2 : Fin 4) ≠ 3),
-      off_diagonal u r s (by decide : (0 : Fin 4) ≠ 2),
-      off_diagonal u r s (by decide : (1 : Fin 4) ≠ 3)]
+    simp [covariance, vecMulVec_apply]
     ring
   change loss X baseCov ≤ loss X M
   simp only [loss, hX]
@@ -124,23 +115,23 @@ private lemma inverse_eq : baseCov⁻¹ = baseInverse := by
   fin_cases i <;> fin_cases j <;>
     norm_num [baseCov, baseInverse, Matrix.mul_apply, Fin.sum_univ_succ, Matrix.one_apply]
 
-private lemma trace_inverse_sample : (baseCov⁻¹ * sampleCov).trace = 631 / 160 := by
+lemma trace_inverse_sample : (baseCov⁻¹ * sampleCov).trace = 631 / 160 := by
   rw [inverse_eq]
   norm_num [Matrix.trace, Matrix.mul_apply, Fin.sum_univ_succ, sampleCov, baseCov, normalMatrix,
     baseInverse]
 
 private noncomputable def scale : ℝ := 631 / 640
-private lemma scale_pos : 0 < scale := by norm_num [scale]
+lemma scale_pos : 0 < scale := by norm_num [scale]
 
-private lemma scaled_feasible :
+lemma scaled_feasible :
     covariance 0 (fun i ↦ Real.sqrt scale * scales i) (1 / 2) 1 = scale • baseCov := by
   have hSq := Real.sq_sqrt scale_pos.le
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [covariance, scales, baseCov, Matrix.diagonal_apply, Matrix.vecMulVec_apply] <;>
+    norm_num [covariance, scales, baseCov, diagonal_apply, vecMulVec_apply] <;>
     nlinarith [hSq]
 
-private lemma likelihood_sample {X : Mat} (hX : empirical X = sampleCov) (A : Mat) :
+lemma likelihood_sample {X : Mat} (hX : empirical X = sampleCov) (A : Mat) :
     logLikelihood X A = -4 * Real.log A.det - 4 * (A⁻¹ * sampleCov).trace := by
   have hData : X * Xᵀ = (4 : ℝ) • sampleCov := by
     simpa [empirical, smul_smul] using congrArg (fun M : Mat ↦ (4 : ℝ) • M) hX
@@ -148,7 +139,7 @@ private lemma likelihood_sample {X : Mat} (hX : empirical X = sampleCov) (A : Ma
     Matrix.mul_smul, Matrix.trace_smul]
   rfl
 
-private lemma likelihood_improves {X : Mat} (hX : empirical X = sampleCov) :
+lemma likelihood_improves {X : Mat} (hX : empirical X = sampleCov) :
     logLikelihood X baseCov < logLikelihood X (scale • baseCov) := by
   have hDetUnit := (Matrix.isUnit_iff_isUnit_det baseCov).mp base_posDef.isUnit
   have hInv : (scale • baseCov)⁻¹ = scale⁻¹ • baseCov⁻¹ :=
@@ -158,7 +149,7 @@ private lemma likelihood_improves {X : Mat} (hX : empirical X = sampleCov) :
     hInv, Matrix.smul_mul, Matrix.trace_smul, trace_inverse_sample]
   have hLog : Real.log scale < scale - 1 :=
     Real.log_lt_sub_one_of_pos scale_pos (by norm_num [scale])
-  change Real.log (631 / 640 : ℝ) < (631 / 640 : ℝ) - 1 at hLog
+  simp only [scale] at hLog
   norm_num [scale]
   linarith
 
