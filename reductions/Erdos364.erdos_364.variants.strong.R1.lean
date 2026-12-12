@@ -1,109 +1,98 @@
 import FormalConjectures.ErdosProblems.«364»
-import Mathlib
 
 /-!
-Split the strong gap conjecture into eventual gaps for arithmetic and
-non-arithmetic triples, and the absence of three consecutive powerful integers.
-A positive exponent can be decreased to cover the finitely many small starts.
--/
+# Reduction of `Erdos364.erdos_364.variants.strong`
 
-open Nat
+Reduces the global gap conjecture `∀ k, n_{k+2} - n_k > n_k^c` to:
+- `H1`: The asymptotic version (`∀ᶠ k in atTop, n_{k+2} - n_k > n_k^c`).
+- `H2`: No three consecutive powerful numbers (`Erdos364.erdos_364`).
+
+Proves here that `H1` and `H2` together imply the global bound for all `k` by shrinking `c`
+for the finite prefix `k < K`.
+-/
 
 namespace OMA.R_Erdos364_erdos_364_variants_strong_R1
 
+open Filter Nat
+
+private lemma infinite_powerful : Set.Infinite {n : ℕ | Powerful n} := by
+  refine Set.infinite_of_forall_exists_gt (fun N => ?_)
+  refine ⟨(N + 1) ^ 2, ?_, ?_⟩
+  · intro p hp
+    have h := Nat.mem_primeFactors.mp hp
+    exact pow_dvd_pow_of_dvd (h.1.dvd_of_dvd_pow h.2.1) 2
+  · nlinarith
+
+/-- Asymptotic gap between `n_k` and `n_{k+2}`. -/
 def H1 : Prop :=
-  ∃ e : ℝ, 0 < e ∧ ∃ N : ℕ, ∀ a b c : ℕ, N ≤ a → a < b → b < c →
-    a.Powerful → b.Powerful → c.Powerful → a+c ≠ 2*b →
-      (a : ℝ)^e < (c : ℝ)-(a : ℝ)
+  ∃ (c : ℝ), 0 < c ∧ ∀ᶠ k : ℕ in atTop,
+    (Nat.nth Powerful (k + 2) - Nat.nth Powerful k : ℝ) > (Nat.nth Powerful k : ℝ) ^ c
 
+/-- No three consecutive powerful numbers. -/
 def H2 : Prop :=
-  ∃ e : ℝ, 0 < e ∧ ∃ N : ℕ, ∀ a b c : ℕ, N ≤ a → a < b → b < c →
-    a.Powerful → b.Powerful → c.Powerful → a+c = 2*b →
-      (a : ℝ)^e < (c : ℝ)-(a : ℝ)
+  ¬ ∃ (n : ℕ), Powerful n ∧ Powerful (n + 1) ∧ Powerful (n + 2)
 
-def H3 : Prop :=
-  ¬ ∃ a : ℕ, a.Powerful ∧ (a+1).Powerful ∧ (a+2).Powerful
-
-section Proof
-
-private theorem infinitely_many_powerful : (Set.ofPred Powerful).Infinite := by
-  have hSquare : ∀ n : ℕ, Powerful (n^2) := by
-    intro n p hp
-    obtain ⟨hPrime,hDvd,_⟩ := mem_primeFactors.mp hp
-    change p^2 ∣ n^2
-    have hd : p ∣ n := (hPrime.dvd_mul.mp (by simpa [pow_two] using hDvd)).elim id id
-    simpa only [pow_two] using mul_dvd_mul hd hd
-  apply (Set.infinite_range_of_injective (f := fun n : ℕ => n^2) ?_).mono
-  · rintro a ⟨n,rfl⟩
-    exact hSquare n
-  · intro a b h
-    exact (pow_left_inj₀ (Nat.zero_le _) (Nat.zero_le _) (by decide : 2 ≠ 0)).mp h
-
-private theorem below_power_of_two (N : ℕ) : N < 2^(N+1) := by
-  induction N with
-  | zero => decide
-  | succ n ih =>
-    rw [pow_succ (2 : ℕ) (n+1)]
-    have hPos : 0 < (2 : ℕ)^(n+1) := by positivity
-    omega
-
-private theorem small_starts {a N : ℕ} {e : ℝ} (ha : a ≤ N) (he : 0 < e)
-    (he' : e ≤ 1/((N : ℝ)+1)) : (a : ℝ)^e ≤ 2 := by
-  have hb : (a : ℝ) ≤ (2 : ℝ)^(N+1) := by
-    exact_mod_cast (ha.trans (below_power_of_two N).le)
-  calc
-    (a : ℝ)^e ≤ ((2 : ℝ)^(N+1))^e := Real.rpow_le_rpow (by positivity) hb he.le
-    _ = (2 : ℝ)^(((N : ℝ)+1)*e) := by
-      rw [← Real.rpow_natCast,← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
-      push_cast
-      rfl
-    _ ≤ 2 := by
-      have h : ((N : ℝ)+1)*e ≤ 1 := by
-        rw [mul_comm]
-        exact (le_div_iff₀ (by positivity)).mp he'
-      simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 2) h
-
-theorem all_powerful_triples (h1 : H1) (h2 : H2) (h3 : H3) :
-    ∃ e : ℝ, 0 < e ∧ ∀ a b c : ℕ, a < b → b < c →
-      a.Powerful → b.Powerful → c.Powerful →
-        (a : ℝ)^e < (c : ℝ)-(a : ℝ) := by
-  obtain ⟨e1,he1,N1,h1⟩ := h1
-  obtain ⟨e2,he2,N2,h2⟩ := h2
-  let N := max 1 (max N1 N2)
-  let e : ℝ := min (min e1 e2) (1/((N : ℝ)+1))
-  have he : 0 < e := lt_min (lt_min he1 he2) (by positivity)
-  have hN1 : N1 ≤ N := (le_max_left _ _).trans (le_max_right _ _)
-  have hN2 : N2 ≤ N := (le_max_right _ _).trans (le_max_right _ _)
-  refine ⟨e,he,?_⟩
-  intro a b c hab hbc ha hb hc
-  by_cases hLarge : N ≤ a
-  · have ha1 : (1 : ℝ) ≤ a := by exact_mod_cast (show 1 ≤ a from (le_max_left _ _).trans hLarge)
-    by_cases hAP : a+c = 2*b
-    · have hPow : (a : ℝ)^e ≤ (a : ℝ)^e2 := Real.rpow_le_rpow_of_exponent_le ha1
-        ((min_le_left _ _).trans (min_le_right _ _))
-      exact hPow.trans_lt (h2 a b c (hN2.trans hLarge) hab hbc ha hb hc hAP)
-    · have hPow : (a : ℝ)^e ≤ (a : ℝ)^e1 := Real.rpow_le_rpow_of_exponent_le ha1
-        ((min_le_left _ _).trans (min_le_left _ _))
-      exact hPow.trans_lt (h1 a b c (hN1.trans hLarge) hab hbc ha hb hc hAP)
-  · have hSpan : a+2 < c := by
-      by_contra! hSmall
-      have hB : b = a+1 := by omega
-      have hC : c = a+2 := by omega
-      exact h3 ⟨a,ha,hB ▸ hb,hC ▸ hc⟩
-    have hSpan' : (a : ℝ)+2 < c := by exact_mod_cast hSpan
-    exact (small_starts (a := a) (N := N) (by omega) he (min_le_right _ _)).trans_lt (by linarith)
-
-theorem main : H1 → H2 → H3 → type_of% @Erdos364.erdos_364.variants.strong := by
-  intro h1 h2 h3
-  obtain ⟨e,he,h⟩ := all_powerful_triples h1 h2 h3
-  refine ⟨e,he,fun k => ?_⟩
-  exact h (nth Powerful k) (nth Powerful (k+1)) (nth Powerful (k+2))
-    ((nth_lt_nth infinitely_many_powerful).mpr (by omega))
-    ((nth_lt_nth infinitely_many_powerful).mpr (by omega))
-    (nth_mem_of_infinite infinitely_many_powerful _)
-    (nth_mem_of_infinite infinitely_many_powerful _)
-    (nth_mem_of_infinite infinitely_many_powerful _)
-
-end Proof
+theorem main : H1 → H2 → type_of% @Erdos364.erdos_364.variants.strong := by
+  rintro ⟨c, hc, h_asymp⟩ h_no3
+  rw [Filter.eventually_atTop] at h_asymp
+  obtain ⟨K₀, hK₀⟩ := h_asymp
+  let K := max K₀ 1
+  have hK : ∀ k ≥ K, (Nat.nth Powerful (k + 2) - Nat.nth Powerful k : ℝ) > (Nat.nth Powerful k : ℝ) ^ c :=
+    fun k hk => hK₀ k (le_trans (le_max_left _ _) hk)
+  have hmono : StrictMono (Nat.nth Powerful) := Nat.nth_strictMono infinite_powerful
+  let M : ℕ := Nat.nth Powerful K + 3
+  have hM_gt2 : (2 : ℝ) < M := by
+    have : 2 < Nat.nth Powerful K + 3 := by omega
+    exact_mod_cast this
+  have hlogM : 0 < Real.log M := Real.log_pos (by linarith)
+  let c' : ℝ := min c (Real.log 2 / Real.log M)
+  have hc' : 0 < c' := lt_min hc (div_pos (Real.log_pos (by norm_num)) hlogM)
+  refine ⟨c', hc', fun k => ?_⟩
+  by_cases hk : K ≤ k
+  · have h1 := hK k hk
+    have h_pos : (1 : ℝ) ≤ Nat.nth Powerful k := by
+      have hK1 : 1 ≤ K := le_max_right _ _
+      have h0 : Nat.nth Powerful 0 < Nat.nth Powerful k := hmono (by omega)
+      exact_mod_cast (by omega : 1 ≤ Nat.nth Powerful k)
+    have hc'_le : c' ≤ c := min_le_left _ _
+    have hpow_le : (Nat.nth Powerful k : ℝ) ^ c' ≤ (Nat.nth Powerful k : ℝ) ^ c :=
+      Real.rpow_le_rpow_of_exponent_le h_pos hc'_le
+    have hsub : (Nat.nth Powerful (k + 2) - Nat.nth Powerful k : ℝ) =
+        ((Nat.nth Powerful (k + 2) - Nat.nth Powerful k : ℕ) : ℝ) := by
+      rw [Nat.cast_sub (hmono.monotone (by omega : k ≤ k + 2))]
+    linarith
+  · have hk_lt : k < K := not_le.mp hk
+    have hleM : (Nat.nth Powerful k : ℝ) ≤ M := by
+      have hle_nat : Nat.nth Powerful k ≤ Nat.nth Powerful K := (hmono.le_iff_le).mpr hk_lt.le
+      have : Nat.nth Powerful k ≤ Nat.nth Powerful K + 3 := by omega
+      exact_mod_cast this
+    have h_gap : 3 ≤ Nat.nth Powerful (k + 2) - Nat.nth Powerful k := by
+      have h1 : Nat.nth Powerful k < Nat.nth Powerful (k + 1) := hmono (by omega)
+      have h2 : Nat.nth Powerful (k + 1) < Nat.nth Powerful (k + 2) := hmono (by omega)
+      by_contra! hlt
+      have heq1 : Nat.nth Powerful (k + 1) = Nat.nth Powerful k + 1 := by omega
+      have heq2 : Nat.nth Powerful (k + 2) = Nat.nth Powerful k + 2 := by omega
+      apply h_no3
+      refine ⟨Nat.nth Powerful k, Nat.nth_mem_of_infinite infinite_powerful k, ?_, ?_⟩
+      · rw [← heq1]; exact Nat.nth_mem_of_infinite infinite_powerful (k + 1)
+      · rw [← heq2]; exact Nat.nth_mem_of_infinite infinite_powerful (k + 2)
+    have hsub : ((Nat.nth Powerful (k + 2) - Nat.nth Powerful k : ℕ) : ℝ) =
+        (Nat.nth Powerful (k + 2) : ℝ) - Nat.nth Powerful k := by
+      rw [Nat.cast_sub (hmono.monotone (by omega : k ≤ k + 2))]
+    have hpow_le2 : (Nat.nth Powerful k : ℝ) ^ c' ≤ 2 := by
+      have hc'_le : c' ≤ Real.log 2 / Real.log M := min_le_right _ _
+      by_cases hk0 : (Nat.nth Powerful k : ℝ) = 0
+      · rw [hk0, Real.zero_rpow hc'.ne']; norm_num
+      · have hpos : (0 : ℝ) < Nat.nth Powerful k :=
+          lt_of_le_of_ne (Nat.cast_nonneg _) (Ne.symm hk0)
+        calc (Nat.nth Powerful k : ℝ) ^ c'
+            ≤ (M : ℝ) ^ c' := Real.rpow_le_rpow hpos.le hleM hc'.le
+          _ ≤ (M : ℝ) ^ (Real.log 2 / Real.log M) :=
+              Real.rpow_le_rpow_of_exponent_le (by linarith) hc'_le
+          _ = 2 := by
+              rw [Real.rpow_def_of_pos (by linarith), mul_div_cancel₀ _ hlogM.ne', Real.exp_log (by norm_num)]
+    have h3 : (3 : ℝ) ≤ (Nat.nth Powerful (k + 2) : ℝ) - Nat.nth Powerful k := by
+      rw [← hsub]; exact_mod_cast h_gap
+    linarith
 
 end OMA.R_Erdos364_erdos_364_variants_strong_R1
