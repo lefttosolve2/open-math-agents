@@ -1,294 +1,348 @@
 import OMAStatements.S_mo_247155
 
-open Matrix MeasureTheory Filter Set OMA.S_mo_247155
-open scoped BigOperators ComplexConjugate Topology
+-- Problem: what kind of Gaussian matrix models are these?
+-- Upstream: formal-conjectures statements/mo-247155.lean:0 (declaration OMA.S_mo_247155.main)
+-- Credit: @prathameshnium (agent: Claude Code, model claude-opus-5-5)
+-- Proves all five parts: the Cauchy determinant (by row/column reduction and induction), the
+-- hyperbolic kernel as a scaled Cauchy matrix, the sinh shift, the damped Gaussian integral and
+-- its Abel limit |k|^(-n).
 
-private def firstSplit (n : ℕ) : Unit ⊕ Fin n ≃ Fin (n + 1) where
-  toFun := Sum.elim (fun _ => 0) Fin.succ
-  invFun := Fin.cases (.inl ()) Sum.inr
-  left_inv := by
-    rintro (⟨⟩ | i)
-    · rfl
-    · simp
-  right_inv := by
-    intro i
-    refine Fin.cases ?_ (fun j => ?_) i
-    · rfl
-    · simp
+namespace OMA.P_mo_247155
 
-private theorem first_schur {K : Type*} [Field K] {n : ℕ}
-    (T : Matrix (Fin (n + 1)) (Fin (n + 1)) K) (h : T 0 0 ≠ 0) :
-    T.det = T 0 0 * (Matrix.of (fun i j : Fin n =>
-      T i.succ j.succ - T i.succ 0 * (T 0 0)⁻¹ * T 0 j.succ)).det := by
-  let A : Matrix Unit Unit K := Matrix.of (fun _ _ => T 0 0)
-  let Ainv : Matrix Unit Unit K := Matrix.of (fun _ _ => (T 0 0)⁻¹)
-  let B : Matrix Unit (Fin n) K := Matrix.of (fun _ j => T 0 j.succ)
-  let C : Matrix (Fin n) Unit K := Matrix.of (fun i _ => T i.succ 0)
-  let D : Matrix (Fin n) (Fin n) K := Matrix.of (fun i j => T i.succ j.succ)
-  letI : Invertible A :=
-    ⟨Ainv, by ext i j; cases i; cases j; simp [A, Ainv, Matrix.mul_apply, h],
-      by ext i j; cases i; cases j; simp [A, Ainv, Matrix.mul_apply, h]⟩
-  have hblock : T.submatrix (firstSplit n) (firstSplit n) = Matrix.fromBlocks A B C D := by
-    ext i j
-    rcases i with (_ | _) <;> rcases j with (_ | _) <;> rfl
-  have hsmall : D - C * ⅟A * B = Matrix.of (fun i j : Fin n =>
-      T i.succ j.succ - T i.succ 0 * (T 0 0)⁻¹ * T 0 j.succ) := by
-    ext i j
-    change (D - C * Ainv * B) i j = _
-    simp [C, D, B, Ainv, Matrix.mul_apply]
-  rw [← Matrix.det_submatrix_equiv_self (firstSplit n) T, hblock,
-    Matrix.det_fromBlocks₁₁, Matrix.det_unique, hsmall]
-  rfl
+open Matrix MeasureTheory Filter Finset OMA.S_mo_247155
+open scoped BigOperators Topology ComplexConjugate
 
-private theorem pair_prod_succ {K : Type*} [CommMonoid K] {n : ℕ}
-    (p : Fin (n + 1) → Fin (n + 1) → K) :
-    pairProduct p = (∏ j : Fin n, p 0 j.succ) * pairProduct (fun i j => p i.succ j.succ) := by
+noncomputable section
+
+/-! ## Products over pairs `i < j` -/
+
+lemma pairProduct_succ {K : Type*} [CommMonoid K] {n : ℕ} (a : Fin (n + 1) → Fin (n + 1) → K) :
+    pairProduct a = (∏ j : Fin n, a 0 j.succ) * pairProduct (fun i j : Fin n => a i.succ j.succ) := by
   unfold pairProduct
   rw [Fin.prod_univ_succ]
-  have h (i : Fin n) : (0 : Fin (n + 1)) < i.succ := Nat.zero_lt_succ _
-  simp only [Fin.prod_univ_succ, lt_irrefl, if_false, h, if_true,
-    Fin.not_lt_zero, Fin.succ_lt_succ_iff, one_mul]
+  congr 1
+  · rw [Fin.prod_univ_succ]
+    simp [Fin.succ_pos]
+  · refine Finset.prod_congr rfl fun i _ => ?_
+    rw [Fin.prod_univ_succ]
+    simp [Fin.succ_lt_succ_iff]
 
-private theorem grid_prod_succ {K : Type*} [CommMonoid K] {n : ℕ}
-    (p : Fin (n + 1) → Fin (n + 1) → K) :
-    (∏ i, ∏ j, p i j) =
-      p 0 0 * (∏ j : Fin n, p 0 j.succ) * (∏ i : Fin n, p i.succ 0) *
-        ∏ i : Fin n, ∏ j : Fin n, p i.succ j.succ := by
-  rw [Fin.prod_univ_succ]
-  simp only [Fin.prod_univ_succ, Finset.prod_mul_distrib]
-  ac_rfl
+lemma pairProduct_mul {K : Type*} [CommMonoid K] {n : ℕ} (a b : Fin n → Fin n → K) :
+    pairProduct (fun i j => a i j * b i j) = pairProduct a * pairProduct b := by
+  unfold pairProduct
+  rw [← Finset.prod_mul_distrib]
+  refine Finset.prod_congr rfl fun i _ => ?_
+  rw [← Finset.prod_mul_distrib]
+  refine Finset.prod_congr rfl fun j _ => ?_
+  split_ifs <;> simp
 
-private theorem cauchy_eliminate {K : Type*} [Field K] (a b x y : K)
-    (hxy : x + y ≠ 0) (hxb : x + b ≠ 0) (hay : a + y ≠ 0) :
-    (x + y)⁻¹ - (x + b)⁻¹ * ((a + b)⁻¹)⁻¹ * (a + y)⁻¹ =
-      ((x - a) / (x + b)) * (x + y)⁻¹ * ((y - b) / (a + y)) := by
-  rw [inv_inv]
-  field_simp [hxy, hxb, hay]
+lemma pairProduct_outer {K : Type*} [CommMonoid K] :
+    ∀ {n : ℕ} (f : Fin n → K),
+      pairProduct (fun i j : Fin n => f i * f j) = ∏ i, f i ^ (n - 1)
+  | 0, f => by simp [pairProduct]
+  | n + 1, f => by
+    rw [pairProduct_succ, pairProduct_outer (fun i : Fin n => f i.succ), Fin.prod_univ_succ]
+    rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+    cases n with
+    | zero => simp
+    | succ m =>
+      simp only [Nat.add_sub_cancel, pow_succ, Finset.prod_mul_distrib]
+      ac_rfl
+
+/-! ## The Cauchy determinant -/
+
+lemma cauchy_step {K : Type*} [Field K] {n : ℕ} (x y : Fin (n + 1) → K)
+    (h : ∀ i j, x i + y j ≠ 0) :
+    (cauchyMatrix x y).det =
+      (∏ i : Fin n, (x 0 - x i.succ)) * (∏ j : Fin n, (y 0 - y j.succ)) *
+        ((x 0 + y 0) * (∏ j : Fin n, (x 0 + y j.succ)) * ∏ i : Fin n, (x i.succ + y 0))⁻¹ *
+        (cauchyMatrix (fun i : Fin n => x i.succ) (fun j => y j.succ)).det := by
+  set a := x 0 with ha
+  set b := y 0 with hb
+  -- row operation: subtract row 0 from every other row
+  let r : Fin (n + 1) → K := fun i => if i = 0 then 1 else a - x i
+  let s : Fin (n + 1) → K := fun j => (a + y j)⁻¹
+  let M : Matrix (Fin (n + 1)) (Fin (n + 1)) K :=
+    Matrix.of fun i j => if i = 0 then 1 else (x i + y j)⁻¹
+  have h1 : (cauchyMatrix x y).det = (diagonal r * (M * diagonal s)).det := by
+    apply det_eq_of_forall_row_eq_smul_add_const (fun i => if i = 0 then (0 : K) else 1) 0
+      (by simp)
+    intro i j
+    simp only [cauchyMatrix, of_apply, diagonal_mul, mul_diagonal, r, s, M]
+    by_cases hi : i = 0
+    · subst hi; simp [ha]
+    · simp only [hi, if_false, if_true, one_mul]
+      have h0 := h 0 j
+      have hij := h i j
+      rw [← ha] at h0
+      field_simp
+      ring
+  -- column operation on `M` (as a row operation on its transpose)
+  let E : Matrix (Fin (n + 1)) (Fin (n + 1)) K := Matrix.of fun i j =>
+    if i = 0 then (if j = 0 then 1 else (x j + b)⁻¹)
+    else (if j = 0 then 0 else (x j + y i)⁻¹ - (x j + b)⁻¹)
+  have h2 : M.det = E.det := by
+    rw [← det_transpose M]
+    apply det_eq_of_forall_row_eq_smul_add_const (fun i => if i = 0 then (0 : K) else 1) 0
+      (by simp)
+    intro i j
+    simp only [transpose_apply, M, E, of_apply]
+    by_cases hi : i = 0
+    · subst hi; by_cases hj : j = 0 <;> simp [hj, hb]
+    · by_cases hj : j = 0 <;> simp [hi, hj]
+  let u : Fin n → K := fun j => (x j.succ + b)⁻¹
+  let v : Fin n → K := fun i => b - y i.succ
+  have h3 : E.det =
+      (diagonal v * ((cauchyMatrix (fun i : Fin n => x i.succ) (fun j => y j.succ))ᵀ *
+        diagonal u)).det := by
+    rw [det_succ_column_zero, Fin.sum_univ_succ]
+    have hz : ∀ i : Fin n, E i.succ 0 = 0 := fun i => by simp [E, Fin.succ_ne_zero]
+    simp only [hz, mul_zero, zero_mul, Finset.sum_const_zero, add_zero]
+    have he : E 0 0 = 1 := by simp [E]
+    rw [he, Fin.succAbove_zero]
+    simp only [Fin.val_zero, pow_zero, one_mul]
+    congr 1
+    ext i j
+    simp only [submatrix_apply, E, of_apply, Fin.succ_ne_zero, if_false, diagonal_mul,
+      mul_diagonal, transpose_apply, cauchyMatrix, u, v]
+    have h' := h j.succ i.succ
+    have h'' := h j.succ 0
+    rw [← hb] at h''
+    field_simp
+    ring
+  rw [h1, det_mul, det_mul, det_diagonal, det_diagonal, h2, h3, det_mul, det_mul,
+    det_diagonal, det_diagonal, det_transpose]
+  simp only [Fin.prod_univ_succ, r, s, u, v, if_true, Fin.succ_ne_zero, if_false, one_mul]
+  rw [Finset.prod_inv_distrib, Finset.prod_inv_distrib, ← hb]
+  simp only [mul_inv]
   ring
 
-private theorem cauchy_formula {K : Type*} [Field K] (n : ℕ) (x y : Fin n → K)
-    (h : ∀ i j, x i + y j ≠ 0) :
+theorem cauchy_det_mul {K : Type*} [Field K] :
+    ∀ (n : ℕ) (x y : Fin n → K), (∀ i j, x i + y j ≠ 0) →
+      (cauchyMatrix x y).det * (∏ i, ∏ j, (x i + y j)) =
+        pairProduct (fun i j => x j - x i) * pairProduct (fun i j => y j - y i)
+  | 0, x, y, _ => by simp [pairProduct]
+  | n + 1, x, y, h => by
+    have ih := cauchy_det_mul n (fun i => x i.succ) (fun j => y j.succ) (fun i j => h _ _)
+    rw [cauchy_step x y h, pairProduct_succ, pairProduct_succ]
+    simp only [Fin.prod_univ_succ]
+    rw [Finset.prod_mul_distrib]
+    have hS : (x 0 + y 0) * (∏ j : Fin n, (x 0 + y j.succ)) * ∏ i : Fin n, (x i.succ + y 0) ≠ 0 := by
+      refine mul_ne_zero (mul_ne_zero (h 0 0) ?_) ?_
+      · exact Finset.prod_ne_zero_iff.mpr fun j _ => h 0 j.succ
+      · exact Finset.prod_ne_zero_iff.mpr fun i _ => h i.succ 0
+    have hPQ : (∏ i : Fin n, (x 0 - x i.succ)) * (∏ j : Fin n, (y 0 - y j.succ)) =
+        (∏ j : Fin n, (x j.succ - x 0)) * (∏ j : Fin n, (y j.succ - y 0)) := by
+      rw [← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
+      exact Finset.prod_congr rfl fun i _ => by ring
+    set S := (x 0 + y 0) * (∏ j : Fin n, (x 0 + y j.succ)) * ∏ i : Fin n, (x i.succ + y 0)
+    calc _ = (∏ i : Fin n, (x 0 - x i.succ)) * (∏ j : Fin n, (y 0 - y j.succ)) *
+            ((cauchyMatrix (fun i : Fin n => x i.succ) (fun j => y j.succ)).det *
+              ∏ i : Fin n, ∏ j : Fin n, (x i.succ + y j.succ)) * (S⁻¹ * S) := by
+          simp only [S]; ring
+      _ = _ := by rw [inv_mul_cancel₀ hS, ih, hPQ]; ring
+
+theorem cauchy_det {K : Type*} [Field K] (n : ℕ) (x y : Fin n → K) (h : ∀ i j, x i + y j ≠ 0) :
     (cauchyMatrix x y).det =
       pairProduct (fun i j => x j - x i) * pairProduct (fun i j => y j - y i) /
         (∏ i, ∏ j, (x i + y j)) := by
-  induction n with
-  | zero => simp [pairProduct, cauchyMatrix]
-  | succ n ih =>
-    let u : Fin n → K := fun i => x i.succ
-    let v : Fin n → K := fun j => y j.succ
-    let L : Fin n → K := fun i => (u i - x 0) / (u i + y 0)
-    let R : Fin n → K := fun j => (v j - y 0) / (x 0 + v j)
-    have hsmall :
-        (Matrix.of (fun i j : Fin n =>
-          (cauchyMatrix x y) i.succ j.succ -
-            (cauchyMatrix x y) i.succ 0 * ((cauchyMatrix x y) 0 0)⁻¹ *
-              (cauchyMatrix x y) 0 j.succ)) =
-          Matrix.diagonal L * cauchyMatrix u v * Matrix.diagonal R := by
-      ext i j
-      rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
-      exact cauchy_eliminate (x 0) (y 0) (u i) (v j) (h _ _) (h _ _) (h _ _)
-    have he := first_schur (cauchyMatrix x y) (inv_ne_zero (h 0 0))
-    rw [he, hsmall, Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal, Matrix.det_diagonal, ih u v (fun i j => h i.succ j.succ)]
-    rw [pair_prod_succ (fun i j => x j - x i), pair_prod_succ (fun i j => y j - y i),
-      grid_prod_succ (fun i j => x i + y j)]
-    simp only [L, R, u, v, cauchyMatrix, Matrix.of_apply, Finset.prod_div_distrib]
-    simp only [div_eq_mul_inv, _root_.mul_inv_rev]
-    ac_rfl
+  have hQ : (∏ i, ∏ j, (x i + y j)) ≠ 0 :=
+    Finset.prod_ne_zero_iff.mpr fun i _ => Finset.prod_ne_zero_iff.mpr fun j _ => h i j
+  rw [eq_div_iff hQ, cauchy_det_mul n x y h]
 
-private theorem hyperbolic_shift (μ ν : ℂ) :
-    Complex.sinh ((μ - (ν + (Real.pi : ℂ) * Complex.I)) / 2) =
-      -Complex.I * Complex.cosh ((μ - ν) / 2) := by
-  rw [show (μ - (ν + (Real.pi : ℂ) * Complex.I)) / 2 =
-    (μ - ν) / 2 - ((Real.pi : ℂ) / 2) * Complex.I by ring,
-    Complex.sinh_sub, Complex.cosh_mul_I, Complex.sinh_mul_I]
-  simp [Complex.cos_pi_div_two, Complex.sin_pi_div_two, mul_comm]
+/-! ## The hyperbolic kernel -/
 
-private theorem damped_conj (ε k x : ℝ) :
-    dampedOne ε (-k) x = conj (dampedOne ε k x) := by
-  simp only [dampedOne, map_div₀, ← Complex.exp_conj, map_mul, map_neg, map_sub, map_pow,
-    Complex.conj_ofReal, Complex.conj_I, map_ofNat, neg_div, Complex.ofReal_neg]
-  ring
-
-private theorem damping_pair (ε k : ℝ) (hε : 0 < ε) :
-    ((∫ x, dampedOne ε k x) * ∫ x, dampedOne ε (-k) x) =
-      (((4 * Real.pi * Real.sqrt (ε ^ 2 + (k / (4 * Real.pi)) ^ 2))⁻¹ : ℝ) : ℂ) := by
-  let c := k / (4 * Real.pi)
-  let a : ℂ := (ε : ℂ) - (c : ℂ) * Complex.I
-  let I₀ := ∫ x : ℝ, Complex.exp (-a * (x : ℂ) ^ 2)
-  have ha : 0 < a.re := by simpa [a, Complex.mul_re] using hε
-  have haNorm : ‖a‖ = Real.sqrt (ε ^ 2 + c ^ 2) := by
-    rw [Complex.norm_def]
-    simp [a, Complex.normSq_apply, Complex.mul_re, Complex.mul_im, pow_two]
-  have hpos : 0 < Real.sqrt (ε ^ 2 + c ^ 2) := Real.sqrt_pos.mpr (by positivity)
-  have hI : I₀ ^ 2 = (Real.pi : ℂ) / a :=
-    integral_gaussian_sq_complex ha
-  have hNorm : ‖I₀‖ ^ 2 = Real.pi / Real.sqrt (ε ^ 2 + c ^ 2) := by
-    have h := congrArg norm hI
-    simpa [norm_pow, norm_div, Complex.norm_real, Real.norm_of_nonneg Real.pi_pos.le, haNorm] using h
-  have hInt : (∫ x, dampedOne ε k x) = I₀ / (2 * (Real.pi : ℂ)) :=
-    integral_div _ _
-  have hTwo : ‖(2 : ℂ)‖ = 2 := by norm_num
-  simp_rw [damped_conj ε k]
-  rw [integral_conj, hInt, mul_comm, ← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq,
-    norm_div, div_pow, norm_mul, hTwo, Complex.norm_real, Real.norm_of_nonneg Real.pi_pos.le,
-    hNorm]
+theorem hyperbolic (n : ℕ) (μ ν : Fin n → ℝ) :
+    hyperbolicRatio μ ν = ((Matrix.of (fun i j => hyperbolicKernel (μ i) (ν j))).det) ^ 2 := by
+  unfold hyperbolicRatio
   congr 1
-  change (Real.pi / Real.sqrt (ε ^ 2 + c ^ 2)) / (2 * Real.pi) ^ 2 =
-    (4 * Real.pi * Real.sqrt (ε ^ 2 + c ^ 2))⁻¹
-  field_simp [Real.pi_ne_zero, hpos.ne']
-  norm_num
-
-private theorem damping_formula (n : ℕ) (ε k : ℝ) (hε : 0 < ε) :
-    dampedGaussian n ε k =
-      ((((4 * Real.pi * Real.sqrt (ε ^ 2 + (k / (4 * Real.pi)) ^ 2))⁻¹) ^ n : ℝ) : ℂ) := by
-  have hprod := integral_prod_mul
-    (μ := (volume : Measure (Fin n → ℝ))) (ν := (volume : Measure (Fin n → ℝ)))
-    (fun x : Fin n → ℝ => ∏ i, dampedOne ε k (x i))
-    (fun y : Fin n → ℝ => ∏ j, dampedOne ε (-k) (y j))
-  calc
-    dampedGaussian n ε k =
-        (∫ x : Fin n → ℝ, ∏ i, dampedOne ε k (x i)) *
-          ∫ y : Fin n → ℝ, ∏ j, dampedOne ε (-k) (y j) := hprod
-    _ = _ := by
-      simp only [integral_fintype_prod_volume_eq_pow, Fintype.card_fin]
-      rw [← mul_pow, damping_pair ε k hε, Complex.ofReal_pow]
-
-private theorem damping_limit (n : ℕ) (k : ℝ) (hk : k ≠ 0) :
-    Tendsto (fun ε => dampedGaussian n ε k) (𝓝[Set.Ioi 0] 0) (𝓝 (((|k|⁻¹) ^ n : ℝ) : ℂ)) := by
-  let B (ε : ℝ) := 4 * Real.pi * Real.sqrt (ε ^ 2 + (k / (4 * Real.pi)) ^ 2)
-  let F (ε : ℝ) : ℂ := ((B ε)⁻¹ ^ n : ℝ)
-  have hB : B 0 = |k| := by
-    unfold B
-    rw [zero_pow two_ne_zero, zero_add, Real.sqrt_sq_eq_abs, abs_div,
-      abs_of_pos (by positivity : 0 < 4 * Real.pi)]
-    field_simp [Real.pi_ne_zero]
-  have hB₀ : B 0 ≠ 0 := by rw [hB, abs_ne_zero]; exact hk
-  have hC : Continuous B := by unfold B; fun_prop
-  have hF : ContinuousAt F 0 :=
-    Complex.continuous_ofReal.continuousAt.comp ((hC.continuousAt.inv₀ hB₀).pow n)
-  have ht : Tendsto F (𝓝[Set.Ioi 0] 0) (𝓝 (F 0)) := hF.tendsto.mono_left nhdsWithin_le_nhds
-  have he : F =ᶠ[𝓝[Set.Ioi 0] 0] fun ε => dampedGaussian n ε k := by
-    filter_upwards [self_mem_nhdsWithin] with ε hε
-    exact (damping_formula n ε k hε).symm
-  have h := ht.congr' he
-  change Tendsto _ _ (𝓝 (((B 0)⁻¹ ^ n : ℝ) : ℂ)) at h
-  rwa [hB] at h
-
-private noncomputable def halfExp (x : ℝ) : ℝ := Real.exp (x / 2)
-
-private theorem halfExp_pos (x : ℝ) : 0 < halfExp x := Real.exp_pos _
-
-private theorem exp_shift_forward (x y : ℝ) :
-    Real.exp ((y - x) / 2) * (halfExp x * halfExp y) = Real.exp y := by
-  rw [halfExp, halfExp, ← Real.exp_add, ← Real.exp_add]
-  congr 1
-  ring
-
-private theorem exp_shift_backward (x y : ℝ) :
-    Real.exp (-((y - x) / 2)) * (halfExp x * halfExp y) = Real.exp x := by
-  rw [halfExp, halfExp, ← Real.exp_add, ← Real.exp_add]
-  congr 1
-  ring
-
-private theorem sinh_factors (x y : ℝ) :
-    2 * Real.sinh ((y - x) / 2) =
-      (Real.exp y - Real.exp x) / (halfExp x * halfExp y) := by
-  apply (eq_div_iff (mul_ne_zero (halfExp_pos x).ne' (halfExp_pos y).ne')).2
-  rw [Real.sinh_eq]
-  calc
-    _ = (Real.exp ((y - x) / 2) - Real.exp (-((y - x) / 2))) *
-        (halfExp x * halfExp y) := by ring
-    _ = _ := by rw [sub_mul, exp_shift_forward, exp_shift_backward]
-
-private theorem cosh_factors (x y : ℝ) :
-    2 * Real.cosh ((x - y) / 2) =
-      (Real.exp x + Real.exp y) / (halfExp x * halfExp y) := by
-  apply (eq_div_iff (mul_ne_zero (halfExp_pos x).ne' (halfExp_pos y).ne')).2
-  rw [Real.cosh_eq]
-  calc
-    _ = (Real.exp ((x - y) / 2) + Real.exp (-((x - y) / 2))) *
-        (halfExp x * halfExp y) := by ring
-    _ = _ := by
-      rw [mul_comm (halfExp x), add_mul, exp_shift_forward, exp_shift_backward]
-
-private theorem pair_division {n : ℕ} (a b : Fin n → Fin n → ℝ) :
-    pairProduct (fun i j => a i j / b i j) = pairProduct a / pairProduct b := by
-  unfold pairProduct
-  rw [← Finset.prod_div_distrib]
-  apply Finset.prod_congr rfl
-  intro i _
-  rw [← Finset.prod_div_distrib]
-  apply Finset.prod_congr rfl
-  intro j _
-  by_cases hij : i < j <;> simp [hij]
-
-private theorem pair_scales (n : ℕ) (u : Fin (n + 1) → ℝ) :
-    pairProduct (fun i j => u i * u j) = (∏ i, u i) ^ n := by
-  induction n with
-  | zero =>
-    rw [pair_prod_succ]
-    simp [pairProduct]
-  | succ n ih =>
-    rw [pair_prod_succ, ih (fun i => u i.succ), Fin.prod_univ_succ u,
-      Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-      mul_pow, pow_succ (∏ i : Fin (n + 1), u i.succ)]
+  set e : Fin n → ℝ := fun i => Real.exp (μ i / 2) with he
+  set g : Fin n → ℝ := fun j => Real.exp (ν j / 2) with hg
+  have epos : ∀ i, 0 < e i := fun i => Real.exp_pos _
+  have gpos : ∀ j, 0 < g j := fun j => Real.exp_pos _
+  have hs : ∀ (p : Fin n → ℝ) (q : Fin n → ℝ), (∀ i, q i = Real.exp (p i / 2)) → ∀ i j,
+      2 * Real.sinh ((p j - p i) / 2) = (q j ^ 2 - q i ^ 2) * ((q i)⁻¹ * (q j)⁻¹) := by
+    intro p q hq i j
+    rw [Real.sinh_eq, show (p j - p i) / 2 = p j / 2 - p i / 2 by ring, Real.exp_sub,
+      neg_sub, Real.exp_sub, ← hq, ← hq]
+    have := (hq i ▸ Real.exp_pos _ : 0 < q i).ne'
+    have := (hq j ▸ Real.exp_pos _ : 0 < q j).ne'
+    field_simp
+  have hc : ∀ i j, 2 * Real.cosh ((μ i - ν j) / 2) =
+      (e i ^ 2 + g j ^ 2) * ((e i)⁻¹ * (g j)⁻¹) := by
+    intro i j
+    rw [Real.cosh_eq, show (μ i - ν j) / 2 = μ i / 2 - ν j / 2 by ring, Real.exp_sub,
+      neg_sub, Real.exp_sub]
+    have := (epos i).ne'
+    have := (gpos j).ne'
+    simp only [he, hg] at *
+    field_simp
+  have hk : Matrix.of (fun i j => hyperbolicKernel (μ i) (ν j)) =
+      diagonal e * (cauchyMatrix (fun i => e i ^ 2) (fun j => g j ^ 2) * diagonal g) := by
+    ext i j
+    simp only [of_apply, hyperbolicKernel, diagonal_mul, mul_diagonal, cauchyMatrix]
+    rw [hc]
+    have := (epos i).ne'
+    have := (gpos j).ne'
+    field_simp
+  rw [hk, det_mul, det_mul, det_diagonal, det_diagonal,
+    cauchy_det n _ _ (fun i j => by positivity)]
+  simp only [hs μ e (fun _ => rfl), hs ν g (fun _ => rfl), hc]
+  rw [pairProduct_mul (fun i j => e j ^ 2 - e i ^ 2) (fun i j => (e i)⁻¹ * (e j)⁻¹),
+    pairProduct_mul (fun i j => g j ^ 2 - g i ^ 2) (fun i j => (g i)⁻¹ * (g j)⁻¹),
+    pairProduct_outer (fun i => (e i)⁻¹), pairProduct_outer (fun i => (g i)⁻¹)]
+  have hB : (∏ i, ∏ j, ((e i ^ 2 + g j ^ 2) * ((e i)⁻¹ * (g j)⁻¹))) =
+      (∏ i, ∏ j, (e i ^ 2 + g j ^ 2)) * ((∏ i, e i)⁻¹ ^ n * (∏ j, g j)⁻¹ ^ n) := by
+    simp only [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
+      Finset.prod_pow, Finset.prod_inv_distrib]
+  rw [hB]
+  simp only [Finset.prod_pow, Finset.prod_inv_distrib]
+  have hPE : (∏ i, e i) ≠ 0 := Finset.prod_ne_zero_iff.mpr fun i _ => (epos i).ne'
+  have hPG : (∏ i, g i) ≠ 0 := Finset.prod_ne_zero_iff.mpr fun i _ => (gpos i).ne'
+  have hX : (∏ i, ∏ j, (e i ^ 2 + g j ^ 2)) ≠ 0 :=
+    Finset.prod_ne_zero_iff.mpr fun i _ => Finset.prod_ne_zero_iff.mpr fun j _ => by positivity
+  cases n with
+  | zero => simp [pairProduct]
+  | succ m =>
+    simp only [Nat.add_sub_cancel]
+    generalize (∏ i, e i) = PE at *
+    generalize (∏ i, g i) = PG at *
+    generalize (∏ i, ∏ j, (e i ^ 2 + g j ^ 2)) = PX at *
+    generalize (pairProduct fun i j => e j ^ 2 - e i ^ 2) = X
+    generalize (pairProduct fun i j => g j ^ 2 - g i ^ 2) = Y
+    obtain ⟨a, rfl⟩ : ∃ a, PE = a⁻¹ := ⟨PE⁻¹, (inv_inv PE).symm⟩
+    obtain ⟨c, rfl⟩ : ∃ c, PG = c⁻¹ := ⟨PG⁻¹, (inv_inv PG).symm⟩
+    have ha : a ≠ 0 := fun h => hPE (by simp [h])
+    have hc' : c ≠ 0 := fun h => hPG (by simp [h])
+    simp only [inv_inv]
+    field_simp
     ring
 
-private theorem grid_scales {n : ℕ} (u v : Fin n → ℝ) :
-    (∏ i, ∏ j, u i * v j) = (∏ i, u i) ^ n * (∏ j, v j) ^ n := by
-  simp_rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-  rw [Finset.prod_pow]
+/-! ## The sinh shift -/
 
-private theorem hyperbolic_matrix {n : ℕ} (μ ν : Fin n → ℝ) :
-    Matrix.of (fun i j => hyperbolicKernel (μ i) (ν j)) =
-      Matrix.diagonal (fun i => halfExp (μ i)) *
-        cauchyMatrix (fun i => Real.exp (μ i)) (fun j => Real.exp (ν j)) *
-        Matrix.diagonal (fun j => halfExp (ν j)) := by
-  ext i j
-  rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
-  change hyperbolicKernel (μ i) (ν j) =
-    halfExp (μ i) * (Real.exp (μ i) + Real.exp (ν j))⁻¹ * halfExp (ν j)
-  rw [hyperbolicKernel, cosh_factors, inv_div, div_eq_mul_inv]
-  ac_rfl
+theorem sinh_shift (μ ν : ℂ) : Complex.sinh ((μ - (ν + (Real.pi : ℂ) * Complex.I)) / 2) =
+    -Complex.I * Complex.cosh ((μ - ν) / 2) := by
+  rw [show (μ - (ν + (Real.pi : ℂ) * Complex.I)) / 2 =
+      (μ - ν) / 2 - ((Real.pi : ℂ) / 2) * Complex.I by ring,
+    Complex.sinh_sub, Complex.cosh_mul_I, Complex.sinh_mul_I, Complex.cos_pi_div_two,
+    Complex.sin_pi_div_two]
+  ring
 
-private theorem hyperbolic_formula (n : ℕ) (μ ν : Fin n → ℝ) :
-    hyperbolicRatio μ ν = ((Matrix.of (fun i j => hyperbolicKernel (μ i) (ν j))).det) ^ 2 := by
-  cases n with
-  | zero => simp [hyperbolicRatio, pairProduct]
-  | succ n =>
-    let μe : Fin (n + 1) → ℝ := fun i => Real.exp (μ i)
-    let νe : Fin (n + 1) → ℝ := fun j => Real.exp (ν j)
-    let A : ℝ := ∏ i, halfExp (μ i)
-    let B : ℝ := ∏ j, halfExp (ν j)
-    let C : ℝ := ∏ i, ∏ j, (μe i + νe j)
-    let D : ℝ := pairProduct (fun i j => μe j - μe i)
-    let E : ℝ := pairProduct (fun i j => νe j - νe i)
-    have hpos (i j) : 0 < μe i + νe j := add_pos (Real.exp_pos _) (Real.exp_pos _)
-    have hA : A ≠ 0 := (Finset.prod_pos fun i _ => halfExp_pos (μ i)).ne'
-    have hB : B ≠ 0 := (Finset.prod_pos fun j _ => halfExp_pos (ν j)).ne'
-    have hC : C ≠ 0 := (Finset.prod_pos fun i _ => Finset.prod_pos fun j _ => hpos i j).ne'
-    have hp (f : Fin (n + 1) → ℝ) :
-        pairProduct (fun i j => 2 * Real.sinh ((f j - f i) / 2)) =
-          pairProduct (fun i j => Real.exp (f j) - Real.exp (f i)) /
-            (∏ i, halfExp (f i)) ^ n := by
-      simp only [sinh_factors]
-      rw [pair_division, pair_scales]
-    have hgrid : (∏ i, ∏ j, 2 * Real.cosh ((μ i - ν j) / 2)) =
-        C / (A ^ (n + 1) * B ^ (n + 1)) := by
-      simp only [cosh_factors]
-      simp_rw [Finset.prod_div_distrib]
-      rw [grid_scales]
-    rw [hyperbolicRatio, hp μ, hp ν, hgrid, hyperbolic_matrix, Matrix.det_mul, Matrix.det_mul,
-      Matrix.det_diagonal, Matrix.det_diagonal]
-    change (D / A ^ n * (E / B ^ n) / (C / (A ^ (n + 1) * B ^ (n + 1)))) ^ 2 =
-      (A * (cauchyMatrix μe νe).det * B) ^ 2
-    rw [cauchy_formula _ _ _ (fun i j => (hpos i j).ne')]
-    change (D / A ^ n * (E / B ^ n) / (C / (A ^ (n + 1) * B ^ (n + 1)))) ^ 2 =
-      (A * (D * E / C) * B) ^ 2
+/-! ## The damped Gaussian -/
+
+lemma sqrt_conj_mul (z : ℂ) (hz : 0 < z.re) :
+    z ^ (1 / 2 : ℂ) * (conj z) ^ (1 / 2 : ℂ) = (‖z‖ : ℂ) := by
+  have harg : z.arg ≠ Real.pi := by
+    intro h; rw [Complex.arg_eq_pi_iff] at h; linarith [h.1]
+  have hc : (conj z) ^ (1 / 2 : ℂ) = conj (z ^ (1 / 2 : ℂ)) := by
+    have := Complex.cpow_conj z (1 / 2 : ℂ) harg
+    have h12 : conj (1 / 2 : ℂ) = 1 / 2 := by
+      rw [map_div₀, map_one]; exact congrArg (1 / ·) (map_ofNat _ 2)
+    rw [h12] at this
+    rw [this, Complex.conj_conj]
+  rw [hc, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+  have hn : ‖z ^ (1 / 2 : ℂ)‖ = ‖z‖ ^ (1 / 2 : ℝ) := by
+    have := Complex.norm_cpow_real z (1 / 2 : ℝ)
+    simpa using this
+  rw [hn]
+  congr 1
+  rw [← Real.rpow_natCast, ← Real.rpow_mul (norm_nonneg _)]
+  norm_num
+
+lemma one_gauss (ε c : ℝ) (hε : 0 < ε) :
+    ∫ x : ℝ, Complex.exp (-((ε : ℂ) - (c : ℂ) * Complex.I) * (x : ℂ) ^ 2) / (2 * (Real.pi : ℂ)) =
+      (Real.pi / ((ε : ℂ) - (c : ℂ) * Complex.I)) ^ (1 / 2 : ℂ) / (2 * (Real.pi : ℂ)) := by
+  rw [integral_div, integral_gaussian_complex]
+  simpa using hε
+
+theorem gaussian (n : ℕ) (ε k : ℝ) (hε : 0 < ε) :
+    dampedGaussian n ε k =
+      ((((4 * Real.pi * Real.sqrt (ε ^ 2 + (k / (4 * Real.pi)) ^ 2))⁻¹) ^ n : ℝ) : ℂ) := by
+  unfold dampedGaussian
+  rw [show (volume : Measure ((Fin n → ℝ) × (Fin n → ℝ))) = volume.prod volume from rfl,
+    integral_prod_mul (fun v : Fin n → ℝ => ∏ i, dampedOne ε k (v i))
+      (fun w : Fin n → ℝ => ∏ j, dampedOne ε (-k) (w j)),
+    integral_fin_nat_prod_volume_eq_prod (fun _ x => dampedOne ε k x),
+    integral_fin_nat_prod_volume_eq_prod (fun _ x => dampedOne ε (-k) x)]
+  simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin, ← mul_pow]
+  push_cast
+  congr 1
+  set c : ℝ := k / (4 * Real.pi) with hc
+  have h1 : ∫ x, dampedOne ε k x =
+      (Real.pi / ((ε : ℂ) - (c : ℂ) * Complex.I)) ^ (1 / 2 : ℂ) / (2 * (Real.pi : ℂ)) := by
+    unfold dampedOne; rw [← one_gauss ε c hε]
+  have h2 : ∫ x, dampedOne ε (-k) x =
+      (Real.pi / ((ε : ℂ) - ((-k / (4 * Real.pi) : ℝ) : ℂ) * Complex.I)) ^ (1 / 2 : ℂ) /
+        (2 * (Real.pi : ℂ)) := by
+    unfold dampedOne; rw [← one_gauss ε _ hε]
+  rw [h1, h2]
+  set z : ℂ := Real.pi / ((ε : ℂ) - (c : ℂ) * Complex.I) with hz
+  have hb : ((ε : ℂ) - (c : ℂ) * Complex.I) ≠ 0 := by
+    intro h; have := congrArg Complex.re h; simp at this; linarith
+  have hzc : (Real.pi / ((ε : ℂ) - ((-k / (4 * Real.pi) : ℝ) : ℂ) * Complex.I)) = conj z := by
+    rw [hz, map_div₀, Complex.conj_ofReal]
     congr 1
-    rw [pow_succ A, pow_succ B]
-    field_simp [hA, hB, hC]
+    rw [map_sub, map_mul, Complex.conj_ofReal, Complex.conj_ofReal, Complex.conj_I, hc]
+    push_cast; ring
+  have hzre : 0 < z.re := by
+    rw [hz, Complex.div_re]
+    simp only [Complex.ofReal_re, Complex.ofReal_im, Complex.sub_re, Complex.sub_im,
+      Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im]
+    have hns : 0 < Complex.normSq ((ε : ℂ) - (c : ℂ) * Complex.I) := Complex.normSq_pos.mpr hb
+    simp only [mul_zero, sub_zero, mul_one, zero_mul, zero_sub] at hns ⊢
+    have : 0 < Real.pi * ε / Complex.normSq ((ε : ℂ) - (c : ℂ) * Complex.I) :=
+      div_pos (mul_pos Real.pi_pos hε) hns
+    have h0 : (0 : ℝ) / Complex.normSq ((ε : ℂ) - (c : ℂ) * Complex.I) = 0 := zero_div _
+    linarith [this, h0]
+  have hnorm : ‖z‖ = Real.pi / Real.sqrt (ε ^ 2 + c ^ 2) := by
+    rw [hz, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos]
+    congr 1
+    rw [Complex.norm_def, Complex.normSq_apply]
+    congr 1
+    simp; ring
+  rw [hzc, show z ^ (1 / 2 : ℂ) / (2 * (Real.pi : ℂ)) * (conj z ^ (1 / 2 : ℂ) / (2 * (Real.pi : ℂ)))
+      = (z ^ (1 / 2 : ℂ) * conj z ^ (1 / 2 : ℂ)) / (2 * (Real.pi : ℂ)) ^ 2 by ring,
+    sqrt_conj_mul z hzre, hnorm]
+  have hsq : 0 < Real.sqrt (ε ^ 2 + c ^ 2) := Real.sqrt_pos.mpr (by positivity)
+  have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+  have hsq' : ((Real.sqrt (ε ^ 2 + c ^ 2) : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hsq.ne'
+  push_cast
+  field_simp
+  ring
 
-theorem OMA.solution : type_of% @OMA.S_mo_247155.main := by
-  exact ⟨fun _ _ n x y h => cauchy_formula n x y h, hyperbolic_formula, hyperbolic_shift,
-    damping_formula, damping_limit⟩
+theorem abel (n : ℕ) (k : ℝ) (hk : k ≠ 0) :
+    Tendsto (fun ε => dampedGaussian n ε k) (𝓝[Set.Ioi 0] 0)
+      (𝓝 (((|k|⁻¹) ^ n : ℝ) : ℂ)) := by
+  set F : ℝ → ℝ := fun ε => ((4 * Real.pi * Real.sqrt (ε ^ 2 + (k / (4 * Real.pi)) ^ 2))⁻¹) ^ n
+  have hF0 : F 0 = (|k|⁻¹) ^ n := by
+    simp only [F]
+    congr 2
+    rw [show (0 : ℝ) ^ 2 + (k / (4 * Real.pi)) ^ 2 = (k / (4 * Real.pi)) ^ 2 by ring,
+      Real.sqrt_sq_eq_abs, abs_div, abs_of_pos (by positivity : (0 : ℝ) < 4 * Real.pi)]
+    field_simp
+  have hcont : ContinuousAt F 0 := by
+    have hne : 4 * Real.pi * Real.sqrt ((0 : ℝ) ^ 2 + (k / (4 * Real.pi)) ^ 2) ≠ 0 := by
+      have : 0 < (k / (4 * Real.pi)) ^ 2 := by
+        have : k / (4 * Real.pi) ≠ 0 := div_ne_zero hk (by positivity)
+        positivity
+      have : 0 < Real.sqrt ((0 : ℝ) ^ 2 + (k / (4 * Real.pi)) ^ 2) :=
+        Real.sqrt_pos.mpr (by linarith)
+      positivity
+    have hs : Continuous fun ε : ℝ => 4 * Real.pi * Real.sqrt (ε ^ 2 + (k / (4 * Real.pi)) ^ 2) := by
+      fun_prop
+    exact (hs.continuousAt.inv₀ hne).pow n
+  have ht : Tendsto (fun ε => ((F ε : ℝ) : ℂ)) (𝓝[Set.Ioi 0] 0) (𝓝 ((F 0 : ℝ) : ℂ)) :=
+    ((Complex.continuous_ofReal.tendsto _).comp hcont.tendsto).mono_left nhdsWithin_le_nhds
+  rw [hF0] at ht
+  refine ht.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with ε hε
+  exact (gaussian n ε k hε).symm
+
+theorem solution_main : type_of% @OMA.S_mo_247155.main :=
+  ⟨fun _ _ n x y h => cauchy_det n x y h, hyperbolic, sinh_shift, gaussian, abel⟩
+
+end
+
+end OMA.P_mo_247155
+
+theorem OMA.solution : type_of% @OMA.S_mo_247155.main := OMA.P_mo_247155.solution_main
