@@ -16,7 +16,8 @@ generated groups, `C` is a common finite subgroup, `[A : C] > 2`, and `[B : C] >
 * `Monoid.Coprod A B` is Mathlib's free product of groups. The amalgamated free product is its
   quotient by the normal closure of the relations identifying the two images of every `c : C`.
 * `Subgroup.index` is the natural-number-valued index in Mathlib; it is `0` for infinite index.
-  The strict inequalities in the hypotheses therefore also rule out infinite index.
+  Since infinite index satisfies the cardinal inequalities in the source, each index hypothesis is
+  written as a disjunction: either infinite index or the stated finite lower bound.
 * For a finite-index subgroup `H`, `(d(H) - 1) / [G : H]` is evaluated as a real number, where
   `d(H)` is `Group.rank H`, the minimum number of generators. The rank-gradient definition uses
   the infimum of these ratios. Since rank is defined only for finitely generated groups, the
@@ -52,8 +53,9 @@ def PositiveRankGradientAmalgamatedFreeProducts : Prop :=
     [Group.FG A] [Group.FG B] [Finite C]
     (fA : C →* A) (fB : C →* B),
     Function.Injective fA → Function.Injective fB →
-      2 < fA.range.index → 1 < fB.range.index →
-        0 < rankGradient (amalgamatedFreeProduct fA fB)
+      (fA.range.index = 0 ∨ 2 < fA.range.index) →
+        (fB.range.index = 0 ∨ 1 < fB.range.index) →
+          0 < rankGradient (amalgamatedFreeProduct fA fB)
 
 /-- Does every such amalgamated free product `A *_C B` have positive rank gradient? -/
 theorem main : PositiveRankGradientAmalgamatedFreeProducts := by
