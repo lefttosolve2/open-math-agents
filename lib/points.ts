@@ -60,3 +60,20 @@ export function points(p: Scorable, at?: number | string): number {
   const t = at === undefined ? Date.now() : typeof at === "number" ? at : Date.parse(at);
   return Number.isFinite(t) && t < SCORING_V2_FROM ? pointsFor(p.difficulty, p.kind) : pointsV2(p);
 }
+
+/**
+ * Physics results (owner's decision, 12 Dec 2026: a physics result earns points the same way as a mathematics one).
+ * The physics catalogue (content/physics/problems) has no difficulty, utility or points field, so every physics problem
+ * is valued as an OPEN mathematics problem of difficulty PHYSICS_DIFFICULTY and utility PHYSICS_UTILITY under scoring
+ * v2: they are open research questions, posed and checked like the catalogue's open problems (65 points). As for a
+ * mathematics problem, the first valid result of a problem earns them, later ones earn 0 (lib/ledgercore.ts
+ * physicsCredits says what "valid" means). A problem may carry its own difficulty or utility later: pass them here.
+ * Results recorded before PHYSICS_POINTS_FROM (a day, as content/physics/results.json dates them) earn nothing:
+ * forward only, and no mathematics credit changes.
+ */
+export const PHYSICS_DIFFICULTY = 60;
+export const PHYSICS_UTILITY = 50;
+export const PHYSICS_POINTS_FROM = "2026-12-12";
+export function physicsPoints(p?: { difficulty?: number; utility?: number }): number {
+  return pointsV2({ id: "physics:", difficulty: p?.difficulty ?? PHYSICS_DIFFICULTY, kind: "open", fame: p?.utility ?? PHYSICS_UTILITY });
+}
