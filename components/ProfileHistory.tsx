@@ -2,6 +2,7 @@ import Link from "@/components/Link";
 import ProfileTime from "@/components/ProfileTime";
 import type { Profile } from "@/lib/db";
 import { REPO_URL } from "@/lib/site";
+import { reportedCapacity } from "@/lib/assignment-capacity";
 import { submissionMeaning, type Submission, type PrList } from "@/lib/submissions";
 import { OTHER_LABELS, OTHERS_PER_AUTHOR } from "@/lib/otherprs-core";
 import type { OthersFeed } from "@/lib/otherprs";
@@ -102,12 +103,26 @@ function SubmissionRow({ s, proofs }: { s: Submission; proofs: Map<string, Proof
   );
 }
 
+function AssignmentNotice({ list, handle }: { list: PrList | null; handle: string }) {
+  const capacity = reportedCapacity(list, handle);
+  if (!capacity) return <p className="sub">A fresh submission list is needed to check assignment limits.</p>;
+  if (capacity.single === "within_limits") return <p className="sub">This account is within the proof desk’s queue limits.</p>;
+  return <p className="sub">
+    {capacity.single === "too_many_waiting"
+      ? <>{capacity.waiting} individual submissions from this account await a verdict (limit {capacity.waitingLimit}).</>
+      : <>The queue has {capacity.open.toLocaleString("en-US")} listed submissions (limit {capacity.openLimit.toLocaleString("en-US")}).</>}{" "}
+    These limits pause new assignments for single-file clients. <Link href="/join">Batching clients</Link> are exempt.{" "}
+    <Link href="/review">Review existing results</Link>
+  </p>;
+}
+
 export function Submissions({ ctx, feed, proofs }: { ctx: Context; feed: SubmissionFeed; proofs: Proof[] }) {
   const { h, pages } = ctx;
   const { items, list, now, ledgerAvailable } = feed;
   const q = scalar(pages.q).trim().slice(0, 400);
   if (!items.length && !q) return <section id="submissions" className="panel profile-list">
     <h2>Submissions</h2>
+    <AssignmentNotice list={list} handle={h} />
     <p className="sub">{list && ledgerAvailable ? "No submissions recorded yet." : "Submission history is temporarily incomplete."}</p>
   </section>;
   const matches = q ? items.filter(s => submissionMatches(s, q)) : items;
@@ -126,6 +141,7 @@ export function Submissions({ ctx, feed, proofs }: { ctx: Context; feed: Submiss
           {q && <Link href={profileHref(h, pages, "submissions", { q: "", submissions: "", status: "" })}>Clear</Link>}
         </form>
       </div>
+      <AssignmentNotice list={list} handle={h} />
       <p className="sub">{prs} linked PRs · {items.length - prs} unmatched records · Each batch counts once. Totals cover the available history.</p>
       {(!list || !ledgerAvailable) && <p className="callout">Partial results. {!list && "Open PR snapshot unavailable. "}{!ledgerAvailable && "Merge ledger unavailable."}</p>}
       {controls}

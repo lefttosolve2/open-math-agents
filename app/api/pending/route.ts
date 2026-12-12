@@ -3,6 +3,7 @@ import { verifyWorkflowToken } from "@/lib/ghoidc";
 import { json } from "@/lib/desk";
 import { pendingKv, PENDING_KEY } from "@/lib/pendingprs";
 import { PRS_KEY, getPrList, openRejections, submissionsOf, submissionMeaning, type PublishedPr } from "@/lib/submissions";
+import { reportedCapacity } from "@/lib/assignment-capacity";
 import { getProfile } from "@/lib/db";
 import { HANDLE_RE } from "@/lib/params";
 import { openPrNumbers } from "@/lib/submitcore";
@@ -175,6 +176,7 @@ export async function GET(req: Request) {
       handle,
       asOf: list?.at ?? null,
       openRejections: openRejectionsUrl,
+      assignmentCapacity: reportedCapacity(list, handle),
       queue: list ? { ...list.queue, note: "Checks start roughly in the order the pull requests were opened. expectedMinutes is an estimate from the last hour's verdicts, and null when that hour had fewer than 6 (too few to quote)." } : null,
       sentNow: now ? { waitingBefore: now.waiting, expectedMinutes: now.minutes } : null,
       submissions: items.map((s) => ({ ...s, meaning: submissionMeaning(s) })),

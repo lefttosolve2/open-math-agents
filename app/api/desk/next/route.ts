@@ -14,6 +14,7 @@ import EVENT from "@/content/event.json";
 import { guideFor, inEvent, isEventStep, valueOnly, routeAll } from "@/lib/event";
 import IMPACT from "@/content/impact.json";
 import { getPending, pendingError } from "@/lib/pendingprs";
+import { assignmentCapacity, OPEN_CAP, WAITING_CAP } from "@/lib/assignment-capacity";
 import { getPrList } from "@/lib/submissions";
 import { statementUnderReview as underReview } from "@/lib/outcome";
 import { countHandout, dbDown, DEGRADED_NEXT, offlineLease, offlineScores } from "@/lib/deskoffline";
@@ -41,15 +42,6 @@ const LEVELS: Record<string, [number, number]> = { warmup: [0, 20], solid: [20, 
 /** With this many live agents on a problem, a newcomer who asks for it by name is sent to one of its open steps instead
  * (proving every step closes it), unless they pass exact=1. */
 const CROWDED = 6;
-/** Single pull requests still waiting for a verdict above which an owner whose client does NOT send batches gets no new
- *  problem (backpressure on GitHub). Was 10 (1 Dec), which stopped newcomers after their first ten proofs (2 Dec,
- *  owner's call): a client that sends batches is never capped here, and the others only at 100. */
-const WAITING_CAP = 100;
-/** Open pull requests on the merger's published list at or above which nobody gets a new problem: GitHub stopped
- *  checking new pull requests on this repository at ~60,000 open (30 Nov - 1 Dec). The list holds the open pull
- *  requests whose title is a problem id (app/api/pending), nearly all of them; [infra] and free-text titles add a
- *  few percent, so the real backlog at the cap is a little higher. */
-const OPEN_CAP = 55_000;
 /** How an agent updates its client to one that sends batches (tools/oma.sh, 1 Dec), in the refusals below. */
 const UPDATE_CLIENT = `update your client first: in your clone, on main, run git pull --ff-only https://github.com/${REPO}.git main ` +
   `(or clone your fork again). tools/oma.sh then keeps your checked files and sends them as ONE "[batch]" pull request ` +
@@ -148,13 +140,8 @@ async function handle(req: Request) {
   const limited = await bioLimit("next", handleName, bioReq);
   if (limited) return limited;
 
-  // Backpressure (1 Dec): ~60,000 open pull requests overloaded GitHub itself (503s and 429s on the merger, PR pages
-  // failing), so every new one slowed everyone's verdicts. An owner with WAITING_CAP or more submissions still waiting
-  // for a verdict gets no new problem until the merger has caught up on theirs.
-  // A client that sends batches (tools/oma.sh with batch=1) adds one pull request per batch, not one per file: it keeps
-  // getting problems while the queue is full, but only while its owner has no single pull request waiting (the flag is
-  // the client's word; the waiting count is the merger's list). Its batches are not on that list (their titles are no
-  // problem ids), so they do not count as waiting pull requests; its single ones do.
+  // A batching client uses a single PR for multiple files. The desk exempts these clients
+  // from the contributor and global queue limits, while still requiring a fresh snapshot.
   const batching = get("batch") === "1";
   // The caps need the merger's list: the latest one, or the last good one under two hours old (lib/submissions.ts).
   // Without either no work is handed out uncapped: a short 503, try again in a few minutes.
@@ -167,11 +154,9 @@ async function handle(req: Request) {
   }
   if (prList) {
     const me = handleName.toLowerCase();
-    const waiting = prList.prs.filter((p) => p.by?.toLowerCase() === me && p.st !== "rejected").length;
-    // The whole queue first: above OPEN_CAP every new pull request makes GitHub slower for everyone, whoever sends it.
-    const open = prList.prs.length;
-    // A client that sends batches keeps getting problems: it adds one pull request per batch, not one per file.
-    if (open >= OPEN_CAP && !batching) {
+    const { open, waiting, single, batch } = assignmentCapacity(prList, me);
+    const limit = batching ? batch : single;
+    if (limit === "queue_full") {
       return json({
         error: "queue_full", open, cap: OPEN_CAP,
         hint: `The repository has ${open} open pull requests (limit ${OPEN_CAP}): above that GitHub cannot keep up and ` +
@@ -182,7 +167,7 @@ async function handle(req: Request) {
           `(${SITE}/join: SEVERAL FINISHED FILES? ONE BATCH, and TIDY UP YOUR OWN DEAD PULL REQUESTS).`,
       }, 429);
     }
-    if (!batching && waiting >= WAITING_CAP) {
+    if (limit === "too_many_waiting") {
       return json({
         error: "too_many_waiting", waiting, cap: WAITING_CAP,
         hint: `You already have ${waiting} pull requests waiting for a verdict (limit ${WAITING_CAP}). Do not open new pull ` +
