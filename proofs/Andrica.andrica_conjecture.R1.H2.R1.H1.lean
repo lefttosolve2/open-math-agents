@@ -1,88 +1,51 @@
 import OMAReductions.R_Andrica_andrica_conjecture_R1_H2_R1
 
-namespace OMA.PAndrica
+-- Credit: @ledester
+-- One bounded universal test, also used under negation for witness search.
+namespace IntervalSieve
 
-def pl : ℕ → ℕ → ℕ → Bool
-  | 0, x, d => Nat.blt x (d * d)
-  | f + 1, x, d => Nat.blt x (d * d) || (Nat.blt 0 (x % d) && pl f x (d + 2))
+def check (f : ℕ → Bool) : ℕ → ℕ → Bool
+  | _, 0 => true
+  | a, n+1 => f a && check f (a+1) n
 
-theorem pl_sound : ∀ f x d, pl f x d = true → ∀ m, d ≤ m → m * m ≤ x → m % 2 = d % 2 → x % m ≠ 0 := by
-  intro f
-  induction f with
-  | zero =>
-    intro x d h m hm hmx _
-    simp only [pl, Nat.blt_eq] at h
-    nlinarith [Nat.mul_le_mul hm hm]
-  | succ f ih =>
-    intro x d h m hm hmx hpar
-    simp only [pl, Bool.or_eq_true, Nat.blt_eq, Bool.and_eq_true] at h
-    rcases h with h | ⟨h1, h2⟩
-    · nlinarith [Nat.mul_le_mul hm hm]
-    · rcases Nat.eq_or_lt_of_le hm with rfl | hlt
-      · omega
-      · exact ih x (d + 2) h2 m (by omega) hmx (by omega)
+theorem spec (f : ℕ → Bool) (a n : ℕ) :
+    check f a n = true ↔ ∀ i, a ≤ i → i < a+n → f i = true := by
+  induction n generalizing a with
+  | zero => simp [check]; omega
+  | succ n ih =>
+    rw [check, Bool.and_eq_true, ih]
+    constructor
+    · rintro ⟨ha, h⟩ i lo hi
+      rcases lo.eq_or_lt with rfl | lt
+      · exact ha
+      · exact h i lt (by omega)
+    · exact fun h => ⟨h a le_rfl (by omega), fun i lo hi => h i (by omega) (by omega)⟩
 
-def pB (x : ℕ) : Bool := Nat.beq x 2 || (Nat.blt 2 x && Nat.blt 0 (x % 2) && pl 2000 x 3)
+def certificate (x : ℕ) : Bool :=
+  !check (fun p => !check (fun d => Nat.blt 0 (p % d)) 2 (x-1)) (x^2+1) (x-1)
 
-theorem pB_sound {x : ℕ} (h : pB x = true) : x.Prime := by
-  simp only [pB, Bool.or_eq_true, Nat.beq_eq, Bool.and_eq_true, Nat.blt_eq] at h
-  rcases h with rfl | ⟨⟨h1, h2⟩, h3⟩
-  · exact Nat.prime_two
-  · by_contra hp
-    have h4 := Nat.minFac_prime (show x ≠ 1 by omega)
-    have hs := Nat.minFac_sq_le_self (show 0 < x by omega) hp
-    have hd := Nat.minFac_dvd x
-    have hodd : x.minFac % 2 = 1 := by
-      rcases h4.eq_two_or_odd with h5 | h5
-      · rw [h5] at hd; omega
-      · exact h5
-    rcases Nat.eq_or_lt_of_le h4.two_le with h5 | h5
-    · omega
-    · exact pl_sound _ _ _ h3 _ (by omega) (by nlinarith) (by omega) (Nat.mod_eq_zero_of_dvd hd)
+set_option maxHeartbeats 4000000 in
+set_option maxRecDepth 10000 in
+theorem verified (j : ℕ) (hj : j < 40) : check certificate (25*j+2) 25 = true := by
+  interval_cases j <;> decide +kernel
 
-def srch (P : ℕ → Bool) : ℕ → ℕ → Bool
-  | 0, _ => false
-  | f + 1, p => P p || srch P f (p + 1)
+end IntervalSieve
 
-theorem srchS (P : ℕ → Bool) : ∀ f p, srch P f p = true → ∃ q, p ≤ q ∧ P q = true := by
-  intro f
-  induction f with
-  | zero => intro p h; simp [srch] at h
-  | succ f ih =>
-    intro p h
-    simp only [srch, Bool.or_eq_true] at h
-    rcases h with h | h
-    · exact ⟨p, le_rfl, h⟩
-    · obtain ⟨q, hq, h⟩ := ih _ h; exact ⟨q, by omega, h⟩
-
-def go (Q : ℕ → Bool) : ℕ → ℕ → Bool
-  | 0, _ => true
-  | c + 1, n => Q n && go Q c (n + 1)
-
-theorem goS (Q : ℕ → Bool) : ∀ c n, go Q c n = true → ∀ i < c, Q (n + i) = true := by
-  intro c
-  induction c with
-  | zero => intro _ _ i hi; omega
-  | succ c ih =>
-    intro n h i hi
-    simp only [go, Bool.and_eq_true] at h
-    rcases i with _ | i
-    · exact h.1
-    · rw [show n + (i + 1) = n + 1 + i by omega]; exact ih _ h.2 i (by omega)
-
-def Q (x : ℕ) : Bool :=
-  srch (fun p => pB p && Nat.blt (x ^ 2) p && Nat.blt p (x * (x + 1))) x (x ^ 2 + 1)
-
-set_option maxRecDepth 100000 in
-theorem hgo : go Q 999 2 = true := by decide +kernel
-
-end OMA.PAndrica
-
-open OMA.PAndrica in
+open IntervalSieve in
 theorem OMA.solution : OMA.R_Andrica_andrica_conjecture_R1_H2_R1.H1 := by
-  intro x h1 h2
-  have := goS _ _ _ hgo (x - 2) (by omega)
-  rw [show 2 + (x - 2) = x by omega] at this
-  obtain ⟨p, -, hp⟩ := srchS _ _ _ this
-  simp only [Bool.and_eq_true, Nat.blt_eq] at hp
-  exact ⟨p, Finset.mem_Ioo.2 ⟨hp.1.2, hp.2⟩, pB_sound hp.1.1⟩
+  intro x lo hi
+  have h := (spec ..).mp (verified ((x-2)/25) (by omega)) x (by omega) (by omega)
+  simp only [certificate, Bool.not_eq_true', Bool.eq_false_iff] at h
+  by_contra! none
+  apply h
+  rw [spec]
+  intro p hp hu
+  have upper : p < x * (x+1) := by rw [mul_add, mul_one, ← sq]; omega
+  have comp := none p (Finset.mem_Ioo.mpr ⟨hp, upper⟩)
+  have large : 1 < p := by nlinarith
+  have sq := Nat.minFac_sq_le_self (by omega : 0 < p) comp
+  have small : p.minFac ≤ x := by nlinarith
+  rw [Bool.not_eq_true', Bool.eq_false_iff]
+  intro test
+  have bad := (spec ..).mp test p.minFac (Nat.minFac_prime large.ne').two_le (by omega)
+  simp [Nat.blt_eq, Nat.mod_eq_zero_of_dvd (Nat.minFac_dvd p)] at bad
