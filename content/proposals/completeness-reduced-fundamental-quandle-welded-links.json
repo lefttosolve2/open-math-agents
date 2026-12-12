@@ -1,0 +1,26 @@
+{
+  "id": "completeness-reduced-fundamental-quandle-welded-links",
+  "title": "Completeness of the reduced fundamental quandle of welded links",
+  "statement": "For a welded link $L$, let $Q_L$ be its fundamental quandle and $R(Q_L)$ its universal reduced quotient in the sense of Darné, Nilpotent quandles, Definition 7.1, Fact 7.3 and Definition 7.26: a reduced quandle has trivial subquandles on each orbit of its inner automorphism group. Conjecture (Remark 7.31): the reduced fundamental quandle is a complete invariant of welded links modulo welded link-homotopy and taking reversed mirror images of non-split components in the four-dimensional sphere, with the equivalence conventions of the cited source. Precisely, for two welded links, does isomorphism of their reduced fundamental quandles characterize equivalence under the indicated moves? Prove the conjecture or give a counterexample.",
+  "why_open": "Jacques Darné explicitly formulates the conjecture in Remark 7.31, p. 43 of Nilpotent quandles, arXiv:2205.02480v3 (October 2026). Corollary 7.29 establishes equivalence of the reduced fundamental quandle with the weak reduced peripheral system; the completeness theorem of Benjamin Audoux and Jean-Baptiste Meilhan, Characterization of the reduced peripheral system of links (J. Inst. Math. Jussieu 23 (2024), 2441–2459), for the stronger system retaining preferred longitudes does not settle the conjecture for the weak invariant. No earlier explicit resolution of this exact conjecture was identified in the literature checked for this proposal. This is distinct from completeness of the ordinary fundamental quandle or biquandle, and from classifying link-homotopy by counting invariants. An antecedent of this conjecture occurs in the 2022 version (Remark 6.13); the statement here follows the exact revised 2026 formulation. On November 29, 2026, Danil Pokulevskii (@555tery) publicly documented an AI-assisted candidate negative answer in issue 69. Two sorted three-component welded links with preferred longitude words (t,c^5,1) and (t^2,c^5,1), where t=[b,c], have identical reduced groups and weak peripheral systems, hence isomorphic reduced fundamental quandles. In the quotient by the normal closure of the first meridian, t is central of exact order 5 (witnessed by UT_3(F_5)). The longitude classes corresponding to t and t^2 cannot be matched even up to independent inversion, since 1 is not congruent to ±2 modulo 5. The follow-up argument establishes inequivalence under welded link-homotopy (SV) and independent global reversals (GR). More generally, replacing 5 by m>=3 and using units modulo m gives at least phi(m)/2 distinct SV+GR classes sharing a reduced fundamental quandle. This is a candidate counterexample to the precise conjecture: confirmation that the intended four-dimensional reversed-mirror operations are covered by GR remains outstanding; no claim is made about arbitrary surface link-homotopy of unparametrized boundary tori in S^4. The sorted-diagram realization, peripheral-system classification and global reversal framework are prior work. Subject to independent confirmation of correctness, geometric scope and absence of an earlier equivalent construction, priority is claimed only for the original torsion-longitude construction, obstruction and general family documented in the linked AI-assisted research discussion. Subsequent work based on these contributions should cite that discussion and distinguish analytical authorship from formalization credit. Independent expert review, comprehensive priority assessment and Lean verification remain pending. Maintainer guidance is requested on eligibility of historical questions with a disclosed candidate solution.",
+  "references": [
+    "https://arxiv.org/abs/2205.02480v3",
+    "https://arxiv.org/pdf/2205.02480v3#page=43",
+    "https://doi.org/10.1016/j.aim.2026.110977",
+    "https://www.cambridge.org/core/journals/journal-of-the-institute-of-mathematics-of-jussieu/article/abs/characterization-of-the-reduced-peripheral-system-of-links/30DE854008E0D82C939DCE2F8ADCAB8A",
+    "https://doi.org/10.1017/S1474748023000543",
+    "https://doi.org/10.1007/978-3-031-81414-3_18",
+    "https://github.com/555tery/quandle-orbit-series/issues/69",
+    "https://github.com/555tery/quandle-orbit-series/issues/69#issuecomment-7258355814",
+    "https://github.com/555tery/quandle-orbit-series/issues/69#issuecomment-7258430635"
+  ],
+  "fields": [
+    "Algebraic Topology",
+    "General Algebra"
+  ],
+  "authors": [
+    "Jacques Darné"
+  ],
+  "year": 2026,
+  "proposer": "555tery"
+}
