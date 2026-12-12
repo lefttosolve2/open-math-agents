@@ -7,10 +7,10 @@ open MvPolynomial
 private abbrev R : Type := MvPolynomial (Fin 2) ℤ
 private abbrev R' : Type := MvPolynomial (Fin 2) ℚ
 
-private abbrev X0 : R := MvPolynomial.X 0
-private abbrev X1 : R := MvPolynomial.X 1
-private abbrev X0' : R' := MvPolynomial.X 0
-private abbrev X1' : R' := MvPolynomial.X 1
+private abbrev X0 : R := X 0
+private abbrev X1 : R := X 1
+private abbrev X0' : R' := X 0
+private abbrev X1' : R' := X 1
 
 private def m10 : Fin 2 →₀ ℕ := Finsupp.single 0 1
 private def m01 : Fin 2 →₀ ℕ := Finsupp.single 1 1
@@ -41,43 +41,43 @@ private lemma fin2_finsupp_eq_iff (a b : Fin 2 →₀ ℕ) :
     fin_cases i <;> assumption
 
 private lemma X0_pow2_eq {S : Type*} [CommSemiring S] :
-    (MvPolynomial.X 0 : MvPolynomial (Fin 2) S) ^ 2 = MvPolynomial.monomial m20 1 := by
-  rw [MvPolynomial.X, MvPolynomial.monomial_pow, one_pow, m20]
+    (X 0 : MvPolynomial (Fin 2) S) ^ 2 = monomial m20 1 := by
+  rw [X, monomial_pow, one_pow, m20]
   simp
 
 private lemma X0_mul_X1_eq {S : Type*} [CommSemiring S] :
-    (MvPolynomial.X 0 : MvPolynomial (Fin 2) S) * MvPolynomial.X 1 =
-      MvPolynomial.monomial m11 1 := by
-  rw [MvPolynomial.X, MvPolynomial.X, MvPolynomial.monomial_mul, mul_one, m11]
+    (X 0 : MvPolynomial (Fin 2) S) * X 1 =
+      monomial m11 1 := by
+  rw [X, X, monomial_mul, mul_one, m11]
 
 private lemma X1_pow2_eq {S : Type*} [CommSemiring S] :
-    (MvPolynomial.X 1 : MvPolynomial (Fin 2) S) ^ 2 = MvPolynomial.monomial m02 1 := by
-  rw [MvPolynomial.X, MvPolynomial.monomial_pow, one_pow, m02]
+    (X 1 : MvPolynomial (Fin 2) S) ^ 2 = monomial m02 1 := by
+  rw [X, monomial_pow, one_pow, m02]
   simp
 
 private lemma two_X0_sq_eq {S : Type*} [CommSemiring S] :
-    (2 : MvPolynomial (Fin 2) S) * MvPolynomial.X 0 ^ 2 = MvPolynomial.monomial m20 2 := by
-  rw [X0_pow2_eq, show (2 : MvPolynomial (Fin 2) S) = MvPolynomial.C 2 from (map_ofNat _ 2).symm,
+    (2 : MvPolynomial (Fin 2) S) * X 0 ^ 2 = monomial m20 2 := by
+  rw [X0_pow2_eq, show (2 : MvPolynomial (Fin 2) S) = C 2 from (map_ofNat _ 2).symm,
     C_mul_monomial, mul_one]
 
 private lemma three_X0_X1_eq {S : Type*} [CommSemiring S] :
-    (3 : MvPolynomial (Fin 2) S) * MvPolynomial.X 0 * MvPolynomial.X 1 =
-      MvPolynomial.monomial m11 3 := by
+    (3 : MvPolynomial (Fin 2) S) * X 0 * X 1 =
+      monomial m11 3 := by
   rw [mul_assoc, X0_mul_X1_eq,
-    show (3 : MvPolynomial (Fin 2) S) = MvPolynomial.C 3 from (map_ofNat _ 3).symm,
+    show (3 : MvPolynomial (Fin 2) S) = C 3 from (map_ofNat _ 3).symm,
     C_mul_monomial, mul_one]
 
 private lemma five_X1_sq_eq {S : Type*} [CommSemiring S] :
-    (5 : MvPolynomial (Fin 2) S) * MvPolynomial.X 1 ^ 2 = MvPolynomial.monomial m02 5 := by
-  rw [X1_pow2_eq, show (5 : MvPolynomial (Fin 2) S) = MvPolynomial.C 5 from (map_ofNat _ 5).symm,
+    (5 : MvPolynomial (Fin 2) S) * X 1 ^ 2 = monomial m02 5 := by
+  rw [X1_pow2_eq, show (5 : MvPolynomial (Fin 2) S) = C 5 from (map_ofNat _ 5).symm,
     C_mul_monomial, mul_one]
 
 private lemma coeff_monomial_mul_add {S : Type*} [CommSemiring S]
     (a b : Fin 2 →₀ ℕ) (c : S) (p : MvPolynomial (Fin 2) S) :
-    (MvPolynomial.monomial a c * p).coeff (a + b) = c * p.coeff b := by
-  rw [MvPolynomial.coeff_mul]
+    (monomial a c * p).coeff (a + b) = c * p.coeff b := by
+  rw [coeff_mul]
   rw [Finset.sum_eq_single (a, b)]
-  · simp [MvPolynomial.coeff_monomial]
+  · simp [coeff_monomial]
   · rintro ⟨x, y⟩ hxy hne
     rw [Finset.HasAntidiagonal.mem_antidiagonal] at hxy
     dsimp only at hxy
@@ -86,15 +86,15 @@ private lemma coeff_monomial_mul_add {S : Type*} [CommSemiring S]
       have hyb : y = b := add_left_cancel hxy
       subst hyb
       exact absurd rfl hne
-    · rw [MvPolynomial.coeff_monomial, if_neg (Ne.symm hxa), zero_mul]
+    · rw [coeff_monomial, if_neg (Ne.symm hxa), zero_mul]
   · intro hab
     exact absurd (Finset.HasAntidiagonal.mem_antidiagonal.mpr (by rfl : (a, b).1 + (a, b).2 = a + b)) hab
 
 private lemma coeff_monomial_mul_eq_zero {S : Type*} [CommSemiring S]
     (a α : Fin 2 →₀ ℕ) (c : S) (p : MvPolynomial (Fin 2) S)
     (h : ∃ i : Fin 2, α i < a i) :
-    (MvPolynomial.monomial a c * p).coeff α = 0 := by
-  rw [MvPolynomial.coeff_mul]
+    (monomial a c * p).coeff α = 0 := by
+  rw [coeff_mul]
   refine Finset.sum_eq_zero fun ⟨x, y⟩ hxy => ?_
   rw [Finset.HasAntidiagonal.mem_antidiagonal] at hxy
   have hxa : x ≠ a := by
@@ -103,14 +103,14 @@ private lemma coeff_monomial_mul_eq_zero {S : Type*} [CommSemiring S]
     have := congr_arg (fun f : Fin 2 →₀ ℕ => f i) hxy
     simp at this
     omega
-  rw [MvPolynomial.coeff_monomial, if_neg (Ne.symm hxa), zero_mul]
+  rw [coeff_monomial, if_neg (Ne.symm hxa), zero_mul]
 
 private lemma coeff_mul_of_deg2 {S : Type*} [CommSemiring S]
     (h q : MvPolynomial (Fin 2) S)
     (hq0 : q.coeff 0 = 0) (hq10 : q.coeff m10 = 0) (hq01 : q.coeff m01 = 0)
     (α : Fin 2 →₀ ℕ) (hα : α = m20 ∨ α = m11 ∨ α = m02) :
     (h * q).coeff α = h.coeff 0 * q.coeff α := by
-  rw [MvPolynomial.coeff_mul]
+  rw [coeff_mul]
   refine Finset.sum_eq_single (0, α) ?_ ?_
   · rintro ⟨x, y⟩ hxy hne
     rw [Finset.HasAntidiagonal.mem_antidiagonal] at hxy
@@ -186,31 +186,31 @@ private lemma range_cexPhi'_vanish_low (p : Fin 1 → R') (hp : p ∈ LinearMap.
   rcases hp with ⟨v, rfl⟩
   rcases cexA'_entries with ⟨h0, h1, h2⟩
   have heq : cexPhi' v 0 =
-      (MvPolynomial.monomial m20 2 * v 0) +
-      (MvPolynomial.monomial m11 3 * v 1) +
-      (MvPolynomial.monomial m02 5 * v 2) := by
+      (monomial m20 2 * v 0) +
+      (monomial m11 3 * v 1) +
+      (monomial m02 5 * v 2) := by
     simp only [cexPhi', Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_three,
       h0, h1, h2]
-    have e0 : (2 : R') * X0' ^ 2 = MvPolynomial.monomial m20 2 := two_X0_sq_eq
-    have e1 : (3 : R') * X0' * X1' = MvPolynomial.monomial m11 3 := three_X0_X1_eq
-    have e2 : (5 : R') * X1' ^ 2 = MvPolynomial.monomial m02 5 := five_X1_sq_eq
+    have e0 : (2 : R') * X0' ^ 2 = monomial m20 2 := two_X0_sq_eq
+    have e1 : (3 : R') * X0' * X1' = monomial m11 3 := three_X0_X1_eq
+    have e2 : (5 : R') * X1' ^ 2 = monomial m02 5 := five_X1_sq_eq
     rw [e0, e1, e2]
   rw [heq]
   have hz0 : ∀ (a : Fin 2 →₀ ℕ) (c : ℚ) (f : R') (α : Fin 2 →₀ ℕ),
-      (∃ i : Fin 2, α i < a i) → (MvPolynomial.monomial a c * f).coeff α = 0 :=
+      (∃ i : Fin 2, α i < a i) → (monomial a c * f).coeff α = 0 :=
     fun a c f α h => coeff_monomial_mul_eq_zero a α c f h
   refine ⟨?_, ?_, ?_⟩
-  · simp only [MvPolynomial.coeff_add]
+  · simp only [coeff_add]
     rw [hz0 m20 2 (v 0) 0 ⟨0, by simp [m20]⟩,
       hz0 m11 3 (v 1) 0 ⟨0, by simp [m11]⟩,
       hz0 m02 5 (v 2) 0 ⟨1, by simp [m02]⟩]
     norm_num
-  · simp only [MvPolynomial.coeff_add]
+  · simp only [coeff_add]
     rw [hz0 m20 2 (v 0) m10 ⟨0, by simp [m20, m10]⟩,
       hz0 m11 3 (v 1) m10 ⟨1, by simp [m11, m10]⟩,
       hz0 m02 5 (v 2) m10 ⟨1, by simp [m02, m10]⟩]
     norm_num
-  · simp only [MvPolynomial.coeff_add]
+  · simp only [coeff_add]
     rw [hz0 m20 2 (v 0) m01 ⟨0, by simp [m20, m01]⟩,
       hz0 m11 3 (v 1) m01 ⟨0, by simp [m11, m01]⟩,
       hz0 m02 5 (v 2) m01 ⟨1, by simp [m02, m01]⟩]
@@ -265,21 +265,21 @@ private lemma cexPhi'_min_gen (m : ℕ) (g : Fin m → ↥(LinearMap.range cexPh
     exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
   have e0 : quadVec (cexPhi' (Pi.single 0 1)) = ![2, 0, 0] := by
     rcases cexA'_entries with ⟨h0, _, _⟩
-    have hcol : cexPhi' (Pi.single 0 1) 0 = MvPolynomial.monomial m20 2 := by
+    have hcol : cexPhi' (Pi.single 0 1) 0 = monomial m20 2 := by
       simp [cexPhi', Matrix.mulVec, dotProduct, Fin.sum_univ_three, h0]
       exact two_X0_sq_eq
     ext i
     fin_cases i <;> simp [quadVec, hcol, m20, m11, m02, fin2_finsupp_eq_iff]
   have e1 : quadVec (cexPhi' (Pi.single 1 1)) = ![0, 3, 0] := by
     rcases cexA'_entries with ⟨_, h1, _⟩
-    have hcol : cexPhi' (Pi.single 1 1) 0 = MvPolynomial.monomial m11 3 := by
+    have hcol : cexPhi' (Pi.single 1 1) 0 = monomial m11 3 := by
       simp [cexPhi', Matrix.mulVec, dotProduct, Fin.sum_univ_three, h1]
       exact three_X0_X1_eq
     ext i
     fin_cases i <;> simp [quadVec, hcol, m20, m11, m02, fin2_finsupp_eq_iff]
   have e2 : quadVec (cexPhi' (Pi.single 2 1)) = ![0, 0, 5] := by
     rcases cexA'_entries with ⟨_, _, h2⟩
-    have hcol : cexPhi' (Pi.single 2 1) 0 = MvPolynomial.monomial m02 5 := by
+    have hcol : cexPhi' (Pi.single 2 1) 0 = monomial m02 5 := by
       simp [cexPhi', Matrix.mulVec, dotProduct, Fin.sum_univ_three, h2]
       exact five_X1_sq_eq
     ext i
@@ -323,8 +323,8 @@ private lemma v2'_mem_ker : v2' ∈ LinearMap.ker cexPhi' := by
 private lemma ker_cexPhi'_x0_vanish (x : Fin 3 → R') (hx : x ∈ LinearMap.ker cexPhi')
     (α : Fin 2 →₀ ℕ) (hα : α 1 = 0) : (x 0).coeff α = 0 := by
   rw [mem_ker_cexPhi'_iff] at hx
-  have hcoeff := congr_arg (MvPolynomial.coeff (m20 + α)) hx
-  rw [MvPolynomial.coeff_zero, MvPolynomial.coeff_add, MvPolynomial.coeff_add] at hcoeff
+  have hcoeff := congr_arg (coeff (m20 + α)) hx
+  rw [coeff_zero, coeff_add, coeff_add] at hcoeff
   have t0 : (2 * X0' ^ 2 * x 0).coeff (m20 + α) = 2 * (x 0).coeff α := by
     rw [two_X0_sq_eq, coeff_monomial_mul_add]
   have t1 : (3 * X0' * X1' * x 1).coeff (m20 + α) = 0 := by
@@ -341,8 +341,8 @@ private lemma ker_cexPhi'_x0_vanish (x : Fin 3 → R') (hx : x ∈ LinearMap.ker
 private lemma ker_cexPhi'_x2_vanish (x : Fin 3 → R') (hx : x ∈ LinearMap.ker cexPhi')
     (α : Fin 2 →₀ ℕ) (hα : α 0 = 0) : (x 2).coeff α = 0 := by
   rw [mem_ker_cexPhi'_iff] at hx
-  have hcoeff := congr_arg (MvPolynomial.coeff (m02 + α)) hx
-  rw [MvPolynomial.coeff_zero, MvPolynomial.coeff_add, MvPolynomial.coeff_add] at hcoeff
+  have hcoeff := congr_arg (coeff (m02 + α)) hx
+  rw [coeff_zero, coeff_add, coeff_add] at hcoeff
   have t0 : (2 * X0' ^ 2 * x 0).coeff (m02 + α) = 0 := by
     rw [two_X0_sq_eq]
     exact coeff_monomial_mul_eq_zero m20 (m02 + α) 2 (x 0)
@@ -358,16 +358,16 @@ private lemma ker_cexPhi'_x2_vanish (x : Fin 3 → R') (hx : x ∈ LinearMap.ker
 
 private lemma factor_var {S : Type*} [CommRing S] (i : Fin 2) (p : MvPolynomial (Fin 2) S)
     (hp : ∀ α : Fin 2 →₀ ℕ, α i = 0 → p.coeff α = 0) :
-    ∃ q : MvPolynomial (Fin 2) S, MvPolynomial.X i * q = p := by
-  refine ⟨∑ α ∈ p.support, MvPolynomial.monomial (α - Finsupp.single i 1) (p.coeff α), ?_⟩
+    ∃ q : MvPolynomial (Fin 2) S, X i * q = p := by
+  refine ⟨∑ α ∈ p.support, monomial (α - Finsupp.single i 1) (p.coeff α), ?_⟩
   rw [Finset.mul_sum]
   conv_rhs => rw [p.as_sum]
   refine Finset.sum_congr rfl fun α hα => ?_
   have hne : α i ≠ 0 := by
     intro h0
-    exact (MvPolynomial.mem_support_iff.mp hα) (hp α h0)
-  rw [MvPolynomial.X, MvPolynomial.monomial_mul, one_mul]
-  refine congrArg (fun d => MvPolynomial.monomial d (p.coeff α)) ?_
+    exact (mem_support_iff.mp hα) (hp α h0)
+  rw [X, monomial_mul, one_mul]
+  refine congrArg (fun d => monomial d (p.coeff α)) ?_
   ext j
   by_cases hj : j = i
   · subst hj; simp; omega
@@ -380,8 +380,8 @@ private lemma ker_cexPhi'_span_two :
   rintro ⟨x, hx⟩ _
   obtain ⟨q0, hq0⟩ := factor_var 1 (x 0) (ker_cexPhi'_x0_vanish x hx)
   obtain ⟨q2, hq2⟩ := factor_var 0 (x 2) (ker_cexPhi'_x2_vanish x hx)
-  let c1 : R' := MvPolynomial.C (1 / 3 : ℚ) * q0
-  let c2 : R' := MvPolynomial.C (-1 / 3 : ℚ) * q2
+  let c1 : R' := C (1 / 3 : ℚ) * q0
+  let c2 : R' := C (-1 / 3 : ℚ) * q2
   let y : Fin 3 → R' := x - (c1 • v1' + c2 • v2')
   have hy_mem : y ∈ LinearMap.ker cexPhi' :=
     (LinearMap.ker cexPhi').sub_mem hx
@@ -389,22 +389,22 @@ private lemma ker_cexPhi'_span_two :
         ((LinearMap.ker cexPhi').smul_mem c2 v2'_mem_ker))
   have hy0 : y 0 = 0 := by
     dsimp [y, c1, c2, v1', v2']
-    have h3 : MvPolynomial.C (1 / 3 : ℚ) * q0 * (3 * X1') = X1' * q0 := by
-      calc MvPolynomial.C (1 / 3 : ℚ) * q0 * (3 * X1')
-          = (MvPolynomial.C (1 / 3 : ℚ) * MvPolynomial.C (3 : ℚ)) * (X1' * q0) := by
-            rw [← show MvPolynomial.C (3 : ℚ) = (3 : R') from map_ofNat _ 3]; ring
-        _ = MvPolynomial.C ((1 / 3 : ℚ) * 3) * (X1' * q0) := by rw [← map_mul]
+    have h3 : C (1 / 3 : ℚ) * q0 * (3 * X1') = X1' * q0 := by
+      calc C (1 / 3 : ℚ) * q0 * (3 * X1')
+          = (C (1 / 3 : ℚ) * C (3 : ℚ)) * (X1' * q0) := by
+            rw [← show C (3 : ℚ) = (3 : R') from map_ofNat _ 3]; ring
+        _ = C ((1 / 3 : ℚ) * 3) * (X1' * q0) := by rw [← map_mul]
         _ = X1' * q0 := by norm_num
     rw [h3, hq0]
     ring
   have hy2 : y 2 = 0 := by
     dsimp [y, c1, c2, v1', v2']
-    have h3 : MvPolynomial.C (-1 / 3 : ℚ) * q2 * (-3 * X0') = X0' * q2 := by
-      calc MvPolynomial.C (-1 / 3 : ℚ) * q2 * (-3 * X0')
-          = (MvPolynomial.C (-1 / 3 : ℚ) * MvPolynomial.C (-3 : ℚ)) * (X0' * q2) := by
-            rw [← show MvPolynomial.C (-3 : ℚ) = (-3 : R') from by simp only [map_neg, map_ofNat]]
+    have h3 : C (-1 / 3 : ℚ) * q2 * (-3 * X0') = X0' * q2 := by
+      calc C (-1 / 3 : ℚ) * q2 * (-3 * X0')
+          = (C (-1 / 3 : ℚ) * C (-3 : ℚ)) * (X0' * q2) := by
+            rw [← show C (-3 : ℚ) = (-3 : R') from by simp only [map_neg, map_ofNat]]
             ring
-        _ = MvPolynomial.C ((-1 / 3 : ℚ) * (-3)) * (X0' * q2) := by rw [← map_mul]
+        _ = C ((-1 / 3 : ℚ) * (-3)) * (X0' * q2) := by rw [← map_mul]
         _ = X0' * q2 := by norm_num
     rw [h3, hq2]
     ring
@@ -413,8 +413,8 @@ private lemma ker_cexPhi'_span_two :
     rw [hy0, hy2, mul_zero, zero_add, mul_zero, add_zero] at hy_mem
     have hne0 : (3 : R') * X0' * X1' ≠ 0 := by
       intro h0
-      have hc := congr_arg (MvPolynomial.coeff m11) h0
-      rw [three_X0_X1_eq, MvPolynomial.coeff_monomial, if_pos rfl, MvPolynomial.coeff_zero] at hc
+      have hc := congr_arg (coeff m11) h0
+      rw [three_X0_X1_eq, coeff_monomial, if_pos rfl, coeff_zero] at hc
       norm_num at hc
     exact (mul_eq_zero.mp hy_mem).resolve_left hne0
   have hy_eq : y = 0 := by
@@ -436,71 +436,71 @@ private lemma ker_cexPhi_coeff_props (w : Fin 3 → R) (hw : w ∈ LinearMap.ker
     (w 0).coeff 0 = 0 ∧ (w 0).coeff m10 = 0 ∧ (w 1).coeff 0 = 0 ∧
     (3 : ℤ) ∣ (w 0).coeff m01 ∧ (5 : ℤ) ∣ (w 1).coeff m01 := by
   rw [mem_ker_cexPhi_iff] at hw
-  have hw' : MvPolynomial.monomial m20 2 * w 0 + MvPolynomial.monomial m11 3 * w 1 +
-      MvPolynomial.monomial m02 5 * w 2 = 0 := by
+  have hw' : monomial m20 2 * w 0 + monomial m11 3 * w 1 +
+      monomial m02 5 * w 2 = 0 := by
     simpa [two_X0_sq_eq, three_X0_X1_eq, five_X1_sq_eq] using hw
   have h_m20 : (w 0).coeff 0 = 0 := by
-    have hc := congr_arg (MvPolynomial.coeff m20) hw'
-    rw [MvPolynomial.coeff_zero, MvPolynomial.coeff_add, MvPolynomial.coeff_add] at hc
-    have t0 : (MvPolynomial.monomial m20 2 * w 0).coeff m20 = 2 * (w 0).coeff 0 := by
+    have hc := congr_arg (coeff m20) hw'
+    rw [coeff_zero, coeff_add, coeff_add] at hc
+    have t0 : (monomial m20 2 * w 0).coeff m20 = 2 * (w 0).coeff 0 := by
       simpa using coeff_monomial_mul_add m20 0 2 (w 0)
-    have t1 : (MvPolynomial.monomial m11 3 * w 1).coeff m20 = 0 :=
+    have t1 : (monomial m11 3 * w 1).coeff m20 = 0 :=
       coeff_monomial_mul_eq_zero m11 m20 3 (w 1) ⟨1, by simp [m11, m20]⟩
-    have t2 : (MvPolynomial.monomial m02 5 * w 2).coeff m20 = 0 :=
+    have t2 : (monomial m02 5 * w 2).coeff m20 = 0 :=
       coeff_monomial_mul_eq_zero m02 m20 5 (w 2) ⟨1, by simp [m02, m20]⟩
     rw [t0, t1, t2] at hc
     omega
   have h_m30 : (w 0).coeff m10 = 0 := by
-    have hc := congr_arg (MvPolynomial.coeff m30) hw'
-    rw [MvPolynomial.coeff_zero, MvPolynomial.coeff_add, MvPolynomial.coeff_add] at hc
+    have hc := congr_arg (coeff m30) hw'
+    rw [coeff_zero, coeff_add, coeff_add] at hc
     have hadd : m20 + m10 = m30 := by
       rw [fin2_finsupp_eq_iff]; simp [m20, m10, m30]
-    have t0 : (MvPolynomial.monomial m20 2 * w 0).coeff m30 = 2 * (w 0).coeff m10 := by
+    have t0 : (monomial m20 2 * w 0).coeff m30 = 2 * (w 0).coeff m10 := by
       rw [← hadd, coeff_monomial_mul_add]
-    have t1 : (MvPolynomial.monomial m11 3 * w 1).coeff m30 = 0 :=
+    have t1 : (monomial m11 3 * w 1).coeff m30 = 0 :=
       coeff_monomial_mul_eq_zero m11 m30 3 (w 1) ⟨1, by simp [m11, m30]⟩
-    have t2 : (MvPolynomial.monomial m02 5 * w 2).coeff m30 = 0 :=
+    have t2 : (monomial m02 5 * w 2).coeff m30 = 0 :=
       coeff_monomial_mul_eq_zero m02 m30 5 (w 2) ⟨1, by simp [m02, m30]⟩
     rw [t0, t1, t2] at hc
     omega
   have h_m11 : (w 1).coeff 0 = 0 := by
-    have hc := congr_arg (MvPolynomial.coeff m11) hw'
-    rw [MvPolynomial.coeff_zero, MvPolynomial.coeff_add, MvPolynomial.coeff_add] at hc
-    have t0 : (MvPolynomial.monomial m20 2 * w 0).coeff m11 = 0 :=
+    have hc := congr_arg (coeff m11) hw'
+    rw [coeff_zero, coeff_add, coeff_add] at hc
+    have t0 : (monomial m20 2 * w 0).coeff m11 = 0 :=
       coeff_monomial_mul_eq_zero m20 m11 2 (w 0) ⟨0, by simp [m20, m11]⟩
-    have t1 : (MvPolynomial.monomial m11 3 * w 1).coeff m11 = 3 * (w 1).coeff 0 := by
+    have t1 : (monomial m11 3 * w 1).coeff m11 = 3 * (w 1).coeff 0 := by
       simpa using coeff_monomial_mul_add m11 0 3 (w 1)
-    have t2 : (MvPolynomial.monomial m02 5 * w 2).coeff m11 = 0 :=
+    have t2 : (monomial m02 5 * w 2).coeff m11 = 0 :=
       coeff_monomial_mul_eq_zero m02 m11 5 (w 2) ⟨1, by simp [m02, m11]⟩
     rw [t0, t1, t2] at hc
     omega
   have h_m21 : (3 : ℤ) ∣ (w 0).coeff m01 := by
-    have hc := congr_arg (MvPolynomial.coeff m21) hw'
-    rw [MvPolynomial.coeff_zero, MvPolynomial.coeff_add, MvPolynomial.coeff_add] at hc
+    have hc := congr_arg (coeff m21) hw'
+    rw [coeff_zero, coeff_add, coeff_add] at hc
     have ha0 : m20 + m01 = m21 := by
       rw [fin2_finsupp_eq_iff]; simp [m20, m01, m21]
     have ha1 : m11 + m10 = m21 := by
       rw [fin2_finsupp_eq_iff]; simp [m11, m10, m21]
-    have t0 : (MvPolynomial.monomial m20 2 * w 0).coeff m21 = 2 * (w 0).coeff m01 := by
+    have t0 : (monomial m20 2 * w 0).coeff m21 = 2 * (w 0).coeff m01 := by
       rw [← ha0, coeff_monomial_mul_add]
-    have t1 : (MvPolynomial.monomial m11 3 * w 1).coeff m21 = 3 * (w 1).coeff m10 := by
+    have t1 : (monomial m11 3 * w 1).coeff m21 = 3 * (w 1).coeff m10 := by
       rw [← ha1, coeff_monomial_mul_add]
-    have t2 : (MvPolynomial.monomial m02 5 * w 2).coeff m21 = 0 :=
+    have t2 : (monomial m02 5 * w 2).coeff m21 = 0 :=
       coeff_monomial_mul_eq_zero m02 m21 5 (w 2) ⟨1, by simp [m02, m21]⟩
     rw [t0, t1, t2] at hc
     exact ⟨(w 1).coeff m10 + (w 0).coeff m01, by omega⟩
   have h_m12 : (5 : ℤ) ∣ (w 1).coeff m01 := by
-    have hc := congr_arg (MvPolynomial.coeff m12) hw'
-    rw [MvPolynomial.coeff_zero, MvPolynomial.coeff_add, MvPolynomial.coeff_add] at hc
+    have hc := congr_arg (coeff m12) hw'
+    rw [coeff_zero, coeff_add, coeff_add] at hc
     have ha0 : m11 + m01 = m12 := by
       rw [fin2_finsupp_eq_iff]; simp [m11, m01, m12]
     have ha1 : m02 + m10 = m12 := by
       rw [fin2_finsupp_eq_iff]; simp [m02, m10, m12]
-    have t0 : (MvPolynomial.monomial m20 2 * w 0).coeff m12 = 0 :=
+    have t0 : (monomial m20 2 * w 0).coeff m12 = 0 :=
       coeff_monomial_mul_eq_zero m20 m12 2 (w 0) ⟨0, by simp [m20, m12]⟩
-    have t1 : (MvPolynomial.monomial m11 3 * w 1).coeff m12 = 3 * (w 1).coeff m01 := by
+    have t1 : (monomial m11 3 * w 1).coeff m12 = 3 * (w 1).coeff m01 := by
       rw [← ha0, coeff_monomial_mul_add]
-    have t2 : (MvPolynomial.monomial m02 5 * w 2).coeff m12 = 5 * (w 2).coeff m10 := by
+    have t2 : (monomial m02 5 * w 2).coeff m12 = 5 * (w 2).coeff m10 := by
       rw [← ha1, coeff_monomial_mul_add]
     rw [t0, t1, t2] at hc
     exact ⟨2 * (w 1).coeff m01 + 3 * (w 2).coeff m10, by omega⟩
@@ -511,7 +511,7 @@ private def invMap (w : Fin 3 → R) : Fin 3 → ZMod 3 :=
 
 private lemma coeff_mul_m01 {S : Type*} [CommSemiring S] (h q : MvPolynomial (Fin 2) S)
     (hq0 : q.coeff 0 = 0) : (h * q).coeff m01 = h.coeff 0 * q.coeff m01 := by
-  rw [MvPolynomial.coeff_mul]
+  rw [coeff_mul]
   refine Finset.sum_eq_single (0, m01) ?_ ?_
   · rintro ⟨x, y⟩ hxy hne
     rw [Finset.HasAntidiagonal.mem_antidiagonal] at hxy
@@ -536,7 +536,7 @@ private lemma coeff_mul_m01 {S : Type*} [CommSemiring S] (h q : MvPolynomial (Fi
 private lemma coeff_mul_m02_z {S : Type*} [CommSemiring S] (h q : MvPolynomial (Fin 2) S)
     (hq0 : q.coeff 0 = 0) :
     (h * q).coeff m02 = h.coeff 0 * q.coeff m02 + h.coeff m01 * q.coeff m01 := by
-  rw [MvPolynomial.coeff_mul]
+  rw [coeff_mul]
   have hsub : ({(0, m02), (m01, m01)} : Finset ((Fin 2 →₀ ℕ) × (Fin 2 →₀ ℕ))) ⊆
       Finset.HasAntidiagonal.antidiagonal m02 := by
     intro ⟨x, y⟩ hxy
@@ -600,17 +600,17 @@ private lemma invMap_add (u v : Fin 3 → R)
   rcases hv5 with ⟨bv, hbv⟩
   ext i
   fin_cases i
-  · simp only [invMap, Pi.add_apply, MvPolynomial.coeff_add]
+  · simp only [invMap, Pi.add_apply, coeff_add]
     rw [hau, hav, ← mul_add, Int.mul_ediv_cancel_left _ (by norm_num),
       Int.mul_ediv_cancel_left _ (by norm_num), Int.mul_ediv_cancel_left _ (by norm_num)]
     push_cast
     rfl
-  · simp only [invMap, Pi.add_apply, MvPolynomial.coeff_add]
+  · simp only [invMap, Pi.add_apply, coeff_add]
     rw [hbu, hbv, ← mul_add, Int.mul_ediv_cancel_left _ (by norm_num),
       Int.mul_ediv_cancel_left _ (by norm_num), Int.mul_ediv_cancel_left _ (by norm_num)]
     push_cast
     rfl
-  · simp only [invMap, Pi.add_apply, MvPolynomial.coeff_add]
+  · simp only [invMap, Pi.add_apply, coeff_add]
     push_cast
     rfl
 
@@ -652,24 +652,24 @@ private lemma v3_mem_ker : v3 ∈ LinearMap.ker cexPhi := by
 private lemma invMap_v123 :
     invMap v1 = ![1, 0, 0] ∧ invMap v2 = ![0, 1, 0] ∧ invMap v3 = ![0, 0, 2] := by
   have h1 : ((3 : R) * X1).coeff m01 = 3 := by
-    rw [show (3 : R) = MvPolynomial.C 3 by simp, MvPolynomial.coeff_C_mul,
-      MvPolynomial.coeff_X]; simp [m01]
+    rw [show (3 : R) = C 3 by simp, coeff_C_mul,
+      coeff_X]; simp [m01]
   have h2 : ((3 : R) * X1).coeff m02 = 0 := by
-    rw [show (3 : R) = MvPolynomial.C 3 by simp, MvPolynomial.coeff_C_mul,
-      MvPolynomial.coeff_X, if_neg, mul_zero]
+    rw [show (3 : R) = C 3 by simp, coeff_C_mul,
+      coeff_X, if_neg, mul_zero]
     intro h; have := congr_arg (fun f => f 1) h; simp [m02] at this
   have h3 : (-(2 * X0)).coeff m01 = 0 := by
-    rw [MvPolynomial.coeff_neg, show (2 : R) = MvPolynomial.C 2 by simp,
-      MvPolynomial.coeff_C_mul, MvPolynomial.coeff_X, if_neg, mul_zero, neg_zero]
+    rw [coeff_neg, show (2 : R) = C 2 by simp,
+      coeff_C_mul, coeff_X, if_neg, mul_zero, neg_zero]
     intro h; have := congr_arg (fun f => f 0) h; simp [m01] at this
   have h4 : ((5 : R) * X1).coeff m01 = 5 := by
-    rw [show (5 : R) = MvPolynomial.C 5 by simp, MvPolynomial.coeff_C_mul,
-      MvPolynomial.coeff_X]; simp [m01]
+    rw [show (5 : R) = C 5 by simp, coeff_C_mul,
+      coeff_X]; simp [m01]
   have h5 : ((5 : R) * X1 ^ 2).coeff m01 = 0 := by
-    rw [five_X1_sq_eq, MvPolynomial.coeff_monomial, if_neg]
+    rw [five_X1_sq_eq, coeff_monomial, if_neg]
     intro h; have := congr_arg (fun f => f 1) h; simp [m01, m02] at this
   have h6 : ((5 : R) * X1 ^ 2).coeff m02 = 5 := by
-    rw [five_X1_sq_eq, MvPolynomial.coeff_monomial, if_pos rfl]
+    rw [five_X1_sq_eq, coeff_monomial, if_pos rfl]
   refine ⟨?_, ?_, ?_⟩
   · ext i; fin_cases i
     · simp [invMap, v1, h1]
@@ -704,9 +704,9 @@ private lemma ker_cexPhi_lower_bound (m : ℕ) (g : Fin m → ↥(LinearMap.ker 
   let f : (Fin m → ZMod 3) → (Fin 3 → ZMod 3) := fun c => ∑ j : Fin m, c j • invMap (g j).1
   have hf_surj : Function.Surjective f := by
     intro y
-    let c0 : R := MvPolynomial.C ((y 0).val : ℤ)
-    let c1 : R := MvPolynomial.C ((y 1).val : ℤ)
-    let c2 : R := MvPolynomial.C (2 * ((y 2).val : ℤ))
+    let c0 : R := C ((y 0).val : ℤ)
+    let c1 : R := C ((y 1).val : ℤ)
+    let c2 : R := C (2 * ((y 2).val : ℤ))
     let w : ↥(LinearMap.ker cexPhi) :=
       c0 • ⟨v1, v1_mem_ker⟩ + c1 • ⟨v2, v2_mem_ker⟩ + c2 • ⟨v3, v3_mem_ker⟩
     have hw_top : w ∈ Submodule.span R (Set.range g) := by rw [hg]; trivial
@@ -727,11 +727,11 @@ private lemma ker_cexPhi_lower_bound (m : ℕ) (g : Fin m → ↥(LinearMap.ker 
         invMap_smul c0 v1 v1_mem_ker, invMap_smul c1 v2 v2_mem_ker,
         invMap_smul c2 v3 v3_mem_ker, invMap_v123.1, invMap_v123.2.1, invMap_v123.2.2]
       have hc0 : (Int.cast (c0.coeff 0) : ZMod 3) = y 0 := by
-        dsimp [c0]; rw [MvPolynomial.coeff_C, if_pos rfl]; simp
+        dsimp [c0]; rw [coeff_C, if_pos rfl]; simp
       have hc1 : (Int.cast (c1.coeff 0) : ZMod 3) = y 1 := by
-        dsimp [c1]; rw [MvPolynomial.coeff_C, if_pos rfl]; simp
+        dsimp [c1]; rw [coeff_C, if_pos rfl]; simp
       have hc2 : (Int.cast (c2.coeff 0) : ZMod 3) = 2 * y 2 := by
-        dsimp [c2]; rw [MvPolynomial.coeff_C, if_pos rfl]; push_cast; simp
+        dsimp [c2]; rw [coeff_C, if_pos rfl]; push_cast; simp
       rw [hc0, hc1, hc2]
       ext i
       fin_cases i
