@@ -37,25 +37,15 @@ theorem OMA.solution : type_of% @OMA.S_mo_306789.main := by
   set B : ℝ := Real.exp (-(1 / (2 * ((d : ℝ) + 1) ^ 2 * cN) * n * ε ^ 2)) with hB
   have hexp : Real.exp (-t ^ 2 / (2 * ((n : ℝ) * cN))) = B := by
     rw [hB]; congr 1; rw [ht]; field_simp
-  have hmeas : ∀ i j, AEMeasurable (fun ω => x i ω j) P := fun i j =>
-    (measurable_pi_apply j).comp_aemeasurable (hid i).aemeasurable_fst
-  have hint : ∀ i j, ∫ ω, x i ω j ∂P = m j := fun i j =>
-    ((hid i).comp (measurable_pi_apply j)).integral_eq
-  have hbd : ∀ i j, ∀ᵐ ω ∂P, x i ω j ∈ Set.Icc lo hi := by
-    intro i j
-    have h1 : ∀ᵐ ω ∂P, X ω ∈ Set.univ.pi (fun _ : Fin d => Set.Icc lo hi) := by
+  have hsub (i j) : HasSubgaussianMGF (fun ω => x i ω j - m j) cN P := by
+    have H := (hid i).comp (measurable_pi_apply j)
+    have hXj : ∀ᵐ ω ∂P, X ω j ∈ Set.Icc lo hi := by
       filter_upwards [hX] with ω hω
-      rw [Set.mem_univ_pi]
-      intro j'
-      have := hω j'
-      exact ⟨by linarith [this.1, min_le_left a b], by linarith [this.2, le_max_right a b]⟩
-    have h2 := (hid i).symm.ae_mem_snd (MeasurableSet.univ_pi (fun _ => measurableSet_Icc)) h1
-    filter_upwards [h2] with ω hω
-    exact (Set.mem_univ_pi.mp hω) j
-  have hsub : ∀ i j, HasSubgaussianMGF (fun ω => x i ω j - m j) cN P := by
-    intro i j
-    have h := hasSubgaussianMGF_of_mem_Icc (X := fun ω => x i ω j) (hmeas i j) (hbd i j)
-    rw [hint i j] at h
+      exact ⟨by linarith [(hω j).1, min_le_left a b], by linarith [(hω j).2, le_max_right a b]⟩
+    have he : ∫ ω, x i ω j ∂P = m j := H.integral_eq
+    have h := hasSubgaussianMGF_of_mem_Icc (X := fun ω => x i ω j)
+      H.aemeasurable_fst (H.symm.ae_mem_snd measurableSet_Icc hXj)
+    rw [he] at h
     exact h
   have hindj : ∀ j, iIndepFun (fun i ω => x i ω j - m j) P := fun j =>
     hind.comp (fun _ v => v j - m j) (fun _ => (measurable_pi_apply j).sub_const _)
@@ -66,13 +56,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_306789.main := by
   have bound2 : ∀ j, P.real {ω | t ≤ ∑ i, -(x i ω j - m j)} ≤ B := fun j => by
     rw [← hexp]
     exact hoeff (fun i ω => -(x i ω j - m j)) (hindj' j) cN (fun i => (hsub i j).neg) t htpos
+  let E (j : Fin d) := {ω | t ≤ ∑ i, (x i ω j - m j)} ∪ {ω | t ≤ ∑ i, -(x i ω j - m j)}
   have hincl : {ω | ε ≤ l1norm (fun j => (1 / (n : ℝ)) * ∑ i, x i ω j - m j)} ⊆
-      ⋃ j ∈ (Finset.univ : Finset (Fin d)),
-        ({ω | t ≤ ∑ i, (x i ω j - m j)} ∪ {ω | t ≤ ∑ i, -(x i ω j - m j)}) := by
+      ⋃ j ∈ (Finset.univ : Finset (Fin d)), E j := by
     intro ω hω
-    simp only [Set.mem_setOf_eq] at hω
+    change ε ≤ _ at hω
     by_contra hcon
-    simp only [Set.mem_iUnion, Set.mem_union, Set.mem_setOf_eq, Finset.mem_univ,
+    simp only [E, Set.mem_iUnion, Set.mem_union, Set.mem_setOf_eq, Finset.mem_univ,
       exists_true_left, not_exists, not_or, not_le] at hcon
     have hlt : ∀ j, |(1 / (n : ℝ)) * ∑ i, x i ω j - m j| ≤ ε / (d + 1) := by
       intro j
@@ -86,25 +76,18 @@ theorem OMA.solution : type_of% @OMA.S_mo_306789.main := by
       rw [e, abs_le]
       have e2 : t = ε / (d + 1) * n := by rw [ht]; ring
       rw [e2] at h1 h2
-      constructor
-      · rw [le_div_iff₀ hnpos]; linarith
-      · rw [div_le_iff₀ hnpos]; linarith
-    unfold l1norm at hω
-    have hsum : ∑ j, |(1 / (n : ℝ)) * ∑ i, x i ω j - m j| ≤ ∑ _j : Fin d, ε / (d + 1) :=
-      Finset.sum_le_sum (fun j _ => hlt j)
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
+      rw [le_div_iff₀ hnpos, div_le_iff₀ hnpos]
+      exact ⟨by linarith, h1.le⟩
+    have hsum := Finset.sum_le_sum (fun j (_ : j ∈ Finset.univ) => hlt j)
+    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
     have hd : (d : ℝ) * (ε / (d + 1)) < ε := by
       rw [mul_div_assoc', div_lt_iff₀ (by positivity)]; nlinarith
+    unfold l1norm at hω
     linarith
-  calc P.real {ω | ε ≤ l1norm (fun j => (1 / (n : ℝ)) * ∑ i, x i ω j - m j)}
-      ≤ P.real (⋃ j ∈ (Finset.univ : Finset (Fin d)),
-          ({ω | t ≤ ∑ i, (x i ω j - m j)} ∪ {ω | t ≤ ∑ i, -(x i ω j - m j)})) :=
-        measureReal_mono hincl (measure_ne_top _ _)
-    _ ≤ ∑ j ∈ (Finset.univ : Finset (Fin d)),
-          P.real ({ω | t ≤ ∑ i, (x i ω j - m j)} ∪ {ω | t ≤ ∑ i, -(x i ω j - m j)}) :=
-        measureReal_biUnion_finset_le _ _
-    _ ≤ ∑ _j ∈ (Finset.univ : Finset (Fin d)), (B + B) :=
-        Finset.sum_le_sum (fun j _ =>
-          (measureReal_union_le _ _).trans (add_le_add (bound1 j) (bound2 j)))
-    _ = 2 * d * B := by
-        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
+  refine (measureReal_mono hincl (measure_ne_top _ _)).trans ?_
+  calc P.real (⋃ j ∈ (Finset.univ : Finset (Fin d)), E j)
+      ≤ ∑ j : Fin d, P.real (E j) := measureReal_biUnion_finset_le _ _
+    _ ≤ ∑ _j : Fin d, (B + B) :=
+      Finset.sum_le_sum fun j _ =>
+        (measureReal_union_le _ _).trans (add_le_add (bound1 j) (bound2 j))
+    _ = 2 * d * B := by simp <;> ring

@@ -34,13 +34,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_440930.main := by
     ⟨inferInstance⟩, ⟨inferInstance⟩, ?_⟩
   refine ⟨associatorNatIso _ ≪≫ negIso _, leftUnitorNatIso _, 𝟙_ _, 𝟙_ _, ?_⟩
   intro h
-  have e : (associatorNatIso (ModuleCat.{0} ℚ) ≪≫ negIso _).hom.app (𝟙_ _, 𝟙_ _, 𝟙_ _) ≫
-      (𝟙_ (ModuleCat.{0} ℚ) ◁ (leftUnitorNatIso (ModuleCat.{0} ℚ)).hom.app (𝟙_ _)) =
-      -((ρ_ (𝟙_ (ModuleCat.{0} ℚ))).hom ▷ 𝟙_ _) := by
-    have h1 : (associatorNatIso (ModuleCat.{0} ℚ) ≪≫ negIso _).hom.app (𝟙_ _, 𝟙_ _, 𝟙_ _) =
-        (α_ (𝟙_ (ModuleCat.{0} ℚ)) (𝟙_ _) (𝟙_ _)).hom ≫ (-𝟙 _) := rfl
-    have h2 : (leftUnitorNatIso (ModuleCat.{0} ℚ)).hom.app (𝟙_ _) = (λ_ (𝟙_ _)).hom := rfl
-    rw [h1, h2, ← MonoidalCategory.triangle]
-    simp
-  rw [e] at h
+  change ((α_ (𝟙_ (ModuleCat.{0} ℚ)) (𝟙_ _) (𝟙_ _)).hom ≫ (-𝟙 _)) ≫
+    (𝟙_ _ ◁ (λ_ (𝟙_ _)).hom) = (ρ_ (𝟙_ _)).hom ▷ 𝟙_ _ at h
+  rw [← MonoidalCategory.triangle] at h
+  simp at h
   exact unit_not_zero (IsZero.of_iso (isZero_of_eq_neg _ h.symm) (λ_ (𝟙_ _)).symm)
