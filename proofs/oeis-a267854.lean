@@ -38,12 +38,12 @@ def w (n j : ℕ) : ℤ :=
 open OMA.S_oeis_a267854 in
 lemma a_w (n : ℕ) : a n = ∑ j ∈ Finset.range (2 * n + 1), w n j := rfl
 
-lemma w_on (n j : ℕ) (h : p n ((j : ℤ) - (n : ℤ)) = true) : w n j = 10 ^ (2 * n - j) := by
+lemma w_on (n j : ℕ) (h : p n ((j : ℤ) - (n : ℤ)) = true := by unfold p; rw [decide_eq_true_eq]; omega) : w n j = 10 ^ (2 * n - j) := by
   unfold w
   rw [cellP, h]
   rfl
 
-lemma w_off (n j : ℕ) (h : p n ((j : ℤ) - (n : ℤ)) = false) : w n j = 0 := by
+lemma w_off (n j : ℕ) (h : p n ((j : ℤ) - (n : ℤ)) = false := by unfold p; rw [decide_eq_false_iff_not]; omega) : w n j = 0 := by
   unfold w
   rw [cellP, h]
   rfl
@@ -60,13 +60,13 @@ lemma split0 (n : ℕ) : ∑ j ∈ Finset.range (2 * n + 1), w n j =
   rw [show 2 * n + 1 = n + (1 + n) by ring, Finset.sum_range_add, Finset.sum_range_add]
 
 lemma zero2 (n : ℕ) : ∑ y ∈ Finset.range (n + 2), w (n + 2) (n + (3 + y)) = 0 :=
-  Finset.sum_eq_zero (fun y _ => w_off (n + 2) (n + (3 + y)) (by unfold p; rw [decide_eq_false_iff_not]; omega))
+  Finset.sum_eq_zero (fun y _ => w_off (n + 2) (n + (3 + y)))
 
 lemma zero0 (n : ℕ) : ∑ y ∈ Finset.range n, w n (n + (1 + y)) = 0 :=
-  Finset.sum_eq_zero (fun y _ => w_off n (n + (1 + y)) (by unfold p; rw [decide_eq_false_iff_not]; omega))
+  Finset.sum_eq_zero (fun y _ => w_off n (n + (1 + y)))
 
 lemma mid0 (n : ℕ) : ∑ x ∈ Finset.range 1, w n (n + x) = 10 ^ n := by
-  rw [Finset.sum_range_one, w_on n (n + 0) (by unfold p; rw [decide_eq_true_eq]; omega), show 2 * n - (n + 0) = n by omega]
+  rw [Finset.sum_range_one, w_on n (n + 0), show 2 * n - (n + 0) = n by omega]
 
 lemma main (n : ℕ) :
     ∑ j ∈ Finset.range n, w (n + 2) j = 10000 * ∑ j ∈ Finset.range n, w n j := by
@@ -84,8 +84,8 @@ lemma main (n : ℕ) :
 
 lemma mid2_0 (n : ℕ) (h : n % 4 = 0) :
     ∑ x ∈ Finset.range 3, w (n + 2) (n + x) = 10 ^ (n + 4) + 10 ^ (n + 2) := by
-  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one, w_on (n + 2) (n + 0) (by unfold p; rw [decide_eq_true_eq]; omega), w_off (n + 2) (n + 1) (by unfold p; rw [decide_eq_false_iff_not]; omega),
-    w_on (n + 2) (n + 2) (by unfold p; rw [decide_eq_true_eq]; omega), show 2 * (n + 2) - (n + 0) = n + 4 by omega, show 2 * (n + 2) - (n + 2) = n + 2 by omega]
+  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one, w_on (n + 2) (n + 0), w_off (n + 2) (n + 1),
+    w_on (n + 2) (n + 2), show 2 * (n + 2) - (n + 0) = n + 4 by omega, show 2 * (n + 2) - (n + 2) = n + 2 by omega]
   first | done | ring
 
 open OMA.S_oeis_a267854 in
@@ -95,8 +95,8 @@ lemma a_step_0 (n : ℕ) (h : n % 4 = 0) : a (n + 2) = 10000 * a n + (100) * 10 
 
 lemma mid2_1 (n : ℕ) (h : n % 4 = 1) :
     ∑ x ∈ Finset.range 3, w (n + 2) (n + x) = 10 ^ (n + 4) + 10 ^ (n + 3) + 10 ^ (n + 2) := by
-  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one, w_on (n + 2) (n + 0) (by unfold p; rw [decide_eq_true_eq]; omega), w_on (n + 2) (n + 1) (by unfold p; rw [decide_eq_true_eq]; omega),
-    w_on (n + 2) (n + 2) (by unfold p; rw [decide_eq_true_eq]; omega), show 2 * (n + 2) - (n + 0) = n + 4 by omega, show 2 * (n + 2) - (n + 1) = n + 3 by omega, show 2 * (n + 2) - (n + 2) = n + 2 by omega]
+  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one, w_on (n + 2) (n + 0), w_on (n + 2) (n + 1),
+    w_on (n + 2) (n + 2), show 2 * (n + 2) - (n + 0) = n + 4 by omega, show 2 * (n + 2) - (n + 1) = n + 3 by omega, show 2 * (n + 2) - (n + 2) = n + 2 by omega]
   first | done | ring
 
 open OMA.S_oeis_a267854 in
@@ -106,8 +106,8 @@ lemma a_step_1 (n : ℕ) (h : n % 4 = 1) : a (n + 2) = 10000 * a n + (1100) * 10
 
 lemma mid2_2 (n : ℕ) (h : n % 4 = 2) :
     ∑ x ∈ Finset.range 3, w (n + 2) (n + x) = 10 ^ (n + 4) + 10 ^ (n + 3) + 10 ^ (n + 2) := by
-  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one, w_on (n + 2) (n + 0) (by unfold p; rw [decide_eq_true_eq]; omega), w_on (n + 2) (n + 1) (by unfold p; rw [decide_eq_true_eq]; omega),
-    w_on (n + 2) (n + 2) (by unfold p; rw [decide_eq_true_eq]; omega), show 2 * (n + 2) - (n + 0) = n + 4 by omega, show 2 * (n + 2) - (n + 1) = n + 3 by omega, show 2 * (n + 2) - (n + 2) = n + 2 by omega]
+  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one, w_on (n + 2) (n + 0), w_on (n + 2) (n + 1),
+    w_on (n + 2) (n + 2), show 2 * (n + 2) - (n + 0) = n + 4 by omega, show 2 * (n + 2) - (n + 1) = n + 3 by omega, show 2 * (n + 2) - (n + 2) = n + 2 by omega]
   first | done | ring
 
 open OMA.S_oeis_a267854 in
@@ -117,8 +117,8 @@ lemma a_step_2 (n : ℕ) (h : n % 4 = 2) : a (n + 2) = 10000 * a n + (1100) * 10
 
 lemma mid2_3 (n : ℕ) (h : n % 4 = 3) :
     ∑ x ∈ Finset.range 3, w (n + 2) (n + x) = 10 ^ (n + 3) + 10 ^ (n + 2) := by
-  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one, w_off (n + 2) (n + 0) (by unfold p; rw [decide_eq_false_iff_not]; omega), w_on (n + 2) (n + 1) (by unfold p; rw [decide_eq_true_eq]; omega),
-    w_on (n + 2) (n + 2) (by unfold p; rw [decide_eq_true_eq]; omega), show 2 * (n + 2) - (n + 1) = n + 3 by omega, show 2 * (n + 2) - (n + 2) = n + 2 by omega]
+  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one, w_off (n + 2) (n + 0), w_on (n + 2) (n + 1),
+    w_on (n + 2) (n + 2), show 2 * (n + 2) - (n + 1) = n + 3 by omega, show 2 * (n + 2) - (n + 2) = n + 2 by omega]
   first | done | ring
 
 open OMA.S_oeis_a267854 in

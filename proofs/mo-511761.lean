@@ -4,6 +4,12 @@ import Mathlib.Data.Complex.Basic
 import Mathlib.RingTheory.Ideal.Span
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FinCases
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
+section
+section
 
 /-! The four polynomials form a counterexample over the complex numbers. Give the
 first two variables weight 1 and the third variable weight 2. Their squared
@@ -758,21 +764,14 @@ end MO511761Moment
 
 namespace MO511761Arithmetic
 
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private def respects (ts : List Term) (d r : Nat) : Bool :=
   ts.all fun t => decide (t.x+t.y+2*t.w+d = 188 ∧ (t.x+t.w)%5 = r ∧ t.w%3 = 0)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private def checked (ts : List Term) (d r : Nat) : Bool :=
   (List.range (d/2+1)).all fun w => decide (w%3 ≠ 2) ||
     (List.range (d-2*w+1)).all fun x => decide ((x+w+r)%5 ≠ 4) ||
       decide (shifted ts x (d-2*w-x) w = 0)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem shifted_all_zero (ts : List Term) (x y w : Nat)
     (h : ∀ t ∈ ts, moment (x+t.x) (y+t.y) (w+t.w) = 0) :
     shifted ts x y w = 0 := by
@@ -783,8 +782,6 @@ private theorem shifted_all_zero (ts : List Term) (x y w : Nat)
     rw [h a (by simp), Int.mul_zero, Int.zero_add]
     exact ih (fun t ht => h t (by simp [ht]))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem checked_sound (ts : List Term) (d r : Nat)
     (ht : respects ts d r = true) (hc : checked ts d r = true)
     (x y w : Nat) : shifted ts x y w = 0 := by
@@ -808,56 +805,18 @@ private theorem checked_sound (ts : List Term) (d r : Nat)
       exact ⟨by omega, by omega, by omega⟩
     next => rfl
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
-private theorem respects_cubeH : respects cubeH 128 0 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
-private theorem checked_cubeH : checked cubeH 128 0 = true := by decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem shifted_cubeH (x y w : Nat) : shifted cubeH x y w = 0 :=
-  checked_sound cubeH 128 0 respects_cubeH checked_cubeH x y w
+  checked_sound cubeH 128 0 (by decide +kernel) (by decide +kernel) x y w
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
-private theorem respects_cubeB : respects cubeB 98 0 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
-private theorem checked_cubeB : checked cubeB 98 0 = true := by decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem shifted_cubeB (x y w : Nat) : shifted cubeB x y w = 0 :=
-  checked_sound cubeB 98 0 respects_cubeB checked_cubeB x y w
+  checked_sound cubeB 98 0 (by decide +kernel) (by decide +kernel) x y w
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
-private theorem respects_cubeC : respects cubeC 98 0 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
-private theorem checked_cubeC : checked cubeC 98 0 = true := by decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem shifted_cubeC (x y w : Nat) : shifted cubeC x y w = 0 :=
-  checked_sound cubeC 98 0 respects_cubeC checked_cubeC x y w
+  checked_sound cubeC 98 0 (by decide +kernel) (by decide +kernel) x y w
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
-private theorem respects_cubeQ : respects cubeQ 146 1 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
-private theorem checked_cubeQ : checked cubeQ 146 1 = true := by decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem shifted_cubeQ (x y w : Nat) : shifted cubeQ x y w = 0 :=
-  checked_sound cubeQ 146 1 respects_cubeQ checked_cubeQ x y w
+  checked_sound cubeQ 146 1 (by decide +kernel) (by decide +kernel) x y w
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem shifted_target : shifted target 0 0 0 = -7821321487426757812500000000000000000 := by
   decide +kernel
 
@@ -1004,24 +963,14 @@ noncomputable def rowH := evalE eH
 noncomputable def rowB := evalE eB
 noncomputable def rowC := evalE eC
 noncomputable def rowQ := evalE eQ
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cubeH_eq : rowH^3 = denote Term.x Term.y Term.w Term.coeff cubeH :=
   certified (eH.pow 3) cubeH (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cubeB_eq : rowB^3 = denote Term.x Term.y Term.w Term.coeff cubeB :=
   certified (eB.pow 3) cubeB (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cubeC_eq : rowC^3 = denote Term.x Term.y Term.w Term.coeff cubeC :=
   certified (eC.pow 3) cubeC (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem cubeQ_eq : rowQ^3 = denote Term.x Term.y Term.w Term.coeff cubeQ :=
   certified (eQ.pow 3) cubeQ (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem target_eq : (rowH*rowB*rowC*rowQ)^2 = denote Term.x Term.y Term.w Term.coeff target :=
   certified (eRows.pow 2) target (by decide +kernel)
 end MO511761Expansion

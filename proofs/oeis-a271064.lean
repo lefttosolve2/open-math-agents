@@ -74,11 +74,11 @@ def p0 (i j : ℤ) : Bool :=
 def p1 (i j : ℤ) : Bool :=
   decide (¬((i = 0 ∧ j = 0)))
 
-lemma far0 (i j : ℤ) (h : i < -0 ∨ 0 < i ∨ j < -0 ∨ 0 < j) : p0 i j = false := by
+lemma far0 (i j : ℤ) (h : i < -0 ∨ 0 < i ∨ j < -0 ∨ 0 < j := by omega) : p0 i j = false := by
   simp only [p0, decide_eq_false_iff_not]
   omega
 
-lemma far1 (i j : ℤ) (h : i < -0 ∨ 0 < i ∨ j < -0 ∨ 0 < j) : p1 i j = true := by
+lemma far1 (i j : ℤ) (h : i < -0 ∨ 0 < i ∨ j < -0 ∨ 0 < j := by omega) : p1 i j = true := by
   simp only [p1, decide_eq_true_eq]
   omega
 
@@ -97,8 +97,8 @@ lemma tr_0_1 (i j : ℤ) : p1 i j =
     Nat.testBit 261 ((p0 i j).toNat + 2 * ((p0 (i + 1) j).toNat + (p0 (i - 1) j).toNat + (p0 i (j + 1)).toNat + (p0 i (j - 1)).toNat)) := by
   by_cases h : (-1 ≤ i ∧ i ≤ 1) ∧ (-1 ≤ j ∧ j ≤ 1)
   · exact trbox_0_1 i (mem_box1 i h.1.1 h.1.2) j (mem_box1 j h.2.1 h.2.2)
-  · rw [far1 i j (by omega), far0 i j (by omega), far0 (i + 1) j (by omega), far0 (i - 1) j (by omega),
-      far0 i (j + 1) (by omega), far0 i (j - 1) (by omega)]
+  · rw [far1 i j, far0 i j, far0 (i + 1) j, far0 (i - 1) j,
+      far0 i (j + 1), far0 i (j - 1)]
     decide
 
 lemma trbox_1_0 : ∀ i ∈ box1, ∀ j ∈ box1, p0 i j =
@@ -109,8 +109,8 @@ lemma tr_1_0 (i j : ℤ) : p0 i j =
     Nat.testBit 261 ((p1 i j).toNat + 2 * ((p1 (i + 1) j).toNat + (p1 (i - 1) j).toNat + (p1 i (j + 1)).toNat + (p1 i (j - 1)).toNat)) := by
   by_cases h : (-1 ≤ i ∧ i ≤ 1) ∧ (-1 ≤ j ∧ j ≤ 1)
   · exact trbox_1_0 i (mem_box1 i h.1.1 h.1.2) j (mem_box1 j h.2.1 h.2.2)
-  · rw [far0 i j (by omega), far1 i j (by omega), far1 (i + 1) j (by omega), far1 (i - 1) j (by omega),
-      far1 i (j + 1) (by omega), far1 i (j - 1) (by omega)]
+  · rw [far0 i j, far1 i j, far1 (i + 1) j, far1 (i - 1) j,
+      far1 i (j + 1), far1 i (j - 1)]
     decide
 
 lemma c0 : ∀ i j, cell 261 0 i j = p0 i j := by
@@ -177,7 +177,7 @@ lemma onB (t : ℕ) (ht : 0 ≤ t) (hp : t % 2 = 1) : (onCount 261 t : ℤ) = (2
   simp only [cB t ht hp]
   exact cnt1 t (by omega)
 
-lemma onQ (t : ℕ) (ht : 0 ≤ t) : (onCount 261 t : ℚ) = (1 + (-1 : ℚ) ^ t) / 2 * (1) + (1 - (-1 : ℚ) ^ t) / 2 * ((2 * (t : ℚ) + 1) ^ 2 - 1) := by
+lemma onQ (t : ℕ) (ht : 0 ≤ t := by norm_num) : (onCount 261 t : ℚ) = (1 + (-1 : ℚ) ^ t) / 2 * (1) + (1 - (-1 : ℚ) ^ t) / 2 * ((2 * (t : ℚ) + 1) ^ 2 - 1) := by
   rcases Nat.even_or_odd t with h | h
   · have h1 := onA t ht (Nat.even_iff.mp h)
     have h2 : ((onCount 261 t : ℤ) : ℚ) = 1 := by rw [h1]; push_cast; ring
@@ -197,28 +197,22 @@ lemma coeff_term (f : ℕ → ℚ) (c : ℚ) (k n : ℕ) :
   split_ifs <;> simp [coeff_mk]
 
 lemma oq0 : (onCount 261 0 : ℚ) = 1 := by
-  rw [onQ 0 (by norm_num)]; norm_num
+  rw [onQ 0]; norm_num
 
 lemma oq1 : (onCount 261 1 : ℚ) = 8 := by
-  rw [onQ 1 (by norm_num)]; norm_num
+  rw [onQ 1]; norm_num
 
 lemma oq2 : (onCount 261 2 : ℚ) = 1 := by
-  rw [onQ 2 (by norm_num)]; norm_num
+  rw [onQ 2]; norm_num
 
 lemma oq3 : (onCount 261 3 : ℚ) = 48 := by
-  rw [onQ 3 (by norm_num)]; norm_num
+  rw [onQ 3]; norm_num
 
 lemma oq4 : (onCount 261 4 : ℚ) = 1 := by
-  rw [onQ 4 (by norm_num)]; norm_num
+  rw [onQ 4]; norm_num
 
 lemma oq5 : (onCount 261 5 : ℚ) = 120 := by
-  rw [onQ 5 (by norm_num)]; norm_num
-
-lemma oq6 : (onCount 261 6 : ℚ) = 1 := by
-  rw [onQ 6 (by norm_num)]; norm_num
-
-lemma oq7 : (onCount 261 7 : ℚ) = 224 := by
-  rw [onQ 7 (by norm_num)]; norm_num
+  rw [onQ 5]; norm_num
 
 lemma e0 : (a 0 : ℚ) = 7 := by
   unfold a; push_cast; rw [oq1, oq0]; norm_num
@@ -235,10 +229,7 @@ lemma e3 : (a 3 : ℚ) = (-47) := by
 lemma e4 : (a 4 : ℚ) = 119 := by
   unfold a; push_cast; rw [oq5, oq4]; norm_num
 
-lemma e5 : (a 5 : ℚ) = (-119) := by
-  unfold a; push_cast; rw [oq6, oq5]; norm_num
-
-lemma aQ (n : ℕ) (hn : 0 ≤ n) : (a n : ℚ) = ((1 + (-(-1 : ℚ) ^ n)) / 2 * (1) + (1 - (-(-1 : ℚ) ^ n)) / 2 * ((2 * ((n : ℚ) + 1) + 1) ^ 2 - 1)) - ((1 + (-1 : ℚ) ^ n) / 2 * (1) + (1 - (-1 : ℚ) ^ n) / 2 * ((2 * (n : ℚ) + 1) ^ 2 - 1)) := by
+lemma aQ (n : ℕ) (hn : 0 ≤ n := by omega) : (a n : ℚ) = ((1 + (-(-1 : ℚ) ^ n)) / 2 * (1) + (1 - (-(-1 : ℚ) ^ n)) / 2 * ((2 * ((n : ℚ) + 1) + 1) ^ 2 - 1)) - ((1 + (-1 : ℚ) ^ n) / 2 * (1) + (1 - (-1 : ℚ) ^ n) / 2 * ((2 * (n : ℚ) + 1) ^ 2 - 1)) := by
   unfold a; push_cast; rw [onQ (n + 1) (by omega), onQ n (by omega)]; push_cast; ring
 
 end A271064Aux
@@ -250,7 +241,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a271064.main := by
   · intro n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 5 := ⟨n - 5, by omega⟩
     simp only [show m + 5 - 1 = m + 4 by omega, show m + 5 - 2 = m + 3 by omega, show m + 5 - 3 = m + 2 by omega, show m + 5 - 4 = m + 1 by omega, show m + 5 - 5 = m by omega]
-    rw [aQ (m + 5) (by omega), aQ (m + 4) (by omega), aQ (m + 3) (by omega), aQ (m + 2) (by omega), aQ (m + 1) (by omega), aQ (m) (by omega)]
+    rw [aQ (m + 5), aQ (m + 4), aQ (m + 3), aQ (m + 2), aQ (m + 1), aQ (m)]
     push_cast
     ring
   · have hD : ((X - 1) ^ 2 * (X + 1) ^ 3 : PowerSeries ℚ) =
@@ -268,11 +259,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a271064.main := by
     · norm_num [e0, e1, e2]
     · norm_num [e0, e1, e2, e3]
     · norm_num [e0, e1, e2, e3, e4]
-    · have f0 := aQ (n) (by omega)
-      have f1 := aQ (n + 1) (by omega)
-      have f2 := aQ (n + 2) (by omega)
-      have f3 := aQ (n + 3) (by omega)
-      have f4 := aQ (n + 4) (by omega)
-      have f5 := aQ (n + 5) (by omega)
+    · have f0 := aQ (n)
+      have f1 := aQ (n + 1)
+      have f2 := aQ (n + 2)
+      have f3 := aQ (n + 3)
+      have f4 := aQ (n + 4)
+      have f5 := aQ (n + 5)
       simp [show n + 5 - 1 = n + 4 by omega, show n + 5 - 2 = n + 3 by omega, show n + 5 - 3 = n + 2 by omega, show n + 5 - 4 = n + 1 by omega, show n + 5 - 5 = n by omega, f0, f1, f2, f3, f4, f5]
       ring

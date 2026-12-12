@@ -77,19 +77,19 @@ def p2 (i j : ℤ) : Bool :=
 def p3 (i j : ℤ) : Bool :=
   decide (¬((((-2 ≤ i ∧ i ≤ -1) ∨ (1 ≤ i ∧ i ≤ 2)) ∧ j = 0) ∨ (i = 0 ∧ (-2 ≤ j ∧ j ≤ 2))))
 
-lemma far0 (i j : ℤ) (h : i < -0 ∨ 0 < i ∨ j < -0 ∨ 0 < j) : p0 i j = false := by
+lemma far0 (i j : ℤ) (h : i < -0 ∨ 0 < i ∨ j < -0 ∨ 0 < j := by omega) : p0 i j = false := by
   simp only [p0, decide_eq_false_iff_not]
   omega
 
-lemma far1 (i j : ℤ) (h : i < -1 ∨ 1 < i ∨ j < -1 ∨ 1 < j) : p1 i j = true := by
+lemma far1 (i j : ℤ) (h : i < -1 ∨ 1 < i ∨ j < -1 ∨ 1 < j := by omega) : p1 i j = true := by
   simp only [p1, decide_eq_true_eq]
   omega
 
-lemma far2 (i j : ℤ) (h : i < -1 ∨ 1 < i ∨ j < -1 ∨ 1 < j) : p2 i j = false := by
+lemma far2 (i j : ℤ) (h : i < -1 ∨ 1 < i ∨ j < -1 ∨ 1 < j := by omega) : p2 i j = false := by
   simp only [p2, decide_eq_false_iff_not]
   omega
 
-lemma far3 (i j : ℤ) (h : i < -2 ∨ 2 < i ∨ j < -2 ∨ 2 < j) : p3 i j = true := by
+lemma far3 (i j : ℤ) (h : i < -2 ∨ 2 < i ∨ j < -2 ∨ 2 < j := by omega) : p3 i j = true := by
   simp only [p3, decide_eq_true_eq]
   omega
 
@@ -108,8 +108,8 @@ lemma tr_0_1 (i j : ℤ) : p1 i j =
     Nat.testBit 275 ((p0 i j).toNat + 2 * ((p0 (i + 1) j).toNat + (p0 (i - 1) j).toNat + (p0 i (j + 1)).toNat + (p0 i (j - 1)).toNat)) := by
   by_cases h : (-1 ≤ i ∧ i ≤ 1) ∧ (-1 ≤ j ∧ j ≤ 1)
   · exact trbox_0_1 i (mem_box1 i h.1.1 h.1.2) j (mem_box1 j h.2.1 h.2.2)
-  · rw [far1 i j (by omega), far0 i j (by omega), far0 (i + 1) j (by omega), far0 (i - 1) j (by omega),
-      far0 i (j + 1) (by omega), far0 i (j - 1) (by omega)]
+  · rw [far1 i j, far0 i j, far0 (i + 1) j, far0 (i - 1) j,
+      far0 i (j + 1), far0 i (j - 1)]
     decide
 
 def box2 : List ℤ := [-2, -1, 0, 1, 2]
@@ -127,8 +127,8 @@ lemma tr_1_2 (i j : ℤ) : p2 i j =
     Nat.testBit 275 ((p1 i j).toNat + 2 * ((p1 (i + 1) j).toNat + (p1 (i - 1) j).toNat + (p1 i (j + 1)).toNat + (p1 i (j - 1)).toNat)) := by
   by_cases h : (-2 ≤ i ∧ i ≤ 2) ∧ (-2 ≤ j ∧ j ≤ 2)
   · exact trbox_1_2 i (mem_box2 i h.1.1 h.1.2) j (mem_box2 j h.2.1 h.2.2)
-  · rw [far2 i j (by omega), far1 i j (by omega), far1 (i + 1) j (by omega), far1 (i - 1) j (by omega),
-      far1 i (j + 1) (by omega), far1 i (j - 1) (by omega)]
+  · rw [far2 i j, far1 i j, far1 (i + 1) j, far1 (i - 1) j,
+      far1 i (j + 1), far1 i (j - 1)]
     decide
 
 lemma trbox_2_3 : ∀ i ∈ box2, ∀ j ∈ box2, p3 i j =
@@ -139,8 +139,8 @@ lemma tr_2_3 (i j : ℤ) : p3 i j =
     Nat.testBit 275 ((p2 i j).toNat + 2 * ((p2 (i + 1) j).toNat + (p2 (i - 1) j).toNat + (p2 i (j + 1)).toNat + (p2 i (j - 1)).toNat)) := by
   by_cases h : (-2 ≤ i ∧ i ≤ 2) ∧ (-2 ≤ j ∧ j ≤ 2)
   · exact trbox_2_3 i (mem_box2 i h.1.1 h.1.2) j (mem_box2 j h.2.1 h.2.2)
-  · rw [far3 i j (by omega), far2 i j (by omega), far2 (i + 1) j (by omega), far2 (i - 1) j (by omega),
-      far2 i (j + 1) (by omega), far2 i (j - 1) (by omega)]
+  · rw [far3 i j, far2 i j, far2 (i + 1) j, far2 (i - 1) j,
+      far2 i (j + 1), far2 i (j - 1)]
     decide
 
 def box3 : List ℤ := [-3, -2, -1, 0, 1, 2, 3]
@@ -158,8 +158,8 @@ lemma tr_3_2 (i j : ℤ) : p2 i j =
     Nat.testBit 275 ((p3 i j).toNat + 2 * ((p3 (i + 1) j).toNat + (p3 (i - 1) j).toNat + (p3 i (j + 1)).toNat + (p3 i (j - 1)).toNat)) := by
   by_cases h : (-3 ≤ i ∧ i ≤ 3) ∧ (-3 ≤ j ∧ j ≤ 3)
   · exact trbox_3_2 i (mem_box3 i h.1.1 h.1.2) j (mem_box3 j h.2.1 h.2.2)
-  · rw [far2 i j (by omega), far3 i j (by omega), far3 (i + 1) j (by omega), far3 (i - 1) j (by omega),
-      far3 i (j + 1) (by omega), far3 i (j - 1) (by omega)]
+  · rw [far2 i j, far3 i j, far3 (i + 1) j, far3 (i - 1) j,
+      far3 i (j + 1), far3 i (j - 1)]
     decide
 
 lemma c0 : ∀ i j, cell 275 0 i j = p0 i j := by
@@ -242,7 +242,7 @@ lemma onB (t : ℕ) (ht : 2 ≤ t) (hp : t % 2 = 1) : (onCount 275 t : ℤ) = (2
   simp only [cB t ht hp]
   exact cnt3 t (by omega)
 
-lemma onQ (t : ℕ) (ht : 2 ≤ t) : (onCount 275 t : ℚ) = (1 + (-1 : ℚ) ^ t) / 2 * (5) + (1 - (-1 : ℚ) ^ t) / 2 * ((2 * (t : ℚ) + 1) ^ 2 - 9) := by
+lemma onQ (t : ℕ) (ht : 2 ≤ t := by norm_num) : (onCount 275 t : ℚ) = (1 + (-1 : ℚ) ^ t) / 2 * (5) + (1 - (-1 : ℚ) ^ t) / 2 * ((2 * (t : ℚ) + 1) ^ 2 - 9) := by
   rcases Nat.even_or_odd t with h | h
   · have h1 := onA t ht (Nat.even_iff.mp h)
     have h2 : ((onCount 275 t : ℤ) : ℚ) = 5 := by rw [h1]; push_cast; ring
@@ -268,28 +268,22 @@ lemma oq1 : (onCount 275 1 : ℚ) = 5 := by
   rw [on1]; norm_num
 
 lemma oq2 : (onCount 275 2 : ℚ) = 5 := by
-  rw [onQ 2 (by norm_num)]; norm_num
+  rw [onQ 2]; norm_num
 
 lemma oq3 : (onCount 275 3 : ℚ) = 40 := by
-  rw [onQ 3 (by norm_num)]; norm_num
+  rw [onQ 3]; norm_num
 
 lemma oq4 : (onCount 275 4 : ℚ) = 5 := by
-  rw [onQ 4 (by norm_num)]; norm_num
+  rw [onQ 4]; norm_num
 
 lemma oq5 : (onCount 275 5 : ℚ) = 112 := by
-  rw [onQ 5 (by norm_num)]; norm_num
+  rw [onQ 5]; norm_num
 
 lemma oq6 : (onCount 275 6 : ℚ) = 5 := by
-  rw [onQ 6 (by norm_num)]; norm_num
+  rw [onQ 6]; norm_num
 
 lemma oq7 : (onCount 275 7 : ℚ) = 216 := by
-  rw [onQ 7 (by norm_num)]; norm_num
-
-lemma oq8 : (onCount 275 8 : ℚ) = 5 := by
-  rw [onQ 8 (by norm_num)]; norm_num
-
-lemma oq9 : (onCount 275 9 : ℚ) = 352 := by
-  rw [onQ 9 (by norm_num)]; norm_num
+  rw [onQ 7]; norm_num
 
 lemma e0 : (a 0 : ℚ) = 4 := by
   unfold a; push_cast; rw [oq1, oq0]; norm_num
@@ -312,10 +306,7 @@ lemma e5 : (a 5 : ℚ) = (-107) := by
 lemma e6 : (a 6 : ℚ) = 211 := by
   unfold a; push_cast; rw [oq7, oq6]; norm_num
 
-lemma e7 : (a 7 : ℚ) = (-211) := by
-  unfold a; push_cast; rw [oq8, oq7]; norm_num
-
-lemma aQ (n : ℕ) (hn : 2 ≤ n) : (a n : ℚ) = ((1 + (-(-1 : ℚ) ^ n)) / 2 * (5) + (1 - (-(-1 : ℚ) ^ n)) / 2 * ((2 * ((n : ℚ) + 1) + 1) ^ 2 - 9)) - ((1 + (-1 : ℚ) ^ n) / 2 * (5) + (1 - (-1 : ℚ) ^ n) / 2 * ((2 * (n : ℚ) + 1) ^ 2 - 9)) := by
+lemma aQ (n : ℕ) (hn : 2 ≤ n := by omega) : (a n : ℚ) = ((1 + (-(-1 : ℚ) ^ n)) / 2 * (5) + (1 - (-(-1 : ℚ) ^ n)) / 2 * ((2 * ((n : ℚ) + 1) + 1) ^ 2 - 9)) - ((1 + (-1 : ℚ) ^ n) / 2 * (5) + (1 - (-1 : ℚ) ^ n) / 2 * ((2 * (n : ℚ) + 1) ^ 2 - 9)) := by
   unfold a; push_cast; rw [onQ (n + 1) (by omega), onQ n (by omega)]; push_cast; ring
 
 end A271094Aux
@@ -325,20 +316,20 @@ open OMA.S_oeis_a271094 A271094Aux PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a271094.main := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro n hn
-    rw [aQ n (by omega)]
+    rw [aQ n]
     ring
   · intro n hn hpar
-    rw [aQ n (by omega)]
+    rw [aQ n]
     rw [hpar.neg_one_pow]
     ring
   · intro n hn hpar
-    rw [aQ n (by omega)]
+    rw [aQ n]
     rw [hpar.neg_one_pow]
     ring
   · intro n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 7 := ⟨n - 7, by omega⟩
     simp only [show m + 7 - 1 = m + 6 by omega, show m + 7 - 2 = m + 5 by omega, show m + 7 - 3 = m + 4 by omega, show m + 7 - 4 = m + 3 by omega, show m + 7 - 5 = m + 2 by omega]
-    rw [aQ (m + 7) (by omega), aQ (m + 6) (by omega), aQ (m + 5) (by omega), aQ (m + 4) (by omega), aQ (m + 3) (by omega), aQ (m + 2) (by omega)]
+    rw [aQ (m + 7), aQ (m + 6), aQ (m + 5), aQ (m + 4), aQ (m + 3), aQ (m + 2)]
     push_cast
     ring
   · have hD : ((1 - X) ^ 2 * (1 + X) ^ 3 : PowerSeries ℚ) =
@@ -358,11 +349,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a271094.main := by
     · norm_num [e0, e1, e2, e3, e4]
     · norm_num [e0, e1, e2, e3, e4, e5]
     · norm_num [e1, e2, e3, e4, e5, e6]
-    · have f2 := aQ (n + 2) (by omega)
-      have f3 := aQ (n + 3) (by omega)
-      have f4 := aQ (n + 4) (by omega)
-      have f5 := aQ (n + 5) (by omega)
-      have f6 := aQ (n + 6) (by omega)
-      have f7 := aQ (n + 7) (by omega)
+    · have f2 := aQ (n + 2)
+      have f3 := aQ (n + 3)
+      have f4 := aQ (n + 4)
+      have f5 := aQ (n + 5)
+      have f6 := aQ (n + 6)
+      have f7 := aQ (n + 7)
       simp [show n + 7 - 1 = n + 6 by omega, show n + 7 - 2 = n + 5 by omega, show n + 7 - 3 = n + 4 by omega, show n + 7 - 4 = n + 3 by omega, show n + 7 - 5 = n + 2 by omega, f2, f3, f4, f5, f6, f7]
       ring

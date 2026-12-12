@@ -41,7 +41,7 @@ lemma coeff_term' (c : ℤ) (i n : ℕ) (φ : ℤ⟦X⟧) :
   rw [mul_assoc, coeff_intCast_mul, coeff_X_pow_mul']
   split_ifs <;> simp
 
-lemma coeff_term (c : ℤ) (i n : ℕ) (φ : ℤ⟦X⟧) (h : i ≤ n) :
+lemma coeff_term (c : ℤ) (i n : ℕ) (φ : ℤ⟦X⟧) (h : i ≤ n := by omega) :
     coeff n (((c : ℤ) : ℤ⟦X⟧) * X ^ i * φ) = c * coeff (n - i) φ := by
   rw [coeff_term', if_pos h]
 
@@ -52,7 +52,7 @@ lemma coeff_B (n : ℕ) : coeff n B = a (n + 1) * ((n : ℤ) + 1) := by
   rw [coeff_derivative, coeff_A]
 
 /-- The coefficient of `xⁿ` in `c xⁱ A'`, also valid at the edge `i = n + 1`. -/
-lemma coeff_term_B (c : ℤ) (i n : ℕ) (h : i ≤ n + 1) :
+lemma coeff_term_B (c : ℤ) (i n : ℕ) (h : i ≤ n + 1 := by omega) :
     coeff n (((c : ℤ) : ℤ⟦X⟧) * X ^ i * B) = c * (a (n + 1 - i) * ((n : ℤ) + 1 - i)) := by
   rcases Nat.lt_or_ge n i with hlt | hle
   · have hi : i = n + 1 := by omega
@@ -62,13 +62,6 @@ lemma coeff_term_B (c : ℤ) (i n : ℕ) (h : i ≤ n + 1) :
   · rw [coeff_term _ _ _ _ hle, coeff_B, show n - i + 1 = n + 1 - i by omega]
     push_cast [Nat.cast_sub hle]
     ring
-
-/-- The coefficients of `A²` are the convolution sums. -/
-lemma coeff_sq (m : ℕ) : coeff m (A * A) = ∑ k : Fin (m + 1), a k * a (m - k) := by
-  rw [PowerSeries.coeff_mul,
-    Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => coeff i A * coeff j A),
-    Fin.sum_univ_eq_sum_range (fun k => a k * a (m - k)) (m + 1)]
-  simp only [coeff_A]
 
 /-! ### The quadratic equation -/
 
@@ -176,33 +169,33 @@ lemma rec_shift (m : ℕ) :
     linear_combination (norm := (push_cast; ring)) hODE
   have h := congrArg (coeff (m + 4)) hT
   have t0 : coeff (m + 4) (((1 : ℤ) : ℤ⟦X⟧) * X ^ 1 * B) = (1 : ℤ) * (a (m + 4) * ((m : ℤ) + 4)) := by
-    rw [coeff_term_B _ _ _ (by omega), show m + 4 + 1 - 1 = m + 4 by omega]; push_cast; ring
+    rw [coeff_term_B _ _ _, show m + 4 + 1 - 1 = m + 4 by omega]; push_cast; ring
   have t1 : coeff (m + 4) ((((-9) : ℤ) : ℤ⟦X⟧) * X ^ 2 * B) = (-9 : ℤ) * (a (m + 3) * ((m : ℤ) + 3)) := by
-    rw [coeff_term_B _ _ _ (by omega), show m + 4 + 1 - 2 = m + 3 by omega]; push_cast; ring
+    rw [coeff_term_B _ _ _, show m + 4 + 1 - 2 = m + 3 by omega]; push_cast; ring
   have t2 : coeff (m + 4) (((20 : ℤ) : ℤ⟦X⟧) * X ^ 3 * B) = (20 : ℤ) * (a (m + 2) * ((m : ℤ) + 2)) := by
-    rw [coeff_term_B _ _ _ (by omega), show m + 4 + 1 - 3 = m + 2 by omega]; push_cast; ring
+    rw [coeff_term_B _ _ _, show m + 4 + 1 - 3 = m + 2 by omega]; push_cast; ring
   have t3 : coeff (m + 4) ((((-16) : ℤ) : ℤ⟦X⟧) * X ^ 4 * B) = (-16 : ℤ) * (a (m + 1) * ((m : ℤ) + 1)) := by
-    rw [coeff_term_B _ _ _ (by omega), show m + 4 + 1 - 4 = m + 1 by omega]; push_cast; ring
+    rw [coeff_term_B _ _ _, show m + 4 + 1 - 4 = m + 1 by omega]; push_cast; ring
   have t4 : coeff (m + 4) (((4 : ℤ) : ℤ⟦X⟧) * X ^ 5 * B) = (4 : ℤ) * (a (m + 0) * ((m : ℤ) + 0)) := by
-    rw [coeff_term_B _ _ _ (by omega), show m + 4 + 1 - 5 = m + 0 by omega]; push_cast; ring
+    rw [coeff_term_B _ _ _, show m + 4 + 1 - 5 = m + 0 by omega]; push_cast; ring
   have t5 : coeff (m + 4) (((1 : ℤ) : ℤ⟦X⟧) * X ^ 0 * A) = (1 : ℤ) * a (m + 4) := by
-    rw [coeff_term _ _ _ _ (by omega), show m + 4 - 0 = m + 4 by omega, coeff_A]
+    rw [coeff_term _ _ _ _, show m + 4 - 0 = m + 4 by omega, coeff_A]
   have t6 : coeff (m + 4) ((((-6) : ℤ) : ℤ⟦X⟧) * X ^ 1 * A) = (-6 : ℤ) * a (m + 3) := by
-    rw [coeff_term _ _ _ _ (by omega), show m + 4 - 1 = m + 3 by omega, coeff_A]
+    rw [coeff_term _ _ _ _, show m + 4 - 1 = m + 3 by omega, coeff_A]
   have t7 : coeff (m + 4) (((12 : ℤ) : ℤ⟦X⟧) * X ^ 2 * A) = (12 : ℤ) * a (m + 2) := by
-    rw [coeff_term _ _ _ _ (by omega), show m + 4 - 2 = m + 2 by omega, coeff_A]
+    rw [coeff_term _ _ _ _, show m + 4 - 2 = m + 2 by omega, coeff_A]
   have t8 : coeff (m + 4) ((((-10) : ℤ) : ℤ⟦X⟧) * X ^ 3 * A) = (-10 : ℤ) * a (m + 1) := by
-    rw [coeff_term _ _ _ _ (by omega), show m + 4 - 3 = m + 1 by omega, coeff_A]
+    rw [coeff_term _ _ _ _, show m + 4 - 3 = m + 1 by omega, coeff_A]
   have t9 : coeff (m + 4) (((2 : ℤ) : ℤ⟦X⟧) * X ^ 4 * A) = (2 : ℤ) * a (m + 0) := by
-    rw [coeff_term _ _ _ _ (by omega), show m + 4 - 4 = m + 0 by omega, coeff_A]
+    rw [coeff_term _ _ _ _, show m + 4 - 4 = m + 0 by omega, coeff_A]
   have t10 : coeff (m + 4) ((((-1) : ℤ) : ℤ⟦X⟧) * X ^ 0 * (1 : ℤ⟦X⟧)) = 0 := by
-    rw [coeff_term _ _ _ _ (by omega), coeff_one, if_neg (by omega), mul_zero]
+    rw [coeff_term _ _ _ _, coeff_one, if_neg (by omega), mul_zero]
   have t11 : coeff (m + 4) (((2 : ℤ) : ℤ⟦X⟧) * X ^ 1 * (1 : ℤ⟦X⟧)) = 0 := by
-    rw [coeff_term _ _ _ _ (by omega), coeff_one, if_neg (by omega), mul_zero]
+    rw [coeff_term _ _ _ _, coeff_one, if_neg (by omega), mul_zero]
   have t12 : coeff (m + 4) ((((-3) : ℤ) : ℤ⟦X⟧) * X ^ 2 * (1 : ℤ⟦X⟧)) = 0 := by
-    rw [coeff_term _ _ _ _ (by omega), coeff_one, if_neg (by omega), mul_zero]
+    rw [coeff_term _ _ _ _, coeff_one, if_neg (by omega), mul_zero]
   have t13 : coeff (m + 4) (((2 : ℤ) : ℤ⟦X⟧) * X ^ 3 * (1 : ℤ⟦X⟧)) = 0 := by
-    rw [coeff_term _ _ _ _ (by omega), coeff_one, if_neg (by omega), mul_zero]
+    rw [coeff_term _ _ _ _, coeff_one, if_neg (by omega), mul_zero]
   simp only [map_add, map_zero, t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13] at h
   linear_combination h
 
