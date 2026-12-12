@@ -1,0 +1,19 @@
+{
+  "id": "thue-morse-cycle-entry-conjecture-at-binary-depth-3",
+  "title": "Thue–Morse Cycle-Entry Conjecture at Binary Depth 3",
+  "statement": "Write each positive integer as $n=mq+r$, with $0\\le r\\lt m$. Fix $d=3$ and $m=2^d$. Let $t(r)$ be the sum of the binary digits of $r$ modulo $2$. Define $T(mq)=q$, $T(mq+r)=(m+1)q+r+1$ when $t(r)=1$, and $T(mq+r)=q+1$ for other nonzero residues. The designated cycle is $1\\to2\\to3\\to1$. Does every positive starting value have a finite iterate in the designated cycle?",
+  "why_open": "The specified cycle has least period 3. The December 2026 exact-integer audit in GitHub Codespaces checked every start from 1 through 1,000,000 and excluded competing positive cycles of least period at most 1,566. Universal entry is open. The finite evidence leaves open longer cycles and divergent trajectories.",
+  "references": [
+    "https://sci-layer.vercel.app/articles/fifty-nine-fractal-cycle-entry-conjectures",
+    "https://sci-layer.vercel.app/papers/fifty-nine-fractal-cycle-entry-conjectures/maps.json"
+  ],
+  "fields": [
+    "Number Theory",
+    "Dynamical Systems"
+  ],
+  "authors": [
+    "Ilakkuvaselvi Manoharan"
+  ],
+  "year": 2026,
+  "proposer": "ilakkmanoharan"
+}
