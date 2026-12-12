@@ -109,8 +109,6 @@ theorem pivot_eq_a (k : ℕ) : pivot k = a (k + 1) := by
   change (terms k).getD k 0 = (terms (k + 1)).getD ((k + 1) - 1) 0
   rw [Nat.add_sub_cancel, entry_stable (Nat.le_succ k) (by rw [length_terms]; omega)]
 
-private theorem pivot_in_values (k : ℕ) : pivot k ∈ values := ⟨k, (pivot_eq_a k).symm⟩
-
 theorem prefix_in_values {k x : ℕ} (hx : x ∈ terms k) : x ∈ values := by
   obtain ⟨i, hi, hxi⟩ := List.mem_iff_getElem.mp hx
   refine ⟨i, ?_⟩
@@ -170,16 +168,6 @@ theorem delayed_card_le {m : ℕ} (hm : 0 < m) (hmiss : m ∉ values)
     (s : Finset ℕ) (hs : ∀ k ∈ s, k ∈ delayed m) : s.card ≤ m - 2 :=
   card_picks s (fun k hk ↦ small_pick hm hmiss (hs k hk))
 
-/-- A finite certificate for the occurrence of m by a specified prefix. -/
-theorem forced_by_prefix {m K : ℕ} (hm : 0 < m) (s : Finset ℕ)
-    (hs : ∀ k ∈ s, k < K ∧ k ∈ delayed m) (hc : m - 2 < s.card) : m ∈ terms K := by
-  by_contra hmiss
-  apply hc.not_ge
-  apply card_picks s
-  intro k hk
-  obtain ⟨hkK, hd⟩ := hs k hk
-  exact small_pick_at hm (fun hv ↦ hmiss (mem_later hkK hv)) hd
-
 /-- At most m-2 values that occur have a permanently absent m-XOR partner. -/
 theorem missing_partners {m : ℕ} (hm : 0 < m) (hmiss : m ∉ values) :
     ∃ E : Finset ℕ, E.card ≤ m - 2 ∧
@@ -194,23 +182,6 @@ theorem missing_partners {m : ℕ} (hm : 0 < m) (hmiss : m ∉ values) :
   by_contra hbad
   have hk : k ∈ delayed m := fun h ↦ hbad (he ▸ prefix_in_values h)
   exact hnot (Finset.mem_image.mpr ⟨k, (hd k).mpr hk, he⟩)
-
-/-- Outside at most 2(m-2) points, toggling a missing value preserves membership
-in the range in both directions. -/
-theorem xor_preserves_outside_finite {m : ℕ} (hm : 0 < m) (hmiss : m ∉ values) :
-    ∃ F : Finset ℕ, F.card ≤ 2 * (m - 2) ∧
-      ∀ x ∉ F, (x ∈ values ↔ m ^^^ x ∈ values) := by
-  classical
-  obtain ⟨E, hE, he⟩ := missing_partners hm hmiss
-  refine ⟨E ∪ E.image (fun x ↦ m ^^^ x), ?_, ?_⟩
-  · have him : (E.image (fun x ↦ m ^^^ x)).card ≤ E.card := Finset.card_image_le
-    have hun := Finset.card_union_le E (E.image (fun x ↦ m ^^^ x))
-    omega
-  · intro x hx
-    have hne : x ∉ E := fun h ↦ hx (Finset.mem_union_left _ h)
-    have hnx : m ^^^ x ∉ E := fun h ↦ hx (Finset.mem_union_right _
-      (Finset.mem_image.mpr ⟨m ^^^ x, h, by simp⟩))
-    exact ⟨fun h ↦ he x h hne, fun h ↦ by simpa using he (m ^^^ x) h hnx⟩
 
 /-- The dyadic occurrence result observed and previously checked by RoaringRagnar
 in team note 664929. This argument only needs the fact of occurrence:
@@ -254,65 +225,6 @@ theorem powers_in_values (e : ℕ) : 2 ^ e ∈ values := by
     apply (Finset.range B).finite_toSet.subset
     rintro _ ⟨k, rfl⟩
     exact Finset.mem_range.mpr (below (k + 1) _ (pick_mem k))
-
-/-- A missing value has at most m-2 missing translates along *all* powers of
-two. For 2^e > m, this translate is the ordinary integer 2^e + m. -/
-theorem missing_dyadic_partners {m : ℕ} (hm : 0 < m) (hmiss : m ∉ values)
-    (s : Finset ℕ) (hs : ∀ e ∈ s, m ^^^ 2 ^ e ∉ values) : s.card ≤ m - 2 := by
-  classical
-  obtain ⟨E, hE, he⟩ := missing_partners hm hmiss
-  have hsub : s.image (fun e ↦ 2 ^ e) ⊆ E := by
-    intro y hy
-    obtain ⟨e, hes, rfl⟩ := Finset.mem_image.mp hy
-    by_contra hne
-    exact hs e hes (he _ (powers_in_values e) hne)
-  have hinj : Function.Injective (fun e : ℕ ↦ (2 : ℕ) ^ e) :=
-    fun _ _ hh ↦ (Nat.pow_right_inj (by decide : 1 < 2)).mp hh
-  calc
-    s.card = (s.image (fun e ↦ 2 ^ e)).card := (Finset.card_image_of_injective _ hinj).symm
-    _ ≤ E.card := Finset.card_le_card hsub
-    _ ≤ m - 2 := hE
-
-theorem xor_large_power {m e : ℕ} (h : m < 2 ^ e) : m ^^^ 2 ^ e = 2 ^ e + m := by
-  have hp : 0 < 2 ^ e := by positivity
-  have hq : (m ^^^ 2 ^ e) / 2 ^ e = 1 := by
-    rw [Nat.xor_div_two_pow, Nat.div_eq_of_lt h, Nat.div_self hp, Nat.zero_xor]
-  have hr : (m ^^^ 2 ^ e) % 2 ^ e = m := by
-    rw [Nat.xor_mod_two_pow, Nat.mod_eq_of_lt h, Nat.mod_self, Nat.xor_zero]
-  have hd := Nat.mod_add_div (m ^^^ 2 ^ e) (2 ^ e)
-  rw [hq, hr, Nat.mul_one, Nat.add_comm] at hd
-  exact hd.symm
-
-/-- Every permanently missing value has all sufficiently large ordinary
-dyadic translates in the actual range. -/
-theorem eventual_dyadic_translates {m : ℕ} (hm : 0 < m) (hmiss : m ∉ values) :
-    ∃ B : ℕ, ∀ e ≥ B, 2 ^ e + m ∈ values := by
-  classical
-  obtain ⟨E, _, he⟩ := missing_partners hm hmiss
-  refine ⟨max m (E.sup id), ?_⟩
-  intro e hB
-  have hp : e < 2 ^ e := Nat.lt_two_pow_self
-  have hme : m < 2 ^ e := ((le_max_left _ _).trans hB).trans_lt hp
-  have hEe : E.sup id < 2 ^ e := ((le_max_right _ _).trans hB).trans_lt hp
-  have hn : 2 ^ e ∉ E := fun hv ↦ hEe.not_ge (Finset.le_sup (f := id) hv)
-  exact xor_large_power hme ▸ he _ (powers_in_values e) hn
-
-/-- Any finite collection of missing values occurs simultaneously in all
-sufficiently far dyadic translates. -/
-theorem finite_pattern_of_holes (H : Finset ℕ) (hH : ∀ m ∈ H, 0 < m ∧ m ∉ values) :
-    ∃ B : ℕ, ∀ e ≥ B, ∀ m ∈ H, 2 ^ e + m ∈ values := by
-  classical
-  induction H using Finset.induction_on with
-  | empty => exact ⟨0, by simp⟩
-  | insert m H hm ih =>
-    have hm' := hH m (Finset.mem_insert_self _ _)
-    obtain ⟨B₁, h₁⟩ := eventual_dyadic_translates hm'.1 hm'.2
-    obtain ⟨B₂, h₂⟩ := ih (fun x hx ↦ hH x (Finset.mem_insert_of_mem hx))
-    refine ⟨max B₁ B₂, ?_⟩
-    intro e he x hx
-    rcases Finset.mem_insert.mp hx with rfl | hx
-    · exact h₁ e ((le_max_left _ _).trans he)
-    · exact h₂ e ((le_max_right _ _).trans he) _ hx
 
 end A372032
 
@@ -495,93 +407,6 @@ def Syndetic (T : Set ℕ) : Prop := ∃ L : ℕ, ∀ n : ℕ, ∃ x∈T, n≤x 
 
 def NearPeriod (S : Set ℕ) (u : ℕ) : Prop := ∃ K : ℕ, ∀ x≥K, (x∈S ↔ x ^^^ u∈S)
 
-theorem period_xor {S : Set ℕ} {u v : ℕ} (a : NearPeriod S u) (b : NearPeriod S v) : NearPeriod S (u ^^^ v) := by
-  obtain ⟨K,h⟩ := a; obtain ⟨J,g⟩ := b
-  refine ⟨max K (J+u),?_⟩; intro x large
-  have add := xor_le_sum (x ^^^ u) u; simp only [Nat.xor_xor_cancel_right] at add
-  simpa only [Nat.xor_assoc] using (h x (by omega)).trans (g (x ^^^ u) (by omega))
-
-private theorem idempotent_odd {q : ℕ} (odd : Odd q) (L : ℕ) : ∃ k : ℕ, 0<k ∧ L<2^k ∧ 2^k ≡ 1 [MOD q] := by
-  have hq : 0<q := by obtain ⟨j,hj⟩ := odd; omega
-  obtain ⟨k,hk,hb,eq⟩ := large_idempotent_power hq L
-  have cp := (Nat.coprime_two_right.mpr odd).pow_right k
-  refine ⟨k,hk,hb,Nat.ModEq.cancel_left_of_coprime cp ?_⟩
-  simpa only [pow_two,mul_one] using eq
-
-/-- If an odd residue class has arbitrarily long gaps, XOR by the difference
-    of any two congruent low-bit patterns preserves membership off a finite set. -/
-private theorem period_of_congruent {S : Set ℕ} {q r x y : ℕ} (odd : Odd q)
-    (holes : ∀u : ℕ, 0<u → u∉S → NearPeriod S u)
-    (gap : ¬Syndetic {n | n∈S ∧ n ≡ r [MOD q]}) (xy : x ≡ y [MOD q]) : NearPeriod S (x ^^^ y) := by
-  have hq : 0<q := Nat.pos_of_ne_zero (fun e => by simp [e] at odd)
-  obtain ⟨k,_,large,id⟩ := idempotent_odd odd (max x y)
-  let B:=2^k
-  let c:=r+(q-x%q)
-  let stride:=q*B
-  have stride_pos : 0<stride := Nat.mul_pos hq (Nat.two_pow_pos k)
-  have cx : c+x ≡ r [MOD q] := by
-    have div := Nat.mod_add_div x q; have le := Nat.mod_lt x hq
-    have eq : c+x = r+q*(1+x/q) := by dsimp [c]; rw [Nat.mul_add,Nat.mul_one]; omega
-    rw [eq]; simp [Nat.ModEq]
-  rw [Syndetic] at gap; push Not at gap
-  obtain ⟨N,hn⟩ := gap (B*c+stride+max x y)
-  let top := B*(c+q*(N/stride+1))
-  have form : top = B*c+stride*(N/stride)+stride := by dsimp [top,stride]; ring
-  have floor := Nat.mod_add_div N stride; have rem := Nat.mod_lt N stride_pos
-  have above : N<top := by omega
-  have base : top ≡ c [MOD q] := by
-    have h := id.mul_right (c+q*(N/stride+1)); exact h.trans (by simp [Nat.ModEq])
-  have rx : top+x ≡ r [MOD q] := (base.add_right x).trans cx
-  have ry : top+y ≡ r [MOD q] := (base.add xy.symm).trans cx
-  have gx : top+x∉S := fun mem => (by have := hn (top+x) ⟨mem,rx⟩ (by omega); omega)
-  have gy : top+y∉S := fun mem => (by have := hn (top+y) ⟨mem,ry⟩ (by omega); omega)
-  have P := period_xor (holes _ (by omega) gx) (holes _ (by omega) gy)
-  have ux : x ^^^ top = top+x := by
-    simpa [top,B,Nat.mul_comm,Nat.add_comm] using xor_concat (x:=x) (k:=k) (by omega) (c+q*(N/stride+1))
-  have uy : y ^^^ top = top+y := by
-    simpa [top,B,Nat.mul_comm,Nat.add_comm] using xor_concat (x:=y) (k:=k) (by omega) (c+q*(N/stride+1))
-  rw [← ux,← uy] at P; simpa [Nat.xor_assoc,Nat.xor_left_comm,Nat.xor_comm] using P
-
-/-- A missing run inside an odd arithmetic progression forces all fixed XOR
-    translations to be eventual symmetries of the range. -/
-theorem odd_gap_all_periods {S : Set ℕ} {q r : ℕ} (odd : Odd q)
-    (holes : ∀u : ℕ, 0<u → u∉S → NearPeriod S u)
-    (gap : ¬Syndetic {n | n∈S ∧ n ≡ r [MOD q]}) : ∀z, NearPeriod S z := by
-  have same {x y : ℕ} (h : x ≡ y [MOD q]) := period_of_congruent (r:=r) odd holes gap h
-  obtain ⟨k,hk,_,id⟩ := idempotent_odd odd 2
-  have step (i : ℕ) : NearPeriod S (2^(i+1)) := by
-    let a:=2^i; let b:=2^(i+k)
-    have xy : a ≡ b [MOD q] := by
-      dsimp [a,b]; rw [pow_add]; simpa using (id.mul_left (2^i)).symm
-    have xlt : a<b := Nat.pow_lt_pow_right (by decide) (by omega)
-    have bcore : a ^^^ b = a+b := by simpa [a,b] using xor_concat (x:=a) (k:=i+k) xlt 1
-    have congr : a+b ≡ 2^(i+1) [MOD q] := by
-      rw [pow_succ]; simpa [a,Nat.mul_two] using (xy.symm.add_left a)
-    have p := period_xor (same xy) (same congr)
-    rw [bcore] at p; simpa [Nat.xor_assoc] using p
-  have powers (i : ℕ) : NearPeriod S (2^i) := by
-    cases i with
-    | zero =>
-      obtain ⟨t,e⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
-      have p := period_xor (step t) (same id)
-      rw [e] at p; simpa [Nat.xor_assoc] using p
-    | succ i => exact step i
-  intro z
-  induction z using Nat.strong_induction_on with
-  | h z ih =>
-    by_cases zero : z=0
-    · subst z; exact ⟨0,fun _ _ => by simp⟩
-    let i:=Nat.log2 z
-    let d:=2^i
-    have low : d≤z := Nat.log2_self_le zero
-    have high : z<2*d := by simpa [d,i,pow_succ,Nat.mul_comm] using (Nat.lt_log2_self (n:=z))
-    let rem:=z-d
-    have small : rem<d := by dsimp [rem]; omega
-    have strict : rem<z := by dsimp [rem]; have := Nat.two_pow_pos i; omega
-    have p := period_xor (ih rem strict) (powers i)
-    have join : rem ^^^ d=z := by simpa [d,rem,Nat.sub_add_cancel low] using xor_concat (x:=rem) (k:=i) small 1
-    rwa [join] at p
-
 end XorProgressions
 
 
@@ -590,98 +415,6 @@ namespace XorProgressions
 /-- At least `k` distinct members occur below `C*(k+1)`, uniformly in `k`. -/
 def LinearSupply (S : Set ℕ) : Prop := ∃ C : ℕ, 0<C ∧ ∀ k : ℕ,
   ∃ E : Finset ℕ, k ≤ E.card ∧ ∀ x∈E, x∈S ∧ x≤C*(k+1)
-
-private theorem syndetic_supply {S : Set ℕ} (h : Syndetic S) : LinearSupply S := by
-  obtain ⟨L,step⟩ := h
-  choose f mem lb ub using (fun i : ℕ => step ((L+1)*i))
-  have mono : StrictMono f := by
-    intro i j ij
-    have bound := Nat.mul_le_mul_left (L+1) (show i+1≤j by omega)
-    rw [Nat.mul_add,Nat.mul_one] at bound; have := ub i; have := lb j; omega
-  refine ⟨L+1,by omega,?_⟩; intro k
-  refine ⟨(Finset.range k).image f,?_,?_⟩
-  · simp [Finset.card_image_of_injective _ mono.injective]
-  · rintro x hx; obtain ⟨j,hj,rfl⟩ := Finset.mem_image.mp hx
-    have le := Nat.mul_le_mul_left (L+1) (Finset.mem_range.mp hj).le
-    have b := ub j; refine ⟨mem j,?_⟩; rw [Nat.mul_add,Nat.mul_one]; omega
-
-private theorem same_block {S : Set ℕ} (per : ∀u, NearPeriod S u) (k : ℕ) :
-    ∃ M : ℕ, ∀ b : ℕ, M ≤ b*2^k → ∀x y : ℕ, x < 2^k → y<2^k →
-       (b*2^k+x∈S ↔ b*2^k+y∈S) := by
-  choose K ok using per
-  refine ⟨(Finset.range (2^k)).sup K,?_⟩; intro b bound x y hx hy
-  have mask := Nat.xor_lt_two_pow hx hy
-  have small := Finset.le_sup (f:=K) (Finset.mem_range.mpr mask)
-  have h := ok (x ^^^ y) (b*2^k+x) (by omega)
-  have repr (i : ℕ) (hi : i<2^k) : b*2^k+i = (b*2^k) ^^^ i := by
-    simpa [Nat.add_comm,Nat.xor_comm] using (xor_concat hi b).symm
-  simpa only [repr x hx,repr y hy,Nat.xor_assoc,Nat.xor_xor_cancel_left] using h
-
-private theorem supply_from_periods {S : Set ℕ} (per : ∀u, NearPeriod S u) (supply : LinearSupply S)
-    {q : ℕ} (hq : 0<q) (r : ℕ) : LinearSupply {n | n∈S ∧ n ≡ r [MOD q]} := by
-  classical
-  obtain ⟨C,cpos,stock⟩ := supply
-  let B:=2^q
-  have Bpos : 0<B := Nat.two_pow_pos _
-  have width : q<B := Nat.lt_two_pow_self
-  obtain ⟨M,uniform⟩ := same_block per q
-  let base (x : ℕ) := (x/B)*B
-  let offset (x : ℕ) := (r%q+(q-base x%q))%q
-  let hit (x : ℕ) := base x+offset x
-  have small (x : ℕ) : offset x < B := (Nat.mod_lt _ hq).trans width
-  have div (x : ℕ) : hit x/B=x/B := by
-    unfold hit base; rw [Nat.mul_comm (x/B) B,Nat.mul_add_div Bpos,Nat.div_eq_of_lt (small x),Nat.add_zero]
-  have congr (x : ℕ) : hit x ≡ r [MOD q] := by
-    let T:=base x
-    change (T + (r%q+(q-T%q))%q)%q=r%q
-    have lt := Nat.mod_lt T hq
-    have e : T%q + (r%q+(q-T%q)) = r%q+q := by omega
-    rw [Nat.add_mod_mod,← Nat.mod_add_mod T q (r%q+(q-T%q)),e,Nat.add_mod_right,Nat.mod_mod]
-  let L:=M+B
-  refine ⟨C*(L+B+1)+B,by positivity,?_⟩; intro k
-  obtain ⟨F,card,ok⟩ := stock (L+B*k)
-  let P:=F \ Finset.range L
-  let T:=P.image hit
-  have count : B*k≤P.card := by
-    have sz := Finset.card_le_card_sdiff_add_card (s:=F) (t:=Finset.range L)
-    rw [Finset.card_range] at sz; change F.card ≤ P.card+L at sz; omega
-  have inject : P.card ≤ (T ×ˢ Finset.range B).card := by
-    apply Finset.card_le_card_of_injOn (fun x => (hit x,x%B))
-    · intro x hx; exact Finset.mem_product.mpr ⟨Finset.mem_image_of_mem _ hx,Finset.mem_range.mpr (Nat.mod_lt _ Bpos)⟩
-    · intro x _ y _ eq
-      have first := congrArg Prod.fst eq; have second := congrArg Prod.snd eq
-      change hit x=hit y at first; change x%B=y%B at second
-      have ed := congrArg (· / B) first; rw [div,div] at ed
-      have e := Nat.mod_add_div x B; rw [ed,second,Nat.mod_add_div] at e; exact e.symm
-  rw [Finset.card_product,Finset.card_range,Nat.mul_comm] at inject
-  refine ⟨T, Nat.le_of_mul_le_mul_left (count.trans inject) Bpos,?_⟩
-  intro t ht; obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp ht
-  obtain ⟨hf,hr⟩ := Finset.mem_sdiff.mp hx
-  have low : L≤x := Nat.le_of_not_gt (fun h => hr (Finset.mem_range.mpr h))
-  have rem := Nat.mod_lt x Bpos
-  have orig : base x+x%B=x := by dsimp [base]; rw [Nat.mul_comm,Nat.add_comm,Nat.mod_add_div]
-  have start : M≤base x := by dsimp [L] at low; omega
-  have h := uniform (x/B) start (x%B) (offset x) rem (small x)
-  change base x+x%B∈S ↔ hit x∈S at h; rw [orig] at h
-  obtain ⟨inS,xb⟩ := ok x hf
-  refine ⟨⟨h.mp inS,congr x⟩,?_⟩
-  have upper : hit x ≤ x+B := by dsimp [hit]; have := small x; omega
-  have pad : L+B*k+1 ≤ (L+B+1)*(k+1) := by nlinarith [Nat.zero_le (L*k)]
-  have le := Nat.mul_le_mul_left C pad
-  have b := Nat.le_mul_of_pos_right B (Nat.succ_pos k)
-  calc
-    hit x ≤ C*((L+B+1)*(k+1))+B*(k+1) := upper.trans (Nat.add_le_add (xb.trans le) b)
-    _ = _ := by ring
-
-/-- In every odd residue class the range has positive lower asymptotic density,
-    given a linear supply of distinct elements and the missing-XOR-partner property. -/
-theorem odd_linear_supply {S : Set ℕ} (supply : LinearSupply S)
-    (holes : ∀u : ℕ, 0<u → u∉S → NearPeriod S u) {q : ℕ} (odd : Odd q) (r : ℕ) :
-    LinearSupply {n | n∈S ∧ n ≡ r [MOD q]} := by
-  by_cases s : Syndetic {n | n∈S ∧ n ≡ r [MOD q]}
-  · exact syndetic_supply s
-  · have hq : 0<q := by obtain ⟨j,hj⟩ := odd; omega
-    exact supply_from_periods (odd_gap_all_periods odd holes s) supply hq r
 
 end XorProgressions
 namespace A372032
@@ -725,44 +458,10 @@ theorem index_bound (k : ℕ) : a (k+1) ≤ 4*(k+1) := by
     · rw [first,(children j).1]; have := small_greedy j; omega
     · rw [second,(children j).2]; have := xor_le_sum (pick j) (pivot j); have := small_greedy j; have := ih j hj; omega
 
-private theorem range_supply : LinearSupply values := by
-  refine ⟨4,by decide,?_⟩; intro k
-  refine ⟨(Finset.range k).image pick,?_,?_⟩
-  · simp [Finset.card_image_of_injective _ pick_injective]
-  · intro x hx; obtain ⟨j,hj,rfl⟩ := Finset.mem_image.mp hx
-    exact ⟨prefix_in_values (pick_mem j), (small_greedy j).trans (Nat.mul_le_mul_left _ (by have := Finset.mem_range.mp hj; omega))⟩
-
-private theorem range_near (m : ℕ) (hm : 0 < m) (miss : m ∉ values) : NearPeriod values m := by
-  obtain ⟨E,_,ok⟩ := xor_preserves_outside_finite hm miss
-  refine ⟨E.sup id+1,?_⟩; intro x large
-  have ne : x∉E := fun h => (by have := Finset.le_sup (f:=id) h; change x≤E.sup id at this; omega)
-  simpa only [Nat.xor_comm x m] using ok x ne
-
-/-- In every residue class of every positive odd modulus, the range has
-    positive lower asymptotic density as a subset of the natural numbers. -/
-theorem odd_progression_density {q : ℕ} (odd : Odd q) (r : ℕ) :
-    LinearSupply {n | n∈ values ∧ n ≡ r [MOD q]} := odd_linear_supply range_supply range_near odd r
-
 end A372032
 
 namespace A372032
 open OMA.S_oeis_a372032
-
-/-- Every first positive modular hit exists. If `m` is missing, its first
-    modular hit has index at least `(q+m)/4` for each `q>m`. -/
-theorem missing_hit_lower {m q : ℕ} (h : m∉values) (hm : 0 < m) (hq : m<q) :
-    q+m ≤ 4*sInf {j : ℕ | 0 < j ∧ a j ≡ m [MOD q]} := by
-  obtain ⟨i,_,res⟩ := every_progression (by omega : 0<q) m 0
-  let U := {j : ℕ | 0 < j ∧ a j ≡ m [MOD q]}
-  have mem : sInf U ∈ U := Nat.sInf_mem ⟨i+1, Nat.succ_pos _,res⟩
-  obtain ⟨j,e⟩ := Nat.exists_eq_succ_of_ne_zero mem.1.ne'
-  have mod : a (sInf U) % q=m := Eq.trans mem.2 (Nat.mod_eq_of_lt hq)
-  have ne : a (sInf U) ≠ m := fun ha => h ⟨j,by rwa [e] at ha⟩
-  have le : q≤a (sInf U) := le_of_not_gt (fun hl => ne ((Nat.mod_eq_of_lt hl).symm.trans mod))
-  have div := Nat.mod_add_div (a (sInf U)) q; rw [mod] at div
-  have ge := Nat.le_mul_of_pos_right q (Nat.div_pos le (by omega))
-  have bound : a (sInf U) ≤ 4*(sInf U) := by rw [e]; exact index_bound _
-  change q+m≤4*(sInf U); omega
 
 end A372032
 

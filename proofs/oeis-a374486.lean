@@ -323,29 +323,6 @@ theorem stable_iff (k : ℕ) : stable k ↔ 0 < k ∧ ∃ t, shiftCount t = k :=
     intro j hj
     exact ⟨j+t, (full_fiber_iff hk hj _).2 ⟨t, ht, rfl⟩⟩
 
-/-- For each positive target, the taxicab minimum is eventually absent or eventually j
-plus one constant. Here the same explicit starting index works in both cases. -/
-theorem stabilization_dichotomy (k : ℕ) (hk : 0 < k) :
-    (∀ j ≥ 24*k+21, ∀ n, multiplicity j n ≠ k) ∨
-    ∃ t₀ < 24*k+21, ∀ j ≥ 24*k+21, IsLeast {n | multiplicity j n = k} (j+t₀) := by
-  classical
-  by_cases h : ∃ t, shiftCount t = k
-  · have ht := Nat.find_spec h
-    have hsmall : Nat.find h < 24*k+21 := by
-      by_contra! hlarge
-      have := shift_large k (Nat.find h) hlarge
-      omega
-    refine Or.inr ⟨Nat.find h, hsmall, ?_⟩
-    intro j hj
-    refine ⟨(full_fiber_iff hk hj _).2 ⟨_, ht, rfl⟩, ?_⟩
-    intro n hn
-    obtain ⟨t, ht', rfl⟩ := (full_fiber_iff hk hj n).1 hn
-    exact Nat.add_le_add_left (Nat.find_min' h ht') j
-  · left
-    intro j hj n hn
-    obtain ⟨t, ht, _⟩ := (full_fiber_iff hk hj n).1 hn
-    exact h ⟨t, ht⟩
-
 end A374486
 
 namespace A374486
@@ -462,39 +439,6 @@ private def addFour (n : ℕ) (s : Core (15*n)) : Core (15*(n+1)) := by
     change 15 + weight s.val = _
     omega
 
-/-- At each step of fifteen in the excess, adding a four injects the old representations,
-and an all-twos representation supplies one more. -/
-theorem shiftCount_strict_on_fifteens : StrictMono fun n => shiftCount (15*n) := by
-  apply strictMono_nat_of_lt_succ
-  intro n
-  let F : Option (Core (15*n)) → Core (15*(n+1)) :=
-    fun x => x.elim (allTwos (n+1)) (addFour n)
-  have hex (s : Core (15*n)) : allTwos (n+1) ≠ addFour n s := by
-    intro h
-    have : 4 ∈ (allTwos (n+1)).val := by rw [h]; simp [addFour]
-    simp [allTwos, Multiset.mem_replicate] at this
-  have hinj : Function.Injective F := by
-    rintro (_ | a) (_ | b) h
-    · rfl
-    · exact (hex b h).elim
-    · exact (hex a h.symm).elim
-    · congr 1
-      apply Subtype.ext
-      have := congrArg Subtype.val h
-      simpa [F,addFour] using this
-  have h := Nat.card_le_card_of_injective F hinj
-  rw [Finite.card_option] at h
-  exact h
-
-/-- A bound for the zero-indexed n-th stable multiplicity, valid also at n = 0. -/
-theorem nth_le_shiftCount (n : ℕ) : Nat.nth stable n ≤ shiftCount (15*n) := by
-  apply Nat.nth_le_of_strictMonoOn_of_mapsTo (fun i => shiftCount (15*i))
-  · intro i _
-    apply (stable_iff _).2
-    have : Nonempty (Core (15*i)) := ⟨allTwos i⟩
-    exact ⟨Nat.card_pos, 15*i, rfl⟩
-  · exact shiftCount_strict_on_fifteens.strictMonoOn _
-
 end A374486
 
 namespace A374486
@@ -502,111 +446,8 @@ open Multiset
 
 private def large (B : ℕ) (s : Multiset ℕ) := s.filter (LT.lt B)
 
-private theorem large_cost (B : ℕ) (s : Multiset ℕ) : B^2 * (large B s).card ≤ weight s := by
-  induction s using Multiset.induction_on with
-  | empty => simp [large, weight]
-  | cons a s ih =>
-    by_cases hh : B < a
-    · have sq := Nat.pow_le_pow_left (by omega : B+1 ≤ a) 2
-      have hb : B^2 < a^2 := by nlinarith
-      simp only [large, weight, Multiset.filter_cons_of_pos _ hh, Multiset.card_cons,
-        Multiset.map_cons, Multiset.sum_cons, Nat.mul_succ] at *
-      omega
-    · simp only [large, weight, Multiset.filter_cons_of_neg _ hh,
-        Multiset.map_cons, Multiset.sum_cons] at *
-      omega
-
-private theorem size_bound {t : ℕ} (x : Core t) : x.1.card ≤ t := by
-  have h : large 1 x.1 = x.1 := Multiset.filter_eq_self.mpr x.2.1
-  have hh := large_cost 1 x.1
-  simpa [h, x.2.2] using hh
-
-private theorem entry_bound {t a : ℕ} (x : Core t) (ha : a ∈ x.1) : a ≤ t := by
-  have h2 := x.2.1 a ha
-  have hw : a^2-1 ∈ x.1.map (fun b => b^2-1) := Multiset.mem_map.mpr ⟨a, ha, rfl⟩
-  have hh := Multiset.single_le_sum (fun _ _ => Nat.zero_le _) _ hw
-  change a^2-1 ≤ weight x.1 at hh
-  rw [x.2.2] at hh
-  have : a < a^2 := by nlinarith
-  omega
-
-private theorem list_code {B t : ℕ} (l : List ℕ) (hl : l.length = B)
-    (hm : ∀ a ∈ l, a ≤ t) :
-    ∃ f : Fin B → Fin (t+1), List.ofFn (fun i => (f i : ℕ)) = l := by
-  subst B
-  refine ⟨fun i => ⟨l.get i, Nat.lt_succ_of_le (hm _ (List.get_mem l i))⟩, ?_⟩
-  exact List.ofFn_get l
-
 private def unpack {B t : ℕ} (f : Fin B → Fin (t+1)) : Multiset ℕ :=
   large B (↑(List.ofFn (fun i => (f i : ℕ))) : Multiset ℕ)
-
-private theorem large_code {B t : ℕ} (hB : 0 < B) (ht : t ≤ B^3) (x : Core t) :
-    ∃ f : Fin B → Fin (t+1), unpack f = large B x.1 := by
-  let high := large B x.1
-  have hc : high.card ≤ B := by
-    apply Nat.le_of_mul_le_mul_left (c := B^2) _ (by positivity)
-    have hh := large_cost B x.1
-    rw [x.2.2] at hh
-    simpa [high, pow_succ] using hh.trans ht
-  let packed := high + replicate (B-high.card) 0
-  have hsize : packed.toList.length = B := by simp [packed, Multiset.length_toList]; omega
-  have hval : ∀ a ∈ packed.toList, a ≤ t := by
-    intro a ha
-    rcases Multiset.mem_add.mp (Multiset.mem_toList.mp ha) with hs | hs
-    · exact entry_bound x (Multiset.mem_filter.mp hs).1
-    · rw [Multiset.eq_of_mem_replicate hs]; omega
-  obtain ⟨f, hf⟩ := list_code packed.toList hsize hval
-  refine ⟨f, ?_⟩
-  have hh : (high.filter fun a => B < a) = high := by
-    exact Multiset.filter_eq_self.mpr fun _ ha => (Multiset.mem_filter.mp ha).2
-  rw [unpack, hf, Multiset.coe_toList]
-  change (high + replicate (B-high.card) 0).filter _ = high
-  rw [Multiset.filter_add, hh]
-  simp [Multiset.mem_replicate]
-
-/-- If t ≤ B³, low roots use at most B+1 multiplicities; there are at most B high roots. -/
-theorem shiftCount_le_box {t B : ℕ} (hB : 0 < B) (ht : t ≤ B^3) :
-    shiftCount t ≤ (t+1)^(2*B+1) := by
-  classical
-  let low (x : Core t) (i : Fin (B+1)) : Fin (t+1) :=
-    ⟨x.1.count (i : ℕ), Nat.lt_succ_of_le ((Multiset.count_le_card _ _).trans (size_bound x))⟩
-  let encode (x : Core t) :
-      (Fin (B+1) → Fin (t+1)) × (Fin B → Fin (t+1)) :=
-    (low x, (large_code hB ht x).choose)
-  have inj : Function.Injective encode := by
-    intro x y he
-    apply Subtype.ext
-    apply Multiset.ext.mpr
-    intro a
-    by_cases ha : a ≤ B
-    · have hh := congrFun (congrArg Prod.fst he) (⟨a, by omega⟩ : Fin (B+1))
-      exact congrArg Fin.val hh
-    · have hh := congrArg unpack (congrArg Prod.snd he)
-      change unpack (large_code hB ht x).choose = unpack (large_code hB ht y).choose at hh
-      rw [(large_code hB ht x).choose_spec, (large_code hB ht y).choose_spec] at hh
-      have hcount := congrArg (Multiset.count a) hh
-      simpa [large, Multiset.count_filter_of_pos (by omega : B < a)] using hcount
-  have hh := Nat.card_le_card_of_injective encode inj
-  change Nat.card (Core t) ≤ _
-  rw [Nat.card_prod, Nat.card_fun, Nat.card_fun, Nat.card_fin, Nat.card_fin, Nat.card_fin,
-      ← pow_add] at hh
-  convert hh using 1
-  congr 1
-  omega
-
-theorem shiftCount_upper_twelfth {t s : ℕ} (ht : t ≤ 15*s^12) :
-    shiftCount t ≤ (16*(s+1)^12)^(10*(s+1)^4) := by
-  have hp : s^12 ≤ (s+1)^12 := Nat.pow_le_pow_left (Nat.le_succ s) 12
-  have h4 : 0 < (s+1)^4 := by positivity
-  have h12 : 0 < (s+1)^12 := by positivity
-  have bound : 15*s^12 ≤ (3*(s+1)^4)^3 := by
-    calc 15*s^12 ≤ 27*(s+1)^12 := by omega
-         _ = _ := by ring
-  calc
-    shiftCount t ≤ (t+1)^(2*(3*(s+1)^4)+1) :=
-      shiftCount_le_box (by positivity) (ht.trans bound)
-    _ ≤ (16*(s+1)^12)^(2*(3*(s+1)^4)+1) := Nat.pow_le_pow_left (by omega) _
-    _ ≤ _ := Nat.pow_le_pow_right (by positivity) (by omega)
 
 end A374486
 
@@ -614,68 +455,6 @@ open Filter Asymptotics
 open scoped Topology
 
 namespace A374486
-
-/-- The numerical upper bound along twelfth powers rules out every positive
-constant times an exponential with a positive square-root exponent. -/
-theorem not_sqrt_exp_equivalent (a : ℕ → ℕ)
-    (h : ∀ s : ℕ, 1 ≤ s → a (s^12) ≤ (16*(s+1)^12)^(10*(s+1)^4))
-    (A B : ℝ) (hA : 0 < A) (hB : 0 < B) :
-    ¬ IsEquivalent atTop (fun n : ℕ => (a n : ℝ))
-        (fun n : ℕ => B * Real.exp (A * Real.sqrt n)) := by
-  intro heq
-  have hz : ∀ᶠ n : ℕ in atTop, (fun n : ℕ => B * Real.exp (A * Real.sqrt n)) n ≠ 0 :=
-    Filter.Eventually.of_forall fun n => (mul_pos hB (Real.exp_pos _)).ne'
-  have hratio := (isEquivalent_iff_tendsto_one hz).mp heq
-  have hev := (tendsto_order.mp hratio).1 (1/2 : ℝ) (by norm_num)
-  obtain ⟨N,hN⟩ := Filter.eventually_atTop.1 hev
-  obtain ⟨t,ht⟩ := exists_nat_gt ((6400 + |Real.log (B/2)| + 1) / A)
-  let s := max (max t N) 1
-  have hs : 1 ≤ s := le_max_right _ _
-  have ht' : t ≤ s := (le_max_left t N).trans (le_max_left _ _)
-  have hn : N ≤ s^12 := (le_max_right t N).trans ((le_max_left _ _).trans (Nat.le_self_pow (by decide) s))
-  have hr := hN (s^12) hn
-  change (1/2 : ℝ) < a (s^12) / (B * Real.exp (A * Real.sqrt (s^12 : ℕ))) at hr
-  have hsR : (1 : ℝ) ≤ s := by exact_mod_cast hs
-  have hs0 : (0 : ℝ) < s := by linarith
-  have hs2 : (s : ℝ)+1 ≤ 2*s := by linarith
-  have hs5 : (1 : ℝ) ≤ (s:ℝ)^5 := one_le_pow₀ hsR
-  have htR : (t:ℝ) ≤ s := by exact_mod_cast ht'
-  have hx : 6400 + |Real.log (B/2)| + 1 < A * s := by
-    have hit := (div_lt_iff₀ hA).1 (ht.trans_le htR)
-    linarith
-  have hbase : Real.log (16 * ((s:ℝ)+1)^12) ≤ 40*s := by
-    rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow]
-    have h16 := Real.log_le_self (show (0:ℝ) ≤ 16 by norm_num)
-    have hlog := Real.log_le_self (show 0 ≤ (s:ℝ)+1 by positivity)
-    norm_num at *; linarith
-  have hexp : (10 : ℝ) * ((s:ℝ)+1)^4 ≤ 160*s^4 := by
-    nlinarith [pow_le_pow_left₀ (show 0 ≤ (s:ℝ)+1 by positivity) hs2 4]
-  have hu : (a (s^12) : ℝ) ≤ Real.exp (6400 * (s:ℝ)^5) := by
-    apply le_trans (Nat.cast_le.mpr (h s hs))
-    push_cast
-    apply (Real.log_le_iff_le_exp (by positivity)).mp
-    rw [Real.log_pow]
-    push_cast
-    calc
-      _ ≤ (160*(s:ℝ)^4) * (40*s) := mul_le_mul hexp hbase
-        (Real.log_nonneg (by nlinarith [one_le_pow₀ (show 1 ≤ (s:ℝ)+1 by linarith) (n:=12)])) (by positivity)
-      _ = _ := by ring
-  have hroot : Real.sqrt ((s^12 : ℕ) : ℝ) = (s:ℝ)^6 := by
-    push_cast
-    rw [show (s:ℝ)^12 = ((s:ℝ)^6)^2 by ring, Real.sqrt_sq (by positivity)]
-  rw [hroot] at hr
-  have hl : B/2 * Real.exp (A*(s:ℝ)^6) < a (s^12) := by
-    have := (lt_div_iff₀ (mul_pos hB (Real.exp_pos _))).mp hr
-    linarith
-  have hd : 6400*(s:ℝ)^5 ≤ Real.log (B/2) + A*(s:ℝ)^6 := by
-    have htop : (|Real.log (B/2)| + 1) * (s:ℝ)^5 ≤ (A*s - 6400) * (s:ℝ)^5 :=
-      mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-    have hlo : |Real.log (B/2)| + 1 ≤ (|Real.log (B/2)| + 1) * (s:ℝ)^5 :=
-      le_mul_of_one_le_right (by positivity) hs5
-    nlinarith [neg_abs_le (Real.log (B/2))]
-  have he := Real.exp_le_exp.mpr hd
-  rw [Real.exp_add, Real.exp_log (by positivity)] at he
-  linarith
 
 end A374486
 
@@ -685,99 +464,10 @@ open Filter Asymptotics
 /-- OEIS numbers its values from one. Set the unused zeroth term equal to the first. -/
 noncomputable def listed (n : ℕ) := Nat.nth stable (n-1)
 
-/-- The increasing list of positive stable multiplicities has no square-root exponential equivalent. -/
-theorem listed_no_sqrt_fit (A B : ℝ) (hA : 0 < A) (hB : 0 < B) :
-    ¬ IsEquivalent atTop (fun n : ℕ => (listed n : ℝ))
-        (fun n : ℕ => B * Real.exp (A * Real.sqrt n)) := by
-  apply not_sqrt_exp_equivalent listed _ A B hA hB
-  intro s _
-  exact (nth_le_shiftCount (s^12-1)).trans
-    (shiftCount_upper_twelfth (Nat.mul_le_mul_left 15 (Nat.sub_le _ _)))
-
-/-- The particular numerical prediction printed in A374486. -/
-theorem listed_no_oeis_fit :
-    ¬ IsEquivalent atTop (fun n : ℕ => (listed n : ℝ))
-        (fun n : ℕ => 1.03691 * Real.exp (0.594473 * Real.sqrt n)) :=
-  listed_no_sqrt_fit _ _ (by norm_num) (by norm_num)
-
 end A374486
 
 namespace A374486
 open Filter Asymptotics
-
-private theorem twelfth_interval {n : ℕ} (hn : 0 < n) :
-    ∃ s : ℕ, s^12 < n ∧ n ≤ (s+1)^12 := by
-  have h : ∃ k : ℕ, n ≤ k^12 := ⟨n, Nat.le_self_pow (by decide) _⟩
-  let j := Nat.find h
-  have hj : n ≤ j^12 := Nat.find_spec h
-  cases he : j with
-  | zero => simp [he] at hj; omega
-  | succ s =>
-    refine ⟨s, ?_, he ▸ hj⟩
-    by_contra! ge
-    have le : j ≤ s := Nat.find_min' h ge
-    omega
-
-private theorem listed_log_le {s n : ℕ} (hs : 1 ≤ s) (hn : n ≤ (s+1)^12) :
-    Real.log (listed n) ≤ 50000*(s : ℝ)^5 := by
-  have under : 15*(n-1) ≤ 15*(s+1)^12 := Nat.mul_le_mul_left _ ((Nat.sub_le _ _).trans hn)
-  have count := (nth_le_shiftCount (n-1)).trans (shiftCount_upper_twelfth under)
-  change listed n ≤ (16*((s+1)+1)^12)^(10*((s+1)+1)^4) at count
-  by_cases hz : listed n = 0
-  · simp [hz]
-  have spos : (1 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs
-  have s2 : (s : ℝ)+1+1 ≤ 3*s := by linarith only [spos]
-  have lb : Real.log (16*((s:ℝ)+1+1)^12) ≤ 60*s := by
-    rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow]
-    have hu := Real.log_le_self (show (0:ℝ) ≤ 16 by norm_num)
-    have hv := Real.log_le_self (show 0 ≤ (s:ℝ)+1+1 by positivity)
-    norm_num at hu hv ⊢; linarith only [hu, hv, spos]
-  have expb : (10 : ℝ)*((s:ℝ)+1+1)^4 ≤ 810*s^4 := by
-    nlinarith only [pow_le_pow_left₀ (by positivity : 0 ≤ (s:ℝ)+1+1) s2 4]
-  have logb : 0 ≤ Real.log (16*((s:ℝ)+1+1)^12) :=
-    Real.log_nonneg (by nlinarith only [one_le_pow₀ (by linarith only [spos] : 1 ≤ (s:ℝ)+1+1) (n:=12)])
-  have cast_le := Nat.cast_le (α:=ℝ) |>.mpr count
-  have hh := Real.log_le_log (by exact_mod_cast Nat.pos_of_ne_zero hz) cast_le
-  push_cast at hh
-  rw [Real.log_pow] at hh
-  push_cast at hh
-  calc
-    _ ≤ _ := hh
-    _ ≤ (810*(s:ℝ)^4)*(60*s) := mul_le_mul expb lb logb (by positivity)
-    _ ≤ _ := by nlinarith only [show 0 ≤ (s:ℝ)^5 by positivity]
-
-/-- The logarithm of the actual one-based OEIS sequence is little-o of square root. -/
-theorem listed_log_littleO_sqrt :
-    (fun n : ℕ => Real.log (listed n)) =o[atTop] (fun n : ℕ => Real.sqrt n) := by
-  apply isLittleO_iff.mpr
-  intro c hc
-  obtain ⟨M,hM⟩ := exists_nat_gt (50000/c)
-  filter_upwards [eventually_ge_atTop ((M+2)^12)] with n hn
-  have hnpos : 0 < n := lt_of_lt_of_le (by positivity) hn
-  obtain ⟨s, hsn, hns⟩ := twelfth_interval hnpos
-  have hMs : M+2 ≤ s+1 := by
-    by_contra! hf
-    exact (Nat.pow_lt_pow_left hf (by decide : 12 ≠ 0)).not_ge (hn.trans hns)
-  have hs : 1 ≤ s := by omega
-  have hcc : (50000:ℝ) ≤ c*s := by
-    have hm : (M:ℝ) ≤ s := by exact_mod_cast (show M ≤ s by omega)
-    have := (div_lt_iff₀ hc).mp (hM.trans_le hm)
-    linarith
-  have hroot : (s:ℝ)^6 ≤ Real.sqrt n := by
-    have h0 : ((s^12 : ℕ) : ℝ) ≤ n := by exact_mod_cast hsn.le
-    apply le_trans _ (Real.sqrt_le_sqrt h0)
-    push_cast
-    rw [show (s:ℝ)^12 = ((s:ℝ)^6)^2 by ring, Real.sqrt_sq (by positivity)]
-  have hlog : 0 ≤ Real.log (listed n) := by
-    by_cases h0 : listed n = 0
-    · simp [h0]
-    · exact Real.log_nonneg (by exact_mod_cast (show 1 ≤ listed n by omega))
-  simp only [Real.norm_eq_abs, abs_of_nonneg hlog, abs_of_nonneg (Real.sqrt_nonneg _)]
-  calc
-    _ ≤ 50000*(s:ℝ)^5 := listed_log_le hs hns
-    _ ≤ (c*s)*(s:ℝ)^5 := mul_le_mul_of_nonneg_right hcc (by positivity)
-    _ = c*(s:ℝ)^6 := by ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left hroot hc.le
 
 end A374486
 
@@ -869,18 +559,6 @@ theorem main :
 
 end A374486PR89420
 namespace A374486PR89420
-
-/-- The separate numerical conjecture from OEIS, expressed directly with the
-positive multiplicities in the proposed statement. OEIS indices start at one. -/
-theorem listed_no_oeis_fit :
-    ¬ Asymptotics.IsEquivalent Filter.atTop
-      (fun n : ℕ => (Nat.nth (fun k : ℕ => 0 < k ∧ OMA.S_oeis_a374486.EventuallyExists k) (n-1) : ℝ))
-      (fun n : ℕ => 1.03691 * Real.exp (0.594473 * Real.sqrt n)) := by
-  have h : (fun k : ℕ => 0 < k ∧ OMA.S_oeis_a374486.EventuallyExists k) = A374486.stable := by
-    funext k
-    exact propext (stable_iff_original k).symm
-  rw [h]
-  exact A374486.listed_no_oeis_fit
 
 end A374486PR89420
 
