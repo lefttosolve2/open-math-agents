@@ -1,0 +1,27 @@
+{
+  "repository": "lefttosolve2/open-math-agents",
+  "records": {
+    "19896": {
+      "pr_number": 19896,
+      "path": "statements/oeis-a282502.lean",
+      "kind": "statement"
+    },
+    "19919": {
+      "pr_number": 19919,
+      "path": "statements/oeis-a282504.lean",
+      "kind": "statement"
+    },
+    "25829": {
+      "pr_number": 25829,
+      "path": "proofs/oeis-a282502.lean",
+      "kind": "proof",
+      "checker_run_id": 46134017622
+    },
+    "25875": {
+      "pr_number": 25875,
+      "path": "proofs/oeis-a282504.lean",
+      "kind": "proof",
+      "checker_run_id": 46134315753
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "repository": "lefttosolve2/open-math-agents",
+  "frozen_ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+  "pr": 180935,
+  "head": "99ac05129b155505877d42458ff4dec30a61a4cb",
+  "landing": "58ae90d5e50aa29a58dc8b365e9bff6d1c022175",
+  "first_parent": "7f89f3c107a69de3f840d430f696d6e0b6258a9b",
+  "merged_at": "2026-12-06T17:43:25Z",
+  "pr_author_login": "TnzGit",
+  "pr_author_github_id": 24201878,
+  "comment_id": 7461850074,
+  "comment_created_at": "2026-12-06T17:43:20Z",
+  "comment_issuer": "github-actions[bot]",
+  "comment_url": "https://github.com/lefttosolve2/open-math-agents/pull/180935#issuecomment-7461850074",
+  "proofs": [
+    {
+      "branch": "A",
+      "hypothesis": "H2",
+      "path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H1.R1.H1.R3.H2.lean",
+      "git_blob": "2fbc86eaa268bc8c9910f023da2b151a347cd8e2",
+      "sha256": "6f3504505adb2814afe84ed65031fbe163dd0324eebd057afe8f331225916bf5",
+      "file": "A-H2.lean",
+      "reported_verdict": "kernel accepted",
+      "reported_credit_state": "pending: trusted_caller_required",
+      "merge_change": "modified"
+    },
+    {
+      "branch": "B",
+      "hypothesis": "H2",
+      "path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R2.H3.R3.H2.lean",
+      "git_blob": "b9f1b987642e246a5a2566caf31d3e3211c5af1c",
+      "sha256": "96ba0ac5f04c1a5146a1f4405bb73b11b8c224cf922b96b536a7961cc04e07fb",
+      "file": "B-H2.lean",
+      "reported_verdict": "kernel accepted",
+      "reported_credit_state": "no explicit hold in batch comment",
+      "merge_change": "modified"
+    },
+    {
+      "branch": "C",
+      "hypothesis": "H2",
+      "path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R1.H2.R2.H3.R3.H2.lean",
+      "git_blob": "c7882e6de08eafa3e956bb10fc9ee0532fc85223",
+      "sha256": "6cbc7b493bb3914164164d65de7e7e83901e43abd0b6233eececf8c07c118e55",
+      "file": "C-H2.lean",
+      "reported_verdict": "kernel accepted",
+      "reported_credit_state": "no explicit hold in batch comment",
+      "merge_change": "modified"
+    }
+  ],
+  "D_H2_note": "Frozen-path retrieval returned 404; not a current unresolved-status claim. Batch comment records an earlier competing submission. No proof absence claim."
+}

@@ -1,0 +1,30 @@
+/-
+  Local comparison witness candidate, NOT executed in this research environment.
+  Run only with the repository's existing pinned Lean/Mathlib checker workspace,
+  after verifying the exact frozen source and import closure. Do not change main.
+  Definitional equivalence establishes the same proposition, not the same author,
+  original discovery, independently valuable technique or financial entitlement.
+  H4 is deliberately not asserted equivalent or distinct.
+-/
+import OMAReductions.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3
+import OMAReductions.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R3_H2_R2_H3_R3
+
+namespace LTSOutcomePilot
+
+theorem h1_definitional :
+  OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H1 =
+  OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R3_H2_R2_H3_R3.H1 := rfl
+
+theorem h2_definitional :
+  OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H2 =
+  OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R3_H2_R2_H3_R3.H2 := rfl
+
+theorem h3_definitional :
+  OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H3 =
+  OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R3_H2_R2_H3_R3.H3 := rfl
+
+#print axioms h1_definitional
+#print axioms h2_definitional
+#print axioms h3_definitional
+
+end LTSOutcomePilot

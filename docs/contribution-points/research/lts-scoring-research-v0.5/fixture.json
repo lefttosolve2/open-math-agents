@@ -1,0 +1,505 @@
+{
+  "events": [
+    {
+      "beneficiaries": [
+        "id:alice"
+      ],
+      "category": "A01",
+      "id": "fixture-001",
+      "measurement": null,
+      "ordinal": 1,
+      "polarity": "proof",
+      "scope": "root",
+      "status": "verified-fixture",
+      "workload": null
+    },
+    {
+      "beneficiaries": [
+        "id:retry"
+      ],
+      "category": "A01",
+      "id": "fixture-002",
+      "measurement": null,
+      "ordinal": 2,
+      "polarity": "proof",
+      "scope": "root",
+      "status": "verified-fixture",
+      "workload": null
+    },
+    {
+      "beneficiaries": [
+        "id:bob"
+      ],
+      "category": "A03",
+      "id": "fixture-003",
+      "measurement": null,
+      "ordinal": 3,
+      "polarity": "effect",
+      "scope": "partial",
+      "status": "verified-fixture",
+      "workload": null
+    },
+    {
+      "beneficiaries": [
+        "id:carol",
+        "id:dan",
+        "id:erin"
+      ],
+      "category": "A04",
+      "id": "fixture-004",
+      "measurement": null,
+      "ordinal": 4,
+      "polarity": "effect",
+      "scope": "lemma",
+      "status": "verified-fixture",
+      "workload": null
+    },
+    {
+      "beneficiaries": [
+        "id:frank"
+      ],
+      "category": "A06",
+      "id": "fixture-005",
+      "measurement": null,
+      "ordinal": 5,
+      "polarity": "effect",
+      "scope": "special",
+      "status": "verified-fixture",
+      "workload": null
+    },
+    {
+      "beneficiaries": [
+        "id:grace"
+      ],
+      "category": "C07",
+      "id": "fixture-006",
+      "measurement": null,
+      "ordinal": 6,
+      "polarity": "effect",
+      "scope": "transfer",
+      "status": "verified-fixture",
+      "workload": null
+    },
+    {
+      "beneficiaries": [
+        "id:retry"
+      ],
+      "category": "C02",
+      "id": "fixture-007",
+      "measurement": null,
+      "ordinal": 7,
+      "polarity": "effect",
+      "scope": "transfer",
+      "status": "verified-fixture",
+      "workload": null
+    },
+    {
+      "beneficiaries": [
+        "id:existing"
+      ],
+      "category": "A01",
+      "id": "fixture-008",
+      "measurement": null,
+      "ordinal": 8,
+      "polarity": "proof",
+      "scope": "old-root",
+      "status": "verified-fixture",
+      "workload": null
+    },
+    {
+      "beneficiaries": [
+        "id:unresolved"
+      ],
+      "category": "A03",
+      "id": "fixture-009",
+      "measurement": null,
+      "ordinal": 9,
+      "polarity": "effect",
+      "scope": "unknown-prior",
+      "status": "unresolved-fixture",
+      "workload": null
+    },
+    {
+      "beneficiaries": [
+        "id:later"
+      ],
+      "category": "A03",
+      "id": "fixture-010",
+      "measurement": null,
+      "ordinal": 10,
+      "polarity": "effect",
+      "scope": "unknown-prior",
+      "status": "verified-fixture",
+      "workload": null
+    },
+    {
+      "beneficiaries": [
+        "id:alice"
+      ],
+      "category": "E01",
+      "id": "fixture-011",
+      "measurement": 800,
+      "ordinal": 11,
+      "polarity": null,
+      "scope": "shortening",
+      "status": "verified-fixture",
+      "workload": null
+    },
+    {
+      "beneficiaries": [
+        "id:bob"
+      ],
+      "category": "E01",
+      "id": "fixture-012",
+      "measurement": 600,
+      "ordinal": 12,
+      "polarity": null,
+      "scope": "shortening",
+      "status": "verified-fixture",
+      "workload": null
+    },
+    {
+      "beneficiaries": [
+        "id:retry"
+      ],
+      "category": "E01",
+      "id": "fixture-013",
+      "measurement": 800,
+      "ordinal": 13,
+      "polarity": null,
+      "scope": "shortening",
+      "status": "verified-fixture",
+      "workload": null
+    },
+    {
+      "beneficiaries": [
+        "id:carol"
+      ],
+      "category": "E01",
+      "id": "fixture-014",
+      "measurement": 590,
+      "ordinal": 14,
+      "polarity": null,
+      "scope": "shortening",
+      "status": "verified-fixture",
+      "workload": null
+    },
+    {
+      "beneficiaries": [
+        "id:dan"
+      ],
+      "category": "E01",
+      "id": "fixture-015",
+      "measurement": 600,
+      "ordinal": 15,
+      "polarity": null,
+      "scope": "old-shortening",
+      "status": "verified-fixture",
+      "workload": null
+    },
+    {
+      "beneficiaries": [
+        "id:alice"
+      ],
+      "category": "E02",
+      "id": "fixture-016",
+      "measurement": [
+        [
+          40000,
+          35900
+        ],
+        [
+          40000,
+          36000
+        ],
+        [
+          40000,
+          35800
+        ]
+      ],
+      "ordinal": 16,
+      "polarity": null,
+      "scope": "efficiency",
+      "status": "verified-fixture",
+      "workload": "fixture-workload"
+    },
+    {
+      "beneficiaries": [
+        "id:bob"
+      ],
+      "category": "E02",
+      "id": "fixture-017",
+      "measurement": [
+        [
+          40000,
+          31000
+        ],
+        [
+          40000,
+          32000
+        ],
+        [
+          40000,
+          31500
+        ]
+      ],
+      "ordinal": 17,
+      "polarity": null,
+      "scope": "efficiency",
+      "status": "verified-fixture",
+      "workload": "fixture-workload"
+    },
+    {
+      "beneficiaries": [
+        "id:henry"
+      ],
+      "category": "E01",
+      "id": "fixture-018",
+      "measurement": 1000,
+      "ordinal": 18,
+      "polarity": null,
+      "scope": "exceptional-shortening",
+      "status": "verified-fixture",
+      "workload": null
+    },
+    {
+      "beneficiaries": [
+        "id:irene"
+      ],
+      "category": "E02",
+      "id": "fixture-019",
+      "measurement": [
+        [
+          200000,
+          100000
+        ],
+        [
+          200000,
+          99000
+        ],
+        [
+          200000,
+          98000
+        ]
+      ],
+      "ordinal": 19,
+      "polarity": null,
+      "scope": "exceptional-efficiency",
+      "status": "verified-fixture",
+      "workload": "fixture-exceptional"
+    },
+    {
+      "beneficiaries": [
+        "id:unpriced"
+      ],
+      "category": "A01",
+      "id": "fixture-020",
+      "measurement": null,
+      "ordinal": 20,
+      "polarity": "proof",
+      "scope": "unpriced-breakthrough",
+      "status": "verified-fixture",
+      "workload": null
+    }
+  ],
+  "mode": "synthetic-only",
+  "registry": [
+    {
+      "anchor": null,
+      "band": 2000,
+      "best": null,
+      "categories": [
+        "A01"
+      ],
+      "effect_key": "effect:root",
+      "family": "OUTCOME",
+      "id": "root",
+      "opening": false,
+      "opening_polarity": null,
+      "problem": "fixture-problem",
+      "workload": null
+    },
+    {
+      "anchor": null,
+      "band": 300,
+      "best": null,
+      "categories": [
+        "A03"
+      ],
+      "effect_key": "effect:partial",
+      "family": "OUTCOME",
+      "id": "partial",
+      "opening": false,
+      "opening_polarity": null,
+      "problem": "fixture-problem",
+      "workload": null
+    },
+    {
+      "anchor": null,
+      "band": 1000,
+      "best": null,
+      "categories": [
+        "A04"
+      ],
+      "effect_key": "effect:lemma",
+      "family": "OUTCOME",
+      "id": "lemma",
+      "opening": false,
+      "opening_polarity": null,
+      "problem": "fixture-problem",
+      "workload": null
+    },
+    {
+      "anchor": null,
+      "band": 50,
+      "best": null,
+      "categories": [
+        "A06"
+      ],
+      "effect_key": "effect:special",
+      "family": "OUTCOME",
+      "id": "special",
+      "opening": false,
+      "opening_polarity": null,
+      "problem": "fixture-problem",
+      "workload": null
+    },
+    {
+      "anchor": null,
+      "band": 300,
+      "best": null,
+      "categories": [
+        "C02",
+        "C07"
+      ],
+      "effect_key": "effect:transfer",
+      "family": "OUTCOME",
+      "id": "transfer",
+      "opening": false,
+      "opening_polarity": null,
+      "problem": "fixture-problem",
+      "workload": null
+    },
+    {
+      "anchor": null,
+      "band": 2000,
+      "best": null,
+      "categories": [
+        "A01"
+      ],
+      "effect_key": "effect:old-root",
+      "family": "OUTCOME",
+      "id": "old-root",
+      "opening": true,
+      "opening_polarity": "proof",
+      "problem": "fixture-problem",
+      "workload": null
+    },
+    {
+      "anchor": null,
+      "band": 300,
+      "best": null,
+      "categories": [
+        "A03"
+      ],
+      "effect_key": "effect:unknown-prior",
+      "family": "OUTCOME",
+      "id": "unknown-prior",
+      "opening": false,
+      "opening_polarity": null,
+      "problem": "fixture-problem",
+      "workload": null
+    },
+    {
+      "anchor": 1000,
+      "band": null,
+      "best": 1000,
+      "categories": [
+        "E01"
+      ],
+      "effect_key": "effect:shortening",
+      "family": "E01",
+      "id": "shortening",
+      "opening": false,
+      "opening_polarity": null,
+      "problem": "fixture-problem",
+      "workload": null
+    },
+    {
+      "anchor": 1000,
+      "band": null,
+      "best": 800,
+      "categories": [
+        "E01"
+      ],
+      "effect_key": "effect:old-shortening",
+      "family": "E01",
+      "id": "old-shortening",
+      "opening": false,
+      "opening_polarity": null,
+      "problem": "fixture-problem",
+      "workload": null
+    },
+    {
+      "anchor": 40000,
+      "band": null,
+      "best": 40000,
+      "categories": [
+        "E02"
+      ],
+      "effect_key": "effect:efficiency",
+      "family": "E02",
+      "id": "efficiency",
+      "opening": false,
+      "opening_polarity": null,
+      "problem": "fixture-problem",
+      "workload": "fixture-workload"
+    },
+    {
+      "anchor": 10000,
+      "band": null,
+      "best": 10000,
+      "categories": [
+        "E01"
+      ],
+      "effect_key": "effect:exceptional-shortening",
+      "family": "E01",
+      "id": "exceptional-shortening",
+      "opening": false,
+      "opening_polarity": null,
+      "problem": "fixture-problem",
+      "workload": null
+    },
+    {
+      "anchor": 200000,
+      "band": null,
+      "best": 200000,
+      "categories": [
+        "E02"
+      ],
+      "effect_key": "effect:exceptional-efficiency",
+      "family": "E02",
+      "id": "exceptional-efficiency",
+      "opening": false,
+      "opening_polarity": null,
+      "problem": "fixture-problem",
+      "workload": "fixture-exceptional"
+    },
+    {
+      "anchor": null,
+      "band": null,
+      "best": null,
+      "categories": [
+        "A01"
+      ],
+      "effect_key": "effect:unpriced-breakthrough",
+      "family": "OUTCOME",
+      "id": "unpriced-breakthrough",
+      "opening": false,
+      "opening_polarity": null,
+      "problem": "fixture-problem",
+      "workload": null
+    }
+  ],
+  "schema": "lts.scoring.research.fixture.v1"
+}

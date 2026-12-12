@@ -1,0 +1,11 @@
+{
+  "repository": "lefttosolve2/open-math-agents",
+  "ref": "7f89f3c107a69de3f840d430f696d6e0b6258a9b",
+  "path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H1.R1.H1.R3.H2.lean",
+  "blob": "046ed137036e4244b06d9fd10e943688260f5b15",
+  "sha256": "5188137cf876607833c06d9525b3d5b8ff0f11634419a97d5cd8c675e27aa7ee",
+  "size": 10286,
+  "source_url": "https://api.github.com/repos/lefttosolve2/open-math-agents/git/blobs/046ed137036e4244b06d9fd10e943688260f5b15",
+  "retrieval": "GitHub read-only exact blob lookup and fetch_file base64 lookup; retained UTF-8 transcription independently matched Git object SHA-1",
+  "scope": "Exact predecessor artifact only; does not establish historical low-water frontier, verified benefit, ownership, or authoritative credit."
+}

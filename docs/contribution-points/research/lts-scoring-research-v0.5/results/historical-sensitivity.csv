@@ -1,0 +1,5 @@
+scenario,anchor,prior_best,candidate_chars,opening_curve_minor,closing_curve_minor,conditional_increment_minor,entitlement_minor
+invented opening history,1339,1339,1246,0,50,50,
+invented opening history,1500,1339,1246,50,300,250,
+invented opening history,2000,1339,1246,300,1000,700,
+invented opening history,1339,1246,1246,50,50,0,

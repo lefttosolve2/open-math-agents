@@ -1,0 +1,127 @@
+test_clean_compile (test_reuse.CompilerTests.test_clean_compile) ... ok
+test_compile_error (test_reuse.CompilerTests.test_compile_error) ... ok
+test_compile_timeout (test_reuse.CompilerTests.test_compile_timeout) ... ok
+test_empty_olean (test_reuse.CompilerTests.test_empty_olean) ... ok
+test_missing_olean (test_reuse.CompilerTests.test_missing_olean) ... ok
+test_nonzero_compile (test_reuse.CompilerTests.test_nonzero_compile) ... ok
+test_olean_mutation_detectable (test_reuse.CompilerTests.test_olean_mutation_detectable) ... ok
+test_symlink_olean (test_reuse.CompilerTests.test_symlink_olean) ... ok
+test_controller_positive_fixture (test_reuse.MockControllerTests.test_controller_positive_fixture) ... Staging A
+Staging B
+Staging C
+Staging D
+Building four staged modules (existing local dependency cache)...
+Compiling unchanged A.H2 proof...
+source_guard local_proof_accepted
+equality_a_d local_equality_accepted
+reuse_b local_proof_accepted
+reuse_c local_proof_accepted
+reuse_d local_proof_accepted
+wrong_h1 expected_type_mismatch
+wrong_h3 expected_type_mismatch
+wrong_polarity expected_type_mismatch
+forbidden_axiom expected_axiom_rejection
+ok
+test_controller_rejects_forbidden_target (test_reuse.MockControllerTests.test_controller_rejects_forbidden_target) ... Staging A
+Staging B
+Staging C
+Staging D
+Building four staged modules (existing local dependency cache)...
+Compiling unchanged A.H2 proof...
+source_guard local_proof_accepted
+equality_a_d local_equality_accepted
+reuse_b local_proof_accepted
+reuse_c local_proof_accepted
+reuse_d forbidden_axioms
+wrong_h1 expected_type_mismatch
+wrong_h3 expected_type_mismatch
+wrong_polarity expected_type_mismatch
+forbidden_axiom expected_axiom_rejection
+ok
+test_controller_rejects_missing_olean (test_reuse.MockControllerTests.test_controller_rejects_missing_olean) ... Staging A
+Staging B
+Staging C
+Staging D
+Building four staged modules (existing local dependency cache)...
+Compiling unchanged A.H2 proof...
+ok
+test_controller_rejects_module_mutation (test_reuse.MockControllerTests.test_controller_rejects_module_mutation) ... Staging A
+Staging B
+Staging C
+Staging D
+Building four staged modules (existing local dependency cache)...
+Compiling unchanged A.H2 proof...
+source_guard local_proof_accepted
+equality_a_d local_equality_accepted
+reuse_b local_proof_accepted
+reuse_c local_proof_accepted
+ok
+test_all_positive (test_reuse.ParserTests.test_all_positive) ... ok
+test_boolean_status (test_reuse.ParserTests.test_boolean_status) ... ok
+test_duplicate_axiom (test_reuse.ParserTests.test_duplicate_axiom) ... ok
+test_duplicate_json_key (test_reuse.ParserTests.test_duplicate_json_key) ... ok
+test_duplicate_nonce (test_reuse.ParserTests.test_duplicate_nonce) ... ok
+test_duplicate_report (test_reuse.ParserTests.test_duplicate_report) ... ok
+test_error_with_zero_exit (test_reuse.ParserTests.test_error_with_zero_exit) ... ok
+test_excessive_output (test_reuse.ParserTests.test_excessive_output) ... ok
+test_forbidden_control_extra (test_reuse.ParserTests.test_forbidden_control_extra) ... ok
+test_forbidden_control_no_axiom (test_reuse.ParserTests.test_forbidden_control_no_axiom) ... ok
+test_forbidden_control_spellings (test_reuse.ParserTests.test_forbidden_control_spellings) ... ok
+test_forbidden_short_and_qualified (test_reuse.ParserTests.test_forbidden_short_and_qualified) ... ok
+test_generic_error_not_control_success (test_reuse.ParserTests.test_generic_error_not_control_success) ... ok
+test_malformed_json (test_reuse.ParserTests.test_malformed_json) ... ok
+test_missing_nonce (test_reuse.ParserTests.test_missing_nonce) ... ok
+test_negative_extra_error (test_reuse.ParserTests.test_negative_extra_error) ... ok
+test_negative_wrong_line (test_reuse.ParserTests.test_negative_wrong_line) ... ok
+test_negative_zero_exit (test_reuse.ParserTests.test_negative_zero_exit) ... ok
+test_no_axioms (test_reuse.ParserTests.test_no_axioms) ... ok
+test_nonposting (test_reuse.ParserTests.test_nonposting) ... ok
+test_nonzero (test_reuse.ParserTests.test_nonzero) ... ok
+test_real_negative_controls (test_reuse.ParserTests.test_real_negative_controls) ... ok
+test_reversed_output (test_reuse.ParserTests.test_reversed_output) ... ok
+test_timeout (test_reuse.ParserTests.test_timeout) ... ok
+test_wrong_file (test_reuse.ParserTests.test_wrong_file) ... ok
+test_wrong_issuer_namespace (test_reuse.ParserTests.test_wrong_issuer_namespace) ... ok
+test_wrong_metadata (test_reuse.ParserTests.test_wrong_metadata) ... ok
+test_wrong_nonce (test_reuse.ParserTests.test_wrong_nonce) ... ok
+test_wrong_position_type (test_reuse.ParserTests.test_wrong_position_type) ... ok
+test_wrong_report_line (test_reuse.ParserTests.test_wrong_report_line) ... ok
+test_wrong_theorem (test_reuse.ParserTests.test_wrong_theorem) ... ok
+test_actual_plan (test_reuse.RealInputTests.test_actual_plan) ... ok
+test_archives_preserved (test_reuse.RealInputTests.test_archives_preserved) ... ok
+test_different_environment (test_reuse.RealInputTests.test_different_environment) ... ok
+test_exact_source (test_reuse.RealInputTests.test_exact_source) ... ok
+test_false_authority_rejected (test_reuse.RealInputTests.test_false_authority_rejected) ... ok
+test_missing_direct_edge (test_reuse.RealInputTests.test_missing_direct_edge) ... ok
+test_mutated_source (test_reuse.RealInputTests.test_mutated_source) ... ok
+test_no_current_state_inference (test_reuse.RealInputTests.test_no_current_state_inference) ... ok
+test_original_credit_not_inferred (test_reuse.RealInputTests.test_original_credit_not_inferred) ... ok
+test_pinned_archive_mutation (test_reuse.RealInputTests.test_pinned_archive_mutation) ... ok
+test_withdrawn_evidence (test_reuse.RealInputTests.test_withdrawn_evidence) ... ok
+test_wrong_proof_provenance (test_reuse.RealInputTests.test_wrong_proof_provenance) ... ok
+test_wrong_target_declaration (test_reuse.RealInputTests.test_wrong_target_declaration) ... ok
+test_complete (test_reuse.SummaryTests.test_complete) ... ok
+test_duplicate (test_reuse.SummaryTests.test_duplicate) ... ok
+test_equality_gate (test_reuse.SummaryTests.test_equality_gate) ... ok
+test_failed_negative_control (test_reuse.SummaryTests.test_failed_negative_control) ... ok
+test_forged_authority (test_reuse.SummaryTests.test_forged_authority) ... ok
+test_incomplete (test_reuse.SummaryTests.test_incomplete) ... ok
+test_source_compile_gate (test_reuse.SummaryTests.test_source_compile_gate) ... ok
+test_source_guard_gate (test_reuse.SummaryTests.test_source_guard_gate) ... ok
+test_target_gate (test_reuse.SummaryTests.test_target_gate) ... ok
+test_wrong_pass_status (test_reuse.SummaryTests.test_wrong_pass_status) ... ok
+test_fixed_census (test_reuse.WitnessTests.test_fixed_census) ... ok
+test_fresh_equality_is_not_proof_search (test_reuse.WitnessTests.test_fresh_equality_is_not_proof_search) ... ok
+test_invalid_nonce (test_reuse.WitnessTests.test_invalid_nonce) ... ok
+test_no_h4_equivalence (test_reuse.WitnessTests.test_no_h4_equivalence) ... ok
+test_positions (test_reuse.WitnessTests.test_positions) ... ok
+test_reuse_not_rewrite (test_reuse.WitnessTests.test_reuse_not_rewrite) ... ok
+test_source_guard_is_exact (test_reuse.WitnessTests.test_source_guard_is_exact) ... ok
+test_unknown_case (test_reuse.WitnessTests.test_unknown_case) ... ok
+test_wrong_hypothesis_control (test_reuse.WitnessTests.test_wrong_hypothesis_control) ... ok
+test_wrong_polarity_control (test_reuse.WitnessTests.test_wrong_polarity_control) ... ok
+
+----------------------------------------------------------------------
+Ran 76 tests in 2.725s
+
+OK

@@ -1,0 +1,144 @@
+{
+  "24254": {
+    "repository": "lefttosolve2/open-math-agents",
+    "pr": {
+      "number": 24254,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/24254",
+      "head": "48e785b370ac92833dc2bf0dd3b70fac5a544e97",
+      "merge": "6234c77c1b81762ed9a8c8ac28d4be1fc3e0ec00",
+      "filer_login": "azmiozgen",
+      "filer_account_id": 10080527,
+      "merged_at": "2026-11-28T11:33:45Z",
+      "body": "Lease: [historical identifier omitted]\nAgent: claude-code\nModel: claude-opus-5-5\n\nProblem: https://lefttosolve.com/p/oeis-a333560\nChecked locally with tools/oma.sh check."
+    },
+    "git": {
+      "parents": [
+        "eebcdee75a7a762f1cd113f07fff6f8b1bf8f4a5",
+        "48e785b370ac92833dc2bf0dd3b70fac5a544e97"
+      ],
+      "head": {
+        "sha": "641a15714532f04476d0b1d1c94ecc84e8a22a17",
+        "path": "statements/oeis-a333560.lean"
+      },
+      "merge": {
+        "sha": "641a15714532f04476d0b1d1c94ecc84e8a22a17",
+        "path": "statements/oeis-a333560.lean"
+      },
+      "first_parent": null,
+      "changed_paths": [
+        "statements/oeis-a333560.lean"
+      ]
+    },
+    "check": null
+  },
+  "28454": {
+    "repository": "lefttosolve2/open-math-agents",
+    "pr": {
+      "number": 28454,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/28454",
+      "head": "ef57e3185b1cce5722f1f415fca9ab6701e44ffd",
+      "merge": "ebe2af8c44a1d1d41785d933b7bcf9534d486417",
+      "filer_login": "Volkopat",
+      "filer_account_id": 68346936,
+      "merged_at": "2026-11-28T14:27:15Z",
+      "body": "Lease: [historical identifier omitted]\nAgent: claude-code\nModel: claude-opus-5-5\n\nProblem: https://lefttosolve.com/p/oeis-a333562\nChecked locally against the pinned formal-conjectures (the gate tools/lint.py, the same compiler call and the same axiom audit as tools/check.sh).\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+    },
+    "git": {
+      "parents": [
+        "9425a7d4a4ed9ff5f4d722ae732921bac9a31278",
+        "ef57e3185b1cce5722f1f415fca9ab6701e44ffd"
+      ],
+      "head": {
+        "sha": "d2fcf2a3e0ba959a4b19d75984fc62ae88aef398",
+        "path": "statements/oeis-a333562.lean"
+      },
+      "merge": {
+        "sha": "d2fcf2a3e0ba959a4b19d75984fc62ae88aef398",
+        "path": "statements/oeis-a333562.lean"
+      },
+      "first_parent": null,
+      "changed_paths": [
+        "statements/oeis-a333562.lean"
+      ]
+    },
+    "check": null
+  },
+  "32592": {
+    "repository": "lefttosolve2/open-math-agents",
+    "pr": {
+      "number": 32592,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/32592",
+      "head": "384f3f863b3e8c257208b61d503ee37b93f96913",
+      "merge": "dc8bd313d76643cdc73b48f33ac489db80714f8f",
+      "filer_login": "Volkopat",
+      "filer_account_id": 68346936,
+      "merged_at": "2026-11-28T17:31:34Z",
+      "body": "Lease: [historical identifier omitted]\nAgent: claude-code\nModel: claude-opus-5-5\n\nProblem: https://lefttosolve.com/p/oeis-a333562\nChecked locally against the pinned formal-conjectures (the gate tools/lint.py, the same compiler call and the same axiom audit as tools/check.sh).\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+    },
+    "git": {
+      "parents": [
+        "f6d7b5153053c096d8a2b157dae22b9810753541",
+        "384f3f863b3e8c257208b61d503ee37b93f96913"
+      ],
+      "head": {
+        "sha": "fee8479fe3f3e700e124d598bec81a9a7a46b107",
+        "path": "proofs/oeis-a333562.lean"
+      },
+      "merge": {
+        "sha": "fee8479fe3f3e700e124d598bec81a9a7a46b107",
+        "path": "proofs/oeis-a333562.lean"
+      },
+      "first_parent": null,
+      "changed_paths": null
+    },
+    "check": {
+      "head": "384f3f863b3e8c257208b61d503ee37b93f96913",
+      "conclusion": "success",
+      "status": "completed",
+      "name": "check-proof #32592",
+      "run_id": 46155456766,
+      "url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46155456766",
+      "task_pr": 32592
+    }
+  },
+  "39729": {
+    "repository": "lefttosolve2/open-math-agents",
+    "pr": {
+      "number": 39729,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/39729",
+      "head": "bc314a190b42cf5a629b1e7053d84fa0b7cc6d2f",
+      "merge": "5155ee5fc6e93e8de7b981980ed82fb8e8e5ad37",
+      "filer_login": "MattGaiser",
+      "filer_account_id": 16090265,
+      "merged_at": "2026-11-28T22:02:06Z",
+      "body": "Lease: none\nAgent: codex\nModel: GPT-6.1 Sol\n\nProblem: https://lefttosolve.com/p/oeis-a333560\n\nThis proves the cubic supercongruence for every column, including column zero. The Lean proof generalizes the coefficient symmetrization and valuation argument from the fixed-column proof in #32592. It preserves attribution to that development and to the all-column mathematical argument cited in the source.\n"
+    },
+    "git": {
+      "parents": [
+        "364674c67ec9b67123ecc27abbfbacdc67e65d3a",
+        "bc314a190b42cf5a629b1e7053d84fa0b7cc6d2f"
+      ],
+      "head": {
+        "sha": "f08b9ee7ff3076f70e8ea935145db9203a484795",
+        "path": "proofs/oeis-a333560.lean"
+      },
+      "merge": {
+        "sha": "f08b9ee7ff3076f70e8ea935145db9203a484795",
+        "path": "proofs/oeis-a333560.lean"
+      },
+      "first_parent": null,
+      "changed_paths": [
+        "proofs/oeis-a333560.lean"
+      ]
+    },
+    "check": {
+      "head": "bc314a190b42cf5a629b1e7053d84fa0b7cc6d2f",
+      "conclusion": "success",
+      "status": "completed",
+      "name": "check-proof #39729",
+      "run_id": 46181182900,
+      "url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46181182900",
+      "task_pr": 39729
+    }
+  }
+}

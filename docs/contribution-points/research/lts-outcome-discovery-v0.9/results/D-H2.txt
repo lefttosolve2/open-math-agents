@@ -1,0 +1,10 @@
+D.H2: RETAINED_LOCAL_TRANSFER
+The retained local run reports a successful direct reuse of A.H2 for this exact target. Fresh authenticated target verification and live availability are not established.
+Original source credit (recorded): @TnzGit
+Source: https://github.com/lefttosolve2/open-math-agents/blob/7b89561ebeec8b0fd1d224c8a0363128371f9de8/proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H1.R1.H1.R3.H2.lean
+Historical PR: https://github.com/lefttosolve2/open-math-agents/pull/180935
+Retained target check: reuse_d — local_proof_accepted
+Related local propositions: A.H2, B.H2, C.H2
+Historical note: Frozen-path retrieval returned 404; not a current unresolved-status claim. Batch comment records an earlier competing submission. No proof absence claim.
+Local snapshot: NOT_CHECKED; current site availability unknown.
+Research lead only. No scoring, credit denial, or submission authorized.

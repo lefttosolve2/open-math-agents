@@ -1,0 +1,54 @@
+{
+  "schema": "lts.recognition.automated-policy.v1",
+  "policyId": "lts-contribution-scoring-automated",
+  "policyRevision": "1.3.0-automated-shadow.1",
+  "predecessorPolicyDigest": "300f5faaf8a199ddce3de2cd85a34f1f2986b2c37e05ebb4c8f9b776e44797a6",
+  "mode": "local-shadow-only",
+  "earned": false,
+  "issuanceEnabled": false,
+  "categoryCount": 52,
+  "categoryMatrixSha256": "7ebcd38d256bfc10ca9e4edadbd73393b470484cd9cc6e329bc5f9dfdafd33eb",
+  "scale": 100,
+  "bands": {
+    "limited": 50,
+    "substantive": 300,
+    "material": 1000,
+    "major": 2000,
+    "exceptional": null
+  },
+  "rules": {
+    "checkingEfficiency": {
+      "id": "E02-matched-cpu-v1",
+      "protocolSha256": "efd16c0077d0d2788de90c53975ee0d9ac9e9102d05d57cc6bb583a0d46d8618",
+      "category": "E02",
+      "purposeId": "e02:checking-efficiency",
+      "repeatCount": 3,
+      "baseline": "last-released",
+      "assurance": "equivalent",
+      "thresholds": [
+        { "band": "major", "cpuSecondsSaved": 14400, "percentSaved": 30 },
+        { "band": "material", "cpuSecondsSaved": 3600, "percentSaved": 20 },
+        { "band": "substantive", "cpuSecondsSaved": 600, "percentSaved": 10 },
+        { "band": "limited", "cpuSecondsSaved": 60, "percentSaved": 5 }
+      ],
+      "exceptionalReviewBoundary": { "cpuSecondsSaved": 72000, "percentSaved": 50 }
+    },
+    "strategyTransfer": {
+      "id": "C07-explicit-strategy-adoption-v1",
+      "category": "C07",
+      "relatedCategory": "C02",
+      "purposeId": "mathematical-transfer",
+      "valuationRule": null
+    }
+  },
+  "allocation": {
+    "sole": "one authenticated contributor receives the entire pool",
+    "joint-equal-complete": "equal shares with residual hundredths assigned in canonical beneficiary order",
+    "other": "hold"
+  },
+  "exceptionalPolicyMaximumMinor": null,
+  "exceptionalAmountRule": null,
+  "manualOverrides": false,
+  "unknownFacts": "hold",
+  "historicalSettlement": false
+}

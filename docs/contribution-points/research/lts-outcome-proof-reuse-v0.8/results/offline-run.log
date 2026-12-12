@@ -1,0 +1,27 @@
+Evidence directory: /mnt/data/lts-outcome-proof-reuse-v0.8/results/proof-reuse-results-j6q8mvt0
+{
+  "status": "PASS_OFFLINE_PROOF_REUSE_PREPARATION_ONLY",
+  "repository": "lefttosolve2/open-math-agents",
+  "frozen_ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+  "reason": null,
+  "actual_awards": 0,
+  "actual_authenticated_checker_receipts": 0,
+  "production_verified_relationships": 0,
+  "local_execution_reported": false,
+  "independent_kernel_execution": false,
+  "current_target_state_established": false,
+  "authenticity_established": false,
+  "production_equivalence_certified": false,
+  "proof_reuse_authorized": false,
+  "scoring_authorized": false,
+  "credit_denial_authorized": false,
+  "submission_authorized": false,
+  "issuance_enabled": false,
+  "earned": false,
+  "novelty_established": false,
+  "distinct_value_established": false,
+  "amount_minor": null,
+  "new_offline_tests": 76,
+  "actual_registry_reaudit": "PASS_ACTUAL_RETAINED_REGISTRY_REAUDIT",
+  "plan_sha256": "684eb69a849a8ffd429ae3fdbcae646baf2d61cfd88792dcc6f6db4a449de823"
+}

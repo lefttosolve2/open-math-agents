@@ -1,0 +1,28 @@
+{
+  "actual_awards": 0,
+  "amount_minor": null,
+  "authenticity_established": false,
+  "candidate_groups": 3,
+  "credit_denial_authorized": false,
+  "distinct_value_established": false,
+  "earned": false,
+  "independent_kernel_execution": false,
+  "issuance_enabled": false,
+  "offline_tests": {
+    "v04": 56,
+    "v051": 77,
+    "v06": 61
+  },
+  "production_equivalence_certified": false,
+  "production_verified_relationships": 0,
+  "real_local_relationship_edges": 0,
+  "real_occurrences": 16,
+  "real_raw_bundles_audited": 0,
+  "real_source_blobs_verified": 6,
+  "reported_real_comparisons_passed": 9,
+  "reported_reclassified_controls_passed": 10,
+  "reported_summary_count": 1,
+  "scoring_authorized": false,
+  "status": "PASS_OFFLINE_NONPOSTING_OUTCOME_REGISTRY",
+  "total_offline_tests": 194
+}

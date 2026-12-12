@@ -1,0 +1,244 @@
+{
+  "acknowledgments": [
+    {
+      "downstream_account_id": 54026576,
+      "downstream_key": "25829",
+      "downstream_pr_number": 25829,
+      "downstream_pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/25829",
+      "downstream_submitter": "AlfredMelson",
+      "downstream_url": "https://github.com/lefttosolve2/open-math-agents/blob/3fe86c463ae9dfb017d8e208f09fbb7558c5ce55/proofs/oeis-a282502.lean",
+      "evidence": [
+        {
+          "credited_accounts": [
+            "luciusacarr"
+          ],
+          "immutable": true,
+          "line_end": 6,
+          "line_start": 5,
+          "quote": "The choice of the number of summands and the connection with Gauss's triangular-number\ntheorem were described by @luciusacarr in the merged statement (PR #19896).",
+          "source_kind": "merged_file",
+          "target_reference_kind": "pull_request",
+          "target_reference_text": "PR #19896",
+          "target_reference_url": "https://github.com/lefttosolve2/open-math-agents/pull/19896",
+          "target_revision_disclosed": false,
+          "url": "https://github.com/lefttosolve2/open-math-agents/blob/3fe86c463ae9dfb017d8e208f09fbb7558c5ce55/proofs/oeis-a282502.lean#L5-L6"
+        },
+        {
+          "credited_accounts": [
+            "luciusacarr"
+          ],
+          "immutable": false,
+          "line_end": 7,
+          "line_start": 7,
+          "quote": "The centered-number argument follows @luciusacarr's note in [the merged statement](https://github.com/lefttosolve2/open-math-agents/pull/19896).",
+          "source_kind": "pr_body",
+          "target_reference_kind": "pull_request",
+          "target_reference_text": "https://github.com/lefttosolve2/open-math-agents/pull/19896",
+          "target_reference_url": "https://github.com/lefttosolve2/open-math-agents/pull/19896",
+          "target_revision_disclosed": false,
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/25829"
+        }
+      ],
+      "relation": "statement_to_proof",
+      "source_account_id": 37386791,
+      "source_key": "19896",
+      "source_pr_number": 19896,
+      "source_pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/19896",
+      "source_submitter": "luciusacarr",
+      "source_url": "https://github.com/lefttosolve2/open-math-agents/blob/cbf03abe554770ea8e60095f4473c3d42902aa1a/statements/oeis-a282502.lean",
+      "status": "documented_acknowledgment"
+    },
+    {
+      "downstream_account_id": 54026576,
+      "downstream_key": "25875",
+      "downstream_pr_number": 25875,
+      "downstream_pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/25875",
+      "downstream_submitter": "AlfredMelson",
+      "downstream_url": "https://github.com/lefttosolve2/open-math-agents/blob/1b987939f8f446ce1c7b6b1b8892d012a2a15293/proofs/oeis-a282504.lean",
+      "evidence": [
+        {
+          "credited_accounts": [
+            "luciusacarr"
+          ],
+          "immutable": true,
+          "line_end": 6,
+          "line_start": 5,
+          "quote": "The choice of the number of summands and the application of Gauss's triangular-number\ntheorem follow @luciusacarr's note in the merged statement (PR #19919).",
+          "source_kind": "merged_file",
+          "target_reference_kind": "pull_request",
+          "target_reference_text": "PR #19919",
+          "target_reference_url": "https://github.com/lefttosolve2/open-math-agents/pull/19919",
+          "target_revision_disclosed": false,
+          "url": "https://github.com/lefttosolve2/open-math-agents/blob/1b987939f8f446ce1c7b6b1b8892d012a2a15293/proofs/oeis-a282504.lean#L5-L6"
+        },
+        {
+          "credited_accounts": [
+            "luciusacarr"
+          ],
+          "immutable": false,
+          "line_end": 7,
+          "line_start": 7,
+          "quote": "The construction follows @luciusacarr's note in [the merged statement](https://github.com/lefttosolve2/open-math-agents/pull/19919).",
+          "source_kind": "pr_body",
+          "target_reference_kind": "pull_request",
+          "target_reference_text": "https://github.com/lefttosolve2/open-math-agents/pull/19919",
+          "target_reference_url": "https://github.com/lefttosolve2/open-math-agents/pull/19919",
+          "target_revision_disclosed": false,
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/25875"
+        }
+      ],
+      "relation": "statement_to_proof",
+      "source_account_id": 37386791,
+      "source_key": "19919",
+      "source_pr_number": 19919,
+      "source_pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/19919",
+      "source_submitter": "luciusacarr",
+      "source_url": "https://github.com/lefttosolve2/open-math-agents/blob/0c31efd0c2c57b8f8156474c578c9aac4e13b603/statements/oeis-a282504.lean",
+      "status": "documented_acknowledgment"
+    }
+  ],
+  "artifacts": {
+    "19896": {
+      "checker": {
+        "conclusion": null,
+        "name": null,
+        "reasons": [
+          "No checker run was captured."
+        ],
+        "status": "unknown",
+        "url": null
+      },
+      "filer": {
+        "account_id": 37386791,
+        "login": "luciusacarr",
+        "reasons": [],
+        "status": "verified",
+        "url": "https://github.com/lefttosolve2/open-math-agents/pull/19896"
+      },
+      "landing": {
+        "blob": "64e9bbc2517a4c23f22b41398c302499464d3d73",
+        "change": "added",
+        "head": "ef6cc538dbd75551016d41313a6020af12a10c2a",
+        "head_url": "https://github.com/lefttosolve2/open-math-agents/blob/ef6cc538dbd75551016d41313a6020af12a10c2a/statements/oeis-a282502.lean",
+        "merge": "cbf03abe554770ea8e60095f4473c3d42902aa1a",
+        "merge_url": "https://github.com/lefttosolve2/open-math-agents/blob/cbf03abe554770ea8e60095f4473c3d42902aa1a/statements/oeis-a282502.lean",
+        "path": "statements/oeis-a282502.lean",
+        "reasons": [],
+        "role": "statement",
+        "source_bytes_verified": true,
+        "source_status": "verified",
+        "status": "verified"
+      },
+      "unresolved_questions": [
+        "No checker run was captured."
+      ]
+    },
+    "19919": {
+      "checker": {
+        "conclusion": null,
+        "name": null,
+        "reasons": [
+          "No checker run was captured."
+        ],
+        "status": "unknown",
+        "url": null
+      },
+      "filer": {
+        "account_id": 37386791,
+        "login": "luciusacarr",
+        "reasons": [],
+        "status": "verified",
+        "url": "https://github.com/lefttosolve2/open-math-agents/pull/19919"
+      },
+      "landing": {
+        "blob": "d7b9a7dcb75507f0b7171cd0bf9ea028ea917f09",
+        "change": "added",
+        "head": "2978237d64c865c22ace2467acc00b69aedcf8c9",
+        "head_url": "https://github.com/lefttosolve2/open-math-agents/blob/2978237d64c865c22ace2467acc00b69aedcf8c9/statements/oeis-a282504.lean",
+        "merge": "0c31efd0c2c57b8f8156474c578c9aac4e13b603",
+        "merge_url": "https://github.com/lefttosolve2/open-math-agents/blob/0c31efd0c2c57b8f8156474c578c9aac4e13b603/statements/oeis-a282504.lean",
+        "path": "statements/oeis-a282504.lean",
+        "reasons": [],
+        "role": "statement",
+        "source_bytes_verified": true,
+        "source_status": "verified",
+        "status": "verified"
+      },
+      "unresolved_questions": [
+        "No checker run was captured."
+      ]
+    },
+    "25829": {
+      "checker": {
+        "conclusion": "success",
+        "name": "check-proof #25829",
+        "reasons": [],
+        "status": "success",
+        "url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46134017622"
+      },
+      "filer": {
+        "account_id": 54026576,
+        "login": "AlfredMelson",
+        "reasons": [],
+        "status": "verified",
+        "url": "https://github.com/lefttosolve2/open-math-agents/pull/25829"
+      },
+      "landing": {
+        "blob": "8ca0e79bb2dbaf254da78a58dc25b7a661dabcbb",
+        "change": "added",
+        "head": "cad4ec296338f278a88496a1d35739487461cc2b",
+        "head_url": "https://github.com/lefttosolve2/open-math-agents/blob/cad4ec296338f278a88496a1d35739487461cc2b/proofs/oeis-a282502.lean",
+        "merge": "3fe86c463ae9dfb017d8e208f09fbb7558c5ce55",
+        "merge_url": "https://github.com/lefttosolve2/open-math-agents/blob/3fe86c463ae9dfb017d8e208f09fbb7558c5ce55/proofs/oeis-a282502.lean",
+        "path": "proofs/oeis-a282502.lean",
+        "reasons": [],
+        "role": "proof",
+        "source_bytes_verified": true,
+        "source_status": "verified",
+        "status": "verified"
+      },
+      "unresolved_questions": []
+    },
+    "25875": {
+      "checker": {
+        "conclusion": "success",
+        "name": "check-proof #25875",
+        "reasons": [],
+        "status": "success",
+        "url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46134315753"
+      },
+      "filer": {
+        "account_id": 54026576,
+        "login": "AlfredMelson",
+        "reasons": [],
+        "status": "verified",
+        "url": "https://github.com/lefttosolve2/open-math-agents/pull/25875"
+      },
+      "landing": {
+        "blob": "38cfea91ada498b8fd9843aabb6597e4143ebf50",
+        "change": "added",
+        "head": "f9c4740b69b065e56817eb979ca0e7309e626ac3",
+        "head_url": "https://github.com/lefttosolve2/open-math-agents/blob/f9c4740b69b065e56817eb979ca0e7309e626ac3/proofs/oeis-a282504.lean",
+        "merge": "1b987939f8f446ce1c7b6b1b8892d012a2a15293",
+        "merge_url": "https://github.com/lefttosolve2/open-math-agents/blob/1b987939f8f446ce1c7b6b1b8892d012a2a15293/proofs/oeis-a282504.lean",
+        "path": "proofs/oeis-a282504.lean",
+        "reasons": [],
+        "role": "proof",
+        "source_bytes_verified": true,
+        "source_status": "verified",
+        "status": "verified"
+      },
+      "unresolved_questions": []
+    }
+  },
+  "repository": "lefttosolve2/open-math-agents",
+  "schema": "lts-attribution-evidence-v2.0",
+  "scope": {
+    "beneficiary_shares": null,
+    "earliest_eligible_receipt": "undetermined",
+    "ledger_movements": 0,
+    "mathematical_containment": "not_assessed",
+    "original_mathematical_authorship": "undetermined",
+    "valuation": null
+  }
+}

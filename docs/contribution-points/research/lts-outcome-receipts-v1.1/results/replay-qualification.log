@@ -1,0 +1,60 @@
+test_actual_evidence (test_audit.ReceiptAudit.test_actual_evidence) ... ok
+test_aggregate_failure_not_promoted (test_audit.ReceiptAudit.test_aggregate_failure_not_promoted) ... ok
+test_archive_byte_change (test_audit.ReceiptAudit.test_archive_byte_change) ... ok
+test_authority_always_disabled (test_audit.ReceiptAudit.test_authority_always_disabled) ... ok
+test_credit_not_settled (test_audit.ReceiptAudit.test_credit_not_settled) ... ok
+test_duplicate_json (test_audit.ReceiptAudit.test_duplicate_json) ... ok
+test_early_rejection_not_math (test_audit.ReceiptAudit.test_early_rejection_not_math) ... ok
+test_env_not_claimed_complete (test_audit.ReceiptAudit.test_env_not_claimed_complete) ... ok
+test_failed_shard (test_audit.ReceiptAudit.test_failed_shard) ... ok
+test_forbidden_axiom (test_audit.ReceiptAudit.test_forbidden_axiom) ... ok
+test_priority_not_math (test_audit.ReceiptAudit.test_priority_not_math) ... ok
+test_source_bytes_changed (test_audit.ReceiptAudit.test_source_bytes_changed) ... ok
+test_statement_bytes_changed (test_audit.ReceiptAudit.test_statement_bytes_changed) ... ok
+test_unsafe_zip_member (test_audit.ReceiptAudit.test_unsafe_zip_member) ... ok
+test_wrong_archive_digest (test_audit.ReceiptAudit.test_wrong_archive_digest) ... ok
+test_wrong_checked_base (test_audit.ReceiptAudit.test_wrong_checked_base) ... ok
+test_wrong_checked_merge (test_audit.ReceiptAudit.test_wrong_checked_merge) ... ok
+test_wrong_done_head (test_audit.ReceiptAudit.test_wrong_done_head) ... ok
+test_wrong_file_identity (test_audit.ReceiptAudit.test_wrong_file_identity) ... ok
+test_wrong_job (test_audit.ReceiptAudit.test_wrong_job) ... ok
+test_wrong_landing_parent (test_audit.ReceiptAudit.test_wrong_landing_parent) ... ok
+test_wrong_ordinary_statement (test_audit.ReceiptAudit.test_wrong_ordinary_statement) ... ok
+test_wrong_proof_blob (test_audit.ReceiptAudit.test_wrong_proof_blob) ... ok
+test_wrong_result_line (test_audit.ReceiptAudit.test_wrong_result_line) ... ok
+test_wrong_trusted_run_link (test_audit.ReceiptAudit.test_wrong_trusted_run_link) ... ok
+test_wrong_workflow (test_audit.ReceiptAudit.test_wrong_workflow) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.979s
+
+OK
+{
+  "actual_authenticated_checker_receipts": 0,
+  "actual_awards": 0,
+  "amount_minor": null,
+  "authenticity_established": false,
+  "authoritative_credit_established": false,
+  "credit_denial_authorized": false,
+  "current_lease_state_established": false,
+  "current_target_state_established": false,
+  "distinct_value_established": false,
+  "earned": false,
+  "full_production_receipts_admitted": 0,
+  "historical_batch_file_acceptances_joined": 3,
+  "independent_kernel_execution": false,
+  "inherited_offline_tests_executed": 0,
+  "issuance_enabled": false,
+  "new_digest_matched_archives": 3,
+  "new_offline_tests": 26,
+  "novelty_established": false,
+  "ordinary_acceptance_joined": 1,
+  "production_equivalence_certified": false,
+  "production_performance_qualified": false,
+  "production_verified_relationships": 0,
+  "proof_reuse_authorized": false,
+  "scoring_authorized": false,
+  "status": "PASS_BOUNDED_TRUSTED_LOG_ACQUISITION",
+  "submission_authorized": false,
+  "total_offline_tests_executed": 26
+}

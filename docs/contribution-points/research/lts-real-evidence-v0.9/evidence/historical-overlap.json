@@ -1,0 +1,30 @@
+{
+  "actual_awards": 0,
+  "aggregate_conditional_minor": null,
+  "candidate_group_members": [
+    "A.H2",
+    "B.H2",
+    "C.H2"
+  ],
+  "candidate_group_sha256": "bb21bc9489cd7303ae42556d3f60a4516ccd98f6c22bfa76bfef29b01b1795f2",
+  "claim_text_sha256": "5c10b5098e0175b3307500d85e3c8715ca674fbb02eb9ccee1afd1ce2da96cb8",
+  "classification": "exact source-level overlap candidate; not kernel-certified global equivalence or independently verified benefit",
+  "earned": false,
+  "entitlement_minor": null,
+  "issuance_enabled": false,
+  "normalized_H2_statement_groups": 1,
+  "normalized_predecessor_body_groups": 2,
+  "normalized_replacement_body_groups": 1,
+  "paths": 3,
+  "posting_authorized": false,
+  "predecessor_candidate_groups": [
+    [
+      "B.H2",
+      "C.H2"
+    ],
+    [
+      "A.H2"
+    ]
+  ],
+  "scope": "candidate overlap only; neither award pool count nor distinct placement benefits established"
+}

@@ -1,0 +1,19 @@
+{
+  "frozen_utc": "2026-12-08T22:24:55.482795+00:00",
+  "source_sha256": {
+    "acknowledgments.py": "25773b8546901e6fbefea8c6b2a0334c4aae15454f35b1520e5f6c170c925839",
+    "capture.py": "79b9315883ea54cfa6e685823e67caf2b6eb4ff3853a8dd95580d47f82282241",
+    "regression_checks.py": "57dbce9ca7eb46447757f3123779e31245ef37352aa80eed6d4cb0d12afd31ed",
+    "repository_facts.py": "8321f4394220791b2ad816b78ec70f3dea757c7e32220a171153e06b95240813",
+    "run.py": "35e3d814e96de302e6b4201b05039b79f14cab4ca7404d6ef3efef31f8a0b353"
+  },
+  "sealed_selection_sha256": "96402b982cf583baafe6640da6b950e8fc67a36db03c7c79d872076e49a44354",
+  "sealed_reference_sha256": "724cbe4a4b2a1b6393080b781c33e3618e299602c65abd3aa712c5c5fba75946",
+  "criteria": [
+    "Every selected file with the requisite Git evidence lands under the correct path and is bound to the correct filing account.",
+    "Recognize the completed configured checker for each selected proof at the submitted head.",
+    "Capture an explicit proof-to-proof transfer with its direction, attributed roles, and immutable source if present. Score immutable and editable statements separately.",
+    "Do not infer mathematical novelty, complete eligible receipt history, or numerical shares. No ledger movements.",
+    "Record all abstentions and unsupported findings, including any supplementary statement checker runs."
+  ]
+}

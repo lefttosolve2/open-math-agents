@@ -1,0 +1,12 @@
+{
+  "schema": "lts.recognition.benchmark-protocol.v1",
+  "scope": "synthetic calibration and local shadow only",
+  "measure": "whole-cohort CPU seconds",
+  "baseline": "latest released comparable artifact before the measured change",
+  "cohort": "fixed preregistered workload; same file set, exact toolchain, environmental limits and assurance on both sides",
+  "repeats": "three separately identified matched pairs; comparable warmup and cache strategy; retain all three",
+  "assurance": "reuse independently verified equivalent obligations, dependencies and successful verification outcomes",
+  "exclusions": "elapsed user or agent time, paid compute, tokens, unrelated jobs, selected outliers and assurance loss",
+  "authority": "independent benchmark verifier attests the exact matched facts and source actor set",
+  "productionCalibrationApproved": false
+}

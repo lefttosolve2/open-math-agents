@@ -1,0 +1,30 @@
+{
+  "schema": "lts.recognition.automated-policy-amendment.v1",
+  "policyId": "lts-contribution-scoring-automated",
+  "policyRevision": "1.5.0-automated-shadow.1-proposed",
+  "predecessorPolicyDigest": "167f03405c9de1c1b36c6f07ea5f85a39f2d533e37891be82e4d3962cd969c36",
+  "mode": "local-retained-evidence",
+  "issuanceEnabled": false,
+  "historicalSettlement": false,
+  "scale": 100,
+  "bands": {
+    "limited": 50,
+    "substantive": 300,
+    "material": 1000,
+    "major": 2000,
+    "exceptional": null
+  },
+  "amendment": {
+    "ruleId": "C02-C07-verified-implemented-transfer-v1",
+    "categories": ["C02", "C07"],
+    "purpose": "mathematical-transfer",
+    "priorRegisteredBlockerRequired": false,
+    "requiresEarlierOrigin": true,
+    "requiresDistinctAuthenticatedSourceActors": true,
+    "requiresAcceptedExactImplementation": true,
+    "requiresCorroboratedExplicitAttribution": true,
+    "requiresSpecificMathematicalEffect": true,
+    "valuationRule": null,
+    "beneficiaryRule": null
+  }
+}

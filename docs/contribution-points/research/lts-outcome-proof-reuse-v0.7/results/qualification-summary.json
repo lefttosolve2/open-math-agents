@@ -1,0 +1,32 @@
+{
+  "actual_authenticated_checker_receipts": 0,
+  "actual_awards": 0,
+  "actual_target_rechecks": 0,
+  "amount_minor": null,
+  "authenticity_established": false,
+  "credit_denial_authorized": false,
+  "database_unchanged": true,
+  "direct_local_candidates": 1,
+  "distinct_value_established": false,
+  "earned": false,
+  "exact_replay": true,
+  "independent_kernel_execution": false,
+  "issuance_enabled": false,
+  "novelty_established": false,
+  "offline_tests": {
+    "v04": 56,
+    "v051": 77,
+    "v06": 61,
+    "v07": 59
+  },
+  "production_equivalence_certified": false,
+  "production_verified_relationships": 0,
+  "proof_reuse_authorized": false,
+  "real_proof_candidates": 3,
+  "real_registry_reaudit": "PASS_ACTUAL_RETAINED_REGISTRY_REAUDIT",
+  "retained_files": 73,
+  "scoring_authorized": false,
+  "status": "PASS_OFFLINE_PROOF_REUSE_RECEIPT_CONTRACT_LAB_ONLY",
+  "submission_authorized": false,
+  "total_offline_tests": 253
+}

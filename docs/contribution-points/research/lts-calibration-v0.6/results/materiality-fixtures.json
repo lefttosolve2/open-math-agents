@@ -1,0 +1,93 @@
+[
+  {
+    "id": "valid-A01",
+    "category": "A01",
+    "status": "fixture_materiality_supported_rate_pending",
+    "missing": [],
+    "contradicted": [],
+    "unknown_exclusions": [],
+    "valuation_minor": null,
+    "entitlement_minor": null,
+    "earned": false,
+    "issuance_enabled": false,
+    "actual_awards": 0
+  },
+  {
+    "id": "valid-A03",
+    "category": "A03",
+    "status": "fixture_materiality_supported_rate_pending",
+    "missing": [],
+    "contradicted": [],
+    "unknown_exclusions": [],
+    "valuation_minor": null,
+    "entitlement_minor": null,
+    "earned": false,
+    "issuance_enabled": false,
+    "actual_awards": 0
+  },
+  {
+    "id": "valid-A04",
+    "category": "A04",
+    "status": "fixture_materiality_supported_rate_pending",
+    "missing": [],
+    "contradicted": [],
+    "unknown_exclusions": [],
+    "valuation_minor": null,
+    "entitlement_minor": null,
+    "earned": false,
+    "issuance_enabled": false,
+    "actual_awards": 0
+  },
+  {
+    "id": "valid-A05",
+    "category": "A05",
+    "status": "fixture_materiality_supported_rate_pending",
+    "missing": [],
+    "contradicted": [],
+    "unknown_exclusions": [],
+    "valuation_minor": null,
+    "entitlement_minor": null,
+    "earned": false,
+    "issuance_enabled": false,
+    "actual_awards": 0
+  },
+  {
+    "id": "valid-A06",
+    "category": "A06",
+    "status": "fixture_materiality_supported_rate_pending",
+    "missing": [],
+    "contradicted": [],
+    "unknown_exclusions": [],
+    "valuation_minor": null,
+    "entitlement_minor": null,
+    "earned": false,
+    "issuance_enabled": false,
+    "actual_awards": 0
+  },
+  {
+    "id": "valid-C02",
+    "category": "C02",
+    "status": "fixture_materiality_supported_rate_pending",
+    "missing": [],
+    "contradicted": [],
+    "unknown_exclusions": [],
+    "valuation_minor": null,
+    "entitlement_minor": null,
+    "earned": false,
+    "issuance_enabled": false,
+    "actual_awards": 0
+  },
+  {
+    "id": "valid-C07",
+    "category": "C07",
+    "status": "fixture_materiality_supported_rate_pending",
+    "missing": [],
+    "contradicted": [],
+    "unknown_exclusions": [],
+    "valuation_minor": null,
+    "entitlement_minor": null,
+    "earned": false,
+    "issuance_enabled": false,
+    "actual_awards": 0
+  }
+]

@@ -1,0 +1,68 @@
+test_actual_summary_parsed (test_registry.EvidenceTests.test_actual_summary_parsed) ... ok
+test_bad_axiom_resealed (test_registry.EvidenceTests.test_bad_axiom_resealed) ... ok
+test_blocked (test_registry.EvidenceTests.test_blocked) ... ok
+test_build_timeout (test_registry.EvidenceTests.test_build_timeout) ... ok
+test_changed_checkout (test_registry.EvidenceTests.test_changed_checkout) ... ok
+test_corrected_run (test_registry.EvidenceTests.test_corrected_run) ... ok
+test_duplicate_json_resealed (test_registry.EvidenceTests.test_duplicate_json_resealed) ... ok
+test_excessive_size (test_registry.EvidenceTests.test_excessive_size) ... ok
+test_false_integer (test_registry.EvidenceTests.test_false_integer) ... ok
+test_fifo_capture (test_registry.EvidenceTests.test_fifo_capture) ... ok
+test_forged_earned (test_registry.EvidenceTests.test_forged_earned) ... ok
+test_invalid_control_error (test_registry.EvidenceTests.test_invalid_control_error) ... ok
+test_invalid_reported_summary (test_registry.EvidenceTests.test_invalid_reported_summary) ... ok
+test_missing_case (test_registry.EvidenceTests.test_missing_case) ... ok
+test_missing_file (test_registry.EvidenceTests.test_missing_file) ... ok
+test_original_failure_reclassified (test_registry.EvidenceTests.test_original_failure_reclassified) ... ok
+test_original_full_qualified_name_pass (test_registry.EvidenceTests.test_original_full_qualified_name_pass) ... ok
+test_report_only_is_not_a_bundle (test_registry.EvidenceTests.test_report_only_is_not_a_bundle) ... ok
+test_skipped_test (test_registry.EvidenceTests.test_skipped_test) ... ok
+test_stale_partial (test_registry.EvidenceTests.test_stale_partial) ... ok
+test_stderr_changed (test_registry.EvidenceTests.test_stderr_changed) ... ok
+test_summary_cannot_elevate (test_registry.EvidenceTests.test_summary_cannot_elevate) ... ok
+test_summary_wrong_count (test_registry.EvidenceTests.test_summary_wrong_count) ... ok
+test_symlink_capture (test_registry.EvidenceTests.test_symlink_capture) ... ok
+test_wrong_classification (test_registry.EvidenceTests.test_wrong_classification) ... ok
+test_wrong_count (test_registry.EvidenceTests.test_wrong_count) ... ok
+test_wrong_endpoint (test_registry.EvidenceTests.test_wrong_endpoint) ... ok
+test_wrong_environment_digest (test_registry.EvidenceTests.test_wrong_environment_digest) ... ok
+test_wrong_protocol (test_registry.EvidenceTests.test_wrong_protocol) ... ok
+test_wrong_ref (test_registry.EvidenceTests.test_wrong_ref) ... ok
+test_wrong_repo (test_registry.EvidenceTests.test_wrong_repo) ... ok
+test_wrong_witness_resealed (test_registry.EvidenceTests.test_wrong_witness_resealed) ... ok
+test_bundle_replay (test_registry.RegistryTests.test_bundle_replay) ... <string>:2: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fd1a8ecb5b0>
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_candidate_lookup (test_registry.RegistryTests.test_candidate_lookup) ... ok
+test_cli_real_summary (test_registry.RegistryTests.test_cli_real_summary) ... ok
+test_empty_registry (test_registry.RegistryTests.test_empty_registry) ... ok
+test_extra_file_detected_on_read (test_registry.RegistryTests.test_extra_file_detected_on_read) ... ok
+test_failed_import_no_partial_state (test_registry.RegistryTests.test_failed_import_no_partial_state) ... ok
+test_immutable_database_rows (test_registry.RegistryTests.test_immutable_database_rows) ... ok
+test_missing_withdrawal (test_registry.RegistryTests.test_missing_withdrawal) ... ok
+test_no_proof_or_credit_authority (test_registry.RegistryTests.test_no_proof_or_credit_authority) ... ok
+test_pinned_occurrences (test_registry.RegistryTests.test_pinned_occurrences) ... ok
+test_raced_exact_import (test_registry.RegistryTests.test_raced_exact_import) ... ok
+test_real_sqlite_persistence (test_registry.RegistryTests.test_real_sqlite_persistence) ... ok
+test_real_summary_produces_zero_edges (test_registry.RegistryTests.test_real_summary_produces_zero_edges) ... ok
+test_reclassification_original_retained (test_registry.RegistryTests.test_reclassification_original_retained) ... ok
+test_replay_does_not_resurrect (test_registry.RegistryTests.test_replay_does_not_resurrect) ... ok
+test_same_environment_separate_witnesses (test_registry.RegistryTests.test_same_environment_separate_witnesses) ... ok
+test_same_result_changed_log_rejected (test_registry.RegistryTests.test_same_result_changed_log_rejected) ... ok
+test_schema_mutation_detected (test_registry.RegistryTests.test_schema_mutation_detected) ... ok
+test_scope_isolation (test_registry.RegistryTests.test_scope_isolation) ... ok
+test_sql_transaction_rollback_after_metadata (test_registry.RegistryTests.test_sql_transaction_rollback_after_metadata) ... ok
+test_summary_conflict_never_changes_edges (test_registry.RegistryTests.test_summary_conflict_never_changes_edges) ... ok
+test_summary_links_matching_original (test_registry.RegistryTests.test_summary_links_matching_original) ... ok
+test_summary_replay (test_registry.RegistryTests.test_summary_replay) ... ok
+test_unknown_h4_not_novelty (test_registry.RegistryTests.test_unknown_h4_not_novelty) ... ok
+test_unknown_occurrence (test_registry.RegistryTests.test_unknown_occurrence) ... ok
+test_unrelated_db_unchanged (test_registry.RegistryTests.test_unrelated_db_unchanged) ... ok
+test_withdraw_does_not_destroy_other_witness (test_registry.RegistryTests.test_withdraw_does_not_destroy_other_witness) ... ok
+test_withdraw_last_bundle (test_registry.RegistryTests.test_withdraw_last_bundle) ... ok
+test_withdrawal_idempotency (test_registry.RegistryTests.test_withdrawal_idempotency) ... ok
+
+----------------------------------------------------------------------
+Ran 61 tests in 2.602s
+
+OK

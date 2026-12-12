@@ -1,0 +1,36 @@
+{
+  "actual_awards": 0,
+  "category_codes_with_focused_arithmetic_fixtures": [
+    "A01",
+    "A03",
+    "A04",
+    "A06",
+    "C02",
+    "C07",
+    "E01",
+    "E02"
+  ],
+  "category_routes": 52,
+  "conditional_historical_quotes": 1,
+  "exact_historical_length_pairs": 1,
+  "historical_cutoff_export_received": false,
+  "historical_entitlements_established": 0,
+  "historical_log_or_archive_corroborated": 4,
+  "historical_merged_reported": 25,
+  "historical_records": 65,
+  "new_lean_runs": 0,
+  "performance_hold_unchanged": true,
+  "production_scoring_authorized": false,
+  "reported_length_rejection_gates_recomputed": 14,
+  "status": "PASS_OFFLINE_NONPOSTING_SCORING_RESEARCH",
+  "synthetic_events": 20,
+  "synthetic_exceptional_sensitivity_known_subtotal_minor": 11851,
+  "synthetic_known_subtotal_minor": 6350,
+  "synthetic_pending_events": 5,
+  "template_counts": {
+    "OUTCOME": 44,
+    "PROGRAMME": 2,
+    "RESOURCE": 5,
+    "SHORTENING": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "paths": 3,
+  "normalized_replacement_body_groups": 1,
+  "normalized_H2_statement_groups": 1,
+  "candidate_group_sha256": "bb21bc9489cd7303ae42556d3f60a4516ccd98f6c22bfa76bfef29b01b1795f2",
+  "claim_text_sha256": "5c10b5098e0175b3307500d85e3c8715ca674fbb02eb9ccee1afd1ce2da96cb8",
+  "classification": "exact source-level overlap candidate; not kernel-certified global equivalence or independently verified benefit",
+  "aggregate_conditional_minor": null,
+  "entitlement_minor": null,
+  "earned": false,
+  "issuance_enabled": false,
+  "posting_authorized": false,
+  "actual_awards": 0
+}

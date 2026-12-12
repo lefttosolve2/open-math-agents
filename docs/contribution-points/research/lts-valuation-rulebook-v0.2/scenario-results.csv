@@ -1,0 +1,46 @@
+﻿Synthetic scenario,Calculation,Hypothetical total points,Sequence of awards in event order,Status
+One ordinary outcome,count,0.50,a:m0=0.50,hypothetical
+One ordinary outcome,resolution-floor,0.50,a:m0=0.50,hypothetical
+One ordinary outcome,flat-unit-floor,0.50,a:m0=0.50,hypothetical
+Four distinct ordinary outcomes in same measured series,count,20.00,a:m0=0.50; a:m1=2.50; a:m2=7.00; a:m3=10.00,hypothetical; hypothetical; hypothetical; hypothetical
+Four distinct ordinary outcomes in same measured series,resolution-floor,20.00,a:m0=0.50; a:m1=2.50; a:m2=7.00; a:m3=10.00,hypothetical; hypothetical; hypothetical; hypothetical
+Four distinct ordinary outcomes in same measured series,flat-unit-floor,2.00,a:m0=0.50; a:m1=0.50; a:m2=0.50; a:m3=0.50,hypothetical; hypothetical; hypothetical; hypothetical
+One exact open-labelled target resolution,count,0.50,a:proof=0.50,hypothetical
+One exact open-labelled target resolution,resolution-floor,20.00,a:proof=20.00,hypothetical
+One exact open-labelled target resolution,flat-unit-floor,20.00,a:proof=20.00,hypothetical
+Two distinct exact open-labelled target resolutions,count,1.00,a:proof=0.50; b:proof=0.50,hypothetical; hypothetical
+Two distinct exact open-labelled target resolutions,resolution-floor,40.00,a:proof=20.00; b:proof=20.00,hypothetical; hypothetical
+Two distinct exact open-labelled target resolutions,flat-unit-floor,40.00,a:proof=20.00; b:proof=20.00,hypothetical; hypothetical
+Same proof and certified alias,count,0.50,a:proof=0.50; a:proof-alias=0.00,hypothetical; duplicate
+Same proof and certified alias,resolution-floor,20.00,a:proof=20.00; a:proof-alias=0.00,hypothetical; duplicate
+Same proof and certified alias,flat-unit-floor,20.00,a:proof=20.00; a:proof-alias=0.00,hypothetical; duplicate
+Three milestones followed by a full overlapping resolution,count,20.00,a:m0=0.50; a:m1=2.50; a:m2=7.00; a:proof=10.00,hypothetical; hypothetical; hypothetical; hypothetical
+Three milestones followed by a full overlapping resolution,resolution-floor,20.00,a:m0=0.50; a:m1=2.50; a:m2=7.00; a:proof=10.00,hypothetical; hypothetical; hypothetical; hypothetical
+Three milestones followed by a full overlapping resolution,flat-unit-floor,20.00,a:m0=0.50; a:m1=0.50; a:m2=0.50; a:proof=18.50,hypothetical; hypothetical; hypothetical; hypothetical
+Full resolution with three certified implied milestones,count,20.00,a:proof=20.00,hypothetical
+Full resolution with three certified implied milestones,resolution-floor,20.00,a:proof=20.00,hypothetical
+Full resolution with three certified implied milestones,flat-unit-floor,20.00,a:proof=20.00,hypothetical
+Four milestones followed by a full overlapping resolution,count,25.00,a:m0=0.50; a:m1=2.50; a:m2=7.00; a:m3=10.00; a:proof=5.00,hypothetical; hypothetical; hypothetical; hypothetical; hypothetical
+Four milestones followed by a full overlapping resolution,resolution-floor,25.00,a:m0=0.50; a:m1=2.50; a:m2=7.00; a:m3=10.00; a:proof=5.00,hypothetical; hypothetical; hypothetical; hypothetical; hypothetical
+Four milestones followed by a full overlapping resolution,flat-unit-floor,20.00,a:m0=0.50; a:m1=0.50; a:m2=0.50; a:m3=0.50; a:proof=18.00,hypothetical; hypothetical; hypothetical; hypothetical; hypothetical
+Full resolution with four certified implied milestones,count,25.00,a:proof=25.00,hypothetical
+Full resolution with four certified implied milestones,resolution-floor,25.00,a:proof=25.00,hypothetical
+Full resolution with four certified implied milestones,flat-unit-floor,20.00,a:proof=20.00,hypothetical
+Root resolution and separately verified ordinary effect,count,1.00,a:proof=0.50; b:m0=0.50,hypothetical; hypothetical
+Root resolution and separately verified ordinary effect,resolution-floor,20.50,a:proof=20.00; b:m0=0.50,hypothetical; hypothetical
+Root resolution and separately verified ordinary effect,flat-unit-floor,20.50,a:proof=20.00; b:m0=0.50,hypothetical; hypothetical
+Previously resolved exact target,count,0.00,a:proof=0.00,duplicate
+Previously resolved exact target,resolution-floor,0.00,a:proof=0.00,duplicate
+Previously resolved exact target,flat-unit-floor,0.00,a:proof=0.00,duplicate
+Three units established before opening; one new,count,0.50,a:m0=0.00; a:m3=0.50,duplicate; hypothetical
+Three units established before opening; one new,resolution-floor,0.50,a:m0=0.00; a:m3=0.50,duplicate; hypothetical
+Three units established before opening; one new,flat-unit-floor,0.50,a:m0=0.00; a:m3=0.50,duplicate; hypothetical
+Two independent ordinary outcomes in forward order,count,3.00,a:m0=0.50; a:m1=2.50,hypothetical; hypothetical
+Two independent ordinary outcomes in forward order,resolution-floor,3.00,a:m0=0.50; a:m1=2.50,hypothetical; hypothetical
+Two independent ordinary outcomes in forward order,flat-unit-floor,1.00,a:m0=0.50; a:m1=0.50,hypothetical; hypothetical
+Two independent ordinary outcomes in reverse order,count,3.00,a:m1=0.50; a:m0=2.50,hypothetical; hypothetical
+Two independent ordinary outcomes in reverse order,resolution-floor,3.00,a:m1=0.50; a:m0=2.50,hypothetical; hypothetical
+Two independent ordinary outcomes in reverse order,flat-unit-floor,1.00,a:m1=0.50; a:m0=0.50,hypothetical; hypothetical
+Root first; another milestone grouped in same scope,count,3.00,a:proof=0.50; a:m0=2.50,hypothetical; hypothetical
+Root first; another milestone grouped in same scope,resolution-floor,20.00,a:proof=20.00; a:m0=0.00,hypothetical; no_increment
+Root first; another milestone grouped in same scope,flat-unit-floor,20.00,a:proof=20.00; a:m0=0.00,hypothetical; no_increment

@@ -1,0 +1,28 @@
+{
+  "records": {
+    "birch": {
+      "pr_number": 22945,
+      "path": "statements/oeis-a222869.lean",
+      "kind": "statement",
+      "checker_run_id": 46128972442
+    },
+    "cedar": {
+      "pr_number": 53458,
+      "path": "statements/oeis-a222892.lean",
+      "kind": "statement",
+      "checker_run_id": 46213574680
+    },
+    "hazel": {
+      "pr_number": 59225,
+      "path": "proofs/oeis-a222892.lean",
+      "kind": "proof",
+      "checker_run_id": 46222198640
+    },
+    "willow": {
+      "pr_number": 217038,
+      "path": "proofs/oeis-a222869.lean",
+      "kind": "proof",
+      "checker_run_id": 47707026501
+    }
+  }
+}

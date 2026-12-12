@@ -1,0 +1,33 @@
+{
+  "actual_awards": 0,
+  "after_chars": 1246,
+  "after_git_blob": "c7882e6de08eafa3e956bb10fc9ee0532fc85223",
+  "after_url": "https://github.com/lefttosolve2/open-math-agents/blob/58ae90d5e50aa29a58dc8b365e9bff6d1c022175/proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R1.H2.R2.H3.R3.H2.lean",
+  "before_chars": 1339,
+  "before_commit": "7f89f3c107a69de3f840d430f696d6e0b6258a9b",
+  "before_git_blob": "aaa18c4106c49ccc6f78b26bc8ee4206e42dc796",
+  "before_url": "https://github.com/lefttosolve2/open-math-agents/blob/7f89f3c107a69de3f840d430f696d6e0b6258a9b/proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R1.H2.R2.H3.R3.H2.lean",
+  "conditional_quote_minor": 50,
+  "earned": false,
+  "entitlement_minor": null,
+  "issuance_enabled": false,
+  "landing_commit": "58ae90d5e50aa29a58dc8b365e9bff6d1c022175",
+  "measurement_scope": "immediate landing first parent versus landed proof; checker incumbent not separately acquired",
+  "metric_git_blob": "989a33b2cd9cbda33b76a0ce6d33d7b39129a264",
+  "metric_url": "https://github.com/lefttosolve2/open-math-agents/blob/7b89561ebeec8b0fd1d224c8a0363128371f9de8/tools/prooflen.py",
+  "path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R1.H2.R2.H3.R3.H2.lean",
+  "percent_reduction": 6.945482,
+  "posting_authorized": false,
+  "pr": 180935,
+  "quote_conditions": [
+    "candidate E01 policy adopted for this scenario",
+    "immediate parent is the authorized anchor and historical low-water mark",
+    "same exact mathematical claim and assurance",
+    "independently verified practical benefit and nonoverlap",
+    "complete earlier claim census, ownership and legacy coverage reconciled"
+  ],
+  "recorded_submitter": "TnzGit",
+  "reported_acceptance": true,
+  "saved_chars": 93,
+  "source_log_url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/47669142016/job/146145649823"
+}

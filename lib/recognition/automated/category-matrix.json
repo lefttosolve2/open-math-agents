@@ -1,0 +1,1193 @@
+{
+  "schema": "lts.automated-awards.category-readiness.v1",
+  "referencePolicy": {
+    "id": "lts-contribution-scoring-v1",
+    "revision": "1.2.0-proposed",
+    "bindingDigest": "300f5faaf8a199ddce3de2cd85a34f1f2986b2c37e05ebb4c8f9b776e44797a6",
+    "artifactSha256": "a1067deda4a2c9649c3d0428a917c098e78bc18d71d2c0daaf837961bbfe9eab"
+  },
+  "readiness": {
+    "legacy_only": "Existing Solution Points mechanism only. No supplemental calculation for that purpose.",
+    "deterministic_local": "Executable local calculation for the documented scope with exact verified inputs. Release conditions pending.",
+    "deterministic_classification_local": "Narrow deterministic evidence classification. Eligibility for an amount and final scoring remain held.",
+    "assessment_validation_required": "Measurable or machine-assisted evidence facts may support future rules. Validation and activation pending.",
+    "blocked": "No defensible executable individual eligibility or valuation rubric yet."
+  },
+  "commonRequirements": [
+    "immutable retained evidence and exact scope",
+    "verified stable contributor binding",
+    "canonical work and distinct recognition purpose",
+    "approved executable eligibility and valuation rule",
+    "policy-derived allocation only",
+    "clear scoped accounting before any shadow posting"
+  ],
+  "exceptional": {
+    "status": "pending_rule_for_all_supplemental_types",
+    "policyMaximumMinor": null
+  },
+  "rows": [
+    {
+      "id": "A01",
+      "name": "Complete proof or disproof",
+      "route": "legacy_only",
+      "scopes": [
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "trusted_exact_verdict",
+        "accepted_landing",
+        "applicable_review"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "legacy_route",
+      "status": "legacy_only",
+      "machineEvidence": "Exact registered statement and proof/disproof version, trusted accepted verdict, accepted landing and existing first-credit record.",
+      "eligibility": "Route an eligible settled proof to Solution Points; compare the exact target and outcome to existing proof records.",
+      "valuation": "No supplemental amount for the same proof purpose.",
+      "allocation": "existing_solution_points",
+      "blocker": "The existing route remains authoritative. A distinct partial theorem or lemma requires its own eligible basis."
+    },
+    {
+      "id": "A02",
+      "name": "Formalization of known mathematical theorem",
+      "route": "legacy_only",
+      "scopes": [
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "trusted_exact_verdict",
+        "accepted_landing",
+        "literature_mapping",
+        "original_authorship",
+        "applicable_license_disposition"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "legacy_route",
+      "status": "legacy_only",
+      "machineEvidence": "Exact formal theorem and acceptance, pinned publication and claim mapping, original author and applicable license.",
+      "eligibility": "Route the accepted formalization to the existing Solution Points mechanism; retain mathematical and formal attribution.",
+      "valuation": "No supplemental amount for the same formalization purpose.",
+      "allocation": "existing_solution_points",
+      "blocker": "Formalization does not create an award to the cited originator by itself. A separate enabling contribution needs exact evidence."
+    },
+    {
+      "id": "A03",
+      "name": "Important partial theorem or breakthrough",
+      "route": "legacy_or_distinct_supplement",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "validity_assessment",
+        "incremental_result"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "blocked",
+      "machineEvidence": "Immutable scoped theorem, existing independently verified validity, frontier snapshot and explicit logical relation to unresolved target.",
+      "eligibility": "Require a strictly new specified result against the retained frontier; a root solution or later adoption is optional.",
+      "valuation": "Compare change to the mathematical frontier and the effect on remaining obligations.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No validated taxonomy of frontier changes or deterministic significance thresholds."
+    },
+    {
+      "id": "A04",
+      "name": "Nontrivial intermediate lemma",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "validity_assessment",
+        "material_dependency_or_standalone_value"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "blocked",
+      "machineEvidence": "Exact lemma and assumptions, verified result, pinned prerequisite graph or independently validated standalone use case.",
+      "eligibility": "Require a distinct useful dependency or demonstrated capability supplied by the lemma.",
+      "valuation": "Compare the work enabled against available exact alternatives and duplicate proof shares.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No stable unit or threshold for nontrivial dependency reduction across different lemmas."
+    },
+    {
+      "id": "A05",
+      "name": "Proof of registered reduction step",
+      "route": "legacy_or_distinct_supplement",
+      "scopes": [
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "trusted_exact_verdict",
+        "registered_obligation",
+        "lineage",
+        "legacy_overlap_resolution"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "root_closure_optional",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Registry obligation and exact version, trusted accepted proof, reduction lineage and scoped existing proof/closure/share receipts.",
+      "eligibility": "Check the exact obligation mechanically. Supplemental evaluation requires a distinct benefit beyond that obligation and its legacy credit.",
+      "valuation": "Only the additional result or use is in scope. Root closure is a separate legacy event.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No verified distinction and reconciliation rule across accepted step credit, later closure and supplemental effects."
+    },
+    {
+      "id": "A06",
+      "name": "Verified useful special case",
+      "route": "legacy_or_distinct_supplement",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "validity_assessment",
+        "exact_case_scope",
+        "relevance"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "blocked",
+      "machineEvidence": "Verified domain restriction with exact parameters, base target, known-case catalogue and documented relevance.",
+      "eligibility": "Require a new scoped case that fills a documented gap; root closure and adoption are optional.",
+      "valuation": "Compare new domain or useful insight with known cases, keeping identical cases grouped.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No calibrated usefulness or scope-equivalence rule for different families of special cases."
+    },
+    {
+      "id": "A07",
+      "name": "Improved bound or strengthened result",
+      "route": "legacy_or_distinct_supplement",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "validity_assessment",
+        "baseline_result",
+        "comparative_delta"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Verified baseline and candidate bounds, shared assumptions, exact order/comparison witness and affected target.",
+      "eligibility": "Check strict strengthening on a comparable domain; a changed scope requires separate evidence.",
+      "valuation": "Measure the verified improvement in context, including applicability and retained assurance.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No validated mapping from gains in different mathematical units or scopes to bands."
+    },
+    {
+      "id": "A08",
+      "name": "Counterexample to intermediate claim",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "reproducible_counterexample",
+        "affected_subclaim",
+        "independent_relevance"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Exact invalid subclaim version, reproducible witness and independent statement of relevance to a retained result or path.",
+      "eligibility": "Match witness to the claim and preserve the route affected by it without requiring adoption of a correction.",
+      "valuation": "Value the consequence for an actual claim, dependence or research path, not witness count.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "Counterexample checking can be deterministic. Relevance and consequence of candidate counterexamples need validation."
+    },
+    {
+      "id": "A09",
+      "name": "Useful equivalence or transformation",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "validity_assessment",
+        "implication_directions",
+        "practical_effect"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "blocked",
+      "machineEvidence": "Pinned claims, verified directions of implication, assumptions, and an exact simplification or transfer comparison.",
+      "eligibility": "Require the claimed equivalence or transformation directions and a separately evidenced useful effect.",
+      "valuation": "Compare obligations, verified computational tractability or reuse in the original scope.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No approved common unit or thresholds for qualitatively different transformations."
+    },
+    {
+      "id": "A10",
+      "name": "Independent proof via a new technique",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "validity_assessment",
+        "predecessor_method",
+        "independent_method",
+        "distinct_value"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "blocked",
+      "machineEvidence": "Existing verified proof, pinned predecessor proofs, normalized method comparison, independent validation of a distinct effect.",
+      "eligibility": "Require a demonstrably different method and additional insight, reuse or capability beyond the prior solution.",
+      "valuation": "Value the added method effect rather than recrediting the proved target.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No defensible method-equivalence rule against a versioned prior-method corpus or novelty rubric with deterministic outputs."
+    },
+    {
+      "id": "A11",
+      "name": "Generalization",
+      "route": "legacy_or_distinct_supplement",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "validity_assessment",
+        "claim_scope",
+        "original_work_comparison",
+        "catalogue_disposition"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional_with_disposition",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Verified original and generalized statements, strict inclusion witness, catalogue identity/disposition and overlap evidence.",
+      "eligibility": "Check strict generality and exclude same-purpose alternate catalogue routes; new landing is optional.",
+      "valuation": "Compare the new supported domain and what becomes usable beyond the original work.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "Strict inclusion can be witnessed. Cross-target generality and unified-purpose thresholds remain unvalidated."
+    },
+    {
+      "id": "B01",
+      "name": "Faithful new formal statement",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "accepted_landing",
+        "original_source",
+        "human_fidelity_comparison"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "accepted_artifact_required",
+      "status": "blocked",
+      "machineEvidence": "Exact catalogue landing, authoritative original source and authenticated fidelity comparison with versioned statement.",
+      "eligibility": "Match exact landing and establish fidelity before admitting the statement route.",
+      "valuation": "Measure distinct usable access to a faithful target, excluding metadata-only or same-purpose repairs.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "Natural-language and formal claim equivalence lacks an approved repeatable checker or band rule."
+    },
+    {
+      "id": "B02",
+      "name": "Sound reduction",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "validity_assessment",
+        "implication_directions",
+        "versioned_obligations",
+        "useful_path"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Verified implication direction, normalized obligations and assumptions, baseline and independently supported solution path.",
+      "eligibility": "Require a sound direction and a demonstrably useful path; actual subproblem adoption or root proof is optional.",
+      "valuation": "Measure reduction of obligations or improvement to accessible proof paths, reconciling legacy reduction credit.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "Formal implication checks do not determine helpfulness, difficulty change or accounting distinctness."
+    },
+    {
+      "id": "B03",
+      "name": "Adopted research plan",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "dated_plan",
+        "downstream_use",
+        "material_decision_change"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "adoption_is_outcome",
+      "status": "blocked",
+      "machineEvidence": "Immutable dated plan, retained downstream decision referencing it and before/after decision facts.",
+      "eligibility": "Require demonstrable adoption and a materially different project decision within the plan's exact scope.",
+      "valuation": "Compare the improvement to an independently established prior decision path.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No validated way to isolate causal decision impact or value it from adoption records."
+    },
+    {
+      "id": "B04",
+      "name": "Identification of critical missing lemmas",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "attributed_subgoal",
+        "material_path_assessment",
+        "scoped_relevance"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "blocked",
+      "machineEvidence": "Exact attributed subgoal and parent claim, pinned dependency/path assessment and baseline unresolved obstacle.",
+      "eligibility": "Require a specific obstacle that the identified lemma would remove, with relevance checked before or after actual use.",
+      "valuation": "Measure the gap clarified or useful proof path opened by the exact missing lemma.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No calibrated significance and overlap test for decomposition, strategy and missing-lemma contributions."
+    },
+    {
+      "id": "B05",
+      "name": "Better mathematical strategy",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "prior_strategy",
+        "validated_strategy_value",
+        "comparative_delta"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "blocked",
+      "machineEvidence": "Pinned prior and proposed strategies, exact goal domains, controlled comparison or fact-bound independent validation of transfer.",
+      "eligibility": "Require a meaningful verified comparative advantage in a relevant scope; later adoption is optional.",
+      "valuation": "Compare rigorously demonstrated obligations or tractability improvements against the actual earlier approach.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No validated comparison taxonomy or band thresholds for heterogeneous gains."
+    },
+    {
+      "id": "B06",
+      "name": "Integration or proof-assembly work",
+      "route": "legacy_or_distinct_supplement",
+      "scopes": [
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "accepted_integration",
+        "dependency_provenance",
+        "legacy_overlap_resolution"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "adoption_is_outcome",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Accepted integration event, exact input/output artifact graph, authenticated provenance and scoped existing proof/reuse receipts.",
+      "eligibility": "Require an accepted integration event and distinctly attributable assembly rather than ordinary downstream use.",
+      "valuation": "Value the independently created increment beyond the assembled components and existing award.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "Event provenance is observable; apportioning incremental value and cross-route equivalence needs validated rules."
+    },
+    {
+      "id": "B07",
+      "name": "Reusable definitions and formal interfaces",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "interface_fidelity",
+        "verified_use_or_reuse_validation",
+        "material_useful_delta"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Pinned definitions/interfaces, compatibility and fidelity checks, representative reuse validation or exact use witness, useful delta.",
+      "eligibility": "Require independently demonstrated representative reuse or actual scope-specific use.",
+      "valuation": "Compare reusable capability or obligations for genuinely distinct consumers; a live import is optional.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "Controlled transfer assessment and novelty/equivalence thresholds are unapproved."
+    },
+    {
+      "id": "C01",
+      "name": "Discovery that a problem was already solved",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "exact_antecedent",
+        "scope_mapping",
+        "authoritative_project_disposition"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "authorized_disposition_required",
+      "status": "blocked",
+      "machineEvidence": "Exact antecedent, verified source date, scoped claim mapping and authenticated factual project disposition.",
+      "eligibility": "Require actual earlier solution of the same claim; publication or catalogue change is optional.",
+      "valuation": "Assess added search/equivalence outcome without re-awarding the original proof or a C02 mapping.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No validated theorem-equivalence and bounded prior-art coverage rule with an approved valuation function."
+    },
+    {
+      "id": "C02",
+      "name": "Identification of applicable published theorem",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "exact_antecedent",
+        "scope_mapping",
+        "validated_applicability_or_material_use"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Exact published antecedent and license/version where applicable, typed scope/assumptions, checked instantiation or exact use witness.",
+      "eligibility": "Match demonstrably valid applicability before or after use. Group theorem use and C07 transfer when they deliver the same effect.",
+      "valuation": "Value a distinct project application, independent of the prior theorem's authorship or raw citation count.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No validated applicability and independent-impact rule beyond exact claim discovery. A282504 competing interpretation has no second pool."
+    },
+    {
+      "id": "C03",
+      "name": "Identification of applicable Mathlib lemma",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "pinned_formal_declaration",
+        "applicability",
+        "validated_applicability_or_material_use"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Pinned library declaration and exact version, representative checked instantiation, assumptions and demonstrated reuse significance.",
+      "eligibility": "Match precise applicability; require exact representative validation, with no live import prerequisite.",
+      "valuation": "Measure verified obligations reduced or reuse benefit, consolidating same-purpose C02/C04/C07 events.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "Definitional compatibility is observable. Practical applicability and comparative value still need validation."
+    },
+    {
+      "id": "C04",
+      "name": "Discovery of reusable existing formal proof",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "exact_preexisting_artifact",
+        "applicable_license",
+        "original_authorship",
+        "validated_applicability_or_material_use"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Pinned preexisting formal proof, signed rights and original authorship, exact transplant or validated scope mapping.",
+      "eligibility": "Require lawful, independently verified applicability to a specific project result, even without later adoption.",
+      "valuation": "Value discovery/transfer only when it supplied reusable capability distinct from the original proof.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "License and applicability validation and effect threshold calibration are incomplete."
+    },
+    {
+      "id": "C05",
+      "name": "Extraction of technique from research paper",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "exact_antecedent",
+        "reproducible_derivation",
+        "verified_application_or_reusable_derivation"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Authoritative paper, exact technique and assumptions, independently reproduced derivation, verified application or reusable proof object.",
+      "eligibility": "Require evidence that the extraction transfers the technique faithfully to a known scope without needing project adoption.",
+      "valuation": "Compare new reproducible capability with already available descriptions and old approaches.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No validated rubric distinguishes useful derivation/transfer from transcription and unverified summaries."
+    },
+    {
+      "id": "C06",
+      "name": "Useful negative result or dead end",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "reproducible_evidence",
+        "limits_and_controls",
+        "material_effect_or_standalone_value"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Pinned negative hypothesis, reproducible non-success/exclusion evidence, limits, controls and documented decision or standalone research effect.",
+      "eligibility": "Require a sound scoped exclusion under disclosed controls; no project adoption or solved target requirement.",
+      "valuation": "Measure the credible admissible search region or route excluded, with no credit for attempts alone.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "Finite logs and scoped witness types need independent calibration before assessing claimed exclusions or broader effect."
+    },
+    {
+      "id": "C07",
+      "name": "Research synthesis or handoff",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "dated_handoff",
+        "incremental_synthesis",
+        "validated_transfer_or_material_use"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "deterministic_classification_local",
+      "machineEvidence": "Immutable dated attributed strategy, exact subsequent accepted use acknowledgment, scoped term/claim and independently bound beneficiary; other standalone cases require transfer validation.",
+      "eligibility": "Local matching can discover a classifiable exact named handoff and accepted subsequent use. Missing independent scope or identity holds. Preserve separately validated standalone transfer as a pending pathway.",
+      "valuation": "Classifying observed transfer leaves independent incremental effect and band unresolved. Group same-purpose C02 evidence under the same underlying contribution.",
+      "allocation": "none_pending_valuation_rule",
+      "blocker": "No automatic C07 impact valuation rule. Evidence of use does not establish a payable amount or clear legacy overlap."
+    },
+    {
+      "id": "C08",
+      "name": "Related results that advance the work",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "related_result",
+        "precise_relationship",
+        "validated_applicability_or_verified_application"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Pinned related result, explicit relationship witness and verified application/relevant standalone mapping.",
+      "eligibility": "Require a verified dependency or transfer relation that advances a named target; actual later use is optional.",
+      "valuation": "Assess useful relation or resulting work improvement after grouping the same C02/C07 effect.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No validated relevance and route-equivalence logic for heterogeneous related results."
+    },
+    {
+      "id": "D01",
+      "name": "Statement fidelity check",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "original_source",
+        "human_fidelity_comparison",
+        "authoritative_project_disposition"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "authorized_disposition_required",
+      "status": "blocked",
+      "machineEvidence": "Exact original source and formal target, authenticated scoped comparison and factual project disposition.",
+      "eligibility": "Identify a faithful comparison or verified material scope discrepancy. A repair or merge is optional.",
+      "valuation": "Assess the independent verification or avoided error established by the comparison.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "Formal-source equivalence and consequence assessment need validated rules; verification cannot select a band."
+    },
+    {
+      "id": "D02",
+      "name": "Novelty check",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "reproducible_literature_search",
+        "baseline_prior_art",
+        "authoritative_project_disposition"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "authorized_disposition_required",
+      "status": "blocked",
+      "machineEvidence": "Replayable bounded search protocol and coverage cutoff, prior-art sources and factual project disposition.",
+      "eligibility": "Require an attributable scoped search with documented effect on confidence or status; no publication prerequisite.",
+      "valuation": "Measure changed justified novelty evidence and its consequence, preserving boundedness of negative findings.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "Absence of evidence is not global novelty. Corpus completeness, reproducibility and band rules remain unestablished."
+    },
+    {
+      "id": "D03",
+      "name": "Independent confirmation",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "technical_corroboration",
+        "independent_method",
+        "consequential_assurance",
+        "decision_time_eligibility"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Exact result version, independent method and timing, trusted evidence of corroboration and consequential assurance.",
+      "eligibility": "Require genuinely independent tests or reasoning that alter assurance during a relevant decision period.",
+      "valuation": "Compare measurable assurance gain or affected decision with existing equivalent checks.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "Deduplication and assessment of correlated methods/verification effects need validation."
+    },
+    {
+      "id": "D04",
+      "name": "Upheld objection or correction",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "material_objection",
+        "accepted_scope_change"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "adoption_is_outcome",
+      "status": "blocked",
+      "machineEvidence": "Immutable scoped objection, authoritative upheld disposition and before/after accepted scope.",
+      "eligibility": "Match the objection to the accepted scope change, excluding merely repeated or unaccepted petitions.",
+      "valuation": "Value the verified scope change while grouping same-purpose D01/D05/D07 outcomes.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "Upholding is observable, while impact thresholds and independent purpose mapping remain undefined."
+    },
+    {
+      "id": "D05",
+      "name": "Identification of misstated problem",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "original_source",
+        "exact_mismatch",
+        "authoritative_project_disposition"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "authorized_disposition_required",
+      "status": "blocked",
+      "machineEvidence": "Exact source and target versions, independently substantiated mismatch and factual acceptance of the diagnosis.",
+      "eligibility": "Require exact material mismatch without a mandatory formal repair.",
+      "valuation": "Measure the consequence of the corrected understanding, separate from a genuinely distinct repair only when supported.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No validated semantic mismatch taxonomy or rules for distinct diagnosis-versus-repair outcomes."
+    },
+    {
+      "id": "D06",
+      "name": "Identification of proof loophole or invalid claim",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "precise_invalid_claim",
+        "independent_technical_review",
+        "responsible_scope",
+        "verification_contract"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "blocked",
+      "machineEvidence": "Exact invalid claim or proof scope, reviewed safe independent evidence and a verification contract without public restricted detail.",
+      "eligibility": "Require verified mathematical invalidity or loophole in the responsible scope; a repair is optional.",
+      "valuation": "Assess consequences and scoped uncertainty from retained independent findings.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No reliable general automated substantive-proof-risk rubric. Restricted evidence custody must precede any use."
+    },
+    {
+      "id": "D07",
+      "name": "Corrected formalization",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "original_source",
+        "prior_formalization",
+        "accepted_repair",
+        "correction_delta"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "accepted_artifact_required",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Pinned original source, prior formalization, accepted corrected artifact and normalized before/after scope evidence.",
+      "eligibility": "Require accepted repair and a faithful corrected claim. A pre-adoption diagnosis may be evaluated separately under D05.",
+      "valuation": "Compare verified delta and concrete scope repaired, net of any earlier paid diagnosis or same-purpose correction.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "Lineage and diff checks are observable. Correction impact and accounting equivalence lack validated rules."
+    },
+    {
+      "id": "D08",
+      "name": "Reproduction of material verification failure",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact",
+        "operational"
+      ],
+      "referenceEvidenceRoles": [
+        "pinned_environment",
+        "reproducible_failure",
+        "material_impact"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Pinned checker/toolchain and workload, independently replayable retained failure evidence, affected scope and material consequence.",
+      "eligibility": "Require controlled reproducibility of the claimed failure; actual repair is optional.",
+      "valuation": "Count the verified assurance/diagnosis consequence rather than failed attempts or replay volume.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "Recorded failures can be verified; scope and material outcome assessment require a validated taxonomy."
+    },
+    {
+      "id": "D09",
+      "name": "Resolution of checker discrepancy",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact",
+        "operational"
+      ],
+      "referenceEvidenceRoles": [
+        "pinned_environment",
+        "validated_fix",
+        "assurance_preserved"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Pinned before/after environment and outputs, independently validated exact improvement and equivalence of assurance.",
+      "eligibility": "Require the discrepancy to be fixed in the relevant scope. A live rollout is optional.",
+      "valuation": "Compare reliable behavior and measured assurance recovered across matching cases.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "Current evidence lacks a calibrated stability/assurance cohort and meaningful change thresholds."
+    },
+    {
+      "id": "D10",
+      "name": "Systemic integrity issue",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact",
+        "operational"
+      ],
+      "referenceEvidenceRoles": [
+        "restricted_disclosure_reference",
+        "independent_scope_impact"
+      ],
+      "referenceActivationGates": [
+        "responsible_handling"
+      ],
+      "adoption": "authorized_disposition_required",
+      "status": "blocked",
+      "machineEvidence": "Authorized restricted disclosure pointer, independently verified systemic reach, scoped factual impact and custody mode.",
+      "eligibility": "Require safe authorized handling and verified project effect, with no publication or deployed fix requirement.",
+      "valuation": "Assess scope and consequence from restricted facts without serializing source evidence in public outputs.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No approved restricted-evidence automation path or systemic impact scale. Public routing remains prohibited."
+    },
+    {
+      "id": "E01",
+      "name": "Meaningfully shorter proof",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "pinned_comparable_baseline",
+        "trusted_exact_verdict",
+        "accepted_shorter_comparison",
+        "measured_benefit"
+      ],
+      "referenceActivationGates": [
+        "optimization_scope"
+      ],
+      "adoption": "accepted_artifact_required",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Pinned comparable proof, exact accepted verdict, comparable mathematical assumptions and verified practical benefit.",
+      "eligibility": "Require accepted shorter proof with equivalence and real benefit. Cosmetic shortening and outsourcing obligations add no value.",
+      "valuation": "Compare normalized footprint and measured practical effect, with legacy shortest-proof overlap reconciled.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No validated normalization, metric-to-band thresholds or cross-route equivalence assessment."
+    },
+    {
+      "id": "E02",
+      "name": "Faster checking/elaboration",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "pinned_comparable_baseline",
+        "reproducible_benchmark",
+        "assurance_preserved"
+      ],
+      "referenceActivationGates": [
+        "optimization_scope"
+      ],
+      "adoption": "standalone_optional",
+      "status": "deterministic_local",
+      "machineEvidence": "Authenticated exact baseline/candidate and controlled matched benchmark cohort, repeated positive integer CPU measurements, preserved assurance, verified identity and clean baseline.",
+      "eligibility": "Candidate tests every matched repeat against absolute and relative saved CPU thresholds in one pinned evaluation scope. Production adoption is optional.",
+      "valuation": "Use the candidate's fixed, published local-calibration thresholds. Exceptional is held without a valuation rule. Tokens, request count and reviewer preference are excluded.",
+      "allocation": "authenticated_solo_or_independently_attested_equal_indivisible_joint_owners",
+      "blocker": "The local executable path has no approved production thresholds or authoritative benchmark adapter/coverage yet."
+    },
+    {
+      "id": "E03",
+      "name": "Reduced memory usage",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "pinned_comparable_baseline",
+        "reproducible_benchmark",
+        "assurance_preserved"
+      ],
+      "referenceActivationGates": [
+        "optimization_scope"
+      ],
+      "adoption": "standalone_optional",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Comparable pinned baseline/candidate, repeated calibrated peak-memory and workload observations with unchanged mathematical assurance.",
+      "eligibility": "Require an independently validated reduction on a relevant memory-bound workload; production use is optional.",
+      "valuation": "Compare reproducible absolute and proportional memory improvement and useful resource availability.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "Memory units and collection can be validated. Band thresholds and comparable cohort definitions are unapproved."
+    },
+    {
+      "id": "E04",
+      "name": "Removal of unnecessary imports/dependencies",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "pinned_comparable_baseline",
+        "accepted_change",
+        "measured_benefit"
+      ],
+      "referenceActivationGates": [
+        "optimization_scope"
+      ],
+      "adoption": "accepted_artifact_required",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Accepted dependency/import change, exact before/after graphs, unchanged scoped functions and measured effect.",
+      "eligibility": "Require removal that preserves necessary semantics and demonstrates actual scope-specific benefit.",
+      "valuation": "Compare verified dependency surface or reproducible operations affected. Avoid second credit for the same E01/E02/F07 effect.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No calibrated threshold distinguishing meaningful reduction from cosmetic tree changes or duplicate benefits."
+    },
+    {
+      "id": "E05",
+      "name": "More robust proof under supported toolchain",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "pinned_comparable_baseline",
+        "reproducible_stability_contract",
+        "assurance_preserved"
+      ],
+      "referenceActivationGates": [
+        "optimization_scope"
+      ],
+      "adoption": "standalone_optional",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Pinned support matrix, repeated baseline/candidate outcomes on matched toolchains and assurances of preserved semantics.",
+      "eligibility": "Require controlled reliability improvement over officially defined conditions; live rollout is optional.",
+      "valuation": "Compare measured failures prevented and supported use recovered on the exact matrix.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No adopted support/cohort baseline or preregistered reliability impact thresholds."
+    },
+    {
+      "id": "E06",
+      "name": "Reusable technique or tooling adopted across targets",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "exact_reusable_artifact",
+        "distinct_adoption_evidence",
+        "measured_aggregate_benefit"
+      ],
+      "referenceActivationGates": [
+        "optimization_scope"
+      ],
+      "adoption": "adoption_is_outcome",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Pinned reusable artifact, independently verified evidence across distinct target versions and matched aggregate measurements.",
+      "eligibility": "Require actual cross-target adoption and positive attributable aggregate effects; unique canonical targets and overlapping awards must reconcile.",
+      "valuation": "Measure independently verified aggregate benefit after subtracting effects already credited to E02/F06/F07 or related work.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "Distinct adopters/effects and aggregation rules need validation and policy approval."
+    },
+    {
+      "id": "F01",
+      "name": "Valuable new problem proposal",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "sourced_problem",
+        "approved_programme",
+        "catalogue_deduplication"
+      ],
+      "referenceActivationGates": [
+        "programme_authority"
+      ],
+      "adoption": "authorized_programme_required",
+      "status": "blocked",
+      "machineEvidence": "Pinned sourced problem, named programme policy, authenticated fit facts and catalogue deduplication witness.",
+      "eligibility": "Require valid predetermined programme conditions and novelty within an explicitly bounded catalogue.",
+      "valuation": "Assess demonstrated catalogue value against published programme outcomes when available.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No adopted machine rule for fit or value of a new target. Programme acceptance cannot set an individual award."
+    },
+    {
+      "id": "F02",
+      "name": "Duplicate or incorrect catalogue entry",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "versioned_catalogue_difference",
+        "accepted_correction"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "accepted_artifact_required",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Pinned catalogue before/after records, exact accepted correction and identifier/duplicate crosswalk.",
+      "eligibility": "Require verified correction; maintain old identifiers as evidence and avoid credit duplication across aliases.",
+      "valuation": "Value the concrete harm corrected, with same-purpose F03/D05 changes grouped.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "Deduplication is observable for trusted identity links, while error severity and impact thresholds need approval."
+    },
+    {
+      "id": "F03",
+      "name": "Catalogue references/metadata repair",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "reference_evidence",
+        "accepted_correction",
+        "material_delta"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "accepted_artifact_required",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Pinned existing reference/metadata, trusted authoritative source, exact accepted repair and demonstrated effect.",
+      "eligibility": "Require a substantive accepted repair bound to the exact affected catalogue scope.",
+      "valuation": "Assess errors prevented or downstream correctness improved, excluding metadata edit count.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No calibrated threshold for material catalogue metadata impact and overlap with research/application contributions."
+    },
+    {
+      "id": "F04",
+      "name": "Mathematical exposition or write-up",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "accepted_exposition",
+        "fidelity_and_credit",
+        "practical_audience_value"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "authorized_disposition_required",
+      "status": "blocked",
+      "machineEvidence": "Pinned exposition and originals, faithful use/credit and an independently supported audience task or comprehension outcome.",
+      "eligibility": "Require factual acceptance as usable and verified audience benefit; no publication, popularity or later proof-use prerequisite.",
+      "valuation": "Compare accessible mathematical capability or documented understanding against the relevant baseline.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No validated audience-effect instrument and band mapping for different expository contexts."
+    },
+    {
+      "id": "F05",
+      "name": "Substantive correction of write-up",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "baseline_writeup",
+        "accepted_correction",
+        "material_delta"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "accepted_artifact_required",
+      "status": "blocked",
+      "machineEvidence": "Versioned original write-up, exact accepted correction and independently substantiated material delta.",
+      "eligibility": "Require a faithful authorized repair and a specific effect, with the original contribution preserved.",
+      "valuation": "Compare mathematical or audience consequences, grouping equivalent D04 or F04 claims.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No validated materiality or same-purpose aggregation rule for distinct exposition repairs."
+    },
+    {
+      "id": "F06",
+      "name": "Mathematical tooling or reusable datasets",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "referenceEvidenceRoles": [
+        "exact_tool_or_dataset",
+        "verified_reusability_or_measured_use",
+        "trusted_acceptance",
+        "attribution_and_license"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Pinned runnable tool or dataset, signed attribution and licensing, representative exact validated reuse and transparent baseline.",
+      "eligibility": "Require lawful independently reproducible useful capability. Actual downstream adoption is optional.",
+      "valuation": "Compare capability, reproducibility or resource outcome with existing alternatives, deduplicating related operational claims.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "Representative benchmarks and effect thresholds are not validated across heterogeneous tools/datasets."
+    },
+    {
+      "id": "F07",
+      "name": "Checker, queue and infrastructure improvements",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact",
+        "operational"
+      ],
+      "referenceEvidenceRoles": [
+        "baseline_infrastructure",
+        "reproducible_benchmark",
+        "assurance_preserved",
+        "trusted_acceptance"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional_with_disposition",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Pinned equivalent infrastructure workload, independently reproducible baseline/candidate operations and preserved assurance, authenticated acceptance.",
+      "eligibility": "Require measured effect and authorized facts of acceptance; deployment is optional with equivalent reproducible evidence.",
+      "valuation": "Compare beneficial service performance and assurance with audited baseline, grouping related E02/E03/E06 effects.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No production evidence adapter, abuse-resistant operations metric catalogue or numerical bands for this scope."
+    },
+    {
+      "id": "F08",
+      "name": "Important bug, security or integrity finding",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact",
+        "operational"
+      ],
+      "referenceEvidenceRoles": [
+        "restricted_disclosure_reference",
+        "independent_scope_impact",
+        "approved_disposition"
+      ],
+      "referenceActivationGates": [
+        "responsible_handling"
+      ],
+      "adoption": "authorized_disposition_required",
+      "status": "blocked",
+      "machineEvidence": "Authorized restricted source reference, independently verified scope/impact and responsible disposition under trusted custody.",
+      "eligibility": "Require exact responsible handling and verified consequence; no public disclosure or restoration is necessary.",
+      "valuation": "Assess independently established effects without exposing confidential evidence to a public scorer or report.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No approved access-safe evidence schema and cross-context integrity impact valuation policy."
+    },
+    {
+      "id": "F09",
+      "name": "Documentation, reproducibility or accessibility improvement",
+      "route": "supplemental",
+      "scopes": [
+        "artifact",
+        "operational"
+      ],
+      "referenceEvidenceRoles": [
+        "baseline_artifact",
+        "independently_reviewed_change",
+        "validated_usability_or_reproducibility"
+      ],
+      "referenceActivationGates": [],
+      "adoption": "standalone_optional",
+      "status": "assessment_validation_required",
+      "machineEvidence": "Pinned documentation/accessibility baseline and exact change, independent representative task or reproducibility validation.",
+      "eligibility": "Require outcome from tested users/workflows and precise scope. Deployment and popularity are optional.",
+      "valuation": "Compare meaningful access/reproducibility gain, grouping related F04 and F07 improvements where they share one purpose.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No representative population and validated target metric or threshold for automatic bands."
+    },
+    {
+      "id": "F10",
+      "name": "Other valuable work, including applicable non-Lean programmes",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact",
+        "operational"
+      ],
+      "referenceEvidenceRoles": [
+        "named_programme_contract",
+        "scoped_independent_verification",
+        "practical_effect",
+        "purpose_and_support_disposition"
+      ],
+      "referenceActivationGates": [
+        "programme_authority"
+      ],
+      "adoption": "verified_delivery_required",
+      "status": "blocked",
+      "machineEvidence": "Published named programme, authorized identity/delivery, independent scoped practical effect and support/donation/prior-purpose disposition.",
+      "eligibility": "Require actual independent outcomes under programme-specific published rules. Capacity offers, effort and routine service are not eligible evidence.",
+      "valuation": "Value a distinct delivered result under an approved programme-specific deterministic rule if one exists.",
+      "allocation": "none_pending_executable_rules",
+      "blocker": "No active machine-readable programme, unique-purpose reservation or applicable valuation rule has been supplied."
+    }
+  ]
+}

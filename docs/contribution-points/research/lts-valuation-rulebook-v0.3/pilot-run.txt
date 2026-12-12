@@ -1,0 +1,23 @@
+{
+  "records": 64,
+  "batches": 7,
+  "reported_merged": 24,
+  "reported_kernel_accepted": 23,
+  "triage_counts": {
+    "candidate_needs_exact_outcome_evidence": 13,
+    "existing_target_replacement_failed": 14,
+    "pending_competing_work": 23,
+    "pending_statement_fidelity": 1,
+    "preserve_reported_hold": 5,
+    "preserve_reported_pending": 5,
+    "submission_contract_not_met": 3
+  },
+  "route_hints": {
+    "A01/A02/A10": 4,
+    "A05": 52,
+    "B01": 4,
+    "B02": 4
+  },
+  "automatic_eligibility_established": 0,
+  "awards_issued": 0
+}

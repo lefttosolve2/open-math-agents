@@ -1,0 +1,42 @@
+suffix	disposition	reason	submitted_chars	incumbent_chars	prior_pr
+R2.H1.R1.H1.R2.H1.R1.H1.R3.H2	pending	trusted_caller_required			
+R2.H1.R1.H1.R2.H2.R2.H3.R3.H2	rejected	priority			121992
+R2.H1.R1.H1.R2.H2.R3.H3.R3.H1	rejected	priority			122037
+R2.H1.R1.H1.R3.H1.R2.H3.R3.H1	rejected	already_proved	815	462	
+R2.H1.R1.H1.R3.H1.R2.H3.R3.H2	rejected	priority			169227
+R2.H1.R1.H1.R3.H1.R3.H3.R3.H1	rejected	priority			177270
+R2.H1.R1.H1.R3.H1.R3.H3.R3.H2	rejected	priority			177284
+R2.H1.R1.H1.R3.H2.R1.H3.R3.H1	rejected	priority			157763
+R2.H1.R1.H1.R3.H2.R1.H3.R3.H2	rejected	priority			157801
+R2.H1.R1.H1.R3.H2.R2.H3.R3.H1	rejected	already_proved	815	462	
+R2.H1.R1.H1.R3.H2.R2.H3.R3.H2	merged	kernel			
+R2.H1.R1.H2.R1.H2.R2.H3.R3.H1	rejected	already_proved	815	462	
+R2.H1.R1.H2.R1.H2.R2.H3.R3.H2	merged	kernel			
+R2.H1.R1.H2.R3.H1.R3.H3.R3.H2	rejected	priority			121853
+R2.H1.R1.H2.R3.H2.R1.H3.R3.H1	merged	kernel			
+R2.H1.R1.H2.R3.H2.R1.H3.R3.H2	rejected	priority			163801
+R2.H1.R1.H2.R3.H2.R3.H3.R3.H1	merged	kernel			
+R2.H1.R1.H2.R3.H2.R3.H3.R3.H2	merged	kernel			
+R2.H1.R2.H1.R1.H2.R1.H3.R3.H1	merged	kernel			
+R2.H1.R2.H1.R1.H2.R1.H3.R3.H2	merged	kernel			
+R2.H1.R3.H2.R1.H1.R2.H3.R3.H2	rejected	priority			120578
+R2.H1.R3.H2.R2.H1.R3.H3.R3.H1	rejected	already_proved	815	734	
+R2.H1.R3.H2.R2.H1.R3.H3.R3.H2	merged	kernel			
+R2.H1.R3.H2.R2.H2.R2.H3.R3.H1	rejected	priority			156779
+R2.H1.R3.H2.R2.H2.R3.H3.R3.H2	merged	kernel			
+R2.H1.R3.H2.R3.H3.R1.H2.R3.H2	rejected	priority			121862
+R2.H2.R1.H2.R1.H1.R2.H1.R2.H3	rejected	priority			156905
+R2.H2.R1.H2.R1.H1.R2.H1.R3.H2	rejected	priority			157647
+R2.H2.R1.H2.R1.H2.R3.H1.R2.H3	rejected	priority			169690
+R2.H2.R1.H2.R3.H2.R3.H2.R3.H1	rejected	priority			105173
+R2.H2.R2.H1.R3.H1.R1.H1.R3.H1	rejected	priority			152950
+R2.H2.R2.H1.R3.H1.R1.H2.R3.H1	rejected	already_proved	815	811	
+R2.H2.R2.H1.R3.H2.R1.H1.R3.H1	rejected	already_proved	815	811	
+R2.H2.R2.H1.R3.H2.R1.H2.R3.H1	rejected	priority			155185
+R2.H2.R2.H1.R3.H3.R3.H1.R3.H1	rejected	already_proved	815	628	
+R2.H2.R2.H1.R3.H3.R3.H2.R3.H1	rejected	priority			155089
+R2.H2.R2.H2.R1.H1.R3.H1.R3.H1	rejected	priority			151679
+R2.H2.R2.H2.R1.H2.R3.H1.R3.H1	rejected	priority			136821
+R2.H2.R2.H2.R3.H2.R3.H3.R3.H1	rejected	already_proved	815	811	
+R2.H2.R3.H1.R2.H1.R2.H3.R3.H1	rejected	priority			180930
+R3.H2.R1.H2.R1.H2.R3.H3.R3.H1	rejected	priority			151441

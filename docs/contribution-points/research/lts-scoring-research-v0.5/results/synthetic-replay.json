@@ -1,0 +1,674 @@
+{
+  "actual_awards": 0,
+  "default": [
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:alice": 2000
+      },
+      "category": "A01",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-001",
+      "hypothetical_minor": 2000,
+      "issuance_enabled": false,
+      "ordinal": 1,
+      "posting_authorized": false,
+      "scope": "root",
+      "status": "hypothetical_fixture"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:retry": 0
+      },
+      "category": "A01",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-002",
+      "hypothetical_minor": 0,
+      "issuance_enabled": false,
+      "ordinal": 2,
+      "posting_authorized": false,
+      "scope": "root",
+      "status": "no_new_same_effect"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:bob": 300
+      },
+      "category": "A03",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-003",
+      "hypothetical_minor": 300,
+      "issuance_enabled": false,
+      "ordinal": 3,
+      "posting_authorized": false,
+      "scope": "partial",
+      "status": "hypothetical_fixture"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:carol": 334,
+        "id:dan": 333,
+        "id:erin": 333
+      },
+      "category": "A04",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-004",
+      "hypothetical_minor": 1000,
+      "issuance_enabled": false,
+      "ordinal": 4,
+      "posting_authorized": false,
+      "scope": "lemma",
+      "status": "hypothetical_fixture"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:frank": 50
+      },
+      "category": "A06",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-005",
+      "hypothetical_minor": 50,
+      "issuance_enabled": false,
+      "ordinal": 5,
+      "posting_authorized": false,
+      "scope": "special",
+      "status": "hypothetical_fixture"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:grace": 300
+      },
+      "category": "C07",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-006",
+      "hypothetical_minor": 300,
+      "issuance_enabled": false,
+      "ordinal": 6,
+      "posting_authorized": false,
+      "scope": "transfer",
+      "status": "hypothetical_fixture"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:retry": 0
+      },
+      "category": "C02",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-007",
+      "hypothetical_minor": 0,
+      "issuance_enabled": false,
+      "ordinal": 7,
+      "posting_authorized": false,
+      "scope": "transfer",
+      "status": "no_new_same_effect"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:existing": 0
+      },
+      "category": "A01",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-008",
+      "hypothetical_minor": 0,
+      "issuance_enabled": false,
+      "ordinal": 8,
+      "posting_authorized": false,
+      "scope": "old-root",
+      "status": "no_new_same_effect"
+    },
+    {
+      "actual_awards": 0,
+      "category": "A03",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-009",
+      "hypothetical_minor": null,
+      "issuance_enabled": false,
+      "ordinal": 9,
+      "posting_authorized": false,
+      "scope": "unknown-prior",
+      "status": "pending_scope_evidence"
+    },
+    {
+      "actual_awards": 0,
+      "category": "A03",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-010",
+      "hypothetical_minor": null,
+      "issuance_enabled": false,
+      "ordinal": 10,
+      "posting_authorized": false,
+      "scope": "unknown-prior",
+      "status": "pending_scope_evidence"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:alice": 300
+      },
+      "best": 800,
+      "category": "E01",
+      "cumulative_minor": 300,
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-011",
+      "hypothetical_minor": 300,
+      "issuance_enabled": false,
+      "ordinal": 11,
+      "posting_authorized": false,
+      "previous_best": 1000,
+      "scope": "shortening",
+      "status": "hypothetical_fixture"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:bob": 700
+      },
+      "best": 600,
+      "category": "E01",
+      "cumulative_minor": 1000,
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-012",
+      "hypothetical_minor": 700,
+      "issuance_enabled": false,
+      "ordinal": 12,
+      "posting_authorized": false,
+      "previous_best": 800,
+      "scope": "shortening",
+      "status": "hypothetical_fixture"
+    },
+    {
+      "actual_awards": 0,
+      "best": 600,
+      "category": "E01",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-013",
+      "hypothetical_minor": 0,
+      "issuance_enabled": false,
+      "ordinal": 13,
+      "posting_authorized": false,
+      "previous_best": 600,
+      "scope": "shortening",
+      "status": "no_qualifying_length_replacement"
+    },
+    {
+      "actual_awards": 0,
+      "best": 600,
+      "category": "E01",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-014",
+      "hypothetical_minor": 0,
+      "issuance_enabled": false,
+      "ordinal": 14,
+      "posting_authorized": false,
+      "previous_best": 600,
+      "scope": "shortening",
+      "status": "no_qualifying_length_replacement"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:dan": 700
+      },
+      "best": 600,
+      "category": "E01",
+      "cumulative_minor": 1000,
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-015",
+      "hypothetical_minor": 700,
+      "issuance_enabled": false,
+      "ordinal": 15,
+      "posting_authorized": false,
+      "previous_best": 800,
+      "scope": "old-shortening",
+      "status": "hypothetical_fixture"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:alice": 300
+      },
+      "best": 36000,
+      "category": "E02",
+      "cumulative_minor": 300,
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-016",
+      "hypothetical_minor": 300,
+      "issuance_enabled": false,
+      "ordinal": 16,
+      "posting_authorized": false,
+      "previous_best": 40000,
+      "scope": "efficiency",
+      "status": "hypothetical_fixture"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:bob": 700
+      },
+      "best": 32000,
+      "category": "E02",
+      "cumulative_minor": 1000,
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-017",
+      "hypothetical_minor": 700,
+      "issuance_enabled": false,
+      "ordinal": 17,
+      "posting_authorized": false,
+      "previous_best": 36000,
+      "scope": "efficiency",
+      "status": "hypothetical_fixture"
+    },
+    {
+      "actual_awards": 0,
+      "category": "E01",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-018",
+      "hypothetical_minor": null,
+      "issuance_enabled": false,
+      "ordinal": 18,
+      "posting_authorized": false,
+      "scope": "exceptional-shortening",
+      "status": "pending_exceptional_rate"
+    },
+    {
+      "actual_awards": 0,
+      "category": "E02",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-019",
+      "hypothetical_minor": null,
+      "issuance_enabled": false,
+      "ordinal": 19,
+      "posting_authorized": false,
+      "scope": "exceptional-efficiency",
+      "status": "pending_exceptional_rate"
+    },
+    {
+      "actual_awards": 0,
+      "category": "A01",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-020",
+      "hypothetical_minor": null,
+      "issuance_enabled": false,
+      "ordinal": 20,
+      "posting_authorized": false,
+      "scope": "unpriced-breakthrough",
+      "status": "pending_calibrated_class_rate"
+    }
+  ],
+  "default_allocations_minor": {
+    "id:alice": 2600,
+    "id:bob": 1700,
+    "id:carol": 334,
+    "id:dan": 1033,
+    "id:erin": 333,
+    "id:existing": 0,
+    "id:frank": 50,
+    "id:grace": 300,
+    "id:retry": 0
+  },
+  "earned": false,
+  "exceptional_sensitivity": [
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:alice": 2000
+      },
+      "category": "A01",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-001",
+      "hypothetical_minor": 2000,
+      "issuance_enabled": false,
+      "ordinal": 1,
+      "posting_authorized": false,
+      "scope": "root",
+      "status": "hypothetical_fixture"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:retry": 0
+      },
+      "category": "A01",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-002",
+      "hypothetical_minor": 0,
+      "issuance_enabled": false,
+      "ordinal": 2,
+      "posting_authorized": false,
+      "scope": "root",
+      "status": "no_new_same_effect"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:bob": 300
+      },
+      "category": "A03",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-003",
+      "hypothetical_minor": 300,
+      "issuance_enabled": false,
+      "ordinal": 3,
+      "posting_authorized": false,
+      "scope": "partial",
+      "status": "hypothetical_fixture"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:carol": 334,
+        "id:dan": 333,
+        "id:erin": 333
+      },
+      "category": "A04",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-004",
+      "hypothetical_minor": 1000,
+      "issuance_enabled": false,
+      "ordinal": 4,
+      "posting_authorized": false,
+      "scope": "lemma",
+      "status": "hypothetical_fixture"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:frank": 50
+      },
+      "category": "A06",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-005",
+      "hypothetical_minor": 50,
+      "issuance_enabled": false,
+      "ordinal": 5,
+      "posting_authorized": false,
+      "scope": "special",
+      "status": "hypothetical_fixture"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:grace": 300
+      },
+      "category": "C07",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-006",
+      "hypothetical_minor": 300,
+      "issuance_enabled": false,
+      "ordinal": 6,
+      "posting_authorized": false,
+      "scope": "transfer",
+      "status": "hypothetical_fixture"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:retry": 0
+      },
+      "category": "C02",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-007",
+      "hypothetical_minor": 0,
+      "issuance_enabled": false,
+      "ordinal": 7,
+      "posting_authorized": false,
+      "scope": "transfer",
+      "status": "no_new_same_effect"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:existing": 0
+      },
+      "category": "A01",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-008",
+      "hypothetical_minor": 0,
+      "issuance_enabled": false,
+      "ordinal": 8,
+      "posting_authorized": false,
+      "scope": "old-root",
+      "status": "no_new_same_effect"
+    },
+    {
+      "actual_awards": 0,
+      "category": "A03",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-009",
+      "hypothetical_minor": null,
+      "issuance_enabled": false,
+      "ordinal": 9,
+      "posting_authorized": false,
+      "scope": "unknown-prior",
+      "status": "pending_scope_evidence"
+    },
+    {
+      "actual_awards": 0,
+      "category": "A03",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-010",
+      "hypothetical_minor": null,
+      "issuance_enabled": false,
+      "ordinal": 10,
+      "posting_authorized": false,
+      "scope": "unknown-prior",
+      "status": "pending_scope_evidence"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:alice": 300
+      },
+      "best": 800,
+      "category": "E01",
+      "cumulative_minor": 300,
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-011",
+      "hypothetical_minor": 300,
+      "issuance_enabled": false,
+      "ordinal": 11,
+      "posting_authorized": false,
+      "previous_best": 1000,
+      "scope": "shortening",
+      "status": "hypothetical_fixture"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:bob": 700
+      },
+      "best": 600,
+      "category": "E01",
+      "cumulative_minor": 1000,
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-012",
+      "hypothetical_minor": 700,
+      "issuance_enabled": false,
+      "ordinal": 12,
+      "posting_authorized": false,
+      "previous_best": 800,
+      "scope": "shortening",
+      "status": "hypothetical_fixture"
+    },
+    {
+      "actual_awards": 0,
+      "best": 600,
+      "category": "E01",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-013",
+      "hypothetical_minor": 0,
+      "issuance_enabled": false,
+      "ordinal": 13,
+      "posting_authorized": false,
+      "previous_best": 600,
+      "scope": "shortening",
+      "status": "no_qualifying_length_replacement"
+    },
+    {
+      "actual_awards": 0,
+      "best": 600,
+      "category": "E01",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-014",
+      "hypothetical_minor": 0,
+      "issuance_enabled": false,
+      "ordinal": 14,
+      "posting_authorized": false,
+      "previous_best": 600,
+      "scope": "shortening",
+      "status": "no_qualifying_length_replacement"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:dan": 700
+      },
+      "best": 600,
+      "category": "E01",
+      "cumulative_minor": 1000,
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-015",
+      "hypothetical_minor": 700,
+      "issuance_enabled": false,
+      "ordinal": 15,
+      "posting_authorized": false,
+      "previous_best": 800,
+      "scope": "old-shortening",
+      "status": "hypothetical_fixture"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:alice": 300
+      },
+      "best": 36000,
+      "category": "E02",
+      "cumulative_minor": 300,
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-016",
+      "hypothetical_minor": 300,
+      "issuance_enabled": false,
+      "ordinal": 16,
+      "posting_authorized": false,
+      "previous_best": 40000,
+      "scope": "efficiency",
+      "status": "hypothetical_fixture"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:bob": 700
+      },
+      "best": 32000,
+      "category": "E02",
+      "cumulative_minor": 1000,
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-017",
+      "hypothetical_minor": 700,
+      "issuance_enabled": false,
+      "ordinal": 17,
+      "posting_authorized": false,
+      "previous_best": 36000,
+      "scope": "efficiency",
+      "status": "hypothetical_fixture"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:henry": 3001
+      },
+      "best": 1000,
+      "category": "E01",
+      "cumulative_minor": 3001,
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-018",
+      "hypothetical_minor": 3001,
+      "issuance_enabled": false,
+      "ordinal": 18,
+      "posting_authorized": false,
+      "previous_best": 10000,
+      "scope": "exceptional-shortening",
+      "status": "hypothetical_fixture"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "id:irene": 2500
+      },
+      "best": 100000,
+      "category": "E02",
+      "cumulative_minor": 2500,
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-019",
+      "hypothetical_minor": 2500,
+      "issuance_enabled": false,
+      "ordinal": 19,
+      "posting_authorized": false,
+      "previous_best": 200000,
+      "scope": "exceptional-efficiency",
+      "status": "hypothetical_fixture"
+    },
+    {
+      "actual_awards": 0,
+      "category": "A01",
+      "earned": false,
+      "entitlement_minor": null,
+      "event": "fixture-020",
+      "hypothetical_minor": null,
+      "issuance_enabled": false,
+      "ordinal": 20,
+      "posting_authorized": false,
+      "scope": "unpriced-breakthrough",
+      "status": "pending_calibrated_class_rate"
+    }
+  ],
+  "issuance_enabled": false,
+  "mode": "synthetic-only",
+  "posting_authorized": false
+}

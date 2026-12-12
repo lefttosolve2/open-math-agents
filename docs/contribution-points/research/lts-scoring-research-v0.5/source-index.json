@@ -1,0 +1,85 @@
+{
+  "repository": "lefttosolve2/open-math-agents",
+  "discovery_ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+  "sample_description": "Convenience cohort: complete per-file verdict tables from seven batches surfaced during bounded repository inspection; not random, and not an as-of-Dec-4 historical scoring export.",
+  "sources": [
+    {
+      "pr": 177046,
+      "comment": 7461885404,
+      "landing": "522206bcaf1d8cd5b973465aa2a24a655436bdb0",
+      "rows": 1,
+      "merged": 1,
+      "retrieved_author": "github-actions[bot]",
+      "created_at": "2026-12-06T17:45:46Z",
+      "updated_at": "2026-12-06T17:45:46Z",
+      "normalized_rows_fnv64": "31cd5285f0dfdda6"
+    },
+    {
+      "pr": 177010,
+      "comment": 7461880432,
+      "landing": "631de17294e8f9458a824763dc3c2c6b2adc5e26",
+      "rows": 8,
+      "merged": 2,
+      "retrieved_author": "github-actions[bot]",
+      "created_at": "2026-12-06T17:45:26Z",
+      "updated_at": "2026-12-06T17:45:26Z",
+      "normalized_rows_fnv64": "c53956253f7f5494"
+    },
+    {
+      "pr": 180845,
+      "comment": 7461842241,
+      "landing": "7f89f3c107a69de3f840d430f696d6e0b6258a9b",
+      "rows": 2,
+      "merged": 2,
+      "retrieved_author": "github-actions[bot]",
+      "created_at": "2026-12-06T17:42:48Z",
+      "updated_at": "2026-12-06T17:42:48Z",
+      "normalized_rows_fnv64": "ac5ac063593c5335"
+    },
+    {
+      "pr": 184759,
+      "comment": 7461610128,
+      "landing": "bf6987a4a0edf9eaad3e76ca4c0c4d51cbcc9df1",
+      "rows": 2,
+      "merged": 2,
+      "retrieved_author": "github-actions[bot]",
+      "created_at": "2026-12-06T17:26:49Z",
+      "updated_at": "2026-12-06T17:26:49Z",
+      "normalized_rows_fnv64": "125e5cdd51cc1524"
+    },
+    {
+      "pr": 180935,
+      "comment": 7461850074,
+      "landing": "58ae90d5e50aa29a58dc8b365e9bff6d1c022175",
+      "rows": 41,
+      "merged": 10,
+      "retrieved_author": "github-actions[bot]",
+      "created_at": "2026-12-06T17:43:20Z",
+      "updated_at": "2026-12-06T17:43:20Z",
+      "normalized_rows_fnv64": "c5c9287fb1cb2ab0"
+    },
+    {
+      "pr": 176582,
+      "comment": 7461809160,
+      "landing": "c8dbc83661c746ed85c6fb1d48d1096967d11430",
+      "rows": 6,
+      "merged": 3,
+      "retrieved_author": "github-actions[bot]",
+      "created_at": "2026-12-06T17:40:30Z",
+      "updated_at": "2026-12-06T17:40:30Z",
+      "normalized_rows_fnv64": "42a6a06a56325706"
+    },
+    {
+      "pr": 184603,
+      "comment": 7461379696,
+      "landing": "d37a5dcb8af5c7b1e7108113308112bd10928b31",
+      "rows": 4,
+      "merged": 4,
+      "retrieved_author": "github-actions[bot]",
+      "created_at": "2026-12-06T17:11:04Z",
+      "updated_at": "2026-12-06T17:11:04Z",
+      "normalized_rows_fnv64": "97d05695f2efc041"
+    }
+  ],
+  "source_check": "All seven normalized source-table checksums independently recomputed from reread GitHub bot comments via connected GitHub API and matched to local TSV. FNV-1a is a transcription check, not a cryptographic attestation."
+}

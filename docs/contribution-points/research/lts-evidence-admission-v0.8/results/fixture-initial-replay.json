@@ -1,0 +1,146 @@
+{
+  "actual_awards": 0,
+  "complete_hypothetical_total_minor": null,
+  "earned": false,
+  "entitlement_minor": null,
+  "issuance_enabled": false,
+  "missing_partitions": [],
+  "mode": "synthetic-signed-v08",
+  "posting_authorized": false,
+  "preserved_legacy": [
+    {
+      "amount": 275,
+      "id": "legacy1",
+      "owner": "alice",
+      "purpose": "distinct",
+      "scope": "transfer",
+      "state": "outstanding"
+    }
+  ],
+  "retained_credit_observations": [
+    {
+      "complete": true,
+      "cut": "2026-12-07T00:00:00Z",
+      "record": {
+        "amount": 275,
+        "id": "legacy1",
+        "owner": "alice",
+        "purpose": "distinct",
+        "scope": "transfer",
+        "state": "outstanding"
+      },
+      "store": "kv"
+    },
+    {
+      "complete": true,
+      "cut": "2026-12-07T00:00:00Z",
+      "record": {
+        "amount": 275,
+        "id": "legacy1",
+        "owner": "alice",
+        "purpose": "distinct",
+        "scope": "transfer",
+        "state": "outstanding"
+      },
+      "store": "pg"
+    }
+  ],
+  "scope_reasons": {
+    "lemma": [
+      "unpriced_outcome"
+    ],
+    "partial": [],
+    "shorten": [],
+    "transfer": []
+  },
+  "scope_totals_minor": {
+    "lemma": null,
+    "partial": 1000,
+    "shorten": 300,
+    "transfer": 300
+  },
+  "snapshot_digest": "49f54681ad70f9badf03426ae2d582758111eb001f66073549ed5a0cb4fbe0f4",
+  "works": [
+    {
+      "actual_awards": 0,
+      "allocation": null,
+      "earned": false,
+      "entitlement_minor": null,
+      "evidence": {
+        "checker_revision": 1,
+        "reasons": [],
+        "scope": "lemma",
+        "state": "verified_fixture"
+      },
+      "hypothetical_minor": null,
+      "issuance_enabled": false,
+      "posting_authorized": false,
+      "pricing_reasons": [
+        "unpriced_outcome"
+      ],
+      "scope": "lemma",
+      "work": "w1"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "bob": 1000
+      },
+      "earned": false,
+      "entitlement_minor": null,
+      "evidence": {
+        "checker_revision": 1,
+        "reasons": [],
+        "scope": "partial",
+        "state": "verified_fixture"
+      },
+      "hypothetical_minor": 1000,
+      "issuance_enabled": false,
+      "posting_authorized": false,
+      "pricing_reasons": [],
+      "scope": "partial",
+      "work": "w2"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "alice": 150,
+        "bob": 150
+      },
+      "earned": false,
+      "entitlement_minor": null,
+      "evidence": {
+        "checker_revision": 1,
+        "reasons": [],
+        "scope": "transfer",
+        "state": "verified_fixture"
+      },
+      "hypothetical_minor": 300,
+      "issuance_enabled": false,
+      "posting_authorized": false,
+      "pricing_reasons": [],
+      "scope": "transfer",
+      "work": "w3"
+    },
+    {
+      "actual_awards": 0,
+      "allocation": {
+        "alice": 300
+      },
+      "earned": false,
+      "entitlement_minor": null,
+      "evidence": {
+        "checker_revision": 1,
+        "reasons": [],
+        "scope": "shorten",
+        "state": "verified_fixture"
+      },
+      "hypothetical_minor": 300,
+      "issuance_enabled": false,
+      "posting_authorized": false,
+      "pricing_reasons": [],
+      "scope": "shorten",
+      "work": "w4"
+    }
+  ]
+}

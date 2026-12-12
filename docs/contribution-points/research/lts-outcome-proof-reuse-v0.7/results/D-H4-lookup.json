@@ -1,0 +1,30 @@
+{
+  "amount_minor": null,
+  "authenticity_established": false,
+  "candidates": [],
+  "credit_denial_authorized": false,
+  "distinct_value_established": false,
+  "earned": false,
+  "independent_kernel_execution": false,
+  "issuance_enabled": false,
+  "novelty_established": false,
+  "production_equivalence_certified": false,
+  "proof_reuse_authorized": false,
+  "scoring_authorized": false,
+  "status": "UNRESOLVED_NO_RETAINED_PROOF_CANDIDATE",
+  "submission_authorized": false,
+  "target": {
+    "blob_sha256": "fa2283e456b980ae947c4fcd2ea77c78c3705402a5b22be8f846f783acfe1bba",
+    "branch": "D",
+    "declaration": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R3_H2_R1_H3_R3.H4",
+    "frozen_ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+    "git_blob": "e5e9567991d0918828b7aa565388f06b121d04bc",
+    "hypothesis": "H4",
+    "id": "dda966c34ad57f95ff54a7dae443b4abdceb9ead7625098c3d81f85cdb506037",
+    "path": "reductions/Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H2.R1.H3.R3.lean",
+    "repository": "lefttosolve2/open-math-agents",
+    "source_digest": "cda2759a16d7aa53931ec9d2bf32b94e32dc6cc8622e4878e76528e15018403e"
+  },
+  "target_recheck_required": true,
+  "target_status_currently_verified": false
+}

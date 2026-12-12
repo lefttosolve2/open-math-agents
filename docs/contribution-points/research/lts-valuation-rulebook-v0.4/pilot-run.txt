@@ -1,0 +1,112 @@
+{
+  "repository": "lefttosolve2/open-math-agents",
+  "frozen_ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+  "source_blobs_verified": 6,
+  "real_reduction_files": 4,
+  "real_declarations": 16,
+  "candidate_groups": 3,
+  "matching_declarations": 12,
+  "no_indexed_hint": 4,
+  "all_pairs_within_source_groups": 18,
+  "planned_anchor_comparisons": 9,
+  "observations_new": 16,
+  "observations_replayed_new": 0,
+  "jobs_new": 9,
+  "jobs_replayed_new": 0,
+  "retained_submission_metadata": 64,
+  "path_hint_links": 7,
+  "kernel_comparisons_executed": 0,
+  "certified_production_equivalences": 0,
+  "query_plans": [
+    [
+      "SEARCH occurrences USING COVERING INDEX by_source (source_digest=?)"
+    ],
+    [
+      "SEARCH occurrences USING COVERING INDEX by_typed (context_digest=? AND type_digest=?)"
+    ]
+  ],
+  "fixture_examples": [
+    {
+      "domain": "bounded-boolean-fixture-v1",
+      "mathematical_equivalence_certified": false,
+      "distinct_value_established": false,
+      "amount_minor": null,
+      "earned": false,
+      "issuance_enabled": false,
+      "status": "exact_fixture_relation",
+      "fixture_relation": "equivalent",
+      "left_digest": "247df35217d372960d1d822c73919ab8cac14ff7096c71f918c483782edba5ed",
+      "right_digest": "a8d6f9816ca3e369e6016ee0992df1652224ccdf9b40cac714c3c038186709ff",
+      "assignments": 4,
+      "counterexample_left_implies_right": null,
+      "counterexample_right_implies_left": null,
+      "complements": false
+    },
+    {
+      "domain": "bounded-boolean-fixture-v1",
+      "mathematical_equivalence_certified": false,
+      "distinct_value_established": false,
+      "amount_minor": null,
+      "earned": false,
+      "issuance_enabled": false,
+      "status": "exact_fixture_relation",
+      "fixture_relation": "left_implies_right",
+      "left_digest": "247df35217d372960d1d822c73919ab8cac14ff7096c71f918c483782edba5ed",
+      "right_digest": "3a62b70ce2b3404e62eff329794b574421453cf5982f7c40ed8e8c293ae28461",
+      "assignments": 4,
+      "counterexample_left_implies_right": null,
+      "counterexample_right_implies_left": {
+        "p": true,
+        "q": false
+      },
+      "complements": false
+    },
+    {
+      "domain": "bounded-boolean-fixture-v1",
+      "mathematical_equivalence_certified": false,
+      "distinct_value_established": false,
+      "amount_minor": null,
+      "earned": false,
+      "issuance_enabled": false,
+      "status": "exact_fixture_relation",
+      "fixture_relation": "neither_implication",
+      "left_digest": "3a62b70ce2b3404e62eff329794b574421453cf5982f7c40ed8e8c293ae28461",
+      "right_digest": "0a359bcb2879ca299735580eddd25a63fcfacc11f3e9f2b3827ad0cdf00247db",
+      "assignments": 4,
+      "counterexample_left_implies_right": {
+        "p": true,
+        "q": false
+      },
+      "counterexample_right_implies_left": {
+        "p": false,
+        "q": true
+      },
+      "complements": false
+    },
+    {
+      "domain": "bounded-boolean-fixture-v1",
+      "mathematical_equivalence_certified": false,
+      "distinct_value_established": false,
+      "amount_minor": null,
+      "earned": false,
+      "issuance_enabled": false,
+      "status": "exact_fixture_relation",
+      "fixture_relation": "neither_implication",
+      "left_digest": "3a62b70ce2b3404e62eff329794b574421453cf5982f7c40ed8e8c293ae28461",
+      "right_digest": "191a5ed8582a6e7dc25f93f528dae3cb51f6f08ec07990903f053da73b1b9e90",
+      "assignments": 2,
+      "counterexample_left_implies_right": {
+        "p": true
+      },
+      "counterexample_right_implies_left": {
+        "p": false
+      },
+      "complements": true
+    }
+  ],
+  "mathematical_equivalence_certified": false,
+  "distinct_value_established": false,
+  "amount_minor": null,
+  "earned": false,
+  "issuance_enabled": false
+}

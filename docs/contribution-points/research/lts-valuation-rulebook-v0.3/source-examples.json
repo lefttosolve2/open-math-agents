@@ -1,0 +1,10 @@
+{
+  "repository": "lefttosolve2/open-math-agents",
+  "ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+  "files": [
+    {"local":"source-examples/erdos1052-branch-a.lean","path":"reductions/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H1.R1.H1.R3.lean","git_blob":"77c58b6f0a02fa27b2bf9a232f115c8e0813ceda"},
+    {"local":"source-examples/erdos1052-branch-b.lean","path":"reductions/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R2.H3.R3.lean","git_blob":"cf59c9a014ae5b4792084766c2fbbcc64406ad49"},
+    {"local":"source-examples/oeis-a389219.statement.lean","path":"statements/oeis-a389219.lean","git_blob":"71aeac33a07ff37a20c8bc3e609a57f2f6402d2c"},
+    {"local":"source-examples/oeis-a389219.proof.lean","path":"proofs/oeis-a389219.lean","git_blob":"05edc6a4da1fe1c82c2ebb62a2fffd1df498b240"}
+  ]
+}

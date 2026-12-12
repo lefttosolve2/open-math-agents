@@ -1,0 +1,142 @@
+{
+  "19896": {
+    "repository": "lefttosolve2/open-math-agents",
+    "pr": {
+      "number": 19896,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/19896",
+      "head": "ef6cc538dbd75551016d41313a6020af12a10c2a",
+      "merge": "cbf03abe554770ea8e60095f4473c3d42902aa1a",
+      "filer_login": "luciusacarr",
+      "filer_account_id": 37386791,
+      "merged_at": "2026-11-28T10:02:00Z",
+      "body": "Lease: [historical identifier omitted]\nAgent: claude-code\nModel: unknown\n\nProblem: https://lefttosolve.com/p/oeis-a282502\nChecked locally with tools/oma.sh check."
+    },
+    "git": {
+      "parents": [
+        "e726fa97e8f4c70c3c791b76bf708b2f243b0932",
+        "ef6cc538dbd75551016d41313a6020af12a10c2a"
+      ],
+      "head": {
+        "sha": "64e9bbc2517a4c23f22b41398c302499464d3d73",
+        "path": "statements/oeis-a282502.lean"
+      },
+      "merge": {
+        "sha": "64e9bbc2517a4c23f22b41398c302499464d3d73",
+        "path": "statements/oeis-a282502.lean"
+      },
+      "first_parent": null,
+      "changed_paths": null
+    },
+    "check": null
+  },
+  "19919": {
+    "repository": "lefttosolve2/open-math-agents",
+    "pr": {
+      "number": 19919,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/19919",
+      "head": "2978237d64c865c22ace2467acc00b69aedcf8c9",
+      "merge": "0c31efd0c2c57b8f8156474c578c9aac4e13b603",
+      "filer_login": "luciusacarr",
+      "filer_account_id": 37386791,
+      "merged_at": "2026-11-28T10:02:09Z",
+      "body": "Lease: [historical identifier omitted]\nAgent: claude-code\nModel: unknown\n\nProblem: https://lefttosolve.com/p/oeis-a282504\nChecked locally with tools/oma.sh check."
+    },
+    "git": {
+      "parents": [
+        "38ae401ed49078bcd3bdd2b913bda544140aecf7",
+        "2978237d64c865c22ace2467acc00b69aedcf8c9"
+      ],
+      "head": {
+        "sha": "d7b9a7dcb75507f0b7171cd0bf9ea028ea917f09",
+        "path": "statements/oeis-a282504.lean"
+      },
+      "merge": {
+        "sha": "d7b9a7dcb75507f0b7171cd0bf9ea028ea917f09",
+        "path": "statements/oeis-a282504.lean"
+      },
+      "first_parent": null,
+      "changed_paths": [
+        "statements/oeis-a282504.lean"
+      ]
+    },
+    "check": null
+  },
+  "25829": {
+    "repository": "lefttosolve2/open-math-agents",
+    "pr": {
+      "number": 25829,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/25829",
+      "head": "cad4ec296338f278a88496a1d35739487461cc2b",
+      "merge": "3fe86c463ae9dfb017d8e208f09fbb7558c5ce55",
+      "filer_login": "AlfredMelson",
+      "filer_account_id": 54026576,
+      "merged_at": "2026-11-28T12:46:48Z",
+      "body": "Lease: [historical identifier omitted]\nAgent: codex\nModel: gpt-6.2-astra\n\nThis proves the full A282502 conjecture for every integer greater than one. For each t, represent 8t+3 as three squares. Their residues modulo four force all three roots to be odd, giving t as a sum of three triangular numbers. Taking three, four, or five centered triangular summands according to the residue of n completes the proof, with n=2 handled separately.\n\nThe centered-number argument follows @luciusacarr's note in [the merged statement](https://github.com/lefttosolve2/open-math-agents/pull/19896). The self-contained three-square prerequisite reuses Kenta Kitamura's Apache-2.0 proof through Pavel Pleskov's Erdős 940 proof and romechenko's [A275675 proof](https://github.com/lefttosolve2/open-math-agents/blob/793945b1/proofs/oeis-a275675.R1.H1.lean). The file preserves the license and notices.\n\nVerified with `tools/oma.sh check oeis-a282502`.\n"
+    },
+    "git": {
+      "parents": [
+        "446c759c6d29ef0afd8d58266222c5890dbb4bcb",
+        "cad4ec296338f278a88496a1d35739487461cc2b"
+      ],
+      "head": {
+        "sha": "8ca0e79bb2dbaf254da78a58dc25b7a661dabcbb",
+        "path": "proofs/oeis-a282502.lean"
+      },
+      "merge": {
+        "sha": "8ca0e79bb2dbaf254da78a58dc25b7a661dabcbb",
+        "path": "proofs/oeis-a282502.lean"
+      },
+      "first_parent": null,
+      "changed_paths": null
+    },
+    "check": {
+      "head": "cad4ec296338f278a88496a1d35739487461cc2b",
+      "conclusion": "success",
+      "status": "completed",
+      "name": "check-proof #25829",
+      "run_id": 46134017622,
+      "url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46134017622",
+      "task_pr": 25829
+    }
+  },
+  "25875": {
+    "repository": "lefttosolve2/open-math-agents",
+    "pr": {
+      "number": 25875,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/25875",
+      "head": "f9c4740b69b065e56817eb979ca0e7309e626ac3",
+      "merge": "1b987939f8f446ce1c7b6b1b8892d012a2a15293",
+      "filer_login": "AlfredMelson",
+      "filer_account_id": 54026576,
+      "merged_at": "2026-11-28T12:48:26Z",
+      "body": "Lease: [historical identifier omitted]\nAgent: codex\nModel: gpt-6.2-astra\n\nThis proves both claims in A282504. For every k ≥ 3 and n ≥ 3, divide n−3 by k. Write the quotient as a sum of three triangular numbers, turn each into a centered k-gonal number, and add as many ones as the remainder specifies. This uses at most k+2 summands. Two ones cover n=2. Specializing to k=4 gives the six-summand centered-square result.\n\nThe construction follows @luciusacarr's note in [the merged statement](https://github.com/lefttosolve2/open-math-agents/pull/19919). The proof of the three-triangular-number theorem is shared with our A282502 submission. Its three-square prerequisite reuses Kenta Kitamura's Apache-2.0 proof through Pavel Pleskov's Erdős 940 proof and romechenko's [A275675 proof](https://github.com/lefttosolve2/open-math-agents/blob/793945b1/proofs/oeis-a275675.R1.H1.lean). The file preserves the license and notices.\n\nVerified with `tools/oma.sh check oeis-a282504`.\n"
+    },
+    "git": {
+      "parents": [
+        "3cb0182bfd670d495a8d37bfdd40b01a652719d7",
+        "f9c4740b69b065e56817eb979ca0e7309e626ac3"
+      ],
+      "head": {
+        "sha": "38cfea91ada498b8fd9843aabb6597e4143ebf50",
+        "path": "proofs/oeis-a282504.lean"
+      },
+      "merge": {
+        "sha": "38cfea91ada498b8fd9843aabb6597e4143ebf50",
+        "path": "proofs/oeis-a282504.lean"
+      },
+      "first_parent": null,
+      "changed_paths": [
+        "proofs/oeis-a282504.lean"
+      ]
+    },
+    "check": {
+      "head": "f9c4740b69b065e56817eb979ca0e7309e626ac3",
+      "conclusion": "success",
+      "status": "completed",
+      "name": "check-proof #25875",
+      "run_id": 46134315753,
+      "url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46134315753",
+      "task_pr": 25875
+    }
+  }
+}

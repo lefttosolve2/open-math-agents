@@ -1,0 +1,31 @@
+# Contribution attribution V2
+
+**Result.** The read-only evidence layer met the development target. On the pair where V1 had returned zero final findings, V2 identified who filed each of the four submissions, established that all four files landed, recognized both existing successful proof checks at the submitted commits, and located the later proof’s acknowledgment of the earlier proof. It reports those findings independently of a decision about mathematical value.
+
+## Evidence from three pairs
+
+| Pair | What the corrected record shows | Documented transfers |
+| --- | --- | --- |
+| A282502 and A282504, original example | Four filings by two accounts, four landings, two successful proof checks | Both of @AlfredMelson’s proof submissions credited strategy notes in @luciusacarr’s corresponding statements. [A282502](https://github.com/lefttosolve2/open-math-agents/blob/3fe86c463ae9dfb017d8e208f09fbb7558c5ce55/proofs/oeis-a282502.lean#L5-L6) · [A282504](https://github.com/lefttosolve2/open-math-agents/blob/1b987939f8f446ce1c7b6b1b8892d012a2a15293/proofs/oeis-a282504.lean#L5-L6) |
+| A333562 and A333560, previous blind pair reused as a regression case | Four filings by three accounts, four landings, two successful proof checks | @MattGaiser’s all-column proof credits the fixed-column development filed by @Volkopat. The record also preserves @azmiozgen’s role as filer of the all-column statement. [Proof acknowledgment](https://github.com/lefttosolve2/open-math-agents/blob/5155ee5fc6e93e8de7b981980ed82fb8e8e5ad37/proofs/oeis-a333560.lean#L832-L837) · [All-column statement](https://github.com/lefttosolve2/open-math-agents/pull/24254) |
+| A222892 and A222869, fresh blind pair | Four distinct filing accounts, four landings, two successful proof checks and two successful statement checks after correction of the evidence import | @vavo’s six-color replacement credits the labeled-board and normalization arguments from @npnelson’s eight-color proof. V2 recorded an existing file being modified. It also preserved the statement filing accounts, @jleguina and @pmaster. [Upstream proof](https://github.com/lefttosolve2/open-math-agents/pull/59225) · [Replacement’s acknowledgment](https://github.com/lefttosolve2/open-math-agents/blob/523869569ece2fb6b0224b8a715e65a6c68bb92f/proofs/oeis-a222869.lean#L3-L4) · [Six-color statement](https://github.com/lefttosolve2/open-math-agents/pull/22945) · [Eight-color statement](https://github.com/lefttosolve2/open-math-agents/pull/53458) |
+
+Across the three selected pairs the code recovered four documented transfers. In each case it located both an acknowledgment in the merged source and a second disclosure in the PR description. These are two sources for the same transfer. A PR-number reference establishes which submission the author cited. It does not identify which historical revision the author saw.
+
+## What happened on the blind run
+
+An independent AI selected the pair and recorded its reference before the build team saw the selection. The Python source and acceptance criteria were frozen before opening the selection. The first prediction was saved and hashed before the reference was opened.
+
+The first prediction matched all four filing accounts, all four landings, the replacement status and the direction of credited reuse. All four checker fields were unresolved. The temporary connector import dropped the PR number linking a checker run to its filing, even though GitHub’s original workflow name contained that number. The unchanged evidence reader withheld the conclusions.
+
+After opening the reference, we replayed the archived public responses through the **already-frozen Python collector**. It extracted the run-to-PR binding. Only that metadata field changed per record. The same evidence reader then recognized all four successful checks, including both proofs. The [original prediction](audit/result-first-import.json), [corrected prediction](cases/blind/result.json), [input provenance](audit/public-copy.md) and [pre-run hashes](audit/prediction-lock.json) are available here. The first run was a partial blind pass. The corrected replay demonstrates recovery and is not an additional blind trial. [First proof check](https://github.com/lefttosolve2/open-math-agents/actions/runs/46222198640) · [Replacement proof check](https://github.com/lefttosolve2/open-math-agents/actions/runs/47707026501)
+
+## What is and is not established
+
+- A GitHub filing account, file landing, recorded checker outcome and explicit attribution each have their own evidence. An unknown landing can coexist with a verified PR filer and exact-head checker outcome.
+- The acknowledgment reader records the direction of the disclosure, a quotation and a source link. It distinguishes editable PR text from a line in a particular merged file. A missing match leaves the contributor’s possible role open.
+- A statement, public note or possible earlier derivation can contain valuable work without being explicitly cited. The independent reader identified such a note associated with the eight-color statement. The program did not infer reliance by the proof filer from its earlier date or from mathematical similarity. [Statement submission](https://github.com/lefttosolve2/open-math-agents/pull/53458) · [Earlier mathematical note](https://github.com/pmaster/math-notes/blob/5af2375457da3d0651dbe5b478ee3ea94d70f7c1/notes/four-array-counts/README.md#three-column-colorings-at-distance-two)
+- Mathematical containment was not assessed by this generic layer. Original authorship and first eligible submission across all routes remain undetermined. Amounts and shares are null throughout. No ledger entries were produced.
+- The cases were intentionally selected for inspectable evidence of collaboration. They establish feasibility for these public records. They do not measure performance across the project or estimate how often actual contributors go uncredited.
+
+**Recommendation.** Keep this build in read-only review. Compare a future frozen release with a maintainer’s independently labeled batch containing both genuine transfers and tempting false matches, including an uncited mathematical resemblance. A person’s name should remain visible wherever a verified role is known, even when the value of the work is still open.

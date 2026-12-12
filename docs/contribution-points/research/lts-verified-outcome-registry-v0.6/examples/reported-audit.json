@@ -1,0 +1,77 @@
+{
+  "amount_minor": null,
+  "authenticity_established": false,
+  "changed": [
+    "forbidden_axiom"
+  ],
+  "distinct_value_established": false,
+  "earned": false,
+  "environment_digest": "e25bcc2088418a69faf97e89417b2b3d5abbf096440715f2cddf865cc42f5321",
+  "independent_kernel_execution": false,
+  "issuance_enabled": false,
+  "local_consistency_passed": true,
+  "original_summary": {
+    "all_passed": false,
+    "amount_minor": null,
+    "complete_local_groups": 3,
+    "controls_passed": 9,
+    "controls_total": 10,
+    "distinct_value_established": false,
+    "earned": false,
+    "issuance_enabled": false,
+    "local_anchor_edges": {
+      "H1": [
+        "b",
+        "c",
+        "d"
+      ],
+      "H2": [
+        "b",
+        "c",
+        "d"
+      ],
+      "H3": [
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    "production_equivalence_certified": false,
+    "real_passed": 9,
+    "real_total": 9
+  },
+  "production_equivalence_certified": false,
+  "reclassified_summary": {
+    "all_passed": true,
+    "amount_minor": null,
+    "complete_local_groups": 3,
+    "controls_passed": 10,
+    "controls_total": 10,
+    "distinct_value_established": false,
+    "earned": false,
+    "issuance_enabled": false,
+    "local_anchor_edges": {
+      "H1": [
+        "b",
+        "c",
+        "d"
+      ],
+      "H2": [
+        "b",
+        "c",
+        "d"
+      ],
+      "H3": [
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    "production_equivalence_certified": false,
+    "real_passed": 9,
+    "real_total": 9
+  },
+  "reported_status": "FAIL_LOCAL_OUTCOME_EQUIVALENCE_REHEARSAL",
+  "result_sha256": "5c6aae5ff1200a665826e9c3dec369a7b236cdbc49db44bbf0728d240dc97795",
+  "status": "PASS_LOCAL_EVIDENCE_RECLASSIFIED_ONLY"
+}

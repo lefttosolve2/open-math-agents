@@ -1,0 +1,201 @@
+{
+  "approval_status": "not_received",
+  "authorized": false,
+  "closing_cut_proposed": "2026-12-07T00:00:00Z",
+  "evidence_families": {
+    "checker": [
+      "checked_artifacts_and_receipts",
+      "landing_and_revision_history"
+    ],
+    "credit_inventory": [
+      "opening_obligations",
+      "expected_obligation_lifecycle"
+    ],
+    "ingress": [
+      "opening_inflight",
+      "submission_history",
+      "priority_and_competitors"
+    ],
+    "kv": [
+      "opening_credit_state",
+      "credit_lifecycle"
+    ],
+    "ownership": [
+      "beneficiary_and_share_history"
+    ],
+    "pg": [
+      "opening_credit_state",
+      "credit_lifecycle"
+    ],
+    "policy": [
+      "historical_policy_versions",
+      "candidate_rate_status"
+    ],
+    "preservation": [
+      "comparable_measurements",
+      "declarations_and_consumers",
+      "preservation_and_benefit_evidence"
+    ],
+    "registry": [
+      "opening_frontier",
+      "accepted_history",
+      "benefit_scope_and_coverage"
+    ]
+  },
+  "issuance_enabled": false,
+  "live_scoring_authorized": false,
+  "opening_cut_proposed": "2026-12-04T00:00:00Z",
+  "pilot": "pr-180935-three-h2",
+  "primary_artifacts": [
+    {
+      "label": "A.H2",
+      "path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H1.R1.H1.R3.H2.lean",
+      "removed_theorem_names": [
+        "cop",
+        "eq_ppart_of_mem_udiv",
+        "fac2",
+        "factorization_of_mem_udiv",
+        "factorization_ppart",
+        "mem_udiv",
+        "mod3",
+        "oddcnt",
+        "oddcntU",
+        "ppart_mem_udiv",
+        "ppart_ne_zero",
+        "primeFactors_ppart",
+        "prod3",
+        "prod_eq_two_mul",
+        "proper_eq_erase",
+        "self_mem_udiv",
+        "sum_udiv_eq_prod",
+        "sum_udiv_eq_sum_proper_add",
+        "sum_udiv_of_isUnitaryPerfect"
+      ],
+      "retained_checker_phase_base_blob": "046ed137036e4244b06d9fd10e943688260f5b15",
+      "retained_first_parent_blob": "046ed137036e4244b06d9fd10e943688260f5b15",
+      "retained_landing_blob": "2fbc86eaa268bc8c9910f023da2b151a347cd8e2",
+      "submitted_blob": "2fbc86eaa268bc8c9910f023da2b151a347cd8e2"
+    },
+    {
+      "label": "B.H2",
+      "path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R2.H3.R3.H2.lean",
+      "removed_theorem_names": [
+        "mod3_facts",
+        "three_count",
+        "two_pow_even_mod3",
+        "two_pow_odd_mod3"
+      ],
+      "retained_checker_phase_base_blob": "3fb7dcd9db71c70390da3a23dc69312fa13d0749",
+      "retained_first_parent_blob": "3fb7dcd9db71c70390da3a23dc69312fa13d0749",
+      "retained_landing_blob": "b9f1b987642e246a5a2566caf31d3e3211c5af1c",
+      "submitted_blob": "b9f1b987642e246a5a2566caf31d3e3211c5af1c"
+    },
+    {
+      "label": "C.H2",
+      "path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R1.H2.R2.H3.R3.H2.lean",
+      "removed_theorem_names": [
+        "mod3_facts",
+        "three_count",
+        "two_pow_even_mod3",
+        "two_pow_odd_mod3"
+      ],
+      "retained_checker_phase_base_blob": "aaa18c4106c49ccc6f78b26bc8ee4206e42dc796",
+      "retained_first_parent_blob": "aaa18c4106c49ccc6f78b26bc8ee4206e42dc796",
+      "retained_landing_blob": "c7882e6de08eafa3e956bb10fc9ee0532fc85223",
+      "submitted_blob": "c7882e6de08eafa3e956bb10fc9ee0532fc85223"
+    }
+  ],
+  "primary_paths": [
+    "proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H1.R1.H1.R3.H2.lean",
+    "proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R2.H3.R3.H2.lean",
+    "proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R1.H2.R2.H3.R3.H2.lean"
+  ],
+  "protocol": "lts-historical-pilot-transport-v09",
+  "purpose": "historical-read-only-nonposting",
+  "rate_adoption_authorized": false,
+  "related_h2_candidates": [
+    {
+      "earlier_pr": 121992,
+      "path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H2.R2.H3.R3.H2.lean",
+      "reported_disposition": "rejected",
+      "submitted_blob": "00d53aff45337014aa514909ad408fddf31179e8"
+    },
+    {
+      "earlier_pr": 169227,
+      "path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H1.R2.H3.R3.H2.lean",
+      "reported_disposition": "rejected",
+      "submitted_blob": "efa04777c1726db80c38e089e866316eeb18c148"
+    },
+    {
+      "earlier_pr": 177284,
+      "path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H1.R3.H3.R3.H2.lean",
+      "reported_disposition": "rejected",
+      "submitted_blob": "752f4c438d6ee261e9e258d9dc72846db45da806"
+    },
+    {
+      "earlier_pr": 157801,
+      "path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R1.H3.R3.H2.lean",
+      "reported_disposition": "rejected",
+      "submitted_blob": "986ac983205d1091aaa4b7eed2b4b146980b98d3"
+    },
+    {
+      "earlier_pr": 121853,
+      "path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H1.R3.H3.R3.H2.lean",
+      "reported_disposition": "rejected",
+      "submitted_blob": "759078b5b15a9cfd993b1d18b876361a0ae96e5b"
+    },
+    {
+      "earlier_pr": 163801,
+      "path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H2.R1.H3.R3.H2.lean",
+      "reported_disposition": "rejected",
+      "submitted_blob": "4002dc492fec9fe894860ca9f69f45ae141408d0"
+    },
+    {
+      "earlier_pr": null,
+      "path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H2.R3.H3.R3.H2.lean",
+      "reported_disposition": "merged",
+      "submitted_blob": "ce6c71ae18b00d1fb30b267d0b4755d2fc75e3b0"
+    },
+    {
+      "earlier_pr": null,
+      "path": "proofs/Erdos1052.erdos_1052.R2.H1.R2.H1.R1.H2.R1.H3.R3.H2.lean",
+      "reported_disposition": "merged",
+      "submitted_blob": "ed82ff16c2dfb08c307d75cce292bc26d63df564"
+    },
+    {
+      "earlier_pr": 120578,
+      "path": "proofs/Erdos1052.erdos_1052.R2.H1.R3.H2.R1.H1.R2.H3.R3.H2.lean",
+      "reported_disposition": "rejected",
+      "submitted_blob": "d6a076afa922c4183834337cddcbb68f528578ce"
+    },
+    {
+      "earlier_pr": null,
+      "path": "proofs/Erdos1052.erdos_1052.R2.H1.R3.H2.R2.H1.R3.H3.R3.H2.lean",
+      "reported_disposition": "merged",
+      "submitted_blob": "6ae85a14650a4d5b3b21cb16c31d904316427e6d"
+    },
+    {
+      "earlier_pr": null,
+      "path": "proofs/Erdos1052.erdos_1052.R2.H1.R3.H2.R2.H2.R3.H3.R3.H2.lean",
+      "reported_disposition": "merged",
+      "submitted_blob": "e2ad883be3b96ea8fa93ab555f6e43ca52901096"
+    },
+    {
+      "earlier_pr": 121862,
+      "path": "proofs/Erdos1052.erdos_1052.R2.H1.R3.H2.R3.H3.R1.H2.R3.H2.lean",
+      "reported_disposition": "rejected",
+      "submitted_blob": "22d0dfb95264f747f7fbe916c7291cb49cbd65d4"
+    },
+    {
+      "earlier_pr": 157647,
+      "path": "proofs/Erdos1052.erdos_1052.R2.H2.R1.H2.R1.H1.R2.H1.R3.H2.lean",
+      "reported_disposition": "rejected",
+      "submitted_blob": "7a600d841e639e761b6d75f024922482c2ca4d16"
+    }
+  ],
+  "repository": "lefttosolve2/open-math-agents",
+  "require_opening_inflight": true,
+  "scope_closure": "include minimum materially relevant predecessor, competitor, in-flight, lineage, reuse, consumer, benefit, beneficiary and credit history; no unrelated records",
+  "source_omissions_required": true,
+  "source_schema_status": "native source mappings not qualified"
+}

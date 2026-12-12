@@ -1,0 +1,794 @@
+{
+  "actual_awards": 0,
+  "authenticated_checker_receipts": 0,
+  "byte_count": 266973,
+  "database_sha256": "27f7ddbfa6f644d1d4926b480e1fa07800a1c236108b8e4d1a385b7c74539ffb",
+  "database_unchanged": true,
+  "exact_replay": true,
+  "file_count": 73,
+  "observation_sha256": "f938092af6ac0fc0ed10b5ea39dbb330d714261eb6580bd0ff24e0cf979da427",
+  "production_verified_relationships": 0,
+  "proof_candidates": [
+    {
+      "authenticated_checker_receipt": false,
+      "branch": "A",
+      "file": "A-H2.lean",
+      "git_blob": "2fbc86eaa268bc8c9910f023da2b151a347cd8e2",
+      "head": "99ac05129b155505877d42458ff4dec30a61a4cb",
+      "hypothesis": "H2",
+      "landing": "58ae90d5e50aa29a58dc8b365e9bff6d1c022175",
+      "merge_change": "modified",
+      "occurrence_id": "4eede0c72e6a51e2a8713c79bfe61963d610d34fb79f1814d4ba98539bbc37c0",
+      "path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H1.R1.H1.R3.H2.lean",
+      "pr": 180935,
+      "pr_author_github_id": 24201878,
+      "proposition_blob": "77c58b6f0a02fa27b2bf9a232f115c8e0813ceda",
+      "reported_credit_state": "pending: trusted_caller_required",
+      "reported_verdict": "kernel accepted",
+      "sha256": "6f3504505adb2814afe84ed65031fbe163dd0324eebd057afe8f331225916bf5",
+      "source_status": "public_repository_observation_only",
+      "target_declaration": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H2"
+    },
+    {
+      "authenticated_checker_receipt": false,
+      "branch": "B",
+      "file": "B-H2.lean",
+      "git_blob": "b9f1b987642e246a5a2566caf31d3e3211c5af1c",
+      "head": "99ac05129b155505877d42458ff4dec30a61a4cb",
+      "hypothesis": "H2",
+      "landing": "58ae90d5e50aa29a58dc8b365e9bff6d1c022175",
+      "merge_change": "modified",
+      "occurrence_id": "71fe798100a365346c21f0583e2d54b37b17a72a72f719301663c9ab55802fcb",
+      "path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R2.H3.R3.H2.lean",
+      "pr": 180935,
+      "pr_author_github_id": 24201878,
+      "proposition_blob": "cf59c9a014ae5b4792084766c2fbbcc64406ad49",
+      "reported_credit_state": "no explicit hold in batch comment",
+      "reported_verdict": "kernel accepted",
+      "sha256": "96ba0ac5f04c1a5146a1f4405bb73b11b8c224cf922b96b536a7961cc04e07fb",
+      "source_status": "public_repository_observation_only",
+      "target_declaration": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R3_H2_R2_H3_R3.H2"
+    },
+    {
+      "authenticated_checker_receipt": false,
+      "branch": "C",
+      "file": "C-H2.lean",
+      "git_blob": "c7882e6de08eafa3e956bb10fc9ee0532fc85223",
+      "head": "99ac05129b155505877d42458ff4dec30a61a4cb",
+      "hypothesis": "H2",
+      "landing": "58ae90d5e50aa29a58dc8b365e9bff6d1c022175",
+      "merge_change": "modified",
+      "occurrence_id": "e0c731025773ddd2ab6711e5fa3afd652db785eac1c25f111e205ca92b0c84c3",
+      "path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R1.H2.R2.H3.R3.H2.lean",
+      "pr": 180935,
+      "pr_author_github_id": 24201878,
+      "proposition_blob": "0f2670234574965c506ce29b5109d523e13c945c",
+      "reported_credit_state": "no explicit hold in batch comment",
+      "reported_verdict": "kernel accepted",
+      "sha256": "6cbc7b493bb3914164164d65de7e7e83901e43abd0b6233eececf8c07c118e55",
+      "source_status": "public_repository_observation_only",
+      "target_declaration": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R1_H2_R2_H3_R3.H2"
+    }
+  ],
+  "proof_reuse_authorized": false,
+  "same_script_after_explicit_target_replacement": true,
+  "scoring_authorized": false,
+  "status": "PASS_ACTUAL_RETAINED_REGISTRY_REAUDIT",
+  "view": {
+    "active_local_environments": [
+      {
+        "amount_minor": null,
+        "authenticity_established": false,
+        "credit_denial_authorized": false,
+        "direct_edges": [
+          {
+            "case": "h1_a_b",
+            "hypothesis": "H1",
+            "left_id": "b69539300fe42a36a7080863d1c2a2a7c249cf4d90cb725d82e6f9a83ae70cec",
+            "right_id": "293349a5eadabde7ef5840d97d15a73c0f0b8205f1d815fdefdfe49043d5ee4b",
+            "witnesses": [
+              {
+                "axioms": [
+                  "propext"
+                ],
+                "case": "h1_a_b",
+                "evidence_id": "7415bcea17d07b6a23e949b0ec3162e055c97dbfb0b34a99dcd5b130f6af6b53",
+                "left": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H1",
+                "right": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R3_H2_R2_H3_R3.H1",
+                "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "stdout_sha256": "38f57bb95fca542914e6870d9b1d09b9985afd254eae5e43aae9ec203ca25c2e",
+                "witness_sha256": "54fc259e37a4a57f2abc67f8bb6ee5e34c52959c5c8024bc6baab5c2d6e0e00c"
+              }
+            ]
+          },
+          {
+            "case": "h1_a_c",
+            "hypothesis": "H1",
+            "left_id": "b69539300fe42a36a7080863d1c2a2a7c249cf4d90cb725d82e6f9a83ae70cec",
+            "right_id": "755908092e923e49be0acb67bf370303fa1d127838c2accb0fb91b4aff5d97c7",
+            "witnesses": [
+              {
+                "axioms": [
+                  "propext"
+                ],
+                "case": "h1_a_c",
+                "evidence_id": "7415bcea17d07b6a23e949b0ec3162e055c97dbfb0b34a99dcd5b130f6af6b53",
+                "left": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H1",
+                "right": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R1_H2_R2_H3_R3.H1",
+                "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "stdout_sha256": "53490e3a1e043006176df2011483714cc00d41ed597bbe88e512c8622392e146",
+                "witness_sha256": "f8c69de0a4fa071ff8657a2a3948b337a2b16ee1b89f7a75d385318c2e8d62da"
+              }
+            ]
+          },
+          {
+            "case": "h1_a_d",
+            "hypothesis": "H1",
+            "left_id": "b69539300fe42a36a7080863d1c2a2a7c249cf4d90cb725d82e6f9a83ae70cec",
+            "right_id": "d1dbe2309c7e61e6a2c72df7d169d7c4239a5a0a6eb21df3410becadbe7d674d",
+            "witnesses": [
+              {
+                "axioms": [
+                  "propext"
+                ],
+                "case": "h1_a_d",
+                "evidence_id": "7415bcea17d07b6a23e949b0ec3162e055c97dbfb0b34a99dcd5b130f6af6b53",
+                "left": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H1",
+                "right": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R3_H2_R1_H3_R3.H1",
+                "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "stdout_sha256": "b801d52f26af2ffc9dbbe6395b739d6d4ffd8a42bb9a9db32b0258528ea5c2a0",
+                "witness_sha256": "e59a4d5233087795c6802346affb6942c981c3c18d572b32411905a38892466d"
+              }
+            ]
+          },
+          {
+            "case": "h2_a_b",
+            "hypothesis": "H2",
+            "left_id": "4eede0c72e6a51e2a8713c79bfe61963d610d34fb79f1814d4ba98539bbc37c0",
+            "right_id": "71fe798100a365346c21f0583e2d54b37b17a72a72f719301663c9ab55802fcb",
+            "witnesses": [
+              {
+                "axioms": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ],
+                "case": "h2_a_b",
+                "evidence_id": "7415bcea17d07b6a23e949b0ec3162e055c97dbfb0b34a99dcd5b130f6af6b53",
+                "left": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H2",
+                "right": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R3_H2_R2_H3_R3.H2",
+                "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "stdout_sha256": "237c5480686f8bcf0ca13fcb04001d1fabd194566d1406143cfbeb7a694efb11",
+                "witness_sha256": "fee34d2904a7cbbfc605d928515cddbd455759e5bffa68633b49d011701e6b80"
+              }
+            ]
+          },
+          {
+            "case": "h2_a_c",
+            "hypothesis": "H2",
+            "left_id": "4eede0c72e6a51e2a8713c79bfe61963d610d34fb79f1814d4ba98539bbc37c0",
+            "right_id": "e0c731025773ddd2ab6711e5fa3afd652db785eac1c25f111e205ca92b0c84c3",
+            "witnesses": [
+              {
+                "axioms": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ],
+                "case": "h2_a_c",
+                "evidence_id": "7415bcea17d07b6a23e949b0ec3162e055c97dbfb0b34a99dcd5b130f6af6b53",
+                "left": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H2",
+                "right": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R1_H2_R2_H3_R3.H2",
+                "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "stdout_sha256": "238f40587b520d81c8abed22e224a72d2517d27ee9d6188b1b14251d1f026ac4",
+                "witness_sha256": "b3621057a5b7d9674abbaf4bc644d74fdfbb8cd7f18768f13d3a696519f62d01"
+              }
+            ]
+          },
+          {
+            "case": "h2_a_d",
+            "hypothesis": "H2",
+            "left_id": "4eede0c72e6a51e2a8713c79bfe61963d610d34fb79f1814d4ba98539bbc37c0",
+            "right_id": "e3fe054eb2124481b5a67802a0891a72f1327cdd8fbadc09a09ea742c1426ca3",
+            "witnesses": [
+              {
+                "axioms": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ],
+                "case": "h2_a_d",
+                "evidence_id": "7415bcea17d07b6a23e949b0ec3162e055c97dbfb0b34a99dcd5b130f6af6b53",
+                "left": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H2",
+                "right": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R3_H2_R1_H3_R3.H2",
+                "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "stdout_sha256": "1d38ee1dd8a340e2af4586ed4936183f715b6237dd94fd37d5efd156e66f9bdb",
+                "witness_sha256": "c7b8e93f9eee0ec5e8668d8a685babc3993cf9efc108b379c1b9d47977b111ff"
+              }
+            ]
+          },
+          {
+            "case": "h3_a_b",
+            "hypothesis": "H3",
+            "left_id": "f17d2e971b174c82eb79290a157869ba1a3fb27f062fe2e88b4c98477ee30a9f",
+            "right_id": "4ed29965bdcdd2c93066eaa66fa621642d644a3333a80eca168caf0a26a4f536",
+            "witnesses": [
+              {
+                "axioms": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ],
+                "case": "h3_a_b",
+                "evidence_id": "7415bcea17d07b6a23e949b0ec3162e055c97dbfb0b34a99dcd5b130f6af6b53",
+                "left": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H3",
+                "right": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R3_H2_R2_H3_R3.H3",
+                "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "stdout_sha256": "56e972da0ae4432e35c1943357c49c6c5d7be09b8a8ca6ed7e43e812365174ce",
+                "witness_sha256": "7a104cc62b772b31c109ea7dbeb31cdd4b894527497da69fce63bcc21c218d93"
+              }
+            ]
+          },
+          {
+            "case": "h3_a_c",
+            "hypothesis": "H3",
+            "left_id": "f17d2e971b174c82eb79290a157869ba1a3fb27f062fe2e88b4c98477ee30a9f",
+            "right_id": "77a792230141c2ea2e0142c3f067b82201ceb4ea73fcdbabb539b7e62ea23cf5",
+            "witnesses": [
+              {
+                "axioms": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ],
+                "case": "h3_a_c",
+                "evidence_id": "7415bcea17d07b6a23e949b0ec3162e055c97dbfb0b34a99dcd5b130f6af6b53",
+                "left": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H3",
+                "right": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R1_H2_R2_H3_R3.H3",
+                "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "stdout_sha256": "1c8dea309db01cd1d529a9089a4b10038e0bb7073ee16e9b68bc244175d0e82b",
+                "witness_sha256": "db4cbc7d53208baf08af1835bbd02d7f95b482fec8979881ab2561fade164405"
+              }
+            ]
+          },
+          {
+            "case": "h3_a_d",
+            "hypothesis": "H3",
+            "left_id": "f17d2e971b174c82eb79290a157869ba1a3fb27f062fe2e88b4c98477ee30a9f",
+            "right_id": "4a1816157209854fd2a3c8db75fe11889c80598ec014c84a6de6fa7a4304bb27",
+            "witnesses": [
+              {
+                "axioms": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ],
+                "case": "h3_a_d",
+                "evidence_id": "7415bcea17d07b6a23e949b0ec3162e055c97dbfb0b34a99dcd5b130f6af6b53",
+                "left": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H3",
+                "right": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R3_H2_R1_H3_R3.H3",
+                "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "stdout_sha256": "dd3f4a459462c746027d721ee05cd857cd456d1a745d019aba8bbde37e13f892",
+                "witness_sha256": "414ba2d5d46ba6b66b0c34140971bc185df2537d6a8a582b57fa798de954124a"
+              }
+            ]
+          }
+        ],
+        "distinct_value_established": false,
+        "earned": false,
+        "environment_digest": "e25bcc2088418a69faf97e89417b2b3d5abbf096440715f2cddf865cc42f5321",
+        "groups": [
+          {
+            "amount_minor": null,
+            "authenticity_established": false,
+            "credit_denial_authorized": false,
+            "direct_cases": [
+              "h1_a_b",
+              "h1_a_c",
+              "h1_a_d"
+            ],
+            "distinct_value_established": false,
+            "earned": false,
+            "hypothesis": "H1",
+            "id": "59c41328969892b959136a952281e11197809050b5cf565f44419aaff378222c",
+            "independent_kernel_execution": false,
+            "issuance_enabled": false,
+            "member_ids": [
+              "293349a5eadabde7ef5840d97d15a73c0f0b8205f1d815fdefdfe49043d5ee4b",
+              "755908092e923e49be0acb67bf370303fa1d127838c2accb0fb91b4aff5d97c7",
+              "b69539300fe42a36a7080863d1c2a2a7c249cf4d90cb725d82e6f9a83ae70cec",
+              "d1dbe2309c7e61e6a2c72df7d169d7c4239a5a0a6eb21df3410becadbe7d674d"
+            ],
+            "production_equivalence_certified": false,
+            "scoring_authorized": false,
+            "state": "local_consistency_only"
+          },
+          {
+            "amount_minor": null,
+            "authenticity_established": false,
+            "credit_denial_authorized": false,
+            "direct_cases": [
+              "h2_a_b",
+              "h2_a_c",
+              "h2_a_d"
+            ],
+            "distinct_value_established": false,
+            "earned": false,
+            "hypothesis": "H2",
+            "id": "2dc073305a0ad95c82d6b57fed34e3dc97d6294f07bad8d6955e7434c0ffea1a",
+            "independent_kernel_execution": false,
+            "issuance_enabled": false,
+            "member_ids": [
+              "4eede0c72e6a51e2a8713c79bfe61963d610d34fb79f1814d4ba98539bbc37c0",
+              "71fe798100a365346c21f0583e2d54b37b17a72a72f719301663c9ab55802fcb",
+              "e0c731025773ddd2ab6711e5fa3afd652db785eac1c25f111e205ca92b0c84c3",
+              "e3fe054eb2124481b5a67802a0891a72f1327cdd8fbadc09a09ea742c1426ca3"
+            ],
+            "production_equivalence_certified": false,
+            "scoring_authorized": false,
+            "state": "local_consistency_only"
+          },
+          {
+            "amount_minor": null,
+            "authenticity_established": false,
+            "credit_denial_authorized": false,
+            "direct_cases": [
+              "h3_a_b",
+              "h3_a_c",
+              "h3_a_d"
+            ],
+            "distinct_value_established": false,
+            "earned": false,
+            "hypothesis": "H3",
+            "id": "379182d48377a60a0d02015e42350a4d03044a3aa062d5db6e3b3c4c916f442f",
+            "independent_kernel_execution": false,
+            "issuance_enabled": false,
+            "member_ids": [
+              "4a1816157209854fd2a3c8db75fe11889c80598ec014c84a6de6fa7a4304bb27",
+              "4ed29965bdcdd2c93066eaa66fa621642d644a3333a80eca168caf0a26a4f536",
+              "77a792230141c2ea2e0142c3f067b82201ceb4ea73fcdbabb539b7e62ea23cf5",
+              "f17d2e971b174c82eb79290a157869ba1a3fb27f062fe2e88b4c98477ee30a9f"
+            ],
+            "production_equivalence_certified": false,
+            "scoring_authorized": false,
+            "state": "local_consistency_only"
+          }
+        ],
+        "independent_kernel_execution": false,
+        "issuance_enabled": false,
+        "production_equivalence_certified": false,
+        "scoring_authorized": false,
+        "state": "local_consistency_only"
+      }
+    ],
+    "actual_awards": 0,
+    "amount_minor": null,
+    "audited_local_runs": [
+      {
+        "amount_minor": null,
+        "authenticity_established": false,
+        "changed": [
+          "forbidden_axiom"
+        ],
+        "credit_denial_authorized": false,
+        "distinct_value_established": false,
+        "earned": false,
+        "edges": [
+          {
+            "axioms": [
+              "propext"
+            ],
+            "case": "h1_a_b",
+            "left": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H1",
+            "right": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R3_H2_R2_H3_R3.H1",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_sha256": "38f57bb95fca542914e6870d9b1d09b9985afd254eae5e43aae9ec203ca25c2e",
+            "witness_sha256": "54fc259e37a4a57f2abc67f8bb6ee5e34c52959c5c8024bc6baab5c2d6e0e00c"
+          },
+          {
+            "axioms": [
+              "propext"
+            ],
+            "case": "h1_a_c",
+            "left": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H1",
+            "right": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R1_H2_R2_H3_R3.H1",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_sha256": "53490e3a1e043006176df2011483714cc00d41ed597bbe88e512c8622392e146",
+            "witness_sha256": "f8c69de0a4fa071ff8657a2a3948b337a2b16ee1b89f7a75d385318c2e8d62da"
+          },
+          {
+            "axioms": [
+              "propext"
+            ],
+            "case": "h1_a_d",
+            "left": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H1",
+            "right": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R3_H2_R1_H3_R3.H1",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_sha256": "b801d52f26af2ffc9dbbe6395b739d6d4ffd8a42bb9a9db32b0258528ea5c2a0",
+            "witness_sha256": "e59a4d5233087795c6802346affb6942c981c3c18d572b32411905a38892466d"
+          },
+          {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "case": "h2_a_b",
+            "left": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H2",
+            "right": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R3_H2_R2_H3_R3.H2",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_sha256": "237c5480686f8bcf0ca13fcb04001d1fabd194566d1406143cfbeb7a694efb11",
+            "witness_sha256": "fee34d2904a7cbbfc605d928515cddbd455759e5bffa68633b49d011701e6b80"
+          },
+          {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "case": "h2_a_c",
+            "left": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H2",
+            "right": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R1_H2_R2_H3_R3.H2",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_sha256": "238f40587b520d81c8abed22e224a72d2517d27ee9d6188b1b14251d1f026ac4",
+            "witness_sha256": "b3621057a5b7d9674abbaf4bc644d74fdfbb8cd7f18768f13d3a696519f62d01"
+          },
+          {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "case": "h2_a_d",
+            "left": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H2",
+            "right": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R3_H2_R1_H3_R3.H2",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_sha256": "1d38ee1dd8a340e2af4586ed4936183f715b6237dd94fd37d5efd156e66f9bdb",
+            "witness_sha256": "c7b8e93f9eee0ec5e8668d8a685babc3993cf9efc108b379c1b9d47977b111ff"
+          },
+          {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "case": "h3_a_b",
+            "left": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H3",
+            "right": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R3_H2_R2_H3_R3.H3",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_sha256": "56e972da0ae4432e35c1943357c49c6c5d7be09b8a8ca6ed7e43e812365174ce",
+            "witness_sha256": "7a104cc62b772b31c109ea7dbeb31cdd4b894527497da69fce63bcc21c218d93"
+          },
+          {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "case": "h3_a_c",
+            "left": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H3",
+            "right": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R1_H2_R2_H3_R3.H3",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_sha256": "1c8dea309db01cd1d529a9089a4b10038e0bb7073ee16e9b68bc244175d0e82b",
+            "witness_sha256": "db4cbc7d53208baf08af1835bbd02d7f95b482fec8979881ab2561fade164405"
+          },
+          {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "case": "h3_a_d",
+            "left": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H3",
+            "right": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R3_H2_R1_H3_R3.H3",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_sha256": "dd3f4a459462c746027d721ee05cd857cd456d1a745d019aba8bbde37e13f892",
+            "witness_sha256": "414ba2d5d46ba6b66b0c34140971bc185df2537d6a8a582b57fa798de954124a"
+          }
+        ],
+        "environment_digest": "e25bcc2088418a69faf97e89417b2b3d5abbf096440715f2cddf865cc42f5321",
+        "evidence_id": "7415bcea17d07b6a23e949b0ec3162e055c97dbfb0b34a99dcd5b130f6af6b53",
+        "independent_kernel_execution": false,
+        "issuance_enabled": false,
+        "kind": "raw_bundle",
+        "local_consistency_passed": true,
+        "original_summary": {
+          "all_passed": false,
+          "amount_minor": null,
+          "complete_local_groups": 3,
+          "controls_passed": 9,
+          "controls_total": 10,
+          "distinct_value_established": false,
+          "earned": false,
+          "issuance_enabled": false,
+          "local_anchor_edges": {
+            "H1": [
+              "b",
+              "c",
+              "d"
+            ],
+            "H2": [
+              "b",
+              "c",
+              "d"
+            ],
+            "H3": [
+              "b",
+              "c",
+              "d"
+            ]
+          },
+          "production_equivalence_certified": false,
+          "real_passed": 9,
+          "real_total": 9
+        },
+        "production_equivalence_certified": false,
+        "protocol": "lts.local-definitional-conversion.v0.5",
+        "reclassified_summary": {
+          "all_passed": true,
+          "amount_minor": null,
+          "complete_local_groups": 3,
+          "controls_passed": 10,
+          "controls_total": 10,
+          "distinct_value_established": false,
+          "earned": false,
+          "issuance_enabled": false,
+          "local_anchor_edges": {
+            "H1": [
+              "b",
+              "c",
+              "d"
+            ],
+            "H2": [
+              "b",
+              "c",
+              "d"
+            ],
+            "H3": [
+              "b",
+              "c",
+              "d"
+            ]
+          },
+          "production_equivalence_certified": false,
+          "real_passed": 9,
+          "real_total": 9
+        },
+        "reported_status": "FAIL_LOCAL_OUTCOME_EQUIVALENCE_REHEARSAL",
+        "result_sha256": "5c6aae5ff1200a665826e9c3dec369a7b236cdbc49db44bbf0728d240dc97795",
+        "scoring_authorized": false,
+        "status": "PASS_LOCAL_EVIDENCE_RECLASSIFIED_ONLY",
+        "withdrawal_reason": null,
+        "withdrawn": false
+      }
+    ],
+    "authenticity_established": false,
+    "candidate_groups": [
+      [
+        "4a1816157209854fd2a3c8db75fe11889c80598ec014c84a6de6fa7a4304bb27",
+        "4ed29965bdcdd2c93066eaa66fa621642d644a3333a80eca168caf0a26a4f536",
+        "77a792230141c2ea2e0142c3f067b82201ceb4ea73fcdbabb539b7e62ea23cf5",
+        "f17d2e971b174c82eb79290a157869ba1a3fb27f062fe2e88b4c98477ee30a9f"
+      ],
+      [
+        "4eede0c72e6a51e2a8713c79bfe61963d610d34fb79f1814d4ba98539bbc37c0",
+        "71fe798100a365346c21f0583e2d54b37b17a72a72f719301663c9ab55802fcb",
+        "e0c731025773ddd2ab6711e5fa3afd652db785eac1c25f111e205ca92b0c84c3",
+        "e3fe054eb2124481b5a67802a0891a72f1327cdd8fbadc09a09ea742c1426ca3"
+      ],
+      [
+        "293349a5eadabde7ef5840d97d15a73c0f0b8205f1d815fdefdfe49043d5ee4b",
+        "755908092e923e49be0acb67bf370303fa1d127838c2accb0fb91b4aff5d97c7",
+        "b69539300fe42a36a7080863d1c2a2a7c249cf4d90cb725d82e6f9a83ae70cec",
+        "d1dbe2309c7e61e6a2c72df7d169d7c4239a5a0a6eb21df3410becadbe7d674d"
+      ]
+    ],
+    "credit_denial_authorized": false,
+    "distinct_value_established": false,
+    "earned": false,
+    "frozen_ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+    "independent_kernel_execution": false,
+    "issuance_enabled": false,
+    "occurrences": [
+      {
+        "blob_sha256": "7e2520e1adb11c7e1a635ecf84247b20d9c8b5c74740bc46b8a6aafc63dac5ed",
+        "branch": "A",
+        "declaration": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H1",
+        "frozen_ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+        "git_blob": "77c58b6f0a02fa27b2bf9a232f115c8e0813ceda",
+        "hypothesis": "H1",
+        "id": "b69539300fe42a36a7080863d1c2a2a7c249cf4d90cb725d82e6f9a83ae70cec",
+        "path": "reductions/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H1.R1.H1.R3.lean",
+        "repository": "lefttosolve2/open-math-agents",
+        "source_digest": "d7524e86e36250b2146e9a3104c0676c5a11ded5a6e91af5306b46f40f22efc2"
+      },
+      {
+        "blob_sha256": "7e2520e1adb11c7e1a635ecf84247b20d9c8b5c74740bc46b8a6aafc63dac5ed",
+        "branch": "A",
+        "declaration": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H2",
+        "frozen_ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+        "git_blob": "77c58b6f0a02fa27b2bf9a232f115c8e0813ceda",
+        "hypothesis": "H2",
+        "id": "4eede0c72e6a51e2a8713c79bfe61963d610d34fb79f1814d4ba98539bbc37c0",
+        "path": "reductions/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H1.R1.H1.R3.lean",
+        "repository": "lefttosolve2/open-math-agents",
+        "source_digest": "8d7e152835a22f80864603545701b64db281a5b35de1635bfbb3d2790b556814"
+      },
+      {
+        "blob_sha256": "7e2520e1adb11c7e1a635ecf84247b20d9c8b5c74740bc46b8a6aafc63dac5ed",
+        "branch": "A",
+        "declaration": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H3",
+        "frozen_ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+        "git_blob": "77c58b6f0a02fa27b2bf9a232f115c8e0813ceda",
+        "hypothesis": "H3",
+        "id": "f17d2e971b174c82eb79290a157869ba1a3fb27f062fe2e88b4c98477ee30a9f",
+        "path": "reductions/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H1.R1.H1.R3.lean",
+        "repository": "lefttosolve2/open-math-agents",
+        "source_digest": "01fa7289bfb72cb3752a414bcd8f112be596a024322443027e4627cc59e74f34"
+      },
+      {
+        "blob_sha256": "7e2520e1adb11c7e1a635ecf84247b20d9c8b5c74740bc46b8a6aafc63dac5ed",
+        "branch": "A",
+        "declaration": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H4",
+        "frozen_ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+        "git_blob": "77c58b6f0a02fa27b2bf9a232f115c8e0813ceda",
+        "hypothesis": "H4",
+        "id": "849abd34a1f7d6e06039545f8e0ab70e375dde9f53e058dec1fa515c52262781",
+        "path": "reductions/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H1.R1.H1.R3.lean",
+        "repository": "lefttosolve2/open-math-agents",
+        "source_digest": "b0c7e278ce18e35c8571e70cff3089dd7d600e3f1558c6ae51151d38b08aaa82"
+      },
+      {
+        "blob_sha256": "a1ac44498a4a427bf2da98a3f03cfaada15657df685ab9a95e18644fd3b1ace8",
+        "branch": "B",
+        "declaration": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R3_H2_R2_H3_R3.H1",
+        "frozen_ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+        "git_blob": "cf59c9a014ae5b4792084766c2fbbcc64406ad49",
+        "hypothesis": "H1",
+        "id": "293349a5eadabde7ef5840d97d15a73c0f0b8205f1d815fdefdfe49043d5ee4b",
+        "path": "reductions/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R2.H3.R3.lean",
+        "repository": "lefttosolve2/open-math-agents",
+        "source_digest": "d7524e86e36250b2146e9a3104c0676c5a11ded5a6e91af5306b46f40f22efc2"
+      },
+      {
+        "blob_sha256": "a1ac44498a4a427bf2da98a3f03cfaada15657df685ab9a95e18644fd3b1ace8",
+        "branch": "B",
+        "declaration": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R3_H2_R2_H3_R3.H2",
+        "frozen_ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+        "git_blob": "cf59c9a014ae5b4792084766c2fbbcc64406ad49",
+        "hypothesis": "H2",
+        "id": "71fe798100a365346c21f0583e2d54b37b17a72a72f719301663c9ab55802fcb",
+        "path": "reductions/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R2.H3.R3.lean",
+        "repository": "lefttosolve2/open-math-agents",
+        "source_digest": "8d7e152835a22f80864603545701b64db281a5b35de1635bfbb3d2790b556814"
+      },
+      {
+        "blob_sha256": "a1ac44498a4a427bf2da98a3f03cfaada15657df685ab9a95e18644fd3b1ace8",
+        "branch": "B",
+        "declaration": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R3_H2_R2_H3_R3.H3",
+        "frozen_ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+        "git_blob": "cf59c9a014ae5b4792084766c2fbbcc64406ad49",
+        "hypothesis": "H3",
+        "id": "4ed29965bdcdd2c93066eaa66fa621642d644a3333a80eca168caf0a26a4f536",
+        "path": "reductions/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R2.H3.R3.lean",
+        "repository": "lefttosolve2/open-math-agents",
+        "source_digest": "01fa7289bfb72cb3752a414bcd8f112be596a024322443027e4627cc59e74f34"
+      },
+      {
+        "blob_sha256": "a1ac44498a4a427bf2da98a3f03cfaada15657df685ab9a95e18644fd3b1ace8",
+        "branch": "B",
+        "declaration": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R3_H2_R2_H3_R3.H4",
+        "frozen_ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+        "git_blob": "cf59c9a014ae5b4792084766c2fbbcc64406ad49",
+        "hypothesis": "H4",
+        "id": "880555ad8939f509d3b6a848d51fec210981b8e22cca94ffed4c7f604c009192",
+        "path": "reductions/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R2.H3.R3.lean",
+        "repository": "lefttosolve2/open-math-agents",
+        "source_digest": "3e1eace323617fc3b7fd96d1648a36166257d669a818336ca5ac1536fbefe8a4"
+      },
+      {
+        "blob_sha256": "0518a766a199f4a9f55fe031a125b812f18f74d9ec3a398d9e63b23cfb52b1a0",
+        "branch": "C",
+        "declaration": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R1_H2_R2_H3_R3.H1",
+        "frozen_ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+        "git_blob": "0f2670234574965c506ce29b5109d523e13c945c",
+        "hypothesis": "H1",
+        "id": "755908092e923e49be0acb67bf370303fa1d127838c2accb0fb91b4aff5d97c7",
+        "path": "reductions/Erdos1052.erdos_1052.R2.H1.R1.H2.R1.H2.R2.H3.R3.lean",
+        "repository": "lefttosolve2/open-math-agents",
+        "source_digest": "d7524e86e36250b2146e9a3104c0676c5a11ded5a6e91af5306b46f40f22efc2"
+      },
+      {
+        "blob_sha256": "0518a766a199f4a9f55fe031a125b812f18f74d9ec3a398d9e63b23cfb52b1a0",
+        "branch": "C",
+        "declaration": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R1_H2_R2_H3_R3.H2",
+        "frozen_ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+        "git_blob": "0f2670234574965c506ce29b5109d523e13c945c",
+        "hypothesis": "H2",
+        "id": "e0c731025773ddd2ab6711e5fa3afd652db785eac1c25f111e205ca92b0c84c3",
+        "path": "reductions/Erdos1052.erdos_1052.R2.H1.R1.H2.R1.H2.R2.H3.R3.lean",
+        "repository": "lefttosolve2/open-math-agents",
+        "source_digest": "8d7e152835a22f80864603545701b64db281a5b35de1635bfbb3d2790b556814"
+      },
+      {
+        "blob_sha256": "0518a766a199f4a9f55fe031a125b812f18f74d9ec3a398d9e63b23cfb52b1a0",
+        "branch": "C",
+        "declaration": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R1_H2_R2_H3_R3.H3",
+        "frozen_ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+        "git_blob": "0f2670234574965c506ce29b5109d523e13c945c",
+        "hypothesis": "H3",
+        "id": "77a792230141c2ea2e0142c3f067b82201ceb4ea73fcdbabb539b7e62ea23cf5",
+        "path": "reductions/Erdos1052.erdos_1052.R2.H1.R1.H2.R1.H2.R2.H3.R3.lean",
+        "repository": "lefttosolve2/open-math-agents",
+        "source_digest": "01fa7289bfb72cb3752a414bcd8f112be596a024322443027e4627cc59e74f34"
+      },
+      {
+        "blob_sha256": "0518a766a199f4a9f55fe031a125b812f18f74d9ec3a398d9e63b23cfb52b1a0",
+        "branch": "C",
+        "declaration": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R1_H2_R2_H3_R3.H4",
+        "frozen_ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+        "git_blob": "0f2670234574965c506ce29b5109d523e13c945c",
+        "hypothesis": "H4",
+        "id": "157a9d71a9f2142412f35b993af2c61fd80f8b6ad7db16390e9da500153aef6a",
+        "path": "reductions/Erdos1052.erdos_1052.R2.H1.R1.H2.R1.H2.R2.H3.R3.lean",
+        "repository": "lefttosolve2/open-math-agents",
+        "source_digest": "4173a6d19d108dedc97ae85e6825e61d0ebd8c0be3f6e096f5ce7a4ca578b60d"
+      },
+      {
+        "blob_sha256": "fa2283e456b980ae947c4fcd2ea77c78c3705402a5b22be8f846f783acfe1bba",
+        "branch": "D",
+        "declaration": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R3_H2_R1_H3_R3.H1",
+        "frozen_ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+        "git_blob": "e5e9567991d0918828b7aa565388f06b121d04bc",
+        "hypothesis": "H1",
+        "id": "d1dbe2309c7e61e6a2c72df7d169d7c4239a5a0a6eb21df3410becadbe7d674d",
+        "path": "reductions/Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H2.R1.H3.R3.lean",
+        "repository": "lefttosolve2/open-math-agents",
+        "source_digest": "d7524e86e36250b2146e9a3104c0676c5a11ded5a6e91af5306b46f40f22efc2"
+      },
+      {
+        "blob_sha256": "fa2283e456b980ae947c4fcd2ea77c78c3705402a5b22be8f846f783acfe1bba",
+        "branch": "D",
+        "declaration": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R3_H2_R1_H3_R3.H2",
+        "frozen_ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+        "git_blob": "e5e9567991d0918828b7aa565388f06b121d04bc",
+        "hypothesis": "H2",
+        "id": "e3fe054eb2124481b5a67802a0891a72f1327cdd8fbadc09a09ea742c1426ca3",
+        "path": "reductions/Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H2.R1.H3.R3.lean",
+        "repository": "lefttosolve2/open-math-agents",
+        "source_digest": "8d7e152835a22f80864603545701b64db281a5b35de1635bfbb3d2790b556814"
+      },
+      {
+        "blob_sha256": "fa2283e456b980ae947c4fcd2ea77c78c3705402a5b22be8f846f783acfe1bba",
+        "branch": "D",
+        "declaration": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R3_H2_R1_H3_R3.H3",
+        "frozen_ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+        "git_blob": "e5e9567991d0918828b7aa565388f06b121d04bc",
+        "hypothesis": "H3",
+        "id": "4a1816157209854fd2a3c8db75fe11889c80598ec014c84a6de6fa7a4304bb27",
+        "path": "reductions/Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H2.R1.H3.R3.lean",
+        "repository": "lefttosolve2/open-math-agents",
+        "source_digest": "01fa7289bfb72cb3752a414bcd8f112be596a024322443027e4627cc59e74f34"
+      },
+      {
+        "blob_sha256": "fa2283e456b980ae947c4fcd2ea77c78c3705402a5b22be8f846f783acfe1bba",
+        "branch": "D",
+        "declaration": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R3_H2_R1_H3_R3.H4",
+        "frozen_ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+        "git_blob": "e5e9567991d0918828b7aa565388f06b121d04bc",
+        "hypothesis": "H4",
+        "id": "dda966c34ad57f95ff54a7dae443b4abdceb9ead7625098c3d81f85cdb506037",
+        "path": "reductions/Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H2.R1.H3.R3.lean",
+        "repository": "lefttosolve2/open-math-agents",
+        "source_digest": "cda2759a16d7aa53931ec9d2bf32b94e32dc6cc8622e4878e76528e15018403e"
+      }
+    ],
+    "production_equivalence_certified": false,
+    "production_verified_relationships": 0,
+    "reported_summaries": [],
+    "repository": "lefttosolve2/open-math-agents",
+    "schema": "lts.outcome-registry.local.v0.6",
+    "scoring_authorized": false
+  },
+  "view_reproduced": true
+}

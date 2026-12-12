@@ -1,0 +1,11 @@
+{
+  "actual_checker_savings_established": false,
+  "cold_evidence_audit_and_catalogue_seconds": 1.99834,
+  "lookup_count": 20000,
+  "max_lookup_ms": 0.255515,
+  "median_lookup_ms": 0.00677,
+  "p99_lookup_ms": 0.021092,
+  "production_throughput_qualified": false,
+  "scope": "16 actual archived proposition occurrences; in-process lookups only",
+  "total_lookup_loop_seconds": 0.136411
+}

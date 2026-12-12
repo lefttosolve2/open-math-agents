@@ -1,0 +1,8 @@
+229	2026-12-06T17:39:53.1065367Z HEAD is now at 286a5be Merge ac44036b033362dce53e3762e6739c20d811b783 into f3ef8b661fc625e74a14599cccf6bbbc70ada125
+232	2026-12-06T17:39:53.1178243Z 286a5be3c6d91dab641d6fcca0408ce9ec4108a2
+255	2026-12-06T17:39:53.1751423Z A	proofs/oeis-a389219.lean
+332	2026-12-06T17:40:37.4281702Z Cache restored from key: lean-mnt-v1-9097e2f90e66d2f6244209cb1c07f7120d17ec53
+361	2026-12-06T17:40:55.3614451Z check times: lint=0.85 prepare=0.23 stage=1.17 build=10.33 lean=4.87 audit=0.07 total=17.51
+371	2026-12-06T17:40:55.3930658Z accepted - kernel accepted; axioms within propext, Classical.choice, Quot.sound
+399	2026-12-06T17:40:56.2136696Z Artifact verdict.zip successfully finalized. Artifact ID 16000367601
+400	2026-12-06T17:40:56.2137952Z Artifact verdict has been successfully uploaded! Final size is 559 bytes. Artifact ID is 16000367601

@@ -1,0 +1,15 @@
+pr,path,reported_old,reported_new,saved,gate,source_status,entitlement_minor,earned,issuance_enabled,posting_authorized,actual_awards
+177010,proofs/mo-247852.lean,1461,8169,-6708,False,reported lengths only; not independently verified artifact bytes,,False,False,False,0
+177010,proofs/mo-401313.lean,1280,5233,-3953,False,reported lengths only; not independently verified artifact bytes,,False,False,False,0
+177010,proofs/mo-451059.lean,4088,9052,-4964,False,reported lengths only; not independently verified artifact bytes,,False,False,False,0
+180935,proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H1.R2.H3.R3.H1.lean,462,815,-353,False,reported lengths only; not independently verified artifact bytes,,False,False,False,0
+180935,proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R2.H3.R3.H1.lean,462,815,-353,False,reported lengths only; not independently verified artifact bytes,,False,False,False,0
+180935,proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R1.H2.R2.H3.R3.H1.lean,462,815,-353,False,reported lengths only; not independently verified artifact bytes,,False,False,False,0
+180935,proofs/Erdos1052.erdos_1052.R2.H1.R3.H2.R2.H1.R3.H3.R3.H1.lean,734,815,-81,False,reported lengths only; not independently verified artifact bytes,,False,False,False,0
+180935,proofs/Erdos1052.erdos_1052.R2.H2.R2.H1.R3.H1.R1.H2.R3.H1.lean,811,815,-4,False,reported lengths only; not independently verified artifact bytes,,False,False,False,0
+180935,proofs/Erdos1052.erdos_1052.R2.H2.R2.H1.R3.H2.R1.H1.R3.H1.lean,811,815,-4,False,reported lengths only; not independently verified artifact bytes,,False,False,False,0
+180935,proofs/Erdos1052.erdos_1052.R2.H2.R2.H1.R3.H3.R3.H1.R3.H1.lean,628,815,-187,False,reported lengths only; not independently verified artifact bytes,,False,False,False,0
+180935,proofs/Erdos1052.erdos_1052.R2.H2.R2.H2.R3.H2.R3.H3.R3.H1.lean,811,815,-4,False,reported lengths only; not independently verified artifact bytes,,False,False,False,0
+176582,proofs/Erdos101.erdos_101.R2.H1.R4.H2.R1.H2.R1.H2.lean,1910,2501,-591,False,reported lengths only; not independently verified artifact bytes,,False,False,False,0
+176582,proofs/Erdos101.erdos_101.R3.H2.R10.H2.R1.H3.R1.H2.R1.H1.lean,1365,1308,57,False,reported lengths only; not independently verified artifact bytes,,False,False,False,0
+176582,proofs/Erdos101.erdos_101.R7.H2.R2.H2.R2.H2.R1.H1.R1.H2.lean,592,1303,-711,False,reported lengths only; not independently verified artifact bytes,,False,False,False,0

@@ -1,0 +1,31 @@
+{
+  "schema": "lts.recognition.automated-policy-amendment.v1",
+  "policyId": "lts-contribution-scoring-automated",
+  "policyRevision": "1.4.0-automated-shadow.1-proposed",
+  "predecessorPolicyDigest": "0d909791c184caad1d6da006a6be5213baac4823ff1d346d279f96dcf815aea0",
+  "mode": "local-shadow-only",
+  "issuanceEnabled": false,
+  "historicalSettlement": false,
+  "scale": 100,
+  "bands": {
+    "limited": 50,
+    "substantive": 300,
+    "material": 1000,
+    "major": 2000,
+    "exceptional": null
+  },
+  "amendment": {
+    "ruleId": "C07-first-local-blocker-discharge-v1",
+    "category": "C07",
+    "crosswalk": ["C07", "C02"],
+    "purpose": "mathematical-transfer",
+    "qualifiedBaseline": "independent-registered-open-blocker",
+    "qualifiedOutcome": "first-verified-local-discharge",
+    "band": "limited",
+    "exclusions": ["unrecorded-baseline", "previous-resolution", "root-solution", "scope-conflict", "same-account-implementation", "unequal-or-incomplete-ownership"],
+    "allocation": "sole or authenticated complete equal ownership, canonical beneficiary order for minor-unit remainder",
+    "accounting": "exact digest plus same-purpose writer coverage, no issuer can set band, amount or allocations",
+    "higherBands": "pending calibration",
+    "exceptionalRule": null
+  }
+}

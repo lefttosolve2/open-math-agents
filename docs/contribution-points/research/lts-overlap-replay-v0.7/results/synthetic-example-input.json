@@ -1,0 +1,234 @@
+{
+  "credit_inventory": [
+    {
+      "id": "legacy:1",
+      "scope": "lemma",
+      "stores": [
+        "pg",
+        "kv"
+      ]
+    }
+  ],
+  "credit_sources": [
+    {
+      "complete": true,
+      "cut": "fixture-cut",
+      "rows": [
+        {
+          "amount": 275,
+          "id": "legacy:1",
+          "owner": "person:prior",
+          "purpose": "distinct",
+          "scope": "lemma",
+          "state": "outstanding"
+        }
+      ],
+      "store": "pg"
+    },
+    {
+      "complete": true,
+      "cut": "fixture-cut",
+      "rows": [
+        {
+          "amount": 275,
+          "id": "legacy:1",
+          "owner": "person:prior",
+          "purpose": "distinct",
+          "scope": "lemma",
+          "state": "outstanding"
+        }
+      ],
+      "store": "kv"
+    }
+  ],
+  "cut": "fixture-cut",
+  "events": [
+    {
+      "alias": "lemma",
+      "beneficiaries": [
+        "person:alice",
+        "person:bob"
+      ],
+      "category": "A04",
+      "disposition": "verified",
+      "id": "lemma-original",
+      "new": null,
+      "old": null,
+      "ordinal": 1,
+      "polarity": "effect",
+      "receipt": "receipt:lemma-original",
+      "work": "work:lemma-original"
+    },
+    {
+      "alias": "lemma-alias",
+      "beneficiaries": [
+        "person:alice",
+        "person:bob"
+      ],
+      "category": "C02",
+      "disposition": "verified",
+      "id": "lemma-refile",
+      "new": null,
+      "old": null,
+      "ordinal": 1,
+      "polarity": "effect",
+      "receipt": "receipt:lemma-refile",
+      "work": "work:lemma-original"
+    },
+    {
+      "alias": "lemma-alias",
+      "beneficiaries": [
+        "person:carol"
+      ],
+      "category": "C02",
+      "disposition": "verified",
+      "id": "redundant-placement",
+      "new": null,
+      "old": null,
+      "ordinal": 2,
+      "polarity": "effect",
+      "receipt": "receipt:redundant-placement",
+      "work": "work:redundant-placement"
+    },
+    {
+      "alias": "transfer",
+      "beneficiaries": [
+        "person:carol"
+      ],
+      "category": "C07",
+      "disposition": "verified",
+      "id": "actual-use",
+      "new": null,
+      "old": null,
+      "ordinal": 3,
+      "polarity": "effect",
+      "receipt": "receipt:actual-use",
+      "work": "work:actual-use"
+    },
+    {
+      "alias": "shortening",
+      "beneficiaries": [
+        "person:alice"
+      ],
+      "category": "E01",
+      "disposition": "verified",
+      "id": "shorten-1",
+      "new": 800,
+      "old": 1000,
+      "ordinal": 4,
+      "polarity": null,
+      "receipt": "receipt:shorten-1",
+      "work": "work:shorten-1"
+    },
+    {
+      "alias": "shortening",
+      "beneficiaries": [
+        "person:bob"
+      ],
+      "category": "E01",
+      "disposition": "verified",
+      "id": "shorten-2",
+      "new": 600,
+      "old": 800,
+      "ordinal": 5,
+      "polarity": null,
+      "receipt": "receipt:shorten-2",
+      "work": "work:shorten-2"
+    }
+  ],
+  "mode": "synthetic-fixture-v07",
+  "possible_overlap": [],
+  "scopes": [
+    {
+      "aliases": [
+        "lemma",
+        "lemma-alias"
+      ],
+      "benefit_key": "benefit:lemma",
+      "categories": [
+        "A04",
+        "C02"
+      ],
+      "deps": [],
+      "gates": {
+        "benefit_verified": true,
+        "checked_artifact": true,
+        "comparison_complete": true,
+        "effect_registry_complete": true,
+        "history_complete": true,
+        "legacy_coverage_complete": true,
+        "order_complete": true,
+        "ownership_complete": true
+      },
+      "id": "lemma",
+      "kind": "outcome",
+      "opening": {
+        "covered": false,
+        "polarity": null,
+        "rate": 1000
+      },
+      "problem": "problem-X"
+    },
+    {
+      "aliases": [
+        "transfer"
+      ],
+      "benefit_key": "benefit:transfer",
+      "categories": [
+        "C07"
+      ],
+      "deps": [
+        {
+          "scope": "lemma",
+          "work": "work:lemma-original"
+        }
+      ],
+      "gates": {
+        "benefit_verified": true,
+        "checked_artifact": true,
+        "comparison_complete": true,
+        "effect_registry_complete": true,
+        "history_complete": true,
+        "legacy_coverage_complete": true,
+        "order_complete": true,
+        "ownership_complete": true
+      },
+      "id": "transfer",
+      "kind": "outcome",
+      "opening": {
+        "covered": false,
+        "polarity": null,
+        "rate": 300
+      },
+      "problem": "problem-X"
+    },
+    {
+      "aliases": [
+        "shortening"
+      ],
+      "benefit_key": "benefit:shortening",
+      "categories": [
+        "E01"
+      ],
+      "deps": [],
+      "gates": {
+        "benefit_verified": true,
+        "checked_artifact": true,
+        "comparison_complete": true,
+        "effect_registry_complete": true,
+        "history_complete": true,
+        "legacy_coverage_complete": true,
+        "order_complete": true,
+        "ownership_complete": true
+      },
+      "id": "shortening",
+      "kind": "length",
+      "opening": {
+        "anchor": 1000,
+        "best": 1000,
+        "incumbent": 1000
+      },
+      "problem": "problem-X"
+    }
+  ]
+}

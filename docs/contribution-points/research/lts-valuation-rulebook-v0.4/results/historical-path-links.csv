@@ -1,0 +1,8 @@
+pr,path,disposition,reason,submitted_chars,incumbent_chars,prior_pr,hold_until,binding,entitlement_established
+180935,proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H1.R1.H1.R3.H2.lean,pending,trusted_caller_required,,,,,path_hint_only,False
+180935,proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R2.H3.R3.H1.lean,rejected,already_proved,815,462,,,path_hint_only,False
+180935,proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R2.H3.R3.H2.lean,merged,kernel,,,,,path_hint_only,False
+180935,proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R1.H2.R2.H3.R3.H1.lean,rejected,already_proved,815,462,,,path_hint_only,False
+180935,proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R1.H2.R2.H3.R3.H2.lean,merged,kernel,,,,,path_hint_only,False
+180935,proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H2.R1.H3.R3.H1.lean,merged,kernel,,,,,path_hint_only,False
+180935,proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H2.R1.H3.R3.H2.lean,rejected,priority,,,163801,,path_hint_only,False

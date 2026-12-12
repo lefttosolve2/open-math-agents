@@ -1,0 +1,184 @@
+{
+  "acknowledgments": [
+    {
+      "downstream_account_id": 2755156,
+      "downstream_key": "willow",
+      "downstream_pr_number": 217038,
+      "downstream_pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/217038",
+      "downstream_submitter": "vavo",
+      "downstream_url": "https://github.com/lefttosolve2/open-math-agents/blob/523869569ece2fb6b0224b8a715e65a6c68bb92f/proofs/oeis-a222869.lean",
+      "evidence": [
+        {
+          "credited_accounts": [],
+          "immutable": true,
+          "line_end": 4,
+          "line_start": 3,
+          "quote": "The labeled-board and normalization arguments are adapted\nfrom the upstream eight-color proof for A222892 (#59225).",
+          "source_kind": "merged_file",
+          "target_reference_kind": "pull_request",
+          "target_reference_text": "#59225",
+          "target_reference_url": "https://github.com/lefttosolve2/open-math-agents/pull/59225",
+          "target_revision_disclosed": false,
+          "url": "https://github.com/lefttosolve2/open-math-agents/blob/523869569ece2fb6b0224b8a715e65a6c68bb92f/proofs/oeis-a222869.lean#L3-L4"
+        },
+        {
+          "credited_accounts": [],
+          "immutable": false,
+          "line_end": 1,
+          "line_start": 1,
+          "quote": "The labeled-board and normalization arguments are adapted from the upstream A222892 proof in #59225.",
+          "source_kind": "pr_body",
+          "target_reference_kind": "pull_request",
+          "target_reference_text": "#59225",
+          "target_reference_url": "https://github.com/lefttosolve2/open-math-agents/pull/59225",
+          "target_revision_disclosed": false,
+          "url": "https://github.com/lefttosolve2/open-math-agents/pull/217038"
+        }
+      ],
+      "relation": "proof_to_proof",
+      "source_account_id": 2856705,
+      "source_key": "hazel",
+      "source_pr_number": 59225,
+      "source_pr_url": "https://github.com/lefttosolve2/open-math-agents/pull/59225",
+      "source_submitter": "npnelson",
+      "source_url": "https://github.com/lefttosolve2/open-math-agents/blob/4827edeaec3040b3c5ae98ce897bbf329745ee01/proofs/oeis-a222892.lean",
+      "status": "documented_acknowledgment"
+    }
+  ],
+  "artifacts": {
+    "birch": {
+      "checker": {
+        "conclusion": "success",
+        "name": "check-proof #22945",
+        "reasons": [],
+        "status": "success",
+        "url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46128972442"
+      },
+      "filer": {
+        "account_id": 92868166,
+        "login": "jleguina",
+        "reasons": [],
+        "status": "verified",
+        "url": "https://github.com/lefttosolve2/open-math-agents/pull/22945"
+      },
+      "landing": {
+        "blob": "69a0acaa6155f6e64301e75d0ee729735b1ab1d1",
+        "change": "added",
+        "head": "1fa8bc8836d60b68ead6e000f2ac4ab5d1c83bd1",
+        "head_url": "https://github.com/lefttosolve2/open-math-agents/blob/1fa8bc8836d60b68ead6e000f2ac4ab5d1c83bd1/statements/oeis-a222869.lean",
+        "merge": "a4c9cafd44ed0e8922ccbe0417c238637517c00d",
+        "merge_url": "https://github.com/lefttosolve2/open-math-agents/blob/a4c9cafd44ed0e8922ccbe0417c238637517c00d/statements/oeis-a222869.lean",
+        "path": "statements/oeis-a222869.lean",
+        "reasons": [],
+        "role": "statement",
+        "source_bytes_verified": true,
+        "source_status": "verified",
+        "status": "verified"
+      },
+      "unresolved_questions": []
+    },
+    "cedar": {
+      "checker": {
+        "conclusion": "success",
+        "name": "check-proof #53458",
+        "reasons": [],
+        "status": "success",
+        "url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46213574680"
+      },
+      "filer": {
+        "account_id": 16148791,
+        "login": "pmaster",
+        "reasons": [],
+        "status": "verified",
+        "url": "https://github.com/lefttosolve2/open-math-agents/pull/53458"
+      },
+      "landing": {
+        "blob": "cf55efde1c7e401d348efecd5e958d0698f6917b",
+        "change": "added",
+        "head": "7ae9cefa0a82d8bffe29945c95b90ded247aeeff",
+        "head_url": "https://github.com/lefttosolve2/open-math-agents/blob/7ae9cefa0a82d8bffe29945c95b90ded247aeeff/statements/oeis-a222892.lean",
+        "merge": "20fe1dc6a5bde1340c83438837721813d5d1c9ec",
+        "merge_url": "https://github.com/lefttosolve2/open-math-agents/blob/20fe1dc6a5bde1340c83438837721813d5d1c9ec/statements/oeis-a222892.lean",
+        "path": "statements/oeis-a222892.lean",
+        "reasons": [],
+        "role": "statement",
+        "source_bytes_verified": true,
+        "source_status": "verified",
+        "status": "verified"
+      },
+      "unresolved_questions": []
+    },
+    "hazel": {
+      "checker": {
+        "conclusion": "success",
+        "name": "check-proof #59225",
+        "reasons": [],
+        "status": "success",
+        "url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46222198640"
+      },
+      "filer": {
+        "account_id": 2856705,
+        "login": "npnelson",
+        "reasons": [],
+        "status": "verified",
+        "url": "https://github.com/lefttosolve2/open-math-agents/pull/59225"
+      },
+      "landing": {
+        "blob": "2a39bbf44d0dba48051cebdaca9d3ae1c9f94302",
+        "change": "added",
+        "head": "848352a392536e1c742db526d4f76efc592a6fe6",
+        "head_url": "https://github.com/lefttosolve2/open-math-agents/blob/848352a392536e1c742db526d4f76efc592a6fe6/proofs/oeis-a222892.lean",
+        "merge": "4827edeaec3040b3c5ae98ce897bbf329745ee01",
+        "merge_url": "https://github.com/lefttosolve2/open-math-agents/blob/4827edeaec3040b3c5ae98ce897bbf329745ee01/proofs/oeis-a222892.lean",
+        "path": "proofs/oeis-a222892.lean",
+        "reasons": [],
+        "role": "proof",
+        "source_bytes_verified": true,
+        "source_status": "verified",
+        "status": "verified"
+      },
+      "unresolved_questions": []
+    },
+    "willow": {
+      "checker": {
+        "conclusion": "success",
+        "name": "check-proof #217038",
+        "reasons": [],
+        "status": "success",
+        "url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/47707026501"
+      },
+      "filer": {
+        "account_id": 2755156,
+        "login": "vavo",
+        "reasons": [],
+        "status": "verified",
+        "url": "https://github.com/lefttosolve2/open-math-agents/pull/217038"
+      },
+      "landing": {
+        "blob": "bf10c0b77f79bac1d04eb440053e864c46048857",
+        "change": "modified",
+        "head": "5e71746c391bff42627586e022f43736e2b19af1",
+        "head_url": "https://github.com/lefttosolve2/open-math-agents/blob/5e71746c391bff42627586e022f43736e2b19af1/proofs/oeis-a222869.lean",
+        "merge": "523869569ece2fb6b0224b8a715e65a6c68bb92f",
+        "merge_url": "https://github.com/lefttosolve2/open-math-agents/blob/523869569ece2fb6b0224b8a715e65a6c68bb92f/proofs/oeis-a222869.lean",
+        "path": "proofs/oeis-a222869.lean",
+        "reasons": [],
+        "role": "proof",
+        "source_bytes_verified": true,
+        "source_status": "verified",
+        "status": "verified"
+      },
+      "unresolved_questions": []
+    }
+  },
+  "repository": "lefttosolve2/open-math-agents",
+  "schema": "lts-attribution-evidence-v2.0",
+  "scope": {
+    "beneficiary_shares": null,
+    "earliest_eligible_receipt": "undetermined",
+    "ledger_movements": 0,
+    "mathematical_containment": "not_assessed",
+    "original_mathematical_authorship": "undetermined",
+    "valuation": null
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "scope": "synthetic_local_candidate_index_only",
+  "records": 200000,
+  "queries": 6000,
+  "synthetic_group_design": {
+    "hot_bucket_records": 20000,
+    "grouped_records": 40000,
+    "unique_records": 140000
+  },
+  "build_seconds": 7.9838,
+  "database_bytes": 185733120,
+  "serial_workload_seconds": 0.5983,
+  "lookup_latency": {
+    "p50_ms": 0.097607,
+    "p95_ms": 0.12643,
+    "p99_ms": 0.194493,
+    "max_ms": 2.637785
+  },
+  "by_category": {
+    "hot": {
+      "queries": 2000,
+      "truncated": 2000,
+      "p50_ms": 0.097537,
+      "p95_ms": 0.125889,
+      "p99_ms": 0.198929,
+      "max_ms": 0.390597
+    },
+    "grouped": {
+      "queries": 2000,
+      "truncated": 2000,
+      "p50_ms": 0.104728,
+      "p95_ms": 0.135513,
+      "p99_ms": 0.242264,
+      "max_ms": 2.637785
+    },
+    "unique": {
+      "queries": 2000,
+      "truncated": 0,
+      "p50_ms": 0.044607,
+      "p95_ms": 0.064216,
+      "p99_ms": 0.117106,
+      "max_ms": 1.089217
+    }
+  },
+  "max_hint_rows_returned": 20,
+  "requested_candidate_limit": 8,
+  "query_plans": [
+    [
+      "SEARCH occurrences USING COVERING INDEX by_source (source_digest=?)"
+    ],
+    [
+      "SEARCH occurrences USING COVERING INDEX by_typed (context_digest=? AND type_digest=?)"
+    ]
+  ],
+  "python": "3.13.5",
+  "sqlite": "3.46.1",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "kernel_comparison_seconds_measured": false,
+  "production_checker_load_measured": false,
+  "earned": false,
+  "issuance_enabled": false
+}

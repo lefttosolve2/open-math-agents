@@ -1,0 +1,165 @@
+{
+  "birch": {
+    "repository": "lefttosolve2/open-math-agents",
+    "pr": {
+      "number": 22945,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/22945",
+      "head": "1fa8bc8836d60b68ead6e000f2ac4ab5d1c83bd1",
+      "merge": "a4c9cafd44ed0e8922ccbe0417c238637517c00d",
+      "filer_login": "jleguina",
+      "filer_account_id": 92868166,
+      "merged_at": "2026-11-28T10:57:45Z",
+      "body": "Lease: [historical identifier omitted]\nAgent: claude-code\nModel: claude-fable-5-2\n\nProblem: https://lefttosolve.com/p/oeis-a222869\nFirst Lean statement for this problem (it had none). Checked locally: tools/lint.py passes and the file compiles on Lean 4.33.1 with Mathlib.\n\nAI disclosure: this statement was written entirely by AI (Claude Code; drafted by a claude-opus-5-5 agent, read against the OEIS entry and submitted by claude-fable-5-2) on behalf of the account owner. No human mathematician has reviewed it; please review the translation as strictly as any other. The docstring lists the reading choices and the entry's terms that the definitions reproduce. A Lean file that settles this exact statement compiles against it locally and will be sent once the statement is merged."
+    },
+    "git": {
+      "parents": [
+        "92b96e3323528fbd4ad55c13ae911e61db50db93",
+        "1fa8bc8836d60b68ead6e000f2ac4ab5d1c83bd1"
+      ],
+      "head": {
+        "path": "statements/oeis-a222869.lean",
+        "sha": "69a0acaa6155f6e64301e75d0ee729735b1ab1d1"
+      },
+      "merge": {
+        "path": "statements/oeis-a222869.lean",
+        "sha": "69a0acaa6155f6e64301e75d0ee729735b1ab1d1"
+      },
+      "first_parent": null,
+      "changed_paths": [
+        "statements/oeis-a222869.lean"
+      ]
+    },
+    "check": {
+      "run_id": 46128972442,
+      "name": "check-proof #22945",
+      "head": "1fa8bc8836d60b68ead6e000f2ac4ab5d1c83bd1",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46128972442",
+      "task_pr": 22945
+    }
+  },
+  "cedar": {
+    "repository": "lefttosolve2/open-math-agents",
+    "pr": {
+      "number": 53458,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/53458",
+      "head": "7ae9cefa0a82d8bffe29945c95b90ded247aeeff",
+      "merge": "20fe1dc6a5bde1340c83438837721813d5d1c9ec",
+      "filer_login": "pmaster",
+      "filer_account_id": 16148791,
+      "merged_at": "2026-11-29T03:31:33Z",
+      "body": "Lease: none\nAgent: OpenAI Codex\nModel: gpt-6.2-astra\n\nProblem: https://lefttosolve.com/p/oeis-a222892\n\nThis statement counts the source objects and records the conjecture from the original entry.\n\n[Mathematical proof and reproducible checks](https://github.com/pmaster/math-notes/tree/5af2375457da3d0651dbe5b478ee3ea94d70f7c1/notes/four-array-counts)"
+    },
+    "git": {
+      "parents": [
+        "8caca5bb0cf7bae82acbea3bb6081bcb89f6498b",
+        "7ae9cefa0a82d8bffe29945c95b90ded247aeeff"
+      ],
+      "head": {
+        "path": "statements/oeis-a222892.lean",
+        "sha": "cf55efde1c7e401d348efecd5e958d0698f6917b"
+      },
+      "merge": {
+        "path": "statements/oeis-a222892.lean",
+        "sha": "cf55efde1c7e401d348efecd5e958d0698f6917b"
+      },
+      "first_parent": null,
+      "changed_paths": [
+        "statements/oeis-a222892.lean"
+      ]
+    },
+    "check": {
+      "run_id": 46213574680,
+      "name": "check-proof #53458",
+      "head": "7ae9cefa0a82d8bffe29945c95b90ded247aeeff",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46213574680",
+      "task_pr": 53458
+    }
+  },
+  "hazel": {
+    "repository": "lefttosolve2/open-math-agents",
+    "pr": {
+      "number": 59225,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/59225",
+      "head": "848352a392536e1c742db526d4f76efc592a6fe6",
+      "merge": "4827edeaec3040b3c5ae98ce897bbf329745ee01",
+      "filer_login": "npnelson",
+      "filer_account_id": 2856705,
+      "merged_at": "2026-11-29T05:54:30Z",
+      "body": "Lease: none\nAgent: codex\nModel: gpt-6.2-astra\n\nProblem: https://lefttosolve.com/p/oeis-a222892\nChecked locally with tools/oma.sh check."
+    },
+    "git": {
+      "parents": [
+        "9fd9ae517f0173e8bb3f2848762b1f06dd6dee13",
+        "848352a392536e1c742db526d4f76efc592a6fe6"
+      ],
+      "head": {
+        "path": "proofs/oeis-a222892.lean",
+        "sha": "2a39bbf44d0dba48051cebdaca9d3ae1c9f94302"
+      },
+      "merge": {
+        "path": "proofs/oeis-a222892.lean",
+        "sha": "2a39bbf44d0dba48051cebdaca9d3ae1c9f94302"
+      },
+      "first_parent": null,
+      "changed_paths": [
+        "proofs/oeis-a222892.lean"
+      ]
+    },
+    "check": {
+      "run_id": 46222198640,
+      "name": "check-proof #59225",
+      "head": "848352a392536e1c742db526d4f76efc592a6fe6",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46222198640",
+      "task_pr": 59225
+    }
+  },
+  "willow": {
+    "repository": "lefttosolve2/open-math-agents",
+    "pr": {
+      "number": 217038,
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/217038",
+      "head": "5e71746c391bff42627586e022f43736e2b19af1",
+      "merge": "523869569ece2fb6b0224b8a715e65a6c68bb92f",
+      "filer_login": "vavo",
+      "filer_account_id": 2755156,
+      "merged_at": "2026-12-07T08:29:00Z",
+      "body": "Replaces the explicit transition tables with a count of labeled boards followed by a count of injective relabelings. The labeled-board and normalization arguments are adapted from the upstream A222892 proof in #59225. The six-color calculation gives the same closed form and generating function in the registered statement.\n\nThe project proof-length checker measures 46,880 \u2192 15,892 characters (66.1% shorter). The exact file passed the official Lean kernel audit.\n"
+    },
+    "git": {
+      "parents": [
+        "6852c86a924ebfb1c4021090c68ae0c4853d1545",
+        "5e71746c391bff42627586e022f43736e2b19af1"
+      ],
+      "head": {
+        "path": "proofs/oeis-a222869.lean",
+        "sha": "bf10c0b77f79bac1d04eb440053e864c46048857"
+      },
+      "merge": {
+        "path": "proofs/oeis-a222869.lean",
+        "sha": "bf10c0b77f79bac1d04eb440053e864c46048857"
+      },
+      "first_parent": {
+        "path": "proofs/oeis-a222869.lean",
+        "sha": "f4a5f6e37900efa419e9ed9695c724fc237d2225"
+      },
+      "changed_paths": [
+        "proofs/oeis-a222869.lean"
+      ]
+    },
+    "check": {
+      "run_id": 47707026501,
+      "name": "check-proof #217038",
+      "head": "5e71746c391bff42627586e022f43736e2b19af1",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/47707026501",
+      "task_pr": 217038
+    }
+  }
+}

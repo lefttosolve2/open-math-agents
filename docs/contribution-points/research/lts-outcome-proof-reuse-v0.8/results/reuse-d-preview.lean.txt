@@ -1,0 +1,13 @@
+import LTSReuseOriginalAH2_6f3504505adb
+import OMAReductions.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R3_H2_R1_H3_R3
+
+-- Original proof source: proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H1.R1.H1.R3.H2.lean
+-- Source credit as recorded: @TnzGit; PR #180935 (not sole-authorship or award evidence).
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+namespace LTSReuseQualification
+
+theorem reuse_d : _root_.OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R3_H2_R1_H3_R3.H2 := _root_.OMA.solution
+#print "LTS_REUSE_000000000000000000000000000000000000000000000000"
+#print axioms reuse_d
+end LTSReuseQualification

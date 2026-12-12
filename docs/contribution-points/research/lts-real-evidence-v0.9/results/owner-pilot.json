@@ -1,0 +1,17 @@
+{
+  "actual_authenticated_receipts": 0,
+  "actual_authoritative_partitions": 0,
+  "actual_awards": 0,
+  "actual_entitlements": 0,
+  "aggregate_hypothetical_minor": null,
+  "earned": false,
+  "entitlement_minor": null,
+  "hypothetical_minor": null,
+  "issuance_enabled": false,
+  "owner_authorization_verified": false,
+  "posting_authorized": false,
+  "reason": "owner_export_not_received",
+  "semantic_admission_qualified": false,
+  "status": "OWNER_PILOT_BLOCKED",
+  "transport_manifest_validated": false
+}

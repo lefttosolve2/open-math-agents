@@ -1,0 +1,17 @@
+229	2026-12-06T15:54:02.4197590Z f95c0df801df2ecab4544185fab3d22389badd22
+328	2026-12-06T15:54:51.8683504Z Cache restored from key: lean-mnt-v1-9097e2f90e66d2f6244209cb1c07f7120d17ec53
+355	2026-12-06T15:54:53.4034731Z Cache restored from key: lean-pinned-v1-X64-9097e2f90e66d2f6244209cb1c07f7120d17ec53-e702821a04047d5455e248de7f09c94be30a6bd718db946c09aae70287937d10
+552	2026-12-06T17:33:06.9209254Z 17:33:06 proofs: 18 files on 39754bb1fbfd68e202bda95726d4392d9037c922
+553	2026-12-06T17:37:30.5914095Z 17:37:30 proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H1.R1.H1.R3.H2.lean: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound 
+554	2026-12-06T17:37:30.5977551Z 17:37:30 proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H1.R1.H1.R3.H2.lean times: wall=67.38 cpu=0.01 maxrss_mb=8 lint=0.44 lintread=0.00 prepare=0.50 stage=1.54 build=57.71 lean=7.48 audit=0.09 total=67.33
+557	2026-12-06T17:37:30.6354904Z 17:37:30 proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R2.H3.R3.H2.lean: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound 
+558	2026-12-06T17:37:30.6419137Z 17:37:30 proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R2.H3.R3.H2.lean times: wall=77.86 cpu=0.01 maxrss_mb=7 lint=0.40 lintread=0.00 prepare=0.57 stage=1.87 build=67.15 lean=8.12 audit=0.10 total=77.81
+560	2026-12-06T17:37:30.6655586Z 17:37:30 proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R1.H2.R2.H3.R3.H2.lean: accepted kernel accepted; axioms within propext, Classical.choice, Quot.sound 
+561	2026-12-06T17:37:30.6718250Z 17:37:30 proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R1.H2.R2.H3.R3.H2.lean times: wall=69.62 cpu=0.01 maxrss_mb=7 lint=0.38 lintread=0.00 prepare=0.39 stage=1.92 build=60.14 lean=7.02 audit=0.10 total=69.57
+581	2026-12-06T17:37:31.7636175Z 17:37:31 #180935 checked: it lands with the loop's next group
+585	2026-12-06T17:42:27.9022003Z 17:42:27 group of 2: 2 landed in one push (merged=1)
+594	2026-12-06T17:43:19.9188272Z **Batch #180935**: 41 files, 10 merged in 58ae90d5e50aa29a58dc8b365e9bff6d1c022175, 31 not merged.
+598	2026-12-06T17:43:19.9190203Z | `proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H1.R1.H1.R3.H2.lean` | merged, credit pending (trusted_caller_required) | kernel accepted; axioms within propext, Classical.choice, Quot.sound  |
+608	2026-12-06T17:43:19.9209619Z | `proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R2.H3.R3.H2.lean` | merged | kernel accepted; axioms within propext, Classical.choice, Quot.sound  |
+610	2026-12-06T17:43:19.9212324Z | `proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R1.H2.R2.H3.R3.H2.lean` | merged | kernel accepted; axioms within propext, Classical.choice, Quot.sound  |
+613	2026-12-06T17:43:19.9216880Z | `proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H2.R1.H3.R3.H2.lean` | rejected | an earlier open pull request from another author (#163801) is waiting with this problem: it goes first. Send this file again if that one is not merged |

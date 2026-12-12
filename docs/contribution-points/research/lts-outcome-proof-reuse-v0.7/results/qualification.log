@@ -1,0 +1,328 @@
+test_absence_not_novelty (test_outcome_index.CandidateIndexTests.test_absence_not_novelty) ... ok
+test_bad_declaration (test_outcome_index.CandidateIndexTests.test_bad_declaration) ... ok
+test_bad_path (test_outcome_index.CandidateIndexTests.test_bad_path) ... ok
+test_both_lanes_deduplicated (test_outcome_index.CandidateIndexTests.test_both_lanes_deduplicated) ... ok
+test_cross_branch_match_preserves_occurrences (test_outcome_index.CandidateIndexTests.test_cross_branch_match_preserves_occurrences) ... ok
+test_equal_source_does_not_certify (test_outcome_index.CandidateIndexTests.test_equal_source_does_not_certify) ... ok
+test_exact_limit_not_truncated (test_outcome_index.CandidateIndexTests.test_exact_limit_not_truncated) ... ok
+test_exact_replay (test_outcome_index.CandidateIndexTests.test_exact_replay) ... ok
+test_hot_bucket_capped (test_outcome_index.CandidateIndexTests.test_hot_bucket_capped) ... ok
+test_id_conflicting_metadata_rolls_back (test_outcome_index.CandidateIndexTests.test_id_conflicting_metadata_rolls_back) ... ok
+test_indexed_plan (test_outcome_index.CandidateIndexTests.test_indexed_plan) ... ok
+test_invalid_identity (test_outcome_index.CandidateIndexTests.test_invalid_identity) ... ok
+test_invalid_limit (test_outcome_index.CandidateIndexTests.test_invalid_limit) ... ok
+test_invalid_typed_hint (test_outcome_index.CandidateIndexTests.test_invalid_typed_hint) ... ok
+test_new_blob_is_separate_occurrence (test_outcome_index.CandidateIndexTests.test_new_blob_is_separate_occurrence) ... ok
+test_overlapping_lanes_truncation (test_outcome_index.CandidateIndexTests.test_overlapping_lanes_truncation) ... ok
+test_pair_queue_replay (test_outcome_index.CandidateIndexTests.test_pair_queue_replay) ... ok
+test_persistent_reopen (test_outcome_index.CandidateIndexTests.test_persistent_reopen) ... ok
+test_queue_atomicity (test_outcome_index.CandidateIndexTests.test_queue_atomicity) ... ok
+test_self_pair_rejected (test_outcome_index.CandidateIndexTests.test_self_pair_rejected) ... ok
+test_typed_hint_never_authorizes (test_outcome_index.CandidateIndexTests.test_typed_hint_never_authorizes) ... ok
+test_typed_hint_requires_context (test_outcome_index.CandidateIndexTests.test_typed_hint_requires_context) ... ok
+test_unrelated_database_not_modified (test_outcome_index.CandidateIndexTests.test_unrelated_database_not_modified) ... ok
+test_unrelated_pair_rejected (test_outcome_index.CandidateIndexTests.test_unrelated_pair_rejected) ... ok
+test_wrong_corpus_rejected (test_outcome_index.CandidateIndexTests.test_wrong_corpus_rejected) ... ok
+test_plan_bounded_duplicate_input (test_outcome_index.PlannerTests.test_plan_bounded_duplicate_input) ... ok
+test_plan_deduplicates_lanes (test_outcome_index.PlannerTests.test_plan_deduplicates_lanes) ... ok
+test_plan_duplicate_input_exact (test_outcome_index.PlannerTests.test_plan_duplicate_input_exact) ... ok
+test_plan_input_order_invariant (test_outcome_index.PlannerTests.test_plan_input_order_invariant) ... ok
+test_plan_mixed_corpus_rejected (test_outcome_index.PlannerTests.test_plan_mixed_corpus_rejected) ... ok
+test_plan_rejects_conflicting_inputs (test_outcome_index.PlannerTests.test_plan_rejects_conflicting_inputs) ... ok
+test_star_not_all_pairs (test_outcome_index.PlannerTests.test_star_not_all_pairs) ... ok
+test_unmatched_no_jobs (test_outcome_index.PlannerTests.test_unmatched_no_jobs) ... ok
+test_h4_not_asserted (test_outcome_index.RealPilotTests.test_h4_not_asserted) ... ok
+test_manifest_tamper (test_outcome_index.RealPilotTests.test_manifest_tamper) ... ok
+test_real_group_counts (test_outcome_index.RealPilotTests.test_real_group_counts) ... ok
+test_real_pilot_replay (test_outcome_index.RealPilotTests.test_real_pilot_replay) ... ok
+test_six_source_hashes (test_outcome_index.RealPilotTests.test_six_source_hashes) ... ok
+test_source_tamper (test_outcome_index.RealPilotTests.test_source_tamper) ... ok
+test_witness_plan (test_outcome_index.RealPilotTests.test_witness_plan) ... ok
+test_all_256_pairs_two_atom_truth_tables (test_outcome_index.RelationTests.test_all_256_pairs_two_atom_truth_tables) ... /tmp/lts-registry-tests-vmyilsa3/lts-valuation-rulebook-v0.4/bounded_relation.py:18: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fce3846f790>
+  def walk(e,depth):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_bound_atoms (test_outcome_index.RelationTests.test_bound_atoms) ... ok
+test_bound_depth (test_outcome_index.RelationTests.test_bound_depth) ... ok
+test_bound_nodes (test_outcome_index.RelationTests.test_bound_nodes) ... ok
+test_commutativity (test_outcome_index.RelationTests.test_commutativity) ... ok
+test_complement_not_equivalence (test_outcome_index.RelationTests.test_complement_not_equivalence) ... ok
+test_counterexamples (test_outcome_index.RelationTests.test_counterexamples) ... ok
+test_cyclic_formula_rejected (test_outcome_index.RelationTests.test_cyclic_formula_rejected) ... ok
+test_de_morgan (test_outcome_index.RelationTests.test_de_morgan) ... ok
+test_direction (test_outcome_index.RelationTests.test_direction) ... ok
+test_no_production_certificate (test_outcome_index.RelationTests.test_no_production_certificate) ... ok
+test_reject_opaque_attestation (test_outcome_index.RelationTests.test_reject_opaque_attestation) ... ok
+test_reject_unsupported_formula (test_outcome_index.RelationTests.test_reject_unsupported_formula) ... ok
+test_reverse_direction (test_outcome_index.RelationTests.test_reverse_direction) ... ok
+test_tautology_not_economic_equivalence (test_outcome_index.RelationTests.test_tautology_not_economic_equivalence) ... ok
+test_unrelated (test_outcome_index.RelationTests.test_unrelated) ... ok
+
+----------------------------------------------------------------------
+Ran 56 tests in 0.126s
+
+OK
+test_both_spellings_not_exact_single_axiom (test_equivalence.AxiomDisplayRegressionTests.test_both_spellings_not_exact_single_axiom) ... ok
+test_extra_forbidden_axiom_not_the_control (test_equivalence.AxiomDisplayRegressionTests.test_extra_forbidden_axiom_not_the_control) ... ok
+test_namespace_relative_negative_control (test_equivalence.AxiomDisplayRegressionTests.test_namespace_relative_negative_control) ... ok
+test_other_namespace_not_the_control (test_equivalence.AxiomDisplayRegressionTests.test_other_namespace_not_the_control) ... ok
+test_qualified_forbidden_in_real_witness (test_equivalence.AxiomDisplayRegressionTests.test_qualified_forbidden_in_real_witness) ... ok
+test_relative_name_wrong_marker_rejected (test_equivalence.AxiomDisplayRegressionTests.test_relative_name_wrong_marker_rejected) ... ok
+test_relative_name_wrong_theorem_rejected (test_equivalence.AxiomDisplayRegressionTests.test_relative_name_wrong_theorem_rejected) ... ok
+test_unqualified_forbidden_in_real_witness (test_equivalence.AxiomDisplayRegressionTests.test_unqualified_forbidden_in_real_witness) ... ok
+test_additional_error_not_negative_success (test_equivalence.ParserTests.test_additional_error_not_negative_success) ... ok
+test_duplicate_audit (test_equivalence.ParserTests.test_duplicate_audit) ... ok
+test_duplicate_axiom (test_equivalence.ParserTests.test_duplicate_axiom) ... ok
+test_duplicate_marker (test_equivalence.ParserTests.test_duplicate_marker) ... ok
+test_exact_type_mismatch (test_equivalence.ParserTests.test_exact_type_mismatch) ... ok
+test_excessive_output (test_equivalence.ParserTests.test_excessive_output) ... ok
+test_invalid_axiom_name (test_equivalence.ParserTests.test_invalid_axiom_name) ... ok
+test_malformed_json (test_equivalence.ParserTests.test_malformed_json) ... ok
+test_missing_forbidden_axiom_control_rejected (test_equivalence.ParserTests.test_missing_forbidden_axiom_control_rejected) ... ok
+test_missing_marker (test_equivalence.ParserTests.test_missing_marker) ... ok
+test_missing_module_not_negative_success (test_equivalence.ParserTests.test_missing_module_not_negative_success) ... ok
+test_negative_axiom_control (test_equivalence.ParserTests.test_negative_axiom_control) ... ok
+test_non_utf8 (test_equivalence.ParserTests.test_non_utf8) ... ok
+test_nonposting (test_equivalence.ParserTests.test_nonposting) ... ok
+test_nonzero_exit (test_equivalence.ParserTests.test_nonzero_exit) ... ok
+test_positive_allowed_axioms (test_equivalence.ParserTests.test_positive_allowed_axioms) ... ok
+test_positive_no_axioms (test_equivalence.ParserTests.test_positive_no_axioms) ... ok
+test_reversed_output (test_equivalence.ParserTests.test_reversed_output) ... ok
+test_timeout_not_success (test_equivalence.ParserTests.test_timeout_not_success) ... ok
+test_unauthorized_axiom_rejects (test_equivalence.ParserTests.test_unauthorized_axiom_rejects) ... ok
+test_unrelated_report_not_authority (test_equivalence.ParserTests.test_unrelated_report_not_authority) ... ok
+test_wrong_audit_caption (test_equivalence.ParserTests.test_wrong_audit_caption) ... ok
+test_wrong_audit_position (test_equivalence.ParserTests.test_wrong_audit_position) ... ok
+test_wrong_file_not_negative_success (test_equivalence.ParserTests.test_wrong_file_not_negative_success) ... ok
+test_wrong_line_not_negative_success (test_equivalence.ParserTests.test_wrong_line_not_negative_success) ... ok
+test_wrong_marker_file (test_equivalence.ParserTests.test_wrong_marker_file) ... ok
+test_wrong_marker_position (test_equivalence.ParserTests.test_wrong_marker_position) ... ok
+test_wrong_marker_severity (test_equivalence.ParserTests.test_wrong_marker_severity) ... ok
+test_wrong_negative_axiom_control_rejected (test_equivalence.ParserTests.test_wrong_negative_axiom_control_rejected) ... ok
+test_wrong_theorem (test_equivalence.ParserTests.test_wrong_theorem) ... ok
+test_zero_exit_not_negative_success (test_equivalence.ParserTests.test_zero_exit_not_negative_success) ... ok
+test_zero_exit_with_error (test_equivalence.ParserTests.test_zero_exit_with_error) ... ok
+test_baseline_archive_and_real_census (test_equivalence.PlanTests.test_baseline_archive_and_real_census) ... ok
+test_baseline_mutated_plan_rejected (test_equivalence.PlanTests.test_baseline_mutated_plan_rejected) ... ok
+test_baseline_mutated_source_rejected (test_equivalence.PlanTests.test_baseline_mutated_source_rejected) ... ok
+test_exact_nine_real_edges (test_equivalence.PlanTests.test_exact_nine_real_edges) ... ok
+test_fixed_plan_has_ten_controls (test_equivalence.PlanTests.test_fixed_plan_has_ten_controls) ... ok
+test_git_blob_exact_bytes (test_equivalence.PlanTests.test_git_blob_exact_bytes) ... ok
+test_modified_case_cannot_generate_witness (test_equivalence.PlanTests.test_modified_case_cannot_generate_witness) ... ok
+test_real_witness_uses_exact_eq_refl_and_root_names (test_equivalence.PlanTests.test_real_witness_uses_exact_eq_refl_and_root_names) ... ok
+test_unknown_nonce_rejected (test_equivalence.PlanTests.test_unknown_nonce_rejected) ... ok
+test_disposable_git_stage_uses_frozen_objects_without_mutating_original (test_equivalence.RunnerTests.test_disposable_git_stage_uses_frozen_objects_without_mutating_original) ... ok
+test_duplicate_summary (test_equivalence.RunnerTests.test_duplicate_summary) ... ok
+test_environment_no_credentials_or_lean_path (test_equivalence.RunnerTests.test_environment_no_credentials_or_lean_path) ... ok
+test_exact_package_manifest_and_mutation (test_equivalence.RunnerTests.test_exact_package_manifest_and_mutation) ... ok
+test_external_symlink_rejected (test_equivalence.RunnerTests.test_external_symlink_rejected) ... ok
+test_internal_symlink (test_equivalence.RunnerTests.test_internal_symlink) ... ok
+test_libraries_match_frozen_checker_options (test_equivalence.RunnerTests.test_libraries_match_frozen_checker_options) ... ok
+test_log_capture_and_timeout (test_equivalence.RunnerTests.test_log_capture_and_timeout) ... ok
+test_manifest_duplicate_rejected (test_equivalence.RunnerTests.test_manifest_duplicate_rejected) ... ok
+test_manifest_git_pins (test_equivalence.RunnerTests.test_manifest_git_pins) ... ok
+test_manifest_invalid_dependency_record_rejected (test_equivalence.RunnerTests.test_manifest_invalid_dependency_record_rejected) ... ok
+test_manifest_local_path_unsupported (test_equivalence.RunnerTests.test_manifest_local_path_unsupported) ... ok
+test_manifest_not_object_rejected (test_equivalence.RunnerTests.test_manifest_not_object_rejected) ... ok
+test_manifest_unpinned_rejected (test_equivalence.RunnerTests.test_manifest_unpinned_rejected) ... ok
+test_nonzero_count_not_success (test_equivalence.RunnerTests.test_nonzero_count_not_success) ... ok
+test_pinned_toolchain (test_equivalence.RunnerTests.test_pinned_toolchain) ... ok
+test_private_project_archive_and_dependency_copy (test_equivalence.RunnerTests.test_private_project_archive_and_dependency_copy) ... ok
+test_sandbox_rule_path_and_network (test_equivalence.RunnerTests.test_sandbox_rule_path_and_network) ... ok
+test_skip_not_success (test_equivalence.RunnerTests.test_skip_not_success) ... ok
+test_strict_test_count (test_equivalence.RunnerTests.test_strict_test_count) ... ok
+test_unpinned_toolchain (test_equivalence.RunnerTests.test_unpinned_toolchain) ... ok
+test_wrong_count (test_equivalence.RunnerTests.test_wrong_count) ... ok
+test_all_groups_only_on_nine_edges (test_equivalence.SummaryTests.test_all_groups_only_on_nine_edges) ... ok
+test_duplicate_edge_rejected (test_equivalence.SummaryTests.test_duplicate_edge_rejected) ... ok
+test_failed_control_blocks (test_equivalence.SummaryTests.test_failed_control_blocks) ... ok
+test_missing_edge_rejected (test_equivalence.SummaryTests.test_missing_edge_rejected) ... ok
+test_partial_group_does_not_close (test_equivalence.SummaryTests.test_partial_group_does_not_close) ... ok
+test_wrong_passing_status_rejected (test_equivalence.SummaryTests.test_wrong_passing_status_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 77 tests in 0.241s
+
+OK
+test_actual_summary_parsed (test_registry.EvidenceTests.test_actual_summary_parsed) ... ok
+test_bad_axiom_resealed (test_registry.EvidenceTests.test_bad_axiom_resealed) ... ok
+test_blocked (test_registry.EvidenceTests.test_blocked) ... ok
+test_build_timeout (test_registry.EvidenceTests.test_build_timeout) ... ok
+test_changed_checkout (test_registry.EvidenceTests.test_changed_checkout) ... ok
+test_corrected_run (test_registry.EvidenceTests.test_corrected_run) ... ok
+test_duplicate_json_resealed (test_registry.EvidenceTests.test_duplicate_json_resealed) ... ok
+test_excessive_size (test_registry.EvidenceTests.test_excessive_size) ... ok
+test_false_integer (test_registry.EvidenceTests.test_false_integer) ... ok
+test_fifo_capture (test_registry.EvidenceTests.test_fifo_capture) ... ok
+test_forged_earned (test_registry.EvidenceTests.test_forged_earned) ... ok
+test_invalid_control_error (test_registry.EvidenceTests.test_invalid_control_error) ... ok
+test_invalid_reported_summary (test_registry.EvidenceTests.test_invalid_reported_summary) ... ok
+test_missing_case (test_registry.EvidenceTests.test_missing_case) ... ok
+test_missing_file (test_registry.EvidenceTests.test_missing_file) ... ok
+test_original_failure_reclassified (test_registry.EvidenceTests.test_original_failure_reclassified) ... ok
+test_original_full_qualified_name_pass (test_registry.EvidenceTests.test_original_full_qualified_name_pass) ... ok
+test_report_only_is_not_a_bundle (test_registry.EvidenceTests.test_report_only_is_not_a_bundle) ... ok
+test_skipped_test (test_registry.EvidenceTests.test_skipped_test) ... ok
+test_stale_partial (test_registry.EvidenceTests.test_stale_partial) ... ok
+test_stderr_changed (test_registry.EvidenceTests.test_stderr_changed) ... ok
+test_summary_cannot_elevate (test_registry.EvidenceTests.test_summary_cannot_elevate) ... ok
+test_summary_wrong_count (test_registry.EvidenceTests.test_summary_wrong_count) ... ok
+test_symlink_capture (test_registry.EvidenceTests.test_symlink_capture) ... ok
+test_wrong_classification (test_registry.EvidenceTests.test_wrong_classification) ... ok
+test_wrong_count (test_registry.EvidenceTests.test_wrong_count) ... ok
+test_wrong_endpoint (test_registry.EvidenceTests.test_wrong_endpoint) ... ok
+test_wrong_environment_digest (test_registry.EvidenceTests.test_wrong_environment_digest) ... ok
+test_wrong_protocol (test_registry.EvidenceTests.test_wrong_protocol) ... ok
+test_wrong_ref (test_registry.EvidenceTests.test_wrong_ref) ... ok
+test_wrong_repo (test_registry.EvidenceTests.test_wrong_repo) ... ok
+test_wrong_witness_resealed (test_registry.EvidenceTests.test_wrong_witness_resealed) ... ok
+test_bundle_replay (test_registry.RegistryTests.test_bundle_replay) ... <string>:2: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f4af3dc35b0>
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_candidate_lookup (test_registry.RegistryTests.test_candidate_lookup) ... ok
+test_cli_real_summary (test_registry.RegistryTests.test_cli_real_summary) ... ok
+test_empty_registry (test_registry.RegistryTests.test_empty_registry) ... ok
+test_extra_file_detected_on_read (test_registry.RegistryTests.test_extra_file_detected_on_read) ... ok
+test_failed_import_no_partial_state (test_registry.RegistryTests.test_failed_import_no_partial_state) ... ok
+test_immutable_database_rows (test_registry.RegistryTests.test_immutable_database_rows) ... ok
+test_missing_withdrawal (test_registry.RegistryTests.test_missing_withdrawal) ... ok
+test_no_proof_or_credit_authority (test_registry.RegistryTests.test_no_proof_or_credit_authority) ... ok
+test_pinned_occurrences (test_registry.RegistryTests.test_pinned_occurrences) ... ok
+test_raced_exact_import (test_registry.RegistryTests.test_raced_exact_import) ... ok
+test_real_sqlite_persistence (test_registry.RegistryTests.test_real_sqlite_persistence) ... ok
+test_real_summary_produces_zero_edges (test_registry.RegistryTests.test_real_summary_produces_zero_edges) ... ok
+test_reclassification_original_retained (test_registry.RegistryTests.test_reclassification_original_retained) ... ok
+test_replay_does_not_resurrect (test_registry.RegistryTests.test_replay_does_not_resurrect) ... ok
+test_same_environment_separate_witnesses (test_registry.RegistryTests.test_same_environment_separate_witnesses) ... ok
+test_same_result_changed_log_rejected (test_registry.RegistryTests.test_same_result_changed_log_rejected) ... ok
+test_schema_mutation_detected (test_registry.RegistryTests.test_schema_mutation_detected) ... ok
+test_scope_isolation (test_registry.RegistryTests.test_scope_isolation) ... ok
+test_sql_transaction_rollback_after_metadata (test_registry.RegistryTests.test_sql_transaction_rollback_after_metadata) ... ok
+test_summary_conflict_never_changes_edges (test_registry.RegistryTests.test_summary_conflict_never_changes_edges) ... ok
+test_summary_links_matching_original (test_registry.RegistryTests.test_summary_links_matching_original) ... ok
+test_summary_replay (test_registry.RegistryTests.test_summary_replay) ... ok
+test_unknown_h4_not_novelty (test_registry.RegistryTests.test_unknown_h4_not_novelty) ... ok
+test_unknown_occurrence (test_registry.RegistryTests.test_unknown_occurrence) ... ok
+test_unrelated_db_unchanged (test_registry.RegistryTests.test_unrelated_db_unchanged) ... ok
+test_withdraw_does_not_destroy_other_witness (test_registry.RegistryTests.test_withdraw_does_not_destroy_other_witness) ... ok
+test_withdraw_last_bundle (test_registry.RegistryTests.test_withdraw_last_bundle) ... ok
+test_withdrawal_idempotency (test_registry.RegistryTests.test_withdrawal_idempotency) ... ok
+
+----------------------------------------------------------------------
+Ran 61 tests in 2.618s
+
+OK
+{
+  "amount_minor": null,
+  "authenticity_established": false,
+  "credit_denial_authorized": false,
+  "distinct_value_established": false,
+  "earned": false,
+  "independent_kernel_execution": false,
+  "issuance_enabled": false,
+  "offline_tests": {
+    "v04": 56,
+    "v051": 77,
+    "v06": 61
+  },
+  "production_equivalence_certified": false,
+  "scoring_authorized": false,
+  "status": "PASS_OFFLINE_NONPOSTING_OUTCOME_REGISTRY",
+  "total_offline_tests": 194
+}
+test_actual_candidate_lookup (test_receipts.Receipts.test_actual_candidate_lookup) ... ok
+test_actual_evidence_reaudit (test_receipts.Receipts.test_actual_evidence_reaudit) ... ok
+test_bad_proof_signature (test_receipts.Receipts.test_bad_proof_signature) ... ok
+test_bad_relation_signature (test_receipts.Receipts.test_bad_relation_signature) ... ok
+test_body_tamper (test_receipts.Receipts.test_body_tamper) ... ok
+test_bogus_verdict_earned_flag (test_receipts.Receipts.test_bogus_verdict_earned_flag) ... ok
+test_boolean_clock (test_receipts.Receipts.test_boolean_clock) ... ok
+test_candidate_census (test_receipts.Receipts.test_candidate_census) ... ok
+test_changed_declaration (test_receipts.Receipts.test_changed_declaration) ... ok
+test_changed_head (test_receipts.Receipts.test_changed_head) ... ok
+test_changed_landing (test_receipts.Receipts.test_changed_landing) ... ok
+test_changed_pr (test_receipts.Receipts.test_changed_pr) ... ok
+test_changed_proof_bytes (test_receipts.Receipts.test_changed_proof_bytes) ... ok
+test_changed_proof_path (test_receipts.Receipts.test_changed_proof_path) ... ok
+test_changed_proof_sha (test_receipts.Receipts.test_changed_proof_sha) ... ok
+test_changed_source (test_receipts.Receipts.test_changed_source) ... ok
+test_changed_statement_blob (test_receipts.Receipts.test_changed_statement_blob) ... ok
+test_duplicate_axiom (test_receipts.Receipts.test_duplicate_axiom) ... ok
+test_duplicate_keys (test_receipts.Receipts.test_duplicate_keys) ... ok
+test_exact_replay (test_receipts.Receipts.test_exact_replay) ... ok
+test_expired_policy (test_receipts.Receipts.test_expired_policy) ... ok
+test_expired_receipt (test_receipts.Receipts.test_expired_receipt) ... ok
+test_forbidden_axiom (test_receipts.Receipts.test_forbidden_axiom) ... ok
+test_future_receipt (test_receipts.Receipts.test_future_receipt) ... ok
+test_indirect_relation_rejected (test_receipts.Receipts.test_indirect_relation_rejected) ... ok
+test_known_target_not_source (test_receipts.Receipts.test_known_target_not_source) ... ok
+test_no_extra_scoring_field (test_receipts.Receipts.test_no_extra_scoring_field) ... ok
+test_overlong_receipt (test_receipts.Receipts.test_overlong_receipt) ... ok
+test_policy_pin (test_receipts.Receipts.test_policy_pin) ... ok
+test_policy_revocation_census (test_receipts.Receipts.test_policy_revocation_census) ... ok
+test_policy_rotation_blocks_old_receipts (test_receipts.Receipts.test_policy_rotation_blocks_old_receipts) ... ok
+test_production_policy_rejected (test_receipts.Receipts.test_production_policy_rejected) ... ok
+test_production_receipt_rejected (test_receipts.Receipts.test_production_receipt_rejected) ... ok
+test_relation_kind (test_receipts.Receipts.test_relation_kind) ... ok
+test_resealed_disproof_verdict (test_receipts.Receipts.test_resealed_disproof_verdict) ... ok
+test_resealed_missing_guard (test_receipts.Receipts.test_resealed_missing_guard) ... ok
+test_resealed_rejected_verdict (test_receipts.Receipts.test_resealed_rejected_verdict) ... ok
+test_resealed_wrong_target (test_receipts.Receipts.test_resealed_wrong_target) ... ok
+test_revoked_key (test_receipts.Receipts.test_revoked_key) ... ok
+test_self_relation (test_receipts.Receipts.test_self_relation) ... ok
+test_signature_domain (test_receipts.Receipts.test_signature_domain) ... ok
+test_unbound_verdict (test_receipts.Receipts.test_unbound_verdict) ... ok
+test_unknown_environment (test_receipts.Receipts.test_unknown_environment) ... ok
+test_unknown_key (test_receipts.Receipts.test_unknown_key) ... ok
+test_unknown_source (test_receipts.Receipts.test_unknown_source) ... ok
+test_unknown_target (test_receipts.Receipts.test_unknown_target) ... ok
+test_unmatched_no_novelty (test_receipts.Receipts.test_unmatched_no_novelty) ... ok
+test_unresolved_h4 (test_receipts.Receipts.test_unresolved_h4) ... ok
+test_valid_lab_only (test_receipts.Receipts.test_valid_lab_only) ... ok
+test_withdrawn_edge (test_receipts.Receipts.test_withdrawn_edge) ... ok
+test_withdrawn_environment (test_receipts.Receipts.test_withdrawn_environment) ... ok
+test_wrong_environment (test_receipts.Receipts.test_wrong_environment) ... ok
+test_wrong_evidence (test_receipts.Receipts.test_wrong_evidence) ... ok
+test_wrong_policy_in_receipt (test_receipts.Receipts.test_wrong_policy_in_receipt) ... ok
+test_wrong_proof_declaration (test_receipts.Receipts.test_wrong_proof_declaration) ... ok
+test_wrong_ref (test_receipts.Receipts.test_wrong_ref) ... ok
+test_wrong_repo (test_receipts.Receipts.test_wrong_repo) ... ok
+test_wrong_role (test_receipts.Receipts.test_wrong_role) ... ok
+test_wrong_witness (test_receipts.Receipts.test_wrong_witness) ... ok
+
+----------------------------------------------------------------------
+Ran 59 tests in 1.016s
+
+OK
+{
+  "actual_authenticated_checker_receipts": 0,
+  "actual_awards": 0,
+  "actual_target_rechecks": 0,
+  "amount_minor": null,
+  "authenticity_established": false,
+  "credit_denial_authorized": false,
+  "database_unchanged": true,
+  "direct_local_candidates": 1,
+  "distinct_value_established": false,
+  "earned": false,
+  "exact_replay": true,
+  "independent_kernel_execution": false,
+  "issuance_enabled": false,
+  "novelty_established": false,
+  "offline_tests": {
+    "v04": 56,
+    "v051": 77,
+    "v06": 61,
+    "v07": 59
+  },
+  "production_equivalence_certified": false,
+  "production_verified_relationships": 0,
+  "proof_reuse_authorized": false,
+  "real_proof_candidates": 3,
+  "real_registry_reaudit": "PASS_ACTUAL_RETAINED_REGISTRY_REAUDIT",
+  "retained_files": 73,
+  "scoring_authorized": false,
+  "status": "PASS_OFFLINE_PROOF_REUSE_RECEIPT_CONTRACT_LAB_ONLY",
+  "submission_authorized": false,
+  "total_offline_tests": 253
+}

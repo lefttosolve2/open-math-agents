@@ -1,0 +1,248 @@
+[
+  {
+    "actual_awards": 0,
+    "after_blob": "2fbc86eaa268bc8c9910f023da2b151a347cd8e2",
+    "after_chars": 1246,
+    "before_blob": "046ed137036e4244b06d9fd10e943688260f5b15",
+    "before_chars": 7341,
+    "earned": false,
+    "entitlement_minor": null,
+    "hypothetical_minor": null,
+    "issuance_enabled": false,
+    "label": "A.H2",
+    "path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H1.R1.H1.R3.H2.lean",
+    "posting_authorized": false,
+    "pr": 180935,
+    "reduction_pct": 83.026836,
+    "removed_declarations": [
+      {
+        "consumer_evidence": null,
+        "name": "cop",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "eq_ppart_of_mem_udiv",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "fac2",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "factorization_of_mem_udiv",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "factorization_ppart",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "mem_udiv",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "mod3",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "oddcnt",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "oddcntU",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "ppart_mem_udiv",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "ppart_ne_zero",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "primeFactors_ppart",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "prod3",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "prod_eq_two_mul",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "proper_eq_erase",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "self_mem_udiv",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "sum_udiv_eq_prod",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "sum_udiv_eq_sum_proper_add",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "sum_udiv_of_isUnitaryPerfect",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      }
+    ],
+    "status": "pending"
+  },
+  {
+    "actual_awards": 0,
+    "after_blob": "b9f1b987642e246a5a2566caf31d3e3211c5af1c",
+    "after_chars": 1246,
+    "before_blob": "3fb7dcd9db71c70390da3a23dc69312fa13d0749",
+    "before_chars": 1339,
+    "earned": false,
+    "entitlement_minor": null,
+    "hypothetical_minor": null,
+    "issuance_enabled": false,
+    "label": "B.H2",
+    "path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R2.H3.R3.H2.lean",
+    "posting_authorized": false,
+    "pr": 180935,
+    "reduction_pct": 6.945482,
+    "removed_declarations": [
+      {
+        "consumer_evidence": null,
+        "name": "mod3_facts",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "three_count",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "two_pow_even_mod3",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "two_pow_odd_mod3",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      }
+    ],
+    "status": "pending"
+  },
+  {
+    "actual_awards": 0,
+    "after_blob": "c7882e6de08eafa3e956bb10fc9ee0532fc85223",
+    "after_chars": 1246,
+    "before_blob": "aaa18c4106c49ccc6f78b26bc8ee4206e42dc796",
+    "before_chars": 1339,
+    "earned": false,
+    "entitlement_minor": null,
+    "hypothetical_minor": null,
+    "issuance_enabled": false,
+    "label": "C.H2",
+    "path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R1.H2.R2.H3.R3.H2.lean",
+    "posting_authorized": false,
+    "pr": 180935,
+    "reduction_pct": 6.945482,
+    "removed_declarations": [
+      {
+        "consumer_evidence": null,
+        "name": "mod3_facts",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "three_count",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "two_pow_even_mod3",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      },
+      {
+        "consumer_evidence": null,
+        "name": "two_pow_odd_mod3",
+        "nonmaterial_evidence": null,
+        "retained_equivalence_evidence": null,
+        "status": "unresolved_functional_preservation"
+      }
+    ],
+    "status": "pending"
+  }
+]

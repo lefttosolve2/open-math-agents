@@ -1,0 +1,92 @@
+{
+  "source_blobs_matched": 4,
+  "erdos1052_relations": [
+    {
+      "hypothesis": "H1",
+      "source_text_equal": true,
+      "left_sha256": "d7524e86e36250b2146e9a3104c0676c5a11ded5a6e91af5306b46f40f22efc2",
+      "right_sha256": "d7524e86e36250b2146e9a3104c0676c5a11ded5a6e91af5306b46f40f22efc2",
+      "status": "candidate_same_proposition_needs_kernel_comparison",
+      "mathematical_equivalence_certified": false,
+      "distinct_value_established": false,
+      "amount_minor": null,
+      "earned": false
+    },
+    {
+      "hypothesis": "H2",
+      "source_text_equal": true,
+      "left_sha256": "8d7e152835a22f80864603545701b64db281a5b35de1635bfbb3d2790b556814",
+      "right_sha256": "8d7e152835a22f80864603545701b64db281a5b35de1635bfbb3d2790b556814",
+      "status": "candidate_same_proposition_needs_kernel_comparison",
+      "mathematical_equivalence_certified": false,
+      "distinct_value_established": false,
+      "amount_minor": null,
+      "earned": false
+    },
+    {
+      "hypothesis": "H3",
+      "source_text_equal": true,
+      "left_sha256": "01fa7289bfb72cb3752a414bcd8f112be596a024322443027e4627cc59e74f34",
+      "right_sha256": "01fa7289bfb72cb3752a414bcd8f112be596a024322443027e4627cc59e74f34",
+      "status": "candidate_same_proposition_needs_kernel_comparison",
+      "mathematical_equivalence_certified": false,
+      "distinct_value_established": false,
+      "amount_minor": null,
+      "earned": false
+    },
+    {
+      "hypothesis": "H4",
+      "source_text_equal": false,
+      "left_sha256": "b0c7e278ce18e35c8571e70cff3089dd7d600e3f1558c6ae51151d38b08aaa82",
+      "right_sha256": "3e1eace323617fc3b7fd96d1648a36166257d669a818336ca5ac1536fbefe8a4",
+      "status": "different_text_semantic_relationship_unresolved",
+      "mathematical_equivalence_certified": false,
+      "distinct_value_established": false,
+      "amount_minor": null,
+      "earned": false
+    }
+  ],
+  "kernel_comparison_executed": false,
+  "oeis_a389219": {
+    "partition_coefficient_identity_verified": true,
+    "conditional_integer_implication_verified": true,
+    "unconditional_or_odd_perfect_number_claim_verified": false,
+    "translation_fidelity_independently_certified": false,
+    "new_discovery_established": false
+  },
+  "h1_modular_argument": {
+    "residue_parity_certificate_verified": true,
+    "known_scope": {
+      "amount_minor": null,
+      "earned": false,
+      "issuance_enabled": false,
+      "new_coverage": [],
+      "status": "no_new_coverage_demo"
+    },
+    "hypothetical_partial_baseline": {
+      "amount_minor": null,
+      "earned": false,
+      "issuance_enabled": false,
+      "new_coverage": [
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "status": "new_registered_coverage_demo"
+    },
+    "arbitrary_partition": {
+      "amount_minor": null,
+      "earned": false,
+      "issuance_enabled": false,
+      "new_coverage": null,
+      "status": "pending_unregistered_scope"
+    }
+  },
+  "earned": false,
+  "issuance_enabled": false
+}

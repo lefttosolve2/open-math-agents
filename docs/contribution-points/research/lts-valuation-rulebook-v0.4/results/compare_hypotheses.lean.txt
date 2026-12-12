@@ -1,0 +1,56 @@
+/- Candidate witness ONLY. Not executed in this package.
+   Verify the exact frozen source and import closure first. No scoring follows.
+   H4 is not asserted equivalent or independent. -/
+import OMAReductions.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3
+import OMAReductions.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R3_H2_R2_H3_R3
+import OMAReductions.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R1_H2_R2_H3_R3
+import OMAReductions.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R3_H2_R1_H3_R3
+
+namespace LTSOutcomeIndexPilot
+
+theorem h1_a_b :
+  _root_.OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H1 =
+  _root_.OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R3_H2_R2_H3_R3.H1 := rfl
+#print axioms h1_a_b
+
+theorem h1_a_c :
+  _root_.OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H1 =
+  _root_.OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R1_H2_R2_H3_R3.H1 := rfl
+#print axioms h1_a_c
+
+theorem h1_a_d :
+  _root_.OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H1 =
+  _root_.OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R3_H2_R1_H3_R3.H1 := rfl
+#print axioms h1_a_d
+
+theorem h2_a_b :
+  _root_.OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H2 =
+  _root_.OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R3_H2_R2_H3_R3.H2 := rfl
+#print axioms h2_a_b
+
+theorem h2_a_c :
+  _root_.OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H2 =
+  _root_.OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R1_H2_R2_H3_R3.H2 := rfl
+#print axioms h2_a_c
+
+theorem h2_a_d :
+  _root_.OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H2 =
+  _root_.OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R3_H2_R1_H3_R3.H2 := rfl
+#print axioms h2_a_d
+
+theorem h3_a_b :
+  _root_.OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H3 =
+  _root_.OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R3_H2_R2_H3_R3.H3 := rfl
+#print axioms h3_a_b
+
+theorem h3_a_c :
+  _root_.OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H3 =
+  _root_.OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R1_H2_R2_H3_R3.H3 := rfl
+#print axioms h3_a_c
+
+theorem h3_a_d :
+  _root_.OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H1_R2_H1_R1_H1_R3.H3 =
+  _root_.OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R3_H2_R1_H3_R3.H3 := rfl
+#print axioms h3_a_d
+
+end LTSOutcomeIndexPilot

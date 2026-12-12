@@ -1,0 +1,65 @@
+pr	path	disposition	reason	submitted_chars	incumbent_chars	prior_pr	hold_until
+177046	proofs/Erdos92.erdos_92.variants.weak.R2.H3.lean	merged	kernel
+177010	proofs/mo-247852.lean	rejected	already_proved	8169	1461
+177010	proofs/mo-361618.lean	held	kernel				2026-12-08T17:44Z
+177010	proofs/mo-401313.lean	rejected	already_proved	5233	1280
+177010	proofs/mo-451059.lean	rejected	already_proved	9052	4088
+177010	statements/mo-247852.lean	rejected	file_contract
+177010	statements/mo-361618.lean	merged	statement_review
+177010	statements/mo-401313.lean	rejected	file_contract
+177010	statements/mo-451059.lean	rejected	file_contract
+180845	proofs/Erdos1093.erdos_1093.parts.ii.R1.H2.R2.H1.lean	held	kernel				2026-12-08T17:42Z
+180845	reductions/Erdos1093.erdos_1093.parts.ii.R1.H2.R2.lean	merged	kernel
+184759	proofs/PoincareConjecture.poincare_conjecture.variants.dimension_ge_five.R2.H2.R2.H2.lean	held	kernel				2026-12-08T17:26Z
+184759	reductions/PoincareConjecture.poincare_conjecture.variants.dimension_ge_five.R2.H2.R2.lean	merged	kernel
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H1.R1.H1.R3.H2.lean	pending	trusted_caller_required
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H2.R2.H3.R3.H2.lean	rejected	priority			121992
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H2.R3.H3.R3.H1.lean	rejected	priority			122037
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H1.R2.H3.R3.H1.lean	rejected	already_proved	815	462
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H1.R2.H3.R3.H2.lean	rejected	priority			169227
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H1.R3.H3.R3.H1.lean	rejected	priority			177270
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H1.R3.H3.R3.H2.lean	rejected	priority			177284
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R1.H3.R3.H1.lean	rejected	priority			157763
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R1.H3.R3.H2.lean	rejected	priority			157801
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R2.H3.R3.H1.lean	rejected	already_proved	815	462
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R2.H3.R3.H2.lean	merged	kernel
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R1.H2.R2.H3.R3.H1.lean	rejected	already_proved	815	462
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R1.H2.R2.H3.R3.H2.lean	merged	kernel
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H1.R3.H3.R3.H2.lean	rejected	priority			121853
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H2.R1.H3.R3.H1.lean	merged	kernel
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H2.R1.H3.R3.H2.lean	rejected	priority			163801
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H2.R3.H3.R3.H1.lean	merged	kernel
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H2.R3.H3.R3.H2.lean	merged	kernel
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R2.H1.R1.H2.R1.H3.R3.H1.lean	merged	kernel
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R2.H1.R1.H2.R1.H3.R3.H2.lean	merged	kernel
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R3.H2.R1.H1.R2.H3.R3.H2.lean	rejected	priority			120578
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R3.H2.R2.H1.R3.H3.R3.H1.lean	rejected	already_proved	815	734
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R3.H2.R2.H1.R3.H3.R3.H2.lean	merged	kernel
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R3.H2.R2.H2.R2.H3.R3.H1.lean	rejected	priority			156779
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R3.H2.R2.H2.R3.H3.R3.H2.lean	merged	kernel
+180935	proofs/Erdos1052.erdos_1052.R2.H1.R3.H2.R3.H3.R1.H2.R3.H2.lean	rejected	priority			121862
+180935	proofs/Erdos1052.erdos_1052.R2.H2.R1.H2.R1.H1.R2.H1.R2.H3.lean	rejected	priority			156905
+180935	proofs/Erdos1052.erdos_1052.R2.H2.R1.H2.R1.H1.R2.H1.R3.H2.lean	rejected	priority			157647
+180935	proofs/Erdos1052.erdos_1052.R2.H2.R1.H2.R1.H2.R3.H1.R2.H3.lean	rejected	priority			169690
+180935	proofs/Erdos1052.erdos_1052.R2.H2.R1.H2.R3.H2.R3.H2.R3.H1.lean	rejected	priority			105173
+180935	proofs/Erdos1052.erdos_1052.R2.H2.R2.H1.R3.H1.R1.H1.R3.H1.lean	rejected	priority			152950
+180935	proofs/Erdos1052.erdos_1052.R2.H2.R2.H1.R3.H1.R1.H2.R3.H1.lean	rejected	already_proved	815	811
+180935	proofs/Erdos1052.erdos_1052.R2.H2.R2.H1.R3.H2.R1.H1.R3.H1.lean	rejected	already_proved	815	811
+180935	proofs/Erdos1052.erdos_1052.R2.H2.R2.H1.R3.H2.R1.H2.R3.H1.lean	rejected	priority			155185
+180935	proofs/Erdos1052.erdos_1052.R2.H2.R2.H1.R3.H3.R3.H1.R3.H1.lean	rejected	already_proved	815	628
+180935	proofs/Erdos1052.erdos_1052.R2.H2.R2.H1.R3.H3.R3.H2.R3.H1.lean	rejected	priority			155089
+180935	proofs/Erdos1052.erdos_1052.R2.H2.R2.H2.R1.H1.R3.H1.R3.H1.lean	rejected	priority			151679
+180935	proofs/Erdos1052.erdos_1052.R2.H2.R2.H2.R1.H2.R3.H1.R3.H1.lean	rejected	priority			136821
+180935	proofs/Erdos1052.erdos_1052.R2.H2.R2.H2.R3.H2.R3.H3.R3.H1.lean	rejected	already_proved	815	811
+180935	proofs/Erdos1052.erdos_1052.R2.H2.R3.H1.R2.H1.R2.H3.R3.H1.lean	rejected	priority			180930
+180935	proofs/Erdos1052.erdos_1052.R3.H2.R1.H2.R1.H2.R3.H3.R3.H1.lean	rejected	priority			151441
+176582	proofs/Erdos101.erdos_101.R2.H1.R4.H2.R1.H2.R1.H2.lean	rejected	already_proved	2501	1910
+176582	proofs/Erdos101.erdos_101.R2.H1.R4.H2.R2.H1.R1.H1.lean	pending	step_not_registered_yet
+176582	proofs/Erdos101.erdos_101.R3.H2.R10.H2.R1.H3.R1.H2.R1.H1.lean	rejected	already_proved	1308	1365
+176582	proofs/Erdos101.erdos_101.R3.H2.R2.H2.R2.H2.R3.H3.R1.H2.R1.H2.R1.H1.lean	merged	kernel
+176582	proofs/Erdos101.erdos_101.R7.H2.R2.H2.R2.H2.R1.H1.R1.H2.lean	rejected	already_proved	1303	592
+176582	proofs/Erdos101.erdos_101.R9.H2.R5.H2.R1.H1.R2.H1.lean	pending	step_not_registered_yet
+184603	proofs/wpc-entropy-influence-conjecture.R7.H1.lean	held	kernel				2026-12-08T17:10Z
+184603	proofs/wpc-entropy-influence-conjecture.R8.H1.lean	held	kernel				2026-12-08T17:10Z
+184603	reductions/wpc-entropy-influence-conjecture.R7.lean	pending	too_many_reductions
+184603	reductions/wpc-entropy-influence-conjecture.R8.lean	pending	too_many_reductions

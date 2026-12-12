@@ -1,0 +1,2129 @@
+{
+  "archives": [
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip",
+      "sha256": "f7639849b2cb7d70da32b5cf2fb8887f2944f7826d88a764c84979f02304a358",
+      "bytes": 3901860,
+      "root": "lts-real-evidence-v0.9",
+      "file_count": 42,
+      "manifest_verified": true,
+      "unlisted": []
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip",
+      "sha256": "87a0236780dcf9175328103e0377a4f1f6f2d8de0c5ac9a2a011680107c00d62",
+      "bytes": 3829428,
+      "root": "lts-evidence-admission-v0.8",
+      "file_count": 23,
+      "manifest_verified": true,
+      "unlisted": []
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip!/lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip",
+      "sha256": "299afdf92ce9d75ef7658b64f76d1737f12b05f66b604eb4be30201352e2baf8",
+      "bytes": 3777828,
+      "root": "lts-overlap-replay-v0.7",
+      "file_count": 48,
+      "manifest_verified": true,
+      "unlisted": []
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip!/lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip!/lts-overlap-replay-v0.7/baseline/lts-calibration-v0.6.zip",
+      "sha256": "c99be7cdfa94bc20ef2bfc24698f1afa9e3b0614accbff3f5781c8600351430d",
+      "bytes": 3690919,
+      "root": "lts-calibration-v0.6",
+      "file_count": 35,
+      "manifest_verified": true,
+      "unlisted": []
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip!/lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip!/lts-overlap-replay-v0.7/baseline/lts-calibration-v0.6.zip!/lts-calibration-v0.6/baseline/lts-scoring-research-v0.5.zip",
+      "sha256": "fa65aca05aae9cc75b5697a2ae5db7c7c1bfde09000714945e421b78444e8cdd",
+      "bytes": 3635277,
+      "root": "lts-scoring-research-v0.5",
+      "file_count": 35,
+      "manifest_verified": true,
+      "unlisted": []
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip!/lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip!/lts-overlap-replay-v0.7/baseline/lts-calibration-v0.6.zip!/lts-calibration-v0.6/baseline/lts-scoring-research-v0.5.zip!/lts-scoring-research-v0.5/baseline/v03.zip",
+      "sha256": "d9364a413b912146707215ea4f45fbbb4baa03d546aafaf2a1606c55a831af8a",
+      "bytes": 32993,
+      "root": "lts-valuation-rulebook-v0.3",
+      "file_count": 20,
+      "manifest_verified": true,
+      "unlisted": []
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip!/lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip!/lts-overlap-replay-v0.7/baseline/lts-calibration-v0.6.zip!/lts-calibration-v0.6/baseline/lts-scoring-research-v0.5.zip!/lts-scoring-research-v0.5/baseline/v02.zip",
+      "sha256": "f008a259d1093ad72afe529d46385ce7d895a5782d6a19cff2ae9a445df4fcb6",
+      "bytes": 21996,
+      "root": "lts-valuation-rulebook-v0.2",
+      "file_count": 10,
+      "manifest_verified": true,
+      "unlisted": []
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip!/lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip!/lts-overlap-replay-v0.7/baseline/lts-calibration-v0.6.zip!/lts-calibration-v0.6/baseline/lts-scoring-research-v0.5.zip!/lts-scoring-research-v0.5/baseline/v11-receipts.zip",
+      "sha256": "31b89eb2ce4d97ce02137dc6f0dd990d3be27be1276531f3fb4373d4b4bb62fa",
+      "bytes": 3498699,
+      "root": "lts-outcome-receipts-v1.1",
+      "file_count": 28,
+      "manifest_verified": true,
+      "unlisted": []
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip!/lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip!/lts-overlap-replay-v0.7/baseline/lts-calibration-v0.6.zip!/lts-calibration-v0.6/baseline/lts-scoring-research-v0.5.zip!/lts-scoring-research-v0.5/baseline/v11-receipts.zip!/lts-outcome-receipts-v1.1/evidence/bv7-15594974609.zip",
+      "sha256": "fad3abab6993c3b2b36217e17e5417dcebc4ff050d5b4476baf3f29eed9b3e9f",
+      "bytes": 801846,
+      "root": null,
+      "file_count": 3,
+      "manifest_verified": false
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip!/lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip!/lts-overlap-replay-v0.7/baseline/lts-calibration-v0.6.zip!/lts-calibration-v0.6/baseline/lts-scoring-research-v0.5.zip!/lts-scoring-research-v0.5/baseline/v11-receipts.zip!/lts-outcome-receipts-v1.1/evidence/bv7-15582167355.zip",
+      "sha256": "d3ed55ec4d814465fc584a62fe5b38646295a719b4ac1beb2b609710fe318722",
+      "bytes": 799697,
+      "root": null,
+      "file_count": 3,
+      "manifest_verified": false
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip!/lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip!/lts-overlap-replay-v0.7/baseline/lts-calibration-v0.6.zip!/lts-calibration-v0.6/baseline/lts-scoring-research-v0.5.zip!/lts-scoring-research-v0.5/baseline/v11-receipts.zip!/lts-outcome-receipts-v1.1/evidence/bv7-15589015846.zip",
+      "sha256": "8049604ebd59f1da5dea7377f7d741517095bc444446fd048f989d8545b29a01",
+      "bytes": 801014,
+      "root": null,
+      "file_count": 3,
+      "manifest_verified": false
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip!/lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip!/lts-overlap-replay-v0.7/baseline/lts-calibration-v0.6.zip!/lts-calibration-v0.6/baseline/lts-scoring-research-v0.5.zip!/lts-scoring-research-v0.5/baseline/v11-receipts.zip!/lts-outcome-receipts-v1.1/baselines/v10.zip",
+      "sha256": "aa9c7927dc36a2a4feecfe3f719636d351431e42325f038c6137a0526c0e744e",
+      "bytes": 1047593,
+      "root": "lts-outcome-shadow-v1.0",
+      "file_count": 15,
+      "manifest_verified": true,
+      "unlisted": []
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip!/lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip!/lts-overlap-replay-v0.7/baseline/lts-calibration-v0.6.zip!/lts-calibration-v0.6/baseline/lts-scoring-research-v0.5.zip!/lts-scoring-research-v0.5/baseline/v11-receipts.zip!/lts-outcome-receipts-v1.1/baselines/v10.zip!/lts-outcome-shadow-v1.0/baselines/v09.zip",
+      "sha256": "d2863f5419af120756a4e7f0a19217cdea1052c770cc879439321e8cd2de97dd",
+      "bytes": 355664,
+      "root": "lts-outcome-discovery-v0.9",
+      "file_count": 16,
+      "manifest_verified": true,
+      "unlisted": [
+        "results/D-H2.json",
+        "results/D-H2.txt",
+        "results/all-targets.json",
+        "results/evidence-audit.json",
+        "results/full-qualification.log",
+        "results/lookup-benchmark.json",
+        "results/new-tests.log",
+        "results/qualification-summary.json"
+      ]
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip!/lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip!/lts-overlap-replay-v0.7/baseline/lts-calibration-v0.6.zip!/lts-calibration-v0.6/baseline/lts-scoring-research-v0.5.zip!/lts-scoring-research-v0.5/baseline/v11-receipts.zip!/lts-outcome-receipts-v1.1/baselines/v10.zip!/lts-outcome-shadow-v1.0/baselines/v09.zip!/lts-outcome-discovery-v0.9/baselines/v08.zip",
+      "sha256": "fa04f1d8da924f273774659143fe3f5e435eb6548ab2fb249a9cdd54b43df53e",
+      "bytes": 284890,
+      "root": "lts-outcome-proof-reuse-v0.8",
+      "file_count": 23,
+      "manifest_verified": true,
+      "unlisted": [
+        "results/live-blocked.log",
+        "results/new-tests.log",
+        "results/offline-run.log",
+        "results/plan.json",
+        "results/proof-reuse-results-5qr3wt_5/actual-audit.json",
+        "results/proof-reuse-results-5qr3wt_5/actual-audit.stderr",
+        "results/proof-reuse-results-5qr3wt_5/plan.json",
+        "results/proof-reuse-results-5qr3wt_5/result.json",
+        "results/proof-reuse-results-5qr3wt_5/v08-tests.log",
+        "results/proof-reuse-results-j6q8mvt0/actual-audit.json",
+        "results/proof-reuse-results-j6q8mvt0/actual-audit.stderr",
+        "results/proof-reuse-results-j6q8mvt0/plan.json",
+        "results/proof-reuse-results-j6q8mvt0/result.json",
+        "results/proof-reuse-results-j6q8mvt0/v08-tests.log",
+        "results/qualification-summary.json",
+        "results/reuse-d-preview.lean",
+        "results/v07-regression.log"
+      ]
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip!/lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip!/lts-overlap-replay-v0.7/baseline/lts-calibration-v0.6.zip!/lts-calibration-v0.6/baseline/lts-scoring-research-v0.5.zip!/lts-scoring-research-v0.5/baseline/v11-receipts.zip!/lts-outcome-receipts-v1.1/baselines/v10.zip!/lts-outcome-shadow-v1.0/baselines/v09.zip!/lts-outcome-discovery-v0.9/baselines/v08.zip!/lts-outcome-proof-reuse-v0.8/baselines/v07.zip",
+      "sha256": "9bbaa8ab77295fbea7d9ab8de28e04570d395a461b9e396b778f52f284c809d7",
+      "bytes": 236100,
+      "root": "lts-outcome-proof-reuse-v0.7",
+      "file_count": 19,
+      "manifest_verified": true,
+      "unlisted": [
+        "results/D-H2-lookup.json",
+        "results/D-H4-lookup.json",
+        "results/actual-review.json",
+        "results/qualification-summary.json",
+        "results/qualification.log",
+        "results/receipt-tests.log"
+      ]
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip!/lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip!/lts-overlap-replay-v0.7/baseline/lts-calibration-v0.6.zip!/lts-calibration-v0.6/baseline/lts-scoring-research-v0.5.zip!/lts-scoring-research-v0.5/baseline/v11-receipts.zip!/lts-outcome-receipts-v1.1/baselines/v10.zip!/lts-outcome-shadow-v1.0/baselines/v09.zip!/lts-outcome-discovery-v0.9/baselines/v08.zip!/lts-outcome-proof-reuse-v0.8/baselines/v07.zip!/lts-outcome-proof-reuse-v0.7/baselines/v06.zip",
+      "sha256": "90f07fb20fa2dec9abda7f13d998c445f53abf86e1e40644f380579f21ef731c",
+      "bytes": 184944,
+      "root": "lts-verified-outcome-registry-v0.6",
+      "file_count": 19,
+      "manifest_verified": true,
+      "unlisted": []
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip!/lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip!/lts-overlap-replay-v0.7/baseline/lts-calibration-v0.6.zip!/lts-calibration-v0.6/baseline/lts-scoring-research-v0.5.zip!/lts-scoring-research-v0.5/baseline/v11-receipts.zip!/lts-outcome-receipts-v1.1/baselines/v10.zip!/lts-outcome-shadow-v1.0/baselines/v09.zip!/lts-outcome-discovery-v0.9/baselines/v08.zip!/lts-outcome-proof-reuse-v0.8/baselines/v07.zip!/lts-outcome-proof-reuse-v0.7/baselines/v06.zip!/lts-verified-outcome-registry-v0.6/baselines/v05.zip",
+      "sha256": "dba401ee4dd188294923922a8654d14bd8b5b63ef543925e1baf7227272f5aab",
+      "bytes": 65352,
+      "root": "lts-outcome-equivalence-v0.5",
+      "file_count": 7,
+      "manifest_verified": true,
+      "unlisted": []
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip!/lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip!/lts-overlap-replay-v0.7/baseline/lts-calibration-v0.6.zip!/lts-calibration-v0.6/baseline/lts-scoring-research-v0.5.zip!/lts-scoring-research-v0.5/baseline/v11-receipts.zip!/lts-outcome-receipts-v1.1/baselines/v10.zip!/lts-outcome-shadow-v1.0/baselines/v09.zip!/lts-outcome-discovery-v0.9/baselines/v08.zip!/lts-outcome-proof-reuse-v0.8/baselines/v07.zip!/lts-outcome-proof-reuse-v0.7/baselines/v06.zip!/lts-verified-outcome-registry-v0.6/baselines/v05.zip!/lts-outcome-equivalence-v0.5/v04-baseline.zip",
+      "sha256": "1038a0cfceacabce50b99f203952a86d2ea61174c0a578c1e3e334a238cb2e17",
+      "bytes": 44218,
+      "root": "lts-valuation-rulebook-v0.4",
+      "file_count": 27,
+      "manifest_verified": true,
+      "unlisted": []
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip!/lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip!/lts-overlap-replay-v0.7/baseline/lts-calibration-v0.6.zip!/lts-calibration-v0.6/baseline/lts-scoring-research-v0.5.zip!/lts-scoring-research-v0.5/baseline/v11-receipts.zip!/lts-outcome-receipts-v1.1/baselines/v10.zip!/lts-outcome-shadow-v1.0/baselines/v09.zip!/lts-outcome-discovery-v0.9/baselines/v08.zip!/lts-outcome-proof-reuse-v0.8/baselines/v07.zip!/lts-outcome-proof-reuse-v0.7/baselines/v06.zip!/lts-verified-outcome-registry-v0.6/baselines/v051.zip",
+      "sha256": "32f4f143ef4b56800ce3444af4665b62e65f1a721607fee54543d3c787d80d53",
+      "bytes": 71209,
+      "root": "lts-outcome-equivalence-v0.5.1",
+      "file_count": 7,
+      "manifest_verified": true,
+      "unlisted": []
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip!/lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip!/lts-overlap-replay-v0.7/baseline/lts-calibration-v0.6.zip!/lts-calibration-v0.6/baseline/lts-scoring-research-v0.5.zip!/lts-scoring-research-v0.5/baseline/v11-receipts.zip!/lts-outcome-receipts-v1.1/baselines/v10.zip!/lts-outcome-shadow-v1.0/baselines/v09.zip!/lts-outcome-discovery-v0.9/baselines/v08.zip!/lts-outcome-proof-reuse-v0.8/baselines/v07.zip!/lts-outcome-proof-reuse-v0.7/baselines/v06.zip!/lts-verified-outcome-registry-v0.6/baselines/v051.zip!/lts-outcome-equivalence-v0.5.1/v04-baseline.zip",
+      "sha256": "1038a0cfceacabce50b99f203952a86d2ea61174c0a578c1e3e334a238cb2e17",
+      "bytes": 44218,
+      "root": "lts-valuation-rulebook-v0.4",
+      "file_count": 27,
+      "manifest_verified": true,
+      "unlisted": []
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip!/lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip!/lts-overlap-replay-v0.7/baseline/lts-calibration-v0.6.zip!/lts-calibration-v0.6/baseline/lts-scoring-research-v0.5.zip!/lts-scoring-research-v0.5/baseline/v11-receipts.zip!/lts-outcome-receipts-v1.1/baselines/v10.zip!/lts-outcome-shadow-v1.0/baselines/v09.zip!/lts-outcome-discovery-v0.9/baselines/v08.zip!/lts-outcome-proof-reuse-v0.8/baselines/v07.zip!/lts-outcome-proof-reuse-v0.7/evidence/actual-import.zip",
+      "sha256": "53349cc50bd2c73d6cdea40de5eebc6e6e7754cfcea61b8c2195c1b47571e371",
+      "bytes": 29685,
+      "root": null,
+      "file_count": 3,
+      "manifest_verified": false
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip!/lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip!/lts-overlap-replay-v0.7/baseline/lts-calibration-v0.6.zip!/lts-calibration-v0.6/baseline/lts-scoring-research-v0.5.zip!/lts-scoring-research-v0.5/baseline/v11-receipts.zip!/lts-outcome-receipts-v1.1/baselines/v10.zip!/lts-outcome-shadow-v1.0/baselines/v09.zip!/lts-outcome-discovery-v0.9/evidence/actual-v08-run.zip",
+      "sha256": "faadf170e8b9931c550689ae9670a993bfc5e67bf396649072a48eadb3249961",
+      "bytes": 41388,
+      "root": "proof-reuse-results-nkoondg_",
+      "file_count": 48,
+      "manifest_verified": false
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip!/lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip!/lts-overlap-replay-v0.7/baseline/lts-calibration-v0.6.zip!/lts-calibration-v0.6/baseline/lts-scoring-research-v0.5.zip!/lts-scoring-research-v0.5/baseline/v11-receipts.zip!/lts-outcome-receipts-v1.1/baselines/v10.zip!/lts-outcome-shadow-v1.0/evidence/batch-verdicts.zip",
+      "sha256": "48698b675af7baf1fdf1c717c6abff9d538a2c40f6c9ecd5bf46d83e4956937d",
+      "bytes": 657274,
+      "root": null,
+      "file_count": 3,
+      "manifest_verified": false
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip!/lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip!/lts-overlap-replay-v0.7/baseline/lts-calibration-v0.6.zip!/lts-calibration-v0.6/baseline/lts-scoring-research-v0.5.zip!/lts-scoring-research-v0.5/baseline/v11-receipts.zip!/lts-outcome-receipts-v1.1/baselines/v10.zip!/lts-outcome-shadow-v1.0/evidence/ordinary-verdict.zip",
+      "sha256": "d0ec023013684da07c25c2486d9600302cf4de2a7113078c93c8f425b3ef1b9a",
+      "bytes": 559,
+      "root": null,
+      "file_count": 2,
+      "manifest_verified": false
+    },
+    {
+      "logical_archive": "lts-real-evidence-v0.9.zip!/lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip!/lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip!/lts-overlap-replay-v0.7/baseline/lts-calibration-v0.6.zip!/lts-calibration-v0.6/baseline/lts-scoring-research-v0.5.zip!/lts-scoring-research-v0.5/baseline/v01.zip",
+      "sha256": "44441a6b123581e4249a0fa1ce164a6d4708d7837a74718f7cc94664f0c18544",
+      "bytes": 15879,
+      "root": "lts-valuation-rulebook-v0.1",
+      "file_count": 5,
+      "manifest_verified": false
+    }
+  ],
+  "review_files": [
+    {
+      "original_path": "lts-calibration-v0.6/CALIBRATION-PROTOCOL.md",
+      "review_path": "lts-calibration-v0.6/CALIBRATION-PROTOCOL.md",
+      "sha256": "041abdd4e9760d87865883e6d4e5b2738ef54d7b27da6fe3ca373299ea867f40"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/README.md",
+      "review_path": "lts-calibration-v0.6/README.md",
+      "sha256": "5a06ba75420b27d24c171975d059ab59b9cff8e7e8dd1a20c219e80659bcc918"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/SHA256SUMS.txt",
+      "review_path": "lts-calibration-v0.6/SHA256SUMS.txt",
+      "sha256": "0342a6e1bba1f62a7ecc0dd77968a3b39e9b12ca4603398db408734e17d0a02a"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/calibrate.py",
+      "review_path": "lts-calibration-v0.6/calibrate.py",
+      "sha256": "ee69f07aba7908a6a1bd8123123d625e911a1a44ee08f8e28e0accd33a4953bc"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/evidence/A-H2-after.lean",
+      "review_path": "lts-calibration-v0.6/evidence/A-H2-after.lean.txt",
+      "sha256": "6f3504505adb2814afe84ed65031fbe163dd0324eebd057afe8f331225916bf5"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/evidence/B-H2-after.lean",
+      "review_path": "lts-calibration-v0.6/evidence/B-H2-after.lean.txt",
+      "sha256": "96ba0ac5f04c1a5146a1f4405bb73b11b8c224cf922b96b536a7961cc04e07fb"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/evidence/B-H2-before.lean",
+      "review_path": "lts-calibration-v0.6/evidence/B-H2-before.lean.txt",
+      "sha256": "e28ac12d7060eca1603ca1e28dd267f709b80bf15a546cf2260d295029671e9e"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/evidence/C-H2-after.lean",
+      "review_path": "lts-calibration-v0.6/evidence/C-H2-after.lean.txt",
+      "sha256": "6cbc7b493bb3914164164d65de7e7e83901e43abd0b6233eececf8c07c118e55"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/evidence/C-H2-before.lean",
+      "review_path": "lts-calibration-v0.6/evidence/C-H2-before.lean.txt",
+      "sha256": "6a619dcea007d1ac004fc5c0a1dd1b2f7ffc57ef3ec69ea15e393c98c908494a"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/evidence/acquisition.json",
+      "review_path": "lts-calibration-v0.6/evidence/acquisition.json",
+      "sha256": "05edeefd226feac02fd3c0a6b90b529c3ce704af9e0f28d0127ba748e95238ab"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/evidence/batch-job-extract.txt",
+      "review_path": "lts-calibration-v0.6/evidence/batch-job-extract.txt",
+      "sha256": "3287021b367810c3ffe492a554387d64202a012c6cc59e84888fe9620407aa28"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/evidence/cohort.tsv",
+      "review_path": "lts-calibration-v0.6/evidence/cohort.tsv",
+      "sha256": "5be3fa6ddb0bc8ee5b179be855d3600f67e3bcebd300de3d369e73a1fc8def0a"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/evidence/erdos1052-branch-a.lean",
+      "review_path": "lts-calibration-v0.6/evidence/erdos1052-branch-a.lean.txt",
+      "sha256": "7e2520e1adb11c7e1a635ecf84247b20d9c8b5c74740bc46b8a6aafc63dac5ed"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/evidence/erdos1052-branch-b.lean",
+      "review_path": "lts-calibration-v0.6/evidence/erdos1052-branch-b.lean.txt",
+      "sha256": "a1ac44498a4a427bf2da98a3f03cfaada15657df685ab9a95e18644fd3b1ace8"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/evidence/erdos1052-branch-c.lean",
+      "review_path": "lts-calibration-v0.6/evidence/erdos1052-branch-c.lean.txt",
+      "sha256": "0518a766a199f4a9f55fe031a125b812f18f74d9ec3a398d9e63b23cfb52b1a0"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/evidence/historical-export-and-calibration.md",
+      "review_path": "lts-calibration-v0.6/evidence/historical-export-and-calibration.md",
+      "sha256": "07d67436af4cc398070bc525e0bf4c5e8790d109f4a24a06cdaa46236fa21fdf"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/evidence/prooflen.py",
+      "review_path": "lts-calibration-v0.6/evidence/prooflen.py",
+      "sha256": "598722cd5a08e507ebcb471cf269f4a3af5cc799d2b794d668787c2cabc811b1"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/evidence/receipt-acquisition.json",
+      "review_path": "lts-calibration-v0.6/evidence/receipt-acquisition.json",
+      "sha256": "b1691ad817263c9f1ca7dfa77ac6fbc503bbaaf4061068dffb5ce18019528d2d"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/evidence/source-index.json",
+      "review_path": "lts-calibration-v0.6/evidence/source-index.json",
+      "sha256": "cbd21ed4163033e5c3f230b6d6b9be36af526d29f8b6086b9ec7a830a11d21a9"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/evidence/v05-historical-assessment.json",
+      "review_path": "lts-calibration-v0.6/evidence/v05-historical-assessment.json",
+      "sha256": "6d71cbc93a1fe15812953fa38a34590a34c986a3d237f2da2d19918cb0e9a752"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/materiality.py",
+      "review_path": "lts-calibration-v0.6/materiality.py",
+      "sha256": "25baac74a9b3cf2b7e49c48ed7d3266c6c20e5c498b81cbfabba75d8294a2a4c"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/results/curve-sensitivity.csv",
+      "review_path": "lts-calibration-v0.6/results/curve-sensitivity.csv",
+      "sha256": "f839b683e999bbe52c1388084b539b4139dcc97cc91eeb0f622e67fb6bf8064b"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/results/historical-measurements.csv",
+      "review_path": "lts-calibration-v0.6/results/historical-measurements.csv",
+      "sha256": "843d4f15e137bdbf8de0ffed37262256a67034edfd9498d9d82a16de542e2e47"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/results/materiality-fixtures.json",
+      "review_path": "lts-calibration-v0.6/results/materiality-fixtures.json",
+      "sha256": "93b75ce979fc12e81252cc46f6700c90f9d841a885c01d300ba6cb408499fd2c"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/results/overlap.json",
+      "review_path": "lts-calibration-v0.6/results/overlap.json",
+      "sha256": "6486a4d51dc7278d0df717f8e5ed1c32c11b1253630bccce7fd9c7a50b93f705"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/results/qualification-summary.json",
+      "review_path": "lts-calibration-v0.6/results/qualification-summary.json",
+      "sha256": "26da4352832a71734696689ea33d30764dd4f0670b7ced41f08d459da9a0dafd"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/results/reported-rejection-controls.csv",
+      "review_path": "lts-calibration-v0.6/results/reported-rejection-controls.csv",
+      "sha256": "25601277bda1b2c3ed4e357677cee779558877e9dd4212808b6f2db8651ac159"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/results/run.log",
+      "review_path": "lts-calibration-v0.6/results/run.log",
+      "sha256": "d9df71e0760680a7205deeb194bb14d2271512228af14293cadb8193c8221211"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/results/summary.json",
+      "review_path": "lts-calibration-v0.6/results/summary.json",
+      "sha256": "d9df71e0760680a7205deeb194bb14d2271512228af14293cadb8193c8221211"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/results/test-calibration.log",
+      "review_path": "lts-calibration-v0.6/results/test-calibration.log",
+      "sha256": "6c5d4b736d4afe4ac7a016b9bcc034b3220d3ce4b7374bdfe10292b6a694ef05"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/results/v05-checksums.log",
+      "review_path": "lts-calibration-v0.6/results/v05-checksums.log",
+      "sha256": "62752fc648893676a8e7d56956821ba28220ffea4ad768361ad91a7a4dec3c0f"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/results/v05-tests.log",
+      "review_path": "lts-calibration-v0.6/results/v05-tests.log",
+      "sha256": "988403c5c2be9a1331a6dc1d17297774c83e6a8f200900870f9d402381b4f72a"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/test_calibration.py",
+      "review_path": "lts-calibration-v0.6/test_calibration.py",
+      "sha256": "31d3668533740e355463b85d3d82b023534098966d660de2d761392d6498f940"
+    },
+    {
+      "original_path": "lts-calibration-v0.6/v05_scoring.py",
+      "review_path": "lts-calibration-v0.6/v05_scoring.py",
+      "sha256": "22e210d7cd5d5c09f6e64777b13bb606c5c15b6258798ecb4e71bf2f15a0ffa4"
+    },
+    {
+      "original_path": "lts-evidence-admission-v0.8/AUTHORITATIVE-EXPORT.md",
+      "review_path": "lts-evidence-admission-v0.8/AUTHORITATIVE-EXPORT.md",
+      "sha256": "5ec437c45145f0a1ab6e230e90707b625fef0da5f2ff632a285e0fc67d13d3ee"
+    },
+    {
+      "original_path": "lts-evidence-admission-v0.8/README.md",
+      "review_path": "lts-evidence-admission-v0.8/README.md",
+      "sha256": "f74a16137d67ec405da36285cd690f3eca996e0e9e218701b2479c981ce6935a"
+    },
+    {
+      "original_path": "lts-evidence-admission-v0.8/SHA256SUMS.txt",
+      "review_path": "lts-evidence-admission-v0.8/SHA256SUMS.txt",
+      "sha256": "3b8f90070b0b444d2297625618c814d0b69fdd6e7b616782e3a431e3b16aeb57"
+    },
+    {
+      "original_path": "lts-evidence-admission-v0.8/admission.py",
+      "review_path": "lts-evidence-admission-v0.8/admission.py",
+      "sha256": "9086515adb68d3ac39fc0c8dd29922b198e5e5fd318aaace228e76f937a70d25"
+    },
+    {
+      "original_path": "lts-evidence-admission-v0.8/fixtures.py",
+      "review_path": "lts-evidence-admission-v0.8/fixtures.py",
+      "sha256": "c829dbc8d98af1d4e06cd6448d5e971cebad020bf9454f3df2d5a8679ff24e38"
+    },
+    {
+      "original_path": "lts-evidence-admission-v0.8/qualify.py",
+      "review_path": "lts-evidence-admission-v0.8/qualify.py",
+      "sha256": "8383e2de8b69596ca55a9417355866ea245b8f5747fbe5cc9b87ed10ee9b38e3"
+    },
+    {
+      "original_path": "lts-evidence-admission-v0.8/replay.py",
+      "review_path": "lts-evidence-admission-v0.8/replay.py",
+      "sha256": "14b359499f72f20d3e240598eb89917d29c82fed7914aa9ebdfe12a5f3c9ee01"
+    },
+    {
+      "original_path": "lts-evidence-admission-v0.8/requirements.txt",
+      "review_path": "lts-evidence-admission-v0.8/requirements.txt",
+      "sha256": "ba5dd4592ae2d0d83245ce3e3ef8be50cd4bf93fc2fb9577caf7219d2ac3800d"
+    },
+    {
+      "original_path": "lts-evidence-admission-v0.8/results/baseline-qualification.log",
+      "review_path": "lts-evidence-admission-v0.8/results/baseline-qualification.log",
+      "sha256": "ec3d596caaa9acc87d409ef2d7613a4229cb28aa859397b6c2b8e4116c7c10a4"
+    },
+    {
+      "original_path": "lts-evidence-admission-v0.8/results/fixture-initial-replay.json",
+      "review_path": "lts-evidence-admission-v0.8/results/fixture-initial-replay.json",
+      "sha256": "f29fc0bcba1c8bb6d6e986a8507201706b28b3c00fdc879b59e22ad66fa70553"
+    },
+    {
+      "original_path": "lts-evidence-admission-v0.8/results/fixture-initial.json",
+      "review_path": "lts-evidence-admission-v0.8/results/fixture-initial.json",
+      "sha256": "77209183c68737699f6e39126de17270a6558cdf73bc1642eee7058f278ced0f"
+    },
+    {
+      "original_path": "lts-evidence-admission-v0.8/results/fixture-successor-replay.json",
+      "review_path": "lts-evidence-admission-v0.8/results/fixture-successor-replay.json",
+      "sha256": "c1ac6457393f2970348bf4a4f825229fe3d23cad1357e30189014213f051626c"
+    },
+    {
+      "original_path": "lts-evidence-admission-v0.8/results/fixture-successor.json",
+      "review_path": "lts-evidence-admission-v0.8/results/fixture-successor.json",
+      "sha256": "c48b6a12cd7fb17e7582b5f114c0de588ae57755e2ac71d71511f262007d4ba7"
+    },
+    {
+      "original_path": "lts-evidence-admission-v0.8/results/historical-admission.json",
+      "review_path": "lts-evidence-admission-v0.8/results/historical-admission.json",
+      "sha256": "b8b34958addc490c4e2bded6510ba8b2ab5f4c1efd00b81c0a39929a35de1e41"
+    },
+    {
+      "original_path": "lts-evidence-admission-v0.8/results/historical-functional-preservation.json",
+      "review_path": "lts-evidence-admission-v0.8/results/historical-functional-preservation.json",
+      "sha256": "c75f33a37d31342d4da06cb93a19ed246106799e0ec13fd96af934cac0829f7e"
+    },
+    {
+      "original_path": "lts-evidence-admission-v0.8/results/historical-priority-links.json",
+      "review_path": "lts-evidence-admission-v0.8/results/historical-priority-links.json",
+      "sha256": "b1000f6e6665d0a2294335154febf86fc552234ff040a8a77edd350594c0d028"
+    },
+    {
+      "original_path": "lts-evidence-admission-v0.8/results/qualification-summary.json",
+      "review_path": "lts-evidence-admission-v0.8/results/qualification-summary.json",
+      "sha256": "ca6dbac518f2ac3d3d3557c9b79497805c2a972bd3594aff3abd023d44fb4d74"
+    },
+    {
+      "original_path": "lts-evidence-admission-v0.8/results/qualification.log",
+      "review_path": "lts-evidence-admission-v0.8/results/qualification.log",
+      "sha256": "ca6dbac518f2ac3d3d3557c9b79497805c2a972bd3594aff3abd023d44fb4d74"
+    },
+    {
+      "original_path": "lts-evidence-admission-v0.8/results/test-admission.log",
+      "review_path": "lts-evidence-admission-v0.8/results/test-admission.log",
+      "sha256": "5929889ec01c7fea2f441941be9923b44d3a6b7e2f68fcef8a8e8509cadca824"
+    },
+    {
+      "original_path": "lts-evidence-admission-v0.8/test_admission.py",
+      "review_path": "lts-evidence-admission-v0.8/test_admission.py",
+      "sha256": "f4c0fc4082165314bb4aea1df15e4b09aeebb9b50d293a49931bd2136cc30674"
+    },
+    {
+      "original_path": "lts-evidence-admission-v0.8/trust.py",
+      "review_path": "lts-evidence-admission-v0.8/trust.py",
+      "sha256": "fa9516572b3d66072b493ba3d998339528fb123987bc434f83b830ae64554386"
+    },
+    {
+      "original_path": "lts-evidence-admission-v0.8/v05_scoring.py",
+      "review_path": "lts-evidence-admission-v0.8/v05_scoring.py",
+      "sha256": "22e210d7cd5d5c09f6e64777b13bb606c5c15b6258798ecb4e71bf2f15a0ffa4"
+    },
+    {
+      "original_path": "lts-outcome-discovery-v0.9/README.md",
+      "review_path": "lts-outcome-discovery-v0.9/README.md",
+      "sha256": "21a75c1576de04d84d3f4c2375689ea324fabf9abec4b57840410adf72f4d3f6"
+    },
+    {
+      "original_path": "lts-outcome-discovery-v0.9/SHA256SUMS.txt",
+      "review_path": "lts-outcome-discovery-v0.9/SHA256SUMS.txt",
+      "sha256": "9a6712d28abbaf59e9977a0bfa55907b0b586e52d7764d48cff1e9061232f703"
+    },
+    {
+      "original_path": "lts-outcome-discovery-v0.9/discover.py",
+      "review_path": "lts-outcome-discovery-v0.9/discover.py",
+      "sha256": "2eacc749439b8752adb054a96231d760a5979bfc6968d9b8a14abc607af1b902"
+    },
+    {
+      "original_path": "lts-outcome-discovery-v0.9/evidence_audit.py",
+      "review_path": "lts-outcome-discovery-v0.9/evidence_audit.py",
+      "sha256": "87320cf783de0fdb528f2f81a008c8caa72f493974afecada453bfea6a84da1e"
+    },
+    {
+      "original_path": "lts-outcome-discovery-v0.9/results/D-H2.json",
+      "review_path": "lts-outcome-discovery-v0.9/results/D-H2.json",
+      "sha256": "c7a39885a8a2fe6cd8239c1ad090e1df0d6592e73a44c384470ad8455c68515f"
+    },
+    {
+      "original_path": "lts-outcome-discovery-v0.9/results/D-H2.txt",
+      "review_path": "lts-outcome-discovery-v0.9/results/D-H2.txt",
+      "sha256": "1777c22aa042b6a6b4ce8984427efd5f1ced927dfe3de12fb1953f890353250d"
+    },
+    {
+      "original_path": "lts-outcome-discovery-v0.9/results/all-targets.json",
+      "review_path": "lts-outcome-discovery-v0.9/results/all-targets.json",
+      "sha256": "92a1b20acf788b82167fd6a14faece17c9451c39f6283617eff47610042af217"
+    },
+    {
+      "original_path": "lts-outcome-discovery-v0.9/results/evidence-audit.json",
+      "review_path": "lts-outcome-discovery-v0.9/results/evidence-audit.json",
+      "sha256": "5c3764b43047dda8f94ca942aac57e85c76a15fa0a347476cd5892a726d7feab"
+    },
+    {
+      "original_path": "lts-outcome-discovery-v0.9/results/full-qualification.log",
+      "review_path": "lts-outcome-discovery-v0.9/results/full-qualification.log",
+      "sha256": "eca8eeca0e9b2dcc04ba1b991100c36c7d7964413f03e6c91d85c8c6af072637"
+    },
+    {
+      "original_path": "lts-outcome-discovery-v0.9/results/lookup-benchmark.json",
+      "review_path": "lts-outcome-discovery-v0.9/results/lookup-benchmark.json",
+      "sha256": "2e56af6e04e7ddc28c4f94bc94407e2a67505f9e7f4fe48eb37e9ff1785c3cfd"
+    },
+    {
+      "original_path": "lts-outcome-discovery-v0.9/results/new-tests.log",
+      "review_path": "lts-outcome-discovery-v0.9/results/new-tests.log",
+      "sha256": "f65dfce957f93a01acdd49b5c258136c8eb58a7bd01b486db5ee4fcfef5c1e12"
+    },
+    {
+      "original_path": "lts-outcome-discovery-v0.9/results/qualification-summary.json",
+      "review_path": "lts-outcome-discovery-v0.9/results/qualification-summary.json",
+      "sha256": "d23ea84208f61a5aa46778048b89286f932eeb00f3e09ecf5fd6afef84924479"
+    },
+    {
+      "original_path": "lts-outcome-discovery-v0.9/run_qualification.py",
+      "review_path": "lts-outcome-discovery-v0.9/run_qualification.py",
+      "sha256": "0c2d65fa73074465cc8eb7c328e75e7cbfc845f7ddf276f5faa1318b92c7bfb3"
+    },
+    {
+      "original_path": "lts-outcome-discovery-v0.9/test_discovery.py",
+      "review_path": "lts-outcome-discovery-v0.9/test_discovery.py",
+      "sha256": "137cc3b93417073e7616c4efb3b19b7fc5f5542d8883b501850abb572d4fa47d"
+    },
+    {
+      "original_path": "lts-outcome-equivalence-v0.5/README.md",
+      "review_path": "lts-outcome-equivalence-v0.5/README.md",
+      "sha256": "ca41374755f45bc03d3a63f1f5aa5deb226bef0967d460f2262701712d98e3e1"
+    },
+    {
+      "original_path": "lts-outcome-equivalence-v0.5/SHA256SUMS.txt",
+      "review_path": "lts-outcome-equivalence-v0.5/SHA256SUMS.txt",
+      "sha256": "ac32ad0f8cec3742abed0104857fc1356fa7b6468806ec31a1fd4b134ae869d7"
+    },
+    {
+      "original_path": "lts-outcome-equivalence-v0.5/equivalence.py",
+      "review_path": "lts-outcome-equivalence-v0.5/equivalence.py",
+      "sha256": "9235c07d9d99ac2577fd528c614a2eea4d9c0a180af48172f072b8c28f722e9e"
+    },
+    {
+      "original_path": "lts-outcome-equivalence-v0.5/offline-tests.log",
+      "review_path": "lts-outcome-equivalence-v0.5/offline-tests.log",
+      "sha256": "81c8818181f9dfdba06846c4fd45cbdeb0f0cc37c6a13eebea7769c8db63698b"
+    },
+    {
+      "original_path": "lts-outcome-equivalence-v0.5/run_equivalence.py",
+      "review_path": "lts-outcome-equivalence-v0.5/run_equivalence.py",
+      "sha256": "c1996d98c01e5306206ba155c0d1bce5f4fc7b589eac15880fed47aeb84c15df"
+    },
+    {
+      "original_path": "lts-outcome-equivalence-v0.5/test_equivalence.py",
+      "review_path": "lts-outcome-equivalence-v0.5/test_equivalence.py",
+      "sha256": "4ed17e93f88d3eb5befc9ff4a34b679d5dac7456d2492f9df389b78215218d05"
+    },
+    {
+      "original_path": "lts-outcome-equivalence-v0.5.1/README.md",
+      "review_path": "lts-outcome-equivalence-v0.5.1/README.md",
+      "sha256": "e96597299f6694778bedc590cb9b7db3c690c74c3f4d17d1917240bba705b644"
+    },
+    {
+      "original_path": "lts-outcome-equivalence-v0.5.1/SHA256SUMS.txt",
+      "review_path": "lts-outcome-equivalence-v0.5.1/SHA256SUMS.txt",
+      "sha256": "8d7388c469767859cddb3d83e579eb47b5e5e06c65a1497d70fcac068f98379a"
+    },
+    {
+      "original_path": "lts-outcome-equivalence-v0.5.1/equivalence.py",
+      "review_path": "lts-outcome-equivalence-v0.5.1/equivalence.py",
+      "sha256": "39e5ba519cea4ce173440d9b670d0d66bb2bd9f542471e382f457383b4ba9c7a"
+    },
+    {
+      "original_path": "lts-outcome-equivalence-v0.5.1/offline-tests.log",
+      "review_path": "lts-outcome-equivalence-v0.5.1/offline-tests.log",
+      "sha256": "39f8fa5cec2e01854adf6f29d8f90238a51f10b80e757cc7d7a1aa876ff75735"
+    },
+    {
+      "original_path": "lts-outcome-equivalence-v0.5.1/run_equivalence.py",
+      "review_path": "lts-outcome-equivalence-v0.5.1/run_equivalence.py",
+      "sha256": "8a15a04eb78d7a8ec0e3e550c10f305a45773b537aaa55f7176ccd6c02bfb6b7"
+    },
+    {
+      "original_path": "lts-outcome-equivalence-v0.5.1/test_equivalence.py",
+      "review_path": "lts-outcome-equivalence-v0.5.1/test_equivalence.py",
+      "sha256": "4e2efbfb2a6c8e1d16d52006f1892cb73bac709b5a8e39be9719393b12febaef"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.7/README.md",
+      "review_path": "lts-outcome-proof-reuse-v0.7/README.md",
+      "sha256": "4a381705236b8be93ea660dc6eb6e60989e54094d01d8faeb71cacb0599c4c58"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.7/SHA256SUMS.txt",
+      "review_path": "lts-outcome-proof-reuse-v0.7/SHA256SUMS.txt",
+      "sha256": "6669e8847c040c84d1b9296226077617d3a0f11df864c351ac80a11387f590fc"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.7/actual_evidence.py",
+      "review_path": "lts-outcome-proof-reuse-v0.7/actual_evidence.py",
+      "sha256": "b9294cb2702eabdd720ad10c8c8bd7eed5ccfd25bcf85eed0ab884ae4cbef24d"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.7/evidence/A-H2.lean",
+      "review_path": "lts-outcome-proof-reuse-v0.7/evidence/A-H2.lean.txt",
+      "sha256": "6f3504505adb2814afe84ed65031fbe163dd0324eebd057afe8f331225916bf5"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.7/evidence/B-H2.lean",
+      "review_path": "lts-outcome-proof-reuse-v0.7/evidence/B-H2.lean.txt",
+      "sha256": "96ba0ac5f04c1a5146a1f4405bb73b11b8c224cf922b96b536a7961cc04e07fb"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.7/evidence/C-H2.lean",
+      "review_path": "lts-outcome-proof-reuse-v0.7/evidence/C-H2.lean.txt",
+      "sha256": "6cbc7b493bb3914164164d65de7e7e83901e43abd0b6233eececf8c07c118e55"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.7/evidence/github-observations.json",
+      "review_path": "lts-outcome-proof-reuse-v0.7/evidence/github-observations.json",
+      "sha256": "f938092af6ac0fc0ed10b5ea39dbb330d714261eb6580bd0ff24e0cf979da427"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.7/receipt_contract.py",
+      "review_path": "lts-outcome-proof-reuse-v0.7/receipt_contract.py",
+      "sha256": "a9fcc2b44cbf88206df96006eb4b160928652639a0a2e523428e9a1bda77ed19"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.7/requirements.txt",
+      "review_path": "lts-outcome-proof-reuse-v0.7/requirements.txt",
+      "sha256": "ba5dd4592ae2d0d83245ce3e3ef8be50cd4bf93fc2fb9577caf7219d2ac3800d"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.7/results/D-H2-lookup.json",
+      "review_path": "lts-outcome-proof-reuse-v0.7/results/D-H2-lookup.json",
+      "sha256": "b695a2b205fcbfe69433d089d99c9cf85e0e676bcaa632bf0d52a9514a621235"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.7/results/D-H4-lookup.json",
+      "review_path": "lts-outcome-proof-reuse-v0.7/results/D-H4-lookup.json",
+      "sha256": "bc59acb62fea0f221f3b021e9c6a89e7b0aa260f6b809f5ecd730cc6eed8ff52"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.7/results/actual-review.json",
+      "review_path": "lts-outcome-proof-reuse-v0.7/results/actual-review.json",
+      "sha256": "6b6798529f161e6b44d3ce969cfb52ce02c51d99b2b9a483afb0edbe7a0f53b0"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.7/results/qualification-summary.json",
+      "review_path": "lts-outcome-proof-reuse-v0.7/results/qualification-summary.json",
+      "sha256": "70adcc6d2d2d0359dfeb9cc52f0752542dbda42fd6e2b559ad7fb8efadc63962"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.7/results/qualification.log",
+      "review_path": "lts-outcome-proof-reuse-v0.7/results/qualification.log",
+      "sha256": "90cde3a84e21c335a25af16a13133259351bebde046cc221bea97447d1acf110"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.7/results/receipt-tests.log",
+      "review_path": "lts-outcome-proof-reuse-v0.7/results/receipt-tests.log",
+      "sha256": "7dec9fb00d7a68745e198721127ee4208db1f192cfc7a162552dd2b73cc69444"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.7/run_qualification.py",
+      "review_path": "lts-outcome-proof-reuse-v0.7/run_qualification.py",
+      "sha256": "150dddc7862611249f0696b05677d653f42a818d16685f947354ed7bd31ff9d0"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.7/test_receipts.py",
+      "review_path": "lts-outcome-proof-reuse-v0.7/test_receipts.py",
+      "sha256": "eb90fb07a9e628adb40e1b97b914723490345ff7ce7278fe6807a5948cb7c0da"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.8/README.md",
+      "review_path": "lts-outcome-proof-reuse-v0.8/README.md",
+      "sha256": "612a177d95f6c95c5209a59489815b318608ffe8b4ac6419ee4725c5fc0a793a"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.8/SHA256SUMS.txt",
+      "review_path": "lts-outcome-proof-reuse-v0.8/SHA256SUMS.txt",
+      "sha256": "1a71c4d1c97564458e123316ae3af645c94127ca451040d3952bebbf2687fffd"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.8/results/live-blocked.log",
+      "review_path": "lts-outcome-proof-reuse-v0.8/results/live-blocked.log",
+      "sha256": "8793d3fefdaab853322181bfd105861ff47db9b41981172a8dbd65789d90d771"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.8/results/new-tests.log",
+      "review_path": "lts-outcome-proof-reuse-v0.8/results/new-tests.log",
+      "sha256": "7d7155c9046c10b42f6890a5806b1821bda0050e836fcc0ae83a317e405d25f8"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.8/results/offline-run.log",
+      "review_path": "lts-outcome-proof-reuse-v0.8/results/offline-run.log",
+      "sha256": "617a41c091ee89ef1a3915e9200a85ad12c0ce1cc40ef3eac7d30f6739cfde0e"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.8/results/plan.json",
+      "review_path": "lts-outcome-proof-reuse-v0.8/results/plan.json",
+      "sha256": "b2805f9ffff19c5c12fef01a50cd5b1f99d23f630ec48a1dafe5762ad710aa17"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.8/results/proof-reuse-results-5qr3wt_5/actual-audit.json",
+      "review_path": "lts-outcome-proof-reuse-v0.8/results/proof-reuse-results-5qr3wt_5/actual-audit.json",
+      "sha256": "6b6798529f161e6b44d3ce969cfb52ce02c51d99b2b9a483afb0edbe7a0f53b0"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.8/results/proof-reuse-results-5qr3wt_5/actual-audit.stderr",
+      "review_path": "lts-outcome-proof-reuse-v0.8/results/proof-reuse-results-5qr3wt_5/actual-audit.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.8/results/proof-reuse-results-5qr3wt_5/plan.json",
+      "review_path": "lts-outcome-proof-reuse-v0.8/results/proof-reuse-results-5qr3wt_5/plan.json",
+      "sha256": "b2805f9ffff19c5c12fef01a50cd5b1f99d23f630ec48a1dafe5762ad710aa17"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.8/results/proof-reuse-results-5qr3wt_5/result.json",
+      "review_path": "lts-outcome-proof-reuse-v0.8/results/proof-reuse-results-5qr3wt_5/result.json",
+      "sha256": "b00bb1c9329ccdc7974a8b68d2b2d7aec774ff87997c69b86bc649be86eecb4b"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.8/results/proof-reuse-results-5qr3wt_5/v08-tests.log",
+      "review_path": "lts-outcome-proof-reuse-v0.8/results/proof-reuse-results-5qr3wt_5/v08-tests.log",
+      "sha256": "3cf6e92300c1dd2b14beb403466eb5817dabcb74f9e6478c7f6d137ff8ce0d1f"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.8/results/proof-reuse-results-j6q8mvt0/actual-audit.json",
+      "review_path": "lts-outcome-proof-reuse-v0.8/results/proof-reuse-results-j6q8mvt0/actual-audit.json",
+      "sha256": "6b6798529f161e6b44d3ce969cfb52ce02c51d99b2b9a483afb0edbe7a0f53b0"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.8/results/proof-reuse-results-j6q8mvt0/actual-audit.stderr",
+      "review_path": "lts-outcome-proof-reuse-v0.8/results/proof-reuse-results-j6q8mvt0/actual-audit.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.8/results/proof-reuse-results-j6q8mvt0/plan.json",
+      "review_path": "lts-outcome-proof-reuse-v0.8/results/proof-reuse-results-j6q8mvt0/plan.json",
+      "sha256": "b2805f9ffff19c5c12fef01a50cd5b1f99d23f630ec48a1dafe5762ad710aa17"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.8/results/proof-reuse-results-j6q8mvt0/result.json",
+      "review_path": "lts-outcome-proof-reuse-v0.8/results/proof-reuse-results-j6q8mvt0/result.json",
+      "sha256": "0e707adc6ee150c506097cc6302f7b6f4a28213f85570103a9e094fd2bb0fd7e"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.8/results/proof-reuse-results-j6q8mvt0/v08-tests.log",
+      "review_path": "lts-outcome-proof-reuse-v0.8/results/proof-reuse-results-j6q8mvt0/v08-tests.log",
+      "sha256": "f3c7f2cd2887683da72200c0df2d94365d8604f8f32509b36fcd8d2fd8e9810d"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.8/results/qualification-summary.json",
+      "review_path": "lts-outcome-proof-reuse-v0.8/results/qualification-summary.json",
+      "sha256": "751251fb3a1256eafe0c6ca1e0d05d2bd60dff34e311af37e5b51335bae96e00"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.8/results/reuse-d-preview.lean",
+      "review_path": "lts-outcome-proof-reuse-v0.8/results/reuse-d-preview.lean.txt",
+      "sha256": "efbb6fed9f6cb63c2da75223e75454cb3670fd305bc526df805d2de8b9efc0d1"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.8/results/v07-regression.log",
+      "review_path": "lts-outcome-proof-reuse-v0.8/results/v07-regression.log",
+      "sha256": "da88836aca9421cc7968827a294486eb42bb4d593cc2dc32cdd093703d45def3"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.8/reuse.py",
+      "review_path": "lts-outcome-proof-reuse-v0.8/reuse.py",
+      "sha256": "62a14ab3e7f4b753d342140b4d100c3143d3128b095ebc14f00cc0df349b5bbc"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.8/run_reuse.py",
+      "review_path": "lts-outcome-proof-reuse-v0.8/run_reuse.py",
+      "sha256": "1fbf7cc002cdc607c3ef191e3e9849cf7983ba7d944dc644754a6a8d5e5ad30d"
+    },
+    {
+      "original_path": "lts-outcome-proof-reuse-v0.8/test_reuse.py",
+      "review_path": "lts-outcome-proof-reuse-v0.8/test_reuse.py",
+      "sha256": "5e2a8b4160b779af585b87ab4264ebecc682b0808f5de9496a2e196f2c07309e"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/README.md",
+      "review_path": "lts-outcome-receipts-v1.1/README.md",
+      "sha256": "a0ff48e31af5eb01b2e0ffa1e6744c6d11bb37ce25a94092f7fb7b08560ce5d7"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/SHA256SUMS.txt",
+      "review_path": "lts-outcome-receipts-v1.1/SHA256SUMS.txt",
+      "sha256": "10909e19f4e36dc71f677d6b2f5c82682f2cd966a792923e1d2058c428372764"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/audit.py",
+      "review_path": "lts-outcome-receipts-v1.1/audit.py",
+      "sha256": "39da29c44b416ed61882fcc443cb25f42fd52ee83d565f7730c8f896372de6f0"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/evidence/backlog-job-extract.txt",
+      "review_path": "lts-outcome-receipts-v1.1/evidence/backlog-job-extract.txt",
+      "sha256": "3c4f18534b9c81b1c0031f3672a8957483c19f84c314ad6f2a790b3c7252d859"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/evidence/batch-job-extract.txt",
+      "review_path": "lts-outcome-receipts-v1.1/evidence/batch-job-extract.txt",
+      "sha256": "3287021b367810c3ffe492a554387d64202a012c6cc59e84888fe9620407aa28"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/evidence/observations.json",
+      "review_path": "lts-outcome-receipts-v1.1/evidence/observations.json",
+      "sha256": "c6283cc5d2f6e866c2a80c8c597905bbaa1c19cd3ccd72aedf2598a30e5d8df0"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/evidence/ordinary-job-extract.txt",
+      "review_path": "lts-outcome-receipts-v1.1/evidence/ordinary-job-extract.txt",
+      "sha256": "91ac4269f24e9f5d268ea7ea3e522ea945f151147aa263a8af112bc2af9b1b91"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/evidence/sources/A-H2.lean",
+      "review_path": "lts-outcome-receipts-v1.1/evidence/sources/A-H2.lean.txt",
+      "sha256": "6f3504505adb2814afe84ed65031fbe163dd0324eebd057afe8f331225916bf5"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/evidence/sources/B-H2.lean",
+      "review_path": "lts-outcome-receipts-v1.1/evidence/sources/B-H2.lean.txt",
+      "sha256": "96ba0ac5f04c1a5146a1f4405bb73b11b8c224cf922b96b536a7961cc04e07fb"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/evidence/sources/C-H2.lean",
+      "review_path": "lts-outcome-receipts-v1.1/evidence/sources/C-H2.lean.txt",
+      "sha256": "6cbc7b493bb3914164164d65de7e7e83901e43abd0b6233eececf8c07c118e55"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/evidence/sources/erdos1052-branch-a.lean",
+      "review_path": "lts-outcome-receipts-v1.1/evidence/sources/erdos1052-branch-a.lean.txt",
+      "sha256": "7e2520e1adb11c7e1a635ecf84247b20d9c8b5c74740bc46b8a6aafc63dac5ed"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/evidence/sources/erdos1052-branch-b.lean",
+      "review_path": "lts-outcome-receipts-v1.1/evidence/sources/erdos1052-branch-b.lean.txt",
+      "sha256": "a1ac44498a4a427bf2da98a3f03cfaada15657df685ab9a95e18644fd3b1ace8"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/evidence/sources/erdos1052-branch-c.lean",
+      "review_path": "lts-outcome-receipts-v1.1/evidence/sources/erdos1052-branch-c.lean.txt",
+      "sha256": "0518a766a199f4a9f55fe031a125b812f18f74d9ec3a398d9e63b23cfb52b1a0"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/evidence/sources/lean-toolchain",
+      "review_path": "lts-outcome-receipts-v1.1/evidence/sources/lean-toolchain",
+      "sha256": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/evidence/sources/oeis-a389219.proof.lean",
+      "review_path": "lts-outcome-receipts-v1.1/evidence/sources/oeis-a389219.proof.lean.txt",
+      "sha256": "d0758a7284281de29be04a4ad4337e2af3ba54a18d170aa83bbd2f2ce4d48708"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/evidence/sources/oeis-a389219.statement.lean",
+      "review_path": "lts-outcome-receipts-v1.1/evidence/sources/oeis-a389219.statement.lean.txt",
+      "sha256": "bb052c4b985c231022ba12d204ca046401685f4360812dcd92477099ddcb7312"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/receipt-export-contract.md",
+      "review_path": "lts-outcome-receipts-v1.1/receipt-export-contract.md",
+      "sha256": "421833671c35f14097285a978684f4fecaebf574fecae2915c1d83a5338a0eb7"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/results/inherited-qualification.log",
+      "review_path": "lts-outcome-receipts-v1.1/results/inherited-qualification.log",
+      "sha256": "a0ef1a4cdb903bfd240204f6f1879399a8d7553310817e67c47af63eaea3e2eb"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/results/new-tests.log",
+      "review_path": "lts-outcome-receipts-v1.1/results/new-tests.log",
+      "sha256": "0cab5f0fff68fe345a8c1a198f497dbb2d263aa7c09b0fb073486eff8f8b6008"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/results/qualification-summary.json",
+      "review_path": "lts-outcome-receipts-v1.1/results/qualification-summary.json",
+      "sha256": "fcaa44825c2dfa18eb42da33aecec62b01e26b0bc6ef141c61ca47753eaaed97"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/results/receipt-acquisition.json",
+      "review_path": "lts-outcome-receipts-v1.1/results/receipt-acquisition.json",
+      "sha256": "b1691ad817263c9f1ca7dfa77ac6fbc503bbaaf4061068dffb5ce18019528d2d"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/results/replay-qualification.log",
+      "review_path": "lts-outcome-receipts-v1.1/results/replay-qualification.log",
+      "sha256": "b6174da0305ce3c6c4b8a6c3b4a0cc64e67254dfcc2d9977c50c8c4fee76c13f"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/run_qualification.py",
+      "review_path": "lts-outcome-receipts-v1.1/run_qualification.py",
+      "sha256": "6895af5e992dab6166612914a0c8faf86df518232a65073ebfe0492382116e9f"
+    },
+    {
+      "original_path": "lts-outcome-receipts-v1.1/test_audit.py",
+      "review_path": "lts-outcome-receipts-v1.1/test_audit.py",
+      "sha256": "b9e9e014e9ba7394e4f3ff00a767c18172777ba8860c42c700d1ced7f5f33ecc"
+    },
+    {
+      "original_path": "lts-outcome-shadow-v1.0/README.md",
+      "review_path": "lts-outcome-shadow-v1.0/README.md",
+      "sha256": "86ec0b7ca2fe2d1add03ba70d51c24ad360ad59593675271fa61a6dcd20f6516"
+    },
+    {
+      "original_path": "lts-outcome-shadow-v1.0/SHA256SUMS.txt",
+      "review_path": "lts-outcome-shadow-v1.0/SHA256SUMS.txt",
+      "sha256": "75c1d68570ced2f95da6166f971049e9a86df7a3e080453a47c4e3a55a41d20e"
+    },
+    {
+      "original_path": "lts-outcome-shadow-v1.0/evidence/github-observations.json",
+      "review_path": "lts-outcome-shadow-v1.0/evidence/github-observations.json",
+      "sha256": "ccc52a397e012c5687bd6a947b481aca83361a0709ee183fbebb1deb88ec773d"
+    },
+    {
+      "original_path": "lts-outcome-shadow-v1.0/evidence/ordinary-submitted-proof.lean",
+      "review_path": "lts-outcome-shadow-v1.0/evidence/ordinary-submitted-proof.lean.txt",
+      "sha256": "d0758a7284281de29be04a4ad4337e2af3ba54a18d170aa83bbd2f2ce4d48708"
+    },
+    {
+      "original_path": "lts-outcome-shadow-v1.0/results/full-qualification.log",
+      "review_path": "lts-outcome-shadow-v1.0/results/full-qualification.log",
+      "sha256": "8bce8665b9e60843999ac6434e99ba111fd0224305e287731e8a01040df72c47"
+    },
+    {
+      "original_path": "lts-outcome-shadow-v1.0/results/new-tests.log",
+      "review_path": "lts-outcome-shadow-v1.0/results/new-tests.log",
+      "sha256": "8cf792f7f70c47d140be442b3649e3f45fad05228f7473771b0ac97a4a1f9578"
+    },
+    {
+      "original_path": "lts-outcome-shadow-v1.0/results/qualification-summary.json",
+      "review_path": "lts-outcome-shadow-v1.0/results/qualification-summary.json",
+      "sha256": "cc1c392b78e5a798038efd6787a03248d6ae10833c3c204f2dc7af97c741a81b"
+    },
+    {
+      "original_path": "lts-outcome-shadow-v1.0/results/shadow-results.json",
+      "review_path": "lts-outcome-shadow-v1.0/results/shadow-results.json",
+      "sha256": "0f70f421f60f216c3848d552f8c93cb15c5642c16d6a12bbee0ac97579af52e3"
+    },
+    {
+      "original_path": "lts-outcome-shadow-v1.0/results/suppression-example.json",
+      "review_path": "lts-outcome-shadow-v1.0/results/suppression-example.json",
+      "sha256": "b69ef7a22c5ce302361454fd0d96779d3f93b9b2e3ddaebae26dfda467bb023a"
+    },
+    {
+      "original_path": "lts-outcome-shadow-v1.0/run_qualification.py",
+      "review_path": "lts-outcome-shadow-v1.0/run_qualification.py",
+      "sha256": "0045b7477fb68bb977423887e224a890aa89482556318f7775d4002bf01012d5"
+    },
+    {
+      "original_path": "lts-outcome-shadow-v1.0/shadow.py",
+      "review_path": "lts-outcome-shadow-v1.0/shadow.py",
+      "sha256": "170b03b1187ceec823b5bcf9ebcc3a627e76e94167f74b2337c0e06fafcf2b67"
+    },
+    {
+      "original_path": "lts-outcome-shadow-v1.0/test_shadow.py",
+      "review_path": "lts-outcome-shadow-v1.0/test_shadow.py",
+      "sha256": "c5e223310c895df977c9d09e27ba8dc5365700e54a3e008a7b50a55c0dbcce4e"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/EVIDENCE-RECONCILIATION.md",
+      "review_path": "lts-overlap-replay-v0.7/EVIDENCE-RECONCILIATION.md",
+      "sha256": "031c8be21bf72252d0b26fae9c9691d4ed178c4ce8cbe6be0662998ae61299bf"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/README.md",
+      "review_path": "lts-overlap-replay-v0.7/README.md",
+      "sha256": "25b982e6bd97071ac9be7e1f5f6a4aa110a58e72bef71b856785025867d57674"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/SHA256SUMS.txt",
+      "review_path": "lts-overlap-replay-v0.7/SHA256SUMS.txt",
+      "sha256": "4efd91ca394c6d6f4cdb5269e7909e986e0b86e9886cb0b72c50f2b0e297a068"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/calibrate.py",
+      "review_path": "lts-overlap-replay-v0.7/calibrate.py",
+      "sha256": "ee69f07aba7908a6a1bd8123123d625e911a1a44ee08f8e28e0accd33a4953bc"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/evidence/A-H2-acquisition.json",
+      "review_path": "lts-overlap-replay-v0.7/evidence/A-H2-acquisition.json",
+      "sha256": "535061464ab6bd7ae77c023d1b49985900edbb7ef3603f1ea34d91e2eb1cdac2"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/evidence/A-H2-after.lean",
+      "review_path": "lts-overlap-replay-v0.7/evidence/A-H2-after.lean.txt",
+      "sha256": "6f3504505adb2814afe84ed65031fbe163dd0324eebd057afe8f331225916bf5"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/evidence/A-H2-before.lean",
+      "review_path": "lts-overlap-replay-v0.7/evidence/A-H2-before.lean.txt",
+      "sha256": "5188137cf876607833c06d9525b3d5b8ff0f11634419a97d5cd8c675e27aa7ee"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/evidence/B-H2-after.lean",
+      "review_path": "lts-overlap-replay-v0.7/evidence/B-H2-after.lean.txt",
+      "sha256": "96ba0ac5f04c1a5146a1f4405bb73b11b8c224cf922b96b536a7961cc04e07fb"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/evidence/B-H2-before.lean",
+      "review_path": "lts-overlap-replay-v0.7/evidence/B-H2-before.lean.txt",
+      "sha256": "e28ac12d7060eca1603ca1e28dd267f709b80bf15a546cf2260d295029671e9e"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/evidence/C-H2-after.lean",
+      "review_path": "lts-overlap-replay-v0.7/evidence/C-H2-after.lean.txt",
+      "sha256": "6cbc7b493bb3914164164d65de7e7e83901e43abd0b6233eececf8c07c118e55"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/evidence/C-H2-before.lean",
+      "review_path": "lts-overlap-replay-v0.7/evidence/C-H2-before.lean.txt",
+      "sha256": "6a619dcea007d1ac004fc5c0a1dd1b2f7ffc57ef3ec69ea15e393c98c908494a"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/evidence/acquisition.json",
+      "review_path": "lts-overlap-replay-v0.7/evidence/acquisition.json",
+      "sha256": "05edeefd226feac02fd3c0a6b90b529c3ce704af9e0f28d0127ba748e95238ab"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/evidence/batch-job-extract.txt",
+      "review_path": "lts-overlap-replay-v0.7/evidence/batch-job-extract.txt",
+      "sha256": "3287021b367810c3ffe492a554387d64202a012c6cc59e84888fe9620407aa28"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/evidence/cohort.tsv",
+      "review_path": "lts-overlap-replay-v0.7/evidence/cohort.tsv",
+      "sha256": "5be3fa6ddb0bc8ee5b179be855d3600f67e3bcebd300de3d369e73a1fc8def0a"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/evidence/erdos1052-branch-a.lean",
+      "review_path": "lts-overlap-replay-v0.7/evidence/erdos1052-branch-a.lean.txt",
+      "sha256": "7e2520e1adb11c7e1a635ecf84247b20d9c8b5c74740bc46b8a6aafc63dac5ed"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/evidence/erdos1052-branch-b.lean",
+      "review_path": "lts-overlap-replay-v0.7/evidence/erdos1052-branch-b.lean.txt",
+      "sha256": "a1ac44498a4a427bf2da98a3f03cfaada15657df685ab9a95e18644fd3b1ace8"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/evidence/erdos1052-branch-c.lean",
+      "review_path": "lts-overlap-replay-v0.7/evidence/erdos1052-branch-c.lean.txt",
+      "sha256": "0518a766a199f4a9f55fe031a125b812f18f74d9ec3a398d9e63b23cfb52b1a0"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/evidence/historical-export-and-calibration.md",
+      "review_path": "lts-overlap-replay-v0.7/evidence/historical-export-and-calibration.md",
+      "sha256": "07d67436af4cc398070bc525e0bf4c5e8790d109f4a24a06cdaa46236fa21fdf"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/evidence/prooflen.py",
+      "review_path": "lts-overlap-replay-v0.7/evidence/prooflen.py",
+      "sha256": "598722cd5a08e507ebcb471cf269f4a3af5cc799d2b794d668787c2cabc811b1"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/evidence/receipt-acquisition.json",
+      "review_path": "lts-overlap-replay-v0.7/evidence/receipt-acquisition.json",
+      "sha256": "b1691ad817263c9f1ca7dfa77ac6fbc503bbaaf4061068dffb5ce18019528d2d"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/evidence/source-index.json",
+      "review_path": "lts-overlap-replay-v0.7/evidence/source-index.json",
+      "sha256": "cbd21ed4163033e5c3f230b6d6b9be36af526d29f8b6086b9ec7a830a11d21a9"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/evidence/v05-historical-assessment.json",
+      "review_path": "lts-overlap-replay-v0.7/evidence/v05-historical-assessment.json",
+      "sha256": "6d71cbc93a1fe15812953fa38a34590a34c986a3d237f2da2d19918cb0e9a752"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/evidence/v06-qualification-summary.json",
+      "review_path": "lts-overlap-replay-v0.7/evidence/v06-qualification-summary.json",
+      "sha256": "26da4352832a71734696689ea33d30764dd4f0670b7ced41f08d459da9a0dafd"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/fixtures.py",
+      "review_path": "lts-overlap-replay-v0.7/fixtures.py",
+      "sha256": "a447bb4e03c751c54a48ba20c6e8a3aa5864f8e232a216e94c370c6178a2dd20"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/historical.py",
+      "review_path": "lts-overlap-replay-v0.7/historical.py",
+      "sha256": "82fb41684ed95546d929d8df6b03b778236c69fa406c3cf88fe3b2471fe7239e"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/materiality.py",
+      "review_path": "lts-overlap-replay-v0.7/materiality.py",
+      "sha256": "25baac74a9b3cf2b7e49c48ed7d3266c6c20e5c498b81cbfabba75d8294a2a4c"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/qualify.py",
+      "review_path": "lts-overlap-replay-v0.7/qualify.py",
+      "sha256": "b6b8a331a67f1c526d180e1c140982b892ef9130714af29c22e0345c435bb646"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/replay.py",
+      "review_path": "lts-overlap-replay-v0.7/replay.py",
+      "sha256": "14b359499f72f20d3e240598eb89917d29c82fed7914aa9ebdfe12a5f3c9ee01"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/results/historical-measurements.json",
+      "review_path": "lts-overlap-replay-v0.7/results/historical-measurements.json",
+      "sha256": "ffff94d6b1ccb97a5f48f216172b21b7ab8ef29717817edc1c4dab0dfb361eb2"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/results/historical-overlap.json",
+      "review_path": "lts-overlap-replay-v0.7/results/historical-overlap.json",
+      "sha256": "4cfaae8f2eb6823ebb510675363e2cfaa42902af0694e4880ba0109959f7db3c"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/results/historical-reconciliation.json",
+      "review_path": "lts-overlap-replay-v0.7/results/historical-reconciliation.json",
+      "sha256": "bb41764144f73fa10f489bae708ca219d6c99cd0130d74bc42be2e2be3fe662f"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/results/historical-summary.json",
+      "review_path": "lts-overlap-replay-v0.7/results/historical-summary.json",
+      "sha256": "219d2545311c9877c03cf4b0bf0d0074705af459238f6c0e7d82e62a08108729"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/results/priority-links.json",
+      "review_path": "lts-overlap-replay-v0.7/results/priority-links.json",
+      "sha256": "b1000f6e6665d0a2294335154febf86fc552234ff040a8a77edd350594c0d028"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/results/qualification-run.log",
+      "review_path": "lts-overlap-replay-v0.7/results/qualification-run.log",
+      "sha256": "ec3d596caaa9acc87d409ef2d7613a4229cb28aa859397b6c2b8e4116c7c10a4"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/results/qualification-summary.json",
+      "review_path": "lts-overlap-replay-v0.7/results/qualification-summary.json",
+      "sha256": "ec3d596caaa9acc87d409ef2d7613a4229cb28aa859397b6c2b8e4116c7c10a4"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/results/synthetic-example-input.json",
+      "review_path": "lts-overlap-replay-v0.7/results/synthetic-example-input.json",
+      "sha256": "030446d51dd8618c6c269f5a18ed55feb5928da17d1b5ca4ed0c4807d254070f"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/results/synthetic-example-result.json",
+      "review_path": "lts-overlap-replay-v0.7/results/synthetic-example-result.json",
+      "sha256": "d77c8b6a966b5b6fb177a36802b6d43ecf004dfbf516192d58da73a151f0a1e9"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/results/synthetic-held-scenarios.json",
+      "review_path": "lts-overlap-replay-v0.7/results/synthetic-held-scenarios.json",
+      "sha256": "6669500285ee378cbf1e6956debf1f8d4928f46462540e7c3704179dec50a16f"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/results/test-replay.log",
+      "review_path": "lts-overlap-replay-v0.7/results/test-replay.log",
+      "sha256": "f6fbdb2cf5b449021d70fde87645d4c157935844de53570a7e04ea6cdda71e6c"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/results/test-v05.log",
+      "review_path": "lts-overlap-replay-v0.7/results/test-v05.log",
+      "sha256": "9f8cdb7db1c343cdf83c8bc4f0580a204a76c9a56f694ea65a2e6b976f251005"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/results/test-v07-v06.log",
+      "review_path": "lts-overlap-replay-v0.7/results/test-v07-v06.log",
+      "sha256": "b98ed90608a1abf291919485878dcc4fd3bd64c38e9a12fbbb4ea11e77b78278"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/results/v05-baseline-checksums.log",
+      "review_path": "lts-overlap-replay-v0.7/results/v05-baseline-checksums.log",
+      "sha256": "62752fc648893676a8e7d56956821ba28220ffea4ad768361ad91a7a4dec3c0f"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/results/v06-baseline-checksums.log",
+      "review_path": "lts-overlap-replay-v0.7/results/v06-baseline-checksums.log",
+      "sha256": "e93f93729e6848f3c764b88b31436720dc85f279e6d8e8d3ac33c07e5bbe1148"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/test_calibration.py",
+      "review_path": "lts-overlap-replay-v0.7/test_calibration.py",
+      "sha256": "31d3668533740e355463b85d3d82b023534098966d660de2d761392d6498f940"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/test_redteam.py",
+      "review_path": "lts-overlap-replay-v0.7/test_redteam.py",
+      "sha256": "268fb3f6b673d60221c5cfff02d4913f335f6d02a38f40e9763da8cf829e433e"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/test_replay.py",
+      "review_path": "lts-overlap-replay-v0.7/test_replay.py",
+      "sha256": "2d9d3bbf5886034f3127eb0d02a48f253ae74a867ee87db7bb4a472449636b03"
+    },
+    {
+      "original_path": "lts-overlap-replay-v0.7/v05_scoring.py",
+      "review_path": "lts-overlap-replay-v0.7/v05_scoring.py",
+      "sha256": "22e210d7cd5d5c09f6e64777b13bb606c5c15b6258798ecb4e71bf2f15a0ffa4"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/OWNER-PILOT.md",
+      "review_path": "lts-real-evidence-v0.9/OWNER-PILOT.md",
+      "sha256": "ebe846586d7d5d2c722c5a38216766f507043981d707f69e1baf2f854b7eb6b1"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/README.md",
+      "review_path": "lts-real-evidence-v0.9/README.md",
+      "sha256": "e09fbda2ffc69add469479f6419a7e0fddf1a113eeb144bbb2dec71957e7fb68"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/SHA256SUMS.txt",
+      "review_path": "lts-real-evidence-v0.9/SHA256SUMS.txt",
+      "sha256": "3e83b1397b9fd5a2671545453cc52bbc46cc3ce4fdc3f91a6d0fa8603941ecff"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/TRANSPORT-FORMAT.md",
+      "review_path": "lts-real-evidence-v0.9/TRANSPORT-FORMAT.md",
+      "sha256": "aac0f9114c57cf0e4957177b7c8d7c38055b0c45c8b82d2dadcb6644c5319567"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/baseline/V08-EXPORT.md",
+      "review_path": "lts-real-evidence-v0.9/baseline/V08-EXPORT.md",
+      "sha256": "5ec437c45145f0a1ab6e230e90707b625fef0da5f2ff632a285e0fc67d13d3ee"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/A-H2-acquisition.json",
+      "review_path": "lts-real-evidence-v0.9/evidence/A-H2-acquisition.json",
+      "sha256": "535061464ab6bd7ae77c023d1b49985900edbb7ef3603f1ea34d91e2eb1cdac2"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/A-H2-after.lean",
+      "review_path": "lts-real-evidence-v0.9/evidence/A-H2-after.lean.txt",
+      "sha256": "6f3504505adb2814afe84ed65031fbe163dd0324eebd057afe8f331225916bf5"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/A-H2-before.lean",
+      "review_path": "lts-real-evidence-v0.9/evidence/A-H2-before.lean.txt",
+      "sha256": "5188137cf876607833c06d9525b3d5b8ff0f11634419a97d5cd8c675e27aa7ee"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/B-H2-after.lean",
+      "review_path": "lts-real-evidence-v0.9/evidence/B-H2-after.lean.txt",
+      "sha256": "96ba0ac5f04c1a5146a1f4405bb73b11b8c224cf922b96b536a7961cc04e07fb"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/B-H2-before.lean",
+      "review_path": "lts-real-evidence-v0.9/evidence/B-H2-before.lean.txt",
+      "sha256": "e28ac12d7060eca1603ca1e28dd267f709b80bf15a546cf2260d295029671e9e"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/C-H2-after.lean",
+      "review_path": "lts-real-evidence-v0.9/evidence/C-H2-after.lean.txt",
+      "sha256": "6cbc7b493bb3914164164d65de7e7e83901e43abd0b6233eececf8c07c118e55"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/C-H2-before.lean",
+      "review_path": "lts-real-evidence-v0.9/evidence/C-H2-before.lean.txt",
+      "sha256": "6a619dcea007d1ac004fc5c0a1dd1b2f7ffc57ef3ec69ea15e393c98c908494a"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/acquisition.json",
+      "review_path": "lts-real-evidence-v0.9/evidence/acquisition.json",
+      "sha256": "05edeefd226feac02fd3c0a6b90b529c3ce704af9e0f28d0127ba748e95238ab"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/batch-job-extract.txt",
+      "review_path": "lts-real-evidence-v0.9/evidence/batch-job-extract.txt",
+      "sha256": "3287021b367810c3ffe492a554387d64202a012c6cc59e84888fe9620407aa28"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/cohort.tsv",
+      "review_path": "lts-real-evidence-v0.9/evidence/cohort.tsv",
+      "sha256": "5be3fa6ddb0bc8ee5b179be855d3600f67e3bcebd300de3d369e73a1fc8def0a"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/erdos1052-branch-a.lean",
+      "review_path": "lts-real-evidence-v0.9/evidence/erdos1052-branch-a.lean.txt",
+      "sha256": "7e2520e1adb11c7e1a635ecf84247b20d9c8b5c74740bc46b8a6aafc63dac5ed"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/erdos1052-branch-b.lean",
+      "review_path": "lts-real-evidence-v0.9/evidence/erdos1052-branch-b.lean.txt",
+      "sha256": "a1ac44498a4a427bf2da98a3f03cfaada15657df685ab9a95e18644fd3b1ace8"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/erdos1052-branch-c.lean",
+      "review_path": "lts-real-evidence-v0.9/evidence/erdos1052-branch-c.lean.txt",
+      "sha256": "0518a766a199f4a9f55fe031a125b812f18f74d9ec3a398d9e63b23cfb52b1a0"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/fresh-metadata.json",
+      "review_path": "lts-real-evidence-v0.9/evidence/fresh-metadata.json",
+      "sha256": "97f93eaf6810bd426fc170098631f54d2545b4cbd93005e43baebb50ca063aa4"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/fresh-pr-h2.tsv",
+      "review_path": "lts-real-evidence-v0.9/evidence/fresh-pr-h2.tsv",
+      "sha256": "14cf5e758c7e463532bb3e73333b7544dfda75e909fe11e3e911c33d2cb6b595"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/fresh-report.tsv",
+      "review_path": "lts-real-evidence-v0.9/evidence/fresh-report.tsv",
+      "sha256": "499f23038e6b79f225ae1a462813f8335767141f4cb43b7047045611017723f7"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/historical-functional-preservation.json",
+      "review_path": "lts-real-evidence-v0.9/evidence/historical-functional-preservation.json",
+      "sha256": "c75f33a37d31342d4da06cb93a19ed246106799e0ec13fd96af934cac0829f7e"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/historical-measurements.json",
+      "review_path": "lts-real-evidence-v0.9/evidence/historical-measurements.json",
+      "sha256": "ffff94d6b1ccb97a5f48f216172b21b7ab8ef29717817edc1c4dab0dfb361eb2"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/historical-overlap.json",
+      "review_path": "lts-real-evidence-v0.9/evidence/historical-overlap.json",
+      "sha256": "4cfaae8f2eb6823ebb510675363e2cfaa42902af0694e4880ba0109959f7db3c"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/historical-reconciliation.json",
+      "review_path": "lts-real-evidence-v0.9/evidence/historical-reconciliation.json",
+      "sha256": "bb41764144f73fa10f489bae708ca219d6c99cd0130d74bc42be2e2be3fe662f"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/priority-links.json",
+      "review_path": "lts-real-evidence-v0.9/evidence/priority-links.json",
+      "sha256": "b1000f6e6665d0a2294335154febf86fc552234ff040a8a77edd350594c0d028"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/prooflen.py",
+      "review_path": "lts-real-evidence-v0.9/evidence/prooflen.py",
+      "sha256": "598722cd5a08e507ebcb471cf269f4a3af5cc799d2b794d668787c2cabc811b1"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/receipt-acquisition.json",
+      "review_path": "lts-real-evidence-v0.9/evidence/receipt-acquisition.json",
+      "sha256": "b1691ad817263c9f1ca7dfa77ac6fbc503bbaaf4061068dffb5ce18019528d2d"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/evidence/source-index.json",
+      "review_path": "lts-real-evidence-v0.9/evidence/source-index.json",
+      "sha256": "cbd21ed4163033e5c3f230b6d6b9be36af526d29f8b6086b9ec7a830a11d21a9"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/export-request.json",
+      "review_path": "lts-real-evidence-v0.9/export-request.json",
+      "sha256": "fed2d9747e95deea5718f899fa4790daa2a904b9858b6667ee0f8a114b2939de"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/owner_preflight.py",
+      "review_path": "lts-real-evidence-v0.9/owner_preflight.py",
+      "sha256": "fe9969e6d7b096af99a7b04e8acea2c40b8602fbd7d8735d14604348f70a321b"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/public_adapter.py",
+      "review_path": "lts-real-evidence-v0.9/public_adapter.py",
+      "sha256": "65cb41491e501b53e1f147746a5b6ff26bb7a95fa2efc853c97c26f607918950"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/qualify.py",
+      "review_path": "lts-real-evidence-v0.9/qualify.py",
+      "sha256": "babff13575de312d1c4f2d0e7717b536624665da5a527eee211b2faf5fffa251"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/requirements.txt",
+      "review_path": "lts-real-evidence-v0.9/requirements.txt",
+      "sha256": "ba5dd4592ae2d0d83245ce3e3ef8be50cd4bf93fc2fb9577caf7219d2ac3800d"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/results/baseline-qualification.log",
+      "review_path": "lts-real-evidence-v0.9/results/baseline-qualification.log",
+      "sha256": "ca6dbac518f2ac3d3d3557c9b79497805c2a972bd3594aff3abd023d44fb4d74"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/results/owner-pilot.json",
+      "review_path": "lts-real-evidence-v0.9/results/owner-pilot.json",
+      "sha256": "28ec8e2e8c9c9008f4ab940019b17b5a7b55731d6dbdc2acd331c50c4d4545de"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/results/public-pilot.json",
+      "review_path": "lts-real-evidence-v0.9/results/public-pilot.json",
+      "sha256": "cef1b5eb58298c0cc492362094c5df3dbedb5a9cd304ec289561f2346dc588ca"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/results/qualification-summary.json",
+      "review_path": "lts-real-evidence-v0.9/results/qualification-summary.json",
+      "sha256": "8a5a499c1519a627638c0e718331575a08b324a3d869cedd72b2ce13efc4043f"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/results/qualification.log",
+      "review_path": "lts-real-evidence-v0.9/results/qualification.log",
+      "sha256": "8a5a499c1519a627638c0e718331575a08b324a3d869cedd72b2ce13efc4043f"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/results/test-pilot.log",
+      "review_path": "lts-real-evidence-v0.9/results/test-pilot.log",
+      "sha256": "e5bcdc504e4ddc82f94995a512f5160f228b01aaea752588e71b0076bad29e9f"
+    },
+    {
+      "original_path": "lts-real-evidence-v0.9/test_pilot.py",
+      "review_path": "lts-real-evidence-v0.9/test_pilot.py",
+      "sha256": "e2c3a82fb543cd8baa7fb1c43af73a406e9d189bb2e85b2360c9bfffa0d7a004"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/README.md",
+      "review_path": "lts-scoring-research-v0.5/README.md",
+      "sha256": "bd8d09046894c1e78d20cb1c5ff973d3d94f59ca1746d19780dddb3266ed604e"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/SHA256SUMS.txt",
+      "review_path": "lts-scoring-research-v0.5/SHA256SUMS.txt",
+      "sha256": "3a187132be8ccd9ab4eff94e00be781d8e5e03923cfa0353914c5f4a27089d22"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/cohort.tsv",
+      "review_path": "lts-scoring-research-v0.5/cohort.tsv",
+      "sha256": "5be3fa6ddb0bc8ee5b179be855d3600f67e3bcebd300de3d369e73a1fc8def0a"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/evidence/C-H2-after.lean",
+      "review_path": "lts-scoring-research-v0.5/evidence/C-H2-after.lean.txt",
+      "sha256": "6cbc7b493bb3914164164d65de7e7e83901e43abd0b6233eececf8c07c118e55"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/evidence/C-H2-before.lean",
+      "review_path": "lts-scoring-research-v0.5/evidence/C-H2-before.lean.txt",
+      "sha256": "6a619dcea007d1ac004fc5c0a1dd1b2f7ffc57ef3ec69ea15e393c98c908494a"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/evidence/batch-job-extract.txt",
+      "review_path": "lts-scoring-research-v0.5/evidence/batch-job-extract.txt",
+      "sha256": "3287021b367810c3ffe492a554387d64202a012c6cc59e84888fe9620407aa28"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/evidence/category-map.csv",
+      "review_path": "lts-scoring-research-v0.5/evidence/category-map.csv",
+      "sha256": "5b08f41434e48c2b71ad5e229e79bd941ad9e66a8bcefd7e4489619cc76c5d56"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/evidence/prooflen.py",
+      "review_path": "lts-scoring-research-v0.5/evidence/prooflen.py",
+      "sha256": "598722cd5a08e507ebcb471cf269f4a3af5cc799d2b794d668787c2cabc811b1"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/evidence/receipt-acquisition.json",
+      "review_path": "lts-scoring-research-v0.5/evidence/receipt-acquisition.json",
+      "sha256": "b1691ad817263c9f1ca7dfa77ac6fbc503bbaaf4061068dffb5ce18019528d2d"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/fixture.json",
+      "review_path": "lts-scoring-research-v0.5/fixture.json",
+      "sha256": "fcb48c443a62a652129235b8d5c4bfcbc3291240d818e367aa5cf0b0700f8a5b"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/historical-export-and-calibration.md",
+      "review_path": "lts-scoring-research-v0.5/historical-export-and-calibration.md",
+      "sha256": "07d67436af4cc398070bc525e0bf4c5e8790d109f4a24a06cdaa46236fa21fdf"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/pilot.py",
+      "review_path": "lts-scoring-research-v0.5/pilot.py",
+      "sha256": "e749fe520dd8d51b0a36e4a0478c4c2efa7855fdc9cfee925b74a06bb5972a86"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/pins.py",
+      "review_path": "lts-scoring-research-v0.5/pins.py",
+      "sha256": "72759682c76a3690de02f7e0a517396d5caa0c7563269e30ddeb2343651e4622"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/results/category-status.csv",
+      "review_path": "lts-scoring-research-v0.5/results/category-status.csv",
+      "sha256": "75d41fe24400993924b821da1cedf2bef7fefa9372fccaf169d831fe7e0752d9"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/results/conditional-shortening.json",
+      "review_path": "lts-scoring-research-v0.5/results/conditional-shortening.json",
+      "sha256": "520aca5b62d44f9a450a6b38b0ed07c2ae4d0e9de82a87b1245856a62acbc990"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/results/historical-assessment.csv",
+      "review_path": "lts-scoring-research-v0.5/results/historical-assessment.csv",
+      "sha256": "16fded77720888196768fb1d571c30b5a252ed9d954761604c5e238c99bb445c"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/results/historical-assessment.json",
+      "review_path": "lts-scoring-research-v0.5/results/historical-assessment.json",
+      "sha256": "6d71cbc93a1fe15812953fa38a34590a34c986a3d237f2da2d19918cb0e9a752"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/results/historical-sensitivity.csv",
+      "review_path": "lts-scoring-research-v0.5/results/historical-sensitivity.csv",
+      "sha256": "0b6a8d1e089630164f903abd122619402e23539892b79155ed90d8d72a9aaece"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/results/new-tests.log",
+      "review_path": "lts-scoring-research-v0.5/results/new-tests.log",
+      "sha256": "47bcad7d96ca2467b8e2e900327f3e5d99df46669603726b17707534d657d0a4"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/results/qualification-summary.json",
+      "review_path": "lts-scoring-research-v0.5/results/qualification-summary.json",
+      "sha256": "cb24ef0b059f658bae0f534bf5eec609eb7cf5ba039edaa996038ba22f76c573"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/results/reaudited-v11.json",
+      "review_path": "lts-scoring-research-v0.5/results/reaudited-v11.json",
+      "sha256": "b1691ad817263c9f1ca7dfa77ac6fbc503bbaaf4061068dffb5ce18019528d2d"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/results/summary.json",
+      "review_path": "lts-scoring-research-v0.5/results/summary.json",
+      "sha256": "fef8a66111657738c3f1a8b5c70cd7c9dc4f14db5b4b55e7db13994c5ae1e67a"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/results/synthetic-replay.json",
+      "review_path": "lts-scoring-research-v0.5/results/synthetic-replay.json",
+      "sha256": "2da548a28ff3c4b9a50f768e575eb959e9d8c14705f2ab7fd13de08a64419dff"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/results/v01-regression.log",
+      "review_path": "lts-scoring-research-v0.5/results/v01-regression.log",
+      "sha256": "495518fc2900b49c4d15fb0b4d3241fdf176f1936cb46622379343c9b5dd8b1b"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/results/v02-regression.log",
+      "review_path": "lts-scoring-research-v0.5/results/v02-regression.log",
+      "sha256": "1513d66a32f43bf92818ea1c28358116f9815e4939930b2afcdb906f6755b2da"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/results/v03-regression.log",
+      "review_path": "lts-scoring-research-v0.5/results/v03-regression.log",
+      "sha256": "71c8bb7cf8a073ebf81b27ddfc0f2301557d3b347306a6423e687c4f3582c8a0"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/results/v11-receipts-regression.log",
+      "review_path": "lts-scoring-research-v0.5/results/v11-receipts-regression.log",
+      "sha256": "2bc5356ce078a153beb0328d76bacbbe4161d64eab0cf1801c03036311f7d52f"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/run.py",
+      "review_path": "lts-scoring-research-v0.5/run.py",
+      "sha256": "bfc80fe0630becc587a98f0874306cfd9f624f2c4f1542fd91aae549ff7e605c"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/scoring.py",
+      "review_path": "lts-scoring-research-v0.5/scoring.py",
+      "sha256": "22e210d7cd5d5c09f6e64777b13bb606c5c15b6258798ecb4e71bf2f15a0ffa4"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/source-index.json",
+      "review_path": "lts-scoring-research-v0.5/source-index.json",
+      "sha256": "cbd21ed4163033e5c3f230b6d6b9be36af526d29f8b6086b9ec7a830a11d21a9"
+    },
+    {
+      "original_path": "lts-scoring-research-v0.5/test_scoring.py",
+      "review_path": "lts-scoring-research-v0.5/test_scoring.py",
+      "sha256": "a777a12955a33d072040d8849d2bf6ef253db60dac5cc7971ef8ed0adb906b6c"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.2/README.md",
+      "review_path": "lts-valuation-rulebook-v0.2/README.md",
+      "sha256": "d697b268fac9a77a400188defa0c1ca5bbd5d0b54ee59782679917a71ea06f9a"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.2/SHA256SUMS.txt",
+      "review_path": "lts-valuation-rulebook-v0.2/SHA256SUMS.txt",
+      "sha256": "9c84185a00bdf1dcd86a451c85da5b15fea3a8fc3825ba90e431d9051d669108"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.2/fixtures.py",
+      "review_path": "lts-valuation-rulebook-v0.2/fixtures.py",
+      "sha256": "46cedd0b6e04d4590bbb98d951e9e14fe785259ded80a732fcc225d750b9a7da"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.2/impact.py",
+      "review_path": "lts-valuation-rulebook-v0.2/impact.py",
+      "sha256": "4cbf84387ec702e7fb6bb950f0a78d8e4c446257166c5eb000ea691027b4ec39"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.2/scenario-results.csv",
+      "review_path": "lts-valuation-rulebook-v0.2/scenario-results.csv",
+      "sha256": "fd689b4451248ae6ab58b297cc76982c0030c67cf75133bf695a2f9c0362dd5d"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.2/scenario_report.py",
+      "review_path": "lts-valuation-rulebook-v0.2/scenario_report.py",
+      "sha256": "518b32ac835819eb3b5ee971ae6f17db0d135b6341e9039d314be9a1a156c7d7"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.2/test-results.txt",
+      "review_path": "lts-valuation-rulebook-v0.2/test-results.txt",
+      "sha256": "9f6df681528ee7b3be5f05ec2ee4dacd01473439bb4857f594ea9ff5a8e7c99d"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.2/test_impact.py",
+      "review_path": "lts-valuation-rulebook-v0.2/test_impact.py",
+      "sha256": "0d10b005cee5cbd50b9d634d8234c5bc084d5b4faca54f33e0dd7ebefb4e84dc"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.2/v01-regression-results.txt",
+      "review_path": "lts-valuation-rulebook-v0.2/v01-regression-results.txt",
+      "sha256": "004dc4ed0c34fa45b85e8bbf0702f1b735d7fb3d3a09a20498df962dceec602a"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.2/valuation_v01.py",
+      "review_path": "lts-valuation-rulebook-v0.2/valuation_v01.py",
+      "sha256": "c77c128cf10b6a2f4248012353bf5c997e4c68fd06152a753215217c3c036e12"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.3/README.md",
+      "review_path": "lts-valuation-rulebook-v0.3/README.md",
+      "sha256": "3ad1a3a44e86b24c3325c472ef93271005dabab779becf40904320c216fb1277"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.3/SHA256SUMS.txt",
+      "review_path": "lts-valuation-rulebook-v0.3/SHA256SUMS.txt",
+      "sha256": "d276a5a28730df8c6624677c859075f4dbf5d16c556307a84c827ced142d0acc"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.3/cohort.tsv",
+      "review_path": "lts-valuation-rulebook-v0.3/cohort.tsv",
+      "sha256": "5be3fa6ddb0bc8ee5b179be855d3600f67e3bcebd300de3d369e73a1fc8def0a"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.3/compare_hypotheses.lean",
+      "review_path": "lts-valuation-rulebook-v0.3/compare_hypotheses.lean.txt",
+      "sha256": "cda7b46df8cc3ce220930db51d3b3d42dfdbb5980945bbe57718483a5108c60e"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.3/pilot-results.csv",
+      "review_path": "lts-valuation-rulebook-v0.3/pilot-results.csv",
+      "sha256": "84c2626d392d886a2ceaef3f5e840056468d0d882dc115f463f4f3de2a49e01e"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.3/pilot-run.txt",
+      "review_path": "lts-valuation-rulebook-v0.3/pilot-run.txt",
+      "sha256": "3003d9a4f9b2db614aeefcf87f19fcfa871abdffec7c99f5d09df3f8ae5de78e"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.3/pilot-summary.json",
+      "review_path": "lts-valuation-rulebook-v0.3/pilot-summary.json",
+      "sha256": "3003d9a4f9b2db614aeefcf87f19fcfa871abdffec7c99f5d09df3f8ae5de78e"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.3/pilot.py",
+      "review_path": "lts-valuation-rulebook-v0.3/pilot.py",
+      "sha256": "e749fe520dd8d51b0a36e4a0478c4c2efa7855fdc9cfee925b74a06bb5972a86"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.3/relation-results.json",
+      "review_path": "lts-valuation-rulebook-v0.3/relation-results.json",
+      "sha256": "944cff21381af05630c47ff227b6b0332bc54b8d801c1f49966b1c2d64fc5f36"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.3/relation-run.txt",
+      "review_path": "lts-valuation-rulebook-v0.3/relation-run.txt",
+      "sha256": "944cff21381af05630c47ff227b6b0332bc54b8d801c1f49966b1c2d64fc5f36"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.3/relation_pilot.py",
+      "review_path": "lts-valuation-rulebook-v0.3/relation_pilot.py",
+      "sha256": "8655a3950cb683a42088381dd70b5fe5e23c0d485771dbee92378b9c6f649bb3"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.3/source-examples/erdos1052-branch-a.lean",
+      "review_path": "lts-valuation-rulebook-v0.3/source-examples/erdos1052-branch-a.lean.txt",
+      "sha256": "7e2520e1adb11c7e1a635ecf84247b20d9c8b5c74740bc46b8a6aafc63dac5ed"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.3/source-examples/erdos1052-branch-b.lean",
+      "review_path": "lts-valuation-rulebook-v0.3/source-examples/erdos1052-branch-b.lean.txt",
+      "sha256": "a1ac44498a4a427bf2da98a3f03cfaada15657df685ab9a95e18644fd3b1ace8"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.3/source-examples/oeis-a389219.proof.lean",
+      "review_path": "lts-valuation-rulebook-v0.3/source-examples/oeis-a389219.proof.lean.txt",
+      "sha256": "d0758a7284281de29be04a4ad4337e2af3ba54a18d170aa83bbd2f2ce4d48708"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.3/source-examples/oeis-a389219.statement.lean",
+      "review_path": "lts-valuation-rulebook-v0.3/source-examples/oeis-a389219.statement.lean.txt",
+      "sha256": "bb052c4b985c231022ba12d204ca046401685f4360812dcd92477099ddcb7312"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.3/source-examples.json",
+      "review_path": "lts-valuation-rulebook-v0.3/source-examples.json",
+      "sha256": "e29d3ddcad77e71d38937fac78f26e14c833d5788c99592b81c5e0261b79f2ab"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.3/source-index.json",
+      "review_path": "lts-valuation-rulebook-v0.3/source-index.json",
+      "sha256": "cbd21ed4163033e5c3f230b6d6b9be36af526d29f8b6086b9ec7a830a11d21a9"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.3/test-results.txt",
+      "review_path": "lts-valuation-rulebook-v0.3/test-results.txt",
+      "sha256": "3e6c6b732ec0998d5331f0f9fc0e1e3898eacd9fc5c541a28e88e2632560704e"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.3/test_pilot.py",
+      "review_path": "lts-valuation-rulebook-v0.3/test_pilot.py",
+      "sha256": "cfa853b0405ff5687b83331e280d116fbc21c7b00044787e8bc950902308703f"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.3/verify_comments.py",
+      "review_path": "lts-valuation-rulebook-v0.3/verify_comments.py",
+      "sha256": "da4877c27bb910e35ba8fc41f2f3b980cf6e9606a6a6b8071d0e24540319ea09"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/README.md",
+      "review_path": "lts-valuation-rulebook-v0.4/README.md",
+      "sha256": "3b4f5a656c2e2b3eefb3d4e1d99098f9ebb7361f3b897c6d1faf8bb816233755"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/SHA256SUMS.txt",
+      "review_path": "lts-valuation-rulebook-v0.4/SHA256SUMS.txt",
+      "sha256": "b355604ec4ad53e8e5f319c227572b741064f57b0903e44a984d6d09591fc87e"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/benchmark-run.txt",
+      "review_path": "lts-valuation-rulebook-v0.4/benchmark-run.txt",
+      "sha256": "b0fce5376860d9b5488db7d5708c56ddc7f6b30bd2f3a257c38363a76547b3e6"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/benchmark.py",
+      "review_path": "lts-valuation-rulebook-v0.4/benchmark.py",
+      "sha256": "15431161659e4bf8bd09c857e8ab129764624826bec71af5f4f5c391ff934520"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/bounded_relation.py",
+      "review_path": "lts-valuation-rulebook-v0.4/bounded_relation.py",
+      "sha256": "49e2ff336acb7b0b41987ae35354c5bd875e8cd12afeee2bfbad0c642d3e8a19"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/evidence/cohort.tsv",
+      "review_path": "lts-valuation-rulebook-v0.4/evidence/cohort.tsv",
+      "sha256": "5be3fa6ddb0bc8ee5b179be855d3600f67e3bcebd300de3d369e73a1fc8def0a"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/evidence/pilot-results.csv",
+      "review_path": "lts-valuation-rulebook-v0.4/evidence/pilot-results.csv",
+      "sha256": "84c2626d392d886a2ceaef3f5e840056468d0d882dc115f463f4f3de2a49e01e"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/evidence/source-examples/erdos1052-branch-a.lean",
+      "review_path": "lts-valuation-rulebook-v0.4/evidence/source-examples/erdos1052-branch-a.lean.txt",
+      "sha256": "7e2520e1adb11c7e1a635ecf84247b20d9c8b5c74740bc46b8a6aafc63dac5ed"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/evidence/source-examples/erdos1052-branch-b.lean",
+      "review_path": "lts-valuation-rulebook-v0.4/evidence/source-examples/erdos1052-branch-b.lean.txt",
+      "sha256": "a1ac44498a4a427bf2da98a3f03cfaada15657df685ab9a95e18644fd3b1ace8"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/evidence/source-examples/erdos1052-branch-c.lean",
+      "review_path": "lts-valuation-rulebook-v0.4/evidence/source-examples/erdos1052-branch-c.lean.txt",
+      "sha256": "0518a766a199f4a9f55fe031a125b812f18f74d9ec3a398d9e63b23cfb52b1a0"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/evidence/source-examples/erdos1052-branch-d.lean",
+      "review_path": "lts-valuation-rulebook-v0.4/evidence/source-examples/erdos1052-branch-d.lean.txt",
+      "sha256": "fa2283e456b980ae947c4fcd2ea77c78c3705402a5b22be8f846f783acfe1bba"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/evidence/source-examples/oeis-a389219.proof.lean",
+      "review_path": "lts-valuation-rulebook-v0.4/evidence/source-examples/oeis-a389219.proof.lean.txt",
+      "sha256": "d0758a7284281de29be04a4ad4337e2af3ba54a18d170aa83bbd2f2ce4d48708"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/evidence/source-examples/oeis-a389219.statement.lean",
+      "review_path": "lts-valuation-rulebook-v0.4/evidence/source-examples/oeis-a389219.statement.lean.txt",
+      "sha256": "bb052c4b985c231022ba12d204ca046401685f4360812dcd92477099ddcb7312"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/evidence/source-examples.json",
+      "review_path": "lts-valuation-rulebook-v0.4/evidence/source-examples.json",
+      "sha256": "2394a36991fa663d31f9700e34131e008f81251b195a563eba4e55321b0690bc"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/evidence/source-index.json",
+      "review_path": "lts-valuation-rulebook-v0.4/evidence/source-index.json",
+      "sha256": "cbd21ed4163033e5c3f230b6d6b9be36af526d29f8b6086b9ec7a830a11d21a9"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/outcome_index.py",
+      "review_path": "lts-valuation-rulebook-v0.4/outcome_index.py",
+      "sha256": "14b1434821b1e63336acbfbf2f962620f11e4658026e0ec736952d82c88dfdc6"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/pilot-run.txt",
+      "review_path": "lts-valuation-rulebook-v0.4/pilot-run.txt",
+      "sha256": "d9922aea51fa807f8a93c271efaa6a025fa57587fc3b3a558c24e5054071ed98"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/pilot.py",
+      "review_path": "lts-valuation-rulebook-v0.4/pilot.py",
+      "sha256": "0f9f371c09b1ee1f460d1191a9e223ffd3034629789e9100b14ed5e0553108cd"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/results/benchmark.json",
+      "review_path": "lts-valuation-rulebook-v0.4/results/benchmark.json",
+      "sha256": "b0fce5376860d9b5488db7d5708c56ddc7f6b30bd2f3a257c38363a76547b3e6"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/results/compare_hypotheses.lean",
+      "review_path": "lts-valuation-rulebook-v0.4/results/compare_hypotheses.lean.txt",
+      "sha256": "dd3ce6644d4c79a40db04d29d2402177497603f81ad32302f7af93f83ee17ec1"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/results/comparison-jobs.csv",
+      "review_path": "lts-valuation-rulebook-v0.4/results/comparison-jobs.csv",
+      "sha256": "6787f29eaf62801661f419f9508043cf4531098c63153a09b7c4cead8b1f1da7"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/results/historical-path-links.csv",
+      "review_path": "lts-valuation-rulebook-v0.4/results/historical-path-links.csv",
+      "sha256": "a21de91690a9b3e6f800e70e7fa5a33f7a7a0759b70000c74db4df1df60eb0e6"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/results/pilot-summary.json",
+      "review_path": "lts-valuation-rulebook-v0.4/results/pilot-summary.json",
+      "sha256": "d9922aea51fa807f8a93c271efaa6a025fa57587fc3b3a558c24e5054071ed98"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/results/real-candidates.csv",
+      "review_path": "lts-valuation-rulebook-v0.4/results/real-candidates.csv",
+      "sha256": "0f66c06a2a6a1c733791b99ae97ebb6db5b7f45078cfa9e0051dc899cff60a40"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/test-results.txt",
+      "review_path": "lts-valuation-rulebook-v0.4/test-results.txt",
+      "sha256": "3d0507495157d8359d528ce65938ba5add56ea234b3137cb6adeaa2df81f66d9"
+    },
+    {
+      "original_path": "lts-valuation-rulebook-v0.4/test_outcome_index.py",
+      "review_path": "lts-valuation-rulebook-v0.4/test_outcome_index.py",
+      "sha256": "77ac7596196ce69b8ca5aa25219e6e35571c5433153bdf8df4ee69b1dc9d1231"
+    },
+    {
+      "original_path": "lts-verified-outcome-registry-v0.6/README.md",
+      "review_path": "lts-verified-outcome-registry-v0.6/README.md",
+      "sha256": "bce684e7aafb3565a9dd53cbef1006ed5af9273b2ec564ace8823f519fc67ee0"
+    },
+    {
+      "original_path": "lts-verified-outcome-registry-v0.6/SHA256SUMS.txt",
+      "review_path": "lts-verified-outcome-registry-v0.6/SHA256SUMS.txt",
+      "sha256": "1eeb17526c2c6f12b3aa1cdeb976978b91e5d69655aef05e050d1971b322a8c2"
+    },
+    {
+      "original_path": "lts-verified-outcome-registry-v0.6/bundle_audit.py",
+      "review_path": "lts-verified-outcome-registry-v0.6/bundle_audit.py",
+      "sha256": "03309646a5de2434f09092fd96c72d6d83bfc00a02035eaf6d43bfe54f0159f6"
+    },
+    {
+      "original_path": "lts-verified-outcome-registry-v0.6/examples/reported-audit.json",
+      "review_path": "lts-verified-outcome-registry-v0.6/examples/reported-audit.json",
+      "sha256": "e7537358d4a34f554a3df0f24077dad80407034d8962ac67a27db4bd54da6f15"
+    },
+    {
+      "original_path": "lts-verified-outcome-registry-v0.6/frozen.py",
+      "review_path": "lts-verified-outcome-registry-v0.6/frozen.py",
+      "sha256": "996be2676c0e7b33ca88b6d8a178be42634fd640d04a31c5b448d0cae64ec73b"
+    },
+    {
+      "original_path": "lts-verified-outcome-registry-v0.6/parser_v05.py",
+      "review_path": "lts-verified-outcome-registry-v0.6/parser_v05.py",
+      "sha256": "9235c07d9d99ac2577fd528c614a2eea4d9c0a180af48172f072b8c28f722e9e"
+    },
+    {
+      "original_path": "lts-verified-outcome-registry-v0.6/parser_v051.py",
+      "review_path": "lts-verified-outcome-registry-v0.6/parser_v051.py",
+      "sha256": "39e5ba519cea4ce173440d9b670d0d66bb2bd9f542471e382f457383b4ba9c7a"
+    },
+    {
+      "original_path": "lts-verified-outcome-registry-v0.6/registry.py",
+      "review_path": "lts-verified-outcome-registry-v0.6/registry.py",
+      "sha256": "7cd90f8338d277ef9bd93e6396b79d4c5f48655b3964e670f41a2e46ca81f6e4"
+    },
+    {
+      "original_path": "lts-verified-outcome-registry-v0.6/results/new-tests.log",
+      "review_path": "lts-verified-outcome-registry-v0.6/results/new-tests.log",
+      "sha256": "8bd9719994403f31e10612167697e0df0358509fe91c11dfbf6c90f1d1c4a091"
+    },
+    {
+      "original_path": "lts-verified-outcome-registry-v0.6/results/qualification-summary.json",
+      "review_path": "lts-verified-outcome-registry-v0.6/results/qualification-summary.json",
+      "sha256": "3befeedf3bb43564943502b5545b1ed10c92cace4d13261dfdc18a846e651bfa"
+    },
+    {
+      "original_path": "lts-verified-outcome-registry-v0.6/results/registry-view.json",
+      "review_path": "lts-verified-outcome-registry-v0.6/results/registry-view.json",
+      "sha256": "b63d14a47b6c409d8eb98f6e78d4c645d98916c4f66c33bb5af34eff71b753d6"
+    },
+    {
+      "original_path": "lts-verified-outcome-registry-v0.6/results/v04-regression.log",
+      "review_path": "lts-verified-outcome-registry-v0.6/results/v04-regression.log",
+      "sha256": "5c1b1a77546383ba3d6e662e4261f7cafe098685022693e80aaf75058b09e709"
+    },
+    {
+      "original_path": "lts-verified-outcome-registry-v0.6/results/v051-regression.log",
+      "review_path": "lts-verified-outcome-registry-v0.6/results/v051-regression.log",
+      "sha256": "b6e47e5d81542d7052ec54221951b4f14b0d6a2340c04398e03720c3f6dce581"
+    },
+    {
+      "original_path": "lts-verified-outcome-registry-v0.6/run_qualification.py",
+      "review_path": "lts-verified-outcome-registry-v0.6/run_qualification.py",
+      "sha256": "68bc667d197a4e98e84f65bca6023c471d96164f818632956177667bc73927a8"
+    },
+    {
+      "original_path": "lts-verified-outcome-registry-v0.6/run_registry.py",
+      "review_path": "lts-verified-outcome-registry-v0.6/run_registry.py",
+      "sha256": "695368ddb6fc7dc1a5afb1d566f9368019a274fc2dce5e66e3bc6d62cace276f"
+    },
+    {
+      "original_path": "lts-verified-outcome-registry-v0.6/test_registry.py",
+      "review_path": "lts-verified-outcome-registry-v0.6/test_registry.py",
+      "sha256": "e502d6a273456dd0f70366d8fb276b6370c07f83a6108038ba6d370444e0d09e"
+    }
+  ],
+  "excluded_files": [
+    {
+      "path": "lts-calibration-v0.6/baseline/lts-scoring-research-v0.5.zip",
+      "sha256": "fa65aca05aae9cc75b5697a2ae5db7c7c1bfde09000714945e421b78444e8cdd",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-evidence-admission-v0.8/baseline/lts-overlap-replay-v0.7.zip",
+      "sha256": "299afdf92ce9d75ef7658b64f76d1737f12b05f66b604eb4be30201352e2baf8",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-outcome-discovery-v0.9/baselines/v08.zip",
+      "sha256": "fa04f1d8da924f273774659143fe3f5e435eb6548ab2fb249a9cdd54b43df53e",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-outcome-discovery-v0.9/evidence/actual-v08-run.zip",
+      "sha256": "faadf170e8b9931c550689ae9670a993bfc5e67bf396649072a48eadb3249961",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-outcome-equivalence-v0.5/v04-baseline.zip",
+      "sha256": "1038a0cfceacabce50b99f203952a86d2ea61174c0a578c1e3e334a238cb2e17",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-outcome-equivalence-v0.5.1/v04-baseline.zip",
+      "sha256": "1038a0cfceacabce50b99f203952a86d2ea61174c0a578c1e3e334a238cb2e17",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-outcome-proof-reuse-v0.7/baselines/v06.zip",
+      "sha256": "90f07fb20fa2dec9abda7f13d998c445f53abf86e1e40644f380579f21ef731c",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-outcome-proof-reuse-v0.7/evidence/actual-import.zip",
+      "sha256": "53349cc50bd2c73d6cdea40de5eebc6e6e7754cfcea61b8c2195c1b47571e371",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-outcome-proof-reuse-v0.8/baselines/v07.zip",
+      "sha256": "9bbaa8ab77295fbea7d9ab8de28e04570d395a461b9e396b778f52f284c809d7",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-outcome-receipts-v1.1/baselines/v10.zip",
+      "sha256": "aa9c7927dc36a2a4feecfe3f719636d351431e42325f038c6137a0526c0e744e",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-outcome-receipts-v1.1/evidence/bv7-15582167355.zip",
+      "sha256": "d3ed55ec4d814465fc584a62fe5b38646295a719b4ac1beb2b609710fe318722",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-outcome-receipts-v1.1/evidence/bv7-15589015846.zip",
+      "sha256": "8049604ebd59f1da5dea7377f7d741517095bc444446fd048f989d8545b29a01",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-outcome-receipts-v1.1/evidence/bv7-15594974609.zip",
+      "sha256": "fad3abab6993c3b2b36217e17e5417dcebc4ff050d5b4476baf3f29eed9b3e9f",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-outcome-shadow-v1.0/baselines/v09.zip",
+      "sha256": "d2863f5419af120756a4e7f0a19217cdea1052c770cc879439321e8cd2de97dd",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-outcome-shadow-v1.0/evidence/batch-verdicts.zip",
+      "sha256": "48698b675af7baf1fdf1c717c6abff9d538a2c40f6c9ecd5bf46d83e4956937d",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-outcome-shadow-v1.0/evidence/ordinary-verdict.zip",
+      "sha256": "d0ec023013684da07c25c2486d9600302cf4de2a7113078c93c8f425b3ef1b9a",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-overlap-replay-v0.7/baseline/lts-calibration-v0.6.zip",
+      "sha256": "c99be7cdfa94bc20ef2bfc24698f1afa9e3b0614accbff3f5781c8600351430d",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-real-evidence-v0.9/baseline/lts-evidence-admission-v0.8.zip",
+      "sha256": "87a0236780dcf9175328103e0377a4f1f6f2d8de0c5ac9a2a011680107c00d62",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-scoring-research-v0.5/baseline/v01.zip",
+      "sha256": "44441a6b123581e4249a0fa1ce164a6d4708d7837a74718f7cc94664f0c18544",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-scoring-research-v0.5/baseline/v02.zip",
+      "sha256": "f008a259d1093ad72afe529d46385ce7d895a5782d6a19cff2ae9a445df4fcb6",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-scoring-research-v0.5/baseline/v03.zip",
+      "sha256": "d9364a413b912146707215ea4f45fbbb4baa03d546aafaf2a1606c55a831af8a",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-scoring-research-v0.5/baseline/v11-receipts.zip",
+      "sha256": "31b89eb2ce4d97ce02137dc6f0dd990d3be27be1276531f3fb4373d4b4bb62fa",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-valuation-rulebook-v0.4/results/candidate-index.sqlite3",
+      "sha256": "542999625be03e35be2eaf09a6715ba1ea12603c3e86cac8cbd1ae67f560b64c",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-verified-outcome-registry-v0.6/baselines/v05.zip",
+      "sha256": "dba401ee4dd188294923922a8654d14bd8b5b63ef543925e1baf7227272f5aab",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-verified-outcome-registry-v0.6/baselines/v051.zip",
+      "sha256": "32f4f143ef4b56800ce3444af4665b62e65f1a721607fee54543d3c787d80d53",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    },
+    {
+      "path": "lts-verified-outcome-registry-v0.6/results/registry.sqlite3",
+      "sha256": "cf0dc8819f3a04fdb1a7c22dd4ffff7cfdfa9f8c96c4e7daea88a44a6bb1b850",
+      "reason": "Preserved in the exact private archive; no duplicate ZIPs or raw SQLite files in Git."
+    }
+  ]
+}

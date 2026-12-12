@@ -1,0 +1,38 @@
+test_1500 (test_calibration.Curves.test_1500) ... ok
+test_2000 (test_calibration.Curves.test_2000) ... ok
+test_abs_gate (test_calibration.Curves.test_abs_gate) ... ok
+test_exact_gate (test_calibration.Curves.test_exact_gate) ... ok
+test_exceptional (test_calibration.Curves.test_exceptional) ... ok
+test_fixed_once (test_calibration.Curves.test_fixed_once) ... ok
+test_invalid (test_calibration.Curves.test_invalid) ... ok
+test_monotonic (test_calibration.Curves.test_monotonic) ... ok
+test_no_gate (test_calibration.Curves.test_no_gate) ... ok
+test_no_reaward (test_calibration.Curves.test_no_reaward) ... ok
+test_old_frontier (test_calibration.Curves.test_old_frontier) ... ok
+test_parent (test_calibration.Curves.test_parent) ... ok
+test_separate_incumbent (test_calibration.Curves.test_separate_incumbent) ... ok
+test_telescoping (test_calibration.Curves.test_telescoping) ... ok
+test_a_not_inferred (test_calibration.Historical.test_a_not_inferred) ... ok
+test_all_nonposting (test_calibration.Historical.test_all_nonposting) ... ok
+test_b (test_calibration.Historical.test_b) ... ok
+test_blob_tamper (test_calibration.Historical.test_blob_tamper) ... ok
+test_c (test_calibration.Historical.test_c) ... ok
+test_counts (test_calibration.Historical.test_counts) ... ok
+test_namespace_only (test_calibration.Historical.test_namespace_only) ... ok
+test_rejections (test_calibration.Historical.test_rejections) ... ok
+test_scope_overlap (test_calibration.Historical.test_scope_overlap) ... ok
+test_sha256_tamper (test_calibration.Historical.test_sha256_tamper) ... ok
+test_all_routes (test_calibration.Materiality.test_all_routes) ... ok
+test_conflict (test_calibration.Materiality.test_conflict) ... ok
+test_duplicates (test_calibration.Materiality.test_duplicates) ... ok
+test_extra_fact (test_calibration.Materiality.test_extra_fact) ... ok
+test_false_every_required_fact (test_calibration.Materiality.test_false_every_required_fact) ... ok
+test_missing_every_required_fact (test_calibration.Materiality.test_missing_every_required_fact) ... ok
+test_no_amount (test_calibration.Materiality.test_no_amount) ... ok
+test_no_premature_denial (test_calibration.Materiality.test_no_premature_denial) ... ok
+test_unknown_exclusions (test_calibration.Materiality.test_unknown_exclusions) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 0.050s
+
+OK

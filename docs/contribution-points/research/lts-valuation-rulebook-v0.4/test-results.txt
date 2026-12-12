@@ -1,0 +1,64 @@
+test_absence_not_novelty (test_outcome_index.CandidateIndexTests.test_absence_not_novelty) ... ok
+test_bad_declaration (test_outcome_index.CandidateIndexTests.test_bad_declaration) ... ok
+test_bad_path (test_outcome_index.CandidateIndexTests.test_bad_path) ... ok
+test_both_lanes_deduplicated (test_outcome_index.CandidateIndexTests.test_both_lanes_deduplicated) ... ok
+test_cross_branch_match_preserves_occurrences (test_outcome_index.CandidateIndexTests.test_cross_branch_match_preserves_occurrences) ... ok
+test_equal_source_does_not_certify (test_outcome_index.CandidateIndexTests.test_equal_source_does_not_certify) ... ok
+test_exact_limit_not_truncated (test_outcome_index.CandidateIndexTests.test_exact_limit_not_truncated) ... ok
+test_exact_replay (test_outcome_index.CandidateIndexTests.test_exact_replay) ... ok
+test_hot_bucket_capped (test_outcome_index.CandidateIndexTests.test_hot_bucket_capped) ... ok
+test_id_conflicting_metadata_rolls_back (test_outcome_index.CandidateIndexTests.test_id_conflicting_metadata_rolls_back) ... ok
+test_indexed_plan (test_outcome_index.CandidateIndexTests.test_indexed_plan) ... ok
+test_invalid_identity (test_outcome_index.CandidateIndexTests.test_invalid_identity) ... ok
+test_invalid_limit (test_outcome_index.CandidateIndexTests.test_invalid_limit) ... ok
+test_invalid_typed_hint (test_outcome_index.CandidateIndexTests.test_invalid_typed_hint) ... ok
+test_new_blob_is_separate_occurrence (test_outcome_index.CandidateIndexTests.test_new_blob_is_separate_occurrence) ... ok
+test_overlapping_lanes_truncation (test_outcome_index.CandidateIndexTests.test_overlapping_lanes_truncation) ... ok
+test_pair_queue_replay (test_outcome_index.CandidateIndexTests.test_pair_queue_replay) ... ok
+test_persistent_reopen (test_outcome_index.CandidateIndexTests.test_persistent_reopen) ... ok
+test_queue_atomicity (test_outcome_index.CandidateIndexTests.test_queue_atomicity) ... ok
+test_self_pair_rejected (test_outcome_index.CandidateIndexTests.test_self_pair_rejected) ... ok
+test_typed_hint_never_authorizes (test_outcome_index.CandidateIndexTests.test_typed_hint_never_authorizes) ... ok
+test_typed_hint_requires_context (test_outcome_index.CandidateIndexTests.test_typed_hint_requires_context) ... ok
+test_unrelated_database_not_modified (test_outcome_index.CandidateIndexTests.test_unrelated_database_not_modified) ... ok
+test_unrelated_pair_rejected (test_outcome_index.CandidateIndexTests.test_unrelated_pair_rejected) ... ok
+test_wrong_corpus_rejected (test_outcome_index.CandidateIndexTests.test_wrong_corpus_rejected) ... ok
+test_plan_bounded_duplicate_input (test_outcome_index.PlannerTests.test_plan_bounded_duplicate_input) ... ok
+test_plan_deduplicates_lanes (test_outcome_index.PlannerTests.test_plan_deduplicates_lanes) ... ok
+test_plan_duplicate_input_exact (test_outcome_index.PlannerTests.test_plan_duplicate_input_exact) ... ok
+test_plan_input_order_invariant (test_outcome_index.PlannerTests.test_plan_input_order_invariant) ... ok
+test_plan_mixed_corpus_rejected (test_outcome_index.PlannerTests.test_plan_mixed_corpus_rejected) ... ok
+test_plan_rejects_conflicting_inputs (test_outcome_index.PlannerTests.test_plan_rejects_conflicting_inputs) ... ok
+test_star_not_all_pairs (test_outcome_index.PlannerTests.test_star_not_all_pairs) ... ok
+test_unmatched_no_jobs (test_outcome_index.PlannerTests.test_unmatched_no_jobs) ... ok
+test_h4_not_asserted (test_outcome_index.RealPilotTests.test_h4_not_asserted) ... ok
+test_manifest_tamper (test_outcome_index.RealPilotTests.test_manifest_tamper) ... ok
+test_real_group_counts (test_outcome_index.RealPilotTests.test_real_group_counts) ... ok
+test_real_pilot_replay (test_outcome_index.RealPilotTests.test_real_pilot_replay) ... ok
+test_six_source_hashes (test_outcome_index.RealPilotTests.test_six_source_hashes) ... ok
+test_source_tamper (test_outcome_index.RealPilotTests.test_source_tamper) ... ok
+test_witness_plan (test_outcome_index.RealPilotTests.test_witness_plan) ... ok
+test_all_256_pairs_two_atom_truth_tables (test_outcome_index.RelationTests.test_all_256_pairs_two_atom_truth_tables) ... /mnt/data/lts-valuation-rulebook-v0.4/bounded_relation.py:18: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7ffa9cc97790>
+  def walk(e,depth):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_bound_atoms (test_outcome_index.RelationTests.test_bound_atoms) ... ok
+test_bound_depth (test_outcome_index.RelationTests.test_bound_depth) ... ok
+test_bound_nodes (test_outcome_index.RelationTests.test_bound_nodes) ... ok
+test_commutativity (test_outcome_index.RelationTests.test_commutativity) ... ok
+test_complement_not_equivalence (test_outcome_index.RelationTests.test_complement_not_equivalence) ... ok
+test_counterexamples (test_outcome_index.RelationTests.test_counterexamples) ... ok
+test_cyclic_formula_rejected (test_outcome_index.RelationTests.test_cyclic_formula_rejected) ... ok
+test_de_morgan (test_outcome_index.RelationTests.test_de_morgan) ... ok
+test_direction (test_outcome_index.RelationTests.test_direction) ... ok
+test_no_production_certificate (test_outcome_index.RelationTests.test_no_production_certificate) ... ok
+test_reject_opaque_attestation (test_outcome_index.RelationTests.test_reject_opaque_attestation) ... ok
+test_reject_unsupported_formula (test_outcome_index.RelationTests.test_reject_unsupported_formula) ... ok
+test_reverse_direction (test_outcome_index.RelationTests.test_reverse_direction) ... ok
+test_tautology_not_economic_equivalence (test_outcome_index.RelationTests.test_tautology_not_economic_equivalence) ... ok
+test_unrelated (test_outcome_index.RelationTests.test_unrelated) ... ok
+
+----------------------------------------------------------------------
+Ran 56 tests in 0.167s
+
+OK

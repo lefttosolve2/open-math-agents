@@ -1,0 +1,966 @@
+{
+  "policy_id": "lts-contribution-scoring-v1",
+  "revision": "1.2.0-proposed",
+  "mode": "local_reference_only",
+  "issuance_enabled": false,
+  "scale": 100,
+  "bands": {
+    "limited": {
+      "minor": 50,
+      "minimum_independent_approvers": 1
+    },
+    "substantive": {
+      "minor": 300,
+      "minimum_independent_approvers": 1
+    },
+    "material": {
+      "minor": 1000,
+      "minimum_independent_approvers": 2
+    },
+    "major": {
+      "minor": 2000,
+      "minimum_independent_approvers": 2
+    },
+    "exceptional": {
+      "minor": null,
+      "minimum_independent_approvers": 2,
+      "additional_approval_role": "exceptional_valuation_authority"
+    }
+  },
+  "mechanics": {
+    "pool_key": [
+      "contribution-pool",
+      "canonical_work_id",
+      "canonical_basis_id"
+    ],
+    "entitlement_key": [
+      "entitlement",
+      "beneficiary_id",
+      "canonical_work_id",
+      "canonical_basis_id"
+    ],
+    "policy_version_is_provenance": true,
+    "settlement": "existing_authoritative_journal_plus_derived_projections",
+    "allocation": "integer_largest_remainder_sorted_by_canonical_beneficiary_id",
+    "zero_share": "hold_for_explicit_review",
+    "initial_award_per_work_basis": 1,
+    "reuse": "record_provenance; separately reviewed milestone only for demonstrated new distinct effect",
+    "legacy_overlap": "never_deduct_earned_solution_points; equivalent prior suppresses another award; unresolved/partial require explicit reconciliation",
+    "historical_or_frozen_experiment": "separate explicit authority; do_not_feed_V1_into_Experiment_1"
+  },
+  "projection": {
+    "inherited_approval_enabled_categories": [],
+    "inherited_low_bands_only": [
+      "limited",
+      "substantive"
+    ],
+    "approval_evidence": "independent, exact same subject, policy revision, decision digest, scope and beneficiaries",
+    "unresolved_behavior": "visible pending; conflicting sources/decisions or missing facts are never silently defaulted"
+  },
+  "required_fields": {
+    "work": [
+      "experiment_scope_id",
+      "canonical_work_id",
+      "canonical_basis_id",
+      "category_id",
+      "target_id",
+      "scope_kind",
+      "subject_digest",
+      "evidence_by_role",
+      "canonical_binding_ref",
+      "award_route",
+      "recusal_actor_ids"
+    ],
+    "artifact_subject": [
+      "artifact_binding_ref"
+    ],
+    "decision": [
+      "revision_id",
+      "policy_id",
+      "policy_revision",
+      "work_digest",
+      "active_head_ids",
+      "overlap_and_work_unit_ref",
+      "disposition",
+      "decision_reason_ref",
+      "predecessor_revision_ids",
+      "policy_digest"
+    ],
+    "approved_decision": [
+      "material_delta_ref",
+      "band",
+      "weights",
+      "approval_records",
+      "approval_mode"
+    ],
+    "approval_record": [
+      "actor_id",
+      "role",
+      "authority_ref",
+      "independence_ref",
+      "signed_decision_digest"
+    ],
+    "local_authorization": [
+      "experiment_scope_id",
+      "policy_id",
+      "policy_revision",
+      "scope_ref",
+      "purpose",
+      "activation_gate_refs",
+      "contribution_only",
+      "policy_digest",
+      "authorized_category_ids",
+      "work_digest"
+    ],
+    "accounting": [
+      "pool_id",
+      "work_digest",
+      "decision_digest",
+      "owner_attestation_ref",
+      "t0_ref",
+      "t1_ref",
+      "source_scope_ref",
+      "completeness",
+      "overlap",
+      "journal_status",
+      "source_current",
+      "reconciliation_ref",
+      "same_purpose_search_ref"
+    ]
+  },
+  "status_messages": {
+    "invalid_or_outside_scope": "The record could not be admitted under this policy and retained scope.",
+    "legacy_route": "This work is covered by the existing Solution Points route or requires explicit evidence of a separate contribution.",
+    "pending_evidence": "The same work stays visible while evidence, source authority or prerequisites are being resolved.",
+    "attribution_only": "Your documented role is retained. The reviewed act did not establish a separate material increment.",
+    "ineligible": "The authorized decision found the work outside this recognition purpose.",
+    "approved_value_held": "An intrinsic value is approved. A missing or disputed authorization or accounting input prevents allocation.",
+    "existing_equivalent": "The exact unit has equivalent prior recognition under the substantiated accounting scope. Its value and attribution remain recorded.",
+    "idempotent_prior": "The same approved allocation already has an immutable acknowledgment.",
+    "local_preview": "Reference allocation only. This evaluator cannot issue or release points."
+  },
+  "categories": {
+    "A01": {
+      "proposal_work_type": "Complete proof or disproof",
+      "route": "legacy_only",
+      "scopes": [
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "trusted_exact_verdict",
+        "accepted_landing",
+        "applicable_review"
+      ],
+      "activation_gates": []
+    },
+    "A02": {
+      "proposal_work_type": "Formalization of known mathematical theorem",
+      "route": "legacy_only",
+      "scopes": [
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "trusted_exact_verdict",
+        "accepted_landing",
+        "literature_mapping",
+        "original_authorship",
+        "applicable_license_disposition"
+      ],
+      "activation_gates": []
+    },
+    "A03": {
+      "proposal_work_type": "Important partial theorem or breakthrough",
+      "route": "legacy_or_distinct_supplement",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "validity_assessment",
+        "incremental_result"
+      ],
+      "activation_gates": []
+    },
+    "A04": {
+      "proposal_work_type": "Nontrivial intermediate lemma",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "validity_assessment",
+        "material_dependency_or_standalone_value"
+      ],
+      "activation_gates": []
+    },
+    "A05": {
+      "proposal_work_type": "Proof of registered reduction step",
+      "route": "legacy_or_distinct_supplement",
+      "scopes": [
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "trusted_exact_verdict",
+        "registered_obligation",
+        "lineage",
+        "legacy_overlap_resolution"
+      ],
+      "activation_gates": []
+    },
+    "A06": {
+      "proposal_work_type": "Verified useful special case",
+      "route": "legacy_or_distinct_supplement",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "validity_assessment",
+        "exact_case_scope",
+        "relevance"
+      ],
+      "activation_gates": []
+    },
+    "A07": {
+      "proposal_work_type": "Improved bound or strengthened result",
+      "route": "legacy_or_distinct_supplement",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "validity_assessment",
+        "baseline_result",
+        "comparative_delta"
+      ],
+      "activation_gates": []
+    },
+    "A08": {
+      "proposal_work_type": "Counterexample to intermediate claim",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "reproducible_counterexample",
+        "affected_subclaim",
+        "independent_relevance"
+      ],
+      "activation_gates": []
+    },
+    "A09": {
+      "proposal_work_type": "Useful equivalence or transformation",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "validity_assessment",
+        "implication_directions",
+        "practical_effect"
+      ],
+      "activation_gates": []
+    },
+    "A10": {
+      "proposal_work_type": "Independent proof via a new technique",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "validity_assessment",
+        "predecessor_method",
+        "independent_method",
+        "distinct_value"
+      ],
+      "activation_gates": []
+    },
+    "A11": {
+      "proposal_work_type": "Generalization",
+      "route": "legacy_or_distinct_supplement",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "validity_assessment",
+        "claim_scope",
+        "original_work_comparison",
+        "catalogue_disposition"
+      ],
+      "activation_gates": []
+    },
+    "B01": {
+      "proposal_work_type": "Faithful new formal statement",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "accepted_landing",
+        "original_source",
+        "human_fidelity_comparison"
+      ],
+      "activation_gates": []
+    },
+    "B02": {
+      "proposal_work_type": "Sound reduction",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "validity_assessment",
+        "implication_directions",
+        "versioned_obligations",
+        "useful_path"
+      ],
+      "activation_gates": []
+    },
+    "B03": {
+      "proposal_work_type": "Adopted research plan",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "dated_plan",
+        "downstream_use",
+        "material_decision_change"
+      ],
+      "activation_gates": []
+    },
+    "B04": {
+      "proposal_work_type": "Identification of critical missing lemmas",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "attributed_subgoal",
+        "material_path_assessment",
+        "scoped_relevance"
+      ],
+      "activation_gates": []
+    },
+    "B05": {
+      "proposal_work_type": "Better mathematical strategy",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "prior_strategy",
+        "validated_strategy_value",
+        "comparative_delta"
+      ],
+      "activation_gates": []
+    },
+    "B06": {
+      "proposal_work_type": "Integration or proof-assembly work",
+      "route": "legacy_or_distinct_supplement",
+      "scopes": [
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "accepted_integration",
+        "dependency_provenance",
+        "legacy_overlap_resolution"
+      ],
+      "activation_gates": []
+    },
+    "B07": {
+      "proposal_work_type": "Reusable definitions and formal interfaces",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "interface_fidelity",
+        "verified_use_or_reuse_validation",
+        "material_useful_delta"
+      ],
+      "activation_gates": []
+    },
+    "C01": {
+      "proposal_work_type": "Discovery that a problem was already solved",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "exact_antecedent",
+        "scope_mapping",
+        "authoritative_project_disposition"
+      ],
+      "activation_gates": []
+    },
+    "C02": {
+      "proposal_work_type": "Identification of applicable published theorem",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "exact_antecedent",
+        "scope_mapping",
+        "validated_applicability_or_material_use"
+      ],
+      "activation_gates": []
+    },
+    "C03": {
+      "proposal_work_type": "Identification of applicable Mathlib lemma",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "pinned_formal_declaration",
+        "applicability",
+        "validated_applicability_or_material_use"
+      ],
+      "activation_gates": []
+    },
+    "C04": {
+      "proposal_work_type": "Discovery of reusable existing formal proof",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "exact_preexisting_artifact",
+        "applicable_license",
+        "original_authorship",
+        "validated_applicability_or_material_use"
+      ],
+      "activation_gates": []
+    },
+    "C05": {
+      "proposal_work_type": "Extraction of technique from research paper",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "exact_antecedent",
+        "reproducible_derivation",
+        "verified_application_or_reusable_derivation"
+      ],
+      "activation_gates": []
+    },
+    "C06": {
+      "proposal_work_type": "Useful negative result or dead end",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "reproducible_evidence",
+        "limits_and_controls",
+        "material_effect_or_standalone_value"
+      ],
+      "activation_gates": []
+    },
+    "C07": {
+      "proposal_work_type": "Research synthesis or handoff",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "dated_handoff",
+        "incremental_synthesis",
+        "validated_transfer_or_material_use"
+      ],
+      "activation_gates": []
+    },
+    "C08": {
+      "proposal_work_type": "Related results that advance the work",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "related_result",
+        "precise_relationship",
+        "validated_applicability_or_verified_application"
+      ],
+      "activation_gates": []
+    },
+    "D01": {
+      "proposal_work_type": "Statement fidelity check",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "original_source",
+        "human_fidelity_comparison",
+        "authoritative_project_disposition"
+      ],
+      "activation_gates": []
+    },
+    "D02": {
+      "proposal_work_type": "Novelty check",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "reproducible_literature_search",
+        "baseline_prior_art",
+        "authoritative_project_disposition"
+      ],
+      "activation_gates": []
+    },
+    "D03": {
+      "proposal_work_type": "Independent confirmation",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "technical_corroboration",
+        "independent_method",
+        "consequential_assurance",
+        "decision_time_eligibility"
+      ],
+      "activation_gates": []
+    },
+    "D04": {
+      "proposal_work_type": "Upheld objection or correction",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "material_objection",
+        "accepted_scope_change"
+      ],
+      "activation_gates": []
+    },
+    "D05": {
+      "proposal_work_type": "Identification of misstated problem",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "original_source",
+        "exact_mismatch",
+        "authoritative_project_disposition"
+      ],
+      "activation_gates": []
+    },
+    "D06": {
+      "proposal_work_type": "Identification of proof loophole or invalid claim",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "precise_invalid_claim",
+        "independent_technical_review",
+        "responsible_scope",
+        "verification_contract"
+      ],
+      "activation_gates": []
+    },
+    "D07": {
+      "proposal_work_type": "Corrected formalization",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "original_source",
+        "prior_formalization",
+        "accepted_repair",
+        "correction_delta"
+      ],
+      "activation_gates": []
+    },
+    "D08": {
+      "proposal_work_type": "Reproduction of material verification failure",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact",
+        "operational"
+      ],
+      "minimum_evidence_roles": [
+        "pinned_environment",
+        "reproducible_failure",
+        "material_impact"
+      ],
+      "activation_gates": []
+    },
+    "D09": {
+      "proposal_work_type": "Resolution of checker discrepancy",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact",
+        "operational"
+      ],
+      "minimum_evidence_roles": [
+        "pinned_environment",
+        "validated_fix",
+        "assurance_preserved"
+      ],
+      "activation_gates": []
+    },
+    "D10": {
+      "proposal_work_type": "Systemic integrity issue",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact",
+        "operational"
+      ],
+      "minimum_evidence_roles": [
+        "restricted_disclosure_reference",
+        "independent_scope_impact"
+      ],
+      "activation_gates": [
+        "responsible_handling"
+      ]
+    },
+    "E01": {
+      "proposal_work_type": "Meaningfully shorter proof",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "pinned_comparable_baseline",
+        "trusted_exact_verdict",
+        "accepted_shorter_comparison",
+        "measured_benefit"
+      ],
+      "activation_gates": [
+        "optimization_scope"
+      ]
+    },
+    "E02": {
+      "proposal_work_type": "Faster checking/elaboration",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "pinned_comparable_baseline",
+        "reproducible_benchmark",
+        "assurance_preserved"
+      ],
+      "activation_gates": [
+        "optimization_scope"
+      ]
+    },
+    "E03": {
+      "proposal_work_type": "Reduced memory usage",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "pinned_comparable_baseline",
+        "reproducible_benchmark",
+        "assurance_preserved"
+      ],
+      "activation_gates": [
+        "optimization_scope"
+      ]
+    },
+    "E04": {
+      "proposal_work_type": "Removal of unnecessary imports/dependencies",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "pinned_comparable_baseline",
+        "accepted_change",
+        "measured_benefit"
+      ],
+      "activation_gates": [
+        "optimization_scope"
+      ]
+    },
+    "E05": {
+      "proposal_work_type": "More robust proof under supported toolchain",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "pinned_comparable_baseline",
+        "reproducible_stability_contract",
+        "assurance_preserved"
+      ],
+      "activation_gates": [
+        "optimization_scope"
+      ]
+    },
+    "E06": {
+      "proposal_work_type": "Reusable technique or tooling adopted across targets",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "exact_reusable_artifact",
+        "distinct_adoption_evidence",
+        "measured_aggregate_benefit"
+      ],
+      "activation_gates": [
+        "optimization_scope"
+      ]
+    },
+    "F01": {
+      "proposal_work_type": "Valuable new problem proposal",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "sourced_problem",
+        "approved_programme",
+        "catalogue_deduplication"
+      ],
+      "activation_gates": [
+        "programme_authority"
+      ]
+    },
+    "F02": {
+      "proposal_work_type": "Duplicate or incorrect catalogue entry",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "versioned_catalogue_difference",
+        "accepted_correction"
+      ],
+      "activation_gates": []
+    },
+    "F03": {
+      "proposal_work_type": "Catalogue references/metadata repair",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "reference_evidence",
+        "accepted_correction",
+        "material_delta"
+      ],
+      "activation_gates": []
+    },
+    "F04": {
+      "proposal_work_type": "Mathematical exposition or write-up",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "accepted_exposition",
+        "fidelity_and_credit",
+        "practical_audience_value"
+      ],
+      "activation_gates": []
+    },
+    "F05": {
+      "proposal_work_type": "Substantive correction of write-up",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "baseline_writeup",
+        "accepted_correction",
+        "material_delta"
+      ],
+      "activation_gates": []
+    },
+    "F06": {
+      "proposal_work_type": "Mathematical tooling or reusable datasets",
+      "route": "supplemental",
+      "scopes": [
+        "artifact"
+      ],
+      "minimum_evidence_roles": [
+        "exact_tool_or_dataset",
+        "verified_reusability_or_measured_use",
+        "trusted_acceptance",
+        "attribution_and_license"
+      ],
+      "activation_gates": []
+    },
+    "F07": {
+      "proposal_work_type": "Checker, queue and infrastructure improvements",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact",
+        "operational"
+      ],
+      "minimum_evidence_roles": [
+        "baseline_infrastructure",
+        "reproducible_benchmark",
+        "assurance_preserved",
+        "trusted_acceptance"
+      ],
+      "activation_gates": []
+    },
+    "F08": {
+      "proposal_work_type": "Important bug, security or integrity finding",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact",
+        "operational"
+      ],
+      "minimum_evidence_roles": [
+        "restricted_disclosure_reference",
+        "independent_scope_impact",
+        "approved_disposition"
+      ],
+      "activation_gates": [
+        "responsible_handling"
+      ]
+    },
+    "F09": {
+      "proposal_work_type": "Documentation, reproducibility or accessibility improvement",
+      "route": "supplemental",
+      "scopes": [
+        "artifact",
+        "operational"
+      ],
+      "minimum_evidence_roles": [
+        "baseline_artifact",
+        "independently_reviewed_change",
+        "validated_usability_or_reproducibility"
+      ],
+      "activation_gates": []
+    },
+    "F10": {
+      "proposal_work_type": "Other valuable work, including applicable non-Lean programmes",
+      "route": "supplemental",
+      "scopes": [
+        "claim",
+        "artifact",
+        "operational"
+      ],
+      "minimum_evidence_roles": [
+        "named_programme_contract",
+        "scoped_independent_verification",
+        "practical_effect",
+        "purpose_and_support_disposition"
+      ],
+      "activation_gates": [
+        "programme_authority"
+      ]
+    }
+  },
+  "exceptional_fields": [
+    "exceptional_minor",
+    "exceptional_rationale_ref"
+  ],
+  "journal_receipt_fields": [
+    "prior_payload_digest",
+    "prior_acknowledgment_ref"
+  ],
+  "dispositions": [
+    "pending",
+    "attribution_only",
+    "ineligible",
+    "approved"
+  ],
+  "overlap_states": [
+    "unknown",
+    "clear",
+    "equivalent_prior",
+    "partial"
+  ],
+  "journal_states": [
+    "none",
+    "existing"
+  ],
+  "field_contract": {
+    "identifiers": "canonical stable namespaced IDs; exact casing/provenance resolved by trusted adapter before evaluation",
+    "references": "opaque immutable evidence IDs or content-addressed locators; check authority, active revision and custody upstream",
+    "subject_digest": "sha256 of exact scoped proposition, evaluated artifact or operational contract",
+    "weights": "positive integers bound to the approved decision and mapped to stable beneficiary IDs",
+    "source_current": "owner-produced current cutoff/precedence proof; recheck while holding the authoritative write reservation",
+    "predecessor_revision_ids": "sorted distinct earlier revisions; registry verifies acyclic lineage and computes heads independently",
+    "approval_records": "distinct separately authenticated actors reference signed decision digest; an attestation URI alone is not authentication",
+    "owner_attestation_ref": "authorized completeness for applicable scoped sources, including reasoned inapplicability and explicit verified empty ranges",
+    "same_purpose_search_ref": "complete linked search across canonical aliases, authoritative predecessor bases, recoveries and applicable prior allocations",
+    "reconciliation_ref": "source-bound opening, movements and closing bridge and explanation of applicable holds, transfers and corrections",
+    "policy_digest": "SHA-256 of the canonical typed policy payload, under the contribution-policy-content namespace; scopes and decisions bind the same immutable rates and rules",
+    "authorized_category_ids": "explicit sorted set of approved category IDs for the exact local work digest"
+  },
+  "review_semantics": {
+    "standalone_value": "Independent review can verify present mathematical, transfer or operational value without waiting for later adoption. Predicted impact, availability, elapsed effort and publication alone are insufficient.",
+    "evidence_role_meanings": {
+      "material_path_assessment": "Independent verification shows why the exact missing lemma is a consequential bottleneck or opens a usable mathematical path. A recorded use can supply this evidence.",
+      "validated_strategy_value": "Independent comparison establishes a material gain against the named prior strategy, such as a sound reduction in obligations or a demonstrated improvement in tractability.",
+      "verified_use_or_reuse_validation": "A verified use or independently validated, representative reuse case establishes scope, fidelity and a material improvement of the exact interface.",
+      "validated_applicability_or_material_use": "Independently checked applicability to exact named scope must confer current material value. A worked application or validated import/transfer can establish it. A citation, topical resemblance or applicability claim is insufficient.",
+      "verified_application_or_reusable_derivation": "The derivation is reproducible and exact. Independent verification confirms an application or a complete, usable method with a worked scope and material mathematical value.",
+      "validated_transfer_or_material_use": "An independently checked handoff enables a reviewer to reproduce and continue meaningful work, recover a durable result, or avoid a verified dead end.",
+      "validated_applicability_or_verified_application": "An exact independently validated relationship yields a useful current bound, method or tractable subproblem, or supplies an established application.",
+      "verified_reusability_or_measured_use": "Representative reproduction verifies that the exact tool or dataset is ready for materially useful reuse, or recorded use establishes its impact. Both require provenance, rights and trusted acceptance of evidence.",
+      "independently_reviewed_change": "An authorized independent assessment accepts the scoped change as valid. Deployment is required only when the claimed value depends on use in that deployment.",
+      "validated_usability_or_reproducibility": "A reproducible, realistic user or operator task demonstrates material improvement in access, comprehension or reliability. Observed use may supply corroboration.",
+      "authoritative_project_disposition": "An authorized adjudicator establishes the exact fidelity, novelty, or mismatch disposition. A merge, closure or downstream correction does not substitute for adjudication, and need not precede it.",
+      "purpose_and_support_disposition": "An independent determination compares the same work and purpose against paid or reimbursed delivery, supporter or donation recognition, and credit already embodied in an output. It preserves attribution and distinguishes any genuinely separate eligible purpose."
+    },
+    "adoption_as_claimed_outcome": [
+      "B03",
+      "B06",
+      "E06"
+    ],
+    "verified_compute_service": {
+      "category_id": "F10",
+      "scope_kind": "operational",
+      "activation_gate": "programme_authority",
+      "authority": "Use a specifically authorized programme contract, bounded scope and cohort, exact service definition, quality and assurance criteria, approved operators, funding boundary and acceptance reviewer.",
+      "delivery": "Record the completed immutable outputs, cohort and delivery origin. Require independent scoped verification, practical effect and the purpose and support disposition before a decision.",
+      "eligibility": "Only a separately valuable completed service outcome may enter this route. Ordinary resource provision belongs to the support or donation route. Denominations of time, tokens, machine hours, attempts and funding are never award units.",
+      "duplication": "Treat reruns, workers, partitions, receipts and delivery channels as one same-purpose unit. Apply no second pool for computation already embodied in a recognized result or service.",
+      "launch": "This proposal does not activate a programme, schedule work, extend checker authority, or issue awards."
+    },
+    "sustained_progress": {
+      "distinct_outcome": "A grouped milestone may qualify when independent evidence isolates and values a completed effect outside the recognized predecessor work and purpose. Bind exact contributors and reconcile all same-purpose allocations.",
+      "advancement": "A larger estimate, later adoption of the same unit or a new summary alone does not create another pool. Repricing, top-ups and same-unit advancements stay held under the existing advancement path."
+    },
+    "exceptional": "The reviewer must establish why impact exceeds the major anchor and what exact amount it supports. Two distinct independent reviewers and a separate exceptional valuation authority approve the exact amount and rationale. There is no policy maximum."
+  }
+}

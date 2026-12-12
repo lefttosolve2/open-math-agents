@@ -1,0 +1,28 @@
+test_declining_value_requires_replay (test_valuation.ResearchArithmetic.test_declining_value_requires_replay) ... ok
+test_efficiency_absolute (test_valuation.ResearchArithmetic.test_efficiency_absolute) ... ok
+test_efficiency_both_requirements (test_valuation.ResearchArithmetic.test_efficiency_both_requirements) ... ok
+test_efficiency_exceptional (test_valuation.ResearchArithmetic.test_efficiency_exceptional) ... ok
+test_efficiency_percentage (test_valuation.ResearchArithmetic.test_efficiency_percentage) ... ok
+test_efficiency_split (test_valuation.ResearchArithmetic.test_efficiency_split) ... ok
+test_example_exceptional (test_valuation.ResearchArithmetic.test_example_exceptional) ... ok
+test_independent_scopes_uncapped (test_valuation.ResearchArithmetic.test_independent_scopes_uncapped) ... ok
+test_invalid_facts (test_valuation.ResearchArithmetic.test_invalid_facts) ... ok
+test_invalid_values (test_valuation.ResearchArithmetic.test_invalid_values) ... ok
+test_malformed_policy (test_valuation.ResearchArithmetic.test_malformed_policy) ... ok
+test_monotonic_curves (test_valuation.ResearchArithmetic.test_monotonic_curves) ... ok
+test_no_new_award_same_value (test_valuation.ResearchArithmetic.test_no_new_award_same_value) ... ok
+test_outcome_bands (test_valuation.ResearchArithmetic.test_outcome_bands) ... ok
+test_outcome_partition (test_valuation.ResearchArithmetic.test_outcome_partition) ... ok
+test_pending_not_zero (test_valuation.ResearchArithmetic.test_pending_not_zero) ... ok
+test_regression_no_reset (test_valuation.ResearchArithmetic.test_regression_no_reset) ... ok
+test_required_facts (test_valuation.ResearchArithmetic.test_required_facts) ... ok
+test_shortening_boundaries (test_valuation.ResearchArithmetic.test_shortening_boundaries) ... ok
+test_shortening_min_chars (test_valuation.ResearchArithmetic.test_shortening_min_chars) ... ok
+test_shortening_split (test_valuation.ResearchArithmetic.test_shortening_split) ... ok
+test_unpriced_exceptional (test_valuation.ResearchArithmetic.test_unpriced_exceptional) ... ok
+test_very_large_exact_integer (test_valuation.ResearchArithmetic.test_very_large_exact_integer) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.073s
+
+OK

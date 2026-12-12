@@ -1,0 +1,48 @@
+{
+  "archive_sha256": "7f1f76db5d1538fbca249863d32664f1c08054ebf505fccc70ae00feb84dfd34",
+  "frozen_base": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+  "copied_files": {
+    "docs/contribution-points/submission-priority-and-shortening.md": {
+      "source": "lts-native-integration-v3/additions/docs/contribution-points/submission-priority-and-shortening.md",
+      "sha256": "caf4fb423cfbf8b208871ea55a2ff52075ee1f9ad230b8c056588f8b50683a86"
+    },
+    "lib/recognition/expansion/submission-priority.mjs": {
+      "source": "lts-native-integration-v3/additions/lib/recognition/expansion/submission-priority.mjs",
+      "sha256": "65d1a256e9e2462688c29623eaaa81d605fe0b956fd1454ff037d0c72769a403"
+    },
+    "lib/recognition/expansion/proof-shortening.mjs": {
+      "source": "lts-native-integration-v3/additions/lib/recognition/expansion/proof-shortening.mjs",
+      "sha256": "138e2db007cb6899e23c8cdfdd8a23d04eb4b5c24a4fd88198a618ca84e57f31"
+    },
+    "tests/fixtures/recognition-submission-priority-fixtures.mjs": {
+      "source": "lts-native-integration-v3/additions/tests/fixtures/recognition-submission-priority-fixtures.mjs",
+      "sha256": "ff50caa3a408a9243924d5fa2225858179fa127e410713d9eb81ffaa7a0240e7"
+    },
+    "tests/recognition-proof-shortening-priority.test.mjs": {
+      "source": "lts-native-integration-v3/additions/tests/recognition-proof-shortening-priority.test.mjs",
+      "sha256": "d22255fb5b3883ab14777db9c46d069fcdf396532e1e11e94d9d2d7141a30467"
+    },
+    "tests/recognition-submission-priority.test.mjs": {
+      "source": "lts-native-integration-v3/additions/tests/recognition-submission-priority.test.mjs",
+      "sha256": "7183609537f57ed430ba27ce7c50edada74fd51cb1a137bacf18bb487bdb2119"
+    }
+  },
+  "retained_local_result_sha256": "c78d0870d628566e2b380f555cfd1337bf845f6c76ed72b54c1d84e5b7d8a9ec",
+  "qualification": {
+    "status": "PASS_LOCAL_FENCED_NATIVE",
+    "production_qualified": false,
+    "total": 401,
+    "phase_counts": {
+      "frozen_native_read": 7,
+      "mixed_postgres": 1,
+      "mixed_reference": 11,
+      "native_browsers": 4,
+      "native_read": 72,
+      "node": 243,
+      "postgres": 12,
+      "reference": 21,
+      "submission_priority": 30
+    }
+  },
+  "qualification_rerun": false
+}

@@ -1,0 +1,28 @@
+{
+  "actual_awards": 0,
+  "additional_lean_runs": 0,
+  "authoritative_credit_rows_received": 0,
+  "authoritative_export_received": false,
+  "authoritative_receipts": 0,
+  "batch_report_rows": 64,
+  "candidate_overlap_groups": 1,
+  "distinct_earlier_prs": 23,
+  "earned": false,
+  "entitlement_minor": null,
+  "exact_pairs": 3,
+  "historical_aggregate_minor": null,
+  "historical_final_entitlements": 0,
+  "historical_observations": 65,
+  "issuance_enabled": false,
+  "ordinary_records": 1,
+  "posting_authorized": false,
+  "priority_links": 23,
+  "production_writes": 0,
+  "reported_dispositions": {
+    "held": 5,
+    "merged": 15,
+    "pending": 5,
+    "rejected": 40
+  },
+  "verified_landing_blobs": 3
+}

@@ -1,0 +1,16 @@
+{
+  "repository": "lefttosolve2/open-math-agents",
+  "pr": 180935,
+  "reported_submitter": "TnzGit",
+  "parent": "7f89f3c107a69de3f840d430f696d6e0b6258a9b",
+  "checker_phase_base": "39754bb1fbfd68e202bda95726d4392d9037c922",
+  "landing": "58ae90d5e50aa29a58dc8b365e9bff6d1c022175",
+  "observations": [
+    {"label":"A.H2", "parent_blob":"046ed137036e4244b06d9fd10e943688260f5b15", "checker_base_blob":"046ed137036e4244b06d9fd10e943688260f5b15", "before_retained":false, "note":"Connector returned full predecessor text and identical predecessor/checker-base blob IDs. Local transcription did not reproduce that Git blob and was discarded; no A length or quote is asserted. Text includes many additional public helper declarations. Landing retained and digest-matched."},
+    {"label":"B.H2", "parent_blob":"3fb7dcd9db71c70390da3a23dc69312fa13d0749", "checker_base_blob":"3fb7dcd9db71c70390da3a23dc69312fa13d0749", "before_retained":true, "note":"Reconstructed byte-for-byte from C by exact namespace substitution; Git SHA matched both connector-reported predecessor identities. Landing bytes matched Git SHA and SHA-256 in prior receipt archive."},
+    {"label":"C.H2", "parent_blob":"aaa18c4106c49ccc6f78b26bc8ee4206e42dc796", "checker_base_blob":"aaa18c4106c49ccc6f78b26bc8ee4206e42dc796", "before_retained":true, "note":"V0.5 exact retained pair; checker-phase-base blob now confirmed by connector."}
+  ],
+  "limitations":["Repeated GitHub HTTP 429; stopped additional requests.","Path-history queries returned only a submission commit for two paths and failed on the third; these are not a complete accepted first-parent history.","Checked synthetic revision and per-file signed receipt not retained; phase-base match is not proof of the complete checker incumbent history.","No owner-authorized common-cutoff export or authenticated credit and ownership records.","The prior sample is a convenience cohort, not representative."],
+  "source":"GitHub connector get_pr_info, fetch_file, and fetch; previously retained V0.5 receipt acquisition evidence",
+  "production_writes":0
+}

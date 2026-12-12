@@ -1,0 +1,313 @@
+{
+  "archives": [
+    {
+      "branch": "main",
+      "created": "2026-12-02T07:58:13Z",
+      "digest": "d3ed55ec4d814465fc584a62fe5b38646295a719b4ac1beb2b609710fe318722",
+      "expired": false,
+      "file": "bv7-15582167355.zip",
+      "head": "cde43aba4f8079d563e72a3470906f4aa412d4d6",
+      "head_repo_id": 1471973920,
+      "id": 15582167355,
+      "name": "bv-7",
+      "repo_id": 1471973920,
+      "run": 46829342003,
+      "size": 799697,
+      "source": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46829342003"
+    },
+    {
+      "branch": "main",
+      "created": "2026-12-02T09:25:06Z",
+      "digest": "8049604ebd59f1da5dea7377f7d741517095bc444446fd048f989d8545b29a01",
+      "expired": false,
+      "file": "bv7-15589015846.zip",
+      "head": "90edd8c4c4aab74830333960650f2a79fda0ca35",
+      "head_repo_id": 1471973920,
+      "id": 15589015846,
+      "name": "bv-7",
+      "repo_id": 1471973920,
+      "run": 46841681735,
+      "size": 801014,
+      "source": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46841681735"
+    },
+    {
+      "branch": "main",
+      "created": "2026-12-02T10:49:25Z",
+      "digest": "fad3abab6993c3b2b36217e17e5417dcebc4ff050d5b4476baf3f29eed9b3e9f",
+      "expired": false,
+      "file": "bv7-15594974609.zip",
+      "head": "22596fda50695471f68ea9b99143cd3e83778cf3",
+      "head_repo_id": 1471973920,
+      "id": 15594974609,
+      "name": "bv-7",
+      "repo_id": 1471973920,
+      "run": 46855074762,
+      "size": 801846,
+      "source": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46855074762"
+    }
+  ],
+  "batch": {
+    "batch_checker_blob": "aaf75d8a9b97321ab1d70eb77946067f6986f617",
+    "batch_script_blob": "8204fa9820d69e7bc4985893cafceb05b90a1c98",
+    "checked_base": "39754bb1fbfd68e202bda95726d4392d9037c922",
+    "checker_source_blob": "6098833f653126b3398d5827a352e3c171291b22",
+    "checkout": "f95c0df801df2ecab4544185fab3d22389badd22",
+    "competing_pr": 163801,
+    "files": [
+      {
+        "accept_line": 553,
+        "checked_reduction": {
+          "blob": "77c58b6f0a02fa27b2bf9a232f115c8e0813ceda",
+          "ref": "39754bb1fbfd68e202bda95726d4392d9037c922"
+        },
+        "frozen_proof_blob": "2fbc86eaa268bc8c9910f023da2b151a347cd8e2",
+        "label": "A.H2",
+        "landed": {
+          "blob": "2fbc86eaa268bc8c9910f023da2b151a347cd8e2",
+          "change": "modified",
+          "ref": "58ae90d5e50aa29a58dc8b365e9bff6d1c022175"
+        },
+        "landed_reduction": {
+          "blob": "77c58b6f0a02fa27b2bf9a232f115c8e0813ceda",
+          "ref": "58ae90d5e50aa29a58dc8b365e9bff6d1c022175"
+        },
+        "landing_line": 598,
+        "occurrence": "4eede0c72e6a51e2a8713c79bfe61963d610d34fb79f1814d4ba98539bbc37c0",
+        "proof_file": "A-H2.lean",
+        "proof_path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H1.R1.H1.R3.H2.lean",
+        "reduction_file": "erdos1052-branch-a.lean",
+        "reduction_path": "reductions/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H1.R1.H1.R3.lean",
+        "submitted": {
+          "blob": "2fbc86eaa268bc8c9910f023da2b151a347cd8e2",
+          "ref": "99ac05129b155505877d42458ff4dec30a61a4cb"
+        },
+        "timing_line": 554
+      },
+      {
+        "accept_line": 557,
+        "checked_reduction": {
+          "blob": "cf59c9a014ae5b4792084766c2fbbcc64406ad49",
+          "ref": "39754bb1fbfd68e202bda95726d4392d9037c922"
+        },
+        "frozen_proof_blob": "b9f1b987642e246a5a2566caf31d3e3211c5af1c",
+        "label": "B.H2",
+        "landed": {
+          "blob": "b9f1b987642e246a5a2566caf31d3e3211c5af1c",
+          "change": "modified",
+          "ref": "58ae90d5e50aa29a58dc8b365e9bff6d1c022175"
+        },
+        "landed_reduction": {
+          "blob": "cf59c9a014ae5b4792084766c2fbbcc64406ad49",
+          "ref": "58ae90d5e50aa29a58dc8b365e9bff6d1c022175"
+        },
+        "landing_line": 608,
+        "occurrence": "71fe798100a365346c21f0583e2d54b37b17a72a72f719301663c9ab55802fcb",
+        "proof_file": "B-H2.lean",
+        "proof_path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R2.H3.R3.H2.lean",
+        "reduction_file": "erdos1052-branch-b.lean",
+        "reduction_path": "reductions/Erdos1052.erdos_1052.R2.H1.R1.H1.R3.H2.R2.H3.R3.lean",
+        "submitted": {
+          "blob": "b9f1b987642e246a5a2566caf31d3e3211c5af1c",
+          "ref": "99ac05129b155505877d42458ff4dec30a61a4cb"
+        },
+        "timing_line": 558
+      },
+      {
+        "accept_line": 560,
+        "checked_reduction": {
+          "blob": "0f2670234574965c506ce29b5109d523e13c945c",
+          "ref": "39754bb1fbfd68e202bda95726d4392d9037c922"
+        },
+        "frozen_proof_blob": "c7882e6de08eafa3e956bb10fc9ee0532fc85223",
+        "label": "C.H2",
+        "landed": {
+          "blob": "c7882e6de08eafa3e956bb10fc9ee0532fc85223",
+          "change": "modified",
+          "ref": "58ae90d5e50aa29a58dc8b365e9bff6d1c022175"
+        },
+        "landed_reduction": {
+          "blob": "0f2670234574965c506ce29b5109d523e13c945c",
+          "ref": "58ae90d5e50aa29a58dc8b365e9bff6d1c022175"
+        },
+        "landing_line": 610,
+        "occurrence": "e0c731025773ddd2ab6711e5fa3afd652db785eac1c25f111e205ca92b0c84c3",
+        "proof_file": "C-H2.lean",
+        "proof_path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R1.H2.R2.H3.R3.H2.lean",
+        "reduction_file": "erdos1052-branch-c.lean",
+        "reduction_path": "reductions/Erdos1052.erdos_1052.R2.H1.R1.H2.R1.H2.R2.H3.R3.lean",
+        "submitted": {
+          "blob": "c7882e6de08eafa3e956bb10fc9ee0532fc85223",
+          "ref": "99ac05129b155505877d42458ff4dec30a61a4cb"
+        },
+        "timing_line": 561
+      }
+    ],
+    "job": {
+      "check_and_land_step": "success",
+      "conclusion": "success",
+      "id": 146145649823,
+      "name": "batch (5)",
+      "status": "completed"
+    },
+    "landing_file_count": 10,
+    "landing_parents": [
+      "7f89f3c107a69de3f840d430f696d6e0b6258a9b",
+      "99ac05129b155505877d42458ff4dec30a61a4cb"
+    ],
+    "log_url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/47669142016/job/146145649823",
+    "pr": {
+      "author_id": 24201878,
+      "author_login": "TnzGit",
+      "base": "main",
+      "head": "99ac05129b155505877d42458ff4dec30a61a4cb",
+      "merge": "58ae90d5e50aa29a58dc8b365e9bff6d1c022175",
+      "merged": true,
+      "number": 180935,
+      "state": "closed",
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/180935"
+    },
+    "priority_path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H2.R1.H3.R3.H2.lean",
+    "run": {
+      "attempt": 1,
+      "branch": "main",
+      "conclusion": "failure",
+      "event": "workflow_dispatch",
+      "head_repository": "lefttosolve2/open-math-agents",
+      "head_sha": "38b0b4ac25dfa1e18621aa8912198766fe6e0bd1",
+      "id": 47669142016,
+      "path": ".github/workflows/batch-pr.yml",
+      "repository": "lefttosolve2/open-math-agents",
+      "status": "completed"
+    }
+  },
+  "early_merge": {
+    "files_count": 41,
+    "parents": [
+      "47bd32559b4096bdac19d34a421a1e2711d07f98",
+      "99ac05129b155505877d42458ff4dec30a61a4cb"
+    ],
+    "sha": "af218b4bcedcba93a79b3a2562f18ac6380a9827"
+  },
+  "environment": {
+    "compiled_outputs_retained": false,
+    "formal_conjectures_ref": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+    "full_import_closure_retained": false,
+    "manifest_blob": "fae5d498d3f9dc3f6d1efd7c2adc03dd5bb6c8d6",
+    "mathlib_revision": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "packages": {
+      "Cli": "6130a47896ce867c6a4a55373441e59e565bad0f",
+      "LeanSearchClient": "5f4d51b81cbd3f6b32b156bfad9056621a040404",
+      "Qq": "92c15be17b7caf78c2ad767ec40f89052d908d81",
+      "aesop": "3448c0bcc5ce01b2d1546e483ec3620e32df3d0e",
+      "batteries": "4488d40d070b9700d4d5a6aa342f0d40c31b2a2d",
+      "importGraph": "16f02aa7642864af59f1ff0e384a015994db9118",
+      "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+      "plausible": "b7eb3304aeae834b12dda98993a37f6a41f6f0bb",
+      "proofwidgets": "4be2e3d5087eeb272cf5a8853b8f9dd025ef5957"
+    },
+    "runtime_binary_digests_retained": false,
+    "toolchain": "leanprover/lean4:v4.33.1",
+    "toolchain_blob": "a8afa7d1b02d96f0671eba854a8dc4b416beb473"
+  },
+  "marker_time": 1796195933,
+  "ordinary": {
+    "artifact": {
+      "digest": "d0ec023013684da07c25c2486d9600302cf4de2a7113078c93c8f425b3ef1b9a",
+      "expired": false,
+      "head_repository_id": 1476347153,
+      "head_sha": "ac44036b033362dce53e3762e6739c20d811b783",
+      "id": 16000367601,
+      "name": "verdict",
+      "repository_id": 1471973920,
+      "run_id": 47680443223,
+      "size": 559,
+      "url": "https://api.github.com/repos/lefttosolve2/open-math-agents/actions/runs/47680443223/artifacts"
+    },
+    "backlog_job": {
+      "conclusion": "success",
+      "id": 146105858177,
+      "name": "merge",
+      "status": "completed"
+    },
+    "backlog_log_url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/47657069545/job/146105858177",
+    "backlog_run": {
+      "attempt": 1,
+      "branch": "main",
+      "conclusion": "success",
+      "event": "workflow_dispatch",
+      "head_repository": "lefttosolve2/open-math-agents",
+      "head_sha": "aa7a8c800c4ce36675142ddba69375d37c4f1c3b",
+      "id": 47657069545,
+      "path": ".github/workflows/backlog.yml",
+      "repository": "lefttosolve2/open-math-agents",
+      "status": "completed"
+    },
+    "checked_file": {
+      "blob": "05edc6a4da1fe1c82c2ebb62a2fffd1df498b240",
+      "change": "added",
+      "path": "proofs/oeis-a389219.lean"
+    },
+    "checked_merge": "286a5be3c6d91dab641d6fcca0408ce9ec4108a2",
+    "checked_parents": [
+      "f3ef8b661fc625e74a14599cccf6bbbc70ada125",
+      "ac44036b033362dce53e3762e6739c20d811b783"
+    ],
+    "checked_statement": {
+      "blob": "71aeac33a07ff37a20c8bc3e609a57f2f6402d2c",
+      "path": "statements/oeis-a389219.lean"
+    },
+    "checker_source_blob": "6098833f653126b3398d5827a352e3c171291b22",
+    "job": {
+      "conclusion": "success",
+      "head_sha": "ac44036b033362dce53e3762e6739c20d811b783",
+      "id": 146180004220,
+      "steps": {
+        "Compile and audit axioms": "success",
+        "Fail unless accepted": "success",
+        "Run actions/upload-artifact@v4": "success"
+      }
+    },
+    "landing": {
+      "blob": "05edc6a4da1fe1c82c2ebb62a2fffd1df498b240",
+      "change": "added",
+      "parents": [
+        "e03bf428ea4b9c8c810dbe9333ff656e4943f1ff",
+        "ac44036b033362dce53e3762e6739c20d811b783"
+      ],
+      "path": "proofs/oeis-a389219.lean",
+      "sha": "42b155fec63222630917ba33f59ea18c2c3503b8",
+      "url": "https://github.com/lefttosolve2/open-math-agents/commit/42b155fec63222630917ba33f59ea18c2c3503b8"
+    },
+    "log_url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/47680443223/job/146180004220",
+    "pr": {
+      "author_id": 267382521,
+      "author_login": "DanielZagaynov",
+      "base": "main",
+      "head": "ac44036b033362dce53e3762e6739c20d811b783",
+      "merge": "42b155fec63222630917ba33f59ea18c2c3503b8",
+      "merged": true,
+      "merged_at": "2026-12-06T17:44:53Z",
+      "number": 209454,
+      "state": "closed",
+      "url": "https://github.com/lefttosolve2/open-math-agents/pull/209454"
+    },
+    "run": {
+      "conclusion": "success",
+      "event": "pull_request",
+      "head_repository": "DanielZagaynov/open-math-agents",
+      "head_sha": "ac44036b033362dce53e3762e6739c20d811b783",
+      "id": 47680443223,
+      "name": "check-proof #209454",
+      "path": ".github/workflows/check-proof.yml",
+      "repository": "lefttosolve2/open-math-agents",
+      "run_attempt": 1,
+      "status": "completed",
+      "url": "https://github.com/lefttosolve2/open-math-agents/actions/runs/47680443223"
+    },
+    "verdict_script_blob": "50c2bfe40734b88bf877a98051ae09316350cd7b"
+  },
+  "repo": "lefttosolve2/open-math-agents",
+  "repository_id": 1471973920,
+  "retention": "normalized GitHub metadata and selected job-log lines with original line numbers; no signed API envelope",
+  "schema": "lts.receipt-acquisition.observed-projection.v1"
+}

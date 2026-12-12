@@ -1,0 +1,53 @@
+{
+  "actual_authoritative_credit_rows": 0,
+  "actual_authoritative_partitions_received": 0,
+  "actual_authoritative_receipts": 0,
+  "actual_awards": 0,
+  "actual_export_received": false,
+  "additional_lean_runs": 0,
+  "deterministic_historical_files_reproduced": 5,
+  "earned": false,
+  "entitlement_minor": null,
+  "fixture_authority_roles": 10,
+  "fixture_initial_totals_minor": {
+    "lemma": null,
+    "partial": 1000,
+    "shorten": 300,
+    "transfer": 300
+  },
+  "fixture_source_partitions": 9,
+  "fixture_successor_totals_minor": {
+    "lemma": null,
+    "partial": 1000,
+    "shorten": 300,
+    "transfer": null
+  },
+  "historical_aggregate_minor": null,
+  "historical_entitlements_established": 0,
+  "historical_exact_pairs": 3,
+  "historical_observations": 65,
+  "historical_priority_links": 23,
+  "historical_removed_declaration_occurrences": 27,
+  "historical_reported_dispositions": {
+    "held": 5,
+    "merged": 15,
+    "pending": 5,
+    "rejected": 40
+  },
+  "issuance_enabled": false,
+  "live_scoring_authorized": false,
+  "new_test_methods": 79,
+  "owner_request_sent": false,
+  "performance_hold_unchanged": true,
+  "posting_authorized": false,
+  "production_authority_adapter_qualified": false,
+  "production_writes": 0,
+  "rate_adoption_authorized": false,
+  "retained_manifest_entries_verified": 47,
+  "retained_regression_methods": 182,
+  "status": "PASS_BOUNDED_SIGNED_FIXTURE_ONLY",
+  "synthetic_no_cap_effects": 500,
+  "synthetic_no_cap_total_minor": 1000000,
+  "synthetic_shuffled_cases": 100,
+  "total_test_methods": 261
+}

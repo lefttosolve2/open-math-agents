@@ -1,0 +1,16 @@
+[
+  {
+    "case": "triangular",
+    "PR_files": 4,
+    "proof_checks": 2,
+    "acknowledgments": 2,
+    "controls": "passed"
+  },
+  {
+    "case": "columns",
+    "PR_files": 4,
+    "proof_checks": 2,
+    "acknowledgments": 1,
+    "controls": "passed"
+  }
+]

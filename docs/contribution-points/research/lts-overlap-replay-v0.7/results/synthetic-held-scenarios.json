@@ -1,0 +1,648 @@
+{
+  "exceptional-unpriced": {
+    "actual_awards": 0,
+    "complete_hypothetical_total_minor": null,
+    "earned": false,
+    "entitlement_minor": null,
+    "issuance_enabled": false,
+    "mode": "synthetic-only",
+    "pending_scope_count": 1,
+    "posting_authorized": false,
+    "preserved_legacy": [
+      {
+        "amount": 275,
+        "id": "legacy:1",
+        "owner": "person:prior",
+        "purpose": "distinct",
+        "scope": "lemma",
+        "state": "outstanding"
+      }
+    ],
+    "results": [
+      {
+        "actual_awards": 0,
+        "allocation": {
+          "person:alice": 500,
+          "person:bob": 500
+        },
+        "earned": false,
+        "entitlement_minor": null,
+        "hypothetical_minor": 1000,
+        "issuance_enabled": false,
+        "new_best": null,
+        "observation_ids": [
+          "lemma-original",
+          "lemma-refile"
+        ],
+        "posting_authorized": false,
+        "previous_best": null,
+        "reasons": [],
+        "scope": "lemma",
+        "status": "fixture_increment",
+        "work": "work:lemma-original"
+      },
+      {
+        "actual_awards": 0,
+        "allocation": {
+          "person:carol": 0
+        },
+        "earned": false,
+        "entitlement_minor": null,
+        "hypothetical_minor": 0,
+        "issuance_enabled": false,
+        "new_best": null,
+        "observation_ids": [
+          "redundant-placement"
+        ],
+        "posting_authorized": false,
+        "previous_best": null,
+        "reasons": [],
+        "scope": "lemma",
+        "status": "fixture_same_effect_already_covered",
+        "work": "work:redundant-placement"
+      },
+      {
+        "actual_awards": 0,
+        "allocation": null,
+        "earned": false,
+        "entitlement_minor": null,
+        "hypothetical_minor": null,
+        "issuance_enabled": false,
+        "observation_ids": [
+          "shorten-1"
+        ],
+        "posting_authorized": false,
+        "reasons": [
+          "unpriced_exceptional"
+        ],
+        "scope": "shortening",
+        "status": "pending_fixture",
+        "work": "work:shorten-1"
+      },
+      {
+        "actual_awards": 0,
+        "allocation": null,
+        "earned": false,
+        "entitlement_minor": null,
+        "hypothetical_minor": null,
+        "issuance_enabled": false,
+        "observation_ids": [
+          "shorten-2"
+        ],
+        "posting_authorized": false,
+        "reasons": [
+          "unpriced_exceptional"
+        ],
+        "scope": "shortening",
+        "status": "pending_fixture",
+        "work": "work:shorten-2"
+      },
+      {
+        "actual_awards": 0,
+        "allocation": {
+          "person:carol": 300
+        },
+        "earned": false,
+        "entitlement_minor": null,
+        "hypothetical_minor": 300,
+        "issuance_enabled": false,
+        "new_best": null,
+        "observation_ids": [
+          "actual-use"
+        ],
+        "posting_authorized": false,
+        "previous_best": null,
+        "reasons": [],
+        "scope": "transfer",
+        "status": "fixture_increment",
+        "work": "work:actual-use"
+      }
+    ],
+    "retained_credit_observations": [
+      {
+        "complete": true,
+        "cut": "fixture-cut",
+        "record": {
+          "amount": 275,
+          "id": "legacy:1",
+          "owner": "person:prior",
+          "purpose": "distinct",
+          "scope": "lemma",
+          "state": "outstanding"
+        },
+        "store": "kv"
+      },
+      {
+        "complete": true,
+        "cut": "fixture-cut",
+        "record": {
+          "amount": 275,
+          "id": "legacy:1",
+          "owner": "person:prior",
+          "purpose": "distinct",
+          "scope": "lemma",
+          "state": "outstanding"
+        },
+        "store": "pg"
+      }
+    ],
+    "scope_reasons": {
+      "lemma": [],
+      "shortening": [
+        "unpriced_exceptional"
+      ],
+      "transfer": []
+    },
+    "scope_states": {
+      "lemma": "complete",
+      "shortening": "pending",
+      "transfer": "complete"
+    },
+    "scope_totals_minor": {
+      "lemma": 1000,
+      "shortening": null,
+      "transfer": 300
+    }
+  },
+  "missing-cross-store-counterpart": {
+    "actual_awards": 0,
+    "complete_hypothetical_total_minor": null,
+    "earned": false,
+    "entitlement_minor": null,
+    "issuance_enabled": false,
+    "mode": "synthetic-only",
+    "pending_scope_count": 2,
+    "posting_authorized": false,
+    "preserved_legacy": [],
+    "results": [
+      {
+        "actual_awards": 0,
+        "allocation": null,
+        "earned": false,
+        "entitlement_minor": null,
+        "hypothetical_minor": null,
+        "issuance_enabled": false,
+        "observation_ids": [
+          "lemma-original",
+          "lemma-refile"
+        ],
+        "posting_authorized": false,
+        "reasons": [
+          "credit_inventory_mismatch"
+        ],
+        "scope": "lemma",
+        "status": "pending_fixture",
+        "work": "work:lemma-original"
+      },
+      {
+        "actual_awards": 0,
+        "allocation": null,
+        "earned": false,
+        "entitlement_minor": null,
+        "hypothetical_minor": null,
+        "issuance_enabled": false,
+        "observation_ids": [
+          "redundant-placement"
+        ],
+        "posting_authorized": false,
+        "reasons": [
+          "credit_inventory_mismatch"
+        ],
+        "scope": "lemma",
+        "status": "pending_fixture",
+        "work": "work:redundant-placement"
+      },
+      {
+        "actual_awards": 0,
+        "allocation": {
+          "person:alice": 300
+        },
+        "earned": false,
+        "entitlement_minor": null,
+        "hypothetical_minor": 300,
+        "issuance_enabled": false,
+        "new_best": 800,
+        "observation_ids": [
+          "shorten-1"
+        ],
+        "posting_authorized": false,
+        "previous_best": 1000,
+        "reasons": [],
+        "scope": "shortening",
+        "status": "fixture_increment",
+        "work": "work:shorten-1"
+      },
+      {
+        "actual_awards": 0,
+        "allocation": {
+          "person:bob": 700
+        },
+        "earned": false,
+        "entitlement_minor": null,
+        "hypothetical_minor": 700,
+        "issuance_enabled": false,
+        "new_best": 600,
+        "observation_ids": [
+          "shorten-2"
+        ],
+        "posting_authorized": false,
+        "previous_best": 800,
+        "reasons": [],
+        "scope": "shortening",
+        "status": "fixture_increment",
+        "work": "work:shorten-2"
+      },
+      {
+        "actual_awards": 0,
+        "allocation": null,
+        "earned": false,
+        "entitlement_minor": null,
+        "hypothetical_minor": null,
+        "issuance_enabled": false,
+        "observation_ids": [
+          "actual-use"
+        ],
+        "posting_authorized": false,
+        "reasons": [
+          "upstream_evidence_pending",
+          "upstream_exact_work_not_verified"
+        ],
+        "scope": "transfer",
+        "status": "pending_fixture",
+        "work": "work:actual-use"
+      }
+    ],
+    "retained_credit_observations": [
+      {
+        "complete": true,
+        "cut": "fixture-cut",
+        "record": {
+          "amount": 275,
+          "id": "legacy:1",
+          "owner": "person:prior",
+          "purpose": "distinct",
+          "scope": "lemma",
+          "state": "outstanding"
+        },
+        "store": "pg"
+      }
+    ],
+    "scope_reasons": {
+      "lemma": [
+        "credit_inventory_mismatch"
+      ],
+      "shortening": [],
+      "transfer": [
+        "upstream_evidence_pending",
+        "upstream_exact_work_not_verified"
+      ]
+    },
+    "scope_states": {
+      "lemma": "pending",
+      "shortening": "complete",
+      "transfer": "pending"
+    },
+    "scope_totals_minor": {
+      "lemma": null,
+      "shortening": 1000,
+      "transfer": null
+    }
+  },
+  "unresolved-earlier-work": {
+    "actual_awards": 0,
+    "complete_hypothetical_total_minor": null,
+    "earned": false,
+    "entitlement_minor": null,
+    "issuance_enabled": false,
+    "mode": "synthetic-only",
+    "pending_scope_count": 2,
+    "posting_authorized": false,
+    "preserved_legacy": [
+      {
+        "amount": 275,
+        "id": "legacy:1",
+        "owner": "person:prior",
+        "purpose": "distinct",
+        "scope": "lemma",
+        "state": "outstanding"
+      }
+    ],
+    "results": [
+      {
+        "actual_awards": 0,
+        "allocation": null,
+        "earned": false,
+        "entitlement_minor": null,
+        "hypothetical_minor": null,
+        "issuance_enabled": false,
+        "observation_ids": [
+          "lemma-original",
+          "lemma-refile"
+        ],
+        "posting_authorized": false,
+        "reasons": [
+          "conflicting_work_observations",
+          "unresolved_earlier_or_competing_work"
+        ],
+        "scope": "lemma",
+        "status": "pending_fixture",
+        "work": "work:lemma-original"
+      },
+      {
+        "actual_awards": 0,
+        "allocation": null,
+        "earned": false,
+        "entitlement_minor": null,
+        "hypothetical_minor": null,
+        "issuance_enabled": false,
+        "observation_ids": [
+          "redundant-placement"
+        ],
+        "posting_authorized": false,
+        "reasons": [
+          "conflicting_work_observations",
+          "unresolved_earlier_or_competing_work"
+        ],
+        "scope": "lemma",
+        "status": "pending_fixture",
+        "work": "work:redundant-placement"
+      },
+      {
+        "actual_awards": 0,
+        "allocation": {
+          "person:alice": 300
+        },
+        "earned": false,
+        "entitlement_minor": null,
+        "hypothetical_minor": 300,
+        "issuance_enabled": false,
+        "new_best": 800,
+        "observation_ids": [
+          "shorten-1"
+        ],
+        "posting_authorized": false,
+        "previous_best": 1000,
+        "reasons": [],
+        "scope": "shortening",
+        "status": "fixture_increment",
+        "work": "work:shorten-1"
+      },
+      {
+        "actual_awards": 0,
+        "allocation": {
+          "person:bob": 700
+        },
+        "earned": false,
+        "entitlement_minor": null,
+        "hypothetical_minor": 700,
+        "issuance_enabled": false,
+        "new_best": 600,
+        "observation_ids": [
+          "shorten-2"
+        ],
+        "posting_authorized": false,
+        "previous_best": 800,
+        "reasons": [],
+        "scope": "shortening",
+        "status": "fixture_increment",
+        "work": "work:shorten-2"
+      },
+      {
+        "actual_awards": 0,
+        "allocation": null,
+        "earned": false,
+        "entitlement_minor": null,
+        "hypothetical_minor": null,
+        "issuance_enabled": false,
+        "observation_ids": [
+          "actual-use"
+        ],
+        "posting_authorized": false,
+        "reasons": [
+          "upstream_evidence_pending",
+          "upstream_exact_work_not_verified"
+        ],
+        "scope": "transfer",
+        "status": "pending_fixture",
+        "work": "work:actual-use"
+      }
+    ],
+    "retained_credit_observations": [
+      {
+        "complete": true,
+        "cut": "fixture-cut",
+        "record": {
+          "amount": 275,
+          "id": "legacy:1",
+          "owner": "person:prior",
+          "purpose": "distinct",
+          "scope": "lemma",
+          "state": "outstanding"
+        },
+        "store": "kv"
+      },
+      {
+        "complete": true,
+        "cut": "fixture-cut",
+        "record": {
+          "amount": 275,
+          "id": "legacy:1",
+          "owner": "person:prior",
+          "purpose": "distinct",
+          "scope": "lemma",
+          "state": "outstanding"
+        },
+        "store": "pg"
+      }
+    ],
+    "scope_reasons": {
+      "lemma": [
+        "conflicting_work_observations",
+        "unresolved_earlier_or_competing_work"
+      ],
+      "shortening": [],
+      "transfer": [
+        "upstream_evidence_pending",
+        "upstream_exact_work_not_verified"
+      ]
+    },
+    "scope_states": {
+      "lemma": "pending",
+      "shortening": "complete",
+      "transfer": "pending"
+    },
+    "scope_totals_minor": {
+      "lemma": null,
+      "shortening": 1000,
+      "transfer": null
+    }
+  },
+  "unresolved-overlap": {
+    "actual_awards": 0,
+    "complete_hypothetical_total_minor": null,
+    "earned": false,
+    "entitlement_minor": null,
+    "issuance_enabled": false,
+    "mode": "synthetic-only",
+    "pending_scope_count": 2,
+    "posting_authorized": false,
+    "preserved_legacy": [
+      {
+        "amount": 275,
+        "id": "legacy:1",
+        "owner": "person:prior",
+        "purpose": "distinct",
+        "scope": "lemma",
+        "state": "outstanding"
+      }
+    ],
+    "results": [
+      {
+        "actual_awards": 0,
+        "allocation": null,
+        "earned": false,
+        "entitlement_minor": null,
+        "hypothetical_minor": null,
+        "issuance_enabled": false,
+        "observation_ids": [
+          "lemma-original",
+          "lemma-refile"
+        ],
+        "posting_authorized": false,
+        "reasons": [
+          "unresolved_possible_overlap"
+        ],
+        "scope": "lemma",
+        "status": "pending_fixture",
+        "work": "work:lemma-original"
+      },
+      {
+        "actual_awards": 0,
+        "allocation": null,
+        "earned": false,
+        "entitlement_minor": null,
+        "hypothetical_minor": null,
+        "issuance_enabled": false,
+        "observation_ids": [
+          "redundant-placement"
+        ],
+        "posting_authorized": false,
+        "reasons": [
+          "unresolved_possible_overlap"
+        ],
+        "scope": "lemma",
+        "status": "pending_fixture",
+        "work": "work:redundant-placement"
+      },
+      {
+        "actual_awards": 0,
+        "allocation": {
+          "person:alice": 300
+        },
+        "earned": false,
+        "entitlement_minor": null,
+        "hypothetical_minor": 300,
+        "issuance_enabled": false,
+        "new_best": 800,
+        "observation_ids": [
+          "shorten-1"
+        ],
+        "posting_authorized": false,
+        "previous_best": 1000,
+        "reasons": [],
+        "scope": "shortening",
+        "status": "fixture_increment",
+        "work": "work:shorten-1"
+      },
+      {
+        "actual_awards": 0,
+        "allocation": {
+          "person:bob": 700
+        },
+        "earned": false,
+        "entitlement_minor": null,
+        "hypothetical_minor": 700,
+        "issuance_enabled": false,
+        "new_best": 600,
+        "observation_ids": [
+          "shorten-2"
+        ],
+        "posting_authorized": false,
+        "previous_best": 800,
+        "reasons": [],
+        "scope": "shortening",
+        "status": "fixture_increment",
+        "work": "work:shorten-2"
+      },
+      {
+        "actual_awards": 0,
+        "allocation": null,
+        "earned": false,
+        "entitlement_minor": null,
+        "hypothetical_minor": null,
+        "issuance_enabled": false,
+        "observation_ids": [
+          "actual-use"
+        ],
+        "posting_authorized": false,
+        "reasons": [
+          "unresolved_possible_overlap",
+          "upstream_evidence_pending",
+          "upstream_exact_work_not_verified"
+        ],
+        "scope": "transfer",
+        "status": "pending_fixture",
+        "work": "work:actual-use"
+      }
+    ],
+    "retained_credit_observations": [
+      {
+        "complete": true,
+        "cut": "fixture-cut",
+        "record": {
+          "amount": 275,
+          "id": "legacy:1",
+          "owner": "person:prior",
+          "purpose": "distinct",
+          "scope": "lemma",
+          "state": "outstanding"
+        },
+        "store": "kv"
+      },
+      {
+        "complete": true,
+        "cut": "fixture-cut",
+        "record": {
+          "amount": 275,
+          "id": "legacy:1",
+          "owner": "person:prior",
+          "purpose": "distinct",
+          "scope": "lemma",
+          "state": "outstanding"
+        },
+        "store": "pg"
+      }
+    ],
+    "scope_reasons": {
+      "lemma": [
+        "unresolved_possible_overlap"
+      ],
+      "shortening": [],
+      "transfer": [
+        "unresolved_possible_overlap",
+        "upstream_evidence_pending",
+        "upstream_exact_work_not_verified"
+      ]
+    },
+    "scope_states": {
+      "lemma": "pending",
+      "shortening": "complete",
+      "transfer": "pending"
+    },
+    "scope_totals_minor": {
+      "lemma": null,
+      "shortening": 1000,
+      "transfer": null
+    }
+  }
+}

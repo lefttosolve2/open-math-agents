@@ -1,0 +1,95 @@
+{
+  "actual_authenticated_checker_receipts": 0,
+  "actual_awards": 0,
+  "amount_minor": null,
+  "authenticity_established": false,
+  "candidate": {
+    "compiled_module_bytes_available": false,
+    "environment_digest": "91b399a88887170d1ff07d5ef4961842b0ded6d7bbd739283b2dec6c224c3da4",
+    "historical_batch_url": "https://github.com/lefttosolve2/open-math-agents/pull/180935",
+    "historical_checker_receipt_authenticated": false,
+    "historical_credit_state": "pending: trusted_caller_required",
+    "kind": "recorded_direct_transfer",
+    "pr": 180935,
+    "proof_reuse_run_digest": "faadf170e8b9931c550689ae9670a993bfc5e67bf396649072a48eadb3249961",
+    "result_sha256": "4f210399d4faad737425a79551548ffea8fdd93802e47c0d782ecbad8ad88b41",
+    "sole_authorship_established": false,
+    "source_credit_as_recorded": "@TnzGit",
+    "source_git_blob": "2fbc86eaa268bc8c9910f023da2b151a347cd8e2",
+    "source_label": "A.H2",
+    "source_merge_change": "modified",
+    "source_occurrence_id": "4eede0c72e6a51e2a8713c79bfe61963d610d34fb79f1814d4ba98539bbc37c0",
+    "source_path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H1.R1.H1.R3.H2.lean",
+    "source_sha256": "6f3504505adb2814afe84ed65031fbe163dd0324eebd057afe8f331225916bf5",
+    "source_url": "https://github.com/lefttosolve2/open-math-agents/blob/7b89561ebeec8b0fd1d224c8a0363128371f9de8/proofs/Erdos1052.erdos_1052.R2.H1.R1.H1.R2.H1.R1.H1.R3.H2.lean",
+    "target_witness": {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "id": "reuse_d",
+      "reported_status": "local_proof_accepted",
+      "sha256": "61285607ca5b68abef65fbaacc1ce260672decbba60c83786fa254d9e48d3ba1"
+    }
+  },
+  "checked_local_head": null,
+  "credit_denial_authorized": false,
+  "current_target_state": "unknown",
+  "current_target_state_established": false,
+  "distinct_value_established": false,
+  "earned": false,
+  "evidence_level": "retained_local_consistency_only",
+  "explanation": "The retained local run reports a successful direct reuse of A.H2 for this exact target. Fresh authenticated target verification and live availability are not established.",
+  "frozen_ref": "7b89561ebeec8b0fd1d224c8a0363128371f9de8",
+  "historical_priority_observation": {
+    "current_status_established": false,
+    "note": "Frozen-path retrieval returned 404; not a current unresolved-status claim. Batch comment records an earlier competing submission. No proof absence claim.",
+    "observed_at": "2026-12-06T17:43:20Z",
+    "source_url": "https://github.com/lefttosolve2/open-math-agents/pull/180935#issuecomment-7461850074"
+  },
+  "historical_target_proof_observation": null,
+  "independent_kernel_execution": false,
+  "issuance_enabled": false,
+  "local_evidence_not_live": true,
+  "novelty_established": false,
+  "production_equivalence_certified": false,
+  "production_verified_relationships": 0,
+  "proof_reuse_authorized": false,
+  "query": "D.H2",
+  "related_propositions": [
+    {
+      "direct_case": "h2_a_d",
+      "id": "4eede0c72e6a51e2a8713c79bfe61963d610d34fb79f1814d4ba98539bbc37c0",
+      "label": "A.H2",
+      "relationship_hint": "direct_local_consistency"
+    },
+    {
+      "direct_case": null,
+      "id": "71fe798100a365346c21f0583e2d54b37b17a72a72f719301663c9ab55802fcb",
+      "label": "B.H2",
+      "relationship_hint": "inferred_local_group_relationship"
+    },
+    {
+      "direct_case": null,
+      "id": "e0c731025773ddd2ab6711e5fa3afd652db785eac1c25f111e205ca92b0c84c3",
+      "label": "C.H2",
+      "relationship_hint": "inferred_local_group_relationship"
+    }
+  ],
+  "relationship_evidence_id": "7415bcea17d07b6a23e949b0ec3162e055c97dbfb0b34a99dcd5b130f6af6b53",
+  "repository": "lefttosolve2/open-math-agents",
+  "scoring_authorized": false,
+  "snapshot_status": "NOT_CHECKED",
+  "status": "RETAINED_LOCAL_TRANSFER",
+  "submission_authorized": false,
+  "target": {
+    "declaration": "OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R3_H2_R1_H3_R3.H2",
+    "id": "e3fe054eb2124481b5a67802a0891a72f1327cdd8fbadc09a09ea742c1426ca3",
+    "label": "D.H2",
+    "proof_path": "proofs/Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H2.R1.H3.R3.H2.lean",
+    "reduction_git_blob": "e5e9567991d0918828b7aa565388f06b121d04bc",
+    "reduction_path": "reductions/Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H2.R1.H3.R3.lean"
+  },
+  "target_path_at_checked_commit": "not_checked"
+}

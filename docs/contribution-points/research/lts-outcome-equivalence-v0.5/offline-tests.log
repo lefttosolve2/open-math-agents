@@ -1,0 +1,141 @@
+V0.4 inherited suite
+test_absence_not_novelty (test_outcome_index.CandidateIndexTests.test_absence_not_novelty) ... ok
+test_bad_declaration (test_outcome_index.CandidateIndexTests.test_bad_declaration) ... ok
+test_bad_path (test_outcome_index.CandidateIndexTests.test_bad_path) ... ok
+test_both_lanes_deduplicated (test_outcome_index.CandidateIndexTests.test_both_lanes_deduplicated) ... ok
+test_cross_branch_match_preserves_occurrences (test_outcome_index.CandidateIndexTests.test_cross_branch_match_preserves_occurrences) ... ok
+test_equal_source_does_not_certify (test_outcome_index.CandidateIndexTests.test_equal_source_does_not_certify) ... ok
+test_exact_limit_not_truncated (test_outcome_index.CandidateIndexTests.test_exact_limit_not_truncated) ... ok
+test_exact_replay (test_outcome_index.CandidateIndexTests.test_exact_replay) ... ok
+test_hot_bucket_capped (test_outcome_index.CandidateIndexTests.test_hot_bucket_capped) ... ok
+test_id_conflicting_metadata_rolls_back (test_outcome_index.CandidateIndexTests.test_id_conflicting_metadata_rolls_back) ... ok
+test_indexed_plan (test_outcome_index.CandidateIndexTests.test_indexed_plan) ... ok
+test_invalid_identity (test_outcome_index.CandidateIndexTests.test_invalid_identity) ... ok
+test_invalid_limit (test_outcome_index.CandidateIndexTests.test_invalid_limit) ... ok
+test_invalid_typed_hint (test_outcome_index.CandidateIndexTests.test_invalid_typed_hint) ... ok
+test_new_blob_is_separate_occurrence (test_outcome_index.CandidateIndexTests.test_new_blob_is_separate_occurrence) ... ok
+test_overlapping_lanes_truncation (test_outcome_index.CandidateIndexTests.test_overlapping_lanes_truncation) ... ok
+test_pair_queue_replay (test_outcome_index.CandidateIndexTests.test_pair_queue_replay) ... ok
+test_persistent_reopen (test_outcome_index.CandidateIndexTests.test_persistent_reopen) ... ok
+test_queue_atomicity (test_outcome_index.CandidateIndexTests.test_queue_atomicity) ... ok
+test_self_pair_rejected (test_outcome_index.CandidateIndexTests.test_self_pair_rejected) ... ok
+test_typed_hint_never_authorizes (test_outcome_index.CandidateIndexTests.test_typed_hint_never_authorizes) ... ok
+test_typed_hint_requires_context (test_outcome_index.CandidateIndexTests.test_typed_hint_requires_context) ... ok
+test_unrelated_database_not_modified (test_outcome_index.CandidateIndexTests.test_unrelated_database_not_modified) ... ok
+test_unrelated_pair_rejected (test_outcome_index.CandidateIndexTests.test_unrelated_pair_rejected) ... ok
+test_wrong_corpus_rejected (test_outcome_index.CandidateIndexTests.test_wrong_corpus_rejected) ... ok
+test_plan_bounded_duplicate_input (test_outcome_index.PlannerTests.test_plan_bounded_duplicate_input) ... ok
+test_plan_deduplicates_lanes (test_outcome_index.PlannerTests.test_plan_deduplicates_lanes) ... ok
+test_plan_duplicate_input_exact (test_outcome_index.PlannerTests.test_plan_duplicate_input_exact) ... ok
+test_plan_input_order_invariant (test_outcome_index.PlannerTests.test_plan_input_order_invariant) ... ok
+test_plan_mixed_corpus_rejected (test_outcome_index.PlannerTests.test_plan_mixed_corpus_rejected) ... ok
+test_plan_rejects_conflicting_inputs (test_outcome_index.PlannerTests.test_plan_rejects_conflicting_inputs) ... ok
+test_star_not_all_pairs (test_outcome_index.PlannerTests.test_star_not_all_pairs) ... ok
+test_unmatched_no_jobs (test_outcome_index.PlannerTests.test_unmatched_no_jobs) ... ok
+test_h4_not_asserted (test_outcome_index.RealPilotTests.test_h4_not_asserted) ... ok
+test_manifest_tamper (test_outcome_index.RealPilotTests.test_manifest_tamper) ... ok
+test_real_group_counts (test_outcome_index.RealPilotTests.test_real_group_counts) ... ok
+test_real_pilot_replay (test_outcome_index.RealPilotTests.test_real_pilot_replay) ... ok
+test_six_source_hashes (test_outcome_index.RealPilotTests.test_six_source_hashes) ... ok
+test_source_tamper (test_outcome_index.RealPilotTests.test_source_tamper) ... ok
+test_witness_plan (test_outcome_index.RealPilotTests.test_witness_plan) ... ok
+test_all_256_pairs_two_atom_truth_tables (test_outcome_index.RelationTests.test_all_256_pairs_two_atom_truth_tables) ... /tmp/tmpuqp5_pe4/lts-valuation-rulebook-v0.4/bounded_relation.py:18: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f117f5fb790>
+  def walk(e,depth):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_bound_atoms (test_outcome_index.RelationTests.test_bound_atoms) ... ok
+test_bound_depth (test_outcome_index.RelationTests.test_bound_depth) ... ok
+test_bound_nodes (test_outcome_index.RelationTests.test_bound_nodes) ... ok
+test_commutativity (test_outcome_index.RelationTests.test_commutativity) ... ok
+test_complement_not_equivalence (test_outcome_index.RelationTests.test_complement_not_equivalence) ... ok
+test_counterexamples (test_outcome_index.RelationTests.test_counterexamples) ... ok
+test_cyclic_formula_rejected (test_outcome_index.RelationTests.test_cyclic_formula_rejected) ... ok
+test_de_morgan (test_outcome_index.RelationTests.test_de_morgan) ... ok
+test_direction (test_outcome_index.RelationTests.test_direction) ... ok
+test_no_production_certificate (test_outcome_index.RelationTests.test_no_production_certificate) ... ok
+test_reject_opaque_attestation (test_outcome_index.RelationTests.test_reject_opaque_attestation) ... ok
+test_reject_unsupported_formula (test_outcome_index.RelationTests.test_reject_unsupported_formula) ... ok
+test_reverse_direction (test_outcome_index.RelationTests.test_reverse_direction) ... ok
+test_tautology_not_economic_equivalence (test_outcome_index.RelationTests.test_tautology_not_economic_equivalence) ... ok
+test_unrelated (test_outcome_index.RelationTests.test_unrelated) ... ok
+
+----------------------------------------------------------------------
+Ran 56 tests in 0.136s
+
+OK
+
+V0.5 new suite
+test_additional_error_not_negative_success (test_equivalence.ParserTests.test_additional_error_not_negative_success) ... ok
+test_duplicate_audit (test_equivalence.ParserTests.test_duplicate_audit) ... ok
+test_duplicate_axiom (test_equivalence.ParserTests.test_duplicate_axiom) ... ok
+test_duplicate_marker (test_equivalence.ParserTests.test_duplicate_marker) ... ok
+test_exact_type_mismatch (test_equivalence.ParserTests.test_exact_type_mismatch) ... ok
+test_excessive_output (test_equivalence.ParserTests.test_excessive_output) ... ok
+test_invalid_axiom_name (test_equivalence.ParserTests.test_invalid_axiom_name) ... ok
+test_malformed_json (test_equivalence.ParserTests.test_malformed_json) ... ok
+test_missing_forbidden_axiom_control_rejected (test_equivalence.ParserTests.test_missing_forbidden_axiom_control_rejected) ... ok
+test_missing_marker (test_equivalence.ParserTests.test_missing_marker) ... ok
+test_missing_module_not_negative_success (test_equivalence.ParserTests.test_missing_module_not_negative_success) ... ok
+test_negative_axiom_control (test_equivalence.ParserTests.test_negative_axiom_control) ... ok
+test_non_utf8 (test_equivalence.ParserTests.test_non_utf8) ... ok
+test_nonposting (test_equivalence.ParserTests.test_nonposting) ... ok
+test_nonzero_exit (test_equivalence.ParserTests.test_nonzero_exit) ... ok
+test_positive_allowed_axioms (test_equivalence.ParserTests.test_positive_allowed_axioms) ... ok
+test_positive_no_axioms (test_equivalence.ParserTests.test_positive_no_axioms) ... ok
+test_reversed_output (test_equivalence.ParserTests.test_reversed_output) ... ok
+test_timeout_not_success (test_equivalence.ParserTests.test_timeout_not_success) ... ok
+test_unauthorized_axiom_rejects (test_equivalence.ParserTests.test_unauthorized_axiom_rejects) ... ok
+test_unrelated_report_not_authority (test_equivalence.ParserTests.test_unrelated_report_not_authority) ... ok
+test_wrong_audit_caption (test_equivalence.ParserTests.test_wrong_audit_caption) ... ok
+test_wrong_audit_position (test_equivalence.ParserTests.test_wrong_audit_position) ... ok
+test_wrong_file_not_negative_success (test_equivalence.ParserTests.test_wrong_file_not_negative_success) ... ok
+test_wrong_line_not_negative_success (test_equivalence.ParserTests.test_wrong_line_not_negative_success) ... ok
+test_wrong_marker_file (test_equivalence.ParserTests.test_wrong_marker_file) ... ok
+test_wrong_marker_position (test_equivalence.ParserTests.test_wrong_marker_position) ... ok
+test_wrong_marker_severity (test_equivalence.ParserTests.test_wrong_marker_severity) ... ok
+test_wrong_negative_axiom_control_rejected (test_equivalence.ParserTests.test_wrong_negative_axiom_control_rejected) ... ok
+test_wrong_theorem (test_equivalence.ParserTests.test_wrong_theorem) ... ok
+test_zero_exit_not_negative_success (test_equivalence.ParserTests.test_zero_exit_not_negative_success) ... ok
+test_zero_exit_with_error (test_equivalence.ParserTests.test_zero_exit_with_error) ... ok
+test_baseline_archive_and_real_census (test_equivalence.PlanTests.test_baseline_archive_and_real_census) ... ok
+test_baseline_mutated_plan_rejected (test_equivalence.PlanTests.test_baseline_mutated_plan_rejected) ... ok
+test_baseline_mutated_source_rejected (test_equivalence.PlanTests.test_baseline_mutated_source_rejected) ... ok
+test_exact_nine_real_edges (test_equivalence.PlanTests.test_exact_nine_real_edges) ... ok
+test_fixed_plan_has_ten_controls (test_equivalence.PlanTests.test_fixed_plan_has_ten_controls) ... ok
+test_git_blob_exact_bytes (test_equivalence.PlanTests.test_git_blob_exact_bytes) ... ok
+test_modified_case_cannot_generate_witness (test_equivalence.PlanTests.test_modified_case_cannot_generate_witness) ... ok
+test_real_witness_uses_exact_eq_refl_and_root_names (test_equivalence.PlanTests.test_real_witness_uses_exact_eq_refl_and_root_names) ... ok
+test_unknown_nonce_rejected (test_equivalence.PlanTests.test_unknown_nonce_rejected) ... ok
+test_disposable_git_stage_uses_frozen_objects_without_mutating_original (test_equivalence.RunnerTests.test_disposable_git_stage_uses_frozen_objects_without_mutating_original) ... ok
+test_duplicate_summary (test_equivalence.RunnerTests.test_duplicate_summary) ... ok
+test_environment_no_credentials_or_lean_path (test_equivalence.RunnerTests.test_environment_no_credentials_or_lean_path) ... ok
+test_exact_package_manifest_and_mutation (test_equivalence.RunnerTests.test_exact_package_manifest_and_mutation) ... ok
+test_external_symlink_rejected (test_equivalence.RunnerTests.test_external_symlink_rejected) ... ok
+test_internal_symlink (test_equivalence.RunnerTests.test_internal_symlink) ... ok
+test_libraries_match_frozen_checker_options (test_equivalence.RunnerTests.test_libraries_match_frozen_checker_options) ... ok
+test_log_capture_and_timeout (test_equivalence.RunnerTests.test_log_capture_and_timeout) ... ok
+test_manifest_duplicate_rejected (test_equivalence.RunnerTests.test_manifest_duplicate_rejected) ... ok
+test_manifest_git_pins (test_equivalence.RunnerTests.test_manifest_git_pins) ... ok
+test_manifest_invalid_dependency_record_rejected (test_equivalence.RunnerTests.test_manifest_invalid_dependency_record_rejected) ... ok
+test_manifest_local_path_unsupported (test_equivalence.RunnerTests.test_manifest_local_path_unsupported) ... ok
+test_manifest_not_object_rejected (test_equivalence.RunnerTests.test_manifest_not_object_rejected) ... ok
+test_manifest_unpinned_rejected (test_equivalence.RunnerTests.test_manifest_unpinned_rejected) ... ok
+test_nonzero_count_not_success (test_equivalence.RunnerTests.test_nonzero_count_not_success) ... ok
+test_pinned_toolchain (test_equivalence.RunnerTests.test_pinned_toolchain) ... ok
+test_private_project_archive_and_dependency_copy (test_equivalence.RunnerTests.test_private_project_archive_and_dependency_copy) ... ok
+test_sandbox_rule_path_and_network (test_equivalence.RunnerTests.test_sandbox_rule_path_and_network) ... ok
+test_skip_not_success (test_equivalence.RunnerTests.test_skip_not_success) ... ok
+test_strict_test_count (test_equivalence.RunnerTests.test_strict_test_count) ... ok
+test_unpinned_toolchain (test_equivalence.RunnerTests.test_unpinned_toolchain) ... ok
+test_wrong_count (test_equivalence.RunnerTests.test_wrong_count) ... ok
+test_all_groups_only_on_nine_edges (test_equivalence.SummaryTests.test_all_groups_only_on_nine_edges) ... ok
+test_duplicate_edge_rejected (test_equivalence.SummaryTests.test_duplicate_edge_rejected) ... ok
+test_failed_control_blocks (test_equivalence.SummaryTests.test_failed_control_blocks) ... ok
+test_missing_edge_rejected (test_equivalence.SummaryTests.test_missing_edge_rejected) ... ok
+test_partial_group_does_not_close (test_equivalence.SummaryTests.test_partial_group_does_not_close) ... ok
+test_wrong_passing_status_rejected (test_equivalence.SummaryTests.test_wrong_passing_status_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 69 tests in 0.232s
+
+OK
