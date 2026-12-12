@@ -9,48 +9,33 @@ open Submodule
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable [DecidableEq E]
 
-omit [DecidableEq E] in
 private theorem chamber_mono {S T : Finset E} (h : S ⊆ T) :
     chamber T ⊆ chamber S := fun _ hx _ hv => hx _ (h hv)
 
 private theorem exists_reduced (S : Finset E) : ∃ T, Reduced S T := by
-  induction S using Finset.strongInductionOn with
-  | _ S ih =>
-    by_cases h : ∀ v ∈ S, chamber (S.erase v) ≠ chamber S
-    · exact ⟨S, Subset.rfl, rfl, h⟩
-    · push Not at h
-      obtain ⟨v, hv, he⟩ := h
-      obtain ⟨T, ht, hc, hm⟩ := ih (S.erase v) (Finset.erase_ssubset hv)
-      exact ⟨T, ht.trans (Finset.erase_subset _ _), hc.trans he, hm⟩
+  refine Finset.strongInductionOn S fun S ih => ?_
+  by_cases h : ∀ v ∈ S, chamber (S.erase v) ≠ chamber S
+  · exact ⟨S, Subset.rfl, rfl, h⟩
+  · push Not at h
+    obtain ⟨v, hv, he⟩ := h
+    obtain ⟨T, ht, hc, hm⟩ := ih _ (Finset.erase_ssubset hv)
+    exact ⟨T, ht.trans (Finset.erase_subset _ _), hc.trans he, hm⟩
 
 private theorem chamber_open (S : Finset E) : IsOpen (chamber S) := by
-  induction S using Finset.induction_on with
-  | empty =>
-    convert isOpen_univ using 1
-    ext x
-    simp [chamber]
-  | @insert v S hv ih =>
-    have he : chamber (insert v S) = {x : E | 0 < ⟪v, x⟫_ℝ} ∩ chamber S := by
-      ext x
-      simp [chamber]
-    rw [he]
-    exact (isOpen_lt continuous_const (continuous_const.inner continuous_id)).inter ih
+  simp only [chamber, Set.setOf_forall]
+  exact isOpen_biInter_finset fun v _ => isOpen_lt continuous_const (continuous_const.inner continuous_id)
 
 private theorem wall_witness {T : Finset E} {v : E} (hv : v ∈ T)
     (hn : (chamber T).Nonempty) (hm : chamber (T.erase v) ≠ chamber T) :
     ∃ p ∈ chamber (T.erase v), ⟪v, p⟫_ℝ = 0 := by
   obtain ⟨x, hx⟩ := hn
-  have hy : ∃ y ∈ chamber (T.erase v), y ∉ chamber T := by
-    by_contra! hy
-    exact hm (Subset.antisymm hy (chamber_mono (Finset.erase_subset _ _)))
-  obtain ⟨y, hy, hny⟩ := hy
+  obtain ⟨y, hy, hny⟩ := Set.not_subset.1 fun h => hm (h.antisymm (chamber_mono (Finset.erase_subset _ _)))
   have hvy : ⟪v, y⟫_ℝ ≤ 0 := by
     by_contra! hp
-    apply hny
-    intro w hw
-    by_cases h : w = v
-    · simpa [h] using hp
-    · exact hy w (Finset.mem_erase.mpr ⟨h, hw⟩)
+    refine hny fun w hw => ?_
+    rcases eq_or_ne w v with rfl | h
+    · exact hp
+    · exact hy w (Finset.mem_erase.2 ⟨h, hw⟩)
   have hvx := hx v hv
   let p := (-⟪v, y⟫_ℝ) • x + ⟪v, x⟫_ℝ • y
   have hp : p ∈ chamber (T.erase v) := by
@@ -95,15 +80,11 @@ private theorem map_wall_mem {T U : Finset E} {q : ℝ}
     rw [inner_sub_right, hww]
     linarith
   let path : ℝ → E := fun t => p + t • (v - w')
-  have hopen : IsOpen (path ⁻¹' chamber (T.erase v)) :=
-    (chamber_open _).preimage (continuous_const.add (continuous_id.smul continuous_const))
-  have hzero : (0 : ℝ) ∈ path ⁻¹' chamber (T.erase v) := by
-    simpa [path] using hp
-  obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp hopen 0 hzero
-  have htr : r / 2 ∈ Metric.ball (0 : ℝ) r := by
-    rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos (half_pos hr)]
-    linarith
-  have hothers : path (r / 2) ∈ chamber (T.erase v) := hball htr
+  obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp ((chamber_open (T.erase v)).preimage
+    (continuous_const.add (continuous_id.smul continuous_const) : Continuous path)) 0
+    (by simpa [path] using hp)
+  have hothers : path (r / 2) ∈ chamber (T.erase v) :=
+    hball (by simp [abs_of_pos hr]; linarith)
   have hvpos : 0 < ⟪v, path (r / 2)⟫_ℝ := by
     dsimp [path]
     rw [inner_add_right, hpv, real_inner_smul_right, zero_add]
@@ -122,7 +103,6 @@ private theorem map_wall_mem {T U : Finset E} {q : ℝ}
   rw [hw'] at hmap
   linarith
 
-omit [DecidableEq E] in
 private theorem gram_isometry [FiniteDimensional ℝ E] {ι : Type} [DecidableEq ι]
     (I : Finset ι) (a b : ι → E)
     (h : ∀ i ∈ I, ∀ j ∈ I, ⟪a i, a j⟫_ℝ = ⟪b i, b j⟫_ℝ) :
@@ -133,10 +113,8 @@ private theorem gram_isometry [FiniteDimensional ℝ E] {ι : Type} [DecidableEq
     obtain ⟨e, he⟩ := ih (fun i hi j hj => h i (Finset.mem_insert_of_mem hi) j
       (Finset.mem_insert_of_mem hj))
     have hn : ‖e (a k)‖ = ‖b k‖ := by
-      have hi := (e.inner_map_map (a k) (a k)).trans
-        (h k (Finset.mem_insert_self _ _) k (Finset.mem_insert_self _ _))
-      rw [real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq] at hi
-      nlinarith [norm_nonneg (e (a k)), norm_nonneg (b k)]
+      rw [norm_eq_sqrt_real_inner, norm_eq_sqrt_real_inner, e.inner_map_map]
+      exact congrArg _ (h k (Finset.mem_insert_self _ _) k (Finset.mem_insert_self _ _))
     let r := (ℝ ∙ (e (a k) - b k))ᗮ.reflection
     refine ⟨e.trans r, ?_⟩
     intro i hi
