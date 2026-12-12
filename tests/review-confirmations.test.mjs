@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import ts from "typescript";
 import * as confirmations from "../lib/review-confirmations.ts";
 import * as pending from "../lib/pending-snapshot.ts";
@@ -68,15 +69,19 @@ test("the actual authorized POST keeps review storage separate from the contribu
     },
     "@/lib/params": { HANDLE_RE: /^[a-z]+$/ },
     "@/lib/review-confirmations": confirmations,
+    "@/lib/otherprs": { OTHERS_KEY: "pending:others:v1" },
     "@/lib/db": { getProfile: async () => null },
     "next/server": { NextResponse: { json: (data, init) => Response.json(data, init) } },
   };
   const source = readFileSync(new URL("../app/api/pending/route.ts", import.meta.url), "utf8");
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
   const route = {};
+  const require = createRequire(import.meta.url);
   new Function("require", "exports", code)((module) => {
-    assert.ok(module in dependencies, module);
-    return dependencies[module];
+    if (Object.hasOwn(dependencies, module)) return dependencies[module];
+    // Load the route's pure helpers as written. Only server dependencies need test doubles.
+    assert.match(module, /^@\/lib\/[a-z0-9-]+$/);
+    return require(`../${module.slice(2)}.ts`);
   }, route);
   const post = (body) => route.POST(new Request("https://lefttosolve.com/api/pending", {
     method: "POST", body: JSON.stringify(body),
@@ -91,6 +96,7 @@ test("the actual authorized POST keeps review storage separate from the contribu
   assert.equal((await post({ oidc: "not-trusted", reviewConfirmations })).status, 401);
   assert.equal((await post({ oidc: "trusted", reviewConfirmations, items: [] })).status, 400);
   assert.equal((await post({ oidc: "trusted", reviewConfirmations, listedFrom })).status, 400);
+  assert.equal((await post({ oidc: "trusted", reviewConfirmations, others: [] })).status, 400);
   assert.equal((await post({ oidc: "trusted", reviewConfirmations: null })).status, 400);
   assert.deepEqual([...kv.store], contributor);
   assert.equal((await post({ oidc: "trusted", reviewConfirmations })).status, 200);
