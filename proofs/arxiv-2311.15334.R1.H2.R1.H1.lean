@@ -39,7 +39,7 @@ lemma binary_pairs (n : ℕ) :
       funext i
       exact Fin.elim0 i
     · intro w
-      exact ⟨extend P init join 1 1 init, by decide, by decide, by decide⟩
+      exact ⟨extend P init join 1 1 init, by norm_num, by norm_num, by norm_num⟩
   | succ n ih =>
     obtain ⟨F, inj, ok⟩ := ih
     let tail := fun (w : Fin (n + 1) → Bool) (i : Fin n) => w i.succ
@@ -52,7 +52,7 @@ lemma binary_pairs (n : ℕ) :
       obtain ⟨_, pv, lv, _⟩ := ok (tail v)
       have he : u 0 = v 0 ∧ F (tail u) = F (tail v) := by
         cases hu : u 0 <;> cases hv : v 0 <;>
-          simp only [G, hu, hv, if_pos rfl, if_neg (by decide : ¬false = true), Prod.mk.injEq] at huv
+          simp [G, hu, hv] at huv
         · exact ⟨rfl, Prod.ext (by omega) (by omega)⟩
         · omega
         · omega
