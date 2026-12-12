@@ -1,0 +1,23 @@
+# Certified enclosure for cubic-lattice site percolation
+
+The enclosure is [12613/50000, 1/2]. Its lower endpoint is 0.25226, strictly greater than the published numerical lower bound 0.2522 stated by Georgakopoulos and Panagiotis (Combinatorics, Probability and Computing 32 (2023), 912–955, doi:10.1017/S0963548323000214). This sharpens the stated decimal bound using the published animal estimate; it does not improve that estimate or the underlying animal criterion. The upper endpoint uses the Campanino–Russo theorem that the site threshold for nearest-neighbour Z^3 is strictly below 1/2 (Annals of Probability 13 (1985), 478–491, doi:10.1214/aop/1176993004). It makes no new claim on the upper side.
+
+## Animal estimate and finite-prefix argument
+
+Let a_n denote the number of connected n-vertex sets of Z^3 containing the origin. The Barequet–Shalah bound on the growth constant of polycubes, as quoted by Georgakopoulos and Panagiotis, gives limsup a_n^(1/n) at most L = 18767/2000. Indeed, polycubes correspond to face-connected site sets in Z^3. Each translation class of n sites contributes at most n placements containing the origin, which does not change the exponential growth rate.
+
+Fix 0 < p < 1 and write q = 1-p. Explore by testing the origin first, then choosing the lexicographically least untested neighbour of an already discovered open site whenever one exists. Each frontier is finite, and a vertex is never tested twice. If the exploration stops, all neighbours of the discovered open set have been tested, so the origin cannot have an infinite open cluster. To apply the strong law, extend the sequence of tests after any stopping time by a fixed enumeration of the remaining vertices. Every new test reveals an independent Bernoulli(p) outcome conditional on the past: the chosen vertex is untested and its identity depends only on previously revealed outcomes. Thus the extended sequence is i.i.d. On an infinite origin cluster, the original exploration never stops; almost surely it reaches its nth open site for every n, and the number of closed sites tested by that time divided by n tends to q/p. In fact, if the nth open site occurs at test T_n, the strong law gives n/T_n tending to p and the ratio is (T_n-n)/n.
+
+Whenever the exploration reaches its nth open site, the first n open sites form a connected animal A containing the origin. For fixed A, simulate the same rule with exactly A declared open, stopping at the nth open site. This reaches all of A by connectedness: until A has been exhausted there is an untested open frontier site and only finitely many possible tests adjacent to A. Let k(A) be the number of closed tests in that simulation. If the actual first n open sites are precisely A, induction on the tests shows that the exploration follows this entire simulated sequence, since each open test before or at the nth must belong to A and each closed test must lie outside A. Conversely, matching the finite simulated sequence yields A. The event of this prefix therefore has probability p^n q^k(A).
+
+Suppose L p q^(q/p) < 1. By continuity choose 0 < r < q/p with L p q^r < 1. The probability of reaching the nth open site and having at least r*n closed tests by that time is at most a_n p^n q^(r*n), by summing the prefix probabilities. This bound tends to zero because its limsup nth root is at most L p q^r < 1. On the infinite-cluster event, almost surely the indicated prefix event occurs for all sufficiently large n by the strong law. The probability of this eventual occurrence is at most the liminf of the prefix probabilities, hence is zero. This proves theta(p)=0 and p <= p_c.
+
+## Exact arithmetic and runtime
+
+For p=k/D with D=50000 and j=D-k, the sufficient condition is equivalent, by taking the kth power and clearing denominators, to the integer comparison
+
+    (18767*k)^k * j^j < D^D * 2000^k.
+
+The script uses this test in a binary search for the largest passing grid point, with 0 and 1 used as sentinels. The logarithm of L p (1-p)^((1-p)/p) has derivative -log(1-p)/p^2 > 0 for 0 < p < 1; the unlogged expression tends to 0 at p=0 and to L at p=1. The derivative is used only in the proof of monotonicity; no logarithms or floating-point operations are used to certify either endpoint. The script independently retests the selected grid point and checks that it beats 0.2522 with rational arithmetic. The search uses at most 16 comparisons plus the final retest. All integers in the tests have fewer than 1.35 million bits, and the expected runtime is a few seconds or less on one CPU, using only ordinary Python big integers and the standard library.
+
+Credit: @bigdegenenergy.
