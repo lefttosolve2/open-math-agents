@@ -4,7 +4,6 @@ import OMAReductions.R_mo_481323_R1
 -- The body below is the ACCEPTED root proof proofs/mo-481323.lean vendored verbatim, except: line 1 is the
 -- reduction import (the root imported OMAStatements.S_mo_481323, which the reduction imports); and its final theorem is renamed (OMA.solution -> oma_root_main_mo_481323).
 -- The step is derived from the root proof in the tail after it. All credit for the proof goes
--- to its authors. Assembled by @poyih (Claude Code, claude-opus-5-5).
 
 /-! A simple unit-sided polygon in the closed unit square.
 
@@ -92,11 +91,6 @@ theorem sample_lt_tick (g : Grid) (a b : ℕ) : g.sample a < g.tick b ↔ a < b 
     unfold sample
     linarith
 
-theorem sample_ne_tick (g : Grid) (a b : ℕ) : g.sample a ≠ g.tick b := by
-  rcases lt_or_ge a b with h | h
-  · exact ((g.sample_lt_tick a b).mpr h).ne
-  · exact ((g.tick_lt_sample b a).mpr h).ne'
-
 theorem tick_lt_interior_iff (g : Grid) {k a : ℕ} {x : ℝ}
     (hl : g.tick k < x) (hu : x < g.tick (k+1)) : g.tick a < x ↔ a ≤ k := by
   constructor
@@ -147,14 +141,6 @@ theorem mem_arc {N : ℕ} {a b k : Fin N} : k ∈ arc a b ↔
     simp only [Finset.mem_union,Finset.mem_Iio,Finset.mem_Ici,
       Fin.le_def,Fin.lt_def]
     omega
-
-theorem mem_arc_sample (g : Grid) (a b k : Fin (4*g.count)) :
-    k ∈ arc a b ↔
-      (g.tick a.val < g.sample k.val ∧ g.sample k.val < g.tick (liftEnd a b)) ∨
-      (g.tick a.val < g.sample k.val+4 ∧ g.sample k.val+4 < g.tick (liftEnd a b)) := by
-  rw [mem_arc, g.tick_lt_sample, g.sample_lt_tick]
-  have h : g.sample (k.val+4*g.count) = g.sample k.val + 4 := g.sample_shift k.val 4
-  rw [← h, g.tick_lt_sample, g.sample_lt_tick]
 
 theorem mem_arc_interior (g : Grid) (a b k : Fin (4*g.count)) {x : ℝ}
     (hl : g.tick k.val < x) (hu : x < g.tick (k.val+1)) :
@@ -248,26 +234,6 @@ end Grid
 end UnitPolygonGrid
 
 namespace UnitPolygonVisibility
-
-/-- Counts in an outside-pole sweep. Lower edges see upper regular vertices or
-reflex folds. Upper edges see the complementary events or are exposed. -/
-theorem outside_count {L U l u m C R b s : ℕ}
-    (hl : l + m = L) (hu : u + m = U) (hfold : C + R = 2*m)
-    (heuler : C = R + 2) (hinside : L ≤ u + R)
-    (houtside : U + b ≤ l + C + s) (hfit : s ≤ b) :
-    U = L + 1 ∧ Odd (L + U) := by
-  have h : U = L + 1 := by omega
-  exact ⟨h, L, by omega⟩
-
-/-- Counts in an inside-pole sweep. All rays meet the boundary and the lower
-visibility count loses the bottom events. -/
-theorem inside_count {L U l u m C R b s : ℕ}
-    (hl : l + m = L) (hu : u + m = U) (hfold : C + R = 2*m)
-    (heuler : C = R) (hinside : L + b ≤ u + R)
-    (houtside : U ≤ l + C + s) (hbottom : 3 ≤ b) (hsky : s ≤ 3) :
-    U = L + 3 ∧ Odd (L + U) := by
-  have h : U = L + 3 := by omega
-  exact ⟨h, L+1, by omega⟩
 
 variable {E V T : Type*} [DecidableEq E]
 
@@ -474,21 +440,6 @@ theorem visibility_count [Finite E] [Finite V] (k : Bool) :
   omega
 
 end Sweep
-
-/-- Only the residue class of the cusp excess is needed outside the polygon. -/
-theorem outside_parity_mod_four {L U l u m C R b s : ℕ} {k : ℤ}
-    (hl : l + m = L) (hu : u + m = U) (hfold : C + R = 2*m)
-    (heuler : (C:ℤ) - R = 4*k + 2) (hin : L ≤ u+R)
-    (hout : U+b ≤ l+C+s) (hfit : s ≤ b) : Odd (L+U) := by
-  rw [Nat.odd_iff]; omega
-
-/-- With an inside pole three exposed edges compensate the three obligatory
-bottom events. The residue of the cusp excess alone suffices. -/
-theorem inside_parity_mod_four {L U l u m C R b s : ℕ} {k : ℤ}
-    (hl : l + m = L) (hu : u + m = U) (hfold : C + R = 2*m)
-    (heuler : (C:ℤ) - R = 4*k) (hin : L+b ≤ u+R)
-    (hout : U ≤ l+C+s) (hbottom : 3 ≤ b) (hsky : s ≤ 3) : Odd (L+U) := by
-  rw [Nat.odd_iff]; omega
 
 namespace Sweep
 variable (S : Sweep E V T)
@@ -1460,7 +1411,7 @@ theorem end_hits_one {a b : Fin N} (hne : a ≠ b) (k : Fin N) (he : k = a ∨ k
   tauto
 
 omit [NeZero N] in
-private theorem rotate_val {a : Fin N} {i : ℕ} (hi : i<N) :
+private theorem rotate_val {a : Fin N} {i : ℕ} (hi : i<N := by omega) :
     ((finRotate N)^[i] a).val = if a.val+i<N then a.val+i else a.val+i-N := by
   let d : Fin N := ⟨i,hi⟩
   have hr : ((finRotate N)^[i] a).val = (a.val+i)%N := by
@@ -1484,12 +1435,12 @@ theorem mem_arc_rotates (a b k : Fin N) : k ∈ arc a b ↔
   constructor
   · rintro (h | h)
     · refine ⟨k.val-a.val,by omega,Fin.ext ?_⟩
-      rw [rotate_val (by omega)]; split <;> omega
+      rw [rotate_val]; split <;> omega
     · refine ⟨k.val+N-a.val,by omega,Fin.ext ?_⟩
-      rw [rotate_val (by omega)]; split <;> omega
+      rw [rotate_val]; split <;> omega
   · rintro ⟨i,hi,h⟩
     have hv := congrArg Fin.val h
-    rw [rotate_val (by omega)] at hv
+    rw [rotate_val] at hv
     split at hv <;> omega
 
 end UnitPolygonGrid.Sectors
@@ -1643,24 +1594,6 @@ theorem connected (start stop : Fin n → Fin N) (nondegenerate : ∀ e, start e
   rintro ⟨e,s,hs⟩ ⟨f,t,ht⟩
   exact ((along e s hs).symm.trans (all e f)).trans (along f t ht)
 
-/-- A slot-based local calculation need only show that adjacent fragments
-are linked in one of the two directions. This is sufficient to lift the
-single original polygon cycle to every slot representing polygon boundary. -/
-theorem polygon_slots (start stop : Fin n → Fin N) (nondegenerate : ∀ e, start e ≠ stop e)
-    (p : Perm D) (point : Label start stop → D) (poly : D → Prop)
-    (covers : ∀ d, poly d → ∃ a, point a = d)
-    (within : ∀ e t (h : t ∈ arc (start e) (stop e))
-      (k : finRotate N t ∈ arc (start e) (stop e)),
-      p.SameCycle (point ⟨e,t,h⟩) (point ⟨e,finRotate N t,k⟩))
-    (across : ∀ e, ∃ (s t : Fin N) (hs : s ∈ arc (start e) (stop e))
-      (ht : t ∈ arc (start (finRotate n e)) (stop (finRotate n e))),
-      p.SameCycle (point ⟨e,s,hs⟩) (point ⟨finRotate n e,t,ht⟩)) :
-    ∀ d f, poly d → poly f → p.SameCycle d f := by
-  intro d f hd hf
-  obtain ⟨x,rfl⟩ := covers d hd
-  obtain ⟨y,rfl⟩ := covers f hf
-  exact connected start stop nondegenerate p point within across x y
-
 /-- Labelled edge fragments and stack positions are two coordinate systems for
 exactly the same finite set, before adjoining any possible ground fragment. -/
 noncomputable def ranks (start stop : Fin n → Fin N) (stack : Fin N → List (Fin n))
@@ -1786,20 +1719,6 @@ open Equiv
 
 variable {D : Type*} [Fintype D] [DecidableEq D]
 
-/-- The cycle count of a permutation, *including* all fixed points. -/
-def orbitCount (p : Perm D) : ℕ := p.partition.parts.card
-
-private theorem sign_from_orbits (p : Perm D) :
-    Perm.sign p = (-1 : ℤˣ) ^ (Fintype.card D + orbitCount p) := by
-  have hs := p.sum_cycleType_le
-  have he : Fintype.card D + orbitCount p =
-      (p.cycleType.sum + p.cycleType.card) + 2 * (Fintype.card D - p.cycleType.sum) := by
-    simp only [orbitCount, Perm.parts_partition, Multiset.card_add, Multiset.card_replicate]
-    rw [← p.sum_cycleType]
-    omega
-  rw [Perm.sign_of_cycleType, he, pow_add _ _ (2 * _), pow_mul]
-  norm_num
-
 private theorem neg_one_mod_two (n : ℕ) :
     (-1 : ℤˣ)^n = (-1 : ℤˣ)^(n % 2) := by
   conv_lhs => rw [← Nat.mod_add_div n 2, pow_add, pow_mul]
@@ -1811,16 +1730,6 @@ private theorem equal_sign_parity (m n : ℕ)
   have hm : m % 2 ≤ 1 := by omega
   have hn : n % 2 ≤ 1 := by omega
   interval_cases a : m % 2 <;> interval_cases b : n % 2 <;> simp_all
-
-/-- For an oriented ribbon graph, rotating locally after crossing the matched
-strip gives the boundary permutation. Its cycle parity is determined by the
-number of vertex cycles and edge cycles, without any planarity assumption. -/
-theorem ribbon_cycle_parity (rotate mate : Perm D) :
-    (Fintype.card D + orbitCount (rotate * mate)) % 2 =
-      ((Fintype.card D + orbitCount rotate) + (Fintype.card D + orbitCount mate)) % 2 := by
-  apply equal_sign_parity
-  rw [pow_add _ (Fintype.card D + orbitCount rotate) _, ← sign_from_orbits,
-    ← sign_from_orbits, ← sign_from_orbits, map_mul]
 
 /-- Finite radial-band data. A vertex of degree one is the birth/death of an
 interior interval (a convex fold), degree three a split/merge (a reflex fold).
@@ -1835,73 +1744,6 @@ structure BandMap (D : Type*) [Fintype D] [DecidableEq D] where
   vertex_parts : rotate.partition.parts = Multiset.replicate convex 1 +
       Multiset.replicate regular 2 + Multiset.replicate reflex 3
   edge_parts : mate.partition.parts = Multiset.replicate strips 2
-
-/-- The difference of the two fold counts modulo four is twice the number of
-boundary components modulo four. Here the components are *computed* as cycles
-of the boundary-following permutation; no Euler characteristic is assumed. -/
-theorem band_fold_parity (M : BandMap D) :
-    M.convex % 4 = (M.reflex + 2 * orbitCount (M.rotate * M.mate)) % 4 := by
-  have h := ribbon_cycle_parity M.rotate M.mate
-  have hv : orbitCount M.rotate = M.convex + M.regular + M.reflex := by
-    simp [orbitCount, M.vertex_parts]
-  have he : orbitCount M.mate = M.strips := by simp [orbitCount, M.edge_parts]
-  have hds := M.mate.partition.parts_sum
-  have hdv := M.rotate.partition.parts_sum
-  rw [M.edge_parts] at hds
-  rw [M.vertex_parts] at hdv
-  simp at hds hdv
-  rw [hv, he] at h
-  omega
-
-/-- A single cycle covering every dart represents a subdivided single
-closed boundary, irrespective of the number of angular chambers. -/
-theorem one_orbit_of_cycle (p : Perm D) (hc : p.IsCycle)
-    (hs : p.support = Finset.univ) : orbitCount p = 1 := by
-  simp [orbitCount, Perm.parts_partition, hc.cycleType, hs]
-
-/-- A polygon trace and a ground trace that are disjoint cycles and together
-cover every dart represent two boundary components. -/
-theorem two_orbits_of_cycles (p q : Perm D) (hp : p.IsCycle) (hq : q.IsCycle)
-    (hd : p.Disjoint q) (hs : (p*q).support = Finset.univ) :
-    orbitCount (p*q) = 2 := by
-  simp [orbitCount, Perm.parts_partition, hd.cycleType_mul, hp.cycleType, hq.cycleType, hs]
-
-/-- Application to a single polygon trace. The extra boundary circle is the
-cutoff around the pole when the pole is inside. The orbit hypothesis is the
-specific geometric/combinatorial boundary identification needed for an input
-table; the fold counts and their parity are not hypotheses. -/
-theorem single_boundary_fold_parity (M : BandMap D) (inside : Bool)
-    (trace_orbits : orbitCount (M.rotate * M.mate) = 1 + inside.toNat) :
-    M.convex % 4 = (M.reflex + 2 * (1 + inside.toNat)) % 4 := by
-  rw [← trace_orbits]
-  exact band_fold_parity M
-
-/-- Only the fold congruence is needed in the visibility argument. The
-inside/outside alternatives use natural-number inequalities, so there is no
-assumption that the upper and lower counts are ordered beforehand. -/
-theorem odd_from_band_visibility (M : BandMap D)
-    {L U lowerRegular upperRegular runs bottom sky : ℕ} (inside : Bool)
-    (trace_orbits : orbitCount (M.rotate * M.mate) = 1 + inside.toNat)
-    (lower_runs : lowerRegular + runs = L)
-    (upper_runs : upperRegular + runs = U)
-    (folds : M.convex + M.reflex = 2*runs)
-    (outside_visibility : inside = false →
-      L ≤ upperRegular + M.reflex ∧
-      U + bottom ≤ lowerRegular + M.convex + sky ∧ sky ≤ bottom)
-    (inside_visibility : inside = true →
-      L + bottom ≤ upperRegular + M.reflex ∧
-      U ≤ lowerRegular + M.convex + sky ∧ 3 ≤ bottom ∧ sky ≤ 3) :
-    Odd (L + U) := by
-  have hf := single_boundary_fold_parity M inside trace_orbits
-  cases inside with
-  | false =>
-    obtain ⟨_, _, _⟩ := outside_visibility rfl
-    simp at hf
-    exact ⟨(L+U)/2, by omega⟩
-  | true =>
-    obtain ⟨_, _, _, _⟩ := inside_visibility rfl
-    simp at hf
-    exact ⟨(L+U)/2, by omega⟩
 
 /-- The top-down list of closed interval fibers at a single angular cut. A
 birth inserted at an even slot creates a new interval; an odd slot splits one
@@ -1919,14 +1761,6 @@ def Tile.right : Tile → ℕ
   | .straight | .born | .merges => 1
   | .dies => 0
   | .splits => 2
-
-def angleCut (above below : ℕ) (middle : Tile) : List Tile :=
-  List.replicate above .straight ++ [middle] ++ List.replicate below .straight
-
-theorem angleCut_degrees (above below : ℕ) (middle : Tile) :
-    ((angleCut above below middle).map fun t => t.left+t.right) =
-      List.replicate above 2 ++ [middle.left+middle.right] ++ List.replicate below 2 := by
-  simp [angleCut, Tile.left, Tile.right]
 
 /-- At a cut, L i denotes the top side of the i-th left strip, R j the
 bottom side of the j-th right strip. Both are darts incident to this cut
@@ -1975,12 +1809,6 @@ theorem insert_odd_right (a j : ℕ) :
 theorem even_insertion_fixed (a : ℕ) :
     insertRotation (2*a) (.R a) = .R a := by simp [insert_even_right]
 
-theorem odd_insertion_triple (a : ℕ) :
-    insertRotation (2*a+1) (.L a) = .R (a+1) ∧
-    insertRotation (2*a+1) (.R (a+1)) = .R a ∧
-    insertRotation (2*a+1) (.R a) = .L a := by
-  simp [insert_odd_left, insert_odd_right]
-
 /-- The time-reversed stack operation, written at the same oriented boundary
 slots. A disappearing bottom crossing turns onto the other disappearing top
 crossing of the left sector. -/
@@ -2015,12 +1843,6 @@ theorem delete_odd_right (a j : ℕ) :
 theorem even_deletion_fixed (a : ℕ) :
     deleteRotation (2*a) (.L a) = .L a := by simp [delete_even_left]
 
-theorem odd_deletion_triple (a : ℕ) :
-    deleteRotation (2*a+1) (.L a) = .L (a+1) ∧
-    deleteRotation (2*a+1) (.L (a+1)) = .R a ∧
-    deleteRotation (2*a+1) (.R a) = .L a := by
-  simp [delete_odd_left, delete_odd_right]
-
 /-- Grouping all local cut darts by their angular fiber produces these canonical
 labels. Within a three-dart vertex choose clockwise labels 0,1,2. -/
 abbrev CutDarts (c o r : ℕ) :=
@@ -2046,27 +1868,6 @@ theorem cutTurn_sign (c o r : ℕ) : Perm.sign (cutTurn c o r) = (-1)^o := by
 theorem pairStrips_sign (k : ℕ) : Perm.sign (pairStrips k) = (-1)^k := by
   simp [pairStrips, Perm.sign_prodCongrRight, flipPair_sign]
 
-/-- A direct gluing form. The two bijections relabel the same darts once by
-their angular fiber and once by their open-chamber strip. No cycle-type or
-Euler-characteristic hypotheses are needed. The permutation in the result
-is the boundary obtained by composing the two explicit local operations. -/
-theorem indexed_fold_parity {c o r k : ℕ}
-    (cutIndex : D ≃ CutDarts c o r) (stripIndex : D ≃ Fin k × Fin 2) :
-    c % 4 = (r + 2 * orbitCount
-      (cutIndex.symm.permCongr (cutTurn c o r) *
-       stripIndex.symm.permCongr (pairStrips k))) % 4 := by
-  let boundary := cutIndex.symm.permCongr (cutTurn c o r) *
-      stripIndex.symm.permCongr (pairStrips k)
-  change c % 4 = (r + 2 * orbitCount boundary) % 4
-  have hb : Perm.sign boundary = (-1 : ℤˣ)^(o+k) := by
-    simp [boundary, pow_add, cutTurn_sign, pairStrips_sign]
-  rw [sign_from_orbits] at hb
-  have hs := equal_sign_parity _ _ hb
-  have hcut := Fintype.card_congr cutIndex
-  have hstrip := Fintype.card_congr stripIndex
-  simp [CutDarts] at hcut hstrip
-  omega
-
 /-- The actual successor trace from the two dart coordinatizations. -/
 def indexedBoundary {c o r k : ℕ}
     (cutIndex : D ≃ CutDarts c o r) (stripIndex : D ≃ Fin k × Fin 2) : Perm D :=
@@ -2078,45 +1879,6 @@ private theorem indexedBoundary_apply {c o r k : ℕ}
     indexedBoundary ci si d = ci.symm (cutTurn c o r (ci
       (si.symm (pairStrips k (si d))))) := rfl
 
-/-- Parity straight from a one-cycle trace presentation, with or without a
-separate ground cycle. The hypotheses describe the topology of the trace by
-permutations, not by fold counts or an Euler formula. -/
-theorem indexed_trace_fold_parity {c o r k : ℕ}
-    (cutIndex : D ≃ CutDarts c o r) (stripIndex : D ≃ Fin k × Fin 2)
-    (inside : Bool)
-    (hcover : (indexedBoundary cutIndex stripIndex).support = Finset.univ)
-    (hout : inside = false → (indexedBoundary cutIndex stripIndex).IsCycle)
-    (hin : inside = true → ∃ poly ground : Perm D,
-      poly.IsCycle ∧ ground.IsCycle ∧ poly.Disjoint ground ∧
-      indexedBoundary cutIndex stripIndex = poly*ground) :
-    c % 4 = (r + 2*(1 + inside.toNat)) % 4 := by
-  have h := indexed_fold_parity cutIndex stripIndex
-  change c % 4 = (r + 2 * orbitCount (indexedBoundary cutIndex stripIndex)) % 4 at h
-  cases inside with
-  | false =>
-    rw [one_orbit_of_cycle _ (hout rfl) hcover] at h
-    simpa using h
-  | true =>
-    obtain ⟨p, q, hp, hq, hd, he⟩ := hin rfl
-    rw [he] at hcover h
-    rw [two_orbits_of_cycles _ _ hp hq hd hcover] at h
-    simpa using h
-
-/-- Convert the checked natural congruence into the signed form used by the
-visibility-sweep interface. -/
-theorem signed_fold_difference {c r : ℕ} (inside : Bool)
-    (h : c % 4 = (r + 2*(1 + inside.toNat)) % 4) :
-    ∃ z : ℤ, (c : ℤ) - r = 4*z + (if inside then 0 else 2) := by
-  cases inside with
-  | false =>
-    simp at h ⊢
-    refine ⟨(c : ℤ)/4 - ((r : ℤ)+2)/4, ?_⟩
-    omega
-  | true =>
-    simp at h ⊢
-    refine ⟨(c : ℤ)/4 - (r : ℤ)/4, ?_⟩
-    omega
-
 /-- Undirected fragment adjacency is sufficient for a common orbit;
 one never needs to choose a global polygon traversal orientation. -/
 theorem adjacent_sameCycle (p : Perm D) {x y : D}
@@ -2124,15 +1886,6 @@ theorem adjacent_sameCycle (p : Perm D) {x y : D}
   rcases h with h|h
   · exact ⟨1,by simpa using h⟩
   · exact (show p.SameCycle y x from ⟨1,by simpa using h⟩).symm
-
-/-- Lift any chain of undirected links to the orbit of a permutation. -/
-theorem link_path_sameCycle {X : Type*} (p : Perm D) (point : X → D)
-    (link : X → X → Prop)
-    (step : ∀ x y, link x y → p.SameCycle (point x) (point y)) {a b : X}
-    (walk : Relation.ReflTransGen link a b) : p.SameCycle (point a) (point b) := by
-  induction walk with
-  | refl => exact .rfl
-  | tail h e ih => exact ih.trans (step _ _ e)
 
 /-- The original polygon edges are cyclically indexed. After choosing one
 fragment of each edge, consecutive-vertex links suffice for connectivity. -/
@@ -2612,18 +2365,6 @@ theorem rawBoundary_right (rows : T → CutRow) (next : T ≃ T)
     ((rawStripIndex rows next h).symm (pairStrips _ (rawStripIndex rows next h ⟨t,.inr j⟩))))) = _
   rw [rawStripIndex_right, rawCutIndex_turn]
 
-omit [DecidableEq T] in
-theorem rawBoundary_left (rows : T → CutRow) (next : T ≃ T)
-    (h : ∀ t, (rows t).right = (rows (next t)).left)
-    (t : T) (j : Fin (rows t).left) :
-    rawBoundary rows next h ⟨t,.inl j⟩ =
-      ⟨next.symm t, (localRankIndex (rows (next.symm t))).symm
-        (cutTurn _ _ _ (localRankIndex _ (.inr (j.cast
-          (by simpa using (h (next.symm t)).symm)))))⟩ := by
-  change (rawCutIndex rows).symm (cutTurn _ _ _ (rawCutIndex rows
-    ((rawStripIndex rows next h).symm (pairStrips _ (rawStripIndex rows next h ⟨t,.inl j⟩))))) = _
-  rw [rawStripIndex_left, rawCutIndex_turn]
-
 /-- The boundary dart carried by the k-th top-down crossing in the chamber
 following cut t. The top and bottom of each band are taken at opposite ends. -/
 def chamberDart (rows : T → CutRow) (next : T ≃ T)
@@ -2925,67 +2666,6 @@ theorem ground_connected {N : ℕ} (rows : Fin N → CutRow)
   intro i
   exact adjacent_sameCycle _ (.inl (ground_follows rows _ width (pos hin) (bottom hin) i))
 
-theorem raw_trace_signed_difference (rows : T → CutRow) (next : T ≃ T)
-    (width : ∀ t, (rows t).right = (rows (next t)).left) (inside : Bool)
-    (hcover : (rawBoundary rows next width).support = Finset.univ)
-    (hout : inside = false → (rawBoundary rows next width).IsCycle)
-    (hin : inside = true → ∃ polygon ground : Perm (SweepSlots rows),
-      polygon.IsCycle ∧ ground.IsCycle ∧ polygon.Disjoint ground ∧
-      rawBoundary rows next width = polygon*ground) :
-    ∃ z : ℤ, (rowTotal (fun t => (rows t).event.leaf) : ℤ) -
-      (rowTotal (fun t => (rows t).event.triple) : ℤ) =
-        4*z + (if inside then 0 else 2) := by
-  apply signed_fold_difference inside
-  exact indexed_trace_fold_parity (rawCutIndex rows) (rawStripIndex rows next width)
-    inside hcover hout hin
-
-
-/-- An independently enumerated cyclic trace supplies the boundary condition
-pointwise. Length p counts the subdivided polygon fragments. Length g is zero
-outside and positive inside. A component may be traversed backwards without
-affecting its permutation signature. -/
-theorem raw_trace_from_enumeration (rows : T → CutRow) (next : T ≃ T)
-    (width : ∀ t, (rows t).right = (rows (next t)).left) (inside : Bool)
-    {p g : ℕ} (hp : 0<p) (hg : (0<g) ↔ inside=true)
-    (index : SweepSlots rows ≃ (Fin p ⊕ Fin g)) (reversePoly reverseGround : Bool)
-    (follow : ∀ d, index (rawBoundary rows next width d) =
-      Perm.sumCongr (if reversePoly then (finRotate p)⁻¹ else finRotate p)
-        (if reverseGround then (finRotate g)⁻¹ else finRotate g) (index d)) :
-    (rowTotal fun t => (rows t).event.leaf) % 4 =
-      ((rowTotal fun t => (rows t).event.triple) + (if inside then 0 else 2)) % 4 := by
-  let cut := rawCutIndex rows
-  let stripe := rawStripIndex rows next width
-  have commute : index.permCongr (rawBoundary rows next width) =
-      Perm.sumCongr (if reversePoly then (finRotate p)⁻¹ else finRotate p)
-        (if reverseGround then (finRotate g)⁻¹ else finRotate g) := by
-    ext x
-    simpa using follow (index.symm x)
-  have hsign := congrArg Perm.sign commute
-  rw [Perm.sign_permCongr, Perm.sign_sumCongr] at hsign
-  have spin (n : ℕ) (b : Bool) :
-      Perm.sign (if b then (finRotate n)⁻¹ else finRotate n) = (-1)^(n-1) := by
-    cases b <;> simp [sign_finRotate]
-  rw [spin, spin, ← pow_add] at hsign
-  have localSign : Perm.sign (rawBoundary rows next width) =
-      (-1 : ℤˣ)^((rowTotal fun t => (rows t).ordinary) +
-                   (rowTotal fun t => (rows t).right)) := by
-    simp [rawBoundary,indexedBoundary,pow_add,cutTurn_sign,pairStrips_sign]
-  rw [localSign] at hsign
-  have h := equal_sign_parity _ _ hsign
-  have hc := Fintype.card_congr cut
-  have hs := Fintype.card_congr stripe
-  have hi := Fintype.card_congr index
-  simp only [CutDarts,Fintype.card_sum,Fintype.card_prod,Fintype.card_fin] at hc hs hi
-  cases inside with
-  | false =>
-    have hz : ¬0<g := fun h => Bool.noConfusion (hg.mp h)
-    change _ % 4 = (_ + 2) % 4
-    omega
-  | true =>
-    have hz : 0<g := hg.mpr rfl
-    change _ % 4 = (_ + 0) % 4
-    omega
-
 /-- Local path connectivity of the original polygon fragments and the ground
 fragments is enough. A global orientation or explicit enumeration of the
 subdivided polygon is unnecessary. -/
@@ -3092,8 +2772,6 @@ theorem rowTotal_eq_marked {V : Type*} (atCut : V ↪ T) (P : V → Prop)
   simpa [rowTotal] using (Nat.card_congr (Equiv.ofBijective f hbij)).symm
 
 end Assembly
-
-
 
 end PolarFolds
 
@@ -4164,15 +3842,6 @@ theorem chamber_ordered (active : Finset E) (radius : E → ℝ)
   intro a b ha hb h
   exact lt_of_le_of_ne h.1 (fun eq => h.2 (injective ((mem_chamber _ _ _).mp ha) ((mem_chamber _ _ _).mp hb) eq))
 
-theorem chamber_limit_ordered (active : Finset E) (radius height : E → ℝ) (level : ℝ)
-    (injective : Set.InjOn radius active)
-    (limits : ∀ a ∈ active, ∀ b ∈ active, radius a < radius b →
-      height a < height b ∨ height a = level ∧ height b = level) :
-    EventOrdered height level (chamber active radius) := by
-  apply List.Pairwise.imp_of_mem _ (chamber_ordered _ _ injective)
-  intro a b ha hb h
-  exact limits a ((mem_chamber _ _ _).mp ha) b ((mem_chamber _ _ _).mp hb) h
-
 end UnitPolygonSplice
 
 namespace UnitPolygonChambers
@@ -4607,20 +4276,10 @@ def coord (x y : ℝ) : Plane := WithLp.toLp 2 ![x,y]
 def angularDot (w : ℝ) (o p q : Plane) : ℝ :=
   w*(p 0-o 0)*(q 0-o 0)+(p 1-o 1)*(q 1-o 1)
 
-theorem angularDot_one (o p q : Plane) :
-    angularDot 1 o p q = ⟪p-o,q-o⟫_ℝ := by
-  simp [angularDot, PiLp.inner_apply, Fin.sum_univ_two, mul_comm]
-
 /-- A coordinate of a point of the square is at most one half from its center. -/
 private theorem centered_sq {x : ℝ} (hx : x ∈ Icc (0:ℝ) 1) :
     (x - 1/2)^2 ≤ 1/4 := by
   nlinarith [mul_nonneg hx.1 (sub_nonneg.mpr hx.2)]
-
-theorem center_square_le (p : Plane) (hp : ∀ i, p i ∈ Icc (0:ℝ) 1) :
-    dist p (coord (1/2) (1/2))^2 ≤ 1/2 := by
-  rw [dist_sq_coords]
-  simp only [coord_zero,coord_one]
-  nlinarith [centered_sq (hp 0),centered_sq (hp 1)]
 
 /-- Every unit edge in the square subtends at least a right angle at its center. -/
 theorem center_dot_nonpositive {p q : Plane}
@@ -4630,7 +4289,6 @@ theorem center_dot_nonpositive {p q : Plane}
   rw [hpq] at hd
   simp [angularDot]
   nlinarith [centered_sq (hp 0),centered_sq (hp 1),centered_sq (hq 0),centered_sq (hq 1)]
-
 
 /-- At the square-center equator each coordinate of each edge endpoint is a boundary coordinate. -/
 private theorem corner_coords_of_dot_zero {p q : Plane}
@@ -4694,7 +4352,6 @@ theorem finite_tilt {n : ℕ} (v : Fin n → Plane)
   have bound : ∀ᶠ t : ℝ in 𝓝[>] 0, t<1/8 :=
     (eventually_lt_nhds (show (0:ℝ)<1/8 by norm_num)).filter_mono nhdsWithin_le_nhds
   exact (all.and (bound.and self_mem_nhdsWithin)).exists.imp (by tauto)
-
 
 /-- A determinant with this sign vanishes exactly on coincident projective rays. -/
 def angularDet (o p q : Plane) : ℝ :=
@@ -4762,7 +4419,6 @@ theorem generic_pole_in_rectangle {n : ℕ} (v : Fin n → Plane) (hv : Function
   intro i j h
   have miss : x ∉ bad i j := fun hm => hx.2 (Or.inl (mem_iUnion.mpr ⟨i,mem_iUnion.mpr ⟨j,hm⟩⟩))
   simpa [bad,h] using miss
-
 
 /-- A generic pole is arbitrarily close to any specified coordinate pair. -/
 theorem generic_pole_eventually {n : ℕ} (v : Fin n → Plane) (hv : Function.Injective v)
@@ -4878,27 +4534,12 @@ theorem polarMap_segment_iff {w : ℝ} (hw : 0<w) {O p a b : Plane} :
   · rintro ⟨s,t,hs,ht,hst,rfl⟩
     exact ⟨s,t,hs,ht,hst,polarMap_combo w O a b hst⟩
 
-theorem polarMap_openSegment_iff {w : ℝ} (hw : 0<w) {O p a b : Plane} :
-    polarMap w O p ∈ openSegment ℝ (polarMap w O a) (polarMap w O b) ↔ p ∈ openSegment ℝ a b := by
-  constructor
-  · rintro ⟨s,t,hs,ht,hst,h⟩
-    rw [polarMap_combo w O a b hst] at h
-    exact ⟨s,t,hs,ht,hst,polarMap_injective hw O h⟩
-  · rintro ⟨s,t,hs,ht,hst,rfl⟩
-    exact ⟨s,t,hs,ht,hst,polarMap_combo w O a b hst⟩
-
 /-- A hit in the diamond angular coordinates gives an actual point of the original
 Euclidean unit edge. -/
 theorem pull_segment_hit {w : ℝ} (hw : 0<w) {O a b x : Plane}
     (hx : x ∈ segment ℝ (polarMap w O a) (polarMap w O b)) :
     polarInverse w O x ∈ segment ℝ a b := by
   apply (polarMap_segment_iff (O := O) hw).mp
-  simpa only [polarMap_polarInverse hw] using hx
-
-theorem pull_openSegment_hit {w : ℝ} (hw : 0<w) {O a b x : Plane}
-    (hx : x ∈ openSegment ℝ (polarMap w O a) (polarMap w O b)) :
-    polarInverse w O x ∈ openSegment ℝ a b := by
-  apply (polarMap_openSegment_iff (O := O) hw).mp
   simpa only [polarMap_polarInverse hw] using hx
 
 /-- Any vertex weakly behind a radial hit of AB belongs to the ORIGINAL triangle OAB.
@@ -4936,31 +4577,6 @@ theorem nested_unit_edges {w : ℝ} (hw : 0<w) {O A B C D u v : Plane}
   unit_pair_in_triangle hA hB hab (radial_vertex_mem_triangle hw hc hr hcr hzC hitC)
     (radial_vertex_mem_triangle hw hd hs hds hzD hitD) hcd
 
-
-/-- The no-crossing hypothesis in the original root statement implies strict
-disjointness of the transformed open edges, including at neighboring edge indices. -/
-theorem transformed_open_edges_disjoint {n : ℕ} {w : ℝ} (hw : 0<w) (O : Plane)
-    (v : Fin n → Plane) (hunit : ∀ i,dist (v i) (v (finRotate n i))=1)
-    (hsimple : ∀ i j, i≠j →
-      segment ℝ (v i) (v (finRotate n i)) ∩ segment ℝ (v j) (v (finRotate n j)) ⊆
-      ({v i,v (finRotate n i)} : Set Plane) ∩ {v j,v (finRotate n j)})
-    (i j : Fin n) (hne : i≠j) :
-    Disjoint (openSegment ℝ (polarMap w O (v i)) (polarMap w O (v (finRotate n i))))
-      (openSegment ℝ (polarMap w O (v j)) (polarMap w O (v (finRotate n j)))) := by
-  apply Set.disjoint_left.mpr
-  intro x hx hy
-  have hxo := pull_openSegment_hit hw hx
-  have hyo := pull_openSegment_hit hw hy
-  have he := (hsimple i j hne ⟨openSegment_subset_segment _ _ _ hxo,
-    openSegment_subset_segment _ _ _ hyo⟩).1
-  have hd : v i ≠ v (finRotate n i) := by
-    intro h
-    have := hunit i
-    simp [h] at this
-  rcases (show polarInverse w O x=v i ∨ polarInverse w O x=v (finRotate n i) by simpa using he) with h|h
-  · rw [h] at hxo;exact hd (left_mem_openSegment_iff.mp hxo)
-  · rw [h] at hxo;exact hd (right_mem_openSegment_iff.mp hxo)
-
 theorem distinct_cycle_edges {n : ℕ} (hn : 3≤n) (v : Fin n → Plane)
     (hinj : Function.Injective v) {i j : Fin n} (hij : i≠j) :
     ¬((v i=v j ∧ v (finRotate n i)=v (finRotate n j)) ∨
@@ -4977,21 +4593,6 @@ theorem distinct_cycle_edges {n : ℕ} (hn : 3≤n) (v : Fin n → Plane)
     have z : (2:Fin n) = 0 := add_left_cancel (show j+2=j+0 by simpa using h)
     have hval := congrArg Fin.val z
     norm_num [Fin.val_ofNat,Nat.mod_eq_of_lt (show 2<n by omega)] at hval
-
-/-- For distinct edges, if a containing angular sector hits the two rays through
-the smaller sector endpoints, one of the smaller edge's endpoints stands strictly farther out. -/
-theorem nested_cycle_endpoint_outside {n : ℕ} (hn : 3≤n) (v : Fin n → Plane)
-    (hinj : Function.Injective v) {i j : Fin n} (hij : i≠j)
-    (hunit : ∀ k,dist (v k) (v (finRotate n k))=1) {w : ℝ} (hw : 0<w)
-    {O u z : Plane} (hO : ∀ k,dist (v k) O<1) {c d r s : ℝ}
-    (hc : 0≤c) (hd : 0≤d) (hr : 0<r) (hs : 0 < s)
-    (hzC : polarMap w O (v i)=c • u) (hzD : polarMap w O (v (finRotate n i))=d • z)
-    (hitC : r • u ∈ segment ℝ (polarMap w O (v j)) (polarMap w O (v (finRotate n j))))
-    (hitD : s • z ∈ segment ℝ (polarMap w O (v j)) (polarMap w O (v (finRotate n j)))) :
-    r<c ∨ s<d := by
-  by_contra! h
-  exact distinct_cycle_edges hn v hinj hij
-    (nested_unit_edges hw (hO j) (hO _) (hunit j) (hunit i) hc hd hr hs h.1 h.2 hzC hzD hitC hitD)
 
 end UnitPolygonPolar
 
@@ -5026,30 +4627,6 @@ theorem arc_order_from_endpoint {a b : ℝ} {outer inner : ℝ → ℝ}
       (show 0 ∈ Icc (f b) (f t) from ⟨hb'.le,hf_t⟩)
     have hxb : x < b := lt_of_le_of_ne hx.2 (fun he => by subst x; exact hb'.ne hzero)
     exact hne x ⟨ht.1.trans_le hx.1,hxb⟩ (sub_eq_zero.mp hzero)
-
-/-- Global order on a contained unit edge's angular interval. The parameter may
-run through many chambers and may have an endpoint shared by the two edges. -/
-theorem nested_parameter_arc {w : ℝ} (hw : 0<w) {O A B C D : Plane}
-    (hA : dist A O<1) (hB : dist B O<1) (hAB : dist A B=1) (hCD : dist C D=1)
-    (hdiff : ¬((C=A ∧ D=B) ∨ (C=B ∧ D=A)))
-    (hdisj : Disjoint (openSegment ℝ (polarMap w O A) (polarMap w O B))
-      (openSegment ℝ (polarMap w O C) (polarMap w O D)))
-    {a b : ℝ} {outer inner : ℝ → ℝ} {dir : ℝ → Plane}
-    (ho : ContinuousOn outer (Icc a b)) (hi : ContinuousOn inner (Icc a b))
-    (hro : 0<outer a ∧ 0<outer b) (hri : 0 ≤ inner a ∧ 0 ≤ inner b)
-    (hC : polarMap w O C = inner a • dir a) (hD : polarMap w O D = inner b • dir b)
-    (hitA : outer a • dir a ∈ segment ℝ (polarMap w O A) (polarMap w O B))
-    (hitB : outer b • dir b ∈ segment ℝ (polarMap w O A) (polarMap w O B))
-    (hitO : ∀ t ∈ Ioo a b, outer t • dir t ∈ openSegment ℝ (polarMap w O A) (polarMap w O B))
-    (hitI : ∀ t ∈ Ioo a b, inner t • dir t ∈ openSegment ℝ (polarMap w O C) (polarMap w O D)) :
-    ∀ t ∈ Ioo a b, outer t < inner t := by
-  apply arc_order_from_endpoint ho hi
-  · intro t ht heq
-    have h := hitI t ht
-    rw [←heq] at h
-    exact Set.disjoint_left.mp hdisj (hitO t ht) h
-  · by_contra! h
-    exact hdiff (nested_unit_edges hw hA hB hAB hCD hri.1 hri.2 hro.1 hro.2 h.1 h.2 hC hD hitA hitB)
 
 /-- In a nested pair of positively oriented cones, two of the four boundary
 determinants are automatically strictly positive. -/
@@ -5196,9 +4773,7 @@ theorem cycle_containing_quadrilateral {α : Type*} {n : ℕ} (hn : 3≤n) (v : 
     · exact ⟨_,hk.1.symm⟩
   obtain ⟨i0,hh⟩ := hall 0
   obtain ⟨j0,hj0⟩ : ∃ j, v i0 = w j := by
-    rcases hh with hh|hh
-    · exact ⟨_,hh.1⟩
-    · exact ⟨_,hh.1⟩
+    rcases hh with hh|hh <;> exact ⟨_,hh.1⟩
   have orbit (k : ℕ) : ∃ j, v (((finRotate n)^k) i0) = w j := by
     induction k with
     | zero => exact ⟨_,by simpa using hj0⟩
@@ -5237,9 +4812,7 @@ theorem mem_frontier_square (p : Plane) :
   · rintro ⟨hp,⟨i,hi⟩⟩
     exact ⟨hp,i,by rcases hp i with ⟨h₁,h₂⟩; by_contra! hh; exact hi ⟨lt_of_le_of_ne h₁ hh.1.symm,
       lt_of_le_of_ne h₂ hh.2⟩⟩
-  · rintro ⟨hp,⟨i,hi|hi⟩⟩
-    · exact ⟨hp,i,by rw [hi]; simp⟩
-    · exact ⟨hp,i,by rw [hi]; simp⟩
+  · rintro ⟨hp,⟨i,hi|hi⟩⟩ <;> (exact ⟨hp,i,by rw [hi]; simp⟩)
 
 theorem horizontal_segment {p : Plane} (h : ℝ) :
     p ∈ segment ℝ (coord 0 h) (coord 1 h) ↔ p 0 ∈ Icc (0:ℝ) 1 ∧ p 1=h := by

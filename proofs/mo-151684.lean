@@ -1,5 +1,7 @@
 import OMAStatements.S_mo_151684
 import Mathlib
+set_option maxHeartbeats 1000000 in
+section
 
 /-! Baker's theorem (qualitative) below is adapted from jcobosmeta/lean-matveev-theorem,
 commit 13b58d99ccf01bd222c1fae1c7aa4c2cfae0b7cd, Apache License 2.0. Changes: inlined into one file and
@@ -631,13 +633,6 @@ theorem f_natCast (S : Finset (Idx N)) (p : Idx N → ℤ) (m₀ : ℕ) (m : Fin
     Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by ring
 
-/-- If the logarithms `ℓ_r` are nonzero, `f_{m₀, m}(l) = 0` if and only if `ξ = 0`. -/
-theorem f_natCast_eq_zero_iff (hℓ0 : ∀ r, ℓ r ≠ 0) (S : Finset (Idx N)) (p : Idx N → ℤ)
-    (m₀ : ℕ) (m : Fin N → ℕ) (l : ℕ) :
-    (A.toData σ ℓ).f S (fun j ↦ (p j : ℂ)) m₀ m l = 0 ↔ A.ξ S p m₀ m l = 0 := by
-  rw [f_natCast hℓ hℓn hrel, mul_eq_zero, map_eq_zero]
-  exact or_iff_right (Finset.prod_ne_zero_iff.mpr fun r _ ↦ pow_ne_zero _ (hℓ0 r))
-
 end AlgData
 
 end Matveev.Baker
@@ -920,13 +915,6 @@ theorem natCast_le_analyticOrderAt_iff_iteratedDeriv {f : ℂ → ℂ} {z : ℂ}
     (n : ℕ∞) ≤ analyticOrderAt f z ↔ ∀ k < n, iteratedDeriv k f z = 0 :=
   natCast_le_analyticOrderAt_iff_iteratedDeriv_eq_zero hf
 
-/-- If `f` is analytic at `z` and `iteratedDeriv k f z = 0` for all `k < n`, then
-`n ≤ ord_z f`. -/
-theorem natCast_le_analyticOrderAt_of_iteratedDeriv {f : ℂ → ℂ} {z : ℂ}
-    (hf : AnalyticAt ℂ f z) {n : ℕ} (h : ∀ k < n, iteratedDeriv k f z = 0) :
-    (n : ℕ∞) ≤ analyticOrderAt f z :=
-  (natCast_le_analyticOrderAt_iff_iteratedDeriv hf n).mpr h
-
 /-- Version of `natCast_le_analyticOrderAt_iff_iteratedDeriv` for entire functions. -/
 theorem natCast_le_analyticOrderAt_iff_iteratedDeriv' {f : ℂ → ℂ}
     (hf : Differentiable ℂ f) (z : ℂ) (n : ℕ) :
@@ -939,13 +927,6 @@ theorem natCast_le_analyticOrderAt_of_iteratedDeriv' {f : ℂ → ℂ}
     (hf : Differentiable ℂ f) {z : ℂ} {n : ℕ} (h : ∀ k < n, iteratedDeriv k f z = 0) :
     (n : ℕ∞) ≤ analyticOrderAt f z :=
   (natCast_le_analyticOrderAt_iff_iteratedDeriv' hf z n).mpr h
-
-/-- Set-wise form tailored to the Schwarz lemma: if `f` is entire and, at every point `z ∈ s`,
-all iterated derivatives of order `< m z` vanish, then `(m z : ℕ∞) ≤ ord_z f` on `s`. -/
-theorem natCast_le_analyticOrderAt_on {f : ℂ → ℂ} (hf : Differentiable ℂ f)
-    {s : Set ℂ} {m : ℂ → ℕ} (h : ∀ z ∈ s, ∀ k < m z, iteratedDeriv k f z = 0) :
-    ∀ z ∈ s, (m z : ℕ∞) ≤ analyticOrderAt f z := fun z hz ↦
-  natCast_le_analyticOrderAt_of_iteratedDeriv' hf (h z hz)
 
 end Matveev
 
@@ -1181,37 +1162,6 @@ nonarchimedean places contribute nothing, since `v(n) ≤ 1` there.
 
 open Height Real AdmissibleAbsValues
 
-namespace Matveev
-
-variable {K : Type*} [Field K] [AdmissibleAbsValues K]
-
-/-- `h(n) ≤ totalWeight K · log n` for `n : ℕ`. -/
-theorem logHeight₁_natCast_le (n : ℕ) : logHeight₁ (n : K) ≤ totalWeight K * log n := by
-  rw [Height.logHeight₁_eq]
-  have hnonarch : ∑ᶠ v : nonarchAbsVal (K := K), log⁺ (v.val (n : K)) = 0 :=
-    finsum_eq_zero_of_forall_eq_zero fun v ↦ by
-      rw [posLog_eq_zero_iff, abs_of_nonneg (v.val.nonneg _)]
-      exact IsNonarchimedean.apply_natCast_le_one
-        (isNonarchimedean _ v.prop)
-  rw [hnonarch, add_zero]
-  calc (archAbsVal.map fun v ↦ log⁺ (v (n : K))).sum
-      ≤ (archAbsVal.map fun _ ↦ log (n : ℝ)).sum :=
-        Multiset.sum_map_le_sum_map _ _ fun v _ ↦ by
-          rw [← log_of_nat_eq_posLog]
-          exact posLog_le_posLog (by linarith [v.nonneg (n : K)]) (v.apply_nat_le_self n)
-    _ = totalWeight K * log n := by
-        rw [Multiset.map_const', Multiset.sum_replicate, nsmul_eq_mul]
-        rfl
-
-/-- `h(z) ≤ totalWeight K · log |z|` for `z : ℤ`. -/
-theorem logHeight₁_intCast_le (z : ℤ) :
-    logHeight₁ (z : K) ≤ totalWeight K * log z.natAbs := by
-  obtain ⟨n, rfl | rfl⟩ := Int.eq_nat_or_neg z
-  · simpa using logHeight₁_natCast_le (K := K) n
-  · simpa using logHeight₁_natCast_le (K := K) n
-
-end Matveev
-
 end Mod_Matveev_HeightArith
 
 -- ============================================================================
@@ -1315,73 +1265,6 @@ namespace Matveev.Baker.AlgData
 
 variable {K : Type*} [Field K] [NumberField K] {N : ℕ} (A : AlgData K N)
 
-theorem logHeight₁_γ_le (j : Idx N) (r : Fin N) :
-    logHeight₁ (A.γ j r) ≤ totalWeight K * log 2 + totalWeight K * log (j.2.1 r) +
-      (totalWeight K * log j.2.2 + logHeight₁ (A.β r)) := by
-  unfold γ
-  refine (logHeight₁_add_le _ _).trans ?_
-  gcongr
-  · exact logHeight₁_natCast_le _
-  · exact (logHeight₁_mul_le _ _).trans (add_le_add_left (logHeight₁_natCast_le _) _)
-
-theorem logHeight₁_τ_le (j : Idx N) (m₀ : ℕ) (m : Fin N → ℕ) (l : ℕ) :
-    logHeight₁ (A.τ j m₀ m l) ≤ logHeight₁ ((Q (j.2.2 * A.β₀) j.1 m₀).eval (l : K)) +
-      ∑ r, (m r : ℝ) * logHeight₁ (A.γ j r) +
-      ∑ r, ((l * j.2.1 r : ℕ) : ℝ) * logHeight₁ (A.α r) +
-      ((l * j.2.2 : ℕ) : ℝ) * logHeight₁ A.αn := by
-  unfold τ
-  have h1 := logHeight₁_mul_le ((Q (j.2.2 * A.β₀) j.1 m₀).eval (l : K) * ∏ r, A.γ j r ^ m r)
-    ((∏ r, A.α r ^ (l * j.2.1 r)) * A.αn ^ (l * j.2.2))
-  have h2 := logHeight₁_mul_le ((Q (j.2.2 * A.β₀) j.1 m₀).eval (l : K)) (∏ r, A.γ j r ^ m r)
-  have h3 := logHeight₁_mul_le (∏ r, A.α r ^ (l * j.2.1 r)) (A.αn ^ (l * j.2.2))
-  have h4 : logHeight₁ (∏ r, A.γ j r ^ m r) ≤ ∑ r, (m r : ℝ) * logHeight₁ (A.γ j r) :=
-    (logHeight₁_prod_le _ _).trans_eq (Finset.sum_congr rfl fun r _ ↦ logHeight₁_pow _ _)
-  have h5 : logHeight₁ (∏ r, A.α r ^ (l * j.2.1 r)) ≤
-      ∑ r, ((l * j.2.1 r : ℕ) : ℝ) * logHeight₁ (A.α r) :=
-    (logHeight₁_prod_le _ _).trans_eq (Finset.sum_congr rfl fun r _ ↦ logHeight₁_pow _ _)
-  have h6 := logHeight₁_pow A.αn (l * j.2.2)
-  linarith
-
-omit A in
-/-- Height of the explicit form of `Q_{c,k,m}(x)`:
-`h(Σ_{μ ≤ m} C(m,μ) k^{(μ)} c^{m−μ} x^{k−μ}) ≤ D log (m+1) + Σ_μ (D log(C(m,μ) k^{(μ)}) +
-(m − μ) h(c) + (k − μ) h(x))`, where `k^{(μ)} = k(k−1)⋯(k−μ+1)`. -/
-theorem logHeight₁_Qsum_le (c x : K) (k m : ℕ) :
-    logHeight₁ (∑ μ ∈ Finset.range (m + 1),
-        ((m.choose μ * k.descFactorial μ : ℕ) : K) * c ^ (m - μ) * x ^ (k - μ)) ≤
-      totalWeight K * log (m + 1) + ∑ μ ∈ Finset.range (m + 1),
-        (totalWeight K * log (m.choose μ * k.descFactorial μ : ℕ) +
-          ((m - μ : ℕ) : ℝ) * logHeight₁ c + ((k - μ : ℕ) : ℝ) * logHeight₁ x) := by
-  refine (logHeight₁_sum_le _ _).trans ?_
-  rw [Finset.card_range, Nat.cast_add, Nat.cast_one]
-  gcongr with μ hμ
-  calc logHeight₁ (((m.choose μ * k.descFactorial μ : ℕ) : K) * c ^ (m - μ) * x ^ (k - μ))
-      ≤ logHeight₁ (((m.choose μ * k.descFactorial μ : ℕ) : K) * c ^ (m - μ)) +
-          logHeight₁ (x ^ (k - μ)) := logHeight₁_mul_le _ _
-    _ ≤ logHeight₁ ((m.choose μ * k.descFactorial μ : ℕ) : K) + logHeight₁ (c ^ (m - μ)) +
-          logHeight₁ (x ^ (k - μ)) := by gcongr; exact logHeight₁_mul_le _ _
-    _ ≤ _ := by
-        rw [logHeight₁_pow, logHeight₁_pow]
-        gcongr
-        exact logHeight₁_natCast_le _
-
-omit A in
-/-- Height of the polynomial value `Q_{c,k,m}(x)`, via the explicit formula `eval_Q`. -/
-theorem logHeight₁_eval_Q_le (c x : K) (k m : ℕ) :
-    logHeight₁ ((Q c k m).eval x) ≤
-      totalWeight K * log (m + 1) + ∑ μ ∈ Finset.range (m + 1),
-        (totalWeight K * log (m.choose μ * k.descFactorial μ : ℕ) +
-          ((m - μ : ℕ) : ℝ) * logHeight₁ c + ((k - μ : ℕ) : ℝ) * logHeight₁ x) := by
-  rw [eval_Q]
-  exact logHeight₁_Qsum_le c x k m
-
-theorem logHeight₁_ξ_le (S : Finset (Idx N)) (p : Idx N → ℤ) (m₀ : ℕ) (m : Fin N → ℕ) (l : ℕ) :
-    logHeight₁ (A.ξ S p m₀ m l) ≤ totalWeight K * log S.card +
-      ∑ j ∈ S, (totalWeight K * log (p j).natAbs + logHeight₁ (A.τ j m₀ m l)) := by
-  refine (logHeight₁_sum_le _ _).trans ?_
-  gcongr with j hj
-  exact (logHeight₁_mul_le _ _).trans (add_le_add_left (logHeight₁_intCast_le _) _)
-
 variable {A} {σ : K →+* ℂ} {ℓ : Fin N → ℂ} {ℓn : ℂ}
 
 /-- **Baker's Lemma 3, Liouville part.** If `f_{m₀, m}(l) ≠ 0`, then
@@ -1436,10 +1319,6 @@ namespace Matveev
 
 variable {ι : Type*} [Fintype ι]
 
-/-- The length `L(P)` of an integer polynomial: the sum of the absolute values of its
-coefficients. -/
-def length (P : MvPolynomial ι ℤ) : ℕ := ∑ d ∈ P.support, (P.coeff d).natAbs
-
 section Local
 
 variable {K : Type*} [Field K]
@@ -1453,46 +1332,6 @@ lemma one_le_prod_max_pow (v : AbsoluteValue K ℝ) (x : ι → K) (e : ι → �
     _ ≤ _ := Finset.prod_le_prod (fun _ _ ↦ zero_le_one)
         (fun i _ ↦ one_le_pow₀ (le_max_right _ _))
 
-/-- A monomial of `P`, evaluated at `x`, is bounded at `v` by `∏ᵢ max(v xᵢ, 1)^(deg_{Xᵢ} P)`. -/
-lemma abv_monomial_le (v : AbsoluteValue K ℝ) (P : MvPolynomial ι ℤ) (x : ι → K)
-    {d : ι →₀ ℕ} (hd : d ∈ P.support) :
-    v (∏ i, x i ^ d i) ≤ ∏ i, max (v (x i)) 1 ^ P.degreeOf i := by
-  rw [v.map_prod]
-  refine Finset.prod_le_prod (fun _ _ ↦ v.nonneg _) fun i _ ↦ ?_
-  rw [v.map_pow]
-  calc v (x i) ^ d i ≤ max (v (x i)) 1 ^ d i :=
-        pow_le_pow_left₀ (v.nonneg _) (le_max_left _ _) _
-    _ ≤ max (v (x i)) 1 ^ P.degreeOf i :=
-        pow_le_pow_right₀ (le_max_right _ _) (monomial_le_degreeOf i hd)
-
-/-- Local bound at an arbitrary (in practice: archimedean) absolute value. -/
-lemma abv_aeval_le (v : AbsoluteValue K ℝ) (P : MvPolynomial ι ℤ) (x : ι → K) :
-    v (aeval x P) ≤ length P * ∏ i, max (v (x i)) 1 ^ P.degreeOf i := by
-  rw [aeval_def, eval₂_eq', length, Nat.cast_sum, Finset.sum_mul]
-  grw [AbsoluteValue.sum_le]
-  refine Finset.sum_le_sum fun d hd ↦ ?_
-  rw [v.map_mul, algebraMap_int_eq, eq_intCast]
-  exact mul_le_mul (abv_intCast_le v _) (abv_monomial_le v P x hd) (v.nonneg _)
-    (Nat.cast_nonneg _)
-
-/-- Local bound at a nonarchimedean absolute value. -/
-lemma abv_aeval_le_of_isNonarchimedean {v : AbsoluteValue K ℝ} (hv : IsNonarchimedean v)
-    (P : MvPolynomial ι ℤ) (x : ι → K) :
-    v (aeval x P) ≤ ∏ i, max (v (x i)) 1 ^ P.degreeOf i := by
-  rcases eq_or_ne P 0 with rfl | hP
-  · rw [map_zero, v.map_zero]
-    exact zero_le_one.trans (one_le_prod_max_pow v x _)
-  rw [aeval_def, eval₂_eq']
-  obtain ⟨d, hd, hle⟩ := hv.finset_image_add_of_nonempty
-    (fun d ↦ algebraMap ℤ K (P.coeff d) * ∏ i, x i ^ d i)
-    (support_nonempty.mpr hP)
-  refine hle.trans ?_
-  rw [v.map_mul, algebraMap_int_eq, eq_intCast]
-  calc _ ≤ 1 * ∏ i, max (v (x i)) 1 ^ P.degreeOf i :=
-        mul_le_mul (IsNonarchimedean.apply_intCast_le_one hv)
-          (abv_monomial_le v P x hd) (v.nonneg _) zero_le_one
-    _ = _ := one_mul _
-
 end Local
 
 section NumberField
@@ -1504,80 +1343,6 @@ lemma hasFiniteMulSupport_max_one (z : K) :
   rcases eq_or_ne z 0 with rfl | hz
   · simp [Function.HasFiniteMulSupport]
   fun_prop (disch := assumption)
-
-/-- **Height of a polynomial value** (multiplicative form):
-`H(P(x)) ≤ max(L(P), 1)^D · ∏ᵢ H(xᵢ)^(deg_{Xᵢ} P)`. -/
-theorem mulHeight₁_aeval_le (P : MvPolynomial ι ℤ) (x : ι → K) :
-    mulHeight₁ (aeval x P) ≤
-      max (length P : ℝ) 1 ^ Module.finrank ℚ K * ∏ i, mulHeight₁ (x i) ^ P.degreeOf i := by
-  set L : ℝ := max (length P : ℝ) 1 with hL_def
-  have hL : 1 ≤ L := le_max_right _ _
-  set y := aeval x P
-  set M : AbsoluteValue K ℝ → ℝ := fun v ↦ ∏ i, max (v (x i)) 1 ^ P.degreeOf i with hM_def
-  have hM : ∀ v, 1 ≤ M v := fun v ↦ one_le_prod_max_pow v x _
-  -- Unfold all heights into archimedean and nonarchimedean parts.
-  simp only [Height.mulHeight₁_eq, NumberField.prod_archAbsVal_eq, mul_pow,
-    Finset.prod_mul_distrib]
-  rw [← mul_assoc]
-  refine mul_le_mul ?_ ?_ (finprod_nonneg fun _ ↦ by positivity)
-    (mul_nonneg (pow_nonneg (zero_le_one.trans hL) _) (Finset.prod_nonneg fun _ _ ↦ by positivity))
-  · -- archimedean part
-    have hloc : ∀ w : InfinitePlace K, max (w.val y) 1 ≤ L * M w.val := fun w ↦
-      max_le ((abv_aeval_le w.val P x).trans
-          (mul_le_mul_of_nonneg_right (le_max_left _ _) (zero_le_one.trans (hM _))))
-        (one_le_mul_of_one_le_of_one_le hL (hM _))
-    calc ∏ w : InfinitePlace K, max (w.val y) 1 ^ w.mult
-        ≤ ∏ w : InfinitePlace K, (L * M w.val) ^ w.mult :=
-          Finset.prod_le_prod (fun _ _ ↦ by positivity)
-            fun w _ ↦ pow_le_pow_left₀ (by positivity) (hloc w) _
-      _ = L ^ Module.finrank ℚ K *
-            ∏ i, (∏ w : InfinitePlace K, max (w.val (x i)) 1 ^ w.mult) ^ P.degreeOf i := by
-          simp only [mul_pow, Finset.prod_mul_distrib]
-          rw [Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq]
-          congr 1
-          simp only [hM_def, ← Finset.prod_pow]
-          rw [Finset.prod_comm]
-          refine Finset.prod_congr rfl fun i _ ↦ Finset.prod_congr rfl fun w _ ↦ ?_
-          rw [← pow_mul, ← pow_mul, mul_comm]
-  · -- nonarchimedean part
-    have hfin : ∀ i, (fun v : nonarchAbsVal (K := K) ↦
-        max (v.val (x i)) 1 ^ P.degreeOf i).HasFiniteMulSupport := fun i ↦ by fun_prop
-    calc ∏ᶠ v : nonarchAbsVal (K := K), max (v.val y) 1
-        ≤ ∏ᶠ v : nonarchAbsVal (K := K), M v.val := by
-          refine finprod_le_finprod (hasFiniteMulSupport_max_one y) (fun _ ↦ by positivity) ?_
-            fun v ↦ ?_
-          · simp only [hM_def]
-            fun_prop
-          · exact max_le (abv_aeval_le_of_isNonarchimedean (isNonarchimedean _ v.prop) P x)
-              (hM _)
-      _ = ∏ i, (∏ᶠ v : nonarchAbsVal (K := K), max (v.val (x i)) 1) ^ P.degreeOf i := by
-          simp only [hM_def]
-          rw [finprod_prod_comm _ _ fun i _ ↦ hfin i]
-          exact Finset.prod_congr rfl fun i _ ↦
-            (finprod_pow (hasFiniteMulSupport_max_one (x i)) _).symm
-
-/-- **Height of a polynomial value**: `D h(P(x)) ≤ D log L(P) + Σᵢ deg_{Xᵢ}(P) · D h(xᵢ)`. -/
-theorem logHeight₁_aeval_le (P : MvPolynomial ι ℤ) (x : ι → K) :
-    logHeight₁ (aeval x P) ≤
-      Module.finrank ℚ K * log (length P) + ∑ i, P.degreeOf i * logHeight₁ (x i) := by
-  have hlog : log (max (length P : ℝ) 1) = log (length P) := by
-    rcases Nat.eq_zero_or_pos (length P) with h | h
-    · simp [h]
-    · rw [max_eq_left (by exact_mod_cast Nat.succ_le_of_lt h)]
-  have h := log_le_log (by positivity) (mulHeight₁_aeval_le P x)
-  rw [log_mul (by positivity) (by positivity), log_pow, hlog, log_prod (fun i _ ↦ by positivity)]
-    at h
-  simpa only [logHeight₁_eq_log_mulHeight₁, log_pow] using h
-
-/-- **Liouville's inequality for polynomial values.** If `P(x) ≠ 0` then for every complex
-embedding `σ`, `log |σ P(x)| ≥ − D log L(P) − Σᵢ deg_{Xᵢ}(P) · D h(xᵢ)`.
-(As with `neg_logHeight₁_le_log_norm`, `P(x) ≠ 0` is not needed in Lean: `log 0 = 0`.) -/
-theorem neg_le_log_norm_aeval (σ : K →+* ℂ) (P : MvPolynomial ι ℤ) (x : ι → K) :
-    -(Module.finrank ℚ K * log (length P) + ∑ i, P.degreeOf i * logHeight₁ (x i))
-      ≤ log ‖σ (aeval x P)‖ := by
-  have h₁ := logHeight₁_aeval_le P x
-  have h₂ := neg_logHeight₁_le_log_norm σ (aeval x P)
-  linarith
 
 end NumberField
 
@@ -2826,37 +2591,7 @@ namespace Matveev
 
 variable {ι : Type*}
 
-/-- The exponential polynomial `z ↦ Σ_{i ∈ s} aᵢ z^{kᵢ} exp(wᵢ z)`. -/
-noncomputable def expPoly (s : Finset ι) (a : ι → ℂ) (k : ι → ℕ) (w : ι → ℂ) : ℂ → ℂ :=
-  fun z ↦ ∑ i ∈ s, a i * z ^ k i * Complex.exp (w i * z)
-
 variable (s : Finset ι) (a : ι → ℂ) (k : ι → ℕ) (w : ι → ℂ)
-
-lemma expPoly_apply (z : ℂ) :
-    expPoly s a k w z = ∑ i ∈ s, a i * z ^ k i * Complex.exp (w i * z) := rfl
-
-theorem differentiable_expPoly : Differentiable ℂ (expPoly s a k w) :=
-  Differentiable.fun_sum fun _i _ ↦
-    ((differentiable_const _).mul (differentiable_id.pow _)).mul
-      ((differentiable_const _).mul differentiable_id).cexp
-
-theorem analyticOnNhd_expPoly (U : Set ℂ) : AnalyticOnNhd ℂ (expPoly s a k w) U :=
-  fun z _ ↦ (differentiable_expPoly s a k w).analyticAt z
-
-/-- The trivial size bound for an exponential polynomial. -/
-theorem norm_expPoly_le (z : ℂ) :
-    ‖expPoly s a k w z‖ ≤ ∑ i ∈ s, ‖a i‖ * ‖z‖ ^ k i * Real.exp (‖w i‖ * ‖z‖) := by
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
-  rw [norm_mul, norm_mul, norm_pow, Complex.norm_exp]
-  gcongr
-  exact (Complex.re_le_norm _).trans_eq (norm_mul _ _)
-
-/-- The trivial size bound, uniformly on the disc `|z| ≤ R`. -/
-theorem norm_expPoly_le_of_norm_le {z : ℂ} {R : ℝ} (hz : ‖z‖ ≤ R) :
-    ‖expPoly s a k w z‖ ≤ ∑ i ∈ s, ‖a i‖ * R ^ k i * Real.exp (‖w i‖ * R) := by
-  have hR : 0 ≤ R := (norm_nonneg z).trans hz
-  refine (norm_expPoly_le s a k w z).trans (Finset.sum_le_sum fun i _ ↦ ?_)
-  gcongr
 
 /-- **Cauchy's estimate** for an entire function: if `|f| ≤ C` on the circle `|z − c| = R`,
 then `|f⁽ⁿ⁾(c)| ≤ n! C / Rⁿ`. -/
@@ -3651,7 +3386,6 @@ lemma norm_W_le {B : ℝ} (hrel : ℓn = σ A.β₀ + ∑ r, σ (A.β r) * ℓ r
     exact mul_le_mul (by exact_mod_cast h2) hℓnc (norm_nonneg _) (Nat.cast_nonneg _)
   nlinarith
 
-set_option maxHeartbeats 1000000 in
 -- The proof assembles Lemmas 2–6 and the extraction in one long argument.
 /-- **Baker's theorem, the contradiction** (Ch. 2, §5). Suppose `log αₙ = β₀ + Σ_r β_r log α_r`
 (`hrel`) with all the numbers in a number field `K`, the logarithms `ℓ_0, …, ℓ_{N−1}, ℓₙ` linearly
@@ -4012,7 +3746,6 @@ theorem baker {n : ℕ} (α ℓ : Fin n → ℂ) (hα : ∀ i, IsAlgebraic ℚ (
 end Matveev.Baker
 
 end Mod_Matveev_Baker_Theorem21
-
 
 -- ============================================================================
 -- Application to MathOverflow 151684

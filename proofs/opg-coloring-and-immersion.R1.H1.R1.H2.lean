@@ -5,7 +5,6 @@ import Mathlib
 -- The body below is the ACCEPTED step proof proofs/opg-coloring-and-immersion.R1.H1.lean vendored verbatim, with only its
 -- final theorem renamed (OMA.solution -> oma_step_opg_coloring_and_immersion_R1_H1); all credit for that proof goes to its author(s).
 -- The step is proved in the tail from that proof's own lemmas.
--- Assembled by @poyih (Claude Code, claude-opus-5-5).
 
 -- Adapted from the Apache-2.0 open batch PR #187476 by claudevsmith-coder.
 
@@ -31,374 +30,6 @@ open OMA.S_opg_coloring_and_immersion
 
 /-! ## Module 1: Chromatic Reduction, `t = 3`, and Multigraph Immersion Primitives -/
 
-section ChromaticAndThree
-open Classical
-
-/-- Auxiliary: an immersion of `K_t` in an induced subgraph `G.induce S` lifts to `G`. -/
-private lemma immersesComplete_of_induce {V : Type} {G : SimpleGraph V} {S : Set V} {t : ℕ}
-    (h : ImmersesComplete (G.induce S) t) : ImmersesComplete G t := by
-  obtain ⟨φ, hφ, P, hPpath, hPdisj⟩ := h
-  let f : G.induce S →g G := SimpleGraph.Embedding.induce S |>.toHom
-  have hf_inj : Function.Injective f := Subtype.val_injective
-  refine ⟨fun i => f (φ i), hf_inj.comp hφ, fun i j => (P i j).map f, ?_, ?_⟩
-  · intro i j hij
-    exact SimpleGraph.Walk.IsPath.map hf_inj (hPpath i j hij)
-  · intro i j i' j' hij hij' hne
-    dsimp only
-    rw [SimpleGraph.Walk.edges_map, SimpleGraph.Walk.edges_map]
-    intro e he1 he2
-    rw [List.mem_map] at he1 he2
-    obtain ⟨e1, he1m, rfl⟩ := he1
-    obtain ⟨e2, he2m, hEq⟩ := he2
-    have hmap_inj : Function.Injective (Sym2.map (⇑f)) := Sym2.map.injective hf_inj
-    have : e1 = e2 := hmap_inj hEq.symm
-    exact hPdisj i j i' j' hij hij' hne (this ▸ he1m) he2m
-
-/-- Every `S : Finset V` whose induced subgraph is not `(t - 1)`-colorable contains a nonempty
-subset `T ⊆ S` of minimum internal degree `≥ t - 1`. -/
-private lemma exists_min_deg_subset {V : Type} (G : SimpleGraph V) (t : ℕ) :
-    ∀ n : ℕ, ∀ S : Finset V, S.card ≤ n →
-      ¬ (G.induce (S : Set V)).Colorable (t - 1) →
-      ∃ T : Finset V, T ⊆ S ∧ T.Nonempty ∧ ∀ v ∈ T, t - 1 ≤ (T.filter (G.Adj v)).card := by
-  intro n
-  induction n with
-  | zero =>
-    intro S hS hnc
-    have hSe : S = ∅ := Finset.card_eq_zero.mp (Nat.le_zero.mp hS)
-    exfalso
-    apply hnc
-    refine ⟨SimpleGraph.Coloring.mk (fun x => False.elim (by simpa [hSe] using x.2)) ?_⟩
-    intro x _ _
-    exact False.elim (by simpa [hSe] using x.2)
-  | succ n ih =>
-    intro S hS hnc
-    by_cases hmin : ∀ v ∈ S, t - 1 ≤ (S.filter (G.Adj v)).card
-    · have hne : S.Nonempty := by
-        by_contra hempty
-        rw [Finset.not_nonempty_iff_eq_empty] at hempty
-        apply hnc
-        refine ⟨SimpleGraph.Coloring.mk (fun x => False.elim (by simpa [hempty] using x.2)) ?_⟩
-        intro x _ _; exact False.elim (by simpa [hempty] using x.2)
-      exact ⟨S, Finset.Subset.refl S, hne, hmin⟩
-    · push Not at hmin
-      obtain ⟨v, hvS, hvdeg⟩ := hmin
-      let S' : Finset V := S.erase v
-      have hS'card : S'.card ≤ n := by
-        dsimp only [S']
-        have := Finset.card_erase_lt_of_mem hvS
-        omega
-      by_cases hnc' : ¬ (G.induce (S' : Set V)).Colorable (t - 1)
-      · obtain ⟨T, hTS', hTne, hTmin⟩ := ih S' hS'card hnc'
-        exact ⟨T, hTS'.trans (Finset.erase_subset v S), hTne, hTmin⟩
-      · push Not at hnc'
-        exfalso
-        obtain ⟨c⟩ := hnc'
-        let nb : Finset V := S'.filter (G.Adj v)
-        let used : Finset (Fin (t - 1)) :=
-          nb.attach.image (fun x => c ⟨x.1, (Finset.mem_filter.mp x.2).1⟩)
-        have hused_lt : used.card < (Finset.univ : Finset (Fin (t - 1))).card := by
-          have h1 : used.card ≤ nb.attach.card := Finset.card_image_le
-          have h2 : nb.attach.card = nb.card := Finset.card_attach
-          have h3 : nb.card ≤ (S.filter (G.Adj v)).card :=
-            Finset.card_le_card (Finset.filter_subset_filter _ (Finset.erase_subset v S))
-          rw [Finset.card_univ, Fintype.card_fin]
-          omega
-        have hex : ∃ col : Fin (t - 1), col ∉ used := by
-          by_contra hall
-          push Not at hall
-          have hsub : (Finset.univ : Finset (Fin (t - 1))) ⊆ used := fun col _ => hall col
-          have := Finset.card_le_card hsub
-          omega
-        obtain ⟨col, hcol⟩ := hex
-        apply hnc
-        refine ⟨SimpleGraph.Coloring.mk
-          (fun x => if hx : x.1 = v then col else c ⟨x.1, Finset.mem_erase.mpr ⟨hx, x.2⟩⟩) ?_⟩
-        intro x y hxy
-        have hadj : G.Adj x.1 y.1 := hxy
-        by_cases hx : x.1 = v <;> by_cases hy : y.1 = v
-        · rw [hx, hy] at hadj; exact False.elim (G.loopless.irrefl v hadj)
-        · simp only [dif_pos hx, dif_neg hy]
-          intro heq
-          apply hcol
-          rw [Finset.mem_image]
-          have hym : y.1 ∈ nb := Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨hy, y.2⟩, hx ▸ hadj⟩
-          exact ⟨⟨y.1, hym⟩, Finset.mem_attach _ _, heq.symm⟩
-        · simp only [dif_neg hx, dif_pos hy]
-          intro heq
-          apply hcol
-          rw [Finset.mem_image]
-          have hxm : x.1 ∈ nb := Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨hx, x.2⟩, hy ▸ hadj.symm⟩
-          exact ⟨⟨x.1, hxm⟩, Finset.mem_attach _ _, heq⟩
-        · simp only [dif_neg hx, dif_neg hy]
-          exact c.valid hadj
-
-/-- Chromatic number `≥ t` (`1 ≤ t`) yields a nonempty induced subgraph of minimum degree `≥ t - 1`. -/
-private lemma exists_min_deg_of_chromatic {V : Type} [Fintype V] (G : SimpleGraph V) (t : ℕ)
-    (ht : 1 ≤ t) (hχ : (t : ℕ∞) ≤ G.chromaticNumber) :
-    ∃ S : Finset V, S.Nonempty ∧ ∀ v ∈ S, t - 1 ≤ (S.filter (G.Adj v)).card := by
-  have hnc : ¬ (G.induce ((Finset.univ : Finset V) : Set V)).Colorable (t - 1) := by
-    intro ⟨c⟩
-    have hcG : G.Colorable (t - 1) :=
-      ⟨SimpleGraph.Coloring.mk (fun v => c ⟨v, Finset.mem_univ v⟩)
-        (fun {a b} hab => c.valid hab)⟩
-    have hle : (t : ℕ∞) ≤ ((t - 1 : ℕ) : ℕ∞) := hχ.trans hcG.chromaticNumber_le
-    have hnat : t ≤ t - 1 := by exact_mod_cast hle
-    omega
-  obtain ⟨T, _, hne, hdeg⟩ := exists_min_deg_subset G t (Finset.univ : Finset V).card Finset.univ le_rfl hnc
-  exact ⟨T, hne, hdeg⟩
-
-/-- Simple-graph adjacency chain on a list of vertices. -/
-private def SAdjChain {V : Type} (G : SimpleGraph V) : List V → Prop
-  | [] => True
-  | [_] => True
-  | a :: b :: rest => G.Adj a b ∧ SAdjChain G (b :: rest)
-
-private lemma sAdjChain_append_right {V : Type} {G : SimpleGraph V} :
-    ∀ {L1 L2 : List V}, SAdjChain G (L1 ++ L2) → SAdjChain G L2
-  | [], _, h => h
-  | [_], [], _ => trivial
-  | [_], _ :: _, h => h.2
-  | _ :: b :: rest, _, h => sAdjChain_append_right (L1 := b :: rest) h.2
-
-private lemma sAdjChain_append_left {V : Type} {G : SimpleGraph V} :
-    ∀ {L1 L2 : List V}, SAdjChain G (L1 ++ L2) → SAdjChain G L1
-  | [], _, _ => trivial
-  | [_], _, _ => trivial
-  | _ :: b :: rest, _, h => ⟨h.1, sAdjChain_append_left (L1 := b :: rest) h.2⟩
-
-/-- Convert a nonempty `SAdjChain` into a `SimpleGraph.Walk` with the same support. -/
-private def walkOfSChain {V : Type} {G : SimpleGraph V} :
-    ∀ (a : V) (rest : List V) (b : V),
-      (a :: rest).getLast? = some b → SAdjChain G (a :: rest) → G.Walk a b
-  | a, [], b, hlast, _ => by
-    simp only [List.getLast?_singleton, Option.some.injEq] at hlast
-    subst hlast
-    exact SimpleGraph.Walk.nil
-  | a, c :: rest, b, hlast, hch =>
-    SimpleGraph.Walk.cons hch.1 (walkOfSChain c rest b (by simpa using hlast) hch.2)
-
-private lemma walkOfSChain_support {V : Type} {G : SimpleGraph V} :
-    ∀ (a : V) (rest : List V) (b : V) (hlast : (a :: rest).getLast? = some b)
-      (hch : SAdjChain G (a :: rest)),
-      (walkOfSChain a rest b hlast hch).support = a :: rest
-  | a, [], b, hlast, _ => by
-    simp only [List.getLast?_singleton, Option.some.injEq] at hlast
-    subst hlast; rfl
-  | a, c :: rest, b, hlast, hch => by
-    simp only [walkOfSChain, SimpleGraph.Walk.support_cons]
-    rw [walkOfSChain_support c rest b _ hch.2]
-
-/-- Part 1: Every nonempty finite simple graph of minimum degree `≥ 2` immerses `K_3`. -/
-private lemma immerses_three_of_min_deg {V : Type} [Fintype V] (G : SimpleGraph V)
-    (hne : Nonempty V) (hmin : ∀ v : V, 2 ≤ (Finset.univ.filter (G.Adj v)).card) :
-    ImmersesComplete G 3 := by
-  -- Extend a simple path `a :: rest` from its head until a neighbor lies in `rest`
-  have hcycle : ∃ (a b w : V) (mid : List V),
-      a ≠ b ∧ a ≠ w ∧ b ≠ w ∧ G.Adj a b ∧ G.Adj a w ∧
-      (b :: mid).Nodup ∧ a ∉ (b :: mid) ∧
-      (b :: mid).getLast? = some w ∧ SAdjChain G (b :: mid) := by
-    suffices ∀ fuel : ℕ, ∀ (a : V) (rest : List V),
-        Fintype.card V - (a :: rest).length ≤ fuel →
-        (a :: rest).Nodup → SAdjChain G (a :: rest) →
-        ∃ (a' b w : V) (mid : List V),
-          a' ≠ b ∧ a' ≠ w ∧ b ≠ w ∧ G.Adj a' b ∧ G.Adj a' w ∧
-          (b :: mid).Nodup ∧ a' ∉ (b :: mid) ∧
-          (b :: mid).getLast? = some w ∧ SAdjChain G (b :: mid) by
-      obtain ⟨v0⟩ := hne
-      exact this (Fintype.card V) v0 [] (by omega) (List.nodup_singleton v0) trivial
-    intro fuel
-    induction fuel with
-    | zero =>
-      intro a rest hfuel hnd hch
-      have hlen : (a :: rest).length = Fintype.card V := by
-        have hle := hnd.length_le_card
-        simp only [List.length_cons] at hfuel hle ⊢
-        omega
-      have hmem_all : ∀ x : V, x ∈ a :: rest := by
-        intro x
-        by_contra hx
-        have hnd' : (x :: a :: rest).Nodup := List.nodup_cons.mpr ⟨hx, hnd⟩
-        have := hnd'.length_le_card
-        simp only [List.length_cons] at this hlen
-        omega
-      cases rest with
-      | nil =>
-        have h2 := hmin a
-        have hlt : (Finset.univ.filter (G.Adj a)).card ≤ (Finset.univ : Finset V).card :=
-          Finset.card_le_card (Finset.filter_subset _ _)
-        rw [Finset.card_univ] at hlt
-        simp at hlen
-        omega
-      | cons b rest' =>
-        have h2 := hmin a
-        have hex : ∃ w, G.Adj a w ∧ w ≠ b := by
-          have hsub : (Finset.univ.filter (G.Adj a)).erase b |>.Nonempty := by
-            rw [Finset.nonempty_iff_ne_empty]
-            intro he
-            have := Finset.card_erase_le (s := Finset.univ.filter (G.Adj a)) (a := b)
-            have h1 : ((Finset.univ.filter (G.Adj a)).erase b).card = 0 := by rw [he]; rfl
-            by_cases hb : b ∈ Finset.univ.filter (G.Adj a)
-            · rw [Finset.card_erase_of_mem hb] at h1; omega
-            · rw [Finset.erase_eq_of_notMem hb] at h1; omega
-          obtain ⟨w, hw⟩ := hsub
-          rw [Finset.mem_erase, Finset.mem_filter] at hw
-          exact ⟨w, hw.2.2, hw.1⟩
-        obtain ⟨w, haw, hwb⟩ := hex
-        have hw_mem := hmem_all w
-        simp only [List.mem_cons] at hw_mem
-        have hw_in : w ∈ rest' := by
-          rcases hw_mem with rfl | rfl | h
-          · exact absurd haw (G.loopless.irrefl w)
-          · exact absurd rfl hwb
-          · exact h
-        obtain ⟨P1, P2, hP⟩ := List.mem_iff_append.mp hw_in
-        have hnd_br : (b :: rest').Nodup := (List.nodup_cons.mp hnd).2
-        have ha_not_br : a ∉ b :: rest' := (List.nodup_cons.mp hnd).1
-        have hmid_eq : b :: rest' = (b :: P1 ++ [w]) ++ P2 := by simp [hP]
-        have hnd_mid : (b :: P1 ++ [w]).Nodup := by
-          have := hmid_eq ▸ hnd_br
-          exact (List.nodup_append.mp this).1
-        have ha_not_mid : a ∉ b :: P1 ++ [w] := fun h =>
-          ha_not_br (hmid_eq ▸ List.mem_append_left P2 h)
-        have hch_mid : SAdjChain G (b :: P1 ++ [w]) :=
-          sAdjChain_append_left (L2 := P2) (hmid_eq ▸ hch.2)
-        refine ⟨a, b, w, P1 ++ [w], G.ne_of_adj hch.1, G.ne_of_adj haw, hwb.symm,
-          hch.1, haw, hnd_mid, ha_not_mid, by rw [← List.cons_append, List.getLast?_concat], hch_mid⟩
-    | succ fuel ih =>
-      intro a rest hfuel hnd hch
-      cases rest with
-      | nil =>
-        have h2 := hmin a
-        have hne_nb : (Finset.univ.filter (G.Adj a)).Nonempty :=
-          Finset.card_pos.mp (by omega)
-        obtain ⟨w, hw⟩ := hne_nb
-        rw [Finset.mem_filter] at hw
-        have hwa : w ≠ a := G.ne_of_adj hw.2.symm
-        have hnd' : (w :: [a]).Nodup := List.nodup_cons.mpr ⟨by simp [hwa], hnd⟩
-        have hch' : SAdjChain G (w :: [a]) := ⟨hw.2.symm, trivial⟩
-        exact ih w [a] (by simp at hfuel ⊢; omega) hnd' hch'
-      | cons b rest' =>
-        have h2 := hmin a
-        have hex : ∃ w, G.Adj a w ∧ w ≠ b := by
-          have hsub : ((Finset.univ.filter (G.Adj a)).erase b).Nonempty := by
-            apply Finset.card_pos.mp
-            by_cases hb : b ∈ Finset.univ.filter (G.Adj a)
-            · rw [Finset.card_erase_of_mem hb]; omega
-            · rw [Finset.erase_eq_of_notMem hb]; omega
-          obtain ⟨w, hw⟩ := hsub
-          rw [Finset.mem_erase, Finset.mem_filter] at hw
-          exact ⟨w, hw.2.2, hw.1⟩
-        obtain ⟨w, haw, hwb⟩ := hex
-        by_cases hwin : w ∈ rest'
-        · obtain ⟨P1, P2, hP⟩ := List.mem_iff_append.mp hwin
-          have hnd_br : (b :: rest').Nodup := (List.nodup_cons.mp hnd).2
-          have ha_not_br : a ∉ b :: rest' := (List.nodup_cons.mp hnd).1
-          have hmid_eq : b :: rest' = (b :: P1 ++ [w]) ++ P2 := by simp [hP]
-          have hnd_mid : (b :: P1 ++ [w]).Nodup :=
-            (List.nodup_append.mp (hmid_eq ▸ hnd_br)).1
-          have ha_not_mid : a ∉ b :: P1 ++ [w] := fun h =>
-            ha_not_br (hmid_eq ▸ List.mem_append_left P2 h)
-          have hch_mid : SAdjChain G (b :: P1 ++ [w]) :=
-            sAdjChain_append_left (L2 := P2) (hmid_eq ▸ hch.2)
-          exact ⟨a, b, w, P1 ++ [w], G.ne_of_adj hch.1, G.ne_of_adj haw, hwb.symm,
-            hch.1, haw, hnd_mid, ha_not_mid, by rw [← List.cons_append, List.getLast?_concat], hch_mid⟩
-        · have hw_not : w ∉ a :: b :: rest' := by
-            simp only [List.mem_cons, not_or]
-            exact ⟨G.ne_of_adj haw.symm, hwb, hwin⟩
-          have hnd' : (w :: a :: b :: rest').Nodup := List.nodup_cons.mpr ⟨hw_not, hnd⟩
-          have hch' : SAdjChain G (w :: a :: b :: rest') := ⟨haw.symm, hch⟩
-          exact ih w (a :: b :: rest') (by simp at hfuel ⊢; omega) hnd' hch'
-  obtain ⟨a, b, w, mid, hab, haw, hbw, hadj_ab, hadj_aw, hnd_mid, ha_not, hlast_mid, hch_mid⟩ := hcycle
-  let φ : Fin 3 → V := ![a, b, w]
-  have hφ : Function.Injective φ := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp [φ] at hij ⊢
-    all_goals first | exact absurd hij hab | exact absurd hij haw | exact absurd hij hbw
-                    | exact absurd hij.symm hab | exact absurd hij.symm haw | exact absurd hij.symm hbw
-  let W01 : G.Walk a b := SimpleGraph.Walk.cons hadj_ab SimpleGraph.Walk.nil
-  let W02 : G.Walk a w := SimpleGraph.Walk.cons hadj_aw SimpleGraph.Walk.nil
-  let W12 : G.Walk b w := walkOfSChain b mid w hlast_mid hch_mid
-  have hP01 : W01.IsPath := SimpleGraph.Walk.IsPath.cons SimpleGraph.Walk.IsPath.nil (by simp [hab])
-  have hP02 : W02.IsPath := SimpleGraph.Walk.IsPath.cons SimpleGraph.Walk.IsPath.nil (by simp [haw])
-  have hP12 : W12.IsPath := by
-    rw [SimpleGraph.Walk.isPath_def, walkOfSChain_support]
-    exact hnd_mid
-  let P : ∀ i j : Fin 3, G.Walk (φ i) (φ j) := fun i j =>
-    match i, j with
-    | ⟨0, _⟩, ⟨1, _⟩ => W01
-    | ⟨0, _⟩, ⟨2, _⟩ => W02
-    | ⟨1, _⟩, ⟨2, _⟩ => W12
-    | ⟨1, _⟩, ⟨0, _⟩ => W01.reverse
-    | ⟨2, _⟩, ⟨0, _⟩ => W02.reverse
-    | ⟨2, _⟩, ⟨1, _⟩ => W12.reverse
-    | ⟨0, _⟩, ⟨0, _⟩ => SimpleGraph.Walk.nil
-    | ⟨1, _⟩, ⟨1, _⟩ => SimpleGraph.Walk.nil
-    | ⟨2, _⟩, ⟨2, _⟩ => SimpleGraph.Walk.nil
-  have ha_not_W12 : ∀ e ∈ W12.edges, a ∉ e := by
-    have haux : ∀ {u v : V} (W : G.Walk u v) (e : Sym2 V), e ∈ W.edges → a ∈ e → a ∈ W.support := by
-      intro u v W
-      induction W with
-      | nil => intro e he; simp at he
-      | cons hadj W' ih =>
-        intro e he hae
-        simp only [SimpleGraph.Walk.edges_cons, List.mem_cons] at he
-        rcases he with rfl | he'
-        · simp only [Sym2.mem_iff] at hae
-          rw [SimpleGraph.Walk.support_cons]
-          rcases hae with rfl | rfl
-          · exact List.mem_cons_self
-          · exact List.mem_cons_of_mem _ (SimpleGraph.Walk.start_mem_support _)
-        · rw [SimpleGraph.Walk.support_cons]
-          exact List.mem_cons_of_mem _ (ih e he' hae)
-    intro e he hae
-    have hmem : a ∈ W12.support := haux W12 e he hae
-    rw [walkOfSChain_support] at hmem
-    exact ha_not hmem
-  have hW01_edges : W01.edges = [s(a, b)] := rfl
-  have hW02_edges : W02.edges = [s(a, w)] := rfl
-  refine ⟨φ, hφ, P, ?_, ?_⟩
-  · intro i j hij
-    fin_cases i <;> fin_cases j <;> simp at hij
-    · exact hP01
-    · exact hP02
-    · exact hP12
-  · intro i j i' j' hij hij' hne
-    fin_cases i <;> fin_cases j <;> fin_cases i' <;> fin_cases j' <;> simp at hij hij' hne
-    · intro e h1 h2
-      change e ∈ W01.edges at h1; change e ∈ W02.edges at h2
-      rw [hW01_edges, List.mem_singleton] at h1
-      rw [hW02_edges, List.mem_singleton] at h2
-      rw [h1, Sym2.eq_iff] at h2
-      rcases h2 with ⟨_, h⟩ | ⟨h, _⟩
-      · exact hbw h
-      · exact haw h
-    · intro e h1 h2
-      change e ∈ W01.edges at h1; change e ∈ W12.edges at h2
-      rw [hW01_edges, List.mem_singleton] at h1
-      exact ha_not_W12 e h2 (h1 ▸ Sym2.mem_mk_left a b)
-    · intro e h1 h2
-      change e ∈ W02.edges at h1; change e ∈ W01.edges at h2
-      rw [hW02_edges, List.mem_singleton] at h1
-      rw [hW01_edges, List.mem_singleton] at h2
-      rw [h1, Sym2.eq_iff] at h2
-      rcases h2 with ⟨_, h⟩ | ⟨h, _⟩
-      · exact hbw h.symm
-      · exact hab h
-    · intro e h1 h2
-      change e ∈ W02.edges at h1; change e ∈ W12.edges at h2
-      rw [hW02_edges, List.mem_singleton] at h1
-      exact ha_not_W12 e h2 (h1 ▸ Sym2.mem_mk_left a w)
-    · intro e h1 h2
-      change e ∈ W12.edges at h1; change e ∈ W01.edges at h2
-      rw [hW01_edges, List.mem_singleton] at h2
-      exact ha_not_W12 e h1 (h2 ▸ Sym2.mem_mk_left a b)
-    · intro e h1 h2
-      change e ∈ W12.edges at h1; change e ∈ W02.edges at h2
-      rw [hW02_edges, List.mem_singleton] at h2
-      exact ha_not_W12 e h1 (h2 ▸ Sym2.mem_mk_left a w)
-
-end ChromaticAndThree
-
 /-! ## Multigraph Immersion Framework -/
 
 section MultigraphCore
@@ -411,14 +42,6 @@ private structure MGraph (V : Type) where
   loopless : ∀ x, mult x x = 0
 
 namespace MGraph
-
-private def adj {V : Type} (G : MGraph V) (x y : V) : Prop := 0 < G.mult x y
-
-private lemma adj_symm {V : Type} {G : MGraph V} {x y : V} (h : G.adj x y) : G.adj y x := by
-  simpa [adj, G.symm x y] using h
-
-private lemma adj_ne {V : Type} {G : MGraph V} {x y : V} (h : G.adj x y) : x ≠ y := by
-  intro heq; subst heq; simp [adj, G.loopless] at h
 
 private def emult {V : Type} (G : MGraph V) : Sym2 V → ℕ :=
   Sym2.lift ⟨G.mult, G.symm⟩
@@ -870,35 +493,6 @@ private lemma listEdges_reverse {V : Type} :
       rw [this, listEdges_append_cons]
       simp [listEdges]
     rw [h1, h2, listEdges_reverse (b :: rest), listEdges, List.reverse_cons, Sym2.eq_swap]
-
-private lemma count_listEdges_reverse {V : Type} (L : List V) (e : Sym2 V) :
-    (listEdges L.reverse).count e = (listEdges L).count e := by
-  rw [listEdges_reverse, List.count_reverse]
-
-private lemma mAdjChain_reverse {V : Type} {G : MGraph V} :
-    ∀ {L : List V}, MAdjChain G L → MAdjChain G L.reverse
-  | [], _ => trivial
-  | [_], _ => trivial
-  | a :: b :: rest, h => by
-    have hrec := mAdjChain_reverse h.2
-    have h1 : (a :: b :: rest).reverse = (b :: rest).reverse ++ [a] := by simp
-    rw [h1]
-    have hne : (b :: rest).reverse ≠ [] := by simp
-    obtain ⟨init, last, hEq⟩ := exists_snoc hne
-    have hlast : last = b := by
-      have := congrArg List.getLast? hEq; simp at this; exact this.symm
-    subst last
-    rw [hEq] at hrec ⊢
-    have haux : ∀ M : List V, MAdjChain G (M ++ [b]) → 0 < G.mult b a → MAdjChain G ((M ++ [b]) ++ [a]) := by
-      intro M
-      induction M with
-      | nil => intro _ hba; exact ⟨hba, trivial⟩
-      | cons x t ih =>
-        intro hM hba
-        cases t with
-        | nil => exact ⟨hM.1, hba, trivial⟩
-        | cons y t' => exact ⟨hM.1, ih hM.2 hba⟩
-    exact haux init hrec (by rw [G.symm]; exact h.1)
 
 private lemma mAdjChain_append_cons {V : Type} {G : MGraph V} :
     ∀ (A : List V) (x : V) (B : List V),
@@ -2110,14 +1704,6 @@ private lemma matchWalks_append {k : ℕ} {H : Fin k → Fin k → Bool} :
     have ⟨h1, h2⟩ := matchWalks_append hlen h.2
     exact ⟨⟨h.1, h1⟩, h2⟩
 
-private lemma matchWalks_length {k : ℕ} {H : Fin k → Fin k → Bool} :
-    ∀ {ps : List (Fin k × Fin k)} {Ls : List (List (Fin k))},
-      MatchWalks H ps Ls → Ls.length = ps.length
-  | [], [], _ => rfl
-  | [], _ :: _, h => False.elim h
-  | _ :: _, [], h => False.elim h
-  | (_, _) :: ps, _ :: Ls, h => by simp [matchWalks_length h.2]
-
 private lemma matchWalks_perm {k : ℕ} {H : Fin k → Fin k → Bool} :
     ∀ {ps1 ps2 : List (Fin k × Fin k)}, ps1.Perm ps2 →
       ∀ {Ls1 : List (List (Fin k))}, MatchWalks H ps1 Ls1 →
@@ -2493,14 +2079,14 @@ private lemma gadgetRoutable_of_checks {k d bfuel pfuel : ℕ}
     {verts : List (Fin k)} {allPairs : List (Fin k × Fin k)}
     {witB : List (List (List (Fin k)))}
     {witA : List (Fin k × List (List (Fin k)) × List (List (Fin k)))}
-    (hsym : ∀ a b, H a b = H b a)
-    (hneq : ∀ p ∈ allPairs, p.1 ≠ p.2)
-    (hverts : ∀ a : Fin k, 1 ≤ cap a → a ∈ verts)
-    (hpairs : ∀ a b : Fin k, a.val < b.val → 1 ≤ cap a → 1 ≤ cap b → (a, b) ∈ allPairs)
-    (hbfuel : ∑ a : Fin k, cap a ≤ 2 * bfuel + 1)
-    (hpfuel : ∑ a : Fin k, cap a ≤ d + 2 * pfuel + 1)
+    
+    
+    
+    
+    
+    
     (hB : (checkAllB H allPairs cap [] bfuel witB).isSome = true)
-    (hA : (checkAllA H allPairs pfuel verts cap [] d witA).isSome = true) :
+    (hA : (checkAllA H allPairs pfuel verts cap [] d witA).isSome = true) (hsym : ∀ a b, H a b = H b a := by decide) (hneq : ∀ p ∈ allPairs, p.1 ≠ p.2 := by decide) (hverts : ∀ a : Fin k, 1 ≤ cap a → a ∈ verts := by decide) (hpairs : ∀ a b : Fin k, a.val < b.val → 1 ≤ cap a → 1 ≤ cap b → (a, b) ∈ allPairs := by decide) (hbfuel : ∑ a : Fin k, cap a ≤ 2 * bfuel + 1 := by decide) (hpfuel : ∑ a : Fin k, cap a ≤ d + 2 * pfuel + 1 := by decide) :
     GadgetRoutable H cap d := by
   rw [Option.isSome_iff_exists] at hB hA
   obtain ⟨wsOutB, hB'⟩ := hB
@@ -2605,17 +2191,14 @@ end GadgetSoundness
 
 private lemma gadget1_routable : GadgetRoutable g1Adj g1Cap 5 :=
   gadgetRoutable_of_checks (bfuel := 3) (pfuel := 0)
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     g1_checkB_ok g1_checkA_ok
 
 private lemma gadget2_routable : GadgetRoutable g2Adj g2Cap 6 :=
   gadgetRoutable_of_checks (bfuel := 4) (pfuel := 1)
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     g2_checkB_ok g2_checkA_ok
 
 private lemma gadget3_routable : GadgetRoutable g3Adj g3Cap 6 :=
   gadgetRoutable_of_checks (bfuel := 4) (pfuel := 1)
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     g3_checkB_ok g3_checkA_ok
 
 private lemma g1Adj_symm : ∀ a b : Fin 4, g1Adj a b = g1Adj b a := by decide
@@ -3897,9 +3480,9 @@ private lemma deg_split_set {V : Type} [Fintype V] (G : MGraph V) (X : Finset V)
 
 /-- Reusable contraction validity + strict size drop helper (used in Claim 8 & Claim 10!). -/
 private lemma contract_valid_and_smaller {V : Type} [Fintype V] {d : ℕ} {G : MGraph V} {u : V}
-    (hV : Valid d G u) (X : Finset V) (huX : u ∈ X) (hX2 : 2 ≤ X.card)
-    (hdeg_none : (G.contract X).deg none ≤ 2 * (d - 2) + 1)
-    (hcard_out : d ≤ Fintype.card {q : V // q ∉ X} + 1) :
+    (hV : Valid d G u) (X : Finset V) (huX : u ∈ X)
+    
+    (hcard_out : d ≤ Fintype.card {q : V // q ∉ X} + 1) (hX2 : 2 ≤ X.card := by omega) (hdeg_none : (G.contract X).deg none ≤ 2 * (d - 2) + 1 := by omega) :
     Valid d (G.contract X) none ∧
     Fintype.card (Option {q : V // q ∉ X}) + (G.contract X).edgeSum < Fintype.card V + G.edgeSum := by
   have hcard_opt : Fintype.card (Option {q : V // q ∉ X}) = Fintype.card {q : V // q ∉ X} + 1 :=
@@ -4535,8 +4118,8 @@ private lemma claim8_d6_nbhd3 {V : Type} [Fintype V] {d : ℕ} {G : MGraph V} {u
       · rw [hr3] at htot; omega
     have hcard_out : 5 ≤ Fintype.card {q : V // q ∉ X} + 1 := by
       have := card_subtype_notMem X; omega
-    obtain ⟨hval', hsm'⟩ := contract_valid_and_smaller hV X (Finset.mem_insert_self u _) (by omega)
-      (by omega) hcard_out
+    obtain ⟨hval', hsm'⟩ := contract_valid_and_smaller hV X (Finset.mem_insert_self u _)
+      hcard_out
     have himm' := ih _ (G.contract X) none hsm' hval'
     exact hnot (gadget_replacement_lemma (by omega) G g hg_inj X hX_eq g1Adj g1Adj_symm hH_sub g1Cap hcap_out gadget1_routable himm')
   · -- Case `d = 6`: either `|N(u)| = 3` (done!) or `|N(u)| = 4` (contract `K_5`, apply **Gadget 2**!)
@@ -4681,8 +4264,8 @@ private lemma claim8_d6_nbhd3 {V : Type} [Fintype V] {d : ℕ} {G : MGraph V} {u
         · rw [hr4] at htot; omega
       have hcard_out : 6 ≤ Fintype.card {q : V // q ∉ X} + 1 := by
         have := card_subtype_notMem X; omega
-      obtain ⟨hval', hsm'⟩ := contract_valid_and_smaller hV X (Finset.mem_insert_self u _) (by omega)
-        (by omega) hcard_out
+      obtain ⟨hval', hsm'⟩ := contract_valid_and_smaller hV X (Finset.mem_insert_self u _)
+        hcard_out
       have himm' := ih _ (G.contract X) none hsm' hval'
       exact hnot (gadget_replacement_lemma (by omega) G g hg_inj X hX_eq g2Adj g2Adj_symm hH_sub g2Cap hcap_out gadget2_routable himm')
 
@@ -4702,7 +4285,7 @@ private lemma lift_mult_le_of_ne_ab {V : Type} (G : MGraph V) {v a b x y : V}
   split_ifs <;> omega
 
 private lemma mult_eq_one_and_zero_of_deg_eq_card {V : Type} [Fintype V] (G : MGraph V) (v : V)
-    (S : Finset V) (hsub : ∀ x ∈ S, 1 ≤ G.mult v x) (hdeg : G.deg v = S.card) :
+    (S : Finset V) (hsub : ∀ x ∈ S, 1 ≤ G.mult v x) (hdeg : G.deg v = S.card := by omega) :
     (∀ x ∈ S, G.mult v x = 1) ∧ (∀ x, x ∉ S → G.mult v x = 0) := by
   have hsplit := deg_split_set G S v
   have hS_ge : S.card ≤ ∑ x ∈ S, G.mult v x := by
@@ -5056,7 +4639,7 @@ private lemma claim10_no_bad_pair {V : Type} [Fintype V] {G : MGraph V} {u v1 v2
     · rw [hr4] at htot; omega
   have hcard_out : 6 ≤ Fintype.card {q : V // q ∉ X} + 1 := by
     have := card_subtype_notMem X; omega
-  obtain ⟨hval', hsm'⟩ := contract_valid_and_smaller hV X huX (by omega) (by omega) hcard_out
+  obtain ⟨hval', hsm'⟩ := contract_valid_and_smaller hV X huX hcard_out
   have himm' := ih _ (G.contract X) none hsm' hval'
   exact hnot (gadget_replacement_lemma (by omega) G g hg_inj X rfl g3Adj g3Adj_symm hH_sub g3Cap hcap_out gadget3_routable himm')
 
@@ -5151,8 +4734,7 @@ private lemma claim11_common_nbhd_le2 {V : Type} [Fintype V] {G : MGraph V} {u v
       · exact hc5 v1 hv1m v3 hv3m hv13
       · exact hw1_1
       · exact hw2_1
-      · exact hw3_1)
-    (by
+      · exact hw3_1) (by
       rw [hc3 v1 hv1m]
       rw [Finset.card_insert_of_notMem (by simp [hv2u.symm, hv3u.symm, hw1u.symm, hw2u.symm, hw3u.symm])]
       rw [Finset.card_insert_of_notMem (by simp [hv23, hw1v2.symm, hw2v2.symm, hw3v2.symm])]
@@ -5168,8 +4750,7 @@ private lemma claim11_common_nbhd_le2 {V : Type} [Fintype V] {G : MGraph V} {u v
       · exact hc5 v2 hv2m v3 hv3m hv23
       · exact hw1_2
       · exact hw2_2
-      · exact hw3_2)
-    (by
+      · exact hw3_2) (by
       rw [hc3 v2 hv2m]
       rw [Finset.card_insert_of_notMem (by simp [hv1u.symm, hv3u.symm, hw1u.symm, hw2u.symm, hw3u.symm])]
       rw [Finset.card_insert_of_notMem (by simp [hv13, hw1v1.symm, hw2v1.symm, hw3v1.symm])]
@@ -5185,8 +4766,7 @@ private lemma claim11_common_nbhd_le2 {V : Type} [Fintype V] {G : MGraph V} {u v
       · exact hc5 v3 hv3m v2 hv2m hv23.symm
       · exact hw1_3
       · exact hw2_3
-      · exact hw3_3)
-    (by
+      · exact hw3_3) (by
       rw [hc3 v3 hv3m]
       rw [Finset.card_insert_of_notMem (by simp [hv1u.symm, hv2u.symm, hw1u.symm, hw2u.symm, hw3u.symm])]
       rw [Finset.card_insert_of_notMem (by simp [hv12, hw1v1.symm, hw2v1.symm, hw3v1.symm])]
@@ -5733,7 +5313,7 @@ private lemma claim12_sub2 {V : Type} [Fintype V] {G : MGraph V} {u a b v3 x1 x2
     · exact hbx2
     · exact hbx3
   have hm_bu : G.mult b u = 1 :=
-    (mult_eq_one_and_zero_of_deg_eq_card G b Sb hSb_sub (by omega)).1 u (by simp [Sb])
+    (mult_eq_one_and_zero_of_deg_eq_card G b Sb hSb_sub).1 u (by simp [Sb])
   have hm_ub : G.mult u b = 1 := by rw [G.symm]; exact hm_bu
   have hm_uv3 : G.mult u v3 = 1 := by rw [G.symm]; exact hm_v3u
   -- By Claim (9), `mult u a = 1` as well, so `G` is completely simple and `deg u = 3`!
@@ -5863,7 +5443,7 @@ private lemma claim12_sub2 {V : Type} [Fintype V] {G : MGraph V} {u a b v3 x1 x2
     intro x hxb
     have h0 := (mult_eq_one_and_zero_of_deg_eq_card G4 u {b}
       (fun y hy => by simp only [Finset.mem_singleton] at hy; subst hy; exact hG4_ub)
-      (by simp [hG4_deg_u])).2 x (by simp [hxb])
+       (by simp [hG4_deg_u])).2 x (by simp [hxb])
     exact h0
   have hG4_deg_other : ∀ z, z ≠ u → z ≠ v3 → G4.deg z = G.deg z := by
     intro z hzu hzv3
@@ -6153,7 +5733,7 @@ private lemma claim12_nbhd_le5 {V : Type} [Fintype V] {G : MGraph V} {u v1 v2 v3
   obtain ⟨hw3_m, hw3u, hw3v1, hw3v2, hw3v3⟩ := hw_info w3 (by simp)
   have hm_v3_eq1 : ∀ x ∈ G.nbhd v3, G.mult v3 x = 1 :=
     (mult_eq_one_and_zero_of_deg_eq_card G v3 (G.nbhd v3)
-      (fun x hx => MGraph.mem_nbhd.mp hx) (by omega)).1
+      (fun x hx => MGraph.mem_nbhd.mp hx)).1
   have hm_v3u : G.mult v3 u = 1 := hm_v3_eq1 u (hsub_tri (by simp))
   have hm_v3v1 : G.mult v3 v1 = 1 := hm_v3_eq1 v1 (hsub_tri (by simp))
   have hm_v3v2 : G.mult v3 v2 = 1 := hm_v3_eq1 v2 (hsub_tri (by simp))
@@ -6381,69 +5961,9 @@ private lemma theorem4 {d : ℕ} :
     exact contradiction_of_star_lift hV ih hnot (by omega)
       (fun v hv => (hout_le2 v hv).2) (by dsimp only [Nu, Ncu, Out] at hsum_out6; omega) hcard_rem
 
-/-- Main theorem inside the namespace: chromatic number `≥ t` (`3 ≤ t ≤ 7`) forces `K_t`-immersion. -/
-protected theorem main_H1 : OMA.R_opg_coloring_and_immersion_R1.H1 := by
-  intro t ht3 ht7 V _ G hχ
-  obtain ⟨S, hSne, hSmin⟩ := exists_min_deg_of_chromatic G t (by omega) hχ
-  apply immersesComplete_of_induce (S := (S : Set V))
-  let W := {x : V // x ∈ (S : Set V)}
-  let H : SimpleGraph W := G.induce (S : Set V)
-  have hneW : Nonempty W := by
-    obtain ⟨v0, hv0⟩ := hSne
-    exact ⟨⟨v0, hv0⟩⟩
-  have hminW : ∀ v : W, t - 1 ≤ (Finset.univ.filter (H.Adj v)).card := by
-    intro v
-    have hcard_eq : (Finset.univ.filter (H.Adj v)).card = (S.filter (G.Adj v.1)).card := by
-      apply Finset.card_bij (fun (w : W) _ => w.1)
-      · intro w hw
-        rw [Finset.mem_filter] at hw ⊢
-        exact ⟨w.2, hw.2⟩
-      · intro w1 _ w2 _ h
-        exact Subtype.ext h
-      · intro y hy
-        rw [Finset.mem_filter] at hy
-        exact ⟨⟨y, hy.1⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hy.2⟩, rfl⟩
-    rw [hcard_eq]
-    exact hSmin v.1 v.2
-  by_cases ht_eq3 : t = 3
-  · subst ht_eq3
-    exact immerses_three_of_min_deg H hneW hminW
-  · let d := t - 1
-    have hd_ge : 3 ≤ d := by omega
-    have hd_le : d ≤ 6 := by omega
-    have ht_eq : t = d + 1 := by omega
-    rw [ht_eq]
-    apply immersesComplete_of_MImmerses
-    obtain ⟨u0⟩ := hneW
-    have hcardW : d ≤ Fintype.card W := by
-      have hdeg0 := hminW u0
-      have hle := Finset.card_le_card (Finset.subset_univ (Finset.univ.filter (H.Adj u0)))
-      rw [Finset.card_univ] at hle
-      omega
-    have hvalid : Valid d (MGraph.ofSimple H) u0 := by
-      refine ⟨hd_ge, hd_le, hcardW, ?_, ?_, ?_⟩
-      · intro v _
-        have hdeg_eq : (MGraph.ofSimple H).deg v = (Finset.univ.filter (H.Adj v)).card := by
-          unfold MGraph.deg MGraph.ofSimple
-          simp only [Finset.sum_boole, Nat.cast_id]
-          rfl
-        rw [hdeg_eq]
-        exact hminW v
-      · intro x y _ _
-        dsimp only [MGraph.ofSimple]; split_ifs <;> omega
-      · have hemp : (MGraph.ofSimple H).parClasses u0 = ∅ := by
-          ext x
-          simp only [MGraph.mem_parClasses, Finset.notMem_empty, iff_false]
-          dsimp only [MGraph.ofSimple]; split_ifs <;> omega
-        rw [hemp, Finset.card_empty]; omega
-    exact theorem4 (Fintype.card W + (MGraph.ofSimple H).edgeSum) W (MGraph.ofSimple H) u0 rfl hvalid
-
 end Theorem4
 
 end OMA.P_opg_coloring_and_immersion_H1
-
-theorem oma_step_opg_coloring_and_immersion_R1_H1 : OMA.R_opg_coloring_and_immersion_R1.H1 :=
-  OMA.P_opg_coloring_and_immersion_H1.main_H1
 
 namespace OMA.P_opg_coloring_and_immersion_H1
 

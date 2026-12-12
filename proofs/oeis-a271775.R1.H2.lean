@@ -1,21 +1,19 @@
 import OMAReductions.R_oeis_a271775_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 -- Step oeis-a271775.R1.H2 of reduction oeis-a271775.R1.
 -- The body below is the ACCEPTED root proof proofs/oeis-a271775.lean vendored verbatim, except: line 1 is the
 -- reduction import (the root imported OMAStatements.S_oeis_a271775) and its final theorem is renamed
 -- (OMA.solution -> oma_root_main_oeis_a271775); all credit for that proof goes to its author(s).
 -- The step is derived from the root theorem in the tail after it.
--- Assembled by @poyih (Claude Code, claude-opus-5-5).
-
 
 /-!
 # Positivity of Zhi-Wei Sun's A271775
 
 Every natural number is x²+y²+z²+w² with y≤x, z≤y, z≤w, and square difference x-y.
-Credit: @PianothShaveck. Problem by Zhi-Wei Sun. OMA statement by
-@Interne52105110. The formal three-square theorem below is from @R0kett's
-proof of Erdos1107.erdos_1107.variants.two.R2.H1, building on @amurthy04
-and @JamesSlash. The finite-prefix reduction R1 is by @gblacher2 (PR #120703).
 Our proof establishes the original statement for all n.
 
 For odd n, rotate a three-square representation of 2n-d^4 using integral
@@ -29,10 +27,7 @@ checks the exact finite complement. All computations are reduced by the kernel.
 -- Removed the reduction import and the OMA.solution wrapper. See README.md and LICENSE.
 
 -- Step Erdos1107.erdos_1107.variants.two.R2.H1: Legendre's three-square theorem (sufficiency).
--- Credit: @R0kett (Antigravity Neon 5-Agent Team).
 -- Reuses Ankeny's squarefree three-square core (via Dirichlet and Minkowski) from the merged
--- community proof proofs/OeisA241898.conjecture_2.lean by @amurthy04 (PR 1166) and
--- proofs/oeis-a377224.R1.H1.lean by @JamesSlash, adding the strong-induction 4^a reduction
 -- and n = 0 case for all natural numbers not of the form 4^a * (8*b + 7).
 
 open MeasureTheory
@@ -61,8 +56,6 @@ theorem three_squares_of_squarefree
     rw [← hsm, Nat.mul_mod, hs8]; simp
   obtain ⟨x, y, z, hxyz⟩ := T m hm (by omega)
   exact ⟨s * x, s * y, s * z, by rw [← hsm, ← hxyz]; ring⟩
-
-
 
 lemma dvd_of_dvd_sq_add (p : ℕ) [Fact p.Prime] (hp : p % 4 = 3) (m R : ℤ)
     (hmR : (p : ℤ) ∣ m - R ^ 2) (hpm : ¬ (p : ℤ) ∣ m) (e y : ℤ)
@@ -191,8 +184,6 @@ lemma form_is_two_squares (m Q : ℕ) (hQ0 : 0 < Q) (hm : Squarefree m) (hQm : m
   have hev := even_padicValNat_sq_add p hp4 m R hmR hpm (Q * G) e y (by push_cast; exact h2)
   rw [padicValNat.mul hQ0.ne' hG0, padicValNat.eq_zero_of_not_dvd (hQ p hpp hp4), zero_add] at hev
   exact hev
-
-
 
 lemma mink (m Q : ℕ) (b : ℤ) (hm0 : 0 < m) (hQ0 : 0 < Q) :
     ∃ x y z : ℤ, ¬(x = 0 ∧ y = 0 ∧ z = 0) ∧
@@ -568,8 +559,6 @@ theorem three_squares_squarefree (m : ℕ) (hm : Squarefree m)
   · obtain ⟨Q, b, c, hQ0, hQm, hQ, hb⟩ := exists_aux_three m h
     exact three_squares_core m Q b c hm0 hQ0 hm hQm hQ hb
 
-
-
 /-- Full sufficiency of Legendre's three-square theorem for all `n : ℕ`. -/
 theorem legendre_three_squares :
     ∀ n : ℕ, (∀ a b : ℕ, n ≠ 4 ^ a * (8 * b + 7)) → S3 n := by
@@ -648,7 +637,7 @@ private theorem good_double {m : ℕ}
       conv_rhs => rw [show b+c = (b-c)+2*c by omega]
       ring
 
-private theorem not_exception {n : ℕ} (h4 : n % 4 ≠ 0) (h8 : n % 8 ≠ 7) :
+private theorem not_exception {n : ℕ} (h4 : n % 4 ≠ 0 := by omega) (h8 : n % 8 ≠ 7 := by omega) :
     ∀ j u : ℕ, n ≠ 4 ^ j * (8*u+7) := by
   intro j u heq
   cases j with
@@ -685,7 +674,7 @@ private theorem positive_residue6 {a b c u : ℕ} (h : a^2 + b^2 + c^2 = 8*u+6) 
 private theorem good_exception_even_base (legendre : ThreeSquaresSuffices) (u : ℕ) :
     Good (2 * (8*u+7)) := by
   obtain ⟨a, b, c, hsum, hcb, hba⟩ :=
-    ordered_three (legendre (32*u+27) (not_exception (by omega) (by omega)))
+    ordered_three (legendre (32*u+27) (not_exception))
   obtain ⟨ha, hb, hc⟩ := order_residue3 hsum
   let x := (a+1)/2
   let y := (a-1)/2
@@ -707,7 +696,7 @@ private theorem good_exception_even_base (legendre : ThreeSquaresSuffices) (u : 
 private theorem good_exception_odd_base (legendre : ThreeSquaresSuffices) (u : ℕ) :
     Good (2 * (4 * (8*u+7))) := by
   obtain ⟨a, b, c, hsum, hcb, hba⟩ :=
-    ordered_three (legendre (8*u+6) (not_exception (by omega) (by omega)))
+    ordered_three (legendre (8*u+6) (not_exception))
   have hc := positive_residue6 hsum
   let y := a-1
   let z := b-c
@@ -759,7 +748,6 @@ def GoodWithGap (n d : ℕ) : Prop :=
 theorem GoodWithGap.good {n d : ℕ} (h : GoodWithGap n d) (hd : IsSquare d) : Good n := by
   obtain ⟨x, y, z, w, hn, hyx, hzy, hzw, hgap⟩ := h
   exact ⟨x, y, z, w, hn, hyx, hzy, hzw, hgap ▸ hd⟩
-
 
 end A271775
 
@@ -833,7 +821,6 @@ theorem parity_order {L d : ℕ} (hL : (L%4+d%2)%4 = 2)
   · rcases le_total b a with hba | hab
     · exact ⟨c, a, b, by linarith only [hs], h1, h2, hba⟩
     · exact ⟨c, b, a, by linarith only [hs], h1, h2.symm, hab⟩
-
 
 end A271775
 
@@ -962,7 +949,6 @@ theorem good_odd_of_residual (modular : ModularGeometry) (scaled : ScaledGeometr
     (goodWithGap_of_residual_dvd_81 scaled hn hsize)
   exact hg.good ⟨d, by ring⟩
 
-
 end A271775
 
 namespace A271775
@@ -993,14 +979,11 @@ def gap81 (r : ℕ) : ℕ := (residueGaps81).getD r 0
 def chosenGap (n : ℕ) : ℕ :=
   if n % 3 = 2 then gap81 (n % 81) else gap231 (n % 231)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
 private theorem table231 :
     ∀ r : Fin 231, r.val % 3 ≠ 2 →
       gap231 r.val ≤ 57 ∧ ModularTest (residue231 r.val (gap231 r.val)) := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
 private theorem table81 :
     ∀ r : Fin 81, r.val % 3 = 2 →
       gap81 r.val ≤ 40 ∧ (gap81 r.val)^4 % 81 = (2*r.val) % 81 := by
@@ -1026,23 +1009,14 @@ private theorem residue231_eq {n d : ℕ} (h : d^4 ≤ 2*n) :
   change (2*n-d^4)%231 = (2*r+231-v)%231
   omega
 
-private theorem splitAt_of_residue {M R p : ℕ} (hp : p ∣ 231) (he : M%231 = R)
-    (h : SplitAt p R) : SplitAt p M := by
+private theorem splitAt_of_residue {M R p : ℕ} (he : M%231 = R)
+    (h : SplitAt p R) (hp : p ∣ 231 := by decide) : SplitAt p M := by
   obtain ⟨r, hr, hz⟩ := h
   have he' : M%p = R%p := by
     rw [← Nat.mod_mod_of_dvd M hp, he]
   refine ⟨r, hr, ?_⟩
   rw [Nat.add_mod _ M, he', ← Nat.add_mod]
   exact hz
-
-theorem chosenGap_le (n : ℕ) : chosenGap n ≤ 57 := by
-  by_cases h : n%3 = 2
-  · have h' : (n%81)%3 = 2 := by omega
-    simp only [chosenGap, if_pos h]
-    exact (table81 ⟨n%81, Nat.mod_lt _ (by decide)⟩ h').1.trans (by decide : 40 ≤ 57)
-  · have h' : (n%231)%3 ≠ 2 := by omega
-    exact (by simpa only [chosenGap, if_neg h] using
-      (table231 ⟨n%231, Nat.mod_lt _ (by decide)⟩ h').1)
 
 theorem chosenGap_test {n : ℕ} (hn : 38*(chosenGap n)^4 ≤ n) :
     ModularTest (2*n-(chosenGap n)^4) ∨ 81 ∣ 2*n-(chosenGap n)^4 := by
@@ -1061,17 +1035,12 @@ theorem chosenGap_test {n : ℕ} (hn : 38*(chosenGap n)^4 ≤ n) :
     obtain ⟨h3,h7,h11⟩ := (table231 ⟨n%231, Nat.mod_lt _ (by decide)⟩ h').2
     have he := residue231_eq hb
     rw [chosenGap, if_neg h] at he ⊢
-    exact Or.inl ⟨splitAt_of_residue (by decide) he h3, splitAt_of_residue (by decide) he h7,
-      splitAt_of_residue (by decide) he h11⟩
+    exact Or.inl ⟨splitAt_of_residue he h3, splitAt_of_residue he h7,
+      splitAt_of_residue he h11⟩
 
 /-- The precise finite complement of the two gap constructions. -/
 def SmallOddCertificate : Prop :=
   ∀ n : ℕ, Odd n → n < 38 * (chosenGap n)^4 → Good n
-
-theorem cutoff (n : ℕ) : 38*(chosenGap n)^4 ≤ 401128038 := by
-  calc
-    _ ≤ 38 * 57^4 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (chosenGap_le n) _)
-    _ = _ := by decide
 
 theorem good_of_certificates (modular : ModularGeometry) (scaled : ScaledGeometry)
     (small : SmallOddCertificate) (n : ℕ) : Good n := by
@@ -1080,7 +1049,6 @@ theorem good_of_certificates (modular : ModularGeometry) (scaled : ScaledGeometr
   · by_cases h : 38 * (chosenGap n)^4 ≤ n
     · exact good_odd_of_residual modular scaled ho h (chosenGap_test h)
     · exact small n ho (Nat.lt_of_not_ge h)
-
 
 end A271775
 
@@ -1319,8 +1287,6 @@ end A271775.Geometry
 
 namespace A271775.Geometry
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 def matrices : List Mat := [
   ((7,-224,-56),(224,-7,56),(56,56,-217)),
   ((7,-224,56),(224,-7,-56),(56,56,217)),
@@ -1444,8 +1410,6 @@ def matrices : List Mat := [
   ((217,56,-56),(56,7,224),(56,-224,-7)),
   ((231,0,0),(0,231,0),(0,0,231))]
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 def angles : List (Tri × Nat) := [
   (((2,0,0),(2,1,0),(2,1,1)),1329227995784915872903807060280344576),
   (((4,4,0),(4,4,1),(4,3,0)),1329065711983843706055686099814318336),
@@ -1484,8 +1448,6 @@ def angles : List (Tri × Nat) := [
   (((0,4,2),(1,4,3),(1,4,2)),79702066162715004681003863064),
   (((1,4,2),(1,4,3),(2,4,3)),203099537875450080136399128)]
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 def free9 : List (Tri × Mat) := [
   (((1,0,0),(1,1,0),(1,1,1)),((-7,-4,-4),(-4,-1,8),(-4,8,-1))),
   (((0,2,0),(1,2,0),(1,2,1)),((-1,-8,-4),(-8,-1,4),(-4,4,-7))),
@@ -1494,16 +1456,10 @@ def free9 : List (Tri × Mat) := [
   (((2,2,1),(1,2,1),(1,2,0)),((-7,-4,-4),(-4,-1,8),(-4,8,-1))),
   (((0,1,0),(0,1,1),(1,1,1)),((-1,-8,-4),(-8,-1,4),(-4,4,-7)))]
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem all_regular : matrices.all (fun m => decide (regular 231 m)) = true := by decide +kernel
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem all_free : free9.all (fun tm => decide (regular 9 tm.2 ∧ covers 9 tm.2 tm.1)) = true := by decide +kernel
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 def classes3 : List Nat := [
   1526438292556374514081706951898273781,
   1780903300944306197819285635874678770,
@@ -1512,8 +1468,6 @@ def classes3 : List Nat := [
   2211811339248355746181589432240152573,
   2466276347636287429919168116216557562]
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 def classes7 : List Nat := [
   1995008370926930107293829358248002575,
   2000200673008069600716595623536771343,
@@ -1544,8 +1498,6 @@ def classes7 : List Nat := [
   2433801507685623212874879448664018991,
   2516961923522364303749006267641270831]
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 def classes11 : List Nat := [
   1407112526025812975414827990592520208,
   1407112565330409223301830445942177792,
@@ -1618,8 +1570,6 @@ private def common11 : Nat := 1407112466293921590428844498901532672
 
 private theorem common11_eq : common11 = commonMask classes11 := by decide +kernel
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem all_dirs : angles.all (fun tm => dirOK matrices 231 tm.1 tm.2) = true := by decide +kernel
 end A271775.Geometry
 
@@ -1726,8 +1676,6 @@ private theorem local_of_projective {p : ℕ} [Fact p.Prime] {classes : List ℕ
       h₁ (f ((v.1 : ZMod p)⁻¹ * (v.2.1 : ZMod p)))
         (f ((v.1 : ZMod p)⁻¹ * (v.2.2 : ZMod p)))
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem local3 (v : Vec) (hs : splitAt 3 (norm v) = true) :
     localBits matrices 3 (red 3 v) ∈ classes3 := by
   let : Fact (Nat.Prime 3) := ⟨by decide⟩
@@ -1738,8 +1686,6 @@ theorem local3 (v : Vec) (hs : splitAt 3 (norm v) = true) :
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem local7 (v : Vec) (hs : splitAt 7 (norm v) = true) :
     localBits matrices 7 (red 7 v) ∈ classes7 := by
   let : Fact (Nat.Prime 7) := ⟨by decide⟩
@@ -1750,8 +1696,6 @@ theorem local7 (v : Vec) (hs : splitAt 7 (norm v) = true) :
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem local11 (v : Vec) (hs : splitAt 11 (norm v) = true) :
     localBits matrices 11 (red 11 v) ∈ classes11 := by
   let : Fact (Nat.Prime 11) := ⟨by decide⟩
@@ -1765,97 +1709,39 @@ theorem local11 (v : Vec) (hs : splitAt 11 (norm v) = true) :
 end A271775.Geometry
 
 namespace A271775.Geometry
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross0 : cross classes3 classes7 classes11 common11 252201579132747776 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross1 : cross classes3 classes7 classes11 common11 7969209665401568112739 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross2 : cross classes3 classes7 classes11 common11 7969209665402071429219 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross3 : cross classes3 classes7 classes11 common11 159084937117231792005155 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross4 : cross classes3 classes7 classes11 common11 164721161196903293618553880 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross5 : cross classes3 classes7 classes11 common11 203099537875450080136399128 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross6 : cross classes3 classes7 classes11 common11 203099537875590817616365848 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross7 : cross classes3 classes7 classes11 common11 203099538452051569919789080 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross8 : cross classes3 classes7 classes11 common11 222442350989284131752378368 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross9 : cross classes3 classes7 classes11 common11 783467753295811300892477704 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross10 : cross classes3 classes7 classes11 common11 9903546582662828722212839587 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross11 : cross classes3 classes7 classes11 common11 9903846497033739061171102753 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross12 : cross classes3 classes7 classes11 common11 79702066162715004681003863064 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross13 : cross classes3 classes7 classes11 common11 99509106823560639537542728720 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross14 : cross classes3 classes7 classes11 common11 41873118962620658943966004422115433 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross15 : cross classes3 classes7 classes11 common11 41873435875270718302656063028068449 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross16 : cross classes3 classes7 classes11 common11 42349800154156732682465453822574639 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross17 : cross classes3 classes7 classes11 common11 42349800154808419256538256002646571 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross18 : cross classes3 classes7 classes11 common11 42349800157367941893063939327541803 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross19 : cross classes3 classes7 classes11 common11 52085322101597879232212803476521773 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross20 : cross classes3 classes7 classes11 common11 52085641490109127695731383578792032 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross21 : cross classes3 classes7 classes11 common11 52409840655237416493064489506177385 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross22 : cross classes3 classes7 classes11 common11 52735626861932814864758653738549768 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross23 : cross classes3 classes7 classes11 common11 54681789919376541509996631743270944 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross24 : cross classes3 classes7 classes11 common11 743472616975269496061340097220706403 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross25 : cross classes3 classes7 classes11 common11 1329065711983843706055686099814318336 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem cross26 : cross classes3 classes7 classes11 common11 1329227995784915872903807060280344576 = true := by decide +kernel
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem all_cross : angles.all (fun tm => cross classes3 classes7 classes11 common11 tm.2) = true := by
   simp only [angles,List.all_cons,List.all_nil,cross0,cross1,cross2,cross3,cross4,cross5,cross6,cross7,cross8,cross9,cross10,cross11,cross12,cross13,cross14,cross15,cross16,cross17,cross18,cross19,cross20,cross21,cross22,cross23,cross24,cross25,cross26,Bool.and_self]
 end A271775.Geometry
 
 namespace A271775.Geometry
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem cone_angles (a b c : ℤ) (ha : 0 ≤ a) (hc : 0 ≤ c) (hcb : c ≤ b) :
     ∃ tm ∈ angles, Cone tm.1 (a,b,c) := by
   by_cases hab : b ≤ a
@@ -2002,8 +1888,6 @@ theorem cone_angles (a b c : ℤ) (ha : 0 ≤ a) (hc : 0 ≤ c) (hcb : c ≤ b) 
       refine ⟨(((1,4,2),(1,4,3),(2,4,3)),203099537875450080136399128), by exact List.mem_of_getElem? (i := 35) rfl, ((3)*b+(-4)*c),((-4)*a+(-1)*b+(4)*c),((4)*a+(-1)*b), 4, by omega, by omega, by omega, by decide, ?_⟩
       ext <;> dsimp [scale,mix] <;> ring
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 theorem cone_free9 (a b c : ℤ) (ha : 0 ≤ a) (hc : 0 ≤ c) (hcb : c ≤ b) :
     ∃ tm ∈ free9, Cone tm.1 (a,b,c) := by
   by_cases hab : b ≤ a
@@ -2187,10 +2071,7 @@ theorem A271775.scaledGeometry : A271775.ScaledGeometry :=
   Geometry.scaled_of_selection Geometry.select9
 
 namespace A271775Prefix
-
-def Good (n : ℕ) : Prop :=
-  ∃ x y z w : ℕ,
-    n = x^2 + y^2 + z^2 + w^2 ∧ y ≤ x ∧ z ≤ y ∧ z ≤ w ∧ IsSquare (x - y)
+export A271775 (Good)
 
 def force {α : Type} (f : ℕ → α) (v : ℕ) : α :=
   match v with
@@ -2266,7 +2147,7 @@ theorem pairRow_sound {evenBits oddBits z : ℕ}
     have hw' := sq_mod_two w
     exact ⟨z, w, le_rfl, by omega⟩
 
-theorem pair_le {m n b : ℕ} (hmn : m ≤ n) (h : PairSound m b) : PairSound n b := by
+theorem pair_le {m n b : ℕ} (h : PairSound m b) (hmn : m ≤ n := by assumption) : PairSound n b := by
   intro i hi
   obtain ⟨z,w,hz,hw⟩ := h i hi
   exact ⟨z,w,hz.trans hmn,hw⟩
@@ -2291,7 +2172,7 @@ theorem pairLoop_sound {evenBits oddBits : ℕ}
   | succ k ih =>
     rw [pairLoop, force_eq]
     apply ih _ _ (by omega)
-    exact pair_or hb (pair_le (by omega) (pairRow_sound he ho))
+    exact pair_or hb (pair_le (pairRow_sound he ho) (by omega))
 
 def pairs (evenBits oddBits maxZ : ℕ) : ℕ := pairLoop evenBits oddBits (maxZ+1) 0 0
 
@@ -2352,9 +2233,9 @@ theorem coverLoop_sound {evenBits oddBits full : ℕ}
     rw [coverLoop, force_eq, force_eq]
     have hnext : PairSound y (if 1000 ≤ y then full else b ||| pairRow evenBits oddBits y) := by
       split
-      · exact pair_le (by assumption) hfull
+      · exact pair_le hfull
       · exact pair_or hb (pairRow_sound he ho)
-    apply ih _ _ _ (pair_le (Nat.le_succ y) hnext)
+    apply ih _ _ _ (pair_le hnext (Nat.le_succ y))
     apply cover_or hg
     intro i hi
     rw [Nat.testBit_and, Bool.and_eq_true] at hi
@@ -2381,13 +2262,14 @@ theorem band_sound {evenBits oddBits full : ℕ}
   simp only [band, force_eq]
   apply coverLoop_sound he ho hfull
   · split
-    · exact pair_le (by assumption) hfull
+    · exact pair_le hfull
     · exact pairs_sound he ho _
   · simp [CoverSound]
 
 end A271775Prefix
 
 namespace A271775Prefix
+export A271775 (Good)
 
 structure Progression where
   step : ℕ
@@ -2479,11 +2361,9 @@ theorem Progression.mask_complete {r : Progression} (hv : r.Valid) {lo width i :
   obtain ⟨he,hstop⟩ := hc
   have hstep : 0 < r.step := by omega
   have hoff : r.offset lo = i%r.step := by
-    rcases hm with hs | hs
-    · simp [Progression.offset, hs] at he hr ⊢
-      omega
-    · simp [Progression.offset, hs] at he hr ⊢
-      omega
+    rcases hm with hs | hs <;> (
+      simp [Progression.offset, hs] at he hr ⊢
+      omega)
   have hf : r.offset lo ≤ i := hoff ▸ Nat.mod_le _ _
   have hi' : i < min width (r.stop-lo) := by omega
   have hlt : r.offset lo < min width (r.stop-lo) := by omega
@@ -2533,6 +2413,7 @@ theorem targetLoop_complete (rs : List Progression) (hv : ∀ r ∈ rs, r.Valid)
 end A271775Prefix
 
 namespace A271775Prefix
+export A271775 (Good)
 
 structure Witness where
   index : ℕ
@@ -2610,9 +2491,9 @@ private def fullPattern (lo width step : ℕ) (rows : List Progression) : ℕ :=
   (targetLoop lo step (fullRows lo width step rows) 0) % (1 <<< step)
 
 private theorem fullPattern_complete (rows : List Progression) (hv : ∀ r ∈ rows, r.Valid)
-    {lo width step i : ℕ} (hs : 0 < step) (hi : i < width) {r : Progression}
+    {lo width step i : ℕ} (hi : i < width) {r : Progression}
     (hr : r ∈ rows) (hst : r.step = step) (hrange : lo + width ≤ r.stop)
-    (hc : r.Contains (lo+i)) :
+    (hc : r.Contains (lo+i)) (hs : 0 < step := by decide) :
     (repeatPattern step (width / step + 1) (fullPattern lo width step rows)).testBit i = true := by
   have hm := Nat.mod_lt i hs
   have htarget : Target (fullRows lo width step rows) (lo+i%step) := by
@@ -2647,8 +2528,8 @@ private theorem fastTarget_complete (rows : List Progression) (hv : ∀ r ∈ ro
     lowMask, Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow_sub_one, hi, decide_true, and_true]
   by_cases hs : lo + width ≤ r.stop
   · rcases (hv r hr).1 with h | h
-    · exact Or.inl (Or.inl (fullPattern_complete rows hv (by decide) hi hr h hs hc))
-    · exact Or.inl (Or.inr (fullPattern_complete rows hv (by decide) hi hr h hs hc))
+    · exact Or.inl (Or.inl (fullPattern_complete rows hv hi hr h hs hc))
+    · exact Or.inl (Or.inr (fullPattern_complete rows hv hi hr h hs hc))
   · apply Or.inr
     exact targetLoop_complete _ (fun s h => hv s (List.mem_filter.mp h).1) _ _ _ _ hi
       ⟨r, List.mem_filter.mpr ⟨hr, by simpa using Nat.lt_of_not_ge hs⟩, hc⟩
@@ -2706,7 +2587,7 @@ theorem selectedCover_sound {full : ℕ} (hf : PairSound 1000 full)
     rw [selectedCover, force_eq]
     apply ih
     split
-    · exact cover_or hg (aligned_sound (pair_le (by assumption) hf))
+    · exact cover_or hg (aligned_sound (pair_le hf))
     · exact hg
 
 def width : ℕ := 1048576
@@ -3201,8 +3082,6 @@ def ranges : List Progression := [
   ⟨231, 78, 0⟩, ⟨231, 57, 0⟩, ⟨231, 51, 0⟩, ⟨231, 48, 0⟩,
   ⟨231, 15, 0⟩]
 
-set_option maxRecDepth 32000 in
-set_option maxHeartbeats 0 in
 private theorem ranges_include : ∀ r ∈ computedRanges, r ∈ ranges := by
   have h : computedRanges.all (fun r => decide (r ∈ ranges)) = true := by
     decide +kernel
@@ -3230,8 +3109,6 @@ theorem ranges_valid : ∀ r ∈ ranges, r.Valid := by
   intro r hr
   exact of_decide_eq_true (List.all_eq_true.mp h r hr)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32000 in
 private theorem ranges_sorted :
     ranges.Pairwise (fun a b : Progression => b.stop ≤ a.stop) := by
   decide +kernel
@@ -3263,8 +3140,6 @@ private theorem target_active {lo i : ℕ} (hlo : lo ≤ i) (h : Target ranges i
   obtain ⟨r, hr, hc⟩ := h
   exact ⟨r, active_mem lo ranges_sorted hr (hlo.trans_lt hc.2), hc⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32000 in
 theorem exceptions_valid : ∀ v ∈ exceptions, v.check = true := by
   have h : exceptions.all (fun v => v.check) = true := by decide +kernel
   exact List.all_eq_true.mp h
@@ -3330,15 +3205,11 @@ private theorem pairWindowLoop_sound {evenBits oddBits : ℕ}
       obtain ⟨z', w, hz, hw⟩ := pairRow_sound (z := z) he ho (lo+i) hi.1
       exact ⟨z', w, hz.trans (by omega), hw⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem lowerPairMask_eq :
     fullPairMask &&& lowMask 250000 =
       pairWindowLoop squaresEven squaresOdd 0 250000 1000 0 0 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem upperPairMask_eq :
     fullPairMask >>> 250000 =
       pairWindowLoop squaresEven squaresOdd 250000 250000 1000 0 0 := by
@@ -3367,7 +3238,7 @@ private def checkLowBand (lo span : ℕ) : Bool :=
   force (fun e => force (fun o => force (fun full =>
     checkedBand e o full (activeRanges lo) exceptions lo span) fullPairMask) squaresOdd) squaresEven
 
-private theorem lowBand_of_check (lo span : ℕ) (h : checkLowBand lo span = true) :
+private theorem lowBand_of_check (lo span : ℕ) (h : checkLowBand lo span = true := by decide +kernel) :
     Checked lo (lo + span) := by
   unfold checkLowBand at h
   simp only [force_eq] at h
@@ -3383,7 +3254,7 @@ private def checkedSelection (lo : ℕ) (ys : List ℕ) : Bool :=
     fullPairMask
 
 private theorem selected_of_check (lo : ℕ) (ys : List ℕ)
-    (h : checkedSelection lo ys = true) : Checked lo (lo + width) := by
+    (h : checkedSelection lo ys = true := by decide +kernel) : Checked lo (lo + width) := by
   unfold checkedSelection at h
   rw [force_eq] at h
   intro i hlo hhi ht
@@ -3407,22 +3278,16 @@ end A271775Prefix
 
 namespace A271775Prefix.Data
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified0 : Checked 0 1048576 :=
   join_checked
-    (lowBand_of_check 0 524288 (by decide +kernel))
-    (lowBand_of_check 524288 524288 (by decide +kernel))
+    (lowBand_of_check 0 524288)
+    (lowBand_of_check 524288 524288)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified1 : Checked 1048576 2097152 :=
   join_checked
-    (lowBand_of_check 1048576 524288 (by decide +kernel))
-    (lowBand_of_check 1572864 524288 (by decide +kernel))
+    (lowBand_of_check 1048576 524288)
+    (lowBand_of_check 1572864 524288)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified2 : Checked 2097152 3145728 :=
   selected_of_check 2097152 [1283, 1353, 1356, 1364, 1367, 1368, 1379, 1413, 1414, 1418, 1419, 1425,
       1428, 1431, 1434, 1440, 1441, 1442, 1443, 1444, 1445, 1446, 1447, 1449,
@@ -3431,10 +3296,8 @@ private theorem verified2 : Checked 2097152 3145728 :=
       1584, 1587, 1594, 1595, 1603, 1610, 1611, 1614, 1616, 1617, 1620, 1621,
       1624, 1625, 1626, 1629, 1630, 1631, 1632, 1635, 1638, 1640, 1641, 1642,
       1644, 1645, 1653, 1656, 1659, 1660, 1661, 1665, 1673, 1689, 1692, 1694,
-      1697, 1701, 1734] (by decide +kernel)
+      1697, 1701, 1734]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified3 : Checked 3145728 4194304 :=
   selected_of_check 3145728 [1632, 1683, 1689, 1694, 1698, 1722, 1738, 1741, 1743, 1746, 1749, 1750,
       1752, 1757, 1761, 1762, 1763, 1764, 1767, 1768, 1770, 1771, 1772, 1773,
@@ -3443,10 +3306,8 @@ private theorem verified3 : Checked 3145728 4194304 :=
       1872, 1887, 1890, 1897, 1899, 1904, 1907, 1908, 1911, 1914, 1917, 1920,
       1923, 1925, 1926, 1928, 1929, 1931, 1932, 1933, 1935, 1936, 1938, 1939,
       1941, 1944, 1946, 1947, 1948, 1953, 1956, 1958, 1959, 1967, 1982, 1988,
-      1991, 1992, 1997, 2028] (by decide +kernel)
+      1991, 1992, 1997, 2028]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified4 : Checked 4194304 5242880 :=
   selected_of_check 4194304 [1953, 1963, 1977, 2002, 2006, 2010, 2014, 2016, 2019, 2023, 2025, 2028,
       2030, 2031, 2034, 2035, 2037, 2040, 2043, 2044, 2045, 2046, 2047, 2048,
@@ -3455,10 +3316,8 @@ private theorem verified4 : Checked 4194304 5242880 :=
       2137, 2145, 2151, 2156, 2163, 2166, 2167, 2169, 2170, 2172, 2174, 2175,
       2176, 2177, 2178, 2181, 2184, 2185, 2186, 2187, 2188, 2190, 2191, 2192,
       2194, 2196, 2197, 2199, 2200, 2202, 2203, 2205, 2211, 2212, 2217, 2221,
-      2232, 2235, 2237, 2258] (by decide +kernel)
+      2232, 2235, 2237, 2258]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified5 : Checked 5242880 6291456 :=
   selected_of_check 5242880 [2203, 2216, 2219, 2229, 2230, 2238, 2253, 2262, 2265, 2268, 2274, 2275,
       2277, 2278, 2280, 2281, 2282, 2283, 2285, 2286, 2287, 2288, 2289, 2290,
@@ -3467,10 +3326,8 @@ private theorem verified5 : Checked 5242880 6291456 :=
       2382, 2384, 2387, 2391, 2392, 2394, 2397, 2398, 2400, 2401, 2402, 2403,
       2405, 2406, 2408, 2409, 2411, 2412, 2413, 2415, 2416, 2418, 2419, 2421,
       2422, 2424, 2427, 2430, 2431, 2432, 2433, 2436, 2439, 2442, 2445, 2448,
-      2450, 2453] (by decide +kernel)
+      2450, 2453]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified6 : Checked 6291456 7340032 :=
   selected_of_check 6291456 [2427, 2432, 2439, 2443, 2460, 2469, 2472, 2478, 2481, 2482, 2484, 2485,
       2489, 2492, 2493, 2496, 2499, 2502, 2504, 2505, 2506, 2507, 2508, 2509,
@@ -3479,10 +3336,8 @@ private theorem verified6 : Checked 6291456 7340032 :=
       2576, 2583, 2586, 2588, 2589, 2593, 2597, 2604, 2607, 2608, 2611, 2613,
       2614, 2615, 2616, 2618, 2619, 2621, 2622, 2625, 2628, 2629, 2631, 2632,
       2634, 2637, 2640, 2643, 2644, 2646, 2652, 2666, 2667, 2673, 2676, 2677,
-      2679] (by decide +kernel)
+      2679]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified7 : Checked 7340032 8388608 :=
   selected_of_check 7340032 [2629, 2634, 2642, 2653, 2658, 2669, 2673, 2678, 2681, 2682, 2685, 2688,
       2691, 2694, 2697, 2698, 2699, 2700, 2702, 2703, 2704, 2705, 2706, 2707,
@@ -3490,10 +3345,8 @@ private theorem verified7 : Checked 7340032 8388608 :=
       2736, 2739, 2744, 2745, 2748, 2751, 2752, 2761, 2763, 2772, 2775, 2777,
       2778, 2786, 2787, 2790, 2796, 2797, 2798, 2799, 2802, 2805, 2808, 2809,
       2810, 2811, 2812, 2814, 2815, 2817, 2820, 2821, 2822, 2823, 2826, 2829,
-      2830, 2833, 2835, 2838, 2841, 2844, 2847, 2849, 2856, 2862, 2870] (by decide +kernel)
+      2830, 2833, 2835, 2838, 2841, 2844, 2847, 2849, 2856, 2862, 2870]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified8 : Checked 8388608 9437184 :=
   selected_of_check 8388608 [2826, 2832, 2837, 2842, 2846, 2856, 2859, 2865, 2868, 2870, 2871, 2874,
       2877, 2880, 2883, 2886, 2887, 2889, 2892, 2893, 2894, 2895, 2896, 2898,
@@ -3501,10 +3354,8 @@ private theorem verified8 : Checked 8388608 9437184 :=
       2940, 2942, 2946, 2947, 2949, 2952, 2958, 2966, 2967, 2970, 2971, 2973,
       2976, 2977, 2979, 2981, 2982, 2985, 2986, 2987, 2988, 2991, 2992, 2993,
       2994, 2996, 2997, 2998, 2999, 3000, 3002, 3006, 3007, 3008, 3009, 3015,
-      3018, 3027, 3030, 3036, 3039, 3045] (by decide +kernel)
+      3018, 3027, 3030, 3036, 3039, 3045]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified9 : Checked 9437184 10485760 :=
   selected_of_check 9437184 [3006, 3009, 3013, 3018, 3020, 3022, 3030, 3045, 3048, 3051, 3054, 3057,
       3059, 3060, 3061, 3063, 3064, 3066, 3068, 3069, 3072, 3073, 3075, 3077,
@@ -3512,10 +3363,8 @@ private theorem verified9 : Checked 9437184 10485760 :=
       3102, 3103, 3105, 3113, 3129, 3134, 3135, 3138, 3140, 3144, 3146, 3147,
       3150, 3153, 3155, 3156, 3157, 3159, 3160, 3161, 3162, 3164, 3165, 3166,
       3168, 3169, 3171, 3173, 3174, 3176, 3177, 3180, 3182, 3183, 3185, 3186,
-      3192, 3195, 3197, 3200, 3213, 3219, 3222, 3228] (by decide +kernel)
+      3192, 3195, 3197, 3200, 3213, 3219, 3222, 3228]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified10 : Checked 10485760 11534336 :=
   selected_of_check 10485760 [3189, 3194, 3198, 3201, 3204, 3207, 3210, 3211, 3213, 3215, 3216, 3219,
       3220, 3222, 3225, 3227, 3228, 3229, 3230, 3231, 3234, 3237, 3238, 3239,
@@ -3523,10 +3372,8 @@ private theorem verified10 : Checked 10485760 11534336 :=
       3267, 3270, 3273, 3274, 3276, 3282, 3286, 3294, 3295, 3297, 3300, 3303,
       3309, 3311, 3312, 3315, 3316, 3318, 3321, 3322, 3323, 3324, 3325, 3327,
       3329, 3330, 3331, 3332, 3333, 3334, 3336, 3337, 3339, 3342, 3343, 3344,
-      3345, 3348, 3350, 3354, 3356, 3359, 3363, 3366, 3369] (by decide +kernel)
+      3345, 3348, 3350, 3354, 3356, 3359, 3363, 3366, 3369]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified11 : Checked 11534336 12582912 :=
   selected_of_check 11534336 [3332, 3333, 3334, 3336, 3337, 3351, 3354, 3357, 3360, 3365, 3367, 3371,
       3375, 3376, 3378, 3381, 3384, 3386, 3387, 3390, 3392, 3393, 3395, 3396,
@@ -3534,10 +3381,8 @@ private theorem verified11 : Checked 11534336 12582912 :=
       3423, 3426, 3428, 3429, 3432, 3435, 3437, 3438, 3439, 3444, 3446, 3447,
       3450, 3455, 3458, 3459, 3462, 3465, 3468, 3469, 3470, 3471, 3473, 3474,
       3476, 3477, 3479, 3480, 3481, 3483, 3484, 3486, 3488, 3489, 3490, 3492,
-      3493, 3495, 3498, 3500, 3501, 3503, 3504, 3507, 3510, 3516, 3525, 3534] (by decide +kernel)
+      3493, 3495, 3498, 3500, 3501, 3503, 3504, 3507, 3510, 3516, 3525, 3534]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified12 : Checked 12582912 13631488 :=
   selected_of_check 12582912 [3484, 3489, 3493, 3495, 3498, 3507, 3510, 3514, 3516, 3517, 3519, 3522,
       3523, 3528, 3531, 3534, 3537, 3538, 3539, 3540, 3542, 3543, 3546, 3547,
@@ -3545,40 +3390,32 @@ private theorem verified12 : Checked 12582912 13631488 :=
       3572, 3573, 3575, 3582, 3585, 3588, 3591, 3594, 3595, 3597, 3598, 3600,
       3601, 3608, 3609, 3612, 3613, 3615, 3618, 3619, 3620, 3621, 3624, 3626,
       3627, 3628, 3629, 3630, 3631, 3632, 3633, 3636, 3638, 3639, 3640, 3642,
-      3645, 3647, 3648, 3651, 3654, 3662, 3663, 3666, 3675] (by decide +kernel)
+      3645, 3647, 3648, 3651, 3654, 3662, 3663, 3666, 3675]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified13 : Checked 13631488 14680064 :=
   selected_of_check 13631488 [3639, 3640, 3654, 3657, 3658, 3660, 3663, 3666, 3669, 3670, 3671, 3672,
       3675, 3678, 3680, 3681, 3684, 3687, 3690, 3691, 3693, 3696, 3698, 3699,
       3700, 3701, 3702, 3703, 3705, 3708, 3714, 3715, 3717, 3722, 3723, 3725,
       3726, 3729, 3735, 3738, 3741, 3744, 3747, 3750, 3753, 3756, 3759, 3760,
       3762, 3765, 3766, 3768, 3769, 3771, 3772, 3774, 3777, 3780, 3783, 3784,
-      3786, 3787, 3789, 3792, 3795, 3797, 3798, 3801, 3804, 3813, 3822] (by decide +kernel)
+      3786, 3787, 3789, 3792, 3795, 3797, 3798, 3801, 3804, 3813, 3822]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified14 : Checked 14680064 15728640 :=
   selected_of_check 14680064 [3777, 3780, 3786, 3792, 3793, 3795, 3796, 3799, 3801, 3804, 3806, 3807,
       3809, 3810, 3813, 3816, 3819, 3822, 3823, 3827, 3828, 3831, 3833, 3834,
       3837, 3838, 3840, 3841, 3843, 3846, 3849, 3852, 3855, 3858, 3861, 3864,
       3867, 3870, 3872, 3873, 3874, 3876, 3879, 3882, 3885, 3887, 3888, 3891,
       3893, 3894, 3897, 3900, 3903, 3904, 3906, 3907, 3909, 3912, 3915, 3918,
-      3921, 3924, 3927, 3929, 3930, 3933, 3935, 3936, 3945, 3948, 3957, 3960] (by decide +kernel)
+      3921, 3924, 3927, 3929, 3930, 3933, 3935, 3936, 3945, 3948, 3957, 3960]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified15 : Checked 15728640 16777216 :=
   selected_of_check 15728640 [3909, 3923, 3924, 3927, 3928, 3930, 3933, 3936, 3939, 3942, 3945, 3948,
       3951, 3954, 3957, 3959, 3960, 3962, 3963, 3966, 3969, 3970, 3972, 3973,
       3975, 3978, 3981, 3984, 3987, 3990, 3993, 3994, 3996, 3999, 4000, 4002,
       4005, 4011, 4014, 4017, 4020, 4023, 4026, 4029, 4032, 4033, 4034, 4035,
       4036, 4038, 4041, 4042, 4043, 4044, 4047, 4049, 4050, 4053, 4055, 4056,
-      4059, 4062, 4065, 4071, 4074, 4077, 4080, 4086] (by decide +kernel)
+      4059, 4062, 4065, 4071, 4074, 4077, 4080, 4086]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified16 : Checked 16777216 17825792 :=
   selected_of_check 16777216 [4044, 4047, 4050, 4053, 4054, 4058, 4059, 4062, 4065, 4068, 4071, 4072,
       4074, 4077, 4080, 4083, 4086, 4089, 4092, 4093, 4095, 4096, 4097, 4098,
@@ -3586,10 +3423,8 @@ private theorem verified16 : Checked 16777216 17825792 :=
       4125, 4128, 4131, 4134, 4137, 4138, 4140, 4141, 4143, 4146, 4149, 4152,
       4155, 4157, 4158, 4161, 4162, 4163, 4164, 4167, 4170, 4171, 4173, 4176,
       4179, 4182, 4183, 4185, 4186, 4187, 4188, 4191, 4194, 4197, 4200, 4203,
-      4206, 4212] (by decide +kernel)
+      4206, 4212]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified17 : Checked 17825792 18874368 :=
   selected_of_check 17825792 [4170, 4172, 4176, 4179, 4184, 4185, 4188, 4191, 4193, 4197, 4199, 4200,
       4203, 4206, 4209, 4212, 4214, 4215, 4218, 4220, 4221, 4224, 4226, 4227,
@@ -3597,10 +3432,8 @@ private theorem verified17 : Checked 17825792 18874368 :=
       4253, 4254, 4256, 4257, 4260, 4261, 4263, 4266, 4268, 4269, 4272, 4275,
       4278, 4281, 4284, 4286, 4287, 4288, 4290, 4291, 4292, 4293, 4296, 4298,
       4299, 4302, 4305, 4308, 4311, 4314, 4317, 4320, 4322, 4323, 4326, 4329,
-      4335] (by decide +kernel)
+      4335]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified18 : Checked 18874368 19922944 :=
   selected_of_check 18874368 [4302, 4305, 4308, 4311, 4314, 4316, 4317, 4318, 4320, 4323, 4326, 4327,
       4329, 4332, 4333, 4335, 4338, 4339, 4341, 4344, 4345, 4347, 4349, 4350,
@@ -3608,10 +3441,8 @@ private theorem verified18 : Checked 18874368 19922944 :=
       4377, 4380, 4382, 4383, 4384, 4385, 4386, 4389, 4391, 4392, 4393, 4395,
       4398, 4399, 4400, 4401, 4402, 4404, 4405, 4407, 4410, 4413, 4416, 4417,
       4419, 4422, 4425, 4427, 4428, 4429, 4431, 4433, 4434, 4437, 4440, 4442,
-      4443, 4446, 4452, 4455] (by decide +kernel)
+      4443, 4446, 4452, 4455]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified19 : Checked 19922944 20971520 :=
   selected_of_check 19922944 [4410, 4416, 4419, 4422, 4425, 4429, 4431, 4434, 4437, 4440, 4443, 4445,
       4446, 4449, 4452, 4453, 4455, 4456, 4457, 4458, 4459, 4460, 4461, 4464,
@@ -3619,10 +3450,8 @@ private theorem verified19 : Checked 19922944 20971520 :=
       4491, 4493, 4494, 4495, 4497, 4500, 4506, 4509, 4512, 4514, 4515, 4518,
       4520, 4521, 4522, 4523, 4524, 4526, 4527, 4528, 4529, 4530, 4531, 4532,
       4533, 4534, 4535, 4536, 4539, 4541, 4542, 4543, 4545, 4547, 4548, 4551,
-      4554, 4555, 4557] (by decide +kernel)
+      4554, 4555, 4557]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified20 : Checked 20971520 22020096 :=
   selected_of_check 20971520 [4530, 4534, 4535, 4536, 4538, 4545, 4551, 4554, 4557, 4560, 4561, 4562,
       4563, 4566, 4569, 4570, 4572, 4575, 4576, 4577, 4578, 4579, 4581, 4582,
@@ -3630,20 +3459,16 @@ private theorem verified20 : Checked 20971520 22020096 :=
       4608, 4611, 4612, 4613, 4617, 4619, 4620, 4622, 4623, 4624, 4626, 4629,
       4630, 4632, 4635, 4636, 4638, 4639, 4641, 4642, 4643, 4644, 4646, 4647,
       4650, 4652, 4653, 4655, 4656, 4657, 4658, 4659, 4662, 4665, 4668, 4671,
-      4674, 4677, 4684] (by decide +kernel)
+      4674, 4677, 4684]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified21 : Checked 22020096 23068672 :=
   selected_of_check 22020096 [4658, 4659, 4662, 4665, 4668, 4670, 4671, 4674, 4676, 4677, 4678, 4680,
       4683, 4685, 4686, 4689, 4691, 4692, 4693, 4694, 4695, 4698, 4700, 4701,
       4703, 4704, 4705, 4707, 4709, 4710, 4713, 4716, 4719, 4720, 4722, 4725,
       4727, 4728, 4731, 4734, 4737, 4739, 4740, 4743, 4745, 4746, 4749, 4750,
       4751, 4752, 4755, 4757, 4758, 4760, 4761, 4763, 4764, 4765, 4766, 4767,
-      4769, 4770, 4773, 4776, 4777, 4778, 4779, 4780, 4782, 4785, 4788] (by decide +kernel)
+      4769, 4770, 4773, 4776, 4777, 4778, 4779, 4780, 4782, 4785, 4788]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified22 : Checked 23068672 24117248 :=
   selected_of_check 23068672 [4758, 4761, 4763, 4764, 4767, 4768, 4770, 4773, 4776, 4777, 4778, 4779,
       4781, 4782, 4785, 4786, 4787, 4788, 4791, 4793, 4794, 4797, 4800, 4803,
@@ -3651,10 +3476,8 @@ private theorem verified22 : Checked 23068672 24117248 :=
       4821, 4822, 4824, 4827, 4829, 4830, 4832, 4833, 4836, 4839, 4841, 4842,
       4845, 4848, 4851, 4854, 4857, 4858, 4860, 4863, 4864, 4866, 4867, 4869,
       4872, 4873, 4875, 4876, 4878, 4881, 4884, 4885, 4886, 4887, 4890, 4893,
-      4896, 4899] (by decide +kernel)
+      4896, 4899]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified23 : Checked 24117248 25165824 :=
   selected_of_check 24117248 [4872, 4875, 4876, 4878, 4879, 4881, 4883, 4884, 4887, 4888, 4889, 4890,
       4893, 4894, 4896, 4899, 4900, 4901, 4902, 4903, 4905, 4907, 4908, 4910,
@@ -3662,10 +3485,8 @@ private theorem verified23 : Checked 24117248 25165824 :=
       4931, 4932, 4933, 4934, 4935, 4938, 4939, 4941, 4942, 4944, 4945, 4947,
       4950, 4951, 4952, 4953, 4955, 4956, 4957, 4959, 4960, 4962, 4964, 4965,
       4968, 4969, 4970, 4971, 4974, 4975, 4977, 4979, 4980, 4982, 4983, 4984,
-      4986, 4989, 4991, 4992, 4995, 4998, 5001, 5004, 5007, 5010, 5013] (by decide +kernel)
+      4986, 4989, 4991, 4992, 4995, 4998, 5001, 5004, 5007, 5010, 5013]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified24 : Checked 25165824 26214400 :=
   selected_of_check 25165824 [4971, 4977, 4980, 4982, 4983, 4986, 4989, 4992, 4994, 4998, 5000, 5001,
       5003, 5004, 5006, 5007, 5009, 5010, 5011, 5013, 5015, 5016, 5017, 5019,
@@ -3673,10 +3494,8 @@ private theorem verified24 : Checked 25165824 26214400 :=
       5037, 5040, 5043, 5046, 5049, 5051, 5052, 5053, 5054, 5055, 5058, 5061,
       5062, 5063, 5064, 5065, 5067, 5068, 5070, 5073, 5075, 5076, 5077, 5079,
       5081, 5082, 5088, 5089, 5090, 5091, 5094, 5096, 5097, 5099, 5100, 5101,
-      5103, 5106, 5112] (by decide +kernel)
+      5103, 5106, 5112]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified25 : Checked 26214400 27262976 :=
   selected_of_check 26214400 [5081, 5082, 5085, 5088, 5090, 5091, 5094, 5097, 5100, 5102, 5103, 5106,
       5107, 5108, 5109, 5110, 5111, 5112, 5113, 5115, 5117, 5118, 5121, 5124,
@@ -3684,10 +3503,8 @@ private theorem verified25 : Checked 26214400 27262976 :=
       5146, 5148, 5149, 5151, 5152, 5153, 5154, 5157, 5160, 5163, 5165, 5166,
       5168, 5169, 5170, 5171, 5172, 5173, 5174, 5175, 5176, 5178, 5179, 5180,
       5181, 5182, 5183, 5184, 5187, 5188, 5190, 5193, 5195, 5196, 5197, 5199,
-      5202, 5208, 5211] (by decide +kernel)
+      5202, 5208, 5211]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified26 : Checked 27262976 28311552 :=
   selected_of_check 27262976 [5181, 5184, 5185, 5187, 5190, 5192, 5193, 5196, 5198, 5199, 5200, 5202,
       5203, 5205, 5208, 5211, 5213, 5214, 5215, 5216, 5217, 5220, 5223, 5224,
@@ -3695,10 +3512,8 @@ private theorem verified26 : Checked 27262976 28311552 :=
       5246, 5247, 5250, 5252, 5253, 5255, 5256, 5257, 5259, 5260, 5262, 5264,
       5265, 5266, 5268, 5269, 5271, 5272, 5274, 5277, 5278, 5279, 5280, 5281,
       5283, 5284, 5286, 5289, 5290, 5291, 5292, 5293, 5295, 5298, 5301, 5303,
-      5305, 5306, 5307, 5310, 5313, 5316] (by decide +kernel)
+      5305, 5306, 5307, 5310, 5313, 5316]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified27 : Checked 28311552 29360128 :=
   selected_of_check 28311552 [5279, 5280, 5283, 5286, 5289, 5292, 5294, 5295, 5298, 5301, 5303, 5304,
       5306, 5307, 5313, 5314, 5316, 5317, 5318, 5319, 5320, 5322, 5324, 5325,
@@ -3706,30 +3521,24 @@ private theorem verified27 : Checked 28311552 29360128 :=
       5345, 5346, 5348, 5349, 5350, 5351, 5352, 5354, 5355, 5358, 5361, 5362,
       5364, 5367, 5370, 5371, 5373, 5374, 5376, 5378, 5379, 5381, 5382, 5384,
       5385, 5386, 5388, 5391, 5394, 5397, 5399, 5400, 5402, 5403, 5406, 5409,
-      5411] (by decide +kernel)
+      5411]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified28 : Checked 29360128 30408704 :=
   selected_of_check 29360128 [5376, 5379, 5382, 5385, 5387, 5388, 5394, 5397, 5400, 5403, 5406, 5408,
       5409, 5411, 5412, 5413, 5415, 5416, 5417, 5418, 5421, 5422, 5424, 5425,
       5426, 5427, 5429, 5430, 5433, 5434, 5435, 5436, 5439, 5440, 5442, 5445,
       5446, 5448, 5449, 5451, 5452, 5454, 5455, 5457, 5460, 5463, 5466, 5467,
       5468, 5469, 5470, 5472, 5473, 5475, 5478, 5479, 5480, 5481, 5482, 5484,
-      5486, 5487, 5490, 5493, 5495, 5496, 5498, 5499, 5501, 5502, 5505, 5506] (by decide +kernel)
+      5486, 5487, 5490, 5493, 5495, 5496, 5498, 5499, 5501, 5502, 5505, 5506]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified29 : Checked 30408704 31457280 :=
   selected_of_check 30408704 [5475, 5476, 5478, 5481, 5487, 5489, 5490, 5493, 5494, 5496, 5499, 5501,
       5502, 5504, 5505, 5506, 5507, 5508, 5511, 5513, 5514, 5516, 5517, 5519,
       5520, 5523, 5524, 5526, 5527, 5529, 5530, 5532, 5533, 5534, 5535, 5537,
       5538, 5541, 5544, 5546, 5547, 5548, 5549, 5550, 5553, 5554, 5556, 5559,
       5560, 5561, 5562, 5565, 5568, 5570, 5571, 5574, 5576, 5577, 5579, 5580,
-      5582, 5583, 5584, 5586, 5587, 5589, 5591, 5592, 5593, 5595, 5598, 5601] (by decide +kernel)
+      5582, 5583, 5584, 5586, 5587, 5589, 5591, 5592, 5593, 5595, 5598, 5601]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified30 : Checked 31457280 32505856 :=
   selected_of_check 31457280 [5568, 5570, 5574, 5575, 5577, 5580, 5583, 5584, 5586, 5589, 5591, 5592,
       5595, 5597, 5598, 5600, 5601, 5602, 5604, 5605, 5607, 5608, 5610, 5611,
@@ -3737,10 +3546,8 @@ private theorem verified30 : Checked 31457280 32505856 :=
       5631, 5632, 5634, 5637, 5640, 5642, 5643, 5644, 5645, 5646, 5649, 5651,
       5652, 5654, 5655, 5658, 5659, 5661, 5662, 5663, 5664, 5665, 5666, 5667,
       5668, 5670, 5671, 5673, 5674, 5675, 5676, 5677, 5679, 5682, 5685, 5688,
-      5691, 5694, 5698] (by decide +kernel)
+      5691, 5694, 5698]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified31 : Checked 32505856 33554432 :=
   selected_of_check 32505856 [5661, 5664, 5666, 5667, 5670, 5673, 5675, 5676, 5677, 5679, 5680, 5682,
       5685, 5686, 5688, 5689, 5691, 5694, 5695, 5697, 5698, 5700, 5703, 5706,
@@ -3748,10 +3555,8 @@ private theorem verified31 : Checked 32505856 33554432 :=
       5725, 5727, 5729, 5730, 5732, 5733, 5735, 5736, 5737, 5738, 5739, 5740,
       5741, 5742, 5743, 5744, 5745, 5748, 5749, 5750, 5751, 5754, 5756, 5757,
       5759, 5760, 5761, 5762, 5763, 5765, 5766, 5769, 5772, 5775, 5776, 5777,
-      5778, 5781, 5784] (by decide +kernel)
+      5778, 5781, 5784]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified32 : Checked 33554432 34603008 :=
   selected_of_check 33554432 [5754, 5757, 5760, 5762, 5763, 5766, 5767, 5769, 5770, 5772, 5775, 5777,
       5778, 5779, 5780, 5781, 5783, 5784, 5786, 5787, 5789, 5790, 5791, 5792,
@@ -3759,1225 +3564,907 @@ private theorem verified32 : Checked 33554432 34603008 :=
       5814, 5816, 5817, 5818, 5819, 5820, 5821, 5822, 5823, 5824, 5826, 5829,
       5830, 5831, 5832, 5833, 5834, 5835, 5837, 5838, 5839, 5840, 5841, 5843,
       5844, 5845, 5846, 5847, 5850, 5851, 5853, 5854, 5856, 5858, 5859, 5862,
-      5864, 5867, 5868, 5871, 5874, 5875, 5880] (by decide +kernel)
+      5864, 5867, 5868, 5871, 5874, 5875, 5880]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified33 : Checked 34603008 35651584 :=
   selected_of_check 34603008 [5850, 5853, 5856, 5857, 5859, 5860, 5861, 5862, 5864, 5865, 5867, 5868,
       5871, 5873, 5874, 5875, 5877, 5878, 5880, 5881, 5883, 5884, 5885, 5886,
       5888, 5889, 5891, 5892, 5894, 5895, 5897, 5898, 5899, 5900, 5901, 5903,
       5904, 5906, 5907, 5908, 5910, 5912, 5913, 5915, 5916, 5918, 5919, 5921,
       5922, 5925, 5926, 5927, 5928, 5929, 5931, 5932, 5934, 5937, 5938, 5939,
-      5940, 5942, 5943, 5946, 5948, 5949, 5951, 5952, 5955, 5958, 5959, 5961] (by decide +kernel)
+      5940, 5942, 5943, 5946, 5948, 5949, 5951, 5952, 5955, 5958, 5959, 5961]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified34 : Checked 35651584 36700160 :=
   selected_of_check 35651584 [5934, 5940, 5942, 5943, 5946, 5949, 5951, 5952, 5955, 5958, 5959, 5961,
       5964, 5965, 5967, 5968, 5969, 5970, 5973, 5975, 5976, 5978, 5979, 5982,
       5983, 5984, 5985, 5988, 5991, 5993, 5994, 5995, 5996, 5997, 6000, 6001,
       6003, 6004, 6005, 6006, 6009, 6012, 6013, 6015, 6018, 6019, 6020, 6021,
       6023, 6024, 6027, 6029, 6030, 6032, 6033, 6036, 6039, 6042, 6045, 6048,
-      6049, 6054] (by decide +kernel)
+      6049, 6054]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified35 : Checked 36700160 37748736 :=
   selected_of_check 36700160 [6018, 6021, 6023, 6024, 6027, 6029, 6030, 6032, 6033, 6036, 6039, 6042,
       6045, 6046, 6048, 6049, 6050, 6051, 6054, 6056, 6057, 6059, 6060, 6062,
       6063, 6065, 6066, 6067, 6069, 6072, 6073, 6075, 6076, 6077, 6078, 6081,
       6083, 6084, 6086, 6087, 6090, 6091, 6093, 6094, 6096, 6099, 6100, 6101,
       6102, 6103, 6104, 6105, 6108, 6110, 6111, 6113, 6114, 6117, 6120, 6121,
-      6123, 6126, 6127, 6129, 6131, 6132, 6138] (by decide +kernel)
+      6123, 6126, 6127, 6129, 6131, 6132, 6138]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified36 : Checked 37748736 38797312 :=
   selected_of_check 37748736 [6114, 6117, 6118, 6120, 6123, 6126, 6127, 6129, 6130, 6131, 6132, 6135,
       6137, 6138, 6140, 6141, 6144, 6145, 6147, 6148, 6149, 6150, 6153, 6156,
       6157, 6158, 6159, 6162, 6164, 6165, 6166, 6168, 6171, 6172, 6174, 6175,
       6177, 6180, 6181, 6182, 6183, 6186, 6189, 6192, 6194, 6195, 6196, 6198,
       6199, 6201, 6202, 6203, 6204, 6207, 6208, 6209, 6210, 6211, 6212, 6213,
-      6216, 6219, 6222, 6225] (by decide +kernel)
+      6216, 6219, 6222, 6225]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified37 : Checked 38797312 39845888 :=
   selected_of_check 38797312 [6192, 6198, 6201, 6202, 6204, 6207, 6210, 6211, 6213, 6216, 6218, 6219,
       6221, 6222, 6225, 6226, 6228, 6229, 6230, 6231, 6233, 6234, 6235, 6236,
       6237, 6238, 6240, 6243, 6244, 6246, 6247, 6248, 6249, 6252, 6253, 6255,
       6256, 6258, 6261, 6263, 6264, 6265, 6266, 6267, 6270, 6272, 6273, 6275,
       6276, 6279, 6281, 6282, 6283, 6284, 6285, 6288, 6289, 6290, 6291, 6292,
-      6297, 6299, 6300, 6309] (by decide +kernel)
+      6297, 6299, 6300, 6309]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified38 : Checked 39845888 40894464 :=
   selected_of_check 39845888 [6282, 6285, 6288, 6290, 6291, 6293, 6297, 6299, 6300, 6303, 6304, 6306,
       6308, 6309, 6310, 6312, 6314, 6315, 6317, 6318, 6319, 6321, 6326, 6327,
       6328, 6333, 6336, 6337, 6339, 6342, 6344, 6345, 6346, 6348, 6351, 6353,
       6354, 6357, 6358, 6360, 6361, 6363, 6364, 6366, 6369, 6371, 6372, 6373,
-      6375, 6376, 6381, 6384, 6390] (by decide +kernel)
+      6375, 6376, 6381, 6384, 6390]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified39 : Checked 40894464 41943040 :=
   selected_of_check 40894464 [6357, 6366, 6369, 6372, 6373, 6375, 6377, 6378, 6379, 6380, 6381, 6384,
       6386, 6387, 6390, 6391, 6396, 6398, 6399, 6400, 6402, 6405, 6407, 6408,
       6411, 6414, 6417, 6418, 6419, 6420, 6423, 6426, 6427, 6429, 6432, 6434,
       6435, 6436, 6437, 6438, 6440, 6441, 6444, 6445, 6447, 6450, 6452, 6453,
-      6454, 6456, 6459, 6461, 6462, 6471] (by decide +kernel)
+      6454, 6456, 6459, 6461, 6462, 6471]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified40 : Checked 41943040 42991616 :=
   selected_of_check 41943040 [6441, 6445, 6452, 6453, 6454, 6459, 6461, 6462, 6465, 6468, 6470, 6471,
       6472, 6473, 6474, 6475, 6476, 6479, 6480, 6481, 6482, 6483, 6486, 6487,
       6489, 6490, 6492, 6495, 6498, 6499, 6501, 6504, 6506, 6507, 6508, 6510,
       6513, 6515, 6516, 6518, 6519, 6522, 6524, 6525, 6526, 6528, 6529, 6531,
-      6533, 6534, 6535, 6537, 6542, 6543, 6546, 6549, 6552] (by decide +kernel)
+      6533, 6534, 6535, 6537, 6542, 6543, 6546, 6549, 6552]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified41 : Checked 42991616 44040192 :=
   selected_of_check 42991616 [6522, 6526, 6528, 6531, 6533, 6534, 6537, 6540, 6542, 6546, 6549, 6550,
       6551, 6552, 6553, 6555, 6558, 6560, 6561, 6562, 6564, 6567, 6569, 6570,
       6571, 6573, 6574, 6576, 6579, 6580, 6581, 6582, 6585, 6588, 6589, 6591,
       6594, 6595, 6596, 6597, 6600, 6603, 6605, 6606, 6607, 6609, 6610, 6612,
-      6614, 6615, 6616, 6618, 6621, 6623, 6624, 6627] (by decide +kernel)
+      6614, 6615, 6616, 6618, 6621, 6623, 6624, 6627]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified42 : Checked 44040192 45088768 :=
   selected_of_check 44040192 [6603, 6605, 6607, 6608, 6612, 6614, 6616, 6618, 6621, 6623, 6624, 6627,
       6630, 6632, 6633, 6634, 6636, 6639, 6641, 6643, 6645, 6648, 6650, 6651,
       6652, 6654, 6657, 6661, 6663, 6666, 6668, 6669, 6672, 6673, 6675, 6676,
       6677, 6678, 6680, 6681, 6682, 6684, 6687, 6688, 6690, 6693, 6695, 6696,
-      6697, 6699, 6702, 6704, 6705] (by decide +kernel)
+      6697, 6699, 6702, 6704, 6705]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified43 : Checked 45088768 46137344 :=
   selected_of_check 45088768 [6684, 6692, 6693, 6695, 6696, 6697, 6699, 6702, 6704, 6705, 6706, 6708,
       6711, 6713, 6714, 6715, 6716, 6717, 6720, 6721, 6722, 6723, 6724, 6726,
       6729, 6731, 6732, 6733, 6735, 6738, 6741, 6742, 6744, 6748, 6749, 6750,
       6751, 6753, 6754, 6756, 6758, 6759, 6762, 6764, 6765, 6768, 6769, 6770,
-      6771, 6774, 6776, 6777, 6778, 6780, 6783] (by decide +kernel)
+      6771, 6774, 6776, 6777, 6778, 6780, 6783]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified44 : Checked 46137344 47185920 :=
   selected_of_check 46137344 [6759, 6762, 6765, 6768, 6769, 6771, 6774, 6775, 6776, 6777, 6780, 6782,
       6783, 6785, 6786, 6789, 6792, 6794, 6795, 6796, 6798, 6801, 6802, 6803,
       6804, 6807, 6809, 6810, 6812, 6813, 6816, 6819, 6820, 6822, 6823, 6825,
       6828, 6830, 6831, 6832, 6834, 6837, 6839, 6840, 6843, 6846, 6848, 6849,
-      6850, 6853, 6855, 6857, 6858, 6859, 6866] (by decide +kernel)
+      6850, 6853, 6855, 6857, 6858, 6859, 6866]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified45 : Checked 47185920 48234496 :=
   selected_of_check 47185920 [6834, 6837, 6843, 6846, 6849, 6850, 6852, 6854, 6857, 6858, 6859, 6861,
       6864, 6866, 6867, 6869, 6870, 6873, 6875, 6876, 6877, 6879, 6882, 6884,
       6885, 6886, 6888, 6892, 6893, 6894, 6895, 6897, 6900, 6903, 6904, 6906,
       6907, 6909, 6911, 6912, 6913, 6914, 6915, 6918, 6920, 6921, 6924, 6927,
-      6930, 6931, 6936, 6938] (by decide +kernel)
+      6930, 6931, 6936, 6938]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified46 : Checked 48234496 49283072 :=
   selected_of_check 48234496 [6912, 6915, 6920, 6921, 6923, 6927, 6930, 6931, 6933, 6936, 6937, 6938,
       6939, 6940, 6942, 6944, 6945, 6947, 6948, 6951, 6952, 6953, 6954, 6956,
       6957, 6958, 6962, 6963, 6965, 6967, 6969, 6973, 6974, 6980, 6981, 6984,
-      6985, 6986, 6988, 6989, 6990, 6991, 6992, 6993, 6995, 7002, 7003] (by decide +kernel)
+      6985, 6986, 6988, 6989, 6990, 6991, 6992, 6993, 6995, 7002, 7003]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified47 : Checked 49283072 50331648 :=
   selected_of_check 49283072 [6992, 6995, 6998, 7000, 7002, 7003, 7007, 7012, 7014, 7018, 7019, 7021,
       7022, 7023, 7026, 7028, 7033, 7035, 7037, 7040, 7044, 7047, 7051, 7055,
-      7056, 7058, 7060, 7061, 7062, 7063, 7065, 7068, 7070, 7077, 7079, 7084] (by decide +kernel)
+      7056, 7058, 7060, 7061, 7062, 7063, 7065, 7068, 7070, 7077, 7079, 7084]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified48 : Checked 50331648 51380224 :=
   selected_of_check 50331648 [7065, 7070, 7076, 7079, 7083, 7084, 7089, 7091, 7092, 7094, 7095, 7096,
       7098, 7099, 7100, 7101, 7102, 7105, 7110, 7112, 7117, 7121, 7123, 7124,
       7128, 7130, 7131, 7133, 7134, 7135, 7138, 7139, 7140, 7142, 7145, 7147,
-      7156, 7160] (by decide +kernel)
+      7156, 7160]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified49 : Checked 51380224 52428800 :=
   selected_of_check 51380224 [7142, 7147, 7149, 7152, 7154, 7156, 7157, 7161, 7166, 7167, 7168, 7169,
       7172, 7173, 7175, 7176, 7177, 7179, 7180, 7182, 7184, 7187, 7188, 7191,
       7198, 7201, 7205, 7208, 7210, 7211, 7212, 7215, 7217, 7219, 7222, 7224,
-      7230, 7233] (by decide +kernel)
+      7230, 7233]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified50 : Checked 52428800 53477376 :=
   selected_of_check 52428800 [7209, 7210, 7221, 7222, 7223, 7226, 7230, 7231, 7232, 7233, 7237, 7238,
       7241, 7242, 7243, 7245, 7250, 7252, 7254, 7257, 7259, 7261, 7263, 7264,
       7266, 7271, 7272, 7275, 7278, 7279, 7280, 7282, 7285, 7286, 7287, 7292,
-      7296, 7297, 7299] (by decide +kernel)
+      7296, 7297, 7299]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified51 : Checked 53477376 54525952 :=
   selected_of_check 53477376 [7289, 7294, 7296, 7299, 7300, 7303, 7304, 7305, 7308, 7309, 7310, 7311,
       7314, 7315, 7320, 7321, 7322, 7327, 7329, 7331, 7332, 7334, 7336, 7341,
       7342, 7345, 7347, 7348, 7349, 7352, 7353, 7355, 7356, 7358, 7359, 7362,
-      7364, 7368, 7371, 7373] (by decide +kernel)
+      7364, 7368, 7371, 7373]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified52 : Checked 54525952 55574528 :=
   selected_of_check 54525952 [7351, 7352, 7355, 7356, 7365, 7369, 7373, 7376, 7378, 7380, 7381, 7385,
       7386, 7387, 7388, 7391, 7392, 7394, 7397, 7398, 7399, 7406, 7408, 7413,
       7415, 7418, 7420, 7421, 7422, 7423, 7424, 7425, 7428, 7429, 7431, 7432,
-      7436, 7441, 7443] (by decide +kernel)
+      7436, 7441, 7443]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified53 : Checked 55574528 56623104 :=
   selected_of_check 55574528 [7428, 7436, 7439, 7443, 7446, 7448, 7450, 7451, 7453, 7454, 7455, 7457,
       7458, 7461, 7462, 7464, 7468, 7469, 7472, 7473, 7474, 7481, 7483, 7485,
       7488, 7490, 7491, 7492, 7495, 7496, 7497, 7499, 7501, 7502, 7505, 7506,
-      7509, 7518] (by decide +kernel)
+      7509, 7518]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified54 : Checked 56623104 57671680 :=
   selected_of_check 56623104 [7503, 7506, 7507, 7511, 7513, 7514, 7516, 7518, 7519, 7520, 7523, 7525,
       7527, 7528, 7530, 7534, 7537, 7538, 7541, 7546, 7547, 7549, 7551, 7552,
       7553, 7556, 7558, 7560, 7561, 7562, 7563, 7564, 7565, 7567, 7572, 7574,
-      7579, 7583, 7586] (by decide +kernel)
+      7579, 7583, 7586]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified55 : Checked 57671680 58720256 :=
   selected_of_check 57671680 [7572, 7574, 7577, 7579, 7585, 7586, 7587, 7589, 7590, 7593, 7594, 7595,
       7597, 7598, 7600, 7602, 7604, 7605, 7607, 7608, 7609, 7611, 7616, 7618,
       7623, 7627, 7628, 7630, 7631, 7633, 7635, 7638, 7639, 7640, 7642, 7644,
-      7646, 7651, 7653] (by decide +kernel)
+      7646, 7651, 7653]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified56 : Checked 58720256 59768832 :=
   selected_of_check 58720256 [7635, 7638, 7641, 7646, 7647, 7648, 7649, 7651, 7653, 7656, 7660, 7662,
       7663, 7664, 7667, 7670, 7672, 7673, 7676, 7679, 7681, 7682, 7683, 7686,
       7688, 7689, 7693, 7694, 7695, 7697, 7699, 7700, 7704, 7705, 7706, 7707,
-      7708, 7712, 7714, 7718, 7719, 7723] (by decide +kernel)
+      7708, 7712, 7714, 7718, 7719, 7723]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified57 : Checked 59768832 60817408 :=
   selected_of_check 59768832 [7704, 7714, 7716, 7719, 7721, 7723, 7725, 7726, 7727, 7728, 7730, 7731,
       7733, 7734, 7737, 7740, 7744, 7747, 7748, 7749, 7752, 7754, 7755, 7758,
       7761, 7763, 7765, 7766, 7767, 7768, 7769, 7770, 7771, 7772, 7775, 7777,
-      7778, 7780, 7781, 7782, 7784, 7793] (by decide +kernel)
+      7778, 7780, 7781, 7782, 7784, 7793]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified58 : Checked 60817408 61865984 :=
   selected_of_check 60817408 [7772, 7777, 7779, 7784, 7789, 7791, 7792, 7793, 7795, 7796, 7798, 7799,
       7800, 7803, 7804, 7807, 7808, 7810, 7815, 7817, 7821, 7824, 7825, 7826,
       7828, 7831, 7832, 7833, 7835, 7837, 7838, 7840, 7842, 7844, 7847, 7849,
-      7850, 7852, 7859] (by decide +kernel)
+      7850, 7852, 7859]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified59 : Checked 61865984 62914560 :=
   selected_of_check 61865984 [7835, 7840, 7843, 7849, 7852, 7853, 7854, 7857, 7859, 7860, 7861, 7864,
       7865, 7866, 7868, 7870, 7873, 7875, 7877, 7880, 7882, 7884, 7886, 7887,
       7891, 7894, 7895, 7898, 7899, 7901, 7902, 7903, 7904, 7905, 7908, 7909,
-      7910, 7912, 7914, 7917] (by decide +kernel)
+      7910, 7912, 7914, 7917]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified60 : Checked 62914560 63963136 :=
   selected_of_check 62914560 [7905, 7908, 7910, 7915, 7917, 7919, 7924, 7926, 7927, 7928, 7930, 7931,
       7933, 7936, 7937, 7938, 7940, 7942, 7943, 7945, 7947, 7950, 7952, 7954,
       7959, 7961, 7964, 7966, 7967, 7968, 7969, 7970, 7971, 7972, 7975, 7978,
-      7979, 7980, 7985] (by decide +kernel)
+      7979, 7980, 7985]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified61 : Checked 63963136 65011712 :=
   selected_of_check 63963136 [7971, 7980, 7985, 7987, 7989, 7992, 7993, 7994, 7996, 7997, 7998, 8001,
       8002, 8003, 8007, 8008, 8012, 8013, 8015, 8017, 8020, 8022, 8024, 8027,
       8029, 8030, 8031, 8032, 8034, 8035, 8036, 8038, 8041, 8045, 8047, 8049,
-      8052] (by decide +kernel)
+      8052]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified62 : Checked 65011712 66060288 :=
   selected_of_check 65011712 [8036, 8037, 8041, 8043, 8044, 8045, 8052, 8055, 8059, 8062, 8063, 8064,
       8066, 8067, 8068, 8069, 8070, 8071, 8073, 8074, 8078, 8080, 8081, 8085,
       8088, 8090, 8091, 8092, 8095, 8097, 8099, 8100, 8101, 8102, 8104, 8106,
-      8108, 8111, 8113, 8118, 8121] (by decide +kernel)
+      8108, 8111, 8113, 8118, 8121]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified63 : Checked 66060288 67108864 :=
   selected_of_check 66060288 [8108, 8111, 8113, 8115, 8118, 8122, 8123, 8125, 8126, 8128, 8129, 8132,
       8133, 8134, 8135, 8136, 8139, 8141, 8143, 8148, 8150, 8151, 8157, 8158,
       8160, 8162, 8163, 8165, 8166, 8167, 8168, 8169, 8170, 8173, 8174, 8176,
-      8178, 8181] (by decide +kernel)
+      8178, 8181]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified64 : Checked 67108864 68157440 :=
   selected_of_check 67108864 [8167, 8168, 8173, 8174, 8177, 8178, 8181, 8183, 8184, 8185, 8188, 8190,
       8191, 8192, 8195, 8199, 8201, 8202, 8206, 8211, 8212, 8213, 8216, 8218,
       8220, 8223, 8225, 8227, 8228, 8229, 8230, 8231, 8232, 8234, 8235, 8239,
-      8244, 8245, 8246, 8253] (by decide +kernel)
+      8244, 8245, 8246, 8253]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified65 : Checked 68157440 69206016 :=
   selected_of_check 68157440 [8228, 8232, 8235, 8238, 8239, 8244, 8245, 8246, 8251, 8253, 8254, 8255,
       8257, 8258, 8260, 8262, 8264, 8265, 8268, 8269, 8272, 8273, 8275, 8279,
       8283, 8286, 8288, 8289, 8290, 8291, 8293, 8295, 8297, 8298, 8300, 8302,
-      8309, 8316] (by decide +kernel)
+      8309, 8316]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified66 : Checked 69206016 70254592 :=
   selected_of_check 69206016 [8297, 8304, 8306, 8309, 8310, 8311, 8314, 8315, 8316, 8319, 8320, 8321,
       8322, 8323, 8327, 8328, 8329, 8330, 8332, 8335, 8337, 8339, 8342, 8344,
       8346, 8349, 8351, 8352, 8353, 8354, 8356, 8357, 8358, 8360, 8363, 8364,
-      8365, 8367, 8372] (by decide +kernel)
+      8365, 8367, 8372]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified67 : Checked 70254592 71303168 :=
   selected_of_check 70254592 [8356, 8367, 8370, 8371, 8372, 8377, 8378, 8379, 8381, 8382, 8383, 8384,
       8385, 8386, 8387, 8388, 8392, 8393, 8395, 8398, 8400, 8404, 8407, 8409,
       8411, 8412, 8414, 8415, 8416, 8418, 8419, 8421, 8422, 8423, 8425, 8426,
-      8429, 8430] (by decide +kernel)
+      8429, 8430]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified68 : Checked 71303168 72351744 :=
   selected_of_check 71303168 [8423, 8426, 8430, 8433, 8437, 8438, 8439, 8440, 8442, 8443, 8444, 8447,
       8448, 8449, 8451, 8454, 8458, 8459, 8463, 8464, 8465, 8468, 8469, 8470,
       8475, 8476, 8477, 8478, 8480, 8481, 8482, 8484, 8486, 8489, 8493, 8496,
-      8497, 8498] (by decide +kernel)
+      8497, 8498]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified69 : Checked 72351744 73400320 :=
   selected_of_check 72351744 [8480, 8484, 8487, 8489, 8491, 8496, 8498, 8500, 8503, 8506, 8507, 8509,
       8510, 8511, 8514, 8516, 8517, 8518, 8519, 8521, 8524, 8526, 8528, 8531,
       8532, 8533, 8535, 8537, 8540, 8542, 8543, 8544, 8545, 8547, 8552, 8554,
-      8559, 8562, 8563] (by decide +kernel)
+      8559, 8562, 8563]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified70 : Checked 73400320 74448896 :=
   selected_of_check 73400320 [8542, 8547, 8549, 8552, 8554, 8557, 8559, 8561, 8562, 8563, 8564, 8566,
       8568, 8569, 8570, 8573, 8574, 8577, 8580, 8584, 8587, 8591, 8592, 8596,
       8597, 8598, 8600, 8601, 8602, 8603, 8605, 8608, 8610, 8612, 8613, 8617,
-      8624] (by decide +kernel)
+      8624]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified71 : Checked 74448896 75497472 :=
   selected_of_check 74448896 [8606, 8610, 8613, 8616, 8617, 8619, 8620, 8624, 8625, 8627, 8628, 8629,
       8630, 8631, 8632, 8635, 8636, 8638, 8640, 8643, 8645, 8647, 8652, 8654,
       8657, 8658, 8660, 8661, 8662, 8664, 8667, 8668, 8671, 8672, 8673, 8675,
-      8676, 8682] (by decide +kernel)
+      8676, 8682]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified72 : Checked 75497472 76546048 :=
   selected_of_check 75497472 [8664, 8671, 8673, 8674, 8678, 8680, 8682, 8685, 8687, 8689, 8690, 8691,
       8692, 8694, 8695, 8696, 8697, 8700, 8701, 8702, 8706, 8708, 8713, 8715,
       8717, 8720, 8722, 8723, 8724, 8727, 8728, 8729, 8730, 8731, 8732, 8734,
-      8739, 8741] (by decide +kernel)
+      8739, 8741]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified73 : Checked 76546048 77594624 :=
   selected_of_check 76546048 [8722, 8723, 8724, 8729, 8731, 8738, 8741, 8744, 8745, 8746, 8748, 8749,
       8750, 8752, 8753, 8755, 8756, 8759, 8761, 8762, 8764, 8768, 8771, 8772,
       8773, 8777, 8778, 8781, 8782, 8783, 8784, 8785, 8788, 8790, 8791, 8792,
-      8794, 8797, 8799] (by decide +kernel)
+      8794, 8797, 8799]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified74 : Checked 77594624 78643200 :=
   selected_of_check 77594624 [8785, 8790, 8793, 8794, 8796, 8797, 8799, 8801, 8804, 8806, 8808, 8811,
       8813, 8814, 8815, 8818, 8821, 8822, 8825, 8826, 8827, 8829, 8832, 8834,
       8836, 8837, 8839, 8840, 8841, 8843, 8844, 8848, 8849, 8850, 8851, 8852,
-      8855, 8856, 8862] (by decide +kernel)
+      8855, 8856, 8862]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified75 : Checked 78643200 79691776 :=
   selected_of_check 78643200 [8843, 8848, 8855, 8856, 8857, 8858, 8860, 8862, 8863, 8865, 8866, 8867,
       8869, 8870, 8871, 8872, 8874, 8876, 8878, 8881, 8883, 8885, 8886, 8888,
       8889, 8891, 8892, 8893, 8898, 8899, 8900, 8902, 8904, 8906, 8907, 8909,
-      8910, 8911, 8913, 8920] (by decide +kernel)
+      8910, 8911, 8913, 8920]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified76 : Checked 79691776 80740352 :=
   selected_of_check 79691776 [8911, 8913, 8914, 8915, 8916, 8917, 8918, 8921, 8922, 8924, 8925, 8926,
       8927, 8930, 8932, 8933, 8937, 8939, 8940, 8944, 8946, 8948, 8951, 8953,
       8954, 8955, 8957, 8958, 8959, 8960, 8961, 8962, 8963, 8964, 8965, 8966,
-      8969, 8970, 8974, 8980, 8981] (by decide +kernel)
+      8969, 8970, 8974, 8980, 8981]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified77 : Checked 80740352 81788928 :=
   selected_of_check 80740352 [8962, 8965, 8966, 8969, 8971, 8974, 8975, 8976, 8980, 8981, 8983, 8984,
       8986, 8987, 8988, 8990, 8993, 8995, 8997, 8998, 9001, 9002, 9004, 9005,
       9009, 9010, 9011, 9012, 9014, 9015, 9016, 9020, 9021, 9023, 9024, 9025,
-      9026, 9027, 9028, 9031] (by decide +kernel)
+      9026, 9027, 9028, 9031]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified78 : Checked 81788928 82837504 :=
   selected_of_check 81788928 [9028, 9030, 9032, 9034, 9035, 9037, 9039, 9041, 9042, 9045, 9046, 9047,
       9049, 9050, 9053, 9054, 9055, 9057, 9058, 9060, 9064, 9065, 9067, 9069,
       9070, 9071, 9072, 9074, 9075, 9076, 9078, 9079, 9081, 9082, 9085, 9086,
-      9087, 9093, 9094, 9098] (by decide +kernel)
+      9087, 9093, 9094, 9098]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified79 : Checked 82837504 83886080 :=
   selected_of_check 82837504 [9081, 9085, 9086, 9091, 9092, 9093, 9096, 9098, 9100, 9101, 9102, 9103,
       9105, 9107, 9109, 9112, 9113, 9114, 9116, 9119, 9120, 9123, 9126, 9130,
-      9131, 9133, 9134, 9135, 9137, 9138, 9140, 9142, 9144, 9148, 9149, 9151] (by decide +kernel)
+      9131, 9133, 9134, 9135, 9137, 9138, 9140, 9142, 9144, 9148, 9149, 9151]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified80 : Checked 83886080 84934656 :=
   selected_of_check 83886080 [9135, 9140, 9142, 9147, 9148, 9149, 9151, 9156, 9157, 9158, 9159, 9160,
       9162, 9163, 9164, 9165, 9167, 9168, 9169, 9170, 9175, 9179, 9181, 9182,
       9184, 9185, 9186, 9188, 9189, 9190, 9191, 9192, 9193, 9196, 9197, 9200,
-      9207, 9212] (by decide +kernel)
+      9207, 9212]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified81 : Checked 84934656 85983232 :=
   selected_of_check 84934656 [9191, 9196, 9198, 9200, 9203, 9206, 9207, 9209, 9210, 9212, 9213, 9214,
       9215, 9217, 9221, 9222, 9224, 9225, 9226, 9228, 9232, 9233, 9235, 9236,
       9237, 9240, 9241, 9243, 9244, 9245, 9246, 9247, 9250, 9251, 9252, 9254,
-      9255, 9256, 9259, 9263, 9268] (by decide +kernel)
+      9255, 9256, 9259, 9263, 9268]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified82 : Checked 85983232 87031808 :=
   selected_of_check 85983232 [9247, 9250, 9252, 9256, 9261, 9263, 9266, 9267, 9269, 9270, 9272, 9273,
       9275, 9276, 9277, 9278, 9280, 9284, 9285, 9286, 9287, 9288, 9289, 9291,
       9294, 9295, 9296, 9298, 9301, 9302, 9303, 9305, 9306, 9309, 9310, 9311,
-      9312, 9313, 9315, 9317, 9320, 9324] (by decide +kernel)
+      9312, 9313, 9315, 9317, 9320, 9324]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified83 : Checked 87031808 88080384 :=
   selected_of_check 87031808 [9305, 9307, 9310, 9317, 9318, 9321, 9322, 9323, 9324, 9326, 9328, 9329,
       9331, 9332, 9333, 9334, 9335, 9336, 9338, 9340, 9343, 9345, 9350, 9351,
       9354, 9355, 9357, 9359, 9360, 9361, 9362, 9364, 9366, 9367, 9369, 9371,
-      9372, 9375, 9376, 9379, 9380] (by decide +kernel)
+      9372, 9375, 9376, 9379, 9380]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified84 : Checked 88080384 89128960 :=
   selected_of_check 88080384 [9361, 9362, 9365, 9369, 9371, 9373, 9375, 9377, 9378, 9380, 9382, 9384,
       9386, 9387, 9388, 9389, 9390, 9391, 9393, 9394, 9399, 9401, 9405, 9406,
       9408, 9409, 9410, 9412, 9413, 9415, 9417, 9419, 9420, 9421, 9422, 9424,
-      9426, 9427, 9428, 9431, 9438] (by decide +kernel)
+      9426, 9427, 9428, 9431, 9438]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified85 : Checked 89128960 90177536 :=
   selected_of_check 89128960 [9422, 9424, 9427, 9431, 9432, 9433, 9434, 9435, 9438, 9441, 9442, 9443,
       9445, 9446, 9448, 9450, 9451, 9452, 9454, 9455, 9456, 9457, 9459, 9464,
       9465, 9466, 9467, 9468, 9470, 9471, 9473, 9474, 9476, 9477, 9478, 9479,
-      9482, 9483, 9485, 9490] (by decide +kernel)
+      9482, 9483, 9485, 9490]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified86 : Checked 90177536 91226112 :=
   selected_of_check 90177536 [9471, 9472, 9477, 9478, 9481, 9483, 9487, 9488, 9490, 9492, 9493, 9496,
       9497, 9498, 9499, 9501, 9502, 9503, 9504, 9506, 9507, 9508, 9511, 9513,
       9514, 9515, 9518, 9522, 9523, 9524, 9525, 9526, 9527, 9529, 9532, 9533,
-      9534, 9536, 9537, 9540, 9541, 9548, 9549] (by decide +kernel)
+      9534, 9536, 9537, 9540, 9541, 9548, 9549]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified87 : Checked 91226112 92274688 :=
   selected_of_check 91226112 [9529, 9532, 9534, 9536, 9538, 9541, 9542, 9543, 9545, 9547, 9548, 9549,
       9552, 9553, 9554, 9555, 9556, 9559, 9560, 9562, 9564, 9567, 9569, 9571,
       9573, 9574, 9575, 9576, 9578, 9580, 9581, 9582, 9584, 9585, 9586, 9587,
-      9588, 9590, 9592, 9595, 9596, 9597, 9599] (by decide +kernel)
+      9588, 9590, 9592, 9595, 9596, 9597, 9599]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified88 : Checked 92274688 93323264 :=
   selected_of_check 92274688 [9586, 9589, 9592, 9593, 9595, 9596, 9597, 9598, 9599, 9602, 9604, 9606,
       9607, 9609, 9611, 9613, 9617, 9618, 9620, 9621, 9622, 9623, 9624, 9625,
       9626, 9628, 9630, 9631, 9632, 9633, 9634, 9635, 9636, 9637, 9639, 9640,
-      9641, 9644, 9646, 9648, 9651] (by decide +kernel)
+      9641, 9644, 9646, 9648, 9651]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified89 : Checked 93323264 94371840 :=
   selected_of_check 93323264 [9639, 9640, 9644, 9648, 9649, 9651, 9652, 9653, 9657, 9658, 9659, 9660,
       9661, 9662, 9663, 9664, 9665, 9666, 9669, 9672, 9673, 9676, 9679, 9680,
       9683, 9685, 9686, 9688, 9690, 9691, 9694, 9695, 9696, 9697, 9698, 9701,
-      9702, 9703, 9704, 9707, 9710] (by decide +kernel)
+      9702, 9703, 9704, 9707, 9710]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified90 : Checked 94371840 95420416 :=
   selected_of_check 94371840 [9694, 9695, 9697, 9698, 9702, 9703, 9705, 9706, 9707, 9709, 9710, 9713,
       9714, 9716, 9717, 9718, 9721, 9723, 9724, 9725, 9728, 9732, 9735, 9736,
       9737, 9739, 9740, 9742, 9743, 9745, 9746, 9747, 9749, 9750, 9751, 9753,
-      9754, 9756, 9758, 9763] (by decide +kernel)
+      9754, 9756, 9758, 9763]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified91 : Checked 95420416 96468992 :=
   selected_of_check 95420416 [9749, 9751, 9755, 9756, 9758, 9760, 9763, 9764, 9765, 9767, 9768, 9769,
       9771, 9772, 9773, 9774, 9775, 9776, 9778, 9779, 9780, 9781, 9784, 9786,
       9787, 9791, 9793, 9794, 9795, 9796, 9797, 9798, 9800, 9801, 9802, 9804,
-      9805, 9806, 9807, 9809, 9812] (by decide +kernel)
+      9805, 9806, 9807, 9809, 9812]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified92 : Checked 96468992 97517568 :=
   selected_of_check 96468992 [9802, 9805, 9806, 9807, 9808, 9809, 9812, 9813, 9816, 9819, 9822, 9823,
       9824, 9825, 9826, 9828, 9829, 9830, 9831, 9832, 9833, 9835, 9837, 9840,
       9841, 9842, 9844, 9848, 9849, 9850, 9851, 9852, 9853, 9855, 9856, 9860,
-      9861, 9862, 9863, 9868, 9869] (by decide +kernel)
+      9861, 9862, 9863, 9868, 9869]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified93 : Checked 97517568 98566144 :=
   selected_of_check 97517568 [9853, 9854, 9855, 9861, 9862, 9863, 9866, 9868, 9870, 9872, 9873, 9874,
       9875, 9877, 9878, 9879, 9881, 9882, 9883, 9886, 9889, 9890, 9893, 9894,
       9896, 9897, 9900, 9901, 9902, 9903, 9905, 9906, 9907, 9908, 9909, 9910,
-      9911, 9912, 9914, 9917, 9921] (by decide +kernel)
+      9911, 9912, 9914, 9917, 9921]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified94 : Checked 98566144 99614720 :=
   selected_of_check 98566144 [9904, 9906, 9912, 9914, 9917, 9918, 9919, 9921, 9923, 9925, 9926, 9927,
       9928, 9930, 9931, 9932, 9933, 9934, 9935, 9936, 9938, 9940, 9941, 9945,
       9947, 9949, 9952, 9954, 9955, 9956, 9957, 9958, 9959, 9960, 9961, 9962,
-      9963, 9967, 9968, 9970, 9973, 9976] (by decide +kernel)
+      9963, 9967, 9968, 9970, 9973, 9976]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified95 : Checked 99614720 100663296 :=
   selected_of_check 99614720 [9959, 9963, 9966, 9971, 9972, 9973, 9974, 9976, 9977, 9978, 9979, 9980,
       9982, 9983, 9984, 9987, 9988, 9989, 9991, 9993, 9994, 9995, 9996, 9997,
       9998, 10002, 10003, 10004, 10005, 10006, 10010, 10011, 10012, 10013, 10015, 10017,
-      10018, 10021, 10022, 10024, 10025, 10026] (by decide +kernel)
+      10018, 10021, 10022, 10024, 10025, 10026]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified96 : Checked 100663296 101711872 :=
   selected_of_check 100663296 [10013, 10014, 10015, 10016, 10017, 10018, 10020, 10022, 10026, 10029, 10031, 10032,
       10033, 10036, 10037, 10038, 10039, 10040, 10041, 10042, 10043, 10047, 10049, 10050,
       10054, 10057, 10058, 10059, 10060, 10061, 10063, 10064, 10065, 10066, 10068, 10071,
-      10072, 10073, 10075, 10076, 10080] (by decide +kernel)
+      10072, 10073, 10075, 10076, 10080]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified97 : Checked 101711872 102760448 :=
   selected_of_check 101711872 [10066, 10071, 10072, 10073, 10075, 10076, 10077, 10079, 10080, 10081, 10082, 10083,
       10084, 10085, 10086, 10087, 10090, 10092, 10094, 10096, 10099, 10101, 10102, 10103,
       10105, 10106, 10108, 10109, 10110, 10111, 10112, 10113, 10115, 10116, 10117, 10118,
-      10119, 10120, 10121, 10124, 10125, 10127, 10128] (by decide +kernel)
+      10119, 10120, 10121, 10124, 10125, 10127, 10128]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified98 : Checked 102760448 103809024 :=
   selected_of_check 102760448 [10115, 10124, 10125, 10127, 10128, 10131, 10132, 10133, 10134, 10135, 10136, 10137,
       10138, 10141, 10142, 10143, 10145, 10147, 10148, 10150, 10152, 10153, 10154, 10156,
       10157, 10159, 10160, 10163, 10164, 10165, 10166, 10167, 10169, 10170, 10171, 10172,
-      10173, 10176, 10178, 10179, 10180, 10183] (by decide +kernel)
+      10173, 10176, 10178, 10179, 10180, 10183]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified99 : Checked 103809024 104857600 :=
   selected_of_check 103809024 [10170, 10171, 10175, 10176, 10177, 10178, 10180, 10182, 10183, 10185, 10186, 10187,
       10189, 10190, 10191, 10192, 10194, 10195, 10197, 10200, 10201, 10202, 10203, 10204,
       10205, 10206, 10208, 10211, 10212, 10213, 10214, 10215, 10216, 10217, 10218, 10219,
-      10220, 10222, 10225, 10227, 10228, 10229, 10234, 10237] (by decide +kernel)
+      10220, 10222, 10225, 10227, 10228, 10229, 10234, 10237]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified100 : Checked 104857600 105906176 :=
   selected_of_check 104857600 [10224, 10225, 10226, 10227, 10229, 10230, 10233, 10234, 10236, 10237, 10238, 10240,
       10241, 10244, 10245, 10246, 10247, 10248, 10249, 10251, 10252, 10253, 10256, 10257,
       10260, 10262, 10264, 10266, 10267, 10268, 10269, 10270, 10271, 10273, 10274, 10276,
-      10277, 10278, 10281, 10286] (by decide +kernel)
+      10277, 10278, 10281, 10286]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified101 : Checked 105906176 106954752 :=
   selected_of_check 105906176 [10267, 10269, 10271, 10273, 10274, 10278, 10279, 10281, 10282, 10285, 10286, 10288,
       10290, 10291, 10292, 10293, 10295, 10297, 10299, 10302, 10304, 10306, 10307, 10308,
       10309, 10310, 10311, 10312, 10313, 10314, 10317, 10318, 10319, 10320, 10322, 10323,
-      10325, 10326, 10327, 10329, 10330, 10333, 10334, 10337] (by decide +kernel)
+      10325, 10326, 10327, 10329, 10330, 10333, 10334, 10337]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified102 : Checked 106954752 108003328 :=
   selected_of_check 106954752 [10330, 10332, 10333, 10334, 10335, 10336, 10337, 10339, 10340, 10341, 10343, 10344,
       10345, 10346, 10348, 10350, 10351, 10354, 10355, 10358, 10359, 10361, 10362, 10365,
       10367, 10368, 10369, 10370, 10372, 10374, 10376, 10378, 10379, 10380, 10381, 10384,
-      10388, 10389, 10391] (by decide +kernel)
+      10388, 10389, 10391]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified103 : Checked 108003328 109051904 :=
   selected_of_check 108003328 [10374, 10376, 10379, 10380, 10381, 10383, 10385, 10388, 10389, 10390, 10391, 10392,
       10395, 10396, 10397, 10400, 10401, 10402, 10405, 10406, 10407, 10409, 10410, 10411,
       10414, 10416, 10417, 10418, 10419, 10420, 10421, 10423, 10424, 10425, 10426, 10427,
-      10428, 10429, 10432, 10435] (by decide +kernel)
+      10428, 10429, 10432, 10435]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified104 : Checked 109051904 110100480 :=
   selected_of_check 109051904 [10421, 10424, 10431, 10432, 10434, 10435, 10436, 10437, 10439, 10440, 10441, 10442,
       10443, 10444, 10445, 10446, 10448, 10449, 10450, 10451, 10453, 10455, 10456, 10457,
       10458, 10460, 10464, 10465, 10466, 10467, 10468, 10469, 10471, 10472, 10473, 10475,
-      10476, 10477, 10478, 10480, 10481, 10484, 10486, 10488, 10491] (by decide +kernel)
+      10476, 10477, 10478, 10480, 10481, 10484, 10486, 10488, 10491]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified105 : Checked 110100480 111149056 :=
   selected_of_check 110100480 [10472, 10477, 10480, 10482, 10483, 10484, 10486, 10487, 10488, 10489, 10491, 10493,
       10495, 10497, 10498, 10500, 10501, 10502, 10504, 10505, 10506, 10508, 10509, 10510,
       10511, 10513, 10516, 10517, 10518, 10519, 10520, 10521, 10523, 10525, 10526, 10527,
-      10528, 10530, 10532, 10534, 10535] (by decide +kernel)
+      10528, 10530, 10532, 10534, 10535]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified106 : Checked 111149056 112197632 :=
   selected_of_check 111149056 [10525, 10526, 10527, 10528, 10530, 10533, 10534, 10535, 10537, 10538, 10539, 10541,
       10542, 10543, 10544, 10545, 10549, 10550, 10554, 10556, 10557, 10559, 10560, 10561,
       10563, 10564, 10565, 10566, 10567, 10568, 10570, 10571, 10572, 10573, 10574, 10575,
-      10576, 10578, 10579, 10583, 10584, 10586] (by decide +kernel)
+      10576, 10578, 10579, 10583, 10584, 10586]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified107 : Checked 112197632 113246208 :=
   selected_of_check 112197632 [10571, 10572, 10577, 10579, 10580, 10581, 10582, 10583, 10586, 10587, 10589, 10590,
       10591, 10592, 10593, 10594, 10596, 10598, 10599, 10600, 10603, 10605, 10607, 10608,
       10609, 10610, 10611, 10612, 10614, 10615, 10619, 10620, 10621, 10622, 10623, 10624,
-      10625, 10626, 10627, 10629, 10630, 10631, 10632, 10633, 10634, 10638] (by decide +kernel)
+      10625, 10626, 10627, 10629, 10630, 10631, 10632, 10633, 10634, 10638]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified108 : Checked 113246208 114294784 :=
   selected_of_check 113246208 [10626, 10627, 10628, 10629, 10630, 10631, 10633, 10634, 10637, 10638, 10640, 10641,
       10642, 10643, 10645, 10647, 10648, 10649, 10652, 10653, 10654, 10656, 10659, 10660,
       10663, 10664, 10665, 10666, 10667, 10668, 10669, 10670, 10671, 10673, 10675, 10676,
-      10677, 10678, 10680, 10681, 10682, 10685] (by decide +kernel)
+      10677, 10678, 10680, 10681, 10682, 10685]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified109 : Checked 114294784 115343360 :=
   selected_of_check 114294784 [10673, 10674, 10680, 10681, 10682, 10684, 10685, 10686, 10687, 10688, 10689, 10691,
       10693, 10694, 10695, 10696, 10697, 10698, 10699, 10701, 10702, 10703, 10704, 10705,
       10706, 10708, 10709, 10710, 10713, 10714, 10715, 10717, 10718, 10719, 10720, 10722,
-      10724, 10725, 10726, 10727, 10728, 10729, 10731] (by decide +kernel)
+      10724, 10725, 10726, 10727, 10728, 10729, 10731]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified110 : Checked 115343360 116391936 :=
   selected_of_check 115343360 [10725, 10726, 10728, 10729, 10731, 10732, 10733, 10734, 10735, 10736, 10737, 10740,
       10741, 10742, 10743, 10744, 10747, 10748, 10749, 10750, 10751, 10752, 10754, 10756,
       10757, 10758, 10759, 10761, 10762, 10763, 10764, 10765, 10766, 10768, 10772, 10773,
-      10774, 10775, 10776, 10777, 10779, 10780, 10781] (by decide +kernel)
+      10774, 10775, 10776, 10777, 10779, 10780, 10781]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified111 : Checked 116391936 117440512 :=
   selected_of_check 116391936 [10770, 10774, 10775, 10777, 10778, 10780, 10781, 10783, 10784, 10785, 10786, 10787,
       10788, 10790, 10791, 10792, 10795, 10796, 10798, 10799, 10801, 10802, 10803, 10805,
       10808, 10809, 10810, 10811, 10812, 10813, 10814, 10816, 10817, 10818, 10819, 10820,
-      10821, 10822, 10823, 10824, 10827, 10829, 10832, 10833] (by decide +kernel)
+      10821, 10822, 10823, 10824, 10827, 10829, 10832, 10833]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified112 : Checked 117440512 118489088 :=
   selected_of_check 117440512 [10823, 10824, 10825, 10827, 10828, 10829, 10831, 10832, 10834, 10835, 10836, 10838,
       10839, 10841, 10842, 10843, 10845, 10846, 10847, 10849, 10850, 10851, 10852, 10854,
       10856, 10857, 10858, 10859, 10860, 10861, 10862, 10863, 10864, 10865, 10866, 10867,
-      10868, 10869, 10871, 10872, 10876, 10883] (by decide +kernel)
+      10868, 10869, 10871, 10872, 10876, 10883]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified113 : Checked 118489088 119537664 :=
   selected_of_check 118489088 [10866, 10867, 10869, 10871, 10873, 10874, 10876, 10878, 10880, 10882, 10883, 10884,
       10885, 10886, 10887, 10889, 10891, 10894, 10896, 10897, 10900, 10901, 10902, 10903,
       10904, 10905, 10906, 10907, 10908, 10909, 10911, 10912, 10913, 10915, 10918, 10920,
-      10922, 10923, 10924, 10927, 10929] (by decide +kernel)
+      10922, 10923, 10924, 10927, 10929]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified114 : Checked 119537664 120586240 :=
   selected_of_check 119537664 [10913, 10917, 10919, 10920, 10922, 10923, 10926, 10927, 10928, 10929, 10930, 10932,
       10933, 10934, 10935, 10936, 10937, 10938, 10939, 10941, 10942, 10944, 10945, 10946,
       10948, 10949, 10950, 10953, 10955, 10956, 10957, 10958, 10959, 10960, 10961, 10962,
-      10963, 10964, 10965, 10966, 10967, 10970, 10971, 10975] (by decide +kernel)
+      10963, 10964, 10965, 10966, 10967, 10970, 10971, 10975]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified115 : Checked 120586240 121634816 :=
   selected_of_check 120586240 [10962, 10963, 10968, 10970, 10971, 10972, 10973, 10974, 10975, 10976, 10977, 10978,
       10979, 10981, 10982, 10983, 10985, 10986, 10988, 10989, 10990, 10992, 10993, 10994,
       10995, 10996, 10997, 10999, 11001, 11004, 11005, 11006, 11007, 11008, 11009, 11010,
-      11011, 11012, 11013, 11015, 11016, 11017, 11018, 11019, 11022, 11026] (by decide +kernel)
+      11011, 11012, 11013, 11015, 11016, 11017, 11018, 11019, 11022, 11026]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified116 : Checked 121634816 122683392 :=
   selected_of_check 121634816 [11010, 11011, 11013, 11014, 11016, 11017, 11018, 11023, 11025, 11026, 11027, 11028,
       11029, 11030, 11032, 11033, 11034, 11036, 11037, 11038, 11040, 11041, 11045, 11048,
       11049, 11050, 11051, 11052, 11053, 11054, 11055, 11056, 11058, 11059, 11060, 11062,
-      11063, 11065, 11067, 11073] (by decide +kernel)
+      11063, 11065, 11067, 11073]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified117 : Checked 122683392 123731968 :=
   selected_of_check 122683392 [11058, 11059, 11060, 11065, 11067, 11069, 11070, 11071, 11072, 11073, 11074, 11075,
       11076, 11077, 11079, 11080, 11081, 11082, 11083, 11087, 11088, 11089, 11092, 11093,
       11094, 11095, 11096, 11098, 11099, 11100, 11102, 11103, 11104, 11105, 11106, 11107,
-      11109, 11110, 11111, 11113, 11114, 11117] (by decide +kernel)
+      11109, 11110, 11111, 11113, 11114, 11117]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified118 : Checked 123731968 124780544 :=
   selected_of_check 123731968 [11104, 11109, 11110, 11111, 11115, 11116, 11117, 11118, 11119, 11120, 11121, 11122,
       11124, 11125, 11126, 11127, 11128, 11131, 11132, 11135, 11137, 11138, 11139, 11140,
       11142, 11143, 11144, 11146, 11147, 11148, 11149, 11150, 11151, 11153, 11156, 11157,
-      11158, 11159, 11160, 11161, 11164] (by decide +kernel)
+      11158, 11159, 11160, 11161, 11164]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified119 : Checked 124780544 125829120 :=
   selected_of_check 124780544 [11153, 11157, 11158, 11159, 11160, 11163, 11165, 11166, 11168, 11169, 11170, 11171,
       11172, 11173, 11175, 11176, 11177, 11179, 11180, 11181, 11183, 11184, 11186, 11188,
       11191, 11192, 11193, 11194, 11195, 11196, 11198, 11199, 11200, 11202, 11203, 11204,
-      11205, 11206, 11209, 11212, 11215] (by decide +kernel)
+      11205, 11206, 11209, 11212, 11215]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified120 : Checked 125829120 126877696 :=
   selected_of_check 125829120 [11199, 11201, 11205, 11206, 11207, 11208, 11209, 11210, 11212, 11213, 11214, 11215,
       11216, 11217, 11219, 11220, 11221, 11223, 11224, 11226, 11227, 11230, 11231, 11232,
       11233, 11234, 11235, 11236, 11237, 11238, 11239, 11241, 11242, 11243, 11244, 11245,
-      11246, 11247, 11248, 11249, 11250, 11251, 11254, 11257, 11258, 11263] (by decide +kernel)
+      11246, 11247, 11248, 11249, 11250, 11251, 11254, 11257, 11258, 11263]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified121 : Checked 126877696 127926272 :=
   selected_of_check 126877696 [11247, 11249, 11250, 11252, 11254, 11255, 11256, 11257, 11258, 11259, 11260, 11261,
       11263, 11265, 11268, 11270, 11271, 11272, 11275, 11276, 11277, 11278, 11279, 11280,
       11281, 11282, 11283, 11285, 11286, 11287, 11288, 11289, 11290, 11291, 11293, 11294,
-      11296, 11297, 11298, 11300, 11301, 11303, 11308] (by decide +kernel)
+      11296, 11297, 11298, 11300, 11301, 11303, 11308]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified122 : Checked 127926272 128974848 :=
   selected_of_check 127926272 [11291, 11293, 11295, 11296, 11298, 11300, 11302, 11303, 11304, 11305, 11307, 11308,
       11309, 11311, 11312, 11313, 11314, 11315, 11317, 11318, 11319, 11320, 11324, 11325,
       11326, 11328, 11329, 11330, 11331, 11333, 11334, 11335, 11336, 11337, 11338, 11340,
-      11342, 11343, 11344, 11349] (by decide +kernel)
+      11342, 11343, 11344, 11349]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified123 : Checked 128974848 130023424 :=
   selected_of_check 128974848 [11344, 11345, 11349, 11350, 11351, 11352, 11356, 11357, 11358, 11359, 11361, 11365,
       11366, 11368, 11371, 11372, 11375, 11377, 11378, 11379, 11380, 11382, 11384, 11385,
-      11387, 11388, 11394, 11399] (by decide +kernel)
+      11387, 11388, 11394, 11399]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified124 : Checked 130023424 131072000 :=
   selected_of_check 130023424 [11386, 11387, 11393, 11396, 11398, 11400, 11401, 11403, 11405, 11406, 11407, 11408,
       11410, 11412, 11413, 11415, 11419, 11420, 11421, 11422, 11423, 11424, 11426, 11427,
-      11428, 11429, 11433, 11435, 11436, 11440, 11441, 11442] (by decide +kernel)
+      11428, 11429, 11433, 11435, 11436, 11440, 11441, 11442]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified125 : Checked 131072000 132120576 :=
   selected_of_check 131072000 [11431, 11434, 11441, 11442, 11445, 11447, 11448, 11449, 11450, 11452, 11453, 11454,
       11455, 11456, 11457, 11459, 11461, 11462, 11466, 11468, 11469, 11470, 11473, 11475,
-      11476, 11477, 11478, 11480, 11483, 11484, 11492] (by decide +kernel)
+      11476, 11477, 11478, 11480, 11483, 11484, 11492]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified126 : Checked 132120576 133169152 :=
   selected_of_check 132120576 [11475, 11480, 11483, 11489, 11490, 11491, 11492, 11494, 11496, 11497, 11498, 11499,
       11501, 11503, 11504, 11505, 11506, 11508, 11512, 11513, 11515, 11518, 11519, 11520,
-      11522, 11524, 11525, 11527, 11529, 11531, 11532] (by decide +kernel)
+      11522, 11524, 11525, 11527, 11529, 11531, 11532]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified127 : Checked 133169152 134217728 :=
   selected_of_check 133169152 [11525, 11526, 11531, 11532, 11533, 11536, 11538, 11539, 11540, 11543, 11545, 11548,
       11552, 11553, 11555, 11557, 11560, 11561, 11562, 11564, 11565, 11566, 11567, 11568,
-      11569, 11573, 11574, 11575, 11582] (by decide +kernel)
+      11569, 11573, 11574, 11575, 11582]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified128 : Checked 134217728 135266304 :=
   selected_of_check 134217728 [11566, 11571, 11574, 11580, 11581, 11582, 11583, 11585, 11587, 11588, 11589, 11590,
       11592, 11595, 11596, 11597, 11599, 11602, 11603, 11604, 11606, 11607, 11608, 11609,
-      11610, 11611, 11613, 11616, 11617, 11618, 11623] (by decide +kernel)
+      11610, 11611, 11613, 11616, 11617, 11618, 11623]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified129 : Checked 135266304 136314880 :=
   selected_of_check 135266304 [11611, 11615, 11616, 11617, 11618, 11620, 11624, 11627, 11629, 11630, 11631, 11636,
       11637, 11638, 11639, 11641, 11644, 11646, 11648, 11651, 11652, 11653, 11655, 11657,
-      11658, 11659, 11660, 11662, 11664, 11666, 11669, 11671] (by decide +kernel)
+      11658, 11659, 11660, 11662, 11664, 11666, 11669, 11671]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified130 : Checked 136314880 137363456 :=
   selected_of_check 136314880 [11658, 11660, 11669, 11671, 11672, 11673, 11674, 11675, 11676, 11677, 11678, 11679,
       11680, 11681, 11685, 11686, 11688, 11690, 11691, 11692, 11694, 11695, 11697, 11699,
-      11700, 11701, 11702, 11704, 11713, 11714, 11716] (by decide +kernel)
+      11700, 11701, 11702, 11704, 11713, 11714, 11716]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified131 : Checked 137363456 138412032 :=
   selected_of_check 137363456 [11704, 11707, 11711, 11714, 11715, 11718, 11720, 11721, 11722, 11723, 11725, 11727,
       11729, 11730, 11734, 11735, 11736, 11737, 11739, 11742, 11743, 11744, 11746, 11749,
-      11750, 11753, 11755, 11758] (by decide +kernel)
+      11750, 11753, 11755, 11758]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified132 : Checked 138412032 139460608 :=
   selected_of_check 138412032 [11746, 11747, 11749, 11751, 11756, 11757, 11760, 11762, 11763, 11764, 11765, 11766,
       11769, 11770, 11771, 11772, 11777, 11778, 11779, 11781, 11784, 11785, 11788, 11790,
-      11791, 11792, 11793, 11795, 11797, 11799, 11800, 11802] (by decide +kernel)
+      11791, 11792, 11793, 11795, 11797, 11799, 11800, 11802]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified133 : Checked 139460608 140509184 :=
   selected_of_check 139460608 [11797, 11800, 11802, 11804, 11805, 11806, 11807, 11809, 11811, 11812, 11813, 11818,
       11820, 11821, 11825, 11826, 11827, 11828, 11830, 11832, 11833, 11834, 11835, 11837,
-      11839, 11840, 11841, 11846, 11848] (by decide +kernel)
+      11839, 11840, 11841, 11846, 11848]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified134 : Checked 140509184 141557760 :=
   selected_of_check 140509184 [11834, 11837, 11842, 11846, 11847, 11848, 11849, 11851, 11853, 11854, 11855, 11858,
       11860, 11861, 11862, 11867, 11868, 11869, 11874, 11875, 11876, 11877, 11879, 11881,
-      11882, 11883, 11884, 11886, 11887, 11888, 11891] (by decide +kernel)
+      11882, 11883, 11884, 11886, 11887, 11888, 11891]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified135 : Checked 141557760 142606336 :=
   selected_of_check 141557760 [11882, 11883, 11888, 11890, 11891, 11895, 11896, 11897, 11898, 11900, 11902, 11903,
       11904, 11907, 11909, 11910, 11914, 11917, 11918, 11919, 11921, 11922, 11924, 11925,
-      11926, 11928, 11930, 11931, 11933, 11935, 11938] (by decide +kernel)
+      11926, 11928, 11930, 11931, 11933, 11935, 11938]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified136 : Checked 142606336 143654912 :=
   selected_of_check 142606336 [11925, 11930, 11932, 11933, 11935, 11937, 11938, 11939, 11940, 11944, 11945, 11947,
       11951, 11952, 11953, 11954, 11956, 11958, 11959, 11960, 11963, 11965, 11966, 11967,
-      11968, 11970, 11973, 11974, 11975, 11979] (by decide +kernel)
+      11968, 11970, 11973, 11974, 11975, 11979]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified137 : Checked 143654912 144703488 :=
   selected_of_check 143654912 [11968, 11973, 11974, 11975, 11977, 11980, 11981, 11984, 11986, 11987, 11988, 11989,
       11991, 11993, 11994, 11995, 11996, 11998, 12001, 12002, 12005, 12007, 12008, 12009,
-      12010, 12011, 12012, 12014, 12015, 12016, 12019, 12022, 12023] (by decide +kernel)
+      12010, 12011, 12012, 12014, 12015, 12016, 12019, 12022, 12023]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified138 : Checked 144703488 145752064 :=
   selected_of_check 144703488 [12014, 12015, 12021, 12022, 12023, 12026, 12028, 12029, 12030, 12031, 12036, 12037,
       12038, 12039, 12040, 12042, 12043, 12047, 12049, 12050, 12051, 12052, 12054, 12056,
-      12057, 12058, 12061, 12065, 12071] (by decide +kernel)
+      12057, 12058, 12061, 12065, 12071]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified139 : Checked 145752064 146800640 :=
   selected_of_check 145752064 [12058, 12059, 12063, 12064, 12066, 12068, 12071, 12072, 12073, 12075, 12077, 12078,
       12079, 12082, 12084, 12085, 12086, 12087, 12088, 12092, 12093, 12094, 12096, 12097,
-      12098, 12099, 12100, 12101, 12105, 12106, 12107] (by decide +kernel)
+      12098, 12099, 12100, 12101, 12105, 12106, 12107]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified140 : Checked 146800640 147849216 :=
   selected_of_check 146800640 [12098, 12103, 12106, 12107, 12109, 12110, 12112, 12113, 12114, 12115, 12117, 12120,
       12121, 12124, 12125, 12126, 12127, 12129, 12133, 12134, 12135, 12136, 12138, 12140,
-      12141, 12142, 12143, 12144, 12145, 12147, 12149, 12154] (by decide +kernel)
+      12141, 12142, 12143, 12144, 12145, 12147, 12149, 12154]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified141 : Checked 147849216 148897792 :=
   selected_of_check 147849216 [12142, 12143, 12145, 12150, 12152, 12155, 12156, 12157, 12159, 12162, 12163, 12164,
       12166, 12169, 12170, 12173, 12174, 12177, 12178, 12180, 12182, 12183, 12185, 12187,
-      12189, 12190, 12191, 12192, 12194] (by decide +kernel)
+      12189, 12190, 12191, 12192, 12194]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified142 : Checked 148897792 149946368 :=
   selected_of_check 148897792 [12184, 12188, 12194, 12196, 12197, 12198, 12199, 12201, 12203, 12204, 12205, 12208,
       12210, 12211, 12212, 12213, 12217, 12218, 12219, 12222, 12223, 12224, 12225, 12226,
-      12227, 12229, 12231, 12232, 12233, 12234] (by decide +kernel)
+      12227, 12229, 12231, 12232, 12233, 12234]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified143 : Checked 149946368 150994944 :=
   selected_of_check 149946368 [12232, 12233, 12234, 12238, 12240, 12241, 12243, 12245, 12246, 12247, 12248, 12250,
       12253, 12254, 12257, 12259, 12260, 12261, 12262, 12265, 12266, 12267, 12268, 12269,
-      12271, 12273, 12274, 12275, 12276, 12278, 12282] (by decide +kernel)
+      12271, 12273, 12274, 12275, 12276, 12278, 12282]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified144 : Checked 150994944 152043520 :=
   selected_of_check 150994944 [12273, 12274, 12280, 12282, 12283, 12285, 12287, 12288, 12289, 12290, 12294, 12295,
       12296, 12299, 12301, 12302, 12303, 12304, 12306, 12308, 12309, 12310, 12311, 12313,
-      12315, 12316, 12317, 12318, 12320, 12321, 12322, 12323] (by decide +kernel)
+      12315, 12316, 12317, 12318, 12320, 12321, 12322, 12323]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified145 : Checked 152043520 153092096 :=
   selected_of_check 152043520 [12313, 12316, 12323, 12324, 12325, 12329, 12330, 12331, 12332, 12334, 12336, 12337,
       12338, 12341, 12344, 12345, 12346, 12348, 12350, 12351, 12352, 12353, 12355, 12357,
-      12358, 12359, 12362, 12364, 12366] (by decide +kernel)
+      12358, 12359, 12362, 12364, 12366]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified146 : Checked 153092096 154140672 :=
   selected_of_check 153092096 [12355, 12358, 12359, 12362, 12364, 12366, 12369, 12371, 12373, 12374, 12376, 12378,
       12379, 12380, 12381, 12383, 12387, 12390, 12392, 12393, 12394, 12395, 12397, 12399,
-      12400, 12401, 12402, 12404, 12406, 12407, 12413] (by decide +kernel)
+      12400, 12401, 12402, 12404, 12406, 12407, 12413]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified147 : Checked 154140672 155189248 :=
   selected_of_check 154140672 [12399, 12400, 12406, 12408, 12409, 12411, 12413, 12414, 12415, 12416, 12418, 12420,
       12421, 12422, 12423, 12425, 12427, 12428, 12430, 12434, 12435, 12436, 12437, 12439,
-      12441, 12442, 12443, 12446, 12448, 12450, 12451] (by decide +kernel)
+      12441, 12442, 12443, 12446, 12448, 12450, 12451]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified148 : Checked 155189248 156237824 :=
   selected_of_check 155189248 [12444, 12446, 12448, 12449, 12450, 12451, 12453, 12455, 12456, 12457, 12458, 12460,
       12463, 12464, 12465, 12467, 12470, 12471, 12472, 12474, 12477, 12478, 12479, 12481,
-      12483, 12484, 12485, 12486, 12488, 12490, 12491, 12492] (by decide +kernel)
+      12483, 12484, 12485, 12486, 12488, 12490, 12491, 12492]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified149 : Checked 156237824 157286400 :=
   selected_of_check 156237824 [12483, 12484, 12486, 12488, 12491, 12492, 12493, 12497, 12498, 12499, 12500, 12504,
       12505, 12506, 12507, 12509, 12513, 12514, 12515, 12516, 12518, 12519, 12520, 12521,
-      12522, 12523, 12525, 12526, 12527, 12532, 12534, 12535] (by decide +kernel)
+      12522, 12523, 12525, 12526, 12527, 12532, 12534, 12535]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified150 : Checked 157286400 158334976 :=
   selected_of_check 157286400 [12524, 12527, 12528, 12534, 12535, 12537, 12540, 12541, 12542, 12544, 12546, 12547,
       12548, 12551, 12553, 12555, 12556, 12558, 12560, 12561, 12562, 12563, 12565, 12567,
-      12568, 12569, 12570, 12573, 12574, 12576] (by decide +kernel)
+      12568, 12569, 12570, 12573, 12574, 12576]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified151 : Checked 158334976 159383552 :=
   selected_of_check 158334976 [12568, 12569, 12572, 12575, 12576, 12579, 12581, 12582, 12583, 12584, 12586, 12588,
       12589, 12590, 12593, 12595, 12598, 12600, 12602, 12603, 12604, 12605, 12606, 12607,
-      12609, 12610, 12611, 12612, 12616] (by decide +kernel)
+      12609, 12610, 12611, 12612, 12616]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified152 : Checked 159383552 160432128 :=
   selected_of_check 159383552 [12607, 12608, 12610, 12617, 12618, 12621, 12623, 12624, 12625, 12626, 12628, 12630,
       12631, 12632, 12635, 12637, 12638, 12639, 12642, 12644, 12645, 12646, 12647, 12649,
-      12651, 12652, 12653, 12654, 12658, 12660, 12661] (by decide +kernel)
+      12651, 12652, 12653, 12654, 12658, 12660, 12661]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified153 : Checked 160432128 161480704 :=
   selected_of_check 160432128 [12652, 12653, 12654, 12656, 12658, 12661, 12663, 12665, 12666, 12667, 12668, 12672,
       12673, 12674, 12675, 12677, 12680, 12681, 12682, 12684, 12686, 12687, 12688, 12689,
-      12691, 12694, 12695, 12696, 12698, 12701] (by decide +kernel)
+      12691, 12694, 12695, 12696, 12698, 12701]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified154 : Checked 161480704 162529280 :=
   selected_of_check 161480704 [12694, 12695, 12696, 12700, 12701, 12702, 12703, 12707, 12708, 12709, 12710, 12712,
       12714, 12715, 12716, 12717, 12719, 12723, 12724, 12725, 12726, 12727, 12728, 12729,
-      12730, 12733, 12735, 12736, 12737, 12740] (by decide +kernel)
+      12730, 12733, 12735, 12736, 12737, 12740]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified155 : Checked 162529280 163577856 :=
   selected_of_check 162529280 [12730, 12731, 12734, 12738, 12740, 12742, 12743, 12744, 12745, 12749, 12750, 12751,
       12752, 12754, 12757, 12758, 12761, 12763, 12764, 12765, 12768, 12770, 12771, 12772,
-      12773, 12775, 12778, 12779, 12780, 12781, 12783, 12784] (by decide +kernel)
+      12773, 12775, 12778, 12779, 12780, 12781, 12783, 12784]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified156 : Checked 163577856 164626432 :=
   selected_of_check 163577856 [12772, 12773, 12780, 12784, 12785, 12786, 12787, 12789, 12790, 12791, 12792, 12793,
       12794, 12800, 12801, 12802, 12803, 12805, 12806, 12807, 12810, 12812, 12813, 12814,
-      12815, 12817, 12819, 12820, 12821, 12824] (by decide +kernel)
+      12815, 12817, 12819, 12820, 12821, 12824]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified157 : Checked 164626432 165675008 :=
   selected_of_check 164626432 [12812, 12813, 12817, 12819, 12820, 12824, 12826, 12827, 12828, 12829, 12831, 12833,
       12834, 12835, 12838, 12840, 12841, 12842, 12843, 12847, 12849, 12850, 12851, 12852,
-      12854, 12855, 12856, 12857, 12859, 12861, 12862, 12865] (by decide +kernel)
+      12854, 12855, 12856, 12857, 12859, 12861, 12862, 12865]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified158 : Checked 165675008 166723584 :=
   selected_of_check 165675008 [12859, 12862, 12863, 12866, 12868, 12869, 12870, 12871, 12873, 12876, 12877, 12878,
       12880, 12882, 12883, 12884, 12885, 12886, 12889, 12891, 12892, 12894, 12896, 12897,
-      12898, 12899, 12903, 12905, 12906] (by decide +kernel)
+      12898, 12899, 12903, 12905, 12906]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified159 : Checked 166723584 167772160 :=
   selected_of_check 166723584 [12898, 12899, 12904, 12905, 12906, 12908, 12910, 12911, 12912, 12913, 12915, 12917,
       12918, 12919, 12920, 12922, 12924, 12925, 12927, 12931, 12932, 12933, 12934, 12936,
-      12938, 12939, 12940, 12941, 12943, 12950] (by decide +kernel)
+      12938, 12939, 12940, 12941, 12943, 12950]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified160 : Checked 167772160 168820736 :=
   selected_of_check 167772160 [12939, 12940, 12941, 12943, 12944, 12947, 12948, 12949, 12950, 12952, 12953, 12954,
       12957, 12959, 12960, 12961, 12964, 12966, 12967, 12968, 12969, 12973, 12974, 12975,
-      12976, 12978, 12979, 12980, 12981, 12982, 12983, 12985] (by decide +kernel)
+      12976, 12978, 12979, 12980, 12981, 12982, 12983, 12985]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified161 : Checked 168820736 169869312 :=
   selected_of_check 168820736 [12980, 12981, 12987, 12988, 12989, 12990, 12992, 12995, 12996, 12997, 12998, 12999,
       13001, 13002, 13003, 13004, 13007, 13008, 13009, 13010, 13011, 13013, 13015, 13016,
-      13017, 13018, 13020, 13022, 13024, 13027, 13029] (by decide +kernel)
+      13017, 13018, 13020, 13022, 13024, 13027, 13029]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified162 : Checked 169869312 170917888 :=
   selected_of_check 169869312 [13016, 13018, 13023, 13027, 13029, 13030, 13031, 13032, 13034, 13036, 13037, 13038,
       13039, 13041, 13043, 13045, 13046, 13048, 13050, 13051, 13052, 13053, 13055, 13057,
-      13058, 13059, 13060, 13062, 13064, 13066, 13069] (by decide +kernel)
+      13058, 13059, 13060, 13062, 13064, 13066, 13069]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified163 : Checked 170917888 171966464 :=
   selected_of_check 170917888 [13062, 13066, 13067, 13069, 13071, 13072, 13073, 13074, 13076, 13079, 13080, 13083,
       13085, 13086, 13087, 13088, 13090, 13092, 13093, 13094, 13095, 13099, 13100, 13101,
-      13102, 13106, 13107, 13108, 13109] (by decide +kernel)
+      13102, 13106, 13107, 13108, 13109]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified164 : Checked 171966464 173015040 :=
   selected_of_check 171966464 [13100, 13101, 13104, 13106, 13107, 13108, 13111, 13113, 13114, 13115, 13117, 13118,
       13120, 13121, 13122, 13125, 13127, 13128, 13129, 13132, 13134, 13135, 13136, 13137,
-      13139, 13141, 13142, 13143, 13144, 13148] (by decide +kernel)
+      13139, 13141, 13142, 13143, 13144, 13148]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified165 : Checked 173015040 174063616 :=
   selected_of_check 173015040 [13136, 13142, 13143, 13144, 13146, 13149, 13150, 13153, 13155, 13156, 13157, 13158,
       13160, 13162, 13163, 13165, 13167, 13169, 13170, 13171, 13172, 13174, 13176, 13177,
-      13178, 13179, 13181, 13185, 13188, 13191] (by decide +kernel)
+      13178, 13179, 13181, 13185, 13188, 13191]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified166 : Checked 174063616 175112192 :=
   selected_of_check 174063616 [13180, 13181, 13184, 13188, 13190, 13191, 13192, 13193, 13195, 13197, 13198, 13200,
       13202, 13204, 13205, 13206, 13207, 13209, 13211, 13213, 13214, 13215, 13216, 13218,
-      13219, 13220, 13221, 13223, 13225, 13226] (by decide +kernel)
+      13219, 13220, 13221, 13223, 13225, 13226]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified167 : Checked 175112192 176160768 :=
   selected_of_check 175112192 [13219, 13223, 13227, 13228, 13229, 13230, 13232, 13233, 13234, 13235, 13237, 13239,
       13240, 13241, 13242, 13244, 13246, 13247, 13251, 13252, 13253, 13254, 13255, 13256,
-      13257, 13258, 13260, 13261, 13262, 13265, 13267] (by decide +kernel)
+      13257, 13258, 13260, 13261, 13262, 13265, 13267]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified168 : Checked 176160768 177209344 :=
   selected_of_check 176160768 [13256, 13262, 13263, 13265, 13268, 13269, 13270, 13272, 13274, 13275, 13276, 13277,
       13279, 13282, 13283, 13284, 13286, 13288, 13289, 13290, 13291, 13293, 13295, 13296,
-      13297, 13298, 13300, 13302, 13303, 13304, 13307, 13310] (by decide +kernel)
+      13297, 13298, 13300, 13302, 13303, 13304, 13307, 13310]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified169 : Checked 177209344 178257920 :=
   selected_of_check 177209344 [13298, 13302, 13303, 13305, 13307, 13310, 13311, 13312, 13314, 13315, 13316, 13317,
       13318, 13319, 13321, 13323, 13325, 13326, 13328, 13330, 13331, 13332, 13333, 13335,
-      13337, 13338, 13339, 13340, 13342, 13344, 13345, 13347] (by decide +kernel)
+      13337, 13338, 13339, 13340, 13342, 13344, 13345, 13347]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified170 : Checked 178257920 179306496 :=
   selected_of_check 178257920 [13338, 13339, 13340, 13344, 13345, 13346, 13347, 13349, 13351, 13352, 13353, 13354,
       13356, 13357, 13358, 13359, 13360, 13361, 13363, 13365, 13366, 13367, 13368, 13370,
-      13372, 13373, 13374, 13375, 13379, 13381, 13386, 13387, 13388] (by decide +kernel)
+      13372, 13373, 13374, 13375, 13379, 13381, 13386, 13387, 13388]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified171 : Checked 179306496 180355072 :=
   selected_of_check 179306496 [13374, 13376, 13377, 13379, 13380, 13384, 13386, 13387, 13388, 13389, 13391, 13393,
       13394, 13395, 13396, 13398, 13400, 13401, 13402, 13404, 13405, 13406, 13407, 13408,
-      13409, 13410, 13412, 13414, 13415, 13416, 13417, 13419, 13421, 13422, 13423] (by decide +kernel)
+      13409, 13410, 13412, 13414, 13415, 13416, 13417, 13419, 13421, 13422, 13423]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified172 : Checked 180355072 181403648 :=
   selected_of_check 180355072 [13412, 13415, 13419, 13423, 13424, 13426, 13428, 13429, 13430, 13431, 13432, 13433,
       13434, 13435, 13437, 13438, 13439, 13440, 13442, 13443, 13444, 13447, 13449, 13450,
-      13451, 13452, 13454, 13456, 13457, 13458, 13461, 13464] (by decide +kernel)
+      13451, 13452, 13454, 13456, 13457, 13458, 13461, 13464]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified173 : Checked 181403648 182452224 :=
   selected_of_check 181403648 [13454, 13457, 13458, 13460, 13461, 13463, 13464, 13465, 13466, 13468, 13471, 13472,
       13473, 13475, 13476, 13477, 13478, 13479, 13482, 13484, 13485, 13486, 13487, 13489,
-      13491, 13492, 13493, 13496, 13498, 13500, 13501, 13503] (by decide +kernel)
+      13491, 13492, 13493, 13496, 13498, 13500, 13501, 13503]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified174 : Checked 182452224 183500800 :=
   selected_of_check 182452224 [13490, 13493, 13496, 13498, 13499, 13503, 13505, 13506, 13507, 13508, 13510, 13512,
       13513, 13514, 13515, 13517, 13519, 13520, 13521, 13522, 13524, 13527, 13528, 13529,
-      13531, 13533, 13534, 13535, 13536, 13541, 13542] (by decide +kernel)
+      13531, 13533, 13534, 13535, 13536, 13541, 13542]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified175 : Checked 183500800 184549376 :=
   selected_of_check 183500800 [13534, 13535, 13536, 13537, 13538, 13540, 13541, 13543, 13545, 13547, 13548, 13549,
       13550, 13551, 13552, 13554, 13556, 13557, 13559, 13561, 13562, 13563, 13564, 13565,
-      13566, 13568, 13569, 13570, 13571, 13572, 13575, 13576, 13577, 13578] (by decide +kernel)
+      13566, 13568, 13569, 13570, 13571, 13572, 13575, 13576, 13577, 13578]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified176 : Checked 184549376 185597952 :=
   selected_of_check 184549376 [13571, 13576, 13577, 13578, 13580, 13582, 13583, 13584, 13585, 13587, 13589, 13590,
       13591, 13592, 13596, 13598, 13599, 13600, 13601, 13603, 13604, 13605, 13606, 13608,
-      13610, 13611, 13615, 13617, 13618, 13619, 13620] (by decide +kernel)
+      13610, 13611, 13615, 13617, 13618, 13619, 13620]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified177 : Checked 185597952 186646528 :=
   selected_of_check 185597952 [13610, 13613, 13615, 13617, 13618, 13619, 13620, 13621, 13622, 13624, 13625, 13626,
       13627, 13629, 13631, 13632, 13633, 13636, 13638, 13639, 13640, 13643, 13645, 13646,
-      13647, 13648, 13650, 13652, 13653, 13654, 13657] (by decide +kernel)
+      13647, 13648, 13650, 13652, 13653, 13654, 13657]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified178 : Checked 186646528 187695104 :=
   selected_of_check 186646528 [13645, 13650, 13652, 13655, 13657, 13659, 13660, 13661, 13662, 13664, 13666, 13667,
       13668, 13669, 13671, 13673, 13674, 13675, 13676, 13678, 13680, 13681, 13682, 13683,
-      13685, 13687, 13688, 13690, 13692, 13694, 13695, 13697] (by decide +kernel)
+      13685, 13687, 13688, 13690, 13692, 13694, 13695, 13697]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified179 : Checked 187695104 188743680 :=
   selected_of_check 187695104 [13688, 13689, 13690, 13692, 13694, 13695, 13696, 13697, 13699, 13700, 13701, 13703,
       13704, 13706, 13707, 13708, 13709, 13710, 13713, 13715, 13716, 13717, 13718, 13722,
-      13723, 13724, 13725, 13729, 13730, 13731, 13734, 13737] (by decide +kernel)
+      13723, 13724, 13725, 13729, 13730, 13731, 13734, 13737]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified180 : Checked 188743680 189792256 :=
   selected_of_check 188743680 [13725, 13730, 13731, 13732, 13734, 13736, 13737, 13738, 13739, 13741, 13743, 13744,
       13745, 13748, 13750, 13751, 13752, 13755, 13756, 13757, 13758, 13759, 13760, 13762,
-      13764, 13765, 13767, 13769, 13774] (by decide +kernel)
+      13764, 13765, 13767, 13769, 13774]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified181 : Checked 189792256 190840832 :=
   selected_of_check 189792256 [13760, 13765, 13766, 13769, 13771, 13772, 13773, 13774, 13776, 13778, 13779, 13780,
       13781, 13783, 13785, 13786, 13787, 13788, 13790, 13793, 13794, 13795, 13797, 13799,
-      13800, 13801, 13802, 13803, 13804, 13806, 13807, 13808, 13813] (by decide +kernel)
+      13800, 13801, 13802, 13803, 13804, 13806, 13807, 13808, 13813]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified182 : Checked 190840832 191889408 :=
   selected_of_check 190840832 [13801, 13802, 13804, 13806, 13807, 13809, 13813, 13814, 13815, 13816, 13817, 13818,
       13820, 13821, 13822, 13825, 13826, 13827, 13828, 13829, 13830, 13832, 13834, 13835,
-      13836, 13839, 13841, 13843, 13844, 13846, 13849] (by decide +kernel)
+      13836, 13839, 13841, 13843, 13844, 13846, 13849]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified183 : Checked 191889408 192937984 :=
   selected_of_check 191889408 [13835, 13841, 13842, 13843, 13844, 13846, 13848, 13849, 13850, 13851, 13853, 13855,
       13856, 13857, 13858, 13862, 13863, 13864, 13865, 13867, 13869, 13870, 13871, 13872,
-      13874, 13876, 13877, 13878, 13881, 13882, 13883, 13884, 13885] (by decide +kernel)
+      13874, 13876, 13877, 13878, 13881, 13882, 13883, 13884, 13885]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified184 : Checked 192937984 193986560 :=
   selected_of_check 192937984 [13874, 13877, 13878, 13883, 13884, 13885, 13888, 13890, 13891, 13892, 13893, 13895,
       13897, 13898, 13899, 13900, 13902, 13904, 13905, 13907, 13909, 13911, 13912, 13913,
-      13914, 13916, 13917, 13918, 13919, 13920, 13922, 13923, 13925] (by decide +kernel)
+      13914, 13916, 13917, 13918, 13919, 13920, 13922, 13923, 13925]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified185 : Checked 193986560 195035136 :=
   selected_of_check 193986560 [13916, 13919, 13920, 13921, 13923, 13925, 13926, 13927, 13928, 13929, 13930, 13932,
       13933, 13934, 13935, 13936, 13937, 13939, 13941, 13942, 13944, 13946, 13947, 13948,
-      13949, 13950, 13951, 13953, 13954, 13956, 13958, 13961] (by decide +kernel)
+      13949, 13950, 13951, 13953, 13954, 13956, 13958, 13961]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified186 : Checked 195035136 196083712 :=
   selected_of_check 195035136 [13953, 13954, 13956, 13960, 13961, 13962, 13963, 13965, 13967, 13968, 13969, 13970,
       13972, 13974, 13975, 13976, 13977, 13979, 13981, 13982, 13983, 13984, 13986, 13987,
-      13988, 13989, 13990, 13991, 13992, 13995, 13996, 13997, 14000] (by decide +kernel)
+      13988, 13989, 13990, 13991, 13992, 13995, 13996, 13997, 14000]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified187 : Checked 196083712 197132288 :=
   selected_of_check 196083712 [13991, 13993, 13996, 13997, 13998, 14000, 14002, 14003, 14004, 14005, 14007, 14009,
       14010, 14011, 14012, 14014, 14015, 14016, 14018, 14019, 14021, 14023, 14024, 14025,
-      14026, 14029, 14030, 14031, 14032, 14033, 14034, 14036, 14037] (by decide +kernel)
+      14026, 14029, 14030, 14031, 14032, 14033, 14034, 14036, 14037]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified188 : Checked 197132288 198180864 :=
   selected_of_check 197132288 [14028, 14031, 14032, 14035, 14037, 14038, 14039, 14040, 14042, 14044, 14045, 14046,
       14047, 14049, 14050, 14051, 14052, 14053, 14055, 14056, 14058, 14059, 14060, 14061,
-      14063, 14065, 14066, 14067, 14068, 14070, 14072, 14073] (by decide +kernel)
+      14063, 14065, 14066, 14067, 14068, 14070, 14072, 14073]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified189 : Checked 198180864 199229440 :=
   selected_of_check 198180864 [14061, 14065, 14066, 14068, 14070, 14072, 14073, 14075, 14077, 14080, 14081, 14082,
       14084, 14085, 14086, 14087, 14088, 14089, 14091, 14092, 14094, 14095, 14096, 14097,
-      14098, 14100, 14101, 14102, 14103, 14104, 14105, 14106, 14107, 14108, 14109] (by decide +kernel)
+      14098, 14100, 14101, 14102, 14103, 14104, 14105, 14106, 14107, 14108, 14109]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified190 : Checked 199229440 200278016 :=
   selected_of_check 199229440 [14101, 14104, 14105, 14107, 14108, 14109, 14110, 14112, 14114, 14115, 14116, 14117,
       14118, 14119, 14121, 14122, 14124, 14125, 14128, 14129, 14130, 14131, 14133, 14135,
-      14136, 14137, 14138, 14140, 14142, 14143, 14144, 14145, 14147] (by decide +kernel)
+      14136, 14137, 14138, 14140, 14142, 14143, 14144, 14145, 14147]
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem verified191 : Checked 200278016 201326592 :=
   selected_of_check 200278016 [14137, 14138, 14140, 14142, 14144, 14145, 14147, 14149, 14150, 14151, 14152, 14154,
-      14157] (by decide +kernel)
+      14157]
 
 theorem verified_up_to_limit : Checked 0 201326592 :=
   (join_checked (join_checked (join_checked (join_checked (join_checked (join_checked (join_checked verified0
@@ -5176,6 +4663,7 @@ theorem verified_up_to_limit : Checked 0 201326592 :=
 end A271775Prefix.Data
 
 namespace A271775Prefix
+export A271775 (Good)
 open Data
 
 theorem finite_good {i : ℕ} (h : Target ranges i) : Good (2*i+1) := by
@@ -5185,18 +4673,15 @@ theorem finite_good {i : ℕ} (h : Target ranges i) : Good (2*i+1) := by
 end A271775Prefix
 
 namespace A271775Prefix
+export A271775 (Good)
 
 open Data
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem compare231 :
     ∀ r : Fin 231, (2*r.val+1)%3 ≠ 2 →
       choose231 r.val = A271775.gap231 ((2*r.val+1)%231) := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem compare81 :
     ∀ r : Fin 81, (2*r.val+1)%3 = 2 →
       choose81 r.val = A271775.gap81 ((2*r.val+1)%81) := by

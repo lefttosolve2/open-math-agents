@@ -1,6 +1,9 @@
 import OMAReductions.R_oeis_a202750_R1_H3_R1
+set_option maxHeartbeats 2000000 in
+section
+set_option maxRecDepth 200000 in
+section
 
--- Step oeis-a202750.R1.H3.R1.H3. Credit: @MK-Henry
 
 /-! Rows x = x1 of step R1.H3.R1.H3 at the primes not dividing x.
 
@@ -82,9 +85,6 @@ lemma th_pow (φ : V →+ ℤ) (f : L R) (k : ℕ) : th φ (f ^ (k+1)) = ((k+1 :
 
 lemma th_ct (φ : V →+ ℤ) (f : L R) : (th φ f).coeff 0 = 0 := by
   rw [th_coeff, map_zero]; simp
-
-lemma th_smul_int (φ : V →+ ℤ) (c : R) (f : L R) : th φ (single 0 c * f) = single 0 c * th φ f := by
-  rw [th_mul, th_single, map_zero]; simp
 
 end Basic
 
@@ -553,98 +553,6 @@ lemma piece (δ : V →+ ℤ) (G h g R0 E : L R) (n : ℕ) (hE : th δ (h * g) =
 
 lemma ct_th (δ : V →+ ℤ) (f : L R) : ct (th δ f) = 0 := th_ct δ f
 
-theorem cert_main (φ : V →+ ℤ) (G H h r R1 R2 R3 : L R) (c ci : R) (v : V) (K KR : ℤ)
-    (hid : H * h ^ 2 = (G * h * th px R1 - R1 * th px (G * h)) + (G * h * th py R2 - R2 * th py (G * h))
-      + (G * h * th pz R3 - R3 * th pz (G * h)))
-    (hh : h = single v 1 * (single 0 c + r)) (hv : 0 ≤ φ v) (hc : c * ci = 1)
-    (hr : WtB φ (-1) r) (hG : WtB φ K G) (hH : WtB φ K H)
-    (hR1 : WtB φ KR R1) (hR2 : WtB φ KR R2) (hR3 : WtB φ KR R3) (hK : 0 ≤ K) (hKR : 0 ≤ KR) (n : ℕ) :
-    ∃ X : R, ct (G ^ n * H) = ((n+2 : ℕ) : R) * X := by
-  set e : L R := -(single 0 ci * r) with he
-  set M : ℕ := ((n : ℤ) * K + K + KR).toNat + 1 with hM
-  have hnK : 0 ≤ (n : ℤ) * K := mul_nonneg (Int.natCast_nonneg n) hK
-  have hMz : (M : ℤ) = (n : ℤ) * K + K + KR + 1 := by
-    have h0 : 0 ≤ (n : ℤ) * K + K + KR := by linarith
-    rw [hM]; push_cast; rw [Int.toNat_of_nonneg h0]
-  have hn1 : ((n + 1 : ℕ) : ℤ) * K = (n : ℤ) * K + K := by push_cast; ring
-  set E : L R := e ^ M with hEdef
-  set S : L R := ∑ k ∈ Finset.range M, e ^ k with hS
-  set g : L R := single (-v) ci * S with hg
-  -- the truncated inverse
-  have hhg : h * g = 1 - E := by
-    have h1 : single v (1 : R) * single (-v) ci = single 0 ci := by
-      rw [single_mul_single, one_mul, add_neg_cancel]
-    have h2 : (single 0 c + r) * single 0 ci = 1 - e := by
-      rw [he, add_mul, single_mul_single, add_zero, hc, ← one_def]; ring
-    have h3 : (1 - e) * S = 1 - E := mul_neg_geom_sum e M
-    rw [hh, hg]
-    linear_combination ((single 0 c + r) * S) * h1 + S * h2 + h3
-  -- weights
-  have he_w : WtB φ (-1) e := by
-    have := (WtB.single (φ := φ) (A := 0) (0 : V) ci (by simp)).mul hr
-    rw [he]
-    simpa using this.neg
-  have hpow : ∀ k : ℕ, WtB φ 0 (e ^ k) := fun k => (he_w.pow k).mono (by
-    have : (0 : ℤ) ≤ k := Int.natCast_nonneg k
-    linarith)
-  have hg_w : WtB φ 0 g := by
-    have h1 := WtB.single (φ := φ) (R := R) (-v) ci (le_refl _)
-    have h2 := WtB.sum (φ := φ) (A := 0) (Finset.range M) (fun k => e ^ k) (fun k _ => hpow k)
-    refine (h1.mul h2).mono ?_
-    rw [map_neg]; linarith
-  have hE_w : WtB φ (-(M : ℤ)) E := (he_w.pow M).mono (by linarith)
-  have hGn : ∀ k : ℕ, WtB φ (k * K) (G ^ k) := fun k => hG.pow k
-  -- the identity, summed
-  have hthE : ∀ δ : V →+ ℤ, th δ (h * g) = - th δ E := by
-    intro δ
-    rw [hhg, map_sub]
-    have : th δ (1 : L R) = 0 := by rw [one_def, th_single]; simp
-    rw [this, zero_sub]
-  have key : G ^ n * H * (1 - E) ^ 2 =
-      ((1 - E) * th px (G ^ (n+1) * R1 * g) - ((n+2 : ℕ) : L R) * ((1 - E) * (G ^ n * th px G * R1 * g))
-        + G ^ (n+1) * R1 * g * th px E)
-      + ((1 - E) * th py (G ^ (n+1) * R2 * g) - ((n+2 : ℕ) : L R) * ((1 - E) * (G ^ n * th py G * R2 * g))
-        + G ^ (n+1) * R2 * g * th py E)
-      + ((1 - E) * th pz (G ^ (n+1) * R3 * g) - ((n+2 : ℕ) : L R) * ((1 - E) * (G ^ n * th pz G * R3 * g))
-        + G ^ (n+1) * R3 * g * th pz E) := by
-    have p1 := piece px G h g R1 E n (hthE px)
-    have p2 := piece py G h g R2 E n (hthE py)
-    have p3 := piece pz G h g R3 E n (hthE pz)
-    rw [hhg] at p1 p2 p3
-    linear_combination p1 + p2 + p3 + G ^ n * g ^ 2 * hid - G ^ n * H * (h * g + 1 - E) * hhg
-  -- constant terms
-  have v1 : ct (G ^ n * H * E) = 0 := by
-    rw [ct_apply]
-    apply ct_eq_zero (φ := φ) (A := (n : ℤ) * K + K + -(M : ℤ))
-    · exact ((hGn n).mul hH).mul hE_w
-    · rw [hMz]; linarith
-  have v2 : ct (G ^ n * H * (E * (1 - E))) = 0 := by
-    rw [ct_apply]
-    apply ct_eq_zero (φ := φ) (A := (n : ℤ) * K + K + (-(M : ℤ) + 0))
-    · exact ((hGn n).mul hH).mul (hE_w.mul ((WtB.one (φ := φ)).sub (hE_w.mono (by linarith))))
-    · rw [hMz]; linarith
-  have vW : ∀ (δ : V →+ ℤ) (R0 : L R), WtB φ KR R0 →
-      ct ((1 - E) * th δ (G ^ (n+1) * R0 * g)) = 0 := by
-    intro δ R0 hR0
-    rw [sub_mul, one_mul, map_sub, ct_th, zero_sub, neg_eq_zero, ct_apply]
-    apply ct_eq_zero (φ := φ) (A := -(M : ℤ) + (((n+1 : ℕ) : ℤ) * K + KR + 0))
-    · exact hE_w.mul ((((hGn (n+1)).mul hR0).mul hg_w).th δ)
-    · rw [hMz]; linarith
-  have vE : ∀ (δ : V →+ ℤ) (R0 : L R), WtB φ KR R0 → ct (G ^ (n+1) * R0 * g * th δ E) = 0 := by
-    intro δ R0 hR0
-    rw [ct_apply]
-    apply ct_eq_zero (φ := φ) (A := ((n+1 : ℕ) : ℤ) * K + KR + 0 + -(M : ℤ))
-    · exact (((hGn (n+1)).mul hR0).mul hg_w).mul (hE_w.th δ)
-    · rw [hMz]; linarith
-  refine ⟨-(ct ((1 - E) * (G ^ n * th px G * R1 * g)) + ct ((1 - E) * (G ^ n * th py G * R2 * g))
-    + ct ((1 - E) * (G ^ n * th pz G * R3 * g))), ?_⟩
-  have hsq : G ^ n * H * (1 - E) ^ 2 = G ^ n * H - G ^ n * H * E - G ^ n * H * (E * (1 - E)) := by ring
-  have hct := congrArg ct key
-  rw [hsq] at hct
-  simp only [map_add, map_sub, ct_natCast_mul, v1, v2, vW px R1 hR1, vW py R2 hR2, vW pz R3 hR3,
-    vE px R1 hR1, vE py R2 hR2, vE pz R3 hR3] at hct
-  linear_combination hct
-
 end
 
 end A202750
@@ -709,7 +617,6 @@ lemma kexp_inj (d1 d2 : ℤ) (lo hi a b : V)
   have : a3 = b3 := by linarith
   subst_vars; rfl
 
-set_option maxHeartbeats 2000000 in
 theorem ident_of_kron (D : ℤ) (H h G R1 R2 R3 : List (V × ℤ)) (lo hi : V) (d1 d2 : ℤ)
     (T : ℕ) (hT : (T : ℚ) ≠ 0) (S : ℤ)
     (hd1 : 3 * hi.1 - 3 * lo.1 < d1) (hd2 : 3 * hi.2.1 - 3 * lo.2.1 < d2)
@@ -833,99 +740,6 @@ lemma map_th {R : Type*} [CommRing R] (φ : V →+ ℤ) (f : L ℤ) :
     mapRingHom V (Int.castRingHom R) (th φ f) = th φ (mapRingHom V (Int.castRingHom R) f) := by
   apply ext'; intro m
   simp [th_coeff]
-
-/-- The certificate argument for given data, over any ring where `c` and `D` are units. -/
-theorem cert_R {R : Type*} [CommRing R] (lG lH : List (V × ℤ)) (cD c : ℤ) (v w : V) (K KR : ℤ)
-    (lh lr lR1 lR2 lR3 : List (V × ℤ))
-    (hid : single 0 cD * toL lH * toL lh ^ 2 =
-      (toL lG * toL lh * th px (toL lR1) - toL lR1 * th px (toL lG * toL lh)) +
-      (toL lG * toL lh * th py (toL lR2) - toL lR2 * th py (toL lG * toL lh)) +
-      (toL lG * toL lh * th pz (toL lR3) - toL lR3 * th pz (toL lG * toL lh)))
-    (hlh : lh = lmul [(v, 1)] (((0,0,0), c) :: lr)) (hv : 0 ≤ wtf w v)
-    (hrw : lr.all (fun t => decide (wtf w t.1 ≤ -1)) = true)
-    (hGw : lG.all (fun t => decide (wtf w t.1 ≤ K)) = true)
-    (hHw : lH.all (fun t => decide (wtf w t.1 ≤ K)) = true)
-    (hRw : (lR1.all (fun t => decide (wtf w t.1 ≤ KR)) && lR2.all (fun t => decide (wtf w t.1 ≤ KR)) &&
-      lR3.all (fun t => decide (wtf w t.1 ≤ KR))) = true) (hK : 0 ≤ K) (hKR : 0 ≤ KR)
-    (ci Di : R) (hc : (c : R) * ci = 1) (hD : (cD : R) * Di = 1) (n : ℕ) :
-    ∃ X : R, ct ((toL lG : L R) ^ n * toL lH) = ((n+2 : ℕ) : R) * X := by
-  simp only [Bool.and_eq_true] at hRw
-  obtain ⟨⟨r1, r2⟩, r3⟩ := hRw
-  have hm := congrArg (mapRingHom V (Int.castRingHom R)) hid
-  simp only [map_add, map_sub, map_mul, map_pow, map_th, map_toL, mapRingHom_single, eq_intCast] at hm
-  have hDi : single (0 : V) Di * single 0 (cD : R) = 1 := by
-    rw [single_mul_single, add_zero, mul_comm, hD, one_def]
-  have ths : ∀ (φ : V →+ ℤ) (f : L R), th φ (single 0 Di * f) = single 0 Di * th φ f :=
-    fun φ f => th_smul_int φ Di f
-  have sR : ∀ l : List (V × ℤ), l.all (fun t => decide (wtf w t.1 ≤ KR)) = true →
-      WtB (wt w) KR (single 0 Di * toL l : L R) :=
-    fun l hl => ((WtB.single (φ := wt w) (A := 0) 0 Di (by simp)).mul (WtB.of_all w l KR hl)).mono
-      (by simp)
-  apply cert_main (wt w) (toL lG) (toL lH) (toL lh) (toL lr) (single 0 Di * toL lR1) (single 0 Di * toL lR2)
-    (single 0 Di * toL lR3) (c : R) ci v K KR
-  · rw [ths, ths, ths]
-    linear_combination (single (0 : V) Di) * hm - (toL lH * toL lh ^ 2) * hDi
-  · rw [hlh, toL_lmul, toL_cons, toL_cons, toL_nil, add_zero]
-    simp
-    rfl
-  · rw [wt_apply]; exact hv
-  · exact hc
-  · exact WtB.of_all w lr (-1) hrw
-  · exact WtB.of_all w lG K hGw
-  · exact WtB.of_all w lH K hHw
-  · exact sR lR1 r1
-  · exact sR lR2 r2
-  · exact sR lR3 r3
-  · exact hK
-  · exact hKR
-
-/-- An integer prime to `n` is a unit in `ZMod n`. -/
-lemma int_unit (c : ℤ) (n : ℕ) (h : Nat.Coprime c.natAbs n) : ∃ ci : ZMod n, (c : ZMod n) * ci = 1 := by
-  have hu := ZMod.coe_mul_inv_eq_one _ h
-  rcases Int.natAbs_eq c with hc | hc
-  · refine ⟨((c.natAbs : ℕ) : ZMod n)⁻¹, ?_⟩
-    have e : (c : ZMod n) = ((c.natAbs : ℕ) : ZMod n) := by
-      conv_lhs => rw [hc]
-      exact Int.cast_natCast _
-    rw [e]; exact hu
-  · refine ⟨-((c.natAbs : ℕ) : ZMod n)⁻¹, ?_⟩
-    have e : (c : ZMod n) = -((c.natAbs : ℕ) : ZMod n) := by
-      conv_lhs => rw [hc]
-      rw [Int.cast_neg, Int.cast_natCast]
-    rw [e, neg_mul_neg]; exact hu
-
-/-- The certificate gives `p^s ∣ CT(G^n H)` whenever `p^s ∣ n + 2`, for every prime `p ∤ D c`. -/
-theorem ctdiv_of (lG lH : List (V × ℤ)) (cD c : ℤ) (v w : V) (K KR : ℤ)
-    (lh lr lR1 lR2 lR3 : List (V × ℤ))
-    (hid : single 0 cD * toL lH * toL lh ^ 2 =
-      (toL lG * toL lh * th px (toL lR1) - toL lR1 * th px (toL lG * toL lh)) +
-      (toL lG * toL lh * th py (toL lR2) - toL lR2 * th py (toL lG * toL lh)) +
-      (toL lG * toL lh * th pz (toL lR3) - toL lR3 * th pz (toL lG * toL lh)))
-    (hlh : lh = lmul [(v, 1)] (((0,0,0), c) :: lr)) (hv : 0 ≤ wtf w v)
-    (hrw : lr.all (fun t => decide (wtf w t.1 ≤ -1)) = true)
-    (hGw : lG.all (fun t => decide (wtf w t.1 ≤ K)) = true)
-    (hHw : lH.all (fun t => decide (wtf w t.1 ≤ K)) = true)
-    (hRw : (lR1.all (fun t => decide (wtf w t.1 ≤ KR)) && lR2.all (fun t => decide (wtf w t.1 ≤ KR)) &&
-      lR3.all (fun t => decide (wtf w t.1 ≤ KR))) = true) (hK : 0 ≤ K) (hKR : 0 ≤ KR)
-    (p s n : ℕ) (hp : p.Prime) (hpc : ¬ p ∣ cD.natAbs * c.natAbs) (hdvd : p ^ s ∣ n + 2) :
-    (p : ℤ) ^ s ∣ ct (toL lG ^ n * toL lH : L ℤ) := by
-  have hcop : ∀ a : ℤ, ¬ p ∣ a.natAbs → Nat.Coprime a.natAbs (p ^ s) := fun a ha =>
-    Nat.Coprime.pow_right s ((Nat.Prime.coprime_iff_not_dvd hp).2 ha).symm
-  have hpD : ¬ p ∣ cD.natAbs := fun h => hpc (Dvd.dvd.mul_right h _)
-  have hpc' : ¬ p ∣ c.natAbs := fun h => hpc (Dvd.dvd.mul_left h _)
-  obtain ⟨ci, hci⟩ := int_unit c (p ^ s) (hcop c hpc')
-  obtain ⟨Di, hDi⟩ := int_unit cD (p ^ s) (hcop cD hpD)
-  obtain ⟨X, hX⟩ := cert_R lG lH cD c v w K KR lh lr lR1 lR2 lR3 hid hlh hv hrw hGw hHw hRw hK hKR
-    ci Di hci hDi n
-  have hz : ((n + 2 : ℕ) : ZMod (p ^ s)) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr hdvd
-  have hct : ct ((toL lG : L (ZMod (p ^ s))) ^ n * toL lH) =
-      ((ct (toL lG ^ n * toL lH : L ℤ) : ℤ) : ZMod (p ^ s)) := by
-    rw [← map_toL (Int.castRingHom (ZMod (p ^ s))) lG, ← map_toL (Int.castRingHom (ZMod (p ^ s))) lH,
-      ← map_pow, ← map_mul, ct_apply, ct_apply, coeff_mapRingHom]
-    rfl
-  rw [hct, hz, zero_mul] at hX
-  have := (ZMod.intCast_zmod_eq_zero_iff_dvd _ (p ^ s)).mp hX
-  exact_mod_cast this
 
 end A202750
 
@@ -1113,78 +927,6 @@ lemma ψ_add (x : ℤ) (f g : ℤ[X]) : ψ x (f + g) = ψ x f + ψ x g := by
 lemma ψ_L (x : ℤ) (k : ℕ) : ψ x ((X + 1) ^ k) = OMA.S_oeis_a202750.row x k := by
   rw [ψ, map_pow, map_add, aeval_X, map_one, G_eq, ct_L_pow]
 
-/-- Divisibility of one term `C(n, j) (j a - b)`, `j = i + 1`. -/
-lemma term_dvd (p r n i : ℕ) (hp : p.Prime) (hn : p ^ r ∣ n) (hi : i < n) (a b : ℤ)
-    (hB : ∀ s : ℕ, p ^ s ∣ i + 1 → (p : ℤ) ^ s ∣ b) :
-    (p : ℤ) ^ r ∣ (n.choose (i+1) : ℤ) * ((i + 1 : ℕ) * a - b) := by
-  obtain ⟨e, t, hpt, hjt⟩ := Nat.exists_eq_pow_mul_and_not_dvd (n := i + 1) (by omega) p hp.ne_one
-  have hjn : (i + 1) * n.choose (i+1) = n * (n - 1).choose i := by
-    obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-    rw [show m + 1 - 1 = m by omega, Nat.add_one_mul_choose_eq m i]
-    ring
-  have h1 : p ^ r ∣ (i + 1) * n.choose (i+1) := by rw [hjn]; exact Dvd.dvd.mul_right hn _
-  have h2 : p ^ r ∣ p ^ e * n.choose (i+1) := by
-    have hc : Nat.Coprime (p ^ r) t := Nat.Coprime.pow_left r ((Nat.Prime.coprime_iff_not_dvd hp).mpr hpt)
-    have h3 : p ^ r ∣ (p ^ e * n.choose (i+1)) * t := by
-      have : (p ^ e * n.choose (i+1)) * t = (p ^ e * t) * n.choose (i+1) := by ring
-      rw [this, ← hjt]; exact h1
-    exact (Nat.Coprime.dvd_mul_right hc).mp h3
-  have hBe := hB e (by rw [hjt]; exact Dvd.intro _ rfl)
-  have h1' : (p : ℤ) ^ r ∣ (n.choose (i+1) : ℤ) * (i + 1 : ℕ) := by
-    have := Int.natCast_dvd_natCast.mpr h1
-    push_cast at this ⊢
-    rw [mul_comm]; exact this
-  have h2' : (p : ℤ) ^ r ∣ (n.choose (i+1) : ℤ) * b := by
-    have := Int.natCast_dvd_natCast.mpr h2
-    push_cast at this
-    obtain ⟨q, hq⟩ := hBe
-    rw [hq, show (n.choose (i+1) : ℤ) * ((p : ℤ) ^ e * q) = ((p : ℤ) ^ e * (n.choose (i+1) : ℤ)) * q by ring]
-    exact Dvd.dvd.mul_right this q
-  rw [mul_sub, show (n.choose (i+1) : ℤ) * ((i + 1 : ℕ) * a) = (n.choose (i+1) : ℤ) * (i + 1 : ℕ) * a by ring]
-  exact dvd_sub (Dvd.dvd.mul_right h1' a) h2'
-
-/-- The local statement at a prime `p` from the divisibility of the constant terms `β_J`. -/
-theorem local_of_ctdiv (x : ℤ) (A B p : ℕ) (hp : p.Prime)
-    (hct : ∀ s m : ℕ, p ^ s ∣ m + 2 → (p : ℤ) ^ s ∣ ct (toL (lG x) ^ m * toL (lH x A B) : L ℤ)) :
-    ∀ n r : ℕ, p ^ r ∣ n → (p : ℤ) ^ r ∣ ∑ k ∈ Finset.range n,
-      ((A * k + B : ℕ) : ℤ) * OMA.S_oeis_a202750.row x k := by
-  intro n r hn
-  have hsum : ∑ k ∈ Finset.range n, ((A * k + B : ℕ) : ℤ) * OMA.S_oeis_a202750.row x k = ψ x (Fp A B n) := by
-    rw [Fp, ψ_sum]
-    apply Finset.sum_congr rfl
-    intro k _
-    rw [ψ_C_mul, ψ_L]
-  rw [hsum, Fp_formula, ψ_sum]
-  apply Finset.dvd_sum
-  intro i hi
-  have hi' := Finset.mem_range.mp hi
-  rw [ψ_C_mul, ψ_add, ψ_C_mul, ψ_C_mul]
-  have hcm : ∀ m, ψ x (X ^ m) = ct ((toL (lG x) : L ℤ) ^ m) := fun m => by rw [ψ, map_pow, aeval_X]
-  rcases i with _ | i
-  · -- J = 1: the term is n B CT(1)
-    have h0 : (p : ℤ) ^ r ∣ (n : ℤ) := by exact_mod_cast hn
-    rw [Nat.zero_add, Nat.choose_one_right]
-    exact Dvd.dvd.mul_right h0 _
-  · -- J = i + 2
-    have hB : ∀ s : ℕ, p ^ s ∣ (i + 1) + 1 →
-        (p : ℤ) ^ s ∣ -(((B : ℤ) - A) * ψ x (X ^ (i+1)) + (-(A : ℤ)) * ψ x (X ^ i)) := by
-      intro s hs
-      have h := hct s i hs
-      have e : (toL (lG x) : L ℤ) ^ i * toL (lH x A B) =
-          (((B : ℤ) - A : ℤ) : L ℤ) * toL (lG x) ^ (i+1) + ((-(A : ℤ) : ℤ) : L ℤ) * toL (lG x) ^ i := by
-        rw [H_eq]; ring
-      rw [e, map_add, ct_intCast_mul, ct_intCast_mul] at h
-      rw [hcm, hcm, dvd_neg]; exact h
-    have := term_dvd p r n (i+1) hp hn hi' ((A : ℤ) * (ψ x (X ^ (i+1)) + ψ x (X ^ i)))
-      (-(((B : ℤ) - A) * ψ x (X ^ (i+1)) + (-(A : ℤ)) * ψ x (X ^ i))) hB
-    rw [show i + 1 - 1 = i by omega]
-    obtain ⟨q, hq⟩ := this
-    exact ⟨q, by rw [← hq]; push_cast; ring⟩
-
-/-- A prime not dividing `x` does not divide a number all of whose primes divide `x`. -/
-lemma not_dvd_bad (x : ℤ) (p N E : ℕ) (hp : p.Prime) (hpx : ¬ (p : ℤ) ∣ x) (hN : N ∣ x.natAbs ^ E) :
-    ¬ p ∣ N := fun h => hpx (Int.natCast_dvd.2 (hp.dvd_of_dvd_pow (h.trans hN)))
-
 /-- One data entry: bits 0..14 exponent (x+10) + 32 (y+10) + 1024 (z+10), then the zigzag coefficient. -/
 def decE (e : ℕ) : V × ℤ :=
   ((((e % 32 : ℕ) : ℤ) - 10, (((e / 32) % 32 : ℕ) : ℤ) - 10, (((e / 1024) % 32 : ℕ) : ℤ) - 10),
@@ -1217,7 +959,6 @@ def lR2_x1 : List (V × ℤ) := dec 25 41 15191206370874626000372317476783857011
 
 def lR3_x1 : List (V × ℤ) := dec 25 46 34703191346722051098841969255785002146729336003957411468102465294415804330371666633808565166052144585311165476557818169957547835214974928578287833497891255414555093630252821351755595312923330843085761581301432430703113110901447730321577321369262758096684105743822357775972698163801208087683223713261956012706132779914737135321004897274019554601
 
-set_option maxRecDepth 100000 in
 theorem identZ_x1 : single 0 cD_x1 * toL (lH 1 3 2) * toL lh_x1 ^ 2 =
       (toL (lG 1) * toL lh_x1 * th px (toL lR1_x1) - toL lR1_x1 * th px (toL (lG 1) * toL lh_x1)) +
       (toL (lG 1) * toL lh_x1 * th py (toL lR2_x1) - toL lR2_x1 * th py (toL (lG 1) * toL lh_x1)) +
@@ -1225,27 +966,6 @@ theorem identZ_x1 : single 0 cD_x1 * toL (lH 1 3 2) * toL lh_x1 ^ 2 =
   ident_of_kron cD_x1 (lH 1 3 2) lh_x1 (lG 1) lR1_x1 lR2_x1 lR3_x1 (-1,-1,-1) (5,4,1) 19 16
     (2 ^ 23) (by norm_num) 324 (by norm_num) (by norm_num)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-theorem ctdiv_x1 (p s m : ℕ) (hp : p.Prime) (hpc : ¬ p ∣ cD_x1.natAbs * (1 : ℤ).natAbs)
-    (hdvd : p ^ s ∣ m + 2) : (p : ℤ) ^ s ∣ ct (toL (lG 1) ^ m * toL (lH 1 3 2) : L ℤ) :=
-  ctdiv_of (lG 1) (lH 1 3 2) cD_x1 1 (4,4,0) (1,1,0) 2 9 lh_x1 lr_x1 lR1_x1 lR2_x1 lR3_x1
-    identZ_x1 rfl (by norm_num [wtf]) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by norm_num) (by norm_num) p s m hp hpc hdvd
-
-/-- Row x = 1 at every prime not dividing x (every prime of `D c = 1` divides x). -/
-theorem row_x1 : ∀ p n r : ℕ, p.Prime → ¬ (p : ℤ) ∣ 1 → 0 < n → p ^ r ∣ n →
-    (p : ℤ) ^ r ∣ ∑ k ∈ Finset.range n, ((3 * k + 2 : ℕ) : ℤ) * OMA.S_oeis_a202750.row 1 k := by
-  intro p n r hp hpx _ hn
-  have hbad : ¬ p ∣ cD_x1.natAbs * (1 : ℤ).natAbs :=
-    not_dvd_bad 1 p (cD_x1.natAbs * (1 : ℤ).natAbs) 0 hp hpx (by decide +kernel)
-  exact local_of_ctdiv 1 3 2 p hp (fun s m hs => ctdiv_x1 p s m hp hbad hs) n r hn
-
-/-- Row x = 1 at every prime (`D c = 1`). -/
-theorem rowall_x1 : ∀ p n r : ℕ, p.Prime → p ^ r ∣ n →
-    (p : ℤ) ^ r ∣ ∑ k ∈ Finset.range n, ((3 * k + 2 : ℕ) : ℤ) * OMA.S_oeis_a202750.row 1 k := by
-  intro p n r hp hn
-  exact local_of_ctdiv 1 3 2 p hp (fun s m hs => ctdiv_x1 p s m hp (by simpa [cD_x1] using hp.one_lt.ne') hs) n r hn
 
 end A202750
 
@@ -1546,31 +1266,6 @@ theorem closure (φ : V →+ ℤ) (G r : L F2) (v : V) (K KB : ℤ) (Bs : List (
         · linarith
       rw [hz1, hz2, add_zero]
 
-/-- The base case from a mod-2 truncated inverse `gl` with `h gl = 1 - E`, `E` of weight `≤ -Mg`. -/
-theorem base_of_gl (φ : V →+ ℤ) (b gl Eg r : L F2) (v : V) (KB : ℤ) (Mg : ℕ)
-    (hr : WtB φ (-1) r) (hv : 0 ≤ φ v) (hB : WtB φ KB b) (hgl : WtB φ (-(φ v)) gl)
-    (hgE : single v 1 * (single 0 1 + r) * gl = 1 - Eg) (hEw : WtB φ (-(Mg : ℤ)) Eg) (hMg : KB + 1 ≤ Mg)
-    (hct : ct (b * gl) = 0) : ∀ M : ℕ, KB + 1 ≤ M → ct (b * ginv v 1 r M) = 0 := by
-  intro M hM
-  set h : L F2 := single v 1 * (single 0 1 + r)
-  set g : L F2 := ginv v 1 r M
-  set E : L F2 := (-(single 0 (1 : F2) * r)) ^ M
-  have hhg : h * g = 1 - E := ginv_mul v 1 1 (one_mul 1) r M
-  have e1 : b * g = b * gl - b * gl * E + b * g * Eg := by
-    linear_combination (b * gl) * hhg - (b * g) * hgE
-  rw [e1, map_add, map_sub, hct]
-  have z1 : ct (b * gl * E) = 0 := by
-    rw [ct_apply]
-    apply ct_eq_zero (φ := φ) (A := KB + -(φ v) + -(M : ℤ))
-    · exact ((hB.mul hgl).mul (ginv_E_w φ 1 r hr M))
-    · linarith
-  have z2 : ct (b * g * Eg) = 0 := by
-    rw [ct_apply]
-    apply ct_eq_zero (φ := φ) (A := KB + -(φ v) + -(Mg : ℤ))
-    · exact ((hB.mul (ginv_w φ v 1 r hr M)).mul hEw)
-    · linarith
-  rw [z1, z2]; simp
-
 /-- The base case from a truncated inverse `gl` whose error splits into three parts: small weight, small
 x-exponent, small y-exponent (`r` has only nonpositive x- and y-exponents). -/
 theorem base_of_gl3 (φ : V →+ ℤ) (b gl E1 E2 E3 r : L F2) (v : V) (KB bx by' a1 a2 : ℤ) (Mg : ℕ)
@@ -1611,12 +1306,12 @@ theorem base_of_gl3 (φ : V →+ ℤ) (b gl E1 E2 E3 r : L F2) (v : V) (KB bx by
   rw [z1, z2, z3, z4]; simp
 
 /-- Equality of two integer lists modulo 2, certified by `l1 = l2 + 2 Q` through a Kronecker substitution. -/
-theorem mod2_of_kron (l1 l2 Q : List (V × ℤ)) (lo hi : V) (d1 d2 : ℤ) (T : ℕ) (hT : (T : ℚ) ≠ 0) (S : ℤ)
-    (hd1 : hi.1 - lo.1 < d1) (hd2 : hi.2.1 - lo.2.1 < d2)
-    (hbox : (inBox lo hi l1 && inBox lo hi (l2 ++ lmul [((0,0,0),2)] Q)) = true)
-    (hpos : (kpos d1 d2 S l1 && kpos d1 d2 S (l2 ++ lmul [((0,0,0),2)] Q)) = true)
-    (hbd : labs l1 + labs (l2 ++ lmul [((0,0,0),2)] Q) < T)
-    (hk : kv T d1 d2 S l1 = kv T d1 d2 S (l2 ++ lmul [((0,0,0),2)] Q)) :
+theorem mod2_of_kron (l1 l2 Q : List (V × ℤ)) (lo hi : V) (d1 d2 : ℤ) (T : ℕ) (S : ℤ) (hT : (T : ℚ) ≠ 0 := by norm_num)
+    (hd1 : hi.1 - lo.1 < d1 := by norm_num) (hd2 : hi.2.1 - lo.2.1 < d2 := by norm_num)
+    (hbox : (inBox lo hi l1 && inBox lo hi (l2 ++ lmul [((0,0,0),2)] Q)) = true := by decide +kernel)
+    (hpos : (kpos d1 d2 S l1 && kpos d1 d2 S (l2 ++ lmul [((0,0,0),2)] Q)) = true := by decide +kernel)
+    (hbd : labs l1 + labs (l2 ++ lmul [((0,0,0),2)] Q) < T := by decide +kernel)
+    (hk : kv T d1 d2 S l1 = kv T d1 d2 S (l2 ++ lmul [((0,0,0),2)] Q) := by decide +kernel) :
     (toL l1 : L F2) = toL l2 := by
   simp only [Bool.and_eq_true] at hbox hpos
   set l2' := l2 ++ lmul [((0,0,0),2)] Q with hl2'
@@ -1778,7 +1473,6 @@ lemma h_eq_lh {R : Type*} [CommRing R] (lh lr : List (V × ℤ)) (v : V)
   simp
   rfl
 
-set_option maxHeartbeats 2000000 in
 /-- A closure step `stride2(G^ρ B h)` assembled from smaller mod-2 checks: `G^ρ B ≡ P`, `h ≡ h1 + h2 + h3`,
 `stride2(P h_k) ≡ Y_k`, `Y1 + Y2 + Y3 ≡ C`. -/
 lemma step_chain3 (lg lb lh P h1 h2 h3 Y1 Y2 Y3 C : List (V × ℤ))
@@ -2024,382 +1718,256 @@ def lY_x1_5_1_1 : List (V × ℤ) := dec7 24 22 27590274552131359694812102040218
 def lY_x1_5_1_2 : List (V × ℤ) := dec7 24 26 21859802847834642049350287256850603476289811587541289225184804133575682639479785590891605493482152925630090355377456746433577611653764100503351483037302289091579491161367681164427173830721
 def lQ_hh_x1 : List (V × ℤ) := dec7 25 10 170083406845381632308043430118527097087809586818093100225211520053165432896
 
-set_option maxRecDepth 100000 in
 theorem hh_x1 : (toL (lh_x1) : L F2) = toL (List.flatten [lhc_x1_0, lhc_x1_1, lhc_x1_2]) :=
-  mod2_of_kron _ _ lQ_hh_x1 (0,0,0) (4,4,0) 5 5 (2 ^ 7) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_hh_x1 (0,0,0) (4,4,0) 5 5 (2 ^ 7) 0
 def lQ_sa_x1_0_0 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sa_x1_0_0 : (toL (lmul (lGr 1 0) lB_x1_0) : L F2) = toL (lP_x1_0_0) :=
-  mod2_of_kron _ _ lQ_sa_x1_0_0 (-2,-2,-2) (6,5,2) 9 8 (2 ^ 9) (by norm_num) 162 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_x1_0_0 (-2,-2,-2) (6,5,2) 9 8 (2 ^ 9) 162
 def lQ_sb_x1_0_0_0 : List (V × ℤ) := dec7 24 8 1970862340822442968712946350361977386792895250104732082240
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_0_0_0 : (toL (strideL (lmul lP_x1_0_0 lhc_x1_0)) : L F2) = toL (lY_x1_0_0_0) :=
-  mod2_of_kron _ _ lQ_sb_x1_0_0_0 (-1,-1,-1) (4,3,1) 6 5 (2 ^ 8) (by norm_num) 36 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_0_0_0 (-1,-1,-1) (4,3,1) 6 5 (2 ^ 8) 36
 def lQ_sb_x1_0_0_1 : List (V × ℤ) := dec7 24 9 33066392944463389189777814035881873750196328706214667665292648513
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_0_0_1 : (toL (strideL (lmul lP_x1_0_0 lhc_x1_1)) : L F2) = toL (lY_x1_0_0_1) :=
-  mod2_of_kron _ _ lQ_sb_x1_0_0_1 (0,0,-1) (4,3,1) 5 4 (2 ^ 8) (by norm_num) 19 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_0_0_1 (0,0,-1) (4,3,1) 5 4 (2 ^ 8) 19
 def lQ_sb_x1_0_0_2 : List (V × ℤ) := dec7 24 10 554762016666497045611814901770846493260598864199179859349692263403888833
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_0_0_2 : (toL (strideL (lmul lP_x1_0_0 lhc_x1_2)) : L F2) = toL (lY_x1_0_0_2) :=
-  mod2_of_kron _ _ lQ_sb_x1_0_0_2 (0,0,-1) (5,4,1) 6 5 (2 ^ 8) (by norm_num) 28 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_0_0_2 (0,0,-1) (5,4,1) 6 5 (2 ^ 8) 28
 def lQ_sc_x1_0_0 : List (V × ℤ) := dec7 24 21 16445085139329076594702204487869991567643681931999035007434742129810646657083002445852261152378619923764621434198494058359449040924396074810987917615168
 
-set_option maxRecDepth 100000 in
 theorem sc_x1_0_0 : (toL (List.flatten [lY_x1_0_0_0, lY_x1_0_0_1, lY_x1_0_0_2]) : L F2) = toL (List.flatten [lB_x1_1]) :=
-  mod2_of_kron _ _ lQ_sc_x1_0_0 (-1,-1,-1) (5,4,1) 7 6 (2 ^ 9) (by norm_num) 49 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_x1_0_0 (-1,-1,-1) (5,4,1) 7 6 (2 ^ 9) 49
 def lQ_sa_x1_0_1 : List (V × ℤ) := dec7 26 336 4961638552132191943307220672149564244168051944728582533914867107373772322190498914717415410550938607241957385292067849034750502621081452762200868060031274202085785611690824810678555204090513635130157361765412568990474086206329202023361324065120496457498637099994198829236057197530379855547038074540794699246733171724972645044242287411990090920634950853454968021824791200630861084340947139554331680968484162461058062095203022629023525916928569275329451328514247591885718872729518461829132047050214229628167035499052292691736104398518054064951913835902729662014223736962567367805853530770234615794331038852999634199978607794555469770642738201784046022843610261496410550852718080630364649953750539104635216585173695752870069159446494743982613859858655292183827298733918155142615519504125488872879112049980186729461414555805085501899501491404104561662629894873326416161276261926435296887231418413671427283917112116835173473641702388528596326993894888972337608407550696675837678639944174233958602188175312741373465865914412940433478732264167549641989933193933627268279774595236591479951086711619314559056994402145473733442789648362241401747260348461390546200785704518104105833989716720769959968838679436477903325577786076318987117298439225586573863395277839432983968192821724612083245132743921555079667219855290109077945337087795634697967645296134607235007866421810501407795756947870709250508859349303786063292530984528375339857866762033249310504019450842366439621343804148952316462024412513379091320626710973837721010306010233648709961621567611304086590938918905612164346318924444115641599878584335903826686962434783279759260611673404323747633049888221234900789511275040579671235674665182529881409065329568928003013809947842424322487571607820829441610333685568093840716607115780725483286295325815194516447499713800591385328746469049749060820338198237175704789261667966776631150213434878301177448985936711680623013255651593699979323950729952605648212825601323798543515407017883156015213208795955753821176372600493878336405270882966010838898637572978050695523046100617926547550902127894493571390312009095905392390018584717983055243308916167618850720474693133603591626385871954847206718983674608937636362907404268980199290914343768385143271684241602238452325069227141723924134329202000005549335903117677408773824458019534705697085412657476416179448718237782825947948021624411922122307550823812221430703756818755084870586955773062098184530258415573776576721760824823191983989515922311824787919824734847086337996554136921554246450242727296910252724942301726734675474230591913075640487191633654002177527240861792117202719719531501291822781
 
-set_option maxRecDepth 100000 in
 theorem sa_x1_0_1 : (toL (lmul (lGr 1 1) lB_x1_0) : L F2) = toL (lP_x1_0_1) :=
-  mod2_of_kron _ _ lQ_sa_x1_0_1 (-3,-3,-3) (7,6,3) 11 10 (2 ^ 13) (by norm_num) 364 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_x1_0_1 (-3,-3,-3) (7,6,3) 11 10 (2 ^ 13) 364
 def lQ_sb_x1_0_1_0 : List (V × ℤ) := dec7 24 22 275902693147060748837297660737089293122291808171469886386116083922347219725020749310177818122333534832752462775384761793772582054801412647175605914831246319552
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_0_1_0 : (toL (strideL (lmul lP_x1_0_1 lhc_x1_0)) : L F2) = toL (lY_x1_0_1_0) :=
-  mod2_of_kron _ _ lQ_sb_x1_0_1_0 (-1,-1,-1) (4,3,1) 6 5 (2 ^ 9) (by norm_num) 37 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_0_1_0 (-1,-1,-1) (4,3,1) 6 5 (2 ^ 9) 37
 def lQ_sb_x1_0_1_1 : List (V × ℤ) := dec7 24 19 58423270407329299134931044064500329735793692824769135823209825646702963583267635564933344817700999773731465774323443359276434765768548416
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_0_1_1 : (toL (strideL (lmul lP_x1_0_1 lhc_x1_1)) : L F2) = toL (lY_x1_0_1_1) :=
-  mod2_of_kron _ _ lQ_sb_x1_0_1_1 (0,-1,-1) (5,4,1) 6 6 (2 ^ 9) (by norm_num) 42 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_0_1_1 (0,-1,-1) (5,4,1) 6 6 (2 ^ 9) 42
 def lQ_sb_x1_0_1_2 : List (V × ℤ) := dec7 24 24 77661605851342677332884278066982080285022397312418244104896003022559424985941219400829261488670995382107980507436345956414305116486117439589570055984578754841827056475430977
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_0_1_2 : (toL (strideL (lmul lP_x1_0_1 lhc_x1_2)) : L F2) = toL (lY_x1_0_1_2) :=
-  mod2_of_kron _ _ lQ_sb_x1_0_1_2 (0,0,-1) (5,5,1) 6 6 (2 ^ 9) (by norm_num) 35 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_0_1_2 (0,0,-1) (5,5,1) 6 6 (2 ^ 9) 35
 def lQ_sc_x1_0_1 : List (V × ℤ) := dec7 24 26 21859802847834642049350287256850616831723888259768843689546931453463498863591077125358933494453054625652073397648310989974707550850409437074098483025550865350202091324689482484910161649856
 
-set_option maxRecDepth 100000 in
 theorem sc_x1_0_1 : (toL (List.flatten [lY_x1_0_1_0, lY_x1_0_1_1, lY_x1_0_1_2]) : L F2) = toL (List.flatten [lB_x1_2]) :=
-  mod2_of_kron _ _ lQ_sc_x1_0_1 (-1,-1,-1) (5,5,1) 7 7 (2 ^ 9) (by norm_num) 57 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_x1_0_1 (-1,-1,-1) (5,5,1) 7 7 (2 ^ 9) 57
 def lQ_sa_x1_1_0 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sa_x1_1_0 : (toL (lmul (lGr 1 0) lB_x1_1) : L F2) = toL (lP_x1_1_0) :=
-  mod2_of_kron _ _ lQ_sa_x1_1_0 (-1,-1,-1) (5,4,1) 7 6 (2 ^ 8) (by norm_num) 49 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_x1_1_0 (-1,-1,-1) (5,4,1) 7 6 (2 ^ 8) 49
 def lQ_sb_x1_1_0_0 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_1_0_0 : (toL (strideL (lmul lP_x1_1_0 lhc_x1_0)) : L F2) = toL (lY_x1_1_0_0) :=
-  mod2_of_kron _ _ lQ_sb_x1_1_0_0 (0,0,0) (3,2,0) 4 3 (2 ^ 5) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_1_0_0 (0,0,0) (3,2,0) 4 3 (2 ^ 5) 0
 def lQ_sb_x1_1_0_1 : List (V × ℤ) := dec7 24 1 5251396
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_1_0_1 : (toL (strideL (lmul lP_x1_1_0 lhc_x1_1)) : L F2) = toL (lY_x1_1_0_1) :=
-  mod2_of_kron _ _ lQ_sb_x1_1_0_1 (0,0,0) (4,3,0) 5 4 (2 ^ 6) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_1_0_1 (0,0,0) (4,3,0) 5 4 (2 ^ 6) 0
 def lQ_sb_x1_1_0_2 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_1_0_2 : (toL (strideL (lmul lP_x1_1_0 lhc_x1_2)) : L F2) = toL (lY_x1_1_0_2) :=
-  mod2_of_kron _ _ lQ_sb_x1_1_0_2 (0,0,0) (4,3,0) 5 4 (2 ^ 5) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_1_0_2 (0,0,0) (4,3,0) 5 4 (2 ^ 5) 0
 def lQ_sc_x1_1_0 : List (V × ℤ) := dec7 24 8 1964828513780411657378672678881510659798337321344410067009
 
-set_option maxRecDepth 100000 in
 theorem sc_x1_1_0 : (toL (List.flatten [lY_x1_1_0_0, lY_x1_1_0_1, lY_x1_1_0_2]) : L F2) = toL (List.flatten []) :=
-  mod2_of_kron _ _ lQ_sc_x1_1_0 (0,0,0) (4,3,0) 5 4 (2 ^ 7) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_x1_1_0 (0,0,0) (4,3,0) 5 4 (2 ^ 7) 0
 def lQ_sa_x1_1_1 : List (V × ℤ) := dec7 26 142 1984374153814531317734356141682724036072547589300143217992222345468791375909962797520235510388687671005560640978881104198791757572763868203033239103443319711177569653296790929348364170868572145236577368152748746145546498729512240661277747264745219947231603341787001591490142231995274102098471186220765289276908896551976431377958718704191165776731180685689196315660659687421087404577004069161081111589594316903150773025885944701186967894462391440948166169788271200748124056257637688681395054670035942335053998569782774412534008830262995893238867536284014035941023444039014744019531704563329780920220870342266644595753807704146226067735501839255705977487533592460465909741272652334017204217947140936962706575896278464396115391220102035660693718558987300440200494088975598422512901425371569620631035996096770755708576200951413987208462942134770279203743509125528612354681726476305784978735220963500939811404776108060825850368451306576255743242789131973338103250516494310536224272954554191246990452893989566451934947540825705328294646683501156996176255343494748966245035529832738381659019630940568048511552343498686
 
-set_option maxRecDepth 100000 in
 theorem sa_x1_1_1 : (toL (lmul (lGr 1 1) lB_x1_1) : L F2) = toL (lP_x1_1_1) :=
-  mod2_of_kron _ _ lQ_sa_x1_1_1 (-2,-2,-2) (6,5,2) 9 8 (2 ^ 12) (by norm_num) 163 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_x1_1_1 (-2,-2,-2) (6,5,2) 9 8 (2 ^ 12) 163
 def lQ_sb_x1_1_1_0 : List (V × ℤ) := dec7 24 12 155665928912995657658904958641276964670210543837462837457080309193995216640440634695744
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_1_1_0 : (toL (strideL (lmul lP_x1_1_1 lhc_x1_0)) : L F2) = toL (lY_x1_1_1_0) :=
-  mod2_of_kron _ _ lQ_sb_x1_1_1_0 (-1,-1,-1) (4,3,1) 6 5 (2 ^ 8) (by norm_num) 36 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_1_1_0 (-1,-1,-1) (4,3,1) 6 5 (2 ^ 8) 36
 def lQ_sb_x1_1_1_1 : List (V × ℤ) := dec7 24 13 2619789553960704434036094786537060022320703842916826832164827407046232665246029852811241447489
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_1_1_1 : (toL (strideL (lmul lP_x1_1_1 lhc_x1_1)) : L F2) = toL (lY_x1_1_1_1) :=
-  mod2_of_kron _ _ lQ_sb_x1_1_1_1 (0,0,-1) (4,3,1) 5 4 (2 ^ 8) (by norm_num) 19 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_1_1_1 (0,0,-1) (4,3,1) 5 4 (2 ^ 8) 19
 def lQ_sb_x1_1_1_2 : List (V × ℤ) := dec7 24 15 735147540988861917583460231882279333440780230866189519065520453850843931098506207482422155217055682200068289
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_1_1_2 : (toL (strideL (lmul lP_x1_1_1 lhc_x1_2)) : L F2) = toL (lY_x1_1_1_2) :=
-  mod2_of_kron _ _ lQ_sb_x1_1_1_2 (0,0,-1) (5,4,1) 6 5 (2 ^ 8) (by norm_num) 28 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_1_1_2 (0,0,-1) (5,4,1) 6 5 (2 ^ 8) 28
 def lQ_sc_x1_1_1 : List (V × ℤ) := dec7 24 21 16445085139352893646019922934460157372688856926872828600599063637617949290598893502108897443804436581220850002684721654725658745691938134644460532801600
 
-set_option maxRecDepth 100000 in
 theorem sc_x1_1_1 : (toL (List.flatten [lY_x1_1_1_0, lY_x1_1_1_1, lY_x1_1_1_2]) : L F2) = toL (List.flatten [lB_x1_3]) :=
-  mod2_of_kron _ _ lQ_sc_x1_1_1 (-1,-1,-1) (5,4,1) 7 6 (2 ^ 9) (by norm_num) 49 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_x1_1_1 (-1,-1,-1) (5,4,1) 7 6 (2 ^ 9) 49
 def lQ_sa_x1_2_0 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sa_x1_2_0 : (toL (lmul (lGr 1 0) lB_x1_2) : L F2) = toL (lP_x1_2_0) :=
-  mod2_of_kron _ _ lQ_sa_x1_2_0 (-1,-1,-1) (5,5,1) 7 7 (2 ^ 8) (by norm_num) 57 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_x1_2_0 (-1,-1,-1) (5,5,1) 7 7 (2 ^ 8) 57
 def lQ_sb_x1_2_0_0 : List (V × ℤ) := dec7 24 2 88103793467714
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_2_0_0 : (toL (strideL (lmul lP_x1_2_0 lhc_x1_0)) : L F2) = toL (lY_x1_2_0_0) :=
-  mod2_of_kron _ _ lQ_sb_x1_2_0_0 (0,0,0) (3,3,0) 4 4 (2 ^ 6) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_2_0_0 (0,0,0) (3,3,0) 4 4 (2 ^ 6) 0
 def lQ_sb_x1_2_0_1 : List (V × ℤ) := dec7 24 3 1478172402224267796674
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_2_0_1 : (toL (strideL (lmul lP_x1_2_0 lhc_x1_1)) : L F2) = toL (lY_x1_2_0_1) :=
-  mod2_of_kron _ _ lQ_sb_x1_2_0_1 (0,0,0) (4,3,0) 5 4 (2 ^ 6) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_2_0_1 (0,0,0) (4,3,0) 5 4 (2 ^ 6) 0
 def lQ_sb_x1_2_0_2 : List (V × ℤ) := dec7 24 2 88108105212356
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_2_0_2 : (toL (strideL (lmul lP_x1_2_0 lhc_x1_2)) : L F2) = toL (lY_x1_2_0_2) :=
-  mod2_of_kron _ _ lQ_sb_x1_2_0_2 (0,0,0) (4,4,0) 5 5 (2 ^ 6) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_2_0_2 (0,0,0) (4,4,0) 5 5 (2 ^ 6) 0
 def lQ_sc_x1_2_0 : List (V × ℤ) := dec7 24 9 32964352378605426606381578396629024306574521826420514682865459265
 
-set_option maxRecDepth 100000 in
 theorem sc_x1_2_0 : (toL (List.flatten [lY_x1_2_0_0, lY_x1_2_0_1, lY_x1_2_0_2]) : L F2) = toL (List.flatten []) :=
-  mod2_of_kron _ _ lQ_sc_x1_2_0 (0,0,0) (4,3,0) 5 4 (2 ^ 7) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_x1_2_0 (0,0,0) (4,3,0) 5 4 (2 ^ 7) 0
 def lQ_sa_x1_2_1 : List (V × ℤ) := dec7 26 155 1111149891148649666335252536477163612631718041256142773793921988836405476145694282565732522236839286631958833897587760248888966006227875254345769903366253198698306229072396058332120720677390793365722034821754231804546576282140644962775342413855749141936128593030673390539239020658022849472088124885061824945825239631956466376510222377450068882190287632738685186733142797695943806132721403759562753524361576549129279811790001408324612976099960784403874419020244951805807195933817326071386939386201071571781793448360522476229637308950986282906130801442838244603788397202818293578008242077666742832206298227381327517740032719024969476863184511839118443353697860576759125366830543791160000431833563088381021898830141180886935800757272375784452599156884161473576260517600726986945243505879422092976682937106254315139307501730872584124730826421213403807217153595858428466934707926748371897795672568236980729400194119463479904086720105154777269126270688818838740438941274024245011696242659775318798807562888803374613981011811828544033386783224479522092294858417605268137713711518922006573184305789456503454333291511421482330546623270611908740147286555783954849000918207630210250248342028108308385444446347494473688145726
 
-set_option maxRecDepth 100000 in
 theorem sa_x1_2_1 : (toL (lmul (lGr 1 1) lB_x1_2) : L F2) = toL (lP_x1_2_1) :=
-  mod2_of_kron _ _ lQ_sa_x1_2_1 (-2,-2,-2) (6,6,2) 9 9 (2 ^ 12) (by norm_num) 182 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_x1_2_1 (-2,-2,-2) (6,6,2) 9 9 (2 ^ 12) 182
 def lQ_sb_x1_2_1_0 : List (V × ℤ) := dec7 24 15 737423121646914566724546648028012179899560925883690524682858450589236675450600094256590920805469711733088320
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_2_1_0 : (toL (strideL (lmul lP_x1_2_1 lhc_x1_0)) : L F2) = toL (lY_x1_2_1_0) :=
-  mod2_of_kron _ _ lQ_sb_x1_2_1_0 (-1,-1,-1) (4,3,1) 6 5 (2 ^ 9) (by norm_num) 37 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_2_1_0 (-1,-1,-1) (4,3,1) 6 5 (2 ^ 9) 37
 def lQ_sb_x1_2_1_1 : List (V × ℤ) := dec7 24 11 9278640319775256757371689528646060748577123654046340212800292668349263356354626
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_2_1_1 : (toL (strideL (lmul lP_x1_2_1 lhc_x1_1)) : L F2) = toL (lY_x1_2_1_1) :=
-  mod2_of_kron _ _ lQ_sb_x1_2_1_1 (0,0,-1) (4,4,1) 5 5 (2 ^ 8) (by norm_num) 25 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_2_1_1 (0,0,-1) (4,4,1) 5 5 (2 ^ 8) 25
 def lQ_sb_x1_2_1_2 : List (V × ℤ) := dec7 24 22 275909501799931000171934433795335565833499840121608128811949432022407947284045999340655558634456598541952980204401888660718423268275151253029562703669659427009
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_2_1_2 : (toL (strideL (lmul lP_x1_2_1 lhc_x1_2)) : L F2) = toL (lY_x1_2_1_2) :=
-  mod2_of_kron _ _ lQ_sb_x1_2_1_2 (0,0,-1) (5,5,1) 6 6 (2 ^ 9) (by norm_num) 35 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_2_1_2 (0,0,-1) (5,5,1) 6 6 (2 ^ 9) 35
 def lQ_sc_x1_2_1 : List (V × ℤ) := dec7 24 28 6152986330631707966515804389822267889306227941941275171409408829437516185108214397695956003581426948942780140507999867436205800870533889082715824881503208044996133554217501911706333183171043278625710144
 
-set_option maxRecDepth 100000 in
 theorem sc_x1_2_1 : (toL (List.flatten [lY_x1_2_1_0, lY_x1_2_1_1, lY_x1_2_1_2]) : L F2) = toL (List.flatten [lB_x1_2]) :=
-  mod2_of_kron _ _ lQ_sc_x1_2_1 (-1,-1,-1) (5,5,1) 7 7 (2 ^ 9) (by norm_num) 57 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_x1_2_1 (-1,-1,-1) (5,5,1) 7 7 (2 ^ 9) 57
 def lQ_sa_x1_3_0 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sa_x1_3_0 : (toL (lmul (lGr 1 0) lB_x1_3) : L F2) = toL (lP_x1_3_0) :=
-  mod2_of_kron _ _ lQ_sa_x1_3_0 (-1,-1,-1) (5,4,1) 7 6 (2 ^ 8) (by norm_num) 49 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_x1_3_0 (-1,-1,-1) (5,4,1) 7 6 (2 ^ 8) 49
 def lQ_sb_x1_3_0_0 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_3_0_0 : (toL (strideL (lmul lP_x1_3_0 lhc_x1_0)) : L F2) = toL (lY_x1_3_0_0) :=
-  mod2_of_kron _ _ lQ_sb_x1_3_0_0 (0,0,0) (3,2,0) 4 3 (2 ^ 5) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_3_0_0 (0,0,0) (3,2,0) 4 3 (2 ^ 5) 0
 def lQ_sb_x1_3_0_1 : List (V × ℤ) := dec7 24 1 5251396
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_3_0_1 : (toL (strideL (lmul lP_x1_3_0 lhc_x1_1)) : L F2) = toL (lY_x1_3_0_1) :=
-  mod2_of_kron _ _ lQ_sb_x1_3_0_1 (0,0,0) (4,3,0) 5 4 (2 ^ 6) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_3_0_1 (0,0,0) (4,3,0) 5 4 (2 ^ 6) 0
 def lQ_sb_x1_3_0_2 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_3_0_2 : (toL (strideL (lmul lP_x1_3_0 lhc_x1_2)) : L F2) = toL (lY_x1_3_0_2) :=
-  mod2_of_kron _ _ lQ_sb_x1_3_0_2 (0,0,0) (4,3,0) 5 4 (2 ^ 5) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_3_0_2 (0,0,0) (4,3,0) 5 4 (2 ^ 5) 0
 def lQ_sc_x1_3_0 : List (V × ℤ) := dec7 24 8 1964828513780411657378672678881510659798337321344410067009
 
-set_option maxRecDepth 100000 in
 theorem sc_x1_3_0 : (toL (List.flatten [lY_x1_3_0_0, lY_x1_3_0_1, lY_x1_3_0_2]) : L F2) = toL (List.flatten []) :=
-  mod2_of_kron _ _ lQ_sc_x1_3_0 (0,0,0) (4,3,0) 5 4 (2 ^ 7) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_x1_3_0 (0,0,0) (4,3,0) 5 4 (2 ^ 7) 0
 def lQ_sa_x1_3_1 : List (V × ℤ) := dec7 26 136 21724222299891883411561247793852008738436550695097100752044612114341434314205447493282821414171293002652917750406280173963014422628210855324797945283453510321155894692593074399934797201630856002663389112297561043135981466561058880261683047905294090285322812218092594188235321127351492123927049054235810245314592489677520487265522694904937072306007539577754893135145574857535297543953842325723414056015795683080880258037488656072185322187269909761957926445340478201948059419324834569208952639215133737229644703107441025516607849740201403019126692718594226365623032646591237127301083385101901530456205523709212100941866233182805803174523014482456337029856044296177437237176552459790652295981346090890166135140384678785935881622584861680684946011822163055971395309970948994008304774874426465594053822501554011558183638816041828162394761064936035043052942347381226041254123950038767283622913987038422589898449588639916008156723502790584068213616370140241617942530764521970256873452067133559298668191744787797152025201971950770975499352998716395253974543761015821033406
 
-set_option maxRecDepth 100000 in
 theorem sa_x1_3_1 : (toL (lmul (lGr 1 1) lB_x1_3) : L F2) = toL (lP_x1_3_1) :=
-  mod2_of_kron _ _ lQ_sa_x1_3_1 (-2,-2,-2) (6,5,2) 9 8 (2 ^ 12) (by norm_num) 163 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_x1_3_1 (-2,-2,-2) (6,5,2) 9 8 (2 ^ 12) 163
 def lQ_sb_x1_3_1_0 : List (V × ℤ) := dec7 24 12 156151596107330225767033994356731964561664219955670038522959080557022420923820603859008
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_3_1_0 : (toL (strideL (lmul lP_x1_3_1 lhc_x1_0)) : L F2) = toL (lY_x1_3_1_0) :=
-  mod2_of_kron _ _ lQ_sb_x1_3_1_0 (-1,-1,-1) (4,3,1) 6 5 (2 ^ 8) (by norm_num) 36 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_3_1_0 (-1,-1,-1) (4,3,1) 6 5 (2 ^ 8) 36
 def lQ_sb_x1_3_1_1 : List (V × ℤ) := dec7 24 12 156151625750106837394004749449322394511071105397741339552617760888816249025594037100609
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_3_1_1 : (toL (strideL (lmul lP_x1_3_1 lhc_x1_1)) : L F2) = toL (lY_x1_3_1_1) :=
-  mod2_of_kron _ _ lQ_sb_x1_3_1_1 (0,0,-1) (4,3,1) 5 4 (2 ^ 8) (by norm_num) 19 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_3_1_1 (0,0,-1) (4,3,1) 5 4 (2 ^ 8) 19
 def lQ_sb_x1_3_1_2 : List (V × ℤ) := dec7 24 14 43954911208505629460614257208917420959683231994563278905465299158348607319374692023061964811211366593
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_3_1_2 : (toL (strideL (lmul lP_x1_3_1 lhc_x1_2)) : L F2) = toL (lY_x1_3_1_2) :=
-  mod2_of_kron _ _ lQ_sb_x1_3_1_2 (0,0,-1) (5,4,1) 6 5 (2 ^ 8) (by norm_num) 28 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_3_1_2 (0,0,-1) (5,4,1) 6 5 (2 ^ 8) 28
 def lQ_sc_x1_3_1 : List (V × ℤ) := dec7 24 21 16445085139352893647439540648590356673740520683232899819712477764646026564569592069306305917641839611218587852350234558281652780432412021423045656715328
 
-set_option maxRecDepth 100000 in
 theorem sc_x1_3_1 : (toL (List.flatten [lY_x1_3_1_0, lY_x1_3_1_1, lY_x1_3_1_2]) : L F2) = toL (List.flatten [lB_x1_4]) :=
-  mod2_of_kron _ _ lQ_sc_x1_3_1 (-1,-1,-1) (5,4,1) 7 6 (2 ^ 9) (by norm_num) 49 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_x1_3_1 (-1,-1,-1) (5,4,1) 7 6 (2 ^ 9) 49
 def lQ_sa_x1_4_0 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sa_x1_4_0 : (toL (lmul (lGr 1 0) lB_x1_4) : L F2) = toL (lP_x1_4_0) :=
-  mod2_of_kron _ _ lQ_sa_x1_4_0 (-1,-1,-1) (5,4,1) 7 6 (2 ^ 8) (by norm_num) 49 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_x1_4_0 (-1,-1,-1) (5,4,1) 7 6 (2 ^ 8) 49
 def lQ_sb_x1_4_0_0 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_4_0_0 : (toL (strideL (lmul lP_x1_4_0 lhc_x1_0)) : L F2) = toL (lY_x1_4_0_0) :=
-  mod2_of_kron _ _ lQ_sb_x1_4_0_0 (0,0,0) (3,2,0) 4 3 (2 ^ 5) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_4_0_0 (0,0,0) (3,2,0) 4 3 (2 ^ 5) 0
 def lQ_sb_x1_4_0_1 : List (V × ℤ) := dec7 24 1 5251396
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_4_0_1 : (toL (strideL (lmul lP_x1_4_0 lhc_x1_1)) : L F2) = toL (lY_x1_4_0_1) :=
-  mod2_of_kron _ _ lQ_sb_x1_4_0_1 (0,0,0) (4,3,0) 5 4 (2 ^ 6) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_4_0_1 (0,0,0) (4,3,0) 5 4 (2 ^ 6) 0
 def lQ_sb_x1_4_0_2 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_4_0_2 : (toL (strideL (lmul lP_x1_4_0 lhc_x1_2)) : L F2) = toL (lY_x1_4_0_2) :=
-  mod2_of_kron _ _ lQ_sb_x1_4_0_2 (0,0,0) (4,3,0) 5 4 (2 ^ 5) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_4_0_2 (0,0,0) (4,3,0) 5 4 (2 ^ 5) 0
 def lQ_sc_x1_4_0 : List (V × ℤ) := dec7 24 8 1964828513780411657378672678881510659798337321344410067009
 
-set_option maxRecDepth 100000 in
 theorem sc_x1_4_0 : (toL (List.flatten [lY_x1_4_0_0, lY_x1_4_0_1, lY_x1_4_0_2]) : L F2) = toL (List.flatten []) :=
-  mod2_of_kron _ _ lQ_sc_x1_4_0 (0,0,0) (4,3,0) 5 4 (2 ^ 7) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_x1_4_0 (0,0,0) (4,3,0) 5 4 (2 ^ 7) 0
 def lQ_sa_x1_4_1 : List (V × ℤ) := dec7 26 132 1071086854294700133866470795915303376337556378251977016499870414730949224811322661610688992619688649126863128192747047417115013878229849712012788662621319094424232117314659048524665163300071862876788321460027461734126767297854636314092013798298097217824693196943167891053736061292388591423023673398794106702576716302697166316316875244360518379431455660846955136396383368766594058392993628976499777572762228795800320833493871140120589760255737981568811850162679011309707307103558258670864162106822315793100720978325663381969753288660470173657736560642478820258375609276903892467263915387081765334970044869304991677717783858488213647754009846513358342149077139192965526231442843893790662060152848260570319066858384898761228509657182595117768714976250988300542759157751677445250973077735361315070308491677109044759564834847233778592276223411270341920356706044759290653210145581415331040330306973272872283422269640519448162942448327977105089868141856870646650940381672428853409526837751095231315566859063404606523391877347045836164423614
 
-set_option maxRecDepth 100000 in
 theorem sa_x1_4_1 : (toL (lmul (lGr 1 1) lB_x1_4) : L F2) = toL (lP_x1_4_1) :=
-  mod2_of_kron _ _ lQ_sa_x1_4_1 (-2,-2,-2) (6,5,2) 9 8 (2 ^ 12) (by norm_num) 163 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_x1_4_1 (-2,-2,-2) (6,5,2) 9 8 (2 ^ 12) 163
 def lQ_sb_x1_4_1_0 : List (V × ℤ) := dec7 24 13 2611640913213973355605502814595770152084278986328058639090783132727304275300673399351367688256
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_4_1_0 : (toL (strideL (lmul lP_x1_4_1 lhc_x1_0)) : L F2) = toL (lY_x1_4_1_0) :=
-  mod2_of_kron _ _ lQ_sb_x1_4_1_0 (-1,-1,-1) (4,3,1) 6 5 (2 ^ 8) (by norm_num) 36 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_4_1_0 (-1,-1,-1) (4,3,1) 6 5 (2 ^ 8) 36
 def lQ_sb_x1_4_1_1 : List (V × ℤ) := dec7 24 14 43953843223008497672928629372439446462577615972886615545575623668604960699088438690165984302017273921
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_4_1_1 : (toL (strideL (lmul lP_x1_4_1 lhc_x1_1)) : L F2) = toL (lY_x1_4_1_1) :=
-  mod2_of_kron _ _ lQ_sb_x1_4_1_1 (0,0,-1) (4,3,1) 5 4 (2 ^ 8) (by norm_num) 19 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_4_1_1 (0,0,-1) (4,3,1) 5 4 (2 ^ 8) 19
 def lQ_sb_x1_4_1_2 : List (V × ℤ) := dec7 24 13 2611768724807681670027151568128968980320721836340375610047819089643990717596351815549935673537
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_4_1_2 : (toL (strideL (lmul lP_x1_4_1 lhc_x1_2)) : L F2) = toL (lY_x1_4_1_2) :=
-  mod2_of_kron _ _ lQ_sb_x1_4_1_2 (0,0,-1) (5,4,1) 6 5 (2 ^ 8) (by norm_num) 28 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_4_1_2 (0,0,-1) (5,4,1) 6 5 (2 ^ 8) 28
 def lQ_sc_x1_4_1 : List (V × ℤ) := dec7 24 18 3482382233358494476227675644828174908702089127986564165363101641402215771907600029177088817769415135127117529360588596323697041472
 
-set_option maxRecDepth 100000 in
 theorem sc_x1_4_1 : (toL (List.flatten [lY_x1_4_1_0, lY_x1_4_1_1, lY_x1_4_1_2]) : L F2) = toL (List.flatten [lB_x1_5]) :=
-  mod2_of_kron _ _ lQ_sc_x1_4_1 (-1,-1,-1) (5,4,1) 7 6 (2 ^ 9) (by norm_num) 49 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_x1_4_1 (-1,-1,-1) (5,4,1) 7 6 (2 ^ 9) 49
 def lQ_sa_x1_5_0 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sa_x1_5_0 : (toL (lmul (lGr 1 0) lB_x1_5) : L F2) = toL (lP_x1_5_0) :=
-  mod2_of_kron _ _ lQ_sa_x1_5_0 (-1,-1,-1) (5,4,1) 7 6 (2 ^ 8) (by norm_num) 49 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_x1_5_0 (-1,-1,-1) (5,4,1) 7 6 (2 ^ 8) 49
 def lQ_sb_x1_5_0_0 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_5_0_0 : (toL (strideL (lmul lP_x1_5_0 lhc_x1_0)) : L F2) = toL (lY_x1_5_0_0) :=
-  mod2_of_kron _ _ lQ_sb_x1_5_0_0 (0,0,0) (3,2,0) 4 3 (2 ^ 5) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_5_0_0 (0,0,0) (3,2,0) 4 3 (2 ^ 5) 0
 def lQ_sb_x1_5_0_1 : List (V × ℤ) := dec7 24 1 5251396
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_5_0_1 : (toL (strideL (lmul lP_x1_5_0 lhc_x1_1)) : L F2) = toL (lY_x1_5_0_1) :=
-  mod2_of_kron _ _ lQ_sb_x1_5_0_1 (0,0,0) (4,3,0) 5 4 (2 ^ 6) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_5_0_1 (0,0,0) (4,3,0) 5 4 (2 ^ 6) 0
 def lQ_sb_x1_5_0_2 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_5_0_2 : (toL (strideL (lmul lP_x1_5_0 lhc_x1_2)) : L F2) = toL (lY_x1_5_0_2) :=
-  mod2_of_kron _ _ lQ_sb_x1_5_0_2 (0,0,0) (4,3,0) 5 4 (2 ^ 5) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_5_0_2 (0,0,0) (4,3,0) 5 4 (2 ^ 5) 0
 def lQ_sc_x1_5_0 : List (V × ℤ) := dec7 24 8 1964828513780411657378672678881510659798337321344410067009
 
-set_option maxRecDepth 100000 in
 theorem sc_x1_5_0 : (toL (List.flatten [lY_x1_5_0_0, lY_x1_5_0_1, lY_x1_5_0_2]) : L F2) = toL (List.flatten []) :=
-  mod2_of_kron _ _ lQ_sc_x1_5_0 (0,0,0) (4,3,0) 5 4 (2 ^ 7) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_x1_5_0 (0,0,0) (4,3,0) 5 4 (2 ^ 7) 0
 def lQ_sa_x1_5_1 : List (V × ℤ) := dec7 26 140 440619575007190915124501127505035399616894495733486362796731926723968360018233257016733544742680050616464137027286420623326119713731781699391925239047975077520824900855652829161312001311441977759871831884214360560496920302707874425982626054824214640524331911940565567299129408292027719939929657651253543506292739391119787672596034468037946717641253748160472637482716784674541847604167377656876770236341594434119037097974374708820191143047436464065365319213419488196427518509722559506246246872212464104115790837079739370276646139929640140976417575521376673302651712571795937934687884810148841529905494118779052887672223552111316667565277049552651867218841731716589034438109192463808086986642278215092286191882279976731206671970224191237266637563732935433217082856936888896092669117029437485816517638432477901625865298164796157576790845303135800407225722916541802184241144708050676180951530881938624750722078342490838925057646758454315097883159902799570964592812130756514938358378684405409175630115936730900495347365649453973834268569100165562082012929797925995259352960783215674157943972909014974
 
-set_option maxRecDepth 100000 in
 theorem sa_x1_5_1 : (toL (lmul (lGr 1 1) lB_x1_5) : L F2) = toL (lP_x1_5_1) :=
-  mod2_of_kron _ _ lQ_sa_x1_5_1 (-2,-2,-2) (6,5,2) 9 8 (2 ^ 12) (by norm_num) 163 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_x1_5_1 (-2,-2,-2) (6,5,2) 9 8 (2 ^ 12) 163
 def lQ_sb_x1_5_1_0 : List (V × ℤ) := dec7 24 12 156151596107330225767033994356731964561664219955670038522959080557022420923820603859008
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_5_1_0 : (toL (strideL (lmul lP_x1_5_1 lhc_x1_0)) : L F2) = toL (lY_x1_5_1_0) :=
-  mod2_of_kron _ _ lQ_sb_x1_5_1_0 (-1,-1,-1) (4,3,1) 6 5 (2 ^ 8) (by norm_num) 36 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_5_1_0 (-1,-1,-1) (4,3,1) 6 5 (2 ^ 8) 36
 def lQ_sb_x1_5_1_1 : List (V × ℤ) := dec7 24 13 2611641410544798316204716298286463634419860865715642898901851170205660623318884652384917643329
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_5_1_1 : (toL (strideL (lmul lP_x1_5_1 lhc_x1_1)) : L F2) = toL (lY_x1_5_1_1) :=
-  mod2_of_kron _ _ lQ_sb_x1_5_1_1 (0,0,-1) (4,3,1) 5 4 (2 ^ 8) (by norm_num) 19 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_5_1_1 (0,0,-1) (4,3,1) 5 4 (2 ^ 8) 19
 def lQ_sb_x1_5_1_2 : List (V × ℤ) := dec7 24 14 43954911208505629460614257208917420959683231994563278905465299158348607319374692023061964811211366593
 
-set_option maxRecDepth 100000 in
 theorem sb_x1_5_1_2 : (toL (strideL (lmul lP_x1_5_1 lhc_x1_2)) : L F2) = toL (lY_x1_5_1_2) :=
-  mod2_of_kron _ _ lQ_sb_x1_5_1_2 (0,0,-1) (5,4,1) 6 5 (2 ^ 8) (by norm_num) 28 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_x1_5_1_2 (0,0,-1) (5,4,1) 6 5 (2 ^ 8) 28
 def lQ_sc_x1_5_1 : List (V × ℤ) := dec7 24 21 16445085139352893647439540648590356673740520683232899819712477764646026564569592069306305917641839611218587852350234558281652780432412021423045656715328
 
-set_option maxRecDepth 100000 in
 theorem sc_x1_5_1 : (toL (List.flatten [lY_x1_5_1_0, lY_x1_5_1_1, lY_x1_5_1_2]) : L F2) = toL (List.flatten [lB_x1_4]) :=
-  mod2_of_kron _ _ lQ_sc_x1_5_1 (-1,-1,-1) (5,4,1) 7 6 (2 ^ 9) (by norm_num) 49 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_x1_5_1 (-1,-1,-1) (5,4,1) 7 6 (2 ^ 9) 49
 def lQ_wc_x1 : List (V × ℤ) := dec7 31 191 3716299927189782622964187255063549373765711019181542880061554531913943468316891947959883146122421147928032048469929374617892408136872152703101715206085095801752014770390128152649361964554341927194668243662239761719009760757630094087294717378213727606502644194167098392420368566239357180587712778583061872783903864339215327954153555174565470854554089963085861015567228385406446193699806017184817124139266572395504169725534974335337085843924856505753219298990060431211243557503348020528088411960564403869147020818728347927820069684150745291575080655859391692462511950301536399143127152121477457229227670730314777968854809017615589946545731505937581203779683235157552325391853541610295892283140623681188610839573069868602795530847929413776170557013747667949084165846996644977324885702344125097926947410061570325966960629896535803672549349167280205903317367464751258510655857153899118902233939202345952121624707471848447408601641046111007572401731916767758999001836798248740974833147348642343258627801454800119993480990052987703114654377919323693541935781676288573245179902653594794687679688779087347488264984673868186525045557112090799552530197824192755697297073555340126919405768034147955980281282622888882147690867799188883823658382048284327705744204721582222448353456673768698287661300765194986099340395143157863709389963115170195452897286207563360206620639615918306597365731829558020164958116454646802747755403151530794122755279886425034619181619290146040721517192546423212759911250940821851553063089891037766006478023955034849003739729756281650270780602123543850928579310967161740287290633211665876581084214957582082910622268532200054876435517895133519937677911274044231883138053623789778176783471983076835913304736290887624241566643418675997018486773906163096621364968959221566
 
-set_option maxRecDepth 100000 in
 theorem wc_x1 : (toL ((lmul (thl px (lG 1)) lR1_x1 ++ lmul (thl py (lG 1)) lR2_x1 ++ lmul (thl pz (lG 1)) lR3_x1)) : L F2) = toL (List.flatten [lB_x1_0]) :=
-  mod2_of_kron _ _ lQ_wc_x1 (-2,-2,-2) (6,5,2) 9 8 (2 ^ 16) (by norm_num) 164 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_wc_x1 (-2,-2,-2) (6,5,2) 9 8 (2 ^ 16) 164
 def lQ_gc_x1 : List (V × ℤ) := dec7 26 10 87064925833941744546376289504113185048474509760609773175864716507230992604605
 
-set_option maxRecDepth 100000 in
 theorem gc_x1 : (toL (lmul lh_x1 lgl_x1) : L F2) = toL ((((0,0,0),1) :: lmul [((0,0,0),-1)] (lE1_x1 ++ lE2_x1 ++ lE3_x1))) :=
-  mod2_of_kron _ _ lQ_gc_x1 (-4,-5,0) (0,0,0) 5 6 (2 ^ 8) (by norm_num) 29 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_gc_x1 (-4,-5,0) (0,0,0) 5 6 (2 ^ 8) 29
 theorem st_x1_0_0 : (toL (strideL (lmul (lmul (lGr 1 0) lB_x1_0) lh_x1)) : L F2) =
     toL (List.flatten [lB_x1_1]) :=
   step_chain3 _ _ _ lP_x1_0_0 lhc_x1_0 lhc_x1_1 lhc_x1_2 lY_x1_0_0_0 lY_x1_0_0_1
@@ -2450,7 +2018,6 @@ theorem st_x1_5_1 : (toL (strideL (lmul (lmul (lGr 1 1) lB_x1_5) lh_x1)) : L F2)
     lY_x1_5_1_2 _ sa_x1_5_1 hh_x1 sb_x1_5_1_0 sb_x1_5_1_1 sb_x1_5_1_2 sc_x1_5_1
 def lBs_x1 : List (List (V × ℤ)) := [lB_x1_0, lB_x1_1, lB_x1_2, lB_x1_3, lB_x1_4, lB_x1_5]
 
-set_option maxRecDepth 200000 in
 /-- Row x = 1 at the prime 2, with the extra factor 2. -/
 theorem two_x1 : ∀ n r : ℕ, 2 ^ r ∣ n → (2 : ℤ) ^ (r + 1) ∣ ∑ k ∈ Finset.range n,
     ((3 * k + 2 : ℕ) : ℤ) * OMA.S_oeis_a202750.row 1 k :=

@@ -52,6 +52,8 @@ import Mathlib.Topology.Instances.AddCircle.DenseSubgroup
 import Mathlib.Topology.Separation.Connected
 import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 import Mathlib.Topology.Separation.Profinite
+set_option maxHeartbeats 1000000 in
+section
 
 -- Step mo-382825.R1.H3 of reduction mo-382825.R1.
 -- The body below is the ACCEPTED root proof proofs/mo-382825.lean vendored verbatim, except: line 1 is the
@@ -59,8 +61,6 @@ import Mathlib.Topology.Separation.Profinite
 -- OMA.R_mo_382825_R1 that the root inlined is removed because this file imports that module
 -- (identical with reductions/mo-382825.R1.lean); and its final theorem is renamed
 -- (OMA.solution -> oma_root_main_mo_382825). All credit for the proof goes to its authors.
--- Assembled by @poyih (Claude Code, claude-opus-5-5).
-
 
 /-!
 Character separation is adapted from The pontryagin contributors, shosonoda/pontryagin,
@@ -86,7 +86,6 @@ For a finite discrete abelian topological group `A`, the canonical evaluation ma
 
 is an isomorphism of topological groups.
 -/
-
 
 open Function Multiplicative
 
@@ -117,20 +116,6 @@ def eval : A →ₜ* PontryaginDual (PontryaginDual A) where
 
 @[simp]
 theorem eval_apply (a : A) (χ : PontryaginDual A) : eval a χ = χ a := rfl
-
-/-- The inverse of the evaluation map, assuming the two substantive conclusions of Pontryagin
-duality: that evaluation is bijective and open. -/
-def evalInvOfBijectiveOfIsOpenMap
-    (hbij : Function.Bijective (eval : A → PontryaginDual (PontryaginDual A)))
-    (hopen : IsOpenMap (eval : A → PontryaginDual (PontryaginDual A))) :
-    PontryaginDual (PontryaginDual A) →ₜ* A := by
-  let e : A ≃* PontryaginDual (PontryaginDual A) :=
-    MulEquiv.ofBijective eval.toMonoidHom hbij
-  exact
-    { e.symm.toMonoidHom with
-      continuous_toFun := (Equiv.continuous_symm_iff e.toEquiv).2 (by
-        change IsOpenMap (eval : A → PontryaginDual (PontryaginDual A))
-        exact hopen) }
 
 end LocallyCompact
 
@@ -302,14 +287,6 @@ theorem _root_.HasCompactSupport.uncurry_right [R1Space X] (y : Y)
     have : (x, y) ∈ Function.support (uncurry F) := h
     exact hx (Set.mem_image_of_mem _ (subset_tsupport _ this))
 
-/-- A compactly supported kernel is supported in a product of two compact sets, namely the
-projections of its topological support. -/
-theorem _root_.HasCompactSupport.exists_support_subset_prod
-    (hFsupp : HasCompactSupport (uncurry F)) :
-    ∃ K₁ K₂, IsCompact K₁ ∧ IsCompact K₂ ∧ Function.support (uncurry F) ⊆ K₁ ×ˢ K₂ :=
-  ⟨_, _, hFsupp.isCompact.image continuous_fst, hFsupp.isCompact.image continuous_snd,
-    (subset_tsupport _).trans Set.subset_prod⟩
-
 end Slices
 
 /-! ### Integrability of slices and partial integrals -/
@@ -325,14 +302,6 @@ theorem _root_.Continuous.integrable_uncurry_left [OpensMeasurableSpace Y] [R1Sp
     (hFsupp : HasCompactSupport (uncurry F)) (x : X) :
     Integrable (F x) ν :=
   (hF.uncurry_left x).integrable_of_hasCompactSupport (hFsupp.uncurry_left x)
-
-/-- The right slices `fun x ↦ F x y` of a continuous compactly supported kernel are
-integrable. -/
-theorem _root_.Continuous.integrable_uncurry_right [OpensMeasurableSpace X] [R1Space X]
-    [IsFiniteMeasureOnCompacts μ] (hF : Continuous (uncurry F))
-    (hFsupp : HasCompactSupport (uncurry F)) (y : Y) :
-    Integrable (fun x ↦ F x y) μ :=
-  (hF.uncurry_right y).integrable_of_hasCompactSupport (hFsupp.uncurry_right y)
 
 variable [NormedSpace ℝ E]
 
@@ -403,36 +372,6 @@ theorem integrable_integral_left [OpensMeasurableSpace X] [OpensMeasurableSpace 
   (continuous_integral_left hF hFsupp).integrable_of_hasCompactSupport
     (hasCompactSupport_integral_left hFsupp)
 
-omit [TopologicalSpace X] [TopologicalSpace Y] in
-/-- Sup-norm × measure bound for an iterated integral: if a kernel is bounded by `C` and
-supported in `K₁ ×ˢ K₂` with `μ K₁` and `ν K₂` finite, then
-`‖∫ x, ∫ y, F x y ∂ν ∂μ‖ ≤ C * μ.real K₁ * ν.real K₂`.
-
-No topological hypotheses are needed; recall `μ.real s = (μ s).toReal`. -/
-theorem norm_integral_integral_le_of_support_subset {K₁ : Set X} {K₂ : Set Y}
-    (h₁ : μ K₁ ≠ ∞) (h₂ : ν K₂ ≠ ∞)
-    (hsupp : Function.support (uncurry F) ⊆ K₁ ×ˢ K₂) {C : ℝ} (hC : ∀ x y, ‖F x y‖ ≤ C) :
-    ‖∫ x, ∫ y, F x y ∂ν ∂μ‖ ≤ C * μ.real K₁ * ν.real K₂ := by
-  have h₀ : ∀ x y, x ∉ K₁ ∨ y ∉ K₂ → F x y = 0 := by
-    intro x y hxy
-    by_contra h
-    have hs : (x, y) ∈ Function.support (uncurry F) := h
-    rcases hxy with hx | hy
-    · exact hx (hsupp hs).1
-    · exact hy (hsupp hs).2
-  have hinner : ∀ x, ‖∫ y, F x y ∂ν‖ ≤ C * ν.real K₂ := fun x ↦ by
-    rw [← setIntegral_eq_integral_of_forall_compl_eq_zero fun y hy ↦ h₀ x y (Or.inr hy)]
-    exact norm_setIntegral_le_of_norm_le_const h₂.lt_top fun y _ ↦ hC x y
-  have houter : ∀ x ∉ K₁, (∫ y, F x y ∂ν) = 0 := fun x hx ↦ by
-    have h : ∀ y, F x y = 0 := fun y ↦ h₀ x y (Or.inl hx)
-    simp [h]
-  calc ‖∫ x, ∫ y, F x y ∂ν ∂μ‖
-      = ‖∫ x in K₁, ∫ y, F x y ∂ν ∂μ‖ := by
-        rw [setIntegral_eq_integral_of_forall_compl_eq_zero houter]
-    _ ≤ C * ν.real K₂ * μ.real K₁ :=
-        norm_setIntegral_le_of_norm_le_const h₁.lt_top fun x _ ↦ hinner x
-    _ = C * μ.real K₁ * ν.real K₂ := by ring
-
 end Integrals
 
 end MeasureTheory
@@ -465,7 +404,6 @@ locally compact abelian groups, stated multiplicatively throughout.
   `continuous_translateLp`.
 -/
 
-
 open Function MeasureTheory Set Topology
 open scoped ENNReal Pointwise
 
@@ -488,11 +426,6 @@ theorem mtranslate_apply (a : G) (f : G → E) (x : G) : mtranslate a f x = f (a
 theorem mtranslate_one (f : G → E) : mtranslate (1 : G) f = f := by
   funext x
   simp [mtranslate]
-
-theorem mtranslate_mtranslate (a b : G) (f : G → E) :
-    mtranslate a (mtranslate b f) = mtranslate (a * b) f := by
-  funext x
-  simp [mtranslate, mul_assoc]
 
 theorem support_mtranslate [Zero E] (a : G) (f : G → E) :
     support (mtranslate a f) = a • support f := by
@@ -570,10 +503,6 @@ section MtranslateIntegral
 variable {G : Type*} [CommGroup G] [TopologicalSpace G] [IsTopologicalGroup G]
   [MeasurableSpace G] [BorelSpace G] (μ : Measure G) [μ.IsHaarMeasure]
   {E : Type*} [NormedAddCommGroup E]
-
-theorem eLpNorm_mtranslate {p : ℝ≥0∞} {f : G → E} (hf : AEStronglyMeasurable f μ) (a : G) :
-    eLpNorm (mtranslate a f) p μ = eLpNorm f p μ :=
-  eLpNorm_comp_measurePreserving hf (measurePreserving_mul_left μ a⁻¹)
 
 theorem MemLp.mtranslate {p : ℝ≥0∞} {f : G → E} (hf : MemLp f p μ) (a : G) :
     MemLp (mtranslate a f) p μ :=
@@ -713,7 +642,6 @@ All iterated-integral manipulations go through Mathlib's
 measures or σ-finiteness assumptions are used anywhere.
 -/
 
-
 open Function MeasureTheory Set Topology Filter
 open scoped ENNReal Pointwise ComplexConjugate
 
@@ -823,9 +751,6 @@ variable {G : Type*} [CommGroup G] [TopologicalSpace G] [IsTopologicalGroup G]
 
 /-! #### `mstar`, measures and integrals -/
 
-theorem integral_mstar (f : G → ℂ) : ∫ x, mstar f x ∂μ = conj (∫ x, f x ∂μ) :=
-  (integral_inv_eq_self (fun x => conj (f x)) μ).trans integral_conj
-
 /-- The map `y ↦ y⁻¹ * x` preserves any regular Haar measure on an abelian group. -/
 theorem measurePreserving_inv_mul (x : G) : MeasurePreserving (fun y => y⁻¹ * x) μ μ :=
   (measurePreserving_mul_right μ x).comp (Measure.measurePreserving_inv μ)
@@ -847,25 +772,6 @@ theorem MemLp.mstar {p : ℝ≥0∞} {f : G → ℂ} (hf : MemLp f p μ) :
   ⟨Complex.continuous_conj.comp_aestronglyMeasurable (hf.comp_inv μ).1,
     by rw [eLpNorm_mstar μ hf.1]; exact hf.2⟩
 
-theorem eLpNorm_shift {E : Type*} [NormedAddCommGroup E] {p : ℝ≥0∞} {g : G → E}
-    (hg : AEStronglyMeasurable g μ) (x : G) :
-    eLpNorm (fun y => g (y⁻¹ * x)) p μ = eLpNorm g p μ :=
-  eLpNorm_comp_measurePreserving hg (measurePreserving_inv_mul μ x)
-
-theorem MemLp.shift {E : Type*} [NormedAddCommGroup E] {p : ℝ≥0∞} {g : G → E}
-    (hg : MemLp g p μ) (x : G) : MemLp (fun y => g (y⁻¹ * x)) p μ :=
-  hg.comp_measurePreserving (measurePreserving_inv_mul μ x)
-
-/-- For `g ∈ L²`, the shifted function `y ↦ g (y⁻¹ * x)` is again in `L²`. -/
-theorem memLp_two_shift {g : G → ℂ} (hg : MemLp g 2 μ) (x : G) :
-    MemLp (fun y => g (y⁻¹ * x)) 2 μ :=
-  hg.shift μ x
-
-/-- Shifting `y ↦ g (y⁻¹ * x)` preserves the `L²` norm. -/
-theorem eLpNorm_two_shift {g : G → ℂ} (hg : MemLp g 2 μ) (x : G) :
-    eLpNorm (fun y => g (y⁻¹ * x)) 2 μ = eLpNorm g 2 μ :=
-  eLpNorm_shift μ hg.1 x
-
 /-- Convolution only depends on the almost-everywhere classes of its arguments, pointwise. -/
 theorem mconv_congr_ae {f f' g g' : G → ℂ} (hf : f =ᵐ[μ] f') (hg : g =ᵐ[μ] g') :
     mconv μ f g = mconv μ f' g' := by
@@ -877,21 +783,6 @@ theorem mconv_congr_ae {f f' g g' : G → ℂ} (hf : f =ᵐ[μ] f') (hg : g =ᵐ
   exact congrArg₂ (· * ·) hy1 hy2
 
 /-! #### The fundamental integral identity for the convolution kernel -/
-
-/-- For continuous compactly supported `f g : G → ℂ`,
-`∫ x ∫ y, f y * g (y⁻¹ x) = (∫ f) * (∫ g)`. -/
-private theorem integral_integral_mconv_kernel {f g : G → ℂ}
-    (hf : Continuous f) (hf' : HasCompactSupport f)
-    (hg : Continuous g) (hg' : HasCompactSupport g) :
-    ∫ x, ∫ y, f y * g (y⁻¹ * x) ∂μ ∂μ = (∫ x, f x ∂μ) * ∫ x, g x ∂μ := by
-  refine (integral_integral_swap_of_hasCompactSupport
-    (mconv_kernel_continuous hf hg) (mconv_kernel_hasCompactSupport hf' hg')).trans ?_
-  calc ∫ y, ∫ x, f y * g (y⁻¹ * x) ∂μ ∂μ
-      = ∫ y, f y * ∫ x, g x ∂μ ∂μ := by
-        refine integral_congr_ae (Eventually.of_forall fun y => ?_)
-        change ∫ x, f y * g (y⁻¹ * x) ∂μ = f y * ∫ x, g x ∂μ
-        rw [integral_const_mul, integral_mul_left_eq_self g y⁻¹]
-    _ = (∫ x, f x ∂μ) * ∫ x, g x ∂μ := integral_mul_const _ f
 
 /-! #### Convolution of continuous compactly supported functions -/
 
@@ -907,27 +798,6 @@ theorem _root_.Continuous.mconv (hf : Continuous f) (hf' : HasCompactSupport f)
 theorem _root_.HasCompactSupport.mconv (hf' : HasCompactSupport f) (hg' : HasCompactSupport g) :
     HasCompactSupport (mconv μ f g) :=
   hasCompactSupport_integral_right (mconv_kernel_hasCompactSupport hf' hg')
-
-/-- The support of a convolution is contained in the product of the supports. -/
-theorem tsupport_mconv_subset (hf' : HasCompactSupport f) (hg' : HasCompactSupport g) :
-    tsupport (mconv μ f g) ⊆ tsupport f * tsupport g := by
-  refine closure_minimal (fun x hx => ?_) (hf'.isCompact.mul hg'.isCompact).isClosed
-  by_contra hxmem
-  have hzero : ∀ y, f y * g (y⁻¹ * x) = 0 := fun y => by
-    by_contra hy
-    refine hxmem ?_
-    have h1 : y ∈ tsupport f := subset_tsupport f (mem_support.mpr (left_ne_zero_of_mul hy))
-    have h2 : y⁻¹ * x ∈ tsupport g :=
-      subset_tsupport g (mem_support.mpr (right_ne_zero_of_mul hy))
-    have h3 := Set.mul_mem_mul h1 h2
-    rwa [mul_inv_cancel_left] at h3
-  exact hx (by simp [mconv_apply, hzero])
-
-/-- `∫ (f ⋆ g) = (∫ f) * (∫ g)` for continuous compactly supported functions. -/
-theorem integral_mconv_eq_mul (hf : Continuous f) (hf' : HasCompactSupport f)
-    (hg : Continuous g) (hg' : HasCompactSupport g) :
-    ∫ x, mconv μ f g x ∂μ = (∫ x, f x ∂μ) * ∫ x, g x ∂μ :=
-  integral_integral_mconv_kernel μ hf hf' hg hg'
 
 /-- The `L¹`-norm bound `‖f ⋆ g‖₁ ≤ ‖f‖₁ * ‖g‖₁` for continuous compactly supported
 functions. -/
@@ -1028,54 +898,7 @@ theorem mtranslate_mconv (a : G) (f g : G → ℂ) :
         integral_mul_left_eq_self (fun y => f (a⁻¹ * y) * g (y⁻¹ * x)) a
     _ = mconv μ (mtranslate a f) g x := rfl
 
-/-- Translation acts on convolutions through the right factor. -/
-theorem mconv_mtranslate (a : G) (f g : G → ℂ) :
-    mtranslate a (mconv μ f g) = mconv μ f (mtranslate a g) := by
-  funext x
-  refine integral_congr_ae (Eventually.of_forall fun y => ?_)
-  change f y * g (y⁻¹ * (a⁻¹ * x)) = f y * mtranslate a g (y⁻¹ * x)
-  rw [mtranslate_apply, mul_left_comm y⁻¹ a⁻¹ x]
-
 /-! #### Convolution of `L²` functions -/
-
-/-- The convolution of two `L²` functions, evaluated at `x`, is the `L²` inner product of
-`star f` and the translate by `x` of `y ↦ g y⁻¹`. -/
-private theorem mconv_apply_eq_inner {f g : G → ℂ} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ)
-    (x : G) :
-    mconv μ f g x = inner ℂ (MemLp.toLp (star f) hf.star)
-      (translateLp μ 2 x (MemLp.toLp (fun y => g y⁻¹) (hg.comp_inv μ))) := by
-  rw [L2.inner_def]
-  refine integral_congr_ae ?_
-  have hu := MemLp.coeFn_toLp hf.star
-  have hv0 := MemLp.coeFn_toLp (hg.comp_inv μ)
-  have hv1 := coeFn_translateLp μ 2 x (MemLp.toLp (fun y => g y⁻¹) (hg.comp_inv μ))
-  have hv2 : mtranslate x ⇑(MemLp.toLp (fun y => g y⁻¹) (hg.comp_inv μ))
-      =ᵐ[μ] mtranslate x fun y => g y⁻¹ :=
-    (measurePreserving_mul_left μ x⁻¹).quasiMeasurePreserving.ae_eq_comp hv0
-  filter_upwards [hu, hv1.trans hv2] with y hy1 hy2
-  rw [RCLike.inner_apply, hy1, hy2]
-  simp only [mtranslate_apply, Pi.star_apply, RCLike.star_def, RCLike.conj_conj,
-    mul_inv_rev, inv_inv]
-  exact mul_comm _ _
-
-/-- Pointwise Cauchy–Schwarz bound for the convolution of two `L²` functions. -/
-theorem norm_mconv_le_of_memLp_two {f g : G → ℂ} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ)
-    (x : G) :
-    ‖mconv μ f g x‖ ≤ (eLpNorm f 2 μ).toReal * (eLpNorm g 2 μ).toReal := by
-  rw [mconv_apply_eq_inner μ hf hg x]
-  refine (norm_inner_le_norm (𝕜 := ℂ) _ _).trans ?_
-  rw [norm_translateLp, Lp.norm_toLp, Lp.norm_toLp, eLpNorm_star, eLpNorm_comp_inv μ hg.1]
-
-/-- The convolution of two `L²` functions is continuous. -/
-theorem continuous_mconv_of_memLp_two {f g : G → ℂ} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
-    Continuous (mconv μ f g) := by
-  have key : mconv μ f g = fun x => inner ℂ (MemLp.toLp (star f) hf.star)
-      (translateLp μ 2 x (MemLp.toLp (fun y => g y⁻¹) (hg.comp_inv μ))) :=
-    funext fun x => mconv_apply_eq_inner μ hf hg x
-  rw [key]
-  exact continuous_const.inner
-    (continuous_translateLp μ 2 ENNReal.ofNat_ne_top
-      (MemLp.toLp (fun y => g y⁻¹) (hg.comp_inv μ)))
 
 /-- At the identity, `f ⋆ (mstar f)` is the squared `L²` norm of `f`. -/
 theorem mconv_mstar_self_one (f : G → ℂ) :
@@ -1153,7 +976,6 @@ compactly supported kernel is approximated, uniformly up to `ε`, by its values 
 Borel partition of `tsupport f` subordinate to translates of a small neighborhood of `1`, and
 each Riemann sum is nonnegative by `IsPositiveType`. No product measures are used anywhere.
 -/
-
 
 open Function MeasureTheory Set Topology Filter
 open scoped ENNReal Pointwise ComplexConjugate ComplexOrder Uniformity
@@ -1241,10 +1063,6 @@ theorem IsPositiveType.norm_apply_le {f : G → ℂ} (hf : IsPositiveType f) (x 
   refine le_of_mul_le_mul_left ?_ h2
   linarith
 
-theorem isPositiveType_zero : IsPositiveType (0 : G → ℂ) := by
-  intro n x c
-  simp
-
 theorem IsPositiveType.add {f g : G → ℂ} (hf : IsPositiveType f) (hg : IsPositiveType g) :
     IsPositiveType (f + g) := by
   intro n x c
@@ -1260,80 +1078,9 @@ theorem IsPositiveType.add {f g : G → ℂ} (hf : IsPositiveType f) (hg : IsPos
   rw [key]
   exact add_nonneg (hf n x c) (hg n x c)
 
-theorem IsPositiveType.smul_of_nonneg {f : G → ℂ} (hf : IsPositiveType f) {r : ℝ}
-    (hr : 0 ≤ r) : IsPositiveType (r • f) := by
-  intro n x c
-  have key : ∑ i, ∑ j, conj (c i) * c j * (r • f) ((x i)⁻¹ * x j) =
-      (r : ℂ) * ∑ i, ∑ j, conj (c i) * c j * f ((x i)⁻¹ * x j) := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    simp only [Pi.smul_apply, Complex.real_smul]
-    ring
-  rw [key]
-  exact mul_nonneg (by exact_mod_cast hr) (hf n x c)
-
 end Algebra
 
 /-! ### Characters and integrals of characters are of positive type -/
-
-section Characters
-
-variable {G : Type*} [CommGroup G] [TopologicalSpace G]
-
-/-- The fundamental algebraic identity behind `isPositiveType_char`: the positive-type double
-sum of a character is `conj S * S` for `S = ∑ i, c i * χ (x i)`. -/
-private theorem sum_sum_char_eq (χ : PontryaginDual G) {n : ℕ} (x : Fin n → G)
-    (c : Fin n → ℂ) :
-    ∑ i, ∑ j, conj (c i) * c j * ((χ ((x i)⁻¹ * x j) : ℂ)) =
-      conj (∑ i, c i * χ (x i)) * ∑ i, c i * χ (x i) := by
-  rw [map_sum, Finset.sum_mul_sum]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  have hval : ((χ ((x i)⁻¹ * x j) : ℂ)) = conj ((χ (x i) : ℂ)) * (χ (x j) : ℂ) := by
-    rw [map_mul, map_inv, Circle.coe_mul, Circle.coe_inv_eq_conj]
-  rw [hval, map_mul]
-  ring
-
-/-- Continuous characters are of positive type. -/
-theorem isPositiveType_char (χ : PontryaginDual G) :
-    IsPositiveType (fun x => (χ x : ℂ)) := by
-  intro n x c
-  rw [sum_sum_char_eq χ x c]
-  simpa only [starRingEnd_apply] using star_mul_self_nonneg (∑ i, c i * (χ (x i) : ℂ))
-
-/-- One half of Bochner's theorem: for a finite measure `σ` on the Pontryagin dual, the
-function `x ↦ ∫ χ, χ x ∂σ` is of positive type. -/
-theorem isPositiveType_integral_char {mΓ : MeasurableSpace (PontryaginDual G)}
-    [OpensMeasurableSpace (PontryaginDual G)] (σ : Measure (PontryaginDual G))
-    [IsFiniteMeasure σ] :
-    IsPositiveType (fun x => ∫ χ : PontryaginDual G, (χ x : ℂ) ∂σ) := by
-  intro n x c
-  have hcont : ∀ z : G, Continuous fun χ : PontryaginDual G => (χ z : ℂ) := fun z => by
-    refine continuous_subtype_val.comp ?_
-    change Continuous fun χ : G →ₜ* Circle => χ z
-    exact continuous_eval_const z
-  have hint : ∀ z : G, Integrable (fun χ : PontryaginDual G => (χ z : ℂ)) σ := fun z => by
-    refine (integrable_const (1 : ℝ)).mono' (hcont z).aestronglyMeasurable ?_
-    exact Eventually.of_forall fun χ => le_of_eq (Circle.norm_coe (χ z))
-  calc ∑ i, ∑ j, conj (c i) * c j * ∫ χ : PontryaginDual G, (χ ((x i)⁻¹ * x j) : ℂ) ∂σ
-      = ∫ χ : PontryaginDual G, ∑ i, ∑ j, conj (c i) * c j * (χ ((x i)⁻¹ * x j) : ℂ) ∂σ := by
-        rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ =>
-          ((hint _).const_mul _)]
-        refine Finset.sum_congr rfl fun i _ => ?_
-        rw [integral_finsetSum _ fun j _ => ((hint _).const_mul _)]
-        exact Finset.sum_congr rfl fun j _ => (integral_const_mul _ _).symm
-    _ = ∫ χ : PontryaginDual G, ((‖∑ i, c i * (χ (x i) : ℂ)‖ ^ 2 : ℝ) : ℂ) ∂σ := by
-        congr 1
-        funext χ
-        rw [sum_sum_char_eq χ x c, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-    _ = ((∫ χ : PontryaginDual G, ‖∑ i, c i * (χ (x i) : ℂ)‖ ^ 2 ∂σ : ℝ) : ℂ) :=
-        integral_ofReal
-    _ ≥ 0 := by
-        rw [ge_iff_le, Complex.zero_le_real]
-        exact integral_nonneg fun χ => sq_nonneg _
-
-end Characters
 
 /-! ### Convolution squares are of positive type -/
 
@@ -1846,7 +1593,6 @@ continuous compactly supported `v`, then test against `φ := conj v / max ‖v�
 `δ → 0`.  No `L¹`–`L∞` duality is used.
 -/
 
-
 open MeasureTheory Filter Set Function Topology ComplexConjugate
 open scoped ENNReal
 
@@ -2144,7 +1890,6 @@ continuity along the dense subspace of `C_c` classes.
 * `L1G.exists_bump_mul_close`: the `L¹`-level approximate identity, together with
   `L1G.norm_bump : ‖L1G.bump μ h hc hs‖ = 1` for normalized bumps.
 -/
-
 
 open Function MeasureTheory Set Topology Filter
 open scoped ENNReal NNReal Pointwise ComplexConjugate
@@ -2447,8 +2192,6 @@ def ccMulCLM : ccSubmodule μ →L[ℂ] ccSubmodule μ →L[ℂ] Lp ℂ 1 μ :=
       (fun c F K => ccMul_smul_left μ c F K) (fun F K K' => ccMul_add_right μ F K K')
       (fun c F K => ccMul_smul_right μ c F K))
     1 (fun F K => by rw [one_mul]; exact norm_ccMul_le μ F K)
-
-theorem ccMulCLM_apply (F K : ccSubmodule μ) : ccMulCLM μ F K = ccMul μ F K := rfl
 
 theorem norm_ccMulCLM_le : ‖ccMulCLM μ‖ ≤ 1 :=
   LinearMap.mkContinuous₂_norm_le _ zero_le_one _
@@ -2757,8 +2500,6 @@ instance : NonUnitalNormedCommRing (L1G μ) :=
     mul_comm := fun F K => congrArg (ofLp μ) (mulCLM_comm μ (toLp μ F) (toLp μ K))
     norm_mul_le := fun F K => norm_mulCLM_apply_le μ (toLp μ F) (toLp μ K) }
 
-theorem mul_def (F K : L1G μ) : F * K = ofLp μ (mulCLM μ (toLp μ F) (toLp μ K)) := rfl
-
 @[simp] theorem toLp_mul (F K : L1G μ) :
     toLp μ (F * K) = mulCLM μ (toLp μ F) (toLp μ K) := rfl
 
@@ -3032,7 +2773,6 @@ topological abelian group `G`.
   compact sets, in the norm of `ℂ`.
 -/
 
-
 open Filter Function Real Set Topology
 
 namespace Circle
@@ -3140,23 +2880,6 @@ theorem mem_polar {S : Set G} {χ : PontryaginDual G} :
     χ ∈ polar S ↔ ∀ x ∈ S, χ x ∈ closure (Circle.centeredArc (π / 4)) :=
   Iff.rfl
 
-theorem one_mem_polar (S : Set G) : (1 : PontryaginDual G) ∈ polar S := by
-  intro x _
-  rw [one_apply]
-  refine subset_closure ((Circle.mem_centeredArc (by linarith [Real.pi_pos])).mpr ?_)
-  simpa using (by positivity : (0 : ℝ) < π / 4)
-
-theorem polar_anti {S T : Set G} (h : S ⊆ T) : polar T ⊆ polar S :=
-  fun _ hχ x hx ↦ hχ x (h hx)
-
-theorem isClosed_polar (S : Set G) : IsClosed (polar S) := by
-  have : polar S = ⋂ x ∈ S,
-      (fun χ : PontryaginDual G ↦ χ x) ⁻¹' closure (Circle.centeredArc (π / 4)) := by
-    ext χ
-    simp only [mem_polar, Set.mem_iInter, Set.mem_preimage]
-  rw [this]
-  exact isClosed_biInter fun x _ ↦ isClosed_closure.preimage (continuous_eval_const x)
-
 /-- The family of (not necessarily continuous) monoid homomorphisms mapping a neighborhood `U`
 of `1` into the closed quarter arc is equicontinuous at `1`. -/
 private theorem equicontinuousAt_one_polar [IsTopologicalGroup G] {U : Set G}
@@ -3245,21 +2968,6 @@ theorem hasBasis_nhds_one :
     rw [Circle.mem_centeredArc hrπ]
     simpa using hr
 
-/-- Translation of `PontryaginDual.hasBasis_nhds_one` to the neighborhood filter of an
-arbitrary character `χ₀`. -/
-theorem hasBasis_nhds [IsTopologicalGroup G] (χ₀ : PontryaginDual G) :
-    (nhds χ₀).HasBasis
-      (fun p : Set G × ℝ ↦ IsCompact p.1 ∧ 0 < p.2 ∧ p.2 ≤ π)
-      (fun p ↦ {χ | ∀ x ∈ p.1, χ x / χ₀ x ∈ Circle.centeredArc p.2}) := by
-  have h := (hasBasis_nhds_one (G := G)).comap (· * χ₀⁻¹)
-  rw [nhds_translation_mul_inv] at h
-  refine h.to_hasBasis (fun p hp ↦ ⟨p, hp, fun χ hχ x hx ↦ ?_⟩)
-    (fun p hp ↦ ⟨p, hp, fun χ hχ x hx ↦ ?_⟩)
-  · have h' := hχ x hx
-    rwa [div_eq_mul_inv] at h'
-  · rw [div_eq_mul_inv]
-    exact hχ x hx
-
 /-- Characters near `1` in the Pontryagin dual map a fixed compact set into a fixed small
 arc around `1`. -/
 theorem eventually_mem_centeredArc {K : Set G} (hK : IsCompact K) {r : ℝ}
@@ -3322,7 +3030,6 @@ and develops its basic theory for integrable `f`.
 * `exists_nhds_forall_bump_fourierTransform_close`: Fourier transforms of normalized bumps
   supported near `1` are uniformly close to `1` on compact subsets of the dual group.
 -/
-
 
 open Filter Function MeasureTheory Real Set Topology
 open scoped ComplexConjugate ENNReal
@@ -3855,7 +3562,6 @@ with the points of the Pontryagin dual, via the Fourier transform.
   point of the Pontryagin dual**, `φ F = 𝓕F(χ)` — the translation-ratio argument.
 -/
 
-
 open Filter Function MeasureTheory Set Topology WeakDual WeakDual.CharacterSpace PontryaginDual
 open scoped ComplexConjugate ENNReal ZeroAtInfty
 
@@ -3900,19 +3606,10 @@ namespace L1G
 def fourier (F : L1G μ) : PontryaginDual G → ℂ :=
   fourierTransform μ ⇑(toLp μ F)
 
-theorem fourier_def (F : L1G μ) (χ : PontryaginDual G) :
-    fourier μ F χ = ∫ x, (toLp μ F : Lp ℂ 1 μ) x * conj (χ x : ℂ) ∂μ := rfl
-
 /-- The Fourier transform of a `C_c` class is the Fourier transform of the representative. -/
 theorem fourier_ofLp_toLpCc (f : G → ℂ) (hfc : Continuous f) (hfs : HasCompactSupport f) :
     fourier μ (ofLp μ (toLpCc μ f hfc hfs)) = fourierTransform μ f :=
   fourierTransform_coeFn_toLpCc μ f hfc hfs
-
-/-- The trivial bound: the transform is dominated by the `L¹` norm. -/
-theorem norm_fourier_apply_le (F : L1G μ) (χ : PontryaginDual G) :
-    ‖fourier μ F χ‖ ≤ ‖F‖ :=
-  (norm_fourierTransform_le μ _ χ).trans
-    (le_of_eq ((L1.norm_eq_integral_norm (toLp μ F)).symm.trans (norm_toLp μ F)))
 
 theorem fourier_add (F K : L1G μ) (χ : PontryaginDual G) :
     fourier μ (F + K) χ = fourier μ F χ + fourier μ K χ := by
@@ -3989,12 +3686,6 @@ def fourierC0 (F : L1G μ) : C₀(PontryaginDual G, ℂ) where
 
 @[simp]
 theorem coe_fourierC0 (F : L1G μ) : ⇑(fourierC0 μ F) = fourier μ F := rfl
-
-/-- The sup-norm of the bundled Fourier transform is at most the `L¹` norm. -/
-theorem norm_fourierC0_le (F : L1G μ) : ‖fourierC0 μ F‖ ≤ ‖F‖ := by
-  rw [← ZeroAtInftyContinuousMap.norm_toBCF_eq_norm]
-  exact (BoundedContinuousFunction.norm_le (norm_nonneg F)).mpr
-    fun χ => norm_fourier_apply_le μ F χ
 
 /-- **The Fourier transform as a homomorphism of non-unital star algebras**
 `L¹(G) →⋆ₙₐ[ℂ] C₀(Ĝ, ℂ)`. -/
@@ -4562,7 +4253,6 @@ in the exact shape consumed by the Bochner layer.
   the Bochner layer.
 -/
 
-
 open Filter Function MeasureTheory Set Topology WeakDual WeakDual.CharacterSpace
 open scoped ComplexConjugate ENNReal NNReal
 
@@ -4775,7 +4465,6 @@ recovers the density of `A`.
   the same statement, phrased as `A.topologicalClosure = ⊤`.
 -/
 
-
 open Filter Topology OnePoint
 
 open scoped ZeroAtInfty
@@ -4934,17 +4623,6 @@ theorem nonUnitalStarSubalgebra_dense_of_separatesPoints
   rw [himage, hMker]
   exact Set.eq_univ_of_forall fun f => by
     simp [RingHom.mem_ker, hφ]
-
-/-- **Stone–Weierstrass theorem for functions vanishing at infinity**: a non-unital star
-subalgebra `A` of `C₀(X, 𝕜)`, where `X` is a locally compact Hausdorff space and `𝕜` is either
-`ℝ` or `ℂ`, has full topological closure if it separates points and vanishes nowhere. -/
-theorem nonUnitalStarSubalgebra_topologicalClosure_eq_top_of_separatesPoints
-    (A : NonUnitalStarSubalgebra 𝕜 C₀(X, 𝕜))
-    (hsep : ∀ x y : X, x ≠ y → ∃ f ∈ A, f x ≠ f y)
-    (hnz : ∀ x : X, ∃ f ∈ A, f x ≠ 0) :
-    A.topologicalClosure = ⊤ :=
-  SetLike.ext' <|
-    (nonUnitalStarSubalgebra_dense_of_separatesPoints A hsep hnz).closure_eq
 
 end StoneWeierstrass
 
@@ -5231,7 +4909,6 @@ measures on the dual group.
   `Measure.ext_of_integral_eq_on_compactlySupported`.
 -/
 
-
 open Filter Function MeasureTheory Set Topology
 open scoped ComplexConjugate ENNReal ZeroAtInfty CompactlySupported
 
@@ -5264,10 +4941,6 @@ def ccFourierC0 (f : G → ℂ) (hfc : Continuous f) (hfs : HasCompactSupport f)
 @[simp]
 theorem coe_ccFourierC0 (f : G → ℂ) (hfc : Continuous f) (hfs : HasCompactSupport f) :
     ⇑(ccFourierC0 μ f hfc hfs) = fourierTransform μ f :=
-  rfl
-
-theorem ccFourierC0_apply (f : G → ℂ) (hfc : Continuous f) (hfs : HasCompactSupport f)
-    (χ : PontryaginDual G) : ccFourierC0 μ f hfc hfs χ = fourierTransform μ f χ :=
   rfl
 
 end CcFourierC0
@@ -5316,12 +4989,6 @@ def ccFourierSubalgebra : NonUnitalStarSubalgebra ℂ C₀(PontryaginDual G, ℂ
     ext χ
     rw [ZeroAtInftyContinuousMap.star_apply]
     exact (fourierTransform_mstar μ f χ).symm
-
-theorem mem_ccFourierSubalgebra_iff {u : C₀(PontryaginDual G, ℂ)} :
-    u ∈ ccFourierSubalgebra μ ↔
-      ∃ f : G → ℂ, ∃ (hfc : Continuous f) (hfs : HasCompactSupport f),
-        u = ccFourierC0 μ f hfc hfs :=
-  Iff.rfl
 
 theorem ccFourierC0_mem_ccFourierSubalgebra (f : G → ℂ) (hfc : Continuous f)
     (hfs : HasCompactSupport f) : ccFourierC0 μ f hfc hfs ∈ ccFourierSubalgebra μ :=
@@ -5521,53 +5188,6 @@ theorem integral_fourierTransform_cc (σ : Measure (PontryaginDual G)) [IsFinite
             = f x * ∫ χ, conj (χ x : ℂ) ∂σ := integral_const_mul _ _
           _ = f x * conj (∫ χ, (χ x : ℂ) ∂σ) := by rw [integral_conj]
 
-include μ in
-/-- **Uniqueness of Fourier–Stieltjes transforms.**  Two finite positive regular measures
-on the Pontryagin dual whose character integrals agree — `∫ χ, χ x ∂σ₁ = ∫ χ, χ x ∂σ₂` for
-every `x : G` — are equal.
-
-The proof tests the measures against the Fourier transforms of `C_c` functions (where the
-hypothesis enters through `integral_fourierTransform_cc`), extends by density
-(`dense_ccFourierSubalgebra`) and continuity of integration to all of `C₀(Ĝ, ℂ)`, and
-concludes by Riesz–Markov uniqueness (`Measure.ext_of_integral_eq_on_compactlySupported`)
-applied to real compactly supported test functions. -/
-theorem measure_ext_of_forall_integral_char_eq
-    {σ₁ σ₂ : Measure (PontryaginDual G)} [IsFiniteMeasure σ₁] [IsFiniteMeasure σ₂]
-    [σ₁.Regular] [σ₂.Regular]
-    (h : ∀ x : G, ∫ χ, (χ x : ℂ) ∂σ₁ = ∫ χ, (χ x : ℂ) ∂σ₂) : σ₁ = σ₂ := by
-  -- Step 1: the two integration functionals agree on the dense subalgebra of transforms.
-  have hEqOn : Set.EqOn (fun v : C₀(PontryaginDual G, ℂ) => ∫ χ, v χ ∂σ₁)
-      (fun v : C₀(PontryaginDual G, ℂ) => ∫ χ, v χ ∂σ₂)
-      (ccFourierSubalgebra μ : Set C₀(PontryaginDual G, ℂ)) := by
-    intro v hv
-    obtain ⟨f, hfc, hfs, rfl⟩ := hv
-    show ∫ χ, ccFourierC0 μ f hfc hfs χ ∂σ₁ = ∫ χ, ccFourierC0 μ f hfc hfs χ ∂σ₂
-    simp only [ccFourierC0_apply]
-    rw [integral_fourierTransform_cc μ σ₁ hfc hfs, integral_fourierTransform_cc μ σ₂ hfc hfs]
-    refine integral_congr_ae (Eventually.of_forall fun x => ?_)
-    show f x * conj (∫ χ, (χ x : ℂ) ∂σ₁) = f x * conj (∫ χ, (χ x : ℂ) ∂σ₂)
-    rw [h x]
-  -- Step 2: by density and continuity, they agree on all of `C₀(Ĝ, ℂ)`.
-  have hfun : (fun v : C₀(PontryaginDual G, ℂ) => ∫ χ, v χ ∂σ₁)
-      = fun v : C₀(PontryaginDual G, ℂ) => ∫ χ, v χ ∂σ₂ :=
-    Continuous.ext_on (dense_ccFourierSubalgebra μ)
-      (continuous_integral_zeroAtInfty σ₁) (continuous_integral_zeroAtInfty σ₂) hEqOn
-  -- Step 3: test against real compactly supported functions and apply Riesz–Markov
-  -- uniqueness.
-  refine MeasureTheory.Measure.ext_of_integral_eq_on_compactlySupported fun γ => ?_
-  have hγc : Continuous fun χ : PontryaginDual G => ((γ χ : ℝ) : ℂ) :=
-    Complex.continuous_ofReal.comp (map_continuous γ)
-  have hγs : HasCompactSupport fun χ : PontryaginDual G => ((γ χ : ℝ) : ℂ) :=
-    γ.hasCompactSupport.comp_left (g := Complex.ofReal) Complex.ofReal_zero
-  have h2 : ∫ χ, ((γ χ : ℝ) : ℂ) ∂σ₁ = ∫ χ, ((γ χ : ℝ) : ℂ) ∂σ₂ :=
-    congrFun hfun
-      { toFun := fun χ => ((γ χ : ℝ) : ℂ)
-        continuous_toFun := hγc
-        zero_at_infty' := hγs.is_zero_at_infty }
-  rw [show ∫ χ, ((γ χ : ℝ) : ℂ) ∂σ₁ = ((∫ χ, γ χ ∂σ₁ : ℝ) : ℂ) from integral_ofReal,
-    show ∫ χ, ((γ χ : ℝ) : ℂ) ∂σ₂ = ((∫ χ, γ χ ∂σ₂ : ℝ) : ℂ) from integral_ofReal] at h2
-  exact_mod_cast h2
-
 end FourierStieltjes
 
 end PontryaginDual
@@ -5633,7 +5253,6 @@ theorem, no Krein–Milman):
 * `ZeroAtInftyContinuousMap.exists_hasCompactSupport_norm_sub_le`: density of compactly
   supported functions in `C₀`.
 -/
-
 
 open Filter Function MeasureTheory Set Topology PontryaginDual
 open scoped ComplexConjugate ComplexOrder ENNReal NNReal ZeroAtInfty CompactlySupported
@@ -6538,7 +6157,6 @@ local instance ccFourierNormedAddCommGroup :
 local instance ccFourierComplexNormedSpace :
     NormedSpace ℂ (ccFourierSubmodule μ) := (ccFourierSubmodule μ).normedSpace
 
-set_option maxHeartbeats 1000000 in
 /-- The descended functional on the subspace of transforms, as a continuous linear map. -/
 private def bochnerSubCLM : ccFourierSubmodule μ →L[ℂ] ℂ := by
   let linear : ccFourierSubmodule μ →ₗ[ℂ] ℂ :=
@@ -7093,17 +6711,6 @@ theorem _root_.IsPositiveType.exists_bochner_measure (hφ : IsPositiveType φ) (
           (MeasureTheory.integral_map_equiv e fun χ : PontryaginDual G =>
             ((χ x : Circle) : ℂ)).symm
 
-include μ in
-/-- **Uniqueness in Bochner's theorem**: the representing measure of a function of positive
-type is unique among finite regular measures.  (Immediate from the Fourier–Stieltjes
-uniqueness theorem; the positivity hypothesis is kept for the sake of the API.) -/
-theorem _root_.IsPositiveType.bochner_measure_unique (hφ : IsPositiveType φ)
-    {σ σ' : Measure (PontryaginDual G)} [IsFiniteMeasure σ] [IsFiniteMeasure σ']
-    [σ.Regular] [σ'.Regular]
-    (h : ∀ x : G, φ x = ∫ χ, (χ x : ℂ) ∂σ) (h' : ∀ x : G, φ x = ∫ χ, (χ x : ℂ) ∂σ') :
-    σ = σ' :=
-  measure_ext_of_forall_integral_char_eq μ fun x => (h x).symm.trans (h' x)
-
 /-- **The total mass of the Bochner measure**: under the representation of Bochner's
 theorem, `φ 1` is the (real, nonnegative) total mass of `σ`. -/
 theorem _root_.IsPositiveType.bochner_measure_mass (hφ : IsPositiveType φ)
@@ -7183,7 +6790,6 @@ of bounded continuous densities against finite positive (Bochner) measures.
   `1`, for the duality layer.
 -/
 
-
 open Filter Function MeasureTheory Set Topology PontryaginDual
 open scoped ComplexConjugate ComplexOrder ENNReal NNReal ZeroAtInfty CompactlySupported
   Pointwise
@@ -7226,53 +6832,6 @@ section Testing
 variable {X : Type*} [TopologicalSpace X] [T2Space X] [LocallyCompactSpace X]
   [MeasurableSpace X] [BorelSpace X]
 
-/-- **One-sided testing lemma**: on a locally compact Hausdorff space with an open-positive
-measure that is finite on compacts, a continuous real function whose integral against every
-nonnegative `C_c` test function is nonnegative is itself nonnegative. -/
-theorem _root_.Continuous.nonneg_of_forall_integral_cc_nonneg {u : X → ℝ} (hu : Continuous u)
-    (ν : Measure X) [ν.IsOpenPosMeasure] [IsFiniteMeasureOnCompacts ν]
-    (h : ∀ g : X → ℝ, Continuous g → HasCompactSupport g → (∀ x, 0 ≤ g x) →
-      0 ≤ ∫ x, g x * u x ∂ν) :
-    ∀ x, 0 ≤ u x := by
-  intro x₀
-  by_contra hneg
-  push Not at hneg
-  -- a neighborhood of `x₀` on which `u < u x₀ / 2 < 0`
-  have hVnhds : {x : X | u x < u x₀ / 2} ∈ nhds x₀ := by
-    have hc : Continuous fun x => u x := hu
-    have h0 : Set.Iio (u x₀ / 2) ∈ nhds (u x₀) := Iio_mem_nhds (by linarith)
-    exact hc.continuousAt.preimage_mem_nhds h0
-  obtain ⟨V, hVsub, hVopen, hVx₀⟩ := mem_nhds_iff.mp hVnhds
-  obtain ⟨L, hLcomp, hL1, hLV⟩ :=
-    exists_compact_between isCompact_singleton hVopen (singleton_subset_iff.mpr hVx₀)
-  obtain ⟨g, hg1, hg0, hgs, hg01⟩ :=
-    exists_continuous_one_zero_of_isCompact isCompact_singleton
-      isOpen_interior.isClosed_compl (disjoint_compl_right_iff_subset.mpr hL1)
-  have hgnonneg : ∀ x, 0 ≤ g x := fun x => (hg01 x).1
-  have hgsupp : tsupport ⇑g ⊆ {x : X | u x < u x₀ / 2} := by
-    have h1 : support ⇑g ⊆ interior L := fun x hx => by
-      by_contra hxL
-      exact hx (hg0 hxL)
-    exact ((closure_mono h1).trans
-      (closure_minimal interior_subset hLcomp.isClosed)).trans (hLV.trans hVsub)
-  have hgint : Integrable (⇑g) ν := g.continuous.integrable_of_hasCompactSupport hgs
-  have hgpos : 0 < ∫ x, g x ∂ν :=
-    integral_pos_of_integrable_nonneg_nonzero (x := x₀) g.continuous hgint
-      (fun x => (hg01 x).1) (by rw [hg1 rfl]; exact one_ne_zero)
-  -- the tested integral is at most `(u x₀ / 2) ⬝ ∫ g < 0`
-  have hint : Integrable (fun x => g x * u x) ν :=
-    (g.continuous.mul hu).integrable_of_hasCompactSupport hgs.mul_right
-  have hbound : ∫ x, g x * u x ∂ν ≤ ∫ x, g x * (u x₀ / 2) ∂ν := by
-    refine integral_mono hint (hgint.mul_const _) fun x => ?_
-    by_cases hx : x ∈ tsupport ⇑g
-    · exact mul_le_mul_of_nonneg_left (hgsupp hx).le (hgnonneg x)
-    · rw [image_eq_zero_of_notMem_tsupport hx, zero_mul, zero_mul]
-  have hlt : ∫ x, g x * (u x₀ / 2) ∂ν < 0 := by
-    rw [integral_mul_const]
-    exact mul_neg_of_pos_of_neg hgpos (by linarith)
-  have h0 := h ⇑g g.continuous hgs hgnonneg
-  linarith
-
 end Testing
 
 /-! ### Character helpers -/
@@ -7298,12 +6857,6 @@ theorem _root_.PontryaginDual.char_mul_conj_char (χ : PontryaginDual G) (x y : 
   rw [conj_char_apply, ← Circle.coe_mul, ← _root_.map_mul, mul_comm x y⁻¹]
 
 variable {mΓ : MeasurableSpace (PontryaginDual G)} [OpensMeasurableSpace (PontryaginDual G)]
-
-theorem _root_.PontryaginDual.integrable_char (σ : Measure (PontryaginDual G))
-    [IsFiniteMeasure σ] (x : G) :
-    Integrable (fun χ : PontryaginDual G => ((χ x : Circle) : ℂ)) σ :=
-  (integrable_const (1 : ℝ)).mono' (continuous_char_apply x).aestronglyMeasurable
-    (Eventually.of_forall fun χ => le_of_eq (Circle.norm_coe (χ x)))
 
 theorem _root_.PontryaginDual.norm_integral_char_le (σ : Measure (PontryaginDual G))
     [IsFiniteMeasure σ] (x : G) :
@@ -7808,9 +7361,6 @@ theorem mulChar_transform (E : AdmissibleSquare μ K) (η χ : PontryaginDual G)
     fourierTransform μ (E.mulChar μ η).e χ = fourierTransform μ E.e (χ / η) :=
   fourierTransform_mul_char μ E.e η χ
 
-theorem mulChar_σ (E : AdmissibleSquare μ K) (η : PontryaginDual G) :
-    (E.mulChar μ η).σ = (E.σ).map (Homeomorph.mulLeft η).toMeasurableEquiv := rfl
-
 end AdmissibleSquare
 
 /-! ### The pairing against an admissible square -/
@@ -8275,100 +7825,8 @@ section TransformReal
 
 variable [mΓ : MeasurableSpace (PontryaginDual G)] [BorelSpace (PontryaginDual G)]
 
-/-- A function of positive type is invariant under the star involution. -/
-theorem _root_.IsPositiveType.mstar_eq {f : G → ℂ} (hf : IsPositiveType f) : mstar f = f :=
-  funext fun x => by rw [mstar_apply, hf.apply_inv x, Complex.conj_conj]
-
-/-- The Fourier transform of a function of positive type is real. -/
-theorem _root_.IsPositiveType.fourierTransform_im {f : G → ℂ} (hf : IsPositiveType f)
-    (χ : PontryaginDual G) : (fourierTransform μ f χ).im = 0 := by
-  have h := fourierTransform_mstar μ f χ
-  rw [hf.mstar_eq] at h
-  exact Complex.conj_eq_iff_im.mp h.symm
-
 variable (σf : Measure (PontryaginDual G)) [IsFiniteMeasure σf]
   [σf.InnerRegularCompactLTTop] {f : G → ℂ}
-
-/-- **The real form of the density identity**: for real `C_c` functions `a`,
-`∫ χ, a(χ) ⬝ (𝓕f χ).re ∂(dualHaar μ) = ∫ χ, a(χ) ∂σ_f`. -/
-theorem integral_cc_mul_re_fourierTransform_dualHaar (hfi : Integrable f μ)
-    (hrep : ∀ x : G, f x = ∫ χ, (χ x : ℂ) ∂σf)
-    {a : PontryaginDual G → ℝ} (hac : Continuous a) (has : HasCompactSupport a) :
-    ∫ χ, a χ * (fourierTransform μ f χ).re ∂(dualHaar μ) = ∫ χ, a χ ∂σf := by
-  have haC : Continuous fun χ : PontryaginDual G => ((a χ : ℝ) : ℂ) :=
-    Complex.continuous_ofReal.comp hac
-  have haCs : HasCompactSupport fun χ : PontryaginDual G => ((a χ : ℝ) : ℂ) :=
-    has.comp_left (g := Complex.ofReal) Complex.ofReal_zero
-  have h6 := integral_cc_mul_fourierTransform_dualHaar μ σf hfi hrep haC haCs
-  have hint : Integrable (fun χ => ((a χ : ℝ) : ℂ) * fourierTransform μ f χ) (dualHaar μ) :=
-    (haC.mul (continuous_fourierTransform μ hfi)).integrable_of_hasCompactSupport
-      haCs.mul_right
-  calc ∫ χ, a χ * (fourierTransform μ f χ).re ∂(dualHaar μ)
-      = ∫ χ, (((a χ : ℝ) : ℂ) * fourierTransform μ f χ).re ∂(dualHaar μ) := by
-        refine integral_congr_ae (Eventually.of_forall fun χ => ?_)
-        show a χ * (fourierTransform μ f χ).re = (((a χ : ℝ) : ℂ) * fourierTransform μ f χ).re
-        rw [Complex.re_ofReal_mul]
-    _ = (∫ χ, ((a χ : ℝ) : ℂ) * fourierTransform μ f χ ∂(dualHaar μ)).re := by
-        simp_rw [← RCLike.re_to_complex]
-        exact integral_re hint
-    _ = (∫ χ, ((a χ : ℝ) : ℂ) ∂σf).re := by rw [h6]
-    _ = ∫ χ, a χ ∂σf := by
-        rw [show ∫ χ, ((a χ : ℝ) : ℂ) ∂σf = ((∫ χ, a χ ∂σf : ℝ) : ℂ) from integral_ofReal,
-          Complex.ofReal_re]
-
-/-- **Nonnegativity of the transform**: the Fourier transform of a function with a Bochner
-representation is (real and) nonnegative. -/
-theorem _root_.PontryaginDual.fourierTransform_re_nonneg (hfi : Integrable f μ)
-    (hrep : ∀ x : G, f x = ∫ χ, (χ x : ℂ) ∂σf) (χ : PontryaginDual G) :
-    0 ≤ (fourierTransform μ f χ).re := by
-  have hFc : Continuous fun χ => (fourierTransform μ f χ).re :=
-    Complex.continuous_re.comp (continuous_fourierTransform μ hfi)
-  refine hFc.nonneg_of_forall_integral_cc_nonneg (dualHaar μ) (fun a hac has ha0 => ?_) χ
-  rw [integral_cc_mul_re_fourierTransform_dualHaar μ σf hfi hrep hac has]
-  exact integral_nonneg ha0
-
-/-- The Fourier transform of a function with a Bochner representation coincides with the
-coercion of its real part. -/
-theorem _root_.PontryaginDual.fourierTransform_eq_ofReal_re
-    (hrep : ∀ x : G, f x = ∫ χ, (χ x : ℂ) ∂σf) (χ : PontryaginDual G) :
-    fourierTransform μ f χ = (((fourierTransform μ f χ).re : ℝ) : ℂ) := by
-  have hpt : IsPositiveType f := by
-    rw [show f = fun x => ∫ χ, (χ x : ℂ) ∂σf from funext hrep]
-    exact isPositiveType_integral_char σf
-  exact Complex.ext (Complex.ofReal_re _).symm
-    (by rw [Complex.ofReal_im, hpt.fourierTransform_im μ χ])
-
-/-- The `C_c` cutoffs capture almost all the mass of a finite regular measure: for `ε > 0`
-there is a `C_c` function `0 ≤ a ≤ 1` with `∫ a ∂σ_f ≥ σ_f(Ĝ) - ε` (with the support
-control needed for the tail estimates). -/
-theorem exists_cutoff_integral_ge {ε : ℝ} (hε : 0 < ε) :
-    ∃ a : PontryaginDual G → ℝ, Continuous a ∧ HasCompactSupport a ∧
-      (∀ χ, 0 ≤ a χ ∧ a χ ≤ 1) ∧ σf.real Set.univ - ε ≤ ∫ χ, a χ ∂σf := by
-  obtain ⟨Q, -, hQcomp, hQlt⟩ := MeasurableSet.univ.exists_isCompact_lt_add
-    (μ := σf) (measure_ne_top σf _) (by positivity : ENNReal.ofReal ε ≠ 0)
-  obtain ⟨a, ha1, -, has, ha01⟩ :=
-    exists_continuous_one_zero_of_isCompact hQcomp isClosed_empty (Set.disjoint_empty Q)
-  have haint : Integrable (⇑a) σf := a.continuous.integrable_of_hasCompactSupport has
-  refine ⟨⇑a, a.continuous, has, ha01, ?_⟩
-  have h1 : σf.real Q ≤ ∫ χ, a χ ∂σf := by
-    calc σf.real Q = ∫ _χ in Q, (1 : ℝ) ∂σf := by
-          rw [setIntegral_const, smul_eq_mul, mul_one]
-      _ = ∫ χ in Q, a χ ∂σf := by
-          refine (setIntegral_congr_fun hQcomp.measurableSet fun χ hχ => ?_).symm
-          exact ha1 hχ
-      _ ≤ ∫ χ, a χ ∂σf :=
-          setIntegral_le_integral haint (Eventually.of_forall fun χ => (ha01 χ).1)
-  have h2 : σf.real Set.univ - ε ≤ σf.real Q := by
-    have h3 : σf Set.univ ≤ σf Q + ENNReal.ofReal ε := hQlt.le
-    have h4 : σf.real Set.univ ≤ σf.real Q + ε := by
-      calc σf.real Set.univ ≤ (σf Q + ENNReal.ofReal ε).toReal :=
-            ENNReal.toReal_mono (by finiteness) h3
-        _ = σf.real Q + ε := by
-            rw [ENNReal.toReal_add (measure_ne_top σf Q) ENNReal.ofReal_ne_top,
-              ENNReal.toReal_ofReal hε.le]
-            rfl
-    linarith
-  linarith
 
 end TransformReal
 
@@ -8380,526 +7838,11 @@ variable [mΓ : MeasurableSpace (PontryaginDual G)] [BorelSpace (PontryaginDual 
 variable (σf : Measure (PontryaginDual G)) [IsFiniteMeasure σf]
   [σf.InnerRegularCompactLTTop] {f : G → ℂ}
 
-/-- The compact-set bound: `∫⁻_Q (𝓕f).re ∂(dualHaar μ) ≤ σ_f(Ĝ)` for every compact `Q`. -/
-private theorem setLIntegral_re_fourierTransform_compact_le (hfi : Integrable f μ)
-    (hrep : ∀ x : G, f x = ∫ χ, (χ x : ℂ) ∂σf) {Q : Set (PontryaginDual G)}
-    (hQ : IsCompact Q) :
-    ∫⁻ χ in Q, ENNReal.ofReal ((fourierTransform μ f χ).re) ∂(dualHaar μ)
-      ≤ ENNReal.ofReal (σf.real Set.univ) := by
-  obtain ⟨a, ha1, -, has, ha01⟩ :=
-    exists_continuous_one_zero_of_isCompact hQ isClosed_empty (Set.disjoint_empty Q)
-  have hF0 : ∀ χ, 0 ≤ (fourierTransform μ f χ).re :=
-    fourierTransform_re_nonneg μ σf hfi hrep
-  have hFc : Continuous fun χ => (fourierTransform μ f χ).re :=
-    Complex.continuous_re.comp (continuous_fourierTransform μ hfi)
-  have haF_int : Integrable (fun χ => a χ * (fourierTransform μ f χ).re) (dualHaar μ) :=
-    (a.continuous.mul hFc).integrable_of_hasCompactSupport has.mul_right
-  calc ∫⁻ χ in Q, ENNReal.ofReal ((fourierTransform μ f χ).re) ∂(dualHaar μ)
-      ≤ ∫⁻ χ, ENNReal.ofReal (a χ * (fourierTransform μ f χ).re) ∂(dualHaar μ) := by
-        rw [← lintegral_indicator hQ.measurableSet]
-        refine lintegral_mono fun χ => ?_
-        by_cases hχ : χ ∈ Q
-        · rw [Set.indicator_of_mem hχ, show a χ = 1 from ha1 hχ, one_mul]
-        · rw [Set.indicator_of_notMem hχ]
-          exact zero_le
-    _ = ENNReal.ofReal (∫ χ, a χ * (fourierTransform μ f χ).re ∂(dualHaar μ)) :=
-        (ofReal_integral_eq_lintegral_ofReal haF_int
-          (Eventually.of_forall fun χ => mul_nonneg (ha01 χ).1 (hF0 χ))).symm
-    _ ≤ ENNReal.ofReal (σf.real Set.univ) := by
-        refine ENNReal.ofReal_le_ofReal ?_
-        rw [integral_cc_mul_re_fourierTransform_dualHaar μ σf hfi hrep a.continuous has]
-        calc ∫ χ, a χ ∂σf
-            ≤ ∫ _χ, (1 : ℝ) ∂σf :=
-              integral_mono (a.continuous.integrable_of_hasCompactSupport has)
-                (integrable_const 1) fun χ => (ha01 χ).2
-          _ = σf.real Set.univ := by rw [integral_const, smul_eq_mul, mul_one]
-
-/-- The weak bound: the super-level sets of `(𝓕f).re` have finite dual Haar measure. -/
-private theorem measure_lt_re_fourierTransform_le (hfi : Integrable f μ)
-    (hrep : ∀ x : G, f x = ∫ χ, (χ x : ℂ) ∂σf) {t : ℝ} (ht : 0 < t) :
-    (dualHaar μ) {χ | t < (fourierTransform μ f χ).re}
-      ≤ ENNReal.ofReal (σf.real Set.univ) / ENNReal.ofReal t := by
-  have hFc : Continuous fun χ => (fourierTransform μ f χ).re :=
-    Complex.continuous_re.comp (continuous_fourierTransform μ hfi)
-  have hopen : IsOpen {χ : PontryaginDual G | t < (fourierTransform μ f χ).re} :=
-    isOpen_lt continuous_const hFc
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨Q, hQsub, hQcomp, hQlt⟩ := hopen.exists_lt_isCompact hcon
-  have h1 : ENNReal.ofReal t * (dualHaar μ) Q ≤ ENNReal.ofReal (σf.real Set.univ) := by
-    calc ENNReal.ofReal t * (dualHaar μ) Q
-        = ∫⁻ _χ in Q, ENNReal.ofReal t ∂(dualHaar μ) := (setLIntegral_const Q _).symm
-      _ ≤ ∫⁻ χ in Q, ENNReal.ofReal ((fourierTransform μ f χ).re) ∂(dualHaar μ) :=
-          setLIntegral_mono' hQcomp.measurableSet fun χ hχ =>
-            ENNReal.ofReal_le_ofReal (hQsub hχ).le
-      _ ≤ ENNReal.ofReal (σf.real Set.univ) :=
-          setLIntegral_re_fourierTransform_compact_le μ σf hfi hrep hQcomp
-  have h2 : (dualHaar μ) Q ≤ ENNReal.ofReal (σf.real Set.univ) / ENNReal.ofReal t := by
-    rw [ENNReal.le_div_iff_mul_le (Or.inl (ENNReal.ofReal_pos.mpr ht).ne')
-      (Or.inl ENNReal.ofReal_ne_top)]
-    rwa [mul_comm] at h1
-  exact absurd h2 (not_le.mpr hQlt)
-
-/-- **The lintegral bound**: `∫⁻ (𝓕f).re ∂(dualHaar μ) ≤ σ_f(Ĝ)`.  The proof exhausts
-`{𝓕f > 0}` by the open super-level sets `{𝓕f > 1/(n+1)}`, which have finite dual Haar
-measure by the weak bound, and controls each of them via inner regularity and the
-compact-set bound. -/
-theorem lintegral_ofReal_re_fourierTransform_dualHaar_le (hfi : Integrable f μ)
-    (hrep : ∀ x : G, f x = ∫ χ, (χ x : ℂ) ∂σf) :
-    ∫⁻ χ, ENNReal.ofReal ((fourierTransform μ f χ).re) ∂(dualHaar μ)
-      ≤ ENNReal.ofReal (σf.real Set.univ) := by
-  have hFc : Continuous fun χ => (fourierTransform μ f χ).re :=
-    Complex.continuous_re.comp (continuous_fourierTransform μ hfi)
-  have hF0 : ∀ χ, 0 ≤ (fourierTransform μ f χ).re :=
-    fourierTransform_re_nonneg μ σf hfi hrep
-  set C : ℝ := ∫ x, ‖f x‖ ∂μ with hCdef
-  have hFC : ∀ χ, (fourierTransform μ f χ).re ≤ C := fun χ =>
-    ((le_abs_self _).trans (Complex.abs_re_le_norm _)).trans (norm_fourierTransform_le μ f χ)
-  set g : PontryaginDual G → ℝ≥0∞ := fun χ => ENNReal.ofReal ((fourierTransform μ f χ).re)
-    with hgdef
-  have hgm : Measurable g := ENNReal.measurable_ofReal.comp hFc.measurable
-  set U : ℕ → Set (PontryaginDual G) :=
-    fun n => {χ | ((n : ℝ) + 1)⁻¹ < (fourierTransform μ f χ).re} with hUdef
-  have hUopen : ∀ n, IsOpen (U n) := fun n => isOpen_lt continuous_const hFc
-  have hUmono : Monotone U := by
-    intro a b hab χ hχ
-    have h1 : ((b : ℝ) + 1)⁻¹ ≤ ((a : ℝ) + 1)⁻¹ := by
-      have ha1 : (0 : ℝ) < (a : ℝ) + 1 := by positivity
-      have hab1 : ((a : ℝ) + 1) ≤ (b : ℝ) + 1 := by
-        have : (a : ℝ) ≤ (b : ℝ) := Nat.cast_le.mpr hab
-        linarith
-      exact inv_anti₀ ha1 hab1
-    exact lt_of_le_of_lt h1 hχ
-  have hUfin : ∀ n, (dualHaar μ) (U n) ≠ ∞ := by
-    intro n
-    have hbound := measure_lt_re_fourierTransform_le μ σf hfi hrep
-      (t := ((n : ℝ) + 1)⁻¹) (by positivity)
-    exact ne_top_of_le_ne_top
-      (ENNReal.div_lt_top ENNReal.ofReal_ne_top
-        (ENNReal.ofReal_pos.mpr (by positivity : (0 : ℝ) < ((n : ℝ) + 1)⁻¹)).ne').ne hbound
-  -- the pointwise supremum identity
-  have hsup : ∀ χ, g χ = ⨆ n, (U n).indicator g χ := by
-    intro χ
-    rcases eq_or_lt_of_le (hF0 χ) with h0 | hpos
-    · have hg0 : g χ = 0 := by
-        rw [hgdef]
-        simp [← h0]
-      have hnot : ∀ n, χ ∉ U n := fun n hn => by
-        rw [hUdef] at hn
-        have : ((n : ℝ) + 1)⁻¹ < (fourierTransform μ f χ).re := hn
-        rw [← h0] at this
-        have hp : (0 : ℝ) < ((n : ℝ) + 1)⁻¹ := by positivity
-        linarith
-      simp [Set.indicator_of_notMem (hnot _), hg0]
-    · obtain ⟨n, hn⟩ := exists_nat_one_div_lt hpos
-      have hmem : χ ∈ U n := by
-        rw [hUdef]
-        show ((n : ℝ) + 1)⁻¹ < (fourierTransform μ f χ).re
-        rw [← one_div]
-        exact hn
-      refine le_antisymm ?_ ?_
-      · exact le_iSup_of_le n (le_of_eq (Set.indicator_of_mem hmem g).symm)
-      · refine iSup_le fun m => ?_
-        by_cases hm : χ ∈ U m
-        · rw [Set.indicator_of_mem hm]
-        · rw [Set.indicator_of_notMem hm]
-          exact zero_le
-  have hmeas' : ∀ n, Measurable ((U n).indicator g) := fun n =>
-    hgm.indicator (hUopen n).measurableSet
-  have hmono' : Monotone fun n => (U n).indicator g := by
-    intro a b hab χ
-    show (U a).indicator g χ ≤ (U b).indicator g χ
-    by_cases hχ : χ ∈ U a
-    · rw [Set.indicator_of_mem hχ, Set.indicator_of_mem (hUmono hab hχ)]
-    · rw [Set.indicator_of_notMem hχ]
-      exact zero_le
-  -- each super-level set carries at most the total mass
-  have hUn_le : ∀ n, ∫⁻ χ in U n, g χ ∂(dualHaar μ) ≤ ENNReal.ofReal (σf.real Set.univ) := by
-    intro n
-    refine ENNReal.le_of_forall_pos_le_add fun ε hε _hlt => ?_
-    set ε' : ℝ≥0∞ := (ε : ℝ≥0∞) / (ENNReal.ofReal C + 1) with hε'def
-    have hden0 : (ENNReal.ofReal C + 1 : ℝ≥0∞) ≠ 0 := by simp
-    have hdent : (ENNReal.ofReal C + 1 : ℝ≥0∞) ≠ ∞ := by
-      simp [ENNReal.ofReal_ne_top]
-    have hε'0 : ε' ≠ 0 := by
-      rw [hε'def]
-      simp only [ne_eq, ENNReal.div_eq_zero_iff, not_or]
-      exact ⟨by exact_mod_cast hε.ne', hdent⟩
-    obtain ⟨Q, hQsub, hQcomp, hQlt⟩ :=
-      (hUopen n).measurableSet.exists_isCompact_lt_add (hUfin n) hε'0
-    have hdiff : (dualHaar μ) (U n \ Q) < ε' :=
-      measure_sdiff_lt_of_lt_add hQcomp.measurableSet.nullMeasurableSet hQsub
-        (ne_top_of_le_ne_top (hUfin n) (measure_mono hQsub)) hQlt
-    calc ∫⁻ χ in U n, g χ ∂(dualHaar μ)
-        = ∫⁻ χ in Q ∪ (U n \ Q), g χ ∂(dualHaar μ) := by
-          rw [Set.union_sdiff_cancel hQsub]
-      _ = ∫⁻ χ in Q, g χ ∂(dualHaar μ) + ∫⁻ χ in U n \ Q, g χ ∂(dualHaar μ) :=
-          lintegral_union ((hUopen n).measurableSet.diff hQcomp.measurableSet)
-            Set.disjoint_sdiff_right
-      _ ≤ ENNReal.ofReal (σf.real Set.univ) + ENNReal.ofReal C * ε' := by
-          refine add_le_add
-            (setLIntegral_re_fourierTransform_compact_le μ σf hfi hrep hQcomp) ?_
-          calc ∫⁻ χ in U n \ Q, g χ ∂(dualHaar μ)
-              ≤ ∫⁻ _χ in U n \ Q, ENNReal.ofReal C ∂(dualHaar μ) :=
-                setLIntegral_mono' ((hUopen n).measurableSet.diff hQcomp.measurableSet)
-                  fun χ _ => ENNReal.ofReal_le_ofReal (hFC χ)
-            _ = ENNReal.ofReal C * (dualHaar μ) (U n \ Q) := setLIntegral_const _ _
-            _ ≤ ENNReal.ofReal C * ε' := mul_le_mul_right hdiff.le _
-      _ ≤ ENNReal.ofReal (σf.real Set.univ) + (ε : ℝ≥0∞) := by
-          refine add_le_add le_rfl ?_
-          calc ENNReal.ofReal C * ε'
-              ≤ (ENNReal.ofReal C + 1) * ε' := mul_le_mul_left le_self_add _
-            _ = (ε : ℝ≥0∞) := by
-                rw [hε'def]
-                exact ENNReal.mul_div_cancel hden0 hdent
-  calc ∫⁻ χ, g χ ∂(dualHaar μ)
-      = ∫⁻ χ, ⨆ n, (U n).indicator g χ ∂(dualHaar μ) := lintegral_congr hsup
-    _ = ⨆ n, ∫⁻ χ, (U n).indicator g χ ∂(dualHaar μ) := lintegral_iSup hmeas' hmono'
-    _ = ⨆ n, ∫⁻ χ in U n, g χ ∂(dualHaar μ) := by
-        refine iSup_congr fun n => ?_
-        exact lintegral_indicator (hUopen n).measurableSet g
-    _ ≤ ENNReal.ofReal (σf.real Set.univ) := iSup_le hUn_le
-
-/-- The real part of the transform is integrable against the dual Haar measure. -/
-theorem integrable_re_fourierTransform_dualHaar (hfi : Integrable f μ)
-    (hrep : ∀ x : G, f x = ∫ χ, (χ x : ℂ) ∂σf) :
-    Integrable (fun χ => (fourierTransform μ f χ).re) (dualHaar μ) := by
-  have hFc : Continuous fun χ => (fourierTransform μ f χ).re :=
-    Complex.continuous_re.comp (continuous_fourierTransform μ hfi)
-  have hF0 : ∀ χ, 0 ≤ (fourierTransform μ f χ).re :=
-    fourierTransform_re_nonneg μ σf hfi hrep
-  refine ⟨hFc.aestronglyMeasurable, ?_⟩
-  rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall hF0)]
-  exact lt_of_le_of_lt (lintegral_ofReal_re_fourierTransform_dualHaar_le μ σf hfi hrep)
-    ENNReal.ofReal_lt_top
-
-/-- **Integrability of the transform**: for `f` integrable with a Bochner representation,
-`𝓕f` is integrable against the dual Haar measure. -/
-theorem integrable_fourierTransform_dualHaar (hfi : Integrable f μ)
-    (hrep : ∀ x : G, f x = ∫ χ, (χ x : ℂ) ∂σf) :
-    Integrable (fourierTransform μ f) (dualHaar μ) := by
-  rw [show fourierTransform μ f = fun χ => (((fourierTransform μ f χ).re : ℝ) : ℂ) from
-    funext (fourierTransform_eq_ofReal_re μ σf hrep)]
-  exact (integrable_re_fourierTransform_dualHaar μ σf hfi hrep).ofReal
-
-/-- **The total mass identity, real form**: `∫ (𝓕f).re ∂(dualHaar μ) = σ_f(Ĝ)`. -/
-theorem integral_re_fourierTransform_dualHaar (hfi : Integrable f μ)
-    (hrep : ∀ x : G, f x = ∫ χ, (χ x : ℂ) ∂σf) :
-    ∫ χ, (fourierTransform μ f χ).re ∂(dualHaar μ) = σf.real Set.univ := by
-  have hFc : Continuous fun χ => (fourierTransform μ f χ).re :=
-    Complex.continuous_re.comp (continuous_fourierTransform μ hfi)
-  have hF0 : ∀ χ, 0 ≤ (fourierTransform μ f χ).re :=
-    fourierTransform_re_nonneg μ σf hfi hrep
-  have hS0 : 0 ≤ σf.real Set.univ := measureReal_nonneg
-  have hFint := integrable_re_fourierTransform_dualHaar μ σf hfi hrep
-  refine le_antisymm ?_ ?_
-  · rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall hF0)
-      hFc.aestronglyMeasurable]
-    calc (∫⁻ χ, ENNReal.ofReal ((fourierTransform μ f χ).re) ∂(dualHaar μ)).toReal
-        ≤ (ENNReal.ofReal (σf.real Set.univ)).toReal :=
-          ENNReal.toReal_mono ENNReal.ofReal_ne_top
-            (lintegral_ofReal_re_fourierTransform_dualHaar_le μ σf hfi hrep)
-      _ = σf.real Set.univ := ENNReal.toReal_ofReal hS0
-  · refine le_of_forall_pos_le_add fun ε hε => ?_
-    obtain ⟨a, hac, has, ha01, hage⟩ := exists_cutoff_integral_ge σf hε
-    have hclaimA := integral_cc_mul_re_fourierTransform_dualHaar μ σf hfi hrep hac has
-    have haF_int : Integrable (fun χ => a χ * (fourierTransform μ f χ).re) (dualHaar μ) :=
-      (hac.mul hFc).integrable_of_hasCompactSupport has.mul_right
-    have hle : ∫ χ, a χ * (fourierTransform μ f χ).re ∂(dualHaar μ)
-        ≤ ∫ χ, (fourierTransform μ f χ).re ∂(dualHaar μ) := by
-      refine integral_mono haF_int hFint fun χ => ?_
-      calc a χ * (fourierTransform μ f χ).re
-          ≤ 1 * (fourierTransform μ f χ).re :=
-            mul_le_mul_of_nonneg_right (ha01 χ).2 (hF0 χ)
-        _ = (fourierTransform μ f χ).re := one_mul _
-    linarith [hclaimA ▸ hle, hage]
-
-/-- **The total mass identity**: `∫ 𝓕f ∂(dualHaar μ) = σ_f(Ĝ)`. -/
-theorem integral_fourierTransform_dualHaar (hfi : Integrable f μ)
-    (hrep : ∀ x : G, f x = ∫ χ, (χ x : ℂ) ∂σf) :
-    ∫ χ, fourierTransform μ f χ ∂(dualHaar μ) = ((σf.real Set.univ : ℝ) : ℂ) := by
-  calc ∫ χ, fourierTransform μ f χ ∂(dualHaar μ)
-      = ∫ χ, (((fourierTransform μ f χ).re : ℝ) : ℂ) ∂(dualHaar μ) :=
-        integral_congr_ae (Eventually.of_forall fun χ =>
-          fourierTransform_eq_ofReal_re μ σf hrep χ)
-    _ = ((∫ χ, (fourierTransform μ f χ).re ∂(dualHaar μ) : ℝ) : ℂ) := integral_ofReal
-    _ = ((σf.real Set.univ : ℝ) : ℂ) := by
-        rw [integral_re_fourierTransform_dualHaar μ σf hfi hrep]
-
-/-- **The tail bound**: outside a suitable compact set of characters, the transform has
-arbitrarily small integral. -/
-theorem exists_isCompact_setIntegral_re_fourierTransform_compl_le (hfi : Integrable f μ)
-    (hrep : ∀ x : G, f x = ∫ χ, (χ x : ℂ) ∂σf) {ε : ℝ} (hε : 0 < ε) :
-    ∃ Q : Set (PontryaginDual G), IsCompact Q ∧
-      ∫ χ in Qᶜ, (fourierTransform μ f χ).re ∂(dualHaar μ) ≤ ε := by
-  obtain ⟨a, hac, has, ha01, hage⟩ := exists_cutoff_integral_ge σf hε
-  refine ⟨tsupport a, has, ?_⟩
-  have hFc : Continuous fun χ => (fourierTransform μ f χ).re :=
-    Complex.continuous_re.comp (continuous_fourierTransform μ hfi)
-  have hF0 : ∀ χ, 0 ≤ (fourierTransform μ f χ).re :=
-    fourierTransform_re_nonneg μ σf hfi hrep
-  have hFint := integrable_re_fourierTransform_dualHaar μ σf hfi hrep
-  have haF_int : Integrable (fun χ => a χ * (fourierTransform μ f χ).re) (dualHaar μ) :=
-    (hac.mul hFc).integrable_of_hasCompactSupport has.mul_right
-  have hQmeas : MeasurableSet (tsupport a) := (isClosed_tsupport a).measurableSet
-  have hsplit : (∫ χ in tsupport a, (fourierTransform μ f χ).re ∂(dualHaar μ))
-      + ∫ χ in (tsupport a)ᶜ, (fourierTransform μ f χ).re ∂(dualHaar μ)
-      = ∫ χ, (fourierTransform μ f χ).re ∂(dualHaar μ) :=
-    integral_add_compl hQmeas hFint
-  have h1 : ∫ χ, a χ * (fourierTransform μ f χ).re ∂(dualHaar μ)
-      ≤ ∫ χ in tsupport a, (fourierTransform μ f χ).re ∂(dualHaar μ) := by
-    have heq : ∫ χ, a χ * (fourierTransform μ f χ).re ∂(dualHaar μ)
-        = ∫ χ in tsupport a, a χ * (fourierTransform μ f χ).re ∂(dualHaar μ) :=
-      (setIntegral_eq_integral_of_forall_compl_eq_zero
-        (fun χ hχ => by rw [image_eq_zero_of_notMem_tsupport hχ, zero_mul])).symm
-    rw [heq]
-    refine setIntegral_mono_on haF_int.integrableOn hFint.integrableOn hQmeas
-      fun χ _ => ?_
-    calc a χ * (fourierTransform μ f χ).re
-        ≤ 1 * (fourierTransform μ f χ).re :=
-          mul_le_mul_of_nonneg_right (ha01 χ).2 (hF0 χ)
-      _ = (fourierTransform μ f χ).re := one_mul _
-  have h2 := integral_cc_mul_re_fourierTransform_dualHaar μ σf hfi hrep hac has
-  have h3 := integral_re_fourierTransform_dualHaar μ σf hfi hrep
-  linarith [h2 ▸ h1, hage, hsplit, h3]
-
-/-- **The density identity for bounded continuous integrands**:
-`∫ χ, v(χ) ⬝ 𝓕f(χ) ∂(dualHaar μ) = ∫ χ, v(χ) ∂σ_f` for every bounded continuous `v`. -/
-theorem integral_bddContinuous_mul_fourierTransform_dualHaar (hfi : Integrable f μ)
-    (hrep : ∀ x : G, f x = ∫ χ, (χ x : ℂ) ∂σf)
-    {v : PontryaginDual G → ℂ} (hvc : Continuous v) {Cv : ℝ} (hvb : ∀ χ, ‖v χ‖ ≤ Cv) :
-    ∫ χ, v χ * fourierTransform μ f χ ∂(dualHaar μ) = ∫ χ, v χ ∂σf := by
-  have hCv0 : 0 ≤ Cv := (norm_nonneg (v 1)).trans (hvb 1)
-  have hFc : Continuous fun χ => (fourierTransform μ f χ).re :=
-    Complex.continuous_re.comp (continuous_fourierTransform μ hfi)
-  have hF0 : ∀ χ, 0 ≤ (fourierTransform μ f χ).re :=
-    fourierTransform_re_nonneg μ σf hfi hrep
-  have hFnorm : ∀ χ, ‖fourierTransform μ f χ‖ = (fourierTransform μ f χ).re := fun χ => by
-    conv_lhs => rw [fourierTransform_eq_ofReal_re μ σf hrep χ]
-    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hF0 χ)]
-  have hFint := integrable_re_fourierTransform_dualHaar μ σf hfi hrep
-  have hI1 : Integrable (fun χ => v χ * fourierTransform μ f χ) (dualHaar μ) :=
-    (integrable_fourierTransform_dualHaar μ σf hfi hrep).bdd_mul
-      hvc.aestronglyMeasurable (Eventually.of_forall hvb)
-  have hI3 : Integrable v σf :=
-    (integrable_const Cv).mono' hvc.aestronglyMeasurable (Eventually.of_forall hvb)
-  have hS := integral_re_fourierTransform_dualHaar μ σf hfi hrep
-  have key : ∀ ε : ℝ, 0 < ε →
-      ‖(∫ χ, v χ * fourierTransform μ f χ ∂(dualHaar μ)) - ∫ χ, v χ ∂σf‖
-        ≤ ε * (2 * Cv) := by
-    intro ε hε
-    obtain ⟨a, hac, has, ha01, hage⟩ := exists_cutoff_integral_ge σf hε
-    have hclaimA := integral_cc_mul_re_fourierTransform_dualHaar μ σf hfi hrep hac has
-    have haC : Continuous fun χ : PontryaginDual G => ((a χ : ℝ) : ℂ) :=
-      Complex.continuous_ofReal.comp hac
-    have haCs : HasCompactSupport fun χ : PontryaginDual G => ((a χ : ℝ) : ℂ) :=
-      has.comp_left (g := Complex.ofReal) Complex.ofReal_zero
-    have haF_int : Integrable (fun χ => a χ * (fourierTransform μ f χ).re) (dualHaar μ) :=
-      (hac.mul hFc).integrable_of_hasCompactSupport has.mul_right
-    have haint : Integrable a σf := hac.integrable_of_hasCompactSupport has
-    -- the middle identity for the `C_c` function `a ⬝ v`
-    have hmid := integral_cc_mul_fourierTransform_dualHaar μ σf hfi hrep
-      (a := fun χ => ((a χ : ℝ) : ℂ) * v χ) (haC.mul hvc) haCs.mul_right
-    have hI2 : Integrable (fun χ => ((a χ : ℝ) : ℂ) * v χ * fourierTransform μ f χ)
-        (dualHaar μ) :=
-      ((haC.mul hvc).mul (continuous_fourierTransform μ hfi)).integrable_of_hasCompactSupport
-        haCs.mul_right.mul_right
-    have hI4 : Integrable (fun χ => ((a χ : ℝ) : ℂ) * v χ) σf := by
-      refine (integrable_const Cv).mono' ((haC.mul hvc).aestronglyMeasurable)
-        (Eventually.of_forall fun χ => ?_)
-      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (ha01 χ).1]
-      calc a χ * ‖v χ‖ ≤ 1 * Cv :=
-            mul_le_mul (ha01 χ).2 (hvb χ) (norm_nonneg _) zero_le_one
-        _ = Cv := one_mul _
-    -- the ν-side tail
-    have htail1 : ‖(∫ χ, v χ * fourierTransform μ f χ ∂(dualHaar μ))
-        - ∫ χ, ((a χ : ℝ) : ℂ) * v χ * fourierTransform μ f χ ∂(dualHaar μ)‖
-        ≤ Cv * ε := by
-      rw [← integral_sub hI1 hI2]
-      have hdom : Integrable
-          (fun χ => Cv * ((fourierTransform μ f χ).re
-            - a χ * (fourierTransform μ f χ).re)) (dualHaar μ) :=
-        (hFint.sub haF_int).const_mul Cv
-      calc ‖∫ χ, (v χ * fourierTransform μ f χ
-              - ((a χ : ℝ) : ℂ) * v χ * fourierTransform μ f χ) ∂(dualHaar μ)‖
-          ≤ ∫ χ, Cv * ((fourierTransform μ f χ).re
-              - a χ * (fourierTransform μ f χ).re) ∂(dualHaar μ) := by
-            refine norm_integral_le_of_norm_le hdom (Eventually.of_forall fun χ => ?_)
-            have hfactor : v χ * fourierTransform μ f χ
-                - ((a χ : ℝ) : ℂ) * v χ * fourierTransform μ f χ
-                = (1 - ((a χ : ℝ) : ℂ)) * (v χ * fourierTransform μ f χ) := by ring
-            rw [hfactor, norm_mul, norm_mul, hFnorm χ]
-            have h1a : ‖(1 : ℂ) - ((a χ : ℝ) : ℂ)‖ = 1 - a χ := by
-              rw [show (1 : ℂ) - ((a χ : ℝ) : ℂ) = ((1 - a χ : ℝ) : ℂ) by push_cast; ring,
-                Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by linarith [(ha01 χ).2])]
-            rw [h1a]
-            calc (1 - a χ) * (‖v χ‖ * (fourierTransform μ f χ).re)
-                ≤ (1 - a χ) * (Cv * (fourierTransform μ f χ).re) := by
-                  refine mul_le_mul_of_nonneg_left ?_ (by linarith [(ha01 χ).2])
-                  exact mul_le_mul_of_nonneg_right (hvb χ) (hF0 χ)
-              _ = Cv * ((fourierTransform μ f χ).re - a χ * (fourierTransform μ f χ).re) := by
-                  ring
-        _ = Cv * ((∫ χ, (fourierTransform μ f χ).re ∂(dualHaar μ))
-              - ∫ χ, a χ * (fourierTransform μ f χ).re ∂(dualHaar μ)) := by
-            rw [← integral_sub hFint haF_int, ← integral_const_mul]
-        _ ≤ Cv * ε := by
-            refine mul_le_mul_of_nonneg_left ?_ hCv0
-            rw [hS, hclaimA]
-            linarith
-    -- the σ_f-side tail
-    have htail2 : ‖(∫ χ, ((a χ : ℝ) : ℂ) * v χ ∂σf) - ∫ χ, v χ ∂σf‖ ≤ Cv * ε := by
-      rw [← integral_sub hI4 hI3]
-      have hdom : Integrable (fun χ => Cv * (1 - a χ)) σf :=
-        ((integrable_const (1 : ℝ)).sub haint).const_mul Cv
-      calc ‖∫ χ, (((a χ : ℝ) : ℂ) * v χ - v χ) ∂σf‖
-          ≤ ∫ χ, Cv * (1 - a χ) ∂σf := by
-            refine norm_integral_le_of_norm_le hdom (Eventually.of_forall fun χ => ?_)
-            have hfactor : ((a χ : ℝ) : ℂ) * v χ - v χ
-                = -((1 - ((a χ : ℝ) : ℂ)) * v χ) := by ring
-            rw [hfactor, norm_neg, norm_mul]
-            have h1a : ‖(1 : ℂ) - ((a χ : ℝ) : ℂ)‖ = 1 - a χ := by
-              rw [show (1 : ℂ) - ((a χ : ℝ) : ℂ) = ((1 - a χ : ℝ) : ℂ) by push_cast; ring,
-                Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by linarith [(ha01 χ).2])]
-            rw [h1a, mul_comm]
-            exact mul_le_mul_of_nonneg_right (hvb χ) (by linarith [(ha01 χ).2])
-        _ = Cv * ((σf.real Set.univ) - ∫ χ, a χ ∂σf) := by
-            have h5 : ∫ χ, Cv * (1 - a χ) ∂σf = Cv * ∫ χ, (1 - a χ) ∂σf :=
-              integral_const_mul _ _
-            have h6 : ∫ χ, (1 - a χ) ∂σf = (σf.real Set.univ) - ∫ χ, a χ ∂σf := by
-              rw [integral_sub (integrable_const 1) haint, integral_const, smul_eq_mul,
-                mul_one]
-            rw [h5, h6]
-        _ ≤ Cv * ε := by
-            refine mul_le_mul_of_nonneg_left ?_ hCv0
-            linarith
-    calc ‖(∫ χ, v χ * fourierTransform μ f χ ∂(dualHaar μ)) - ∫ χ, v χ ∂σf‖
-        = ‖((∫ χ, v χ * fourierTransform μ f χ ∂(dualHaar μ))
-              - ∫ χ, ((a χ : ℝ) : ℂ) * v χ * fourierTransform μ f χ ∂(dualHaar μ))
-            + ((∫ χ, ((a χ : ℝ) : ℂ) * v χ ∂σf) - ∫ χ, v χ ∂σf)‖ := by
-          rw [← hmid]
-          congr 1
-          ring
-      _ ≤ ‖(∫ χ, v χ * fourierTransform μ f χ ∂(dualHaar μ))
-              - ∫ χ, ((a χ : ℝ) : ℂ) * v χ * fourierTransform μ f χ ∂(dualHaar μ)‖
-            + ‖(∫ χ, ((a χ : ℝ) : ℂ) * v χ ∂σf) - ∫ χ, v χ ∂σf‖ := norm_add_le _ _
-      _ ≤ Cv * ε + Cv * ε := add_le_add htail1 htail2
-      _ = ε * (2 * Cv) := by ring
-  have h0 : ‖(∫ χ, v χ * fourierTransform μ f χ ∂(dualHaar μ)) - ∫ χ, v χ ∂σf‖ ≤ 0 := by
-    refine le_of_forall_pos_le_add fun ε hε => ?_
-    have hδ : 0 < ε / (2 * Cv + 1) := by positivity
-    refine (key _ hδ).trans ?_
-    have h3 : ε / (2 * Cv + 1) * (2 * Cv) ≤ ε / (2 * Cv + 1) * (2 * Cv + 1) :=
-      mul_le_mul_of_nonneg_left (by linarith) hδ.le
-    rw [div_mul_cancel₀ ε (by positivity : (2 * Cv + 1 : ℝ) ≠ 0)] at h3
-    linarith
-  exact sub_eq_zero.mp (norm_le_zero_iff.mp h0)
-
 end TransformIntegrable
 
 /-! ### Fourier inversion -/
 
-section Inversion
-
-variable [mΓ : MeasurableSpace (PontryaginDual G)] [BorelSpace (PontryaginDual G)]
-
-/-- **Fourier inversion for positive-type functions.**  For a continuous integrable function
-of positive type on a locally compact Hausdorff abelian group,
-
-`f x = ∫ χ, χ(x) ⬝ 𝓕f(χ) ∂(dualHaar μ)`. -/
-theorem _root_.IsPositiveType.fourier_inversion {f : G → ℂ} (hf : IsPositiveType f)
-    (hfc : Continuous f) (hfi : Integrable f μ) (x : G) :
-    f x = ∫ χ, (χ x : ℂ) * fourierTransform μ f χ ∂(dualHaar μ) := by
-  obtain ⟨σf, hfin, hreg, hrep⟩ := hf.exists_bochner_measure μ hfc
-  haveI := hfin
-  haveI := hreg
-  have h := integral_bddContinuous_mul_fourierTransform_dualHaar μ σf hfi hrep
-    (v := fun χ : PontryaginDual G => ((χ x : Circle) : ℂ)) (continuous_char_apply x)
-    (Cv := 1) (fun χ => by rw [Circle.norm_coe])
-  rw [h]
-  exact hrep x
-
-/-- Fourier inversion at the identity: `f 1 = ∫ χ, 𝓕f(χ) ∂(dualHaar μ)`. -/
-theorem _root_.IsPositiveType.fourier_inversion_one {f : G → ℂ} (hf : IsPositiveType f)
-    (hfc : Continuous f) (hfi : Integrable f μ) :
-    f 1 = ∫ χ, fourierTransform μ f χ ∂(dualHaar μ) := by
-  rw [hf.fourier_inversion μ hfc hfi 1]
-  refine integral_congr_ae (Eventually.of_forall fun χ => ?_)
-  show ((χ (1 : G) : Circle) : ℂ) * fourierTransform μ f χ = fourierTransform μ f χ
-  rw [_root_.map_one, Circle.coe_one, one_mul]
-
-end Inversion
-
 /-! ### Normalized positive-type functions with small support -/
-
-section Exports
-
-variable [mΓ : MeasurableSpace (PontryaginDual G)] [BorelSpace (PontryaginDual G)]
-
-include μ in
-/-- **Normalized positive-type `C_c` functions with small support**: for every neighborhood
-`U` of `1` in `G` there is a continuous compactly supported function of positive type with
-`tsupport f ⊆ U` and `f 1 = 1` (a normalized convolution square of a bump). -/
-theorem exists_positiveType_cc_eq_one (U : Set G) (hU : U ∈ nhds (1 : G)) :
-    ∃ f : G → ℂ, IsPositiveType f ∧ Continuous f ∧ HasCompactSupport f ∧
-      tsupport f ⊆ U ∧ f 1 = 1 := by
-  -- a symmetric-ish neighborhood `V'` with `V' * V'⁻¹ ⊆ U`
-  obtain ⟨V, hVopen, hV1, hVsub⟩ := exists_open_nhds_one_mul_subset hU
-  set V' : Set G := V ∩ V⁻¹ with hV'def
-  have hV'nhds : V' ∈ nhds (1 : G) :=
-    Filter.inter_mem (hVopen.mem_nhds hV1)
-      (inv_mem_nhds_one G (hVopen.mem_nhds hV1))
-  obtain ⟨h, hhc, hhs, hh0, hhsupp, hhint⟩ := exists_normalized_bump μ V' hV'nhds
-  set hC : G → ℂ := fun x => ((h x : ℝ) : ℂ) with hhCdef
-  have hhCc : Continuous hC := Complex.continuous_ofReal.comp hhc
-  have hhCs : HasCompactSupport hC := hhs.comp_left (g := Complex.ofReal) Complex.ofReal_zero
-  have hhCsupp : tsupport hC ⊆ V' := by
-    refine subset_trans (closure_mono fun x hx => ?_) hhsupp
-    simp only [mem_support] at hx ⊢
-    exact fun h0 => hx (by rw [hhCdef]; simp [h0])
-  set e : G → ℂ := mconv μ hC (mstar hC) with hedef
-  have hec : Continuous e := hhCc.mconv μ hhCs hhCc.mstar hhCs.mstar
-  have hes : HasCompactSupport e := hhCs.mconv μ hhCs.mstar
-  have hpt : IsPositiveType e := isPositiveType_mconv_mstar μ hhCc hhCs
-  -- support control
-  have hesupp : tsupport e ⊆ U := by
-    calc tsupport e ⊆ tsupport hC * tsupport (mstar hC) :=
-          tsupport_mconv_subset μ hhCs hhCs.mstar
-      _ = tsupport hC * (tsupport hC)⁻¹ := by rw [tsupport_mstar]
-      _ ⊆ V' * V'⁻¹ := Set.mul_subset_mul hhCsupp (Set.inv_subset_inv.mpr hhCsupp)
-      _ ⊆ V * V := by
-          refine Set.mul_subset_mul (Set.inter_subset_left) ?_
-          rw [hV'def, Set.inter_inv, inv_inv]
-          exact Set.inter_subset_right
-      _ ⊆ U := hVsub
-  -- normalization
-  have he1 : e 1 = ((∫ y, ‖hC y‖ ^ 2 ∂μ : ℝ) : ℂ) := mconv_mstar_self_one μ hC
-  have hr : 0 < ∫ y, ‖hC y‖ ^ 2 ∂μ := by
-    have hsqeq : (fun y => ‖hC y‖ ^ 2) = fun y => h y ^ 2 := funext fun y => by
-      show ‖((h y : ℝ) : ℂ)‖ ^ 2 = h y ^ 2
-      rw [Complex.norm_real, Real.norm_eq_abs, sq_abs]
-    rw [hsqeq]
-    obtain ⟨x₀, hx₀⟩ : ∃ x₀, h x₀ ≠ 0 := by
-      by_contra hcon
-      push Not at hcon
-      rw [show h = fun _ => (0 : ℝ) from funext hcon] at hhint
-      simp at hhint
-    have hsqc : Continuous fun y => h y ^ 2 := by fun_prop
-    have hsqs : HasCompactSupport fun y => h y ^ 2 := by
-      refine hhs.mono fun y hy => ?_
-      simp only [mem_support] at hy ⊢
-      exact fun h0 => hy (by rw [h0]; ring)
-    exact integral_pos_of_integrable_nonneg_nonzero (x := x₀) hsqc
-      (hsqc.integrable_of_hasCompactSupport hsqs) (fun y => sq_nonneg _)
-      (pow_ne_zero 2 hx₀)
-  set r : ℝ := ∫ y, ‖hC y‖ ^ 2 ∂μ with hrdef
-  refine ⟨r⁻¹ • e, hpt.smul_of_nonneg (inv_nonneg.mpr hr.le), hec.const_smul r⁻¹,
-    hes.mono (support_const_smul_subset r⁻¹ e), ?_, ?_⟩
-  · exact subset_trans (closure_mono (support_const_smul_subset r⁻¹ e)) hesupp
-  · show r⁻¹ • e 1 = 1
-    rw [he1, Complex.real_smul, ← Complex.ofReal_mul, inv_mul_cancel₀ hr.ne',
-      Complex.ofReal_one]
-
-end Exports
 
 end MeasureTheory
 
@@ -8948,7 +7891,6 @@ neighborhood `{ω | ∀ χ ∈ Q, ω χ ∈ Circle.centeredArc (1/4)}` of `1` in
 `‖f x - 1‖ ≤ (1/4) ⬝ 1 + 2 ⬝ (1/4) = 3/4`, so `f x ≠ 0` and `x ∈ tsupport f ⊆ U`.
 -/
 
-
 open Filter Function MeasureTheory Real Set Topology
 
 -- The helper section deliberately uses one coarse hypothesis block (locally compact Hausdorff
@@ -8970,48 +7912,9 @@ variable [MeasurableSpace G] [BorelSpace G]
   [MeasurableSpace (PontryaginDual G)] [BorelSpace (PontryaginDual G)]
   (μ : Measure G) [μ.IsHaarMeasure] [μ.Regular]
 
-include μ in
-/-- If every character of `G` takes the value `1` at `z`, then `z = 1`: otherwise a
-positive-type `C_c` function supported in `{z}ᶜ` with `f 1 = 1` would satisfy `f z = f 1 = 1`
-by Fourier inversion, contradicting the support constraint. -/
-private theorem eq_one_of_forall_char_eq_one {z : G}
-    (hχz : ∀ χ : PontryaginDual G, χ z = 1) : z = 1 := by
-  by_contra hz1
-  have hU : ({z}ᶜ : Set G) ∈ nhds (1 : G) := compl_singleton_mem_nhds (Ne.symm hz1)
-  obtain ⟨f, hpt, hfc, hfs, hfsupp, hf1⟩ := exists_positiveType_cc_eq_one μ {z}ᶜ hU
-  have hfi : Integrable f μ := hfc.integrable_of_hasCompactSupport hfs
-  -- Fourier inversion turns the kernel condition into translation invariance at `z`
-  have hfz : f z = 1 := by
-    calc f z
-        = ∫ χ, ((χ z : Circle) : ℂ) * fourierTransform μ f χ ∂(dualHaar μ) :=
-          hpt.fourier_inversion μ hfc hfi z
-      _ = ∫ χ, fourierTransform μ f χ ∂(dualHaar μ) := by
-          refine integral_congr_ae (Eventually.of_forall fun χ => ?_)
-          show ((χ z : Circle) : ℂ) * fourierTransform μ f χ = fourierTransform μ f χ
-          rw [hχz χ, Circle.coe_one, one_mul]
-      _ = f 1 := (hpt.fourier_inversion_one μ hfc hfi).symm
-      _ = 1 := hf1
-  have hz_mem : z ∈ tsupport f :=
-    subset_closure (mem_support.mpr (by rw [hfz]; exact one_ne_zero))
-  exact hfsupp hz_mem rfl
-
 end HaarHelpers
 
 /-! ### The two duality theorems -/
-
-/-- **Characters separate points**: the evaluation map into the double dual is injective. -/
-theorem eval_injective_aux :
-    Injective (eval : G → PontryaginDual (PontryaginDual G)) := by
-  letI : MeasurableSpace G := borel G
-  haveI : BorelSpace G := ⟨rfl⟩
-  letI : MeasurableSpace (PontryaginDual G) := borel (PontryaginDual G)
-  haveI : BorelSpace (PontryaginDual G) := ⟨rfl⟩
-  obtain ⟨K₀⟩ : Nonempty (TopologicalSpace.PositiveCompacts G) := inferInstance
-  refine (injective_iff_map_eq_one (eval (A := G))).mpr fun z hz => ?_
-  refine eq_one_of_forall_char_eq_one (Measure.haarMeasure K₀) fun χ => ?_
-  have h := DFunLike.congr_fun hz χ
-  simpa using h
-
 
 end PontryaginDual
 
@@ -9036,93 +7939,6 @@ open scoped Topology
 open Set Filter Topology TopologicalSpace
 open scoped Topology
 
-namespace KroneckerCircle
-
-theorem eq_top_of_closed_preconnected_nontrivial (S : Subgroup Circle)
-    (hClosed : IsClosed (S : Set Circle)) (hConn : IsPreconnected (S : Set Circle))
-    (hNontrivial : (S : Set Circle).Nontrivial) : S = ⊤ := by
-  let e := AddCircle.homeomorphCircle (T := 1) one_ne_zero
-  let φ : UnitAddCircle →+ Additive Circle :=
-    { toFun := fun x => Additive.ofMul (AddCircle.toCircle x)
-      map_zero' := AddCircle.toCircle_zero
-      map_add' := AddCircle.toCircle_add }
-  let H := S.toAddSubgroup.comap φ
-  have hpre : (H : Set UnitAddCircle) = e ⁻¹' (S : Set Circle) := by
-    ext x
-    change AddCircle.toCircle x ∈ S ↔ e x ∈ S
-    rw [AddCircle.homeomorphCircle_apply one_ne_zero]
-  have hHclosed : IsClosed (H : Set UnitAddCircle) := hpre ▸ hClosed.preimage e.continuous
-  by_contra hn
-  have hND : ¬ Dense (H : Set UnitAddCircle) := by
-    intro hd
-    have full := hd.closure_eq
-    rw [hHclosed.closure_eq] at full
-    apply hn
-    apply top_unique
-    intro z _
-    obtain ⟨x, rfl⟩ := e.surjective z
-    have hx : x ∈ (H : Set UnitAddCircle) := full ▸ mem_univ x
-    rwa [hpre] at hx
-  rw [AddCircle.dense_addSubgroup_iff_ne_zmultiples] at hND
-  push Not at hND
-  obtain ⟨x, hx, heq⟩ := hND
-  have hHfin : (H : Set UnitAddCircle).Finite := by
-    rw [heq]
-    exact (addOrderOf_ne_zero_iff.mp hx).finite_zmultiples
-  have himage : e '' (H : Set UnitAddCircle) = (S : Set Circle) := by
-    rw [hpre, e.surjective.image_preimage]
-  exact (hConn.infinite_of_nontrivial hNontrivial) (himage ▸ hHfin.image e)
-
-theorem pow_surj_of_nhds_one {W : Set Circle} (hW : W ∈ 𝓝 (1 : Circle)) :
-    ∃ n : ℕ, ∀ z : Circle, ∃ w ∈ W, w ^ n = z := by
-  have hp : Circle.exp ⁻¹' W ∈ 𝓝 (0 : ℝ) :=
-    Circle.exp.continuous.continuousAt (by simpa using hW)
-  obtain ⟨r, hr, hb⟩ := Metric.mem_nhds_iff.mp hp
-  obtain ⟨n, hn⟩ := exists_nat_gt (Real.pi / r)
-  have hnpos : (0 : ℝ) < n := (div_pos Real.pi_pos hr).trans hn
-  refine ⟨n, fun z => ⟨Circle.exp (Complex.arg z / n), ?_, ?_⟩⟩
-  · apply hb
-    rw [Metric.mem_ball, dist_zero_right, Real.norm_eq_abs, abs_div, abs_of_pos hnpos]
-    apply (div_lt_iff₀ hnpos).2
-    exact (Complex.abs_arg_le_pi z).trans_lt (by
-      rw [mul_comm]
-      exact (div_lt_iff₀ hr).mp hn)
-  · rw [← Circle.exp_natCast_mul, mul_div_cancel₀ _ hnpos.ne', Circle.exp_arg]
-
-theorem local_on_component {G : Type*} [Group G] [TopologicalSpace G]
-    [IsTopologicalGroup G] [CompactSpace G]
-    (χ₀ : G →* Circle) (hc : Continuous χ₀)
-    (hn : ∃ g ∈ connectedComponent (1 : G), χ₀ g ≠ 1)
-    (V : Set G) (hVo : IsOpen V) (hV : 1 ∈ V) :
-    ∃ χ : G →* Circle, Continuous χ ∧
-      ∀ u : Circle, ∃ v ∈ V, v ∈ connectedComponent (1 : G) ∧ χ v = u := by
-  let C := Subgroup.connectedComponentOfOne G
-  let restrict : C →* Circle := χ₀.comp C.subtype
-  have hcr : Continuous restrict := hc.comp continuous_subtype_val
-  let _ : CompactSpace C := isCompact_iff_compactSpace.mp isClosed_connectedComponent.isCompact
-  have hconn : IsPreconnected (restrict.range : Set Circle) := by
-    have hm : IsPreconnected (χ₀ '' connectedComponent (1 : G)) :=
-      isPreconnected_connectedComponent.image χ₀ hc.continuousOn
-    convert hm using 1
-    ext z
-    exact ⟨fun ⟨x, hx⟩ => ⟨x.val, x.property, hx⟩, fun ⟨x, hx, hxz⟩ => ⟨⟨x, hx⟩, hxz⟩⟩
-  have hnR : (restrict.range : Set Circle).Nontrivial := by
-    obtain ⟨g, hg, hng⟩ := hn
-    exact ⟨χ₀ g, ⟨⟨g, hg⟩, rfl⟩, 1, one_mem _, hng⟩
-  have hRc : IsClosed (restrict.range : Set Circle) := (isCompact_range hcr).isClosed
-  have hsurj := MonoidHom.range_eq_top.mp
-    (eq_top_of_closed_preconnected_nontrivial restrict.range hRc hconn hnR)
-  have hop := restrict.isOpenMap_of_sigmaCompact hsurj hcr
-  let W := restrict '' ((↑) ⁻¹' V : Set C)
-  have hW : W ∈ 𝓝 (1 : Circle) :=
-    (hop _ (hVo.preimage continuous_subtype_val)).mem_nhds ⟨1, hV, map_one restrict⟩
-  obtain ⟨n, hpow⟩ := pow_surj_of_nhds_one hW
-  refine ⟨(powMonoidHom n).comp χ₀, hc.pow n, fun u => ?_⟩
-  obtain ⟨w, ⟨v, hv, rfl⟩, hw⟩ := hpow u
-  exact ⟨v.val, hv, v.property, hw⟩
-
-end KroneckerCircle
-
 namespace KroneckerConnectedDensity
 
 open Set TopologicalSpace Topology
@@ -9146,92 +7962,6 @@ theorem closest_circle (z : ℂ) (ε : ℝ) (h : |‖z‖ - 1| ≤ ε) :
       rw [norm_mul, Circle.norm_coe, one_mul, ← Complex.ofReal_one, ← Complex.ofReal_sub,
         Complex.norm_real, Real.norm_eq_abs, abs_sub_comm]
     _ ≤ ε := h
-
-theorem connected_density : OMA.R_mo_382825_R1.H2 := by
-  classical
-  intro G _ _ _ _ _ hcomponent hSep F ε hε
-  rw [dense_iff_inter_open]
-  intro O hO ⟨K, hKO⟩
-  by_cases hbad : ∃ x ∈ (K.val : Set G), ε < |‖F x‖ - 1|
-  · exact ⟨K, hKO, Or.inl hbad⟩
-  push Not at hbad
-  obtain ⟨g, hgC, hg⟩ : ∃ g ∈ connectedComponent (1 : G), g ≠ 1 := by
-    by_contra! h
-    apply hcomponent
-    exact Set.Subset.antisymm (fun x hx => mem_singleton_iff.mpr (h x hx))
-      (singleton_subset_iff.mpr mem_connectedComponent)
-  obtain ⟨χ₀, hχ₀, hχ₀g⟩ := hSep g hg
-  obtain ⟨O', hO', rfl⟩ := isOpen_induced_iff.mp hO
-  obtain ⟨_, ⟨B, ⟨hBfin, _, hBo⟩, rfl⟩, hKB, hsub⟩ :=
-    NonemptyCompacts.isTopologicalBasis.exists_subset_of_mem_open hKO hO'
-  have hbig : IsOpen (⋃₀ B) := isOpen_sUnion hBo
-  obtain ⟨W, hWo, hKW, hWB⟩ :=
-    K.val.isCompact.exists_isOpen_closure_subset (hbig.mem_nhdsSet.mpr hKB.1)
-  let N : Set (G × G) :=
-    {p | p.1 * p.2 ∈ W ∧ ‖F (p.1 * p.2) - F p.1‖ < ε / 4}
-  have hNo : IsOpen N :=
-    (hWo.preimage (continuous_fst.mul continuous_snd)).inter
-      (isOpen_lt ((F.continuous.comp (continuous_fst.mul continuous_snd)).sub
-        (F.continuous.comp continuous_fst)).norm continuous_const)
-  have hKN : (K.val : Set G) ×ˢ ({1} : Set G) ⊆ N := by
-    rintro ⟨x,v⟩ ⟨hx,hv⟩
-    have he : v = 1 := mem_singleton_iff.mp hv
-    subst v
-    exact ⟨by simpa using hKW hx, by simpa using (show 0 < ε / 4 by positivity)⟩
-  obtain ⟨Z, V₁, _, hV₁o, hKZ, hV₁, hZV⟩ :=
-    generalized_tube_lemma K.val.isCompact isCompact_singleton hNo hKN
-  choose point hpointK hpointU using fun U : B => hKB.2 U.val U.property
-  let _ : Finite B := hBfin.to_subtype
-  let V₂ : Set G := ⋂ U : B, (fun v : G => point U * v) ⁻¹' U.val
-  have hV₂o : IsOpen V₂ :=
-    isOpen_iInter_of_finite fun U => (hBo U.val U.property).preimage
-      (continuous_const.mul continuous_id)
-  have hV₂ : (1 : G) ∈ V₂ := mem_iInter.mpr fun U => by simpa using hpointU U
-  let V := V₁ ∩ V₂
-  obtain ⟨χ, hχ, hχonto⟩ := KroneckerCircle.local_on_component χ₀ hχ₀
-    ⟨g, hgC, hχ₀g⟩ V (hV₁o.inter hV₂o) ⟨hV₁ (mem_singleton 1), hV₂⟩
-  let E : Set G := closure W ∩ {z | ‖(χ z : ℂ) - F z‖ ≤ 2 * ε}
-  have hE : IsClosed E := isClosed_closure.inter
-    (isClosed_le ((continuous_subtype_val.comp hχ).sub F.continuous).norm continuous_const)
-  have every (x : G) (hx : x ∈ (K.val : Set G)) :
-      ∃ v ∈ V, v ∈ connectedComponent (1 : G) ∧ x * v ∈ E := by
-    obtain ⟨u, hu⟩ := closest_circle (F x) ε (hbad x hx)
-    obtain ⟨v, hv, hvC, hvχ⟩ := hχonto ((χ x)⁻¹ * u)
-    have hvW := hZV (show (x,v) ∈ Z ×ˢ V₁ from ⟨hKZ hx, hv.1⟩)
-    have hχeq : χ (x * v) = u := by rw [map_mul, hvχ, ← mul_assoc, mul_inv_cancel, one_mul]
-    refine ⟨v, hv, hvC, subset_closure hvW.1, ?_⟩
-    change ‖(χ (x * v) : ℂ) - F (x * v)‖ ≤ 2 * ε
-    rw [hχeq]
-    have hsum : (u : ℂ) - F (x * v) = ((u : ℂ) - F x) + (F x - F (x * v)) := by abel
-    rw [hsum]
-    apply (norm_add_le _ _).trans
-    have hvar : ‖F (x * v) - F x‖ < ε / 4 := hvW.2
-    rw [norm_sub_rev (F x)]
-    linarith
-  have hEne : E.Nonempty := by
-    obtain ⟨x,hx⟩ := K.val.nonempty
-    obtain ⟨v, _, _, hv⟩ := every x hx
-    exact ⟨x * v, hv⟩
-  let L : NonemptyCompacts G := ⟨⟨E, hE.isCompact⟩, hEne⟩
-  have hL (H : OpenSubgroup G) (hH : (H : Set G) ≠ univ)
-      (hLH : (L : Set G) ⊆ H) : False := by
-    apply K.property H hH
-    intro x hx
-    obtain ⟨v, _, hvC, hv⟩ := every x hx
-    have hvH : v ∈ H :=
-      (show IsClopen (H : Set G) from ⟨H.isClosed, H.isOpen⟩).connectedComponent_subset
-        (one_mem H) hvC
-    have hmul := H.mul_mem (hLH hv) (H.inv_mem hvH)
-    simpa [mul_assoc] using hmul
-  let L' : {K : NonemptyCompacts G //
-      ∀ H : OpenSubgroup G, (H : Set G) ≠ univ → ¬ ((K : Set G) ⊆ (H : Set G))} :=
-    ⟨L, hL⟩
-  refine ⟨L', hsub ⟨fun z hz => hWB hz.1, ?_⟩, Or.inr ⟨χ, hχ, ?_⟩⟩
-  · intro U hU
-    let i : B := ⟨U,hU⟩
-    obtain ⟨v, hv, _, hvE⟩ := every (point i) (hpointK i)
-    exact ⟨point i * v, hvE, mem_iInter.mp hv.2 i⟩
-  · exact fun z hz => hz.2.trans_lt (by linarith)
 
 end KroneckerConnectedDensity
 
@@ -9550,26 +8280,6 @@ theorem totally_disconnected_density : OMA.R_mo_382825_R1.H3 := by
   · exact fun z hz => hz.2.trans_lt (by linarith)
 
 end KroneckerProfiniteDensity
-
-namespace KroneckerCharacterSeparation
-
-theorem separate : OMA.R_mo_382825_R1.H1 := by
-  classical
-  intro G _ _ _ _ _ g hg
-  by_contra! h
-  apply hg
-  apply PontryaginDual.eval_injective_aux G
-  apply PontryaginDual.ext
-  intro χ
-  rw [PontryaginDual.eval_apply, PontryaginDual.eval_apply, map_one]
-  exact h χ.toMonoidHom χ.continuous
-
-end KroneckerCharacterSeparation
-
-theorem oma_root_main_mo_382825 : type_of% @OMA.S_mo_382825.main :=
-  OMA.R_mo_382825_R1.main KroneckerCharacterSeparation.separate
-    KroneckerConnectedDensity.connected_density
-    KroneckerProfiniteDensity.totally_disconnected_density
 
 /-
                                  Apache License

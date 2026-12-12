@@ -1,13 +1,15 @@
 import OMAReductions.R_OeisA247824_conjecture_2_R2_H4_R2
+set_option maxHeartbeats 3000000 in
+section
+set_option maxRecDepth 25000 in
+section
 
 /-!
 # Relative prime counts at large endpoints
 
-The interval and Lucas certificates are due to @VestigeClub (PR 30070).
 The sieve uses products of distinct primes since coprimality is independent
 of their multiplicities in a factorial.
 -/
--- Credit: @gearashi
 namespace WindowRanks
 open Nat
 
@@ -38,7 +40,7 @@ private theorem rem_cast (p a f e : ℕ) (bound : e < 2^f) :
       congr 1
       omega
 
-private theorem rem_one (p a f e : ℕ) (hp : 1 < p) (h : e < 2^f) :
+private theorem rem_one (p a f e : ℕ) (hp : 1 < p) (h : e < 2^f := by omega) :
     (a:ZMod p)^e=1 ↔ remPower p a f e=1 := by
   rw [←rem_cast p a f e h]
   simpa only [Nat.cast_one,Nat.mod_eq_of_lt (rem_bound p a f e (by omega)),Nat.mod_eq_of_lt hp]
@@ -67,7 +69,7 @@ theorem lucasData (p a : ℕ) (fs : List (ℕ×ℕ))
   simp only [primeData,Bool.and_eq_true,decide_eq_true_eq,List.all_eq_true] at data
   obtain ⟨⟨hp,cap,hf,main⟩,rest⟩ := data
   apply lucas_primality p (a:ZMod p)
-  · exact (rem_one _ _ _ _ hp (by omega)).mpr main
+  · exact (rem_one _ _ _ _ hp).mpr main
   · intro q hq hd
     have memb := prime_factor_mem q hq fs primes (hf ▸ hd)
     obtain ⟨v,hv,eq⟩ := List.mem_map.mp memb
@@ -76,7 +78,7 @@ theorem lucasData (p a : ℕ) (fs : List (ℕ×ℕ))
     have small := Nat.div_le_self (p-1) v.1
     intro eq
     have no : remPower p a 46 ((p-1)/v.1) ≠ 1 := by simpa using nz
-    exact no ((rem_one p a 46 _ hp (by omega)).mp eq)
+    exact no ((rem_one p a 46 _ hp).mp eq)
 
 inductive CertTree where
   | leaf
@@ -89,8 +91,8 @@ def known (n : ℕ) : CertTree → Bool
 private def lowWheel : ℕ := 0x1bc0946e5bb173bc25c4b8131ab1026
 private def highWheel : ℕ := 0x1dcf29f2b1860c4bea4dfa821fc7e38f0beed4d59b3408ff58c66bb21b2c758c7f7e2075a5011bd8244e7e056f5a74c244cbbd11a995980395503d3b2f143911e6c9573e8c385322a64ba44059905202ab85661ec426b084b4353d3f9cd3f69d5039256a9e18dd4ee79144d354c0f3552577defab15b11ab1b1b1b2e354d97d433ef6b5b658a6f67093fe0d07594b978c0a3feb900816da9117b72fcf798114365311acba13bd5e3b4b0727bb0b1af41cae11777e2dd1999fda0e9963a42a43566e4e51988673942a699a1d28f910c105b2e8554da9a54a07bc691fc5a5a073dee773d30645958644cc509ba78c6f3ecc4214e6871728f26ba5f9815d57acac2ea80c90ddcb85a7623dcfb9de3f86f52a254fcc35bc590b60d7b7c042fc18d706124b19e9ce36350140758df8781b499fa96fb415fa9bb07d3bb3f9f403bf615a9b872b25648d19cdea9fc929d9f4a56914496d5c8629c969b468e8ac6d196fcfe1286f8877afd579d6aa3a4f8cf056a8158753578a21a49a4af92df820233831b6fe2b14e765c863c0de31f7f9343bc80c8c4a2f0b81c8d1a0f300c3b2cb1e60771d93a6066a3e953afe74c13e2bce8c81a90e26f8c02fd62e97cb6d6aee8368a0160cc430d4f06ad38f72d213b2d0571f6b6d0536de7c96906784213ccc29fd7f66c09518def64216d08aa9233495148ec6aa35d6be8e03dae39a7cbc3fdf18dad8254f0e30c3c6bd950e1348ca870d0892f3307a1ebd0bf5203f1408327e7ac7ef60e9eafb6b06c4049f76028af618d0996c27d24bff070059ea2601751ef26219e6692754d23f8a2689bfc16b49ac73b5cdbc3a7e5b75f0b035b187541f960b0362196b2d4087b8d2dad1210b042abdc00c098274ef91e3061c78af54081c6d619515c68e0f1db37ecdaba44b6a8381014f7b9dd2215c907a2428e85fe558f8a88a4bd8a89ca70398cc1192326717eb51056b18c4e6b1136a5e439e1e160e8138326d57608edae1d3625d80a4f66848b71a7f54c626efd2a725aaa977fb6d597c563901bcb577bca18f7521f96cf30343e46cd0e98f561d17981117223dd110136530b3c1676cf144ad6e70dcf14cc1c5ff8b89978b54d394d77e42d8301415c650c53d7d897488d5364dfdae96a73907dcaa3650b36e75f6932f9b674202ea6a6ab3cc40e883aea56d4dcd31d5ee368da9bca70b27d1b94ede3971c446950bf80e6504a9de7dd826f6d2be7c121910724fbc8ece9633bb916252089ce7201db5ba954623ecdab08ddf5e9950544514254918dc2a49c567b42db698ea7c2494e1b321851eac1618642d5d02d54729393824355f2b44193ff173ebd181ebae4646d033a00ce65fcadaefee0d621ea9af6d0ee374bed57d3c2924b8887008a4d4b04890079044cb932dce5b079845f2d6e9a3ecdc42602d5a25ce9268b32c8541fa322a8d8bf5a76795a72f29b8dd9d34b0c0cee332ac9115831264b59dbbd32a087df61f085f4cfad765341410e11d5bce76a4430a6a789facc1bfb46dc5412e1fad589c491e0ba4be2f295685af2afcd6d8d49f804aa8bb585dc3d34da2f9d5857134567438d0ab4e62f254c40eab21274931344e6d31c608a4060ef2b6da6e0966ff163b5d26f1f69bea023ac2c1607879baddb116e92ea6cd4ff9376b42ff09c3110f8f7893eb5def1e9cfa8e688070c78178fdb719774d00287afb693ac06596162b41a5bec947ebb13fe1f54fa2c8212d73b46ec39987fa5269a2ce5132fc10a42a75c799499c9590503c00939c305f3fa0e744071dfad63e01c66ee82921f91dd0abaa60bb95507ce8b777053578f392b02d4f8bea970907ab229152dc98112840808c16a27140cb2dc9544ea2fc015c6e99c3fe31b76a218932958fff4e35df3590fb4086ce054c212a4c4f521428fc79b877268490dd1b5f833561ecd9b623723d4f30b488bd1908e81cf571484d7e9c28c472c15d8144efe1332c5beb3f5e10d573e8c0fd15ea1fde15f728ff39f92af4c6e56520f5d45cff480f07b430574813a8cab73d8608a962a8b48e71bc6a0059cff41f1438524da8beb07b0ed4e07ab32e3b00f362d2991f6b7db8c6029f07bb62728391310bb906e2feff20b67612c444f1ec641f42477d4f12a3f87042f00262ef637a96c465c1d32951cf44349a794f66395ebcbc46ec40381f8f3a8605741f3c7849d469e51983a9d09e9dca379d7f4105abb2906342d3fbb7b3a68fa4d6db0ff83efac965af7720b7949c3eb52dd2654165f1430955a0f540dc7b79d3dc2112af74004a7a856ee3d854446f3a4d594ec22486745cd1fbc9f4e36827b491bd9452971d780dc37a8590f2efb03619f7df79497aeb8ef8d1d7af0f576758004d9aa573a5d6571a57097741d4e552c46dec2a4ef0660b7471957fc4da8a780ab3e401eeac9e79a4ef2f72098f16129affdd72db08e38af3a2ee0fcca56242b11d5cf8a76bc1b9ac4c518dde57fb8c53680e0099eb459196197104a4d2649ecf35166
 
-private theorem wheel_covers (b w f : ℕ) (hf : b < 2^f)
-    (hz : remPower b.factorial w f b = 0) {p : ℕ} (hp : p.Prime) (hpb : p ≤ b) :
+private theorem wheel_covers (b w f : ℕ)
+    {p : ℕ} (hp : p.Prime) (hpb : p ≤ b) (hf : b < 2^f := by decide) (hz : remPower b.factorial w f b = 0 := by decide +kernel) :
     p ∣ w := by
   have hcast : ((w^b : ℕ) : ZMod b.factorial) = 0 := by
     rw [Nat.cast_pow, ← rem_cast _ _ _ _ hf, hz, Nat.cast_zero]
@@ -98,15 +100,13 @@ private theorem wheel_covers (b w f : ℕ) (hf : b < 2^f)
     ((ZMod.natCast_eq_zero_iff _ _).mp hcast))
 
 private theorem low_value {p : ℕ} (hp : p.Prime) (h : p ≤ 100) : p ∣ lowWheel :=
-  wheel_covers 100 lowWheel 7 (by decide) (by decide +kernel) hp h
+  wheel_covers 100 lowWheel 7 hp h
 
-set_option maxRecDepth 25000 in
-set_option maxHeartbeats 3000000 in
 private theorem high_value {p : ℕ} (hp : p.Prime) (h : p ≤ 10000) : p ∣ highWheel :=
-  wheel_covers 10000 highWheel 14 (by decide) (by decide +kernel) hp h
+  wheel_covers 10000 highWheel 14 hp h
 
-private theorem wheel_prime (n b w : ℕ) (hn : 1 < n) (cap : n < (b+1)^2)
-    (value : ∀ {p : ℕ}, p.Prime → p ≤ b → p ∣ w) (coprime : n.gcd w=1) : n.Prime := by
+private theorem wheel_prime (n b w : ℕ)
+    (value : ∀ {p : ℕ}, p.Prime → p ≤ b → p ∣ w) (hn : 1 < n := by omega) (cap : n < (b+1)^2 := by norm_num; omega) (coprime : n.gcd w=1 := by simpa using h) : n.Prime := by
   by_contra comp
   have np := Nat.minFac_prime (show n≠1 by omega)
   have sq := Nat.minFac_sq_le_self (show 0 < n by omega) comp
@@ -127,8 +127,8 @@ private theorem quick_sound (n : ℕ) (cap : n ≤ 100000000) (h : quick n=true)
   unfold quick at h
   split_ifs at h with tiny small
   · simpa using h
-  · exact wheel_prime n 100 lowWheel (by omega) (by norm_num; omega) low_value (by simpa using h)
-  · exact wheel_prime n 10000 highWheel (by omega) (by norm_num; omega) high_value (by simpa using h)
+  · exact wheel_prime n 100 lowWheel low_value
+  · exact wheel_prime n 10000 highWheel high_value
 
 private def trusted (n : ℕ) (t : CertTree) : Bool :=
   if n≤100000000 then quick n else known n t
@@ -141,7 +141,7 @@ def treeOK (all : CertTree) : CertTree → Bool
   | .node n a fs l r => rowOK all n a fs && treeOK all l && treeOK all r
 
 theorem joined (all : CertTree) (n a : ℕ) (fs : List (ℕ×ℕ)) (l r : CertTree)
-    (own : rowOK all n a fs=true) (low : treeOK all l=true) (high : treeOK all r=true) :
+    (low : treeOK all l=true) (high : treeOK all r=true) (own : rowOK all n a fs=true := by decide +kernel) :
     treeOK all (.node n a fs l r)=true := by simp only [treeOK,own,low,high,Bool.and_self]
 
 private theorem row_present (all t : CertTree) (valid : treeOK all t=true)
@@ -209,7 +209,7 @@ theorem relative (t : CertTree) (good : treeOK t t=true) (base : ℕ) (fs : List
 theorem extend (t : CertTree) (check : treeOK t t=true)
     (base lo hi prev total : ℕ) (fs : List ℕ)
     (old : Nat.primeCounting lo=Nat.primeCounting base+prev)
-    (ok : flags t lo fs=true) (endpt : lo+fs.length=hi) (sum : prev+primeSlots fs=total) :
+    (ok : flags t lo fs=true := by decide +kernel) (endpt : lo+fs.length=hi := by decide +kernel) (sum : prev+primeSlots fs=total := by decide +kernel) :
     Nat.primeCounting hi=Nat.primeCounting base+total := by
   have h := relative t check lo fs ok
   rw [endpt] at h
@@ -478,7 +478,7 @@ private theorem ok_tree19_36 : treeOK primeTable tree19_36=true :=
   by decide +kernel
 
 private theorem ok_tree0_36 : treeOK primeTable tree0_36=true :=
-  joined primeTable 124712989 2 [(2,2),(3,1),(1879,1),(5531,1)] tree0_18 tree19_36 (by decide +kernel) ok_tree0_18 ok_tree19_36
+  joined primeTable 124712989 2 [(2,2),(3,1),(1879,1),(5531,1)] tree0_18 tree19_36 ok_tree0_18 ok_tree19_36
 
 private theorem ok_tree37_54 : treeOK primeTable tree37_54=true :=
   by decide +kernel
@@ -487,10 +487,10 @@ private theorem ok_tree55_72 : treeOK primeTable tree55_72=true :=
   by decide +kernel
 
 private theorem ok_tree37_72 : treeOK primeTable tree37_72=true :=
-  joined primeTable 295118951 7 [(2,1),(5,2),(7,1),(83,1),(10159,1)] tree37_54 tree55_72 (by decide +kernel) ok_tree37_54 ok_tree55_72
+  joined primeTable 295118951 7 [(2,1),(5,2),(7,1),(83,1),(10159,1)] tree37_54 tree55_72 ok_tree37_54 ok_tree55_72
 
 private theorem ok_tree0_72 : treeOK primeTable tree0_72=true :=
-  joined primeTable 193066319 17 [(2,1),(47,1),(2053897,1)] tree0_36 tree37_72 (by decide +kernel) ok_tree0_36 ok_tree37_72
+  joined primeTable 193066319 17 [(2,1),(47,1),(2053897,1)] tree0_36 tree37_72 ok_tree0_36 ok_tree37_72
 
 private theorem ok_tree73_90 : treeOK primeTable tree73_90=true :=
   by decide +kernel
@@ -499,7 +499,7 @@ private theorem ok_tree91_108 : treeOK primeTable tree91_108=true :=
   by decide +kernel
 
 private theorem ok_tree73_108 : treeOK primeTable tree73_108=true :=
-  joined primeTable 525438647 5 [(2,1),(29,1),(9059287,1)] tree73_90 tree91_108 (by decide +kernel) ok_tree73_90 ok_tree91_108
+  joined primeTable 525438647 5 [(2,1),(29,1),(9059287,1)] tree73_90 tree91_108 ok_tree73_90 ok_tree91_108
 
 private theorem ok_tree109_126 : treeOK primeTable tree109_126=true :=
   by decide +kernel
@@ -508,13 +508,13 @@ private theorem ok_tree127_144 : treeOK primeTable tree127_144=true :=
   by decide +kernel
 
 private theorem ok_tree109_144 : treeOK primeTable tree109_144=true :=
-  joined primeTable 590238353 3 [(2,4),(11,1),(3353627,1)] tree109_126 tree127_144 (by decide +kernel) ok_tree109_126 ok_tree127_144
+  joined primeTable 590238353 3 [(2,4),(11,1),(3353627,1)] tree109_126 tree127_144 ok_tree109_126 ok_tree127_144
 
 private theorem ok_tree73_144 : treeOK primeTable tree73_144=true :=
-  joined primeTable 590238053 2 [(2,2),(23,1),(71,1),(109,1),(829,1)] tree73_108 tree109_144 (by decide +kernel) ok_tree73_108 ok_tree109_144
+  joined primeTable 590238053 2 [(2,2),(23,1),(71,1),(109,1),(829,1)] tree73_108 tree109_144 ok_tree73_108 ok_tree109_144
 
 private theorem ok_tree0_144 : treeOK primeTable tree0_144=true :=
-  joined primeTable 372342169 14 [(2,3),(3,2),(11,2),(79,1),(541,1)] tree0_72 tree73_144 (by decide +kernel) ok_tree0_72 ok_tree73_144
+  joined primeTable 372342169 14 [(2,3),(3,2),(11,2),(79,1),(541,1)] tree0_72 tree73_144 ok_tree0_72 ok_tree73_144
 
 private theorem ok_tree145_163 : treeOK primeTable tree145_163=true :=
   by decide +kernel
@@ -523,7 +523,7 @@ private theorem ok_tree164_181 : treeOK primeTable tree164_181=true :=
   by decide +kernel
 
 private theorem ok_tree145_181 : treeOK primeTable tree145_181=true :=
-  joined primeTable 590238973 2 [(2,2),(3,2),(23,1),(29,1),(47,1),(523,1)] tree145_163 tree164_181 (by decide +kernel) ok_tree145_163 ok_tree164_181
+  joined primeTable 590238973 2 [(2,2),(3,2),(23,1),(29,1),(47,1),(523,1)] tree145_163 tree164_181 ok_tree145_163 ok_tree164_181
 
 private theorem ok_tree182_199 : treeOK primeTable tree182_199=true :=
   by decide +kernel
@@ -532,10 +532,10 @@ private theorem ok_tree200_217 : treeOK primeTable tree200_217=true :=
   by decide +kernel
 
 private theorem ok_tree182_217 : treeOK primeTable tree182_217=true :=
-  joined primeTable 590239667 2 [(2,1),(295119833,1)] tree182_199 tree200_217 (by decide +kernel) ok_tree182_199 ok_tree200_217
+  joined primeTable 590239667 2 [(2,1),(295119833,1)] tree182_199 tree200_217 ok_tree182_199 ok_tree200_217
 
 private theorem ok_tree145_217 : treeOK primeTable tree145_217=true :=
-  joined primeTable 590239249 7 [(2,4),(3,1),(23,1),(534637,1)] tree145_181 tree182_217 (by decide +kernel) ok_tree145_181 ok_tree182_217
+  joined primeTable 590239249 7 [(2,4),(3,1),(23,1),(534637,1)] tree145_181 tree182_217 ok_tree145_181 ok_tree182_217
 
 private theorem ok_tree218_235 : treeOK primeTable tree218_235=true :=
   by decide +kernel
@@ -544,7 +544,7 @@ private theorem ok_tree236_253 : treeOK primeTable tree236_253=true :=
   by decide +kernel
 
 private theorem ok_tree218_253 : treeOK primeTable tree218_253=true :=
-  joined primeTable 682595759 17 [(2,1),(13,1),(31,1),(37,1),(47,1),(487,1)] tree218_235 tree236_253 (by decide +kernel) ok_tree218_235 ok_tree236_253
+  joined primeTable 682595759 17 [(2,1),(13,1),(31,1),(37,1),(47,1),(487,1)] tree218_235 tree236_253 ok_tree218_235 ok_tree236_253
 
 private theorem ok_tree254_271 : treeOK primeTable tree254_271=true :=
   by decide +kernel
@@ -553,16 +553,16 @@ private theorem ok_tree272_289 : treeOK primeTable tree272_289=true :=
   by decide +kernel
 
 private theorem ok_tree254_289 : treeOK primeTable tree254_289=true :=
-  joined primeTable 2007634583 5 [(2,1),(19,1),(52832489,1)] tree254_271 tree272_289 (by decide +kernel) ok_tree254_271 ok_tree272_289
+  joined primeTable 2007634583 5 [(2,1),(19,1),(52832489,1)] tree254_271 tree272_289 ok_tree254_271 ok_tree272_289
 
 private theorem ok_tree218_289 : treeOK primeTable tree218_289=true :=
-  joined primeTable 931162679 13 [(2,1),(19,2),(43,1),(89,1),(337,1)] tree218_253 tree254_289 (by decide +kernel) ok_tree218_253 ok_tree254_289
+  joined primeTable 931162679 13 [(2,1),(19,2),(43,1),(89,1),(337,1)] tree218_253 tree254_289 ok_tree218_253 ok_tree254_289
 
 private theorem ok_tree145_289 : treeOK primeTable tree145_289=true :=
-  joined primeTable 590240041 11 [(2,3),(3,1),(5,1),(13,1),(71,1),(73,2)] tree145_217 tree218_289 (by decide +kernel) ok_tree145_217 ok_tree218_289
+  joined primeTable 590240041 11 [(2,3),(3,1),(5,1),(13,1),(71,1),(73,2)] tree145_217 tree218_289 ok_tree145_217 ok_tree218_289
 
 private theorem ok_tree0_289 : treeOK primeTable tree0_289=true :=
-  joined primeTable 590238713 3 [(2,3),(7,2),(1505711,1)] tree0_144 tree145_289 (by decide +kernel) ok_tree0_144 ok_tree145_289
+  joined primeTable 590238713 3 [(2,3),(7,2),(1505711,1)] tree0_144 tree145_289 ok_tree0_144 ok_tree145_289
 
 private theorem ok_tree290_308 : treeOK primeTable tree290_308=true :=
   by decide +kernel
@@ -571,7 +571,7 @@ private theorem ok_tree309_326 : treeOK primeTable tree309_326=true :=
   by decide +kernel
 
 private theorem ok_tree290_326 : treeOK primeTable tree290_326=true :=
-  joined primeTable 4814240383 3 [(2,1),(3,2),(7,1),(1823,1),(20959,1)] tree290_308 tree309_326 (by decide +kernel) ok_tree290_308 ok_tree309_326
+  joined primeTable 4814240383 3 [(2,1),(3,2),(7,1),(1823,1),(20959,1)] tree290_308 tree309_326 ok_tree290_308 ok_tree309_326
 
 private theorem ok_tree327_344 : treeOK primeTable tree327_344=true :=
   by decide +kernel
@@ -580,10 +580,10 @@ private theorem ok_tree345_362 : treeOK primeTable tree345_362=true :=
   by decide +kernel
 
 private theorem ok_tree327_362 : treeOK primeTable tree327_362=true :=
-  joined primeTable 10425579457 5 [(2,6),(3,1),(131,1),(414503,1)] tree327_344 tree345_362 (by decide +kernel) ok_tree327_344 ok_tree345_362
+  joined primeTable 10425579457 5 [(2,6),(3,1),(131,1),(414503,1)] tree327_344 tree345_362 ok_tree327_344 ok_tree345_362
 
 private theorem ok_tree290_362 : treeOK primeTable tree290_362=true :=
-  joined primeTable 9308124061 2 [(2,2),(3,1),(5,1),(155135401,1)] tree290_326 tree327_362 (by decide +kernel) ok_tree290_326 ok_tree327_362
+  joined primeTable 9308124061 2 [(2,2),(3,1),(5,1),(155135401,1)] tree290_326 tree327_362 ok_tree290_326 ok_tree327_362
 
 private theorem ok_tree363_380 : treeOK primeTable tree363_380=true :=
   by decide +kernel
@@ -592,7 +592,7 @@ private theorem ok_tree381_398 : treeOK primeTable tree381_398=true :=
   by decide +kernel
 
 private theorem ok_tree363_398 : treeOK primeTable tree363_398=true :=
-  joined primeTable 10425580201 31 [(2,3),(3,3),(5,2),(7,1),(83,1),(3323,1)] tree363_380 tree381_398 (by decide +kernel) ok_tree363_380 ok_tree381_398
+  joined primeTable 10425580201 31 [(2,3),(3,3),(5,2),(7,1),(83,1),(3323,1)] tree363_380 tree381_398 ok_tree363_380 ok_tree381_398
 
 private theorem ok_tree399_416 : treeOK primeTable tree399_416=true :=
   by decide +kernel
@@ -601,13 +601,13 @@ private theorem ok_tree417_434 : treeOK primeTable tree417_434=true :=
   by decide +kernel
 
 private theorem ok_tree399_434 : treeOK primeTable tree399_434=true :=
-  joined primeTable 10425581063 5 [(2,1),(13,1),(400983887,1)] tree399_416 tree417_434 (by decide +kernel) ok_tree399_416 ok_tree417_434
+  joined primeTable 10425581063 5 [(2,1),(13,1),(400983887,1)] tree399_416 tree417_434 ok_tree399_416 ok_tree417_434
 
 private theorem ok_tree363_434 : treeOK primeTable tree363_434=true :=
-  joined primeTable 10425580703 5 [(2,1),(47,1),(73,1),(607,1),(2503,1)] tree363_398 tree399_434 (by decide +kernel) ok_tree363_398 ok_tree399_434
+  joined primeTable 10425580703 5 [(2,1),(47,1),(73,1),(607,1),(2503,1)] tree363_398 tree399_434 ok_tree363_398 ok_tree399_434
 
 private theorem ok_tree290_434 : treeOK primeTable tree290_434=true :=
-  joined primeTable 10425579859 2 [(2,1),(3,2),(579198881,1)] tree290_362 tree363_434 (by decide +kernel) ok_tree290_362 ok_tree363_434
+  joined primeTable 10425579859 2 [(2,1),(3,2),(579198881,1)] tree290_362 tree363_434 ok_tree290_362 ok_tree363_434
 
 private theorem ok_tree435_453 : treeOK primeTable tree435_453=true :=
   by decide +kernel
@@ -616,7 +616,7 @@ private theorem ok_tree454_471 : treeOK primeTable tree454_471=true :=
   by decide +kernel
 
 private theorem ok_tree435_471 : treeOK primeTable tree435_471=true :=
-  joined primeTable 10425581917 6 [(2,2),(3,1),(241,1),(607,1),(5939,1)] tree435_453 tree454_471 (by decide +kernel) ok_tree435_453 ok_tree454_471
+  joined primeTable 10425581917 6 [(2,2),(3,1),(241,1),(607,1),(5939,1)] tree435_453 tree454_471 ok_tree435_453 ok_tree454_471
 
 private theorem ok_tree472_489 : treeOK primeTable tree472_489=true :=
   by decide +kernel
@@ -625,10 +625,10 @@ private theorem ok_tree490_507 : treeOK primeTable tree490_507=true :=
   by decide +kernel
 
 private theorem ok_tree472_507 : treeOK primeTable tree472_507=true :=
-  joined primeTable 10425582743 5 [(2,1),(5212791371,1)] tree472_489 tree490_507 (by decide +kernel) ok_tree472_489 ok_tree490_507
+  joined primeTable 10425582743 5 [(2,1),(5212791371,1)] tree472_489 tree490_507 ok_tree472_489 ok_tree490_507
 
 private theorem ok_tree435_507 : treeOK primeTable tree435_507=true :=
-  joined primeTable 10425582337 5 [(2,8),(3,1),(13,1),(41,1),(25469,1)] tree435_471 tree472_507 (by decide +kernel) ok_tree435_471 ok_tree472_507
+  joined primeTable 10425582337 5 [(2,8),(3,1),(13,1),(41,1),(25469,1)] tree435_471 tree472_507 ok_tree435_471 ok_tree472_507
 
 private theorem ok_tree508_525 : treeOK primeTable tree508_525=true :=
   by decide +kernel
@@ -637,7 +637,7 @@ private theorem ok_tree526_543 : treeOK primeTable tree526_543=true :=
   by decide +kernel
 
 private theorem ok_tree508_543 : treeOK primeTable tree508_543=true :=
-  joined primeTable 13761798803 2 [(2,1),(6880899401,1)] tree508_525 tree526_543 (by decide +kernel) ok_tree508_525 ok_tree526_543
+  joined primeTable 13761798803 2 [(2,1),(6880899401,1)] tree508_525 tree526_543 ok_tree508_525 ok_tree526_543
 
 private theorem ok_tree544_561 : treeOK primeTable tree544_561=true :=
   by decide +kernel
@@ -646,19 +646,19 @@ private theorem ok_tree562_579 : treeOK primeTable tree562_579=true :=
   by decide +kernel
 
 private theorem ok_tree544_579 : treeOK primeTable tree544_579=true :=
-  joined primeTable 44541618997 11 [(2,2),(3,1),(7,1),(83,1),(313,1),(20411,1)] tree544_561 tree562_579 (by decide +kernel) ok_tree544_561 ok_tree562_579
+  joined primeTable 44541618997 11 [(2,2),(3,1),(7,1),(83,1),(313,1),(20411,1)] tree544_561 tree562_579 ok_tree544_561 ok_tree562_579
 
 private theorem ok_tree508_579 : treeOK primeTable tree508_579=true :=
-  joined primeTable 21664081721 6 [(2,3),(5,1),(541602043,1)] tree508_543 tree544_579 (by decide +kernel) ok_tree508_543 ok_tree544_579
+  joined primeTable 21664081721 6 [(2,3),(5,1),(541602043,1)] tree508_543 tree544_579 ok_tree508_543 ok_tree544_579
 
 private theorem ok_tree435_579 : treeOK primeTable tree435_579=true :=
-  joined primeTable 10425583177 10 [(2,3),(3,1),(19,1),(89,1),(256889,1)] tree435_507 tree508_579 (by decide +kernel) ok_tree435_507 ok_tree508_579
+  joined primeTable 10425583177 10 [(2,3),(3,1),(19,1),(89,1),(256889,1)] tree435_507 tree508_579 ok_tree435_507 ok_tree508_579
 
 private theorem ok_tree290_579 : treeOK primeTable tree290_579=true :=
-  joined primeTable 10425581429 2 [(2,2),(19,1),(137178703,1)] tree290_434 tree435_579 (by decide +kernel) ok_tree290_434 ok_tree435_579
+  joined primeTable 10425581429 2 [(2,2),(19,1),(137178703,1)] tree290_434 tree435_579 ok_tree290_434 ok_tree435_579
 
 private theorem ok_tree0_579 : treeOK primeTable tree0_579=true :=
-  joined primeTable 2906711173 6 [(2,2),(3,2),(80741977,1)] tree0_289 tree290_579 (by decide +kernel) ok_tree0_289 ok_tree290_579
+  joined primeTable 2906711173 6 [(2,2),(3,2),(80741977,1)] tree0_289 tree290_579 ok_tree0_289 ok_tree290_579
 
 private theorem ok_tree580_598 : treeOK primeTable tree580_598=true :=
   by decide +kernel
@@ -667,7 +667,7 @@ private theorem ok_tree599_616 : treeOK primeTable tree599_616=true :=
   by decide +kernel
 
 private theorem ok_tree580_616 : treeOK primeTable tree580_616=true :=
-  joined primeTable 204778727513 3 [(2,3),(1423,1),(2549,1),(7057,1)] tree580_598 tree599_616 (by decide +kernel) ok_tree580_598 ok_tree599_616
+  joined primeTable 204778727513 3 [(2,3),(1423,1),(2549,1),(7057,1)] tree580_598 tree599_616 ok_tree580_598 ok_tree599_616
 
 private theorem ok_tree617_634 : treeOK primeTable tree617_634=true :=
   by decide +kernel
@@ -676,10 +676,10 @@ private theorem ok_tree635_652 : treeOK primeTable tree635_652=true :=
   by decide +kernel
 
 private theorem ok_tree617_652 : treeOK primeTable tree617_652=true :=
-  joined primeTable 204778728403 2 [(2,1),(3,1),(23,1),(22447,1),(66107,1)] tree617_634 tree635_652 (by decide +kernel) ok_tree617_634 ok_tree635_652
+  joined primeTable 204778728403 2 [(2,1),(3,1),(23,1),(22447,1),(66107,1)] tree617_634 tree635_652 ok_tree617_634 ok_tree635_652
 
 private theorem ok_tree580_652 : treeOK primeTable tree580_652=true :=
-  joined primeTable 204778727911 3 [(2,1),(3,3),(5,1),(758439733,1)] tree580_616 tree617_652 (by decide +kernel) ok_tree580_616 ok_tree617_652
+  joined primeTable 204778727911 3 [(2,1),(3,3),(5,1),(758439733,1)] tree580_616 tree617_652 ok_tree580_616 ok_tree617_652
 
 private theorem ok_tree653_670 : treeOK primeTable tree653_670=true :=
   by decide +kernel
@@ -688,7 +688,7 @@ private theorem ok_tree671_688 : treeOK primeTable tree671_688=true :=
   by decide +kernel
 
 private theorem ok_tree653_688 : treeOK primeTable tree653_688=true :=
-  joined primeTable 204778729303 6 [(2,1),(3,1),(7,1),(17,2),(19,1),(887941,1)] tree653_670 tree671_688 (by decide +kernel) ok_tree653_670 ok_tree671_688
+  joined primeTable 204778729303 6 [(2,1),(3,1),(7,1),(17,2),(19,1),(887941,1)] tree653_670 tree671_688 ok_tree653_670 ok_tree671_688
 
 private theorem ok_tree689_706 : treeOK primeTable tree689_706=true :=
   by decide +kernel
@@ -697,13 +697,13 @@ private theorem ok_tree707_724 : treeOK primeTable tree707_724=true :=
   by decide +kernel
 
 private theorem ok_tree689_724 : treeOK primeTable tree689_724=true :=
-  joined primeTable 555157672687 5 [(2,1),(3,2),(30842092927,1)] tree689_706 tree707_724 (by decide +kernel) ok_tree689_706 ok_tree707_724
+  joined primeTable 555157672687 5 [(2,1),(3,2),(30842092927,1)] tree689_706 tree707_724 ok_tree689_706 ok_tree707_724
 
 private theorem ok_tree653_724 : treeOK primeTable tree653_724=true :=
-  joined primeTable 504182265451 7 [(2,1),(3,1),(5,2),(3361215103,1)] tree653_688 tree689_724 (by decide +kernel) ok_tree653_688 ok_tree689_724
+  joined primeTable 504182265451 7 [(2,1),(3,1),(5,2),(3361215103,1)] tree653_688 tree689_724 ok_tree653_688 ok_tree689_724
 
 private theorem ok_tree580_724 : treeOK primeTable tree580_724=true :=
-  joined primeTable 204778728767 5 [(2,1),(101,1),(1013756083,1)] tree580_652 tree653_724 (by decide +kernel) ok_tree580_652 ok_tree653_724
+  joined primeTable 204778728767 5 [(2,1),(101,1),(1013756083,1)] tree580_652 tree653_724 ok_tree580_652 ok_tree653_724
 
 private theorem ok_tree725_743 : treeOK primeTable tree725_743=true :=
   by decide +kernel
@@ -712,7 +712,7 @@ private theorem ok_tree744_761 : treeOK primeTable tree744_761=true :=
   by decide +kernel
 
 private theorem ok_tree725_761 : treeOK primeTable tree725_761=true :=
-  joined primeTable 1848668307301 2 [(2,2),(3,2),(5,2),(53,1),(107,1),(109,1),(3323,1)] tree725_743 tree744_761 (by decide +kernel) ok_tree725_743 ok_tree744_761
+  joined primeTable 1848668307301 2 [(2,2),(3,2),(5,2),(53,1),(107,1),(109,1),(3323,1)] tree725_743 tree744_761 ok_tree725_743 ok_tree744_761
 
 private theorem ok_tree762_779 : treeOK primeTable tree762_779=true :=
   by decide +kernel
@@ -721,10 +721,10 @@ private theorem ok_tree780_797 : treeOK primeTable tree780_797=true :=
   by decide +kernel
 
 private theorem ok_tree762_797 : treeOK primeTable tree762_797=true :=
-  joined primeTable 11092009835453 2 [(2,2),(7,1),(13,1),(283,1),(107676871,1)] tree762_779 tree780_797 (by decide +kernel) ok_tree762_779 ok_tree780_797
+  joined primeTable 11092009835453 2 [(2,2),(7,1),(13,1),(283,1),(107676871,1)] tree762_779 tree780_797 ok_tree762_779 ok_tree780_797
 
 private theorem ok_tree725_797 : treeOK primeTable tree725_797=true :=
-  joined primeTable 5546004922103 5 [(2,1),(29,1),(95620774519,1)] tree725_761 tree762_797 (by decide +kernel) ok_tree725_761 ok_tree762_797
+  joined primeTable 5546004922103 5 [(2,1),(29,1),(95620774519,1)] tree725_761 tree762_797 ok_tree725_761 ok_tree762_797
 
 private theorem ok_tree798_815 : treeOK primeTable tree798_815=true :=
   by decide +kernel
@@ -733,7 +733,7 @@ private theorem ok_tree816_833 : treeOK primeTable tree816_833=true :=
   by decide +kernel
 
 private theorem ok_tree798_833 : treeOK primeTable tree798_833=true :=
-  joined primeTable 11092009836317 2 [(2,2),(29,1),(41,1),(12323,1),(189257,1)] tree798_815 tree816_833 (by decide +kernel) ok_tree798_815 ok_tree816_833
+  joined primeTable 11092009836317 2 [(2,2),(29,1),(41,1),(12323,1),(189257,1)] tree798_815 tree816_833 ok_tree798_815 ok_tree816_833
 
 private theorem ok_tree834_851 : treeOK primeTable tree834_851=true :=
   by decide +kernel
@@ -742,16 +742,16 @@ private theorem ok_tree852_869 : treeOK primeTable tree852_869=true :=
   by decide +kernel
 
 private theorem ok_tree834_869 : treeOK primeTable tree834_869=true :=
-  joined primeTable 11092009837291 2 [(2,1),(3,1),(5,1),(151,1),(2448567293,1)] tree834_851 tree852_869 (by decide +kernel) ok_tree834_851 ok_tree852_869
+  joined primeTable 11092009837291 2 [(2,1),(3,1),(5,1),(151,1),(2448567293,1)] tree834_851 tree852_869 ok_tree834_851 ok_tree852_869
 
 private theorem ok_tree798_869 : treeOK primeTable tree798_869=true :=
-  joined primeTable 11092009836883 3 [(2,1),(3,1),(13,1),(367,1),(387480257,1)] tree798_833 tree834_869 (by decide +kernel) ok_tree798_833 ok_tree834_869
+  joined primeTable 11092009836883 3 [(2,1),(3,1),(13,1),(367,1),(387480257,1)] tree798_833 tree834_869 ok_tree798_833 ok_tree834_869
 
 private theorem ok_tree725_869 : treeOK primeTable tree725_869=true :=
-  joined primeTable 11092009835941 6 [(2,2),(3,1),(5,1),(11,1),(17,1),(37,1),(1481,1),(18041,1)] tree725_797 tree798_869 (by decide +kernel) ok_tree725_797 ok_tree798_869
+  joined primeTable 11092009835941 6 [(2,2),(3,1),(5,1),(11,1),(17,1),(37,1),(1481,1),(18041,1)] tree725_797 tree798_869 ok_tree725_797 ok_tree798_869
 
 private theorem ok_tree580_869 : treeOK primeTable tree580_869=true :=
-  joined primeTable 555157673159 11 [(2,1),(11,1),(109,1),(231508621,1)] tree580_724 tree725_869 (by decide +kernel) ok_tree580_724 ok_tree725_869
+  joined primeTable 555157673159 11 [(2,1),(11,1),(109,1),(231508621,1)] tree580_724 tree725_869 ok_tree580_724 ok_tree725_869
 
 private theorem ok_tree870_888 : treeOK primeTable tree870_888=true :=
   by decide +kernel
@@ -760,7 +760,7 @@ private theorem ok_tree889_906 : treeOK primeTable tree889_906=true :=
   by decide +kernel
 
 private theorem ok_tree870_906 : treeOK primeTable tree870_906=true :=
-  joined primeTable 11092009838297 3 [(2,3),(3251,1),(15601,1),(27337,1)] tree870_888 tree889_906 (by decide +kernel) ok_tree870_888 ok_tree889_906
+  joined primeTable 11092009838297 3 [(2,3),(3251,1),(15601,1),(27337,1)] tree870_888 tree889_906 ok_tree870_888 ok_tree889_906
 
 private theorem ok_tree907_924 : treeOK primeTable tree907_924=true :=
   by decide +kernel
@@ -769,10 +769,10 @@ private theorem ok_tree925_942 : treeOK primeTable tree925_942=true :=
   by decide +kernel
 
 private theorem ok_tree907_942 : treeOK primeTable tree907_942=true :=
-  joined primeTable 11092009839457 5 [(2,5),(3,1),(7,2),(13,1),(181384253,1)] tree907_924 tree925_942 (by decide +kernel) ok_tree907_924 ok_tree925_942
+  joined primeTable 11092009839457 5 [(2,5),(3,1),(7,2),(13,1),(181384253,1)] tree907_924 tree925_942 ok_tree907_924 ok_tree925_942
 
 private theorem ok_tree870_942 : treeOK primeTable tree870_942=true :=
-  joined primeTable 11092009838867 2 [(2,1),(11,1),(23,1),(21920968061,1)] tree870_906 tree907_942 (by decide +kernel) ok_tree870_906 ok_tree907_942
+  joined primeTable 11092009838867 2 [(2,1),(11,1),(23,1),(21920968061,1)] tree870_906 tree907_942 ok_tree870_906 ok_tree907_942
 
 private theorem ok_tree943_960 : treeOK primeTable tree943_960=true :=
   by decide +kernel
@@ -781,7 +781,7 @@ private theorem ok_tree961_978 : treeOK primeTable tree961_978=true :=
   by decide +kernel
 
 private theorem ok_tree943_978 : treeOK primeTable tree943_978=true :=
-  joined primeTable 11092009840409 3 [(2,3),(7,1),(53,1),(83,1),(101,1),(445807,1)] tree943_960 tree961_978 (by decide +kernel) ok_tree943_960 ok_tree961_978
+  joined primeTable 11092009840409 3 [(2,3),(7,1),(53,1),(83,1),(101,1),(445807,1)] tree943_960 tree961_978 ok_tree943_960 ok_tree961_978
 
 private theorem ok_tree979_996 : treeOK primeTable tree979_996=true :=
   by decide +kernel
@@ -790,13 +790,13 @@ private theorem ok_tree997_1014 : treeOK primeTable tree997_1014=true :=
   by decide +kernel
 
 private theorem ok_tree979_1014 : treeOK primeTable tree979_1014=true :=
-  joined primeTable 11092009841299 2 [(2,1),(3,2),(1733,1),(355581517,1)] tree979_996 tree997_1014 (by decide +kernel) ok_tree979_996 ok_tree997_1014
+  joined primeTable 11092009841299 2 [(2,1),(3,2),(1733,1),(355581517,1)] tree979_996 tree997_1014 ok_tree979_996 ok_tree997_1014
 
 private theorem ok_tree943_1014 : treeOK primeTable tree943_1014=true :=
-  joined primeTable 11092009840937 3 [(2,3),(23,1),(60282662179,1)] tree943_978 tree979_1014 (by decide +kernel) ok_tree943_978 ok_tree979_1014
+  joined primeTable 11092009840937 3 [(2,3),(23,1),(60282662179,1)] tree943_978 tree979_1014 ok_tree943_978 ok_tree979_1014
 
 private theorem ok_tree870_1014 : treeOK primeTable tree870_1014=true :=
-  joined primeTable 11092009839949 2 [(2,2),(3,2),(107,1),(2879545649,1)] tree870_942 tree943_1014 (by decide +kernel) ok_tree870_942 ok_tree943_1014
+  joined primeTable 11092009839949 2 [(2,2),(3,2),(107,1),(2879545649,1)] tree870_942 tree943_1014 ok_tree870_942 ok_tree943_1014
 
 private theorem ok_tree1015_1033 : treeOK primeTable tree1015_1033=true :=
   by decide +kernel
@@ -805,7 +805,7 @@ private theorem ok_tree1034_1051 : treeOK primeTable tree1034_1051=true :=
   by decide +kernel
 
 private theorem ok_tree1015_1051 : treeOK primeTable tree1015_1051=true :=
-  joined primeTable 11092009842289 7 [(2,4),(3,3),(449,1),(57184741,1)] tree1015_1033 tree1034_1051 (by decide +kernel) ok_tree1015_1033 ok_tree1034_1051
+  joined primeTable 11092009842289 7 [(2,4),(3,3),(449,1),(57184741,1)] tree1015_1033 tree1034_1051 ok_tree1015_1033 ok_tree1034_1051
 
 private theorem ok_tree1052_1069 : treeOK primeTable tree1052_1069=true :=
   by decide +kernel
@@ -814,10 +814,10 @@ private theorem ok_tree1070_1087 : treeOK primeTable tree1070_1087=true :=
   by decide +kernel
 
 private theorem ok_tree1052_1087 : treeOK primeTable tree1052_1087=true :=
-  joined primeTable 11092009843417 5 [(2,3),(3,1),(883,1),(4139,1),(126457,1)] tree1052_1069 tree1070_1087 (by decide +kernel) ok_tree1052_1069 ok_tree1070_1087
+  joined primeTable 11092009843417 5 [(2,3),(3,1),(883,1),(4139,1),(126457,1)] tree1052_1069 tree1070_1087 ok_tree1052_1069 ok_tree1070_1087
 
 private theorem ok_tree1015_1087 : treeOK primeTable tree1015_1087=true :=
-  joined primeTable 11092009842959 11 [(2,1),(11,1),(41,1),(12297128429,1)] tree1015_1051 tree1052_1087 (by decide +kernel) ok_tree1015_1051 ok_tree1052_1087
+  joined primeTable 11092009842959 11 [(2,1),(11,1),(41,1),(12297128429,1)] tree1015_1051 tree1052_1087 ok_tree1015_1051 ok_tree1052_1087
 
 private theorem ok_tree1088_1105 : treeOK primeTable tree1088_1105=true :=
   by decide +kernel
@@ -826,7 +826,7 @@ private theorem ok_tree1106_1123 : treeOK primeTable tree1106_1123=true :=
   by decide +kernel
 
 private theorem ok_tree1088_1123 : treeOK primeTable tree1088_1123=true :=
-  joined primeTable 11092009844779 10 [(2,1),(3,1),(1078681,1),(1713823,1)] tree1088_1105 tree1106_1123 (by decide +kernel) ok_tree1088_1105 ok_tree1106_1123
+  joined primeTable 11092009844779 10 [(2,1),(3,1),(1078681,1),(1713823,1)] tree1088_1105 tree1106_1123 ok_tree1088_1105 ok_tree1106_1123
 
 private theorem ok_tree1124_1141 : treeOK primeTable tree1124_1141=true :=
   by decide +kernel
@@ -835,22 +835,22 @@ private theorem ok_tree1142_1159 : treeOK primeTable tree1142_1159=true :=
   by decide +kernel
 
 private theorem ok_tree1124_1159 : treeOK primeTable tree1124_1159=true :=
-  joined primeTable 30110134442341 2 [(2,2),(3,1),(5,1),(163,1),(1913,1),(1609381,1)] tree1124_1141 tree1142_1159 (by decide +kernel) ok_tree1124_1141 ok_tree1142_1159
+  joined primeTable 30110134442341 2 [(2,2),(3,1),(5,1),(163,1),(1913,1),(1609381,1)] tree1124_1141 tree1142_1159 ok_tree1124_1141 ok_tree1142_1159
 
 private theorem ok_tree1088_1159 : treeOK primeTable tree1088_1159=true :=
-  joined primeTable 15055067221373 3 [(2,2),(349,1),(10784432107,1)] tree1088_1123 tree1124_1159 (by decide +kernel) ok_tree1088_1123 ok_tree1124_1159
+  joined primeTable 15055067221373 3 [(2,2),(349,1),(10784432107,1)] tree1088_1123 tree1124_1159 ok_tree1088_1123 ok_tree1124_1159
 
 private theorem ok_tree1015_1159 : treeOK primeTable tree1015_1159=true :=
-  joined primeTable 11092009844207 5 [(2,1),(5546004922103,1)] tree1015_1087 tree1088_1159 (by decide +kernel) ok_tree1015_1087 ok_tree1088_1159
+  joined primeTable 11092009844207 5 [(2,1),(5546004922103,1)] tree1015_1087 tree1088_1159 ok_tree1015_1087 ok_tree1088_1159
 
 private theorem ok_tree870_1159 : treeOK primeTable tree870_1159=true :=
-  joined primeTable 11092009841723 2 [(2,1),(5546004920861,1)] tree870_1014 tree1015_1159 (by decide +kernel) ok_tree870_1014 ok_tree1015_1159
+  joined primeTable 11092009841723 2 [(2,1),(5546004920861,1)] tree870_1014 tree1015_1159 ok_tree870_1014 ok_tree1015_1159
 
 private theorem ok_tree580_1159 : treeOK primeTable tree580_1159=true :=
-  joined primeTable 11092009837847 5 [(2,1),(7,1),(792286416989,1)] tree580_869 tree870_1159 (by decide +kernel) ok_tree580_869 ok_tree870_1159
+  joined primeTable 11092009837847 5 [(2,1),(7,1),(792286416989,1)] tree580_869 tree870_1159 ok_tree580_869 ok_tree870_1159
 
 private theorem ok_tree0_1159 : treeOK primeTable tree0_1159=true :=
-  joined primeTable 132047736217 7 [(2,3),(3,1),(11,1),(59,1),(647,1),(13103,1)] tree0_579 tree580_1159 (by decide +kernel) ok_tree0_579 ok_tree580_1159
+  joined primeTable 132047736217 7 [(2,3),(3,1),(11,1),(59,1),(647,1),(13103,1)] tree0_579 tree580_1159 ok_tree0_579 ok_tree580_1159
 
 private theorem table_valid : treeOK primeTable primeTable=true := ok_tree0_1159
 
@@ -863,501 +863,493 @@ theorem a11092009835083 : Nat.primeCounting 11092009835083=Nat.primeCounting 110
 theorem a30110134441897 : Nat.primeCounting 30110134441897=Nat.primeCounting 30110134441897+0 := (Nat.add_zero _).symm
 
 theorem a204778727423 : Nat.primeCounting 204778727423=Nat.primeCounting 204778727327+2 :=
-  extend primeTable table_valid 204778727327 204778727327 204778727423 0 2 [2,11,2,3,2,59,2,5,2,3,2,6791,2,0,2,3,2,5,2,17,2,3,2,11,2,47,2,3,2,22229,2,170383,2,3,2,7,2,5,2,3,2,31,2,203351,2,3,2,5,2,7,2,3,2,17,2,19,2,3,2,13,2,83,2,3,2,163,2,5,2,3,2,23017,2,239,2,3,2,5,2,0,2,3,2,3511,2,13,2,3,2,11,2,7,2,3,2,179] a204778727327 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778727327 204778727423 0 2 [2,11,2,3,2,59,2,5,2,3,2,6791,2,0,2,3,2,5,2,17,2,3,2,11,2,47,2,3,2,22229,2,170383,2,3,2,7,2,5,2,3,2,31,2,203351,2,3,2,5,2,7,2,3,2,17,2,19,2,3,2,13,2,83,2,3,2,163,2,5,2,3,2,23017,2,239,2,3,2,5,2,0,2,3,2,3511,2,13,2,3,2,11,2,7,2,3,2,179] a204778727327
 
 theorem a204778727519 : Nat.primeCounting 204778727519=Nat.primeCounting 204778727327+7 :=
-  extend primeTable table_valid 204778727327 204778727423 204778727519 2 7 [2,5,2,3,2,2383,2,31,2,3,2,5,2,37,2,3,2,29,2,0,2,3,2,7,2,17,2,3,2,101,2,5,2,3,2,19,2,7,2,3,2,5,2,0,2,3,2,55639,2,0,2,3,2,9619,2,229,2,3,2,11,2,5,2,3,2,7,2,13,2,3,2,5,2,19,2,3,2,521,2,7,2,3,2,4339,2,0,2,3,2,0,2,5,2,3,2,179903] a204778727423 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778727423 204778727519 2 7 [2,5,2,3,2,2383,2,31,2,3,2,5,2,37,2,3,2,29,2,0,2,3,2,7,2,17,2,3,2,101,2,5,2,3,2,19,2,7,2,3,2,5,2,0,2,3,2,55639,2,0,2,3,2,9619,2,229,2,3,2,11,2,5,2,3,2,7,2,13,2,3,2,5,2,19,2,3,2,521,2,7,2,3,2,4339,2,0,2,3,2,0,2,5,2,3,2,179903] a204778727423
 
 theorem a204778727615 : Nat.primeCounting 204778727615=Nat.primeCounting 204778727327+10 :=
-  extend primeTable table_valid 204778727327 204778727519 204778727615 7 10 [2,63541,2,3,2,5,2,11,2,3,2,7,2,727,2,3,2,571,2,3547,2,3,2,13,2,5,2,3,2,11,2,17,2,3,2,5,2,29,2,3,2,0,2,1601,2,3,2,0,2,13,2,3,2,7,2,5,2,3,2,0,2,53,2,3,2,5,2,7,2,3,2,97,2,11,2,3,2,23,2,2531,2,3,2,5437,2,5,2,3,2,317,2,19,2,3,2,5] a204778727519 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778727519 204778727615 7 10 [2,63541,2,3,2,5,2,11,2,3,2,7,2,727,2,3,2,571,2,3547,2,3,2,13,2,5,2,3,2,11,2,17,2,3,2,5,2,29,2,3,2,0,2,1601,2,3,2,0,2,13,2,3,2,7,2,5,2,3,2,0,2,53,2,3,2,5,2,7,2,3,2,97,2,11,2,3,2,23,2,2531,2,3,2,5437,2,5,2,3,2,317,2,19,2,3,2,5] a204778727519
 
 theorem a204778727627 : Nat.primeCounting 204778727627=Nat.primeCounting 204778727327+12 :=
-  extend primeTable table_valid 204778727327 204778727615 204778727627 10 12 [2,31,2,3,2,13,2,0,2,3,2,0] a204778727615 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778727615 204778727627 10 12 [2,31,2,3,2,13,2,0,2,3,2,0] a204778727615
 
 theorem a204778727677 : Nat.primeCounting 204778727677=Nat.primeCounting 204778727327+15 :=
-  extend primeTable table_valid 204778727327 204778727627 204778727677 12 15 [2,7,2,3,2,41,2,5,2,3,2,0,2,77171,2,3,2,5,2,13,2,3,2,0,2,17,2,3,2,7,2,11,2,3,2,461,2,5,2,3,2,787,2,7,2,3,2,5,2,0] a204778727627 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778727627 204778727677 12 15 [2,7,2,3,2,41,2,5,2,3,2,0,2,77171,2,3,2,5,2,13,2,3,2,0,2,17,2,3,2,7,2,11,2,3,2,461,2,5,2,3,2,787,2,7,2,3,2,5,2,0] a204778727627
 
 theorem a204778727773 : Nat.primeCounting 204778727773=Nat.primeCounting 204778727327+18 :=
-  extend primeTable table_valid 204778727327 204778727677 204778727773 15 18 [2,3,2,11,2,263,2,3,2,17,2,23,2,3,2,419,2,5,2,3,2,7,2,0,2,3,2,5,2,67,2,3,2,1217,2,7,2,3,2,2833,2,163,2,3,2,73,2,5,2,3,2,47,2,29,2,3,2,5,2,0,2,3,2,7,2,71,2,3,2,11,2,0,2,3,2,3163,2,5,2,3,2,269,2,3109,2,3,2,5,2,199,2,3,2,1277,2,420899] a204778727677 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778727677 204778727773 15 18 [2,3,2,11,2,263,2,3,2,17,2,23,2,3,2,419,2,5,2,3,2,7,2,0,2,3,2,5,2,67,2,3,2,1217,2,7,2,3,2,2833,2,163,2,3,2,73,2,5,2,3,2,47,2,29,2,3,2,5,2,0,2,3,2,7,2,71,2,3,2,11,2,0,2,3,2,3163,2,5,2,3,2,269,2,3109,2,3,2,5,2,199,2,3,2,1277,2,420899] a204778727677
 
 theorem a204778727869 : Nat.primeCounting 204778727869=Nat.primeCounting 204778727327+22 :=
-  extend primeTable table_valid 204778727327 204778727773 204778727869 18 22 [2,3,2,13,2,4759,2,3,2,7,2,5,2,3,2,17,2,11,2,3,2,5,2,7,2,3,2,19,2,13,2,3,2,37,2,167,2,3,2,11,2,5,2,3,2,0,2,0,2,3,2,5,2,23,2,3,2,0,2,8783,2,3,2,128939,2,7,2,3,2,3347,2,5,2,3,2,2287,2,1549,2,3,2,5,2,11,2,3,2,79669,2,0,2,3,2,7,2,73] a204778727773 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778727773 204778727869 18 22 [2,3,2,13,2,4759,2,3,2,7,2,5,2,3,2,17,2,11,2,3,2,5,2,7,2,3,2,19,2,13,2,3,2,37,2,167,2,3,2,11,2,5,2,3,2,0,2,0,2,3,2,5,2,23,2,3,2,0,2,8783,2,3,2,128939,2,7,2,3,2,3347,2,5,2,3,2,2287,2,1549,2,3,2,5,2,11,2,3,2,79669,2,0,2,3,2,7,2,73] a204778727773
 
 theorem a204778727965 : Nat.primeCounting 204778727965=Nat.primeCounting 204778727327+27 :=
-  extend primeTable table_valid 204778727327 204778727869 204778727965 22 27 [2,3,2,23,2,5,2,3,2,11,2,7,2,3,2,5,2,83,2,3,2,17,2,0,2,3,2,42569,2,53,2,3,2,0,2,5,2,3,2,7,2,0,2,3,2,5,2,47,2,3,2,29873,2,7,2,3,2,31,2,491,2,3,2,13,2,5,2,3,2,0,2,0,2,3,2,5,2,61,2,3,2,7,2,19,2,3,2,43,2,13,2,3,2,29,2,5] a204778727869 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778727869 204778727965 22 27 [2,3,2,23,2,5,2,3,2,11,2,7,2,3,2,5,2,83,2,3,2,17,2,0,2,3,2,42569,2,53,2,3,2,0,2,5,2,3,2,7,2,0,2,3,2,5,2,47,2,3,2,29873,2,7,2,3,2,31,2,491,2,3,2,13,2,5,2,3,2,0,2,0,2,3,2,5,2,61,2,3,2,7,2,19,2,3,2,43,2,13,2,3,2,29,2,5] a204778727869
 
 theorem a204778727977 : Nat.primeCounting 204778727977=Nat.primeCounting 204778727327+28 :=
-  extend primeTable table_valid 204778727327 204778727965 204778727977 27 28 [2,3,2,1193,2,149,2,3,2,5,2,0] a204778727965 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778727965 204778727977 27 28 [2,3,2,1193,2,149,2,3,2,5,2,0] a204778727965
 
 theorem a204778728073 : Nat.primeCounting 204778728073=Nat.primeCounting 204778727327+30 :=
-  extend primeTable table_valid 204778727327 204778727977 204778728073 28 30 [2,3,2,109883,2,127,2,3,2,709,2,11,2,3,2,7,2,5,2,3,2,5431,2,139,2,3,2,5,2,7,2,3,2,11,2,197,2,3,2,137,2,0,2,3,2,0,2,5,2,3,2,19,2,653,2,3,2,5,2,13,2,3,2,59,2,41,2,3,2,193,2,7,2,3,2,83,2,5,2,3,2,101,2,17,2,3,2,5,2,19,2,3,2,28403,2,103] a204778727977 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778727977 204778728073 28 30 [2,3,2,109883,2,127,2,3,2,709,2,11,2,3,2,7,2,5,2,3,2,5431,2,139,2,3,2,5,2,7,2,3,2,11,2,197,2,3,2,137,2,0,2,3,2,0,2,5,2,3,2,19,2,653,2,3,2,5,2,13,2,3,2,59,2,41,2,3,2,193,2,7,2,3,2,83,2,5,2,3,2,101,2,17,2,3,2,5,2,19,2,3,2,28403,2,103] a204778727977
 
 theorem a204778728127 : Nat.primeCounting 204778728127=Nat.primeCounting 204778727327+34 :=
-  extend primeTable table_valid 204778727327 204778728073 204778728127 30 34 [2,3,2,7,2,29,2,3,2,0,2,5,2,3,2,13,2,7,2,3,2,5,2,0,2,3,2,1019,2,23,2,3,2,0,2,67,2,3,2,31,2,5,2,3,2,7,2,11,2,3,2,5,2,0] a204778728073 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778728073 204778728127 30 34 [2,3,2,7,2,29,2,3,2,0,2,5,2,3,2,13,2,7,2,3,2,5,2,0,2,3,2,1019,2,23,2,3,2,0,2,67,2,3,2,31,2,5,2,3,2,7,2,11,2,3,2,5,2,0] a204778728073
 
 theorem a204778728223 : Nat.primeCounting 204778728223=Nat.primeCounting 204778727327+38 :=
-  extend primeTable table_valid 204778727327 204778728127 204778728223 34 38 [2,3,2,345041,2,7,2,3,2,29,2,179,2,3,2,11,2,5,2,3,2,23,2,22013,2,3,2,5,2,13781,2,3,2,7,2,17,2,3,2,13,2,71,2,3,2,97,2,5,2,3,2,0,2,19,2,3,2,5,2,11,2,3,2,61,2,13,2,3,2,17,2,47,2,3,2,7,2,5,2,3,2,11,2,0,2,3,2,5,2,7,2,3,2,0,2,0] a204778728127 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778728127 204778728223 34 38 [2,3,2,345041,2,7,2,3,2,29,2,179,2,3,2,11,2,5,2,3,2,23,2,22013,2,3,2,5,2,13781,2,3,2,7,2,17,2,3,2,13,2,71,2,3,2,97,2,5,2,3,2,0,2,19,2,3,2,5,2,11,2,3,2,61,2,13,2,3,2,17,2,47,2,3,2,7,2,5,2,3,2,11,2,0,2,3,2,5,2,7,2,3,2,0,2,0] a204778728127
 
 theorem a204778728319 : Nat.primeCounting 204778728319=Nat.primeCounting 204778727327+40 :=
-  extend primeTable table_valid 204778727327 204778728223 204778728319 38 40 [2,3,2,88223,2,15739,2,3,2,0,2,5,2,3,2,659,2,23,2,3,2,5,2,33403,2,3,2,37,2,11,2,3,2,19,2,7,2,3,2,0,2,5,2,3,2,131,2,13,2,3,2,5,2,59,2,3,2,392437,2,173,2,3,2,7,2,41,2,3,2,47,2,5,2,3,2,17,2,7,2,3,2,5,2,73,2,3,2,29,2,61,2,3,2,563,2,11] a204778728223 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778728223 204778728319 38 40 [2,3,2,88223,2,15739,2,3,2,0,2,5,2,3,2,659,2,23,2,3,2,5,2,33403,2,3,2,37,2,11,2,3,2,19,2,7,2,3,2,0,2,5,2,3,2,131,2,13,2,3,2,5,2,59,2,3,2,392437,2,173,2,3,2,7,2,41,2,3,2,47,2,5,2,3,2,17,2,7,2,3,2,5,2,73,2,3,2,29,2,61,2,3,2,563,2,11] a204778728223
 
 theorem a204778728415 : Nat.primeCounting 204778728415=Nat.primeCounting 204778727327+43 :=
-  extend primeTable table_valid 204778727327 204778728319 204778728415 40 43 [2,3,2,13,2,5,2,3,2,7,2,19463,2,3,2,5,2,107,2,3,2,11,2,7,2,3,2,241,2,13,2,3,2,1031,2,5,2,3,2,0,2,31,2,3,2,5,2,17,2,3,2,7,2,569,2,3,2,67,2,23,2,3,2,18301,2,5,2,3,2,0,2,773,2,3,2,5,2,57809,2,3,2,13,2,0,2,3,2,11,2,19,2,3,2,7,2,5] a204778728319 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778728319 204778728415 40 43 [2,3,2,13,2,5,2,3,2,7,2,19463,2,3,2,5,2,107,2,3,2,11,2,7,2,3,2,241,2,13,2,3,2,1031,2,5,2,3,2,0,2,31,2,3,2,5,2,17,2,3,2,7,2,569,2,3,2,67,2,23,2,3,2,18301,2,5,2,3,2,0,2,773,2,3,2,5,2,57809,2,3,2,13,2,0,2,3,2,11,2,19,2,3,2,7,2,5] a204778728319
 
 theorem a204778728511 : Nat.primeCounting 204778728511=Nat.primeCounting 204778727327+48 :=
-  extend primeTable table_valid 204778727327 204778728415 204778728511 43 48 [2,3,2,1367,2,89,2,3,2,5,2,7,2,3,2,1009,2,193,2,3,2,79,2,0,2,3,2,0,2,5,2,3,2,4271,2,11,2,3,2,5,2,509,2,3,2,366889,2,101,2,3,2,0,2,7,2,3,2,11,2,5,2,3,2,13,2,47,2,3,2,5,2,257,2,3,2,127,2,0,2,3,2,7,2,52189,2,3,2,17,2,5,2,3,2,0,2,7] a204778728415 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778728415 204778728511 43 48 [2,3,2,1367,2,89,2,3,2,5,2,7,2,3,2,1009,2,193,2,3,2,79,2,0,2,3,2,0,2,5,2,3,2,4271,2,11,2,3,2,5,2,509,2,3,2,366889,2,101,2,3,2,0,2,7,2,3,2,11,2,5,2,3,2,13,2,47,2,3,2,5,2,257,2,3,2,127,2,0,2,3,2,7,2,52189,2,3,2,17,2,5,2,3,2,0,2,7] a204778728415
 
 theorem a204778728577 : Nat.primeCounting 204778728577=Nat.primeCounting 204778727327+51 :=
-  extend primeTable table_valid 204778727327 204778728511 204778728577 48 51 [2,3,2,5,2,11,2,3,2,0,2,19,2,3,2,6871,2,0,2,3,2,2851,2,5,2,3,2,7,2,7951,2,3,2,5,2,31,2,3,2,83,2,7,2,3,2,13,2,43,2,3,2,23,2,5,2,3,2,683,2,17,2,3,2,5,2,0] a204778728511 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778728511 204778728577 48 51 [2,3,2,5,2,11,2,3,2,0,2,19,2,3,2,6871,2,0,2,3,2,2851,2,5,2,3,2,7,2,7951,2,3,2,5,2,31,2,3,2,83,2,7,2,3,2,13,2,43,2,3,2,23,2,5,2,3,2,683,2,17,2,3,2,5,2,0] a204778728511
 
 theorem a204778728673 : Nat.primeCounting 204778728673=Nat.primeCounting 204778727327+55 :=
-  extend primeTable table_valid 204778727327 204778728577 204778728673 51 55 [2,3,2,7,2,11,2,3,2,0,2,0,2,3,2,6221,2,5,2,3,2,19,2,29,2,3,2,5,2,6037,2,3,2,0,2,115781,2,3,2,41,2,54539,2,3,2,7,2,5,2,3,2,173,2,59,2,3,2,5,2,7,2,3,2,53,2,5443,2,3,2,967,2,11,2,3,2,0,2,5,2,3,2,29,2,13,2,3,2,5,2,2731,2,3,2,11,2,17] a204778728577 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778728577 204778728673 51 55 [2,3,2,7,2,11,2,3,2,0,2,0,2,3,2,6221,2,5,2,3,2,19,2,29,2,3,2,5,2,6037,2,3,2,0,2,115781,2,3,2,41,2,54539,2,3,2,7,2,5,2,3,2,173,2,59,2,3,2,5,2,7,2,3,2,53,2,5443,2,3,2,967,2,11,2,3,2,0,2,5,2,3,2,29,2,13,2,3,2,5,2,2731,2,3,2,11,2,17] a204778728577
 
 theorem a204778728677 : Nat.primeCounting 204778728677=Nat.primeCounting 204778727327+56 :=
-  extend primeTable table_valid 204778727327 204778728673 204778728677 55 56 [2,3,2,0] a204778728673 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778728673 204778728677 55 56 [2,3,2,0] a204778728673
 
 theorem a204778728773 : Nat.primeCounting 204778728773=Nat.primeCounting 204778727327+62 :=
-  extend primeTable table_valid 204778727327 204778728677 204778728773 56 62 [2,7,2,3,2,75989,2,5,2,3,2,353,2,103,2,3,2,5,2,109,2,3,2,23,2,0,2,3,2,7,2,0,2,3,2,13,2,5,2,3,2,0,2,7,2,3,2,5,2,2633,2,3,2,43,2,31,2,3,2,11,2,13,2,3,2,0,2,5,2,3,2,7,2,19,2,3,2,5,2,44651,2,3,2,547,2,7,2,3,2,0,2,37,2,3,2,0] a204778728677 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778728677 204778728773 56 62 [2,7,2,3,2,75989,2,5,2,3,2,353,2,103,2,3,2,5,2,109,2,3,2,23,2,0,2,3,2,7,2,0,2,3,2,13,2,5,2,3,2,0,2,7,2,3,2,5,2,2633,2,3,2,43,2,31,2,3,2,11,2,13,2,3,2,0,2,5,2,3,2,7,2,19,2,3,2,5,2,44651,2,3,2,547,2,7,2,3,2,0,2,37,2,3,2,0] a204778728677
 
 theorem a204778728869 : Nat.primeCounting 204778728869=Nat.primeCounting 204778727327+64 :=
-  extend primeTable table_valid 204778727327 204778728773 204778728869 62 64 [2,5,2,3,2,67,2,11,2,3,2,5,2,2957,2,3,2,7,2,23,2,3,2,7411,2,365369,2,3,2,11,2,5,2,3,2,17,2,167,2,3,2,5,2,13,2,3,2,136093,2,0,2,3,2,19,2,241,2,3,2,7,2,5,2,3,2,23,2,4817,2,3,2,5,2,7,2,3,2,0,2,53,2,3,2,31,2,859,2,3,2,41,2,5,2,3,2,11] a204778728773 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778728773 204778728869 62 64 [2,5,2,3,2,67,2,11,2,3,2,5,2,2957,2,3,2,7,2,23,2,3,2,7411,2,365369,2,3,2,11,2,5,2,3,2,17,2,167,2,3,2,5,2,13,2,3,2,136093,2,0,2,3,2,19,2,241,2,3,2,7,2,5,2,3,2,23,2,4817,2,3,2,5,2,7,2,3,2,0,2,53,2,3,2,31,2,859,2,3,2,41,2,5,2,3,2,11] a204778728773
 
 theorem a204778728965 : Nat.primeCounting 204778728965=Nat.primeCounting 204778727327+68 :=
-  extend primeTable table_valid 204778727327 204778728869 204778728965 64 68 [2,0,2,3,2,5,2,17,2,3,2,443,2,83,2,3,2,0,2,7,2,3,2,827,2,5,2,3,2,35461,2,919,2,3,2,5,2,0,2,3,2,17,2,11,2,3,2,7,2,31,2,3,2,61,2,5,2,3,2,1451,2,7,2,3,2,5,2,297889,2,3,2,19,2,4093,2,3,2,13,2,29,2,3,2,0,2,5,2,3,2,7,2,199,2,3,2,5] a204778728869 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778728869 204778728965 64 68 [2,0,2,3,2,5,2,17,2,3,2,443,2,83,2,3,2,0,2,7,2,3,2,827,2,5,2,3,2,35461,2,919,2,3,2,5,2,0,2,3,2,17,2,11,2,3,2,7,2,31,2,3,2,61,2,5,2,3,2,1451,2,7,2,3,2,5,2,297889,2,3,2,19,2,4093,2,3,2,13,2,29,2,3,2,0,2,5,2,3,2,7,2,199,2,3,2,5] a204778728869
 
 theorem a204778729061 : Nat.primeCounting 204778729061=Nat.primeCounting 204778727327+72 :=
-  extend primeTable table_valid 204778727327 204778728965 204778729061 68 72 [2,283,2,3,2,0,2,7,2,3,2,23,2,11,2,3,2,467,2,5,2,3,2,43,2,37,2,3,2,5,2,1013,2,3,2,7,2,0,2,3,2,29,2,6029,2,3,2,17,2,5,2,3,2,0,2,71,2,3,2,5,2,41,2,3,2,0,2,359,2,3,2,73,2,9349,2,3,2,7,2,5,2,3,2,83,2,13,2,3,2,5,2,7,2,3,2,161561] a204778728965 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778728965 204778729061 68 72 [2,283,2,3,2,0,2,7,2,3,2,23,2,11,2,3,2,467,2,5,2,3,2,43,2,37,2,3,2,5,2,1013,2,3,2,7,2,0,2,3,2,29,2,6029,2,3,2,17,2,5,2,3,2,0,2,71,2,3,2,5,2,41,2,3,2,0,2,359,2,3,2,73,2,9349,2,3,2,7,2,5,2,3,2,83,2,13,2,3,2,5,2,7,2,3,2,161561] a204778728965
 
 theorem a204778729157 : Nat.primeCounting 204778729157=Nat.primeCounting 204778727327+74 :=
-  extend primeTable table_valid 204778727327 204778729061 204778729157 72 74 [2,1033,2,3,2,11,2,23,2,3,2,0,2,5,2,3,2,0,2,17,2,3,2,5,2,48119,2,3,2,6151,2,19,2,3,2,4481,2,7,2,3,2,13,2,5,2,3,2,41,2,11,2,3,2,5,2,877,2,3,2,613,2,29,2,3,2,7,2,13,2,3,2,11,2,5,2,3,2,37,2,7,2,3,2,5,2,357859,2,3,2,2311,2,227,2,3,2,271] a204778729061 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778729061 204778729157 72 74 [2,1033,2,3,2,11,2,23,2,3,2,0,2,5,2,3,2,0,2,17,2,3,2,5,2,48119,2,3,2,6151,2,19,2,3,2,4481,2,7,2,3,2,13,2,5,2,3,2,41,2,11,2,3,2,5,2,877,2,3,2,613,2,29,2,3,2,7,2,13,2,3,2,11,2,5,2,3,2,37,2,7,2,3,2,5,2,357859,2,3,2,2311,2,227,2,3,2,271] a204778729061
 
 theorem a204778729253 : Nat.primeCounting 204778729253=Nat.primeCounting 204778727327+77 :=
-  extend primeTable table_valid 204778727327 204778729157 204778729253 74 77 [2,113,2,3,2,71,2,5,2,3,2,7,2,53,2,3,2,5,2,11,2,3,2,13,2,7,2,3,2,118831,2,0,2,3,2,107,2,5,2,3,2,11,2,33713,2,3,2,5,2,13,2,3,2,7,2,37,2,3,2,17,2,1171,2,3,2,1667,2,5,2,3,2,31,2,2677,2,3,2,5,2,0,2,3,2,195161,2,11,2,3,2,43,2,0,2,3,2,7] a204778729157 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778729157 204778729253 74 77 [2,113,2,3,2,71,2,5,2,3,2,7,2,53,2,3,2,5,2,11,2,3,2,13,2,7,2,3,2,118831,2,0,2,3,2,107,2,5,2,3,2,11,2,33713,2,3,2,5,2,13,2,3,2,7,2,37,2,3,2,17,2,1171,2,3,2,1667,2,5,2,3,2,31,2,2677,2,3,2,5,2,0,2,3,2,195161,2,11,2,3,2,43,2,0,2,3,2,7] a204778729157
 
 theorem a204778729349 : Nat.primeCounting 204778729349=Nat.primeCounting 204778727327+80 :=
-  extend primeTable table_valid 204778727327 204778729253 204778729349 77 80 [2,5,2,3,2,13,2,251,2,3,2,5,2,7,2,3,2,101,2,41,2,3,2,53,2,338119,2,3,2,19,2,5,2,3,2,61,2,31,2,3,2,5,2,29,2,3,2,0,2,0,2,3,2,277,2,7,2,3,2,239,2,5,2,3,2,17,2,19,2,3,2,5,2,47,2,3,2,11,2,43,2,3,2,7,2,59,2,3,2,0,2,5,2,3,2,163] a204778729253 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778729253 204778729349 77 80 [2,5,2,3,2,13,2,251,2,3,2,5,2,7,2,3,2,101,2,41,2,3,2,53,2,338119,2,3,2,19,2,5,2,3,2,61,2,31,2,3,2,5,2,29,2,3,2,0,2,0,2,3,2,277,2,7,2,3,2,239,2,5,2,3,2,17,2,19,2,3,2,5,2,47,2,3,2,11,2,43,2,3,2,7,2,59,2,3,2,0,2,5,2,3,2,163] a204778729253
 
 theorem a204778729427 : Nat.primeCounting 204778729427=Nat.primeCounting 204778727327+83 :=
-  extend primeTable table_valid 204778727327 204778729349 204778729427 80 83 [2,7,2,3,2,5,2,0,2,3,2,37,2,13,2,3,2,0,2,157,2,3,2,269,2,5,2,3,2,7,2,83,2,3,2,5,2,17,2,3,2,23,2,7,2,3,2,11,2,601,2,3,2,433,2,5,2,3,2,3581,2,61,2,3,2,5,2,4157,2,3,2,7,2,1319,2,3,2,0] a204778729349 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 204778727327 204778729349 204778729427 80 83 [2,7,2,3,2,5,2,0,2,3,2,37,2,13,2,3,2,0,2,157,2,3,2,269,2,5,2,3,2,7,2,83,2,3,2,5,2,17,2,3,2,23,2,7,2,3,2,11,2,601,2,3,2,433,2,5,2,3,2,3581,2,61,2,3,2,5,2,4157,2,3,2,7,2,1319,2,3,2,0] a204778729349
 
 theorem a555157672397 : Nat.primeCounting 555157672397=Nat.primeCounting 555157672301+4 :=
-  extend primeTable table_valid 555157672301 555157672301 555157672397 0 4 [2,13,2,3,2,7,2,0,2,3,2,167,2,5,2,3,2,29,2,7,2,3,2,5,2,107,2,3,2,0,2,11,2,3,2,131,2,17,2,3,2,47,2,5,2,3,2,7,2,659,2,3,2,5,2,0,2,3,2,787,2,7,2,3,2,0,2,23,2,3,2,17,2,5,2,3,2,761,2,13,2,3,2,5,2,349,2,3,2,7,2,2593,2,3,2,19] a555157672301 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 555157672301 555157672301 555157672397 0 4 [2,13,2,3,2,7,2,0,2,3,2,167,2,5,2,3,2,29,2,7,2,3,2,5,2,107,2,3,2,0,2,11,2,3,2,131,2,17,2,3,2,47,2,5,2,3,2,7,2,659,2,3,2,5,2,0,2,3,2,787,2,7,2,3,2,0,2,23,2,3,2,17,2,5,2,3,2,761,2,13,2,3,2,5,2,349,2,3,2,7,2,2593,2,3,2,19] a555157672301
 
 theorem a555157672493 : Nat.primeCounting 555157672493=Nat.primeCounting 555157672301+10 :=
-  extend primeTable table_valid 555157672301 555157672397 555157672493 4 10 [2,11,2,3,2,31,2,5,2,3,2,263119,2,79,2,3,2,5,2,0,2,3,2,11,2,0,2,3,2,151,2,37,2,3,2,7,2,5,2,3,2,0,2,17,2,3,2,5,2,7,2,3,2,173,2,0,2,3,2,9551,2,13,2,3,2,0,2,5,2,3,2,179,2,277,2,3,2,5,2,0,2,3,2,98711,2,313331,2,3,2,11,2,7,2,3,2,29] a555157672397 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 555157672301 555157672397 555157672493 4 10 [2,11,2,3,2,31,2,5,2,3,2,263119,2,79,2,3,2,5,2,0,2,3,2,11,2,0,2,3,2,151,2,37,2,3,2,7,2,5,2,3,2,0,2,17,2,3,2,5,2,7,2,3,2,173,2,0,2,3,2,9551,2,13,2,3,2,0,2,5,2,3,2,179,2,277,2,3,2,5,2,0,2,3,2,98711,2,313331,2,3,2,11,2,7,2,3,2,29] a555157672397
 
 theorem a555157672589 : Nat.primeCounting 555157672589=Nat.primeCounting 555157672301+11 :=
-  extend primeTable table_valid 555157672301 555157672493 555157672589 10 11 [2,5,2,3,2,127979,2,577,2,3,2,5,2,23,2,3,2,13,2,89567,2,3,2,7,2,101,2,3,2,46439,2,5,2,3,2,997,2,7,2,3,2,5,2,13,2,3,2,107,2,17,2,3,2,0,2,19,2,3,2,11,2,5,2,3,2,7,2,197891,2,3,2,5,2,157,2,3,2,4561,2,7,2,3,2,17,2,71,2,3,2,8147,2,5,2,3,2,13] a555157672493 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 555157672301 555157672493 555157672589 10 11 [2,5,2,3,2,127979,2,577,2,3,2,5,2,23,2,3,2,13,2,89567,2,3,2,7,2,101,2,3,2,46439,2,5,2,3,2,997,2,7,2,3,2,5,2,13,2,3,2,107,2,17,2,3,2,0,2,19,2,3,2,11,2,5,2,3,2,7,2,197891,2,3,2,5,2,157,2,3,2,4561,2,7,2,3,2,17,2,71,2,3,2,8147,2,5,2,3,2,13] a555157672493
 
 theorem a555157672685 : Nat.primeCounting 555157672685=Nat.primeCounting 555157672301+15 :=
-  extend primeTable table_valid 555157672301 555157672589 555157672685 11 15 [2,647,2,3,2,5,2,11,2,3,2,7,2,64153,2,3,2,43,2,29,2,3,2,109,2,5,2,3,2,11,2,743,2,3,2,5,2,0,2,3,2,2837,2,61,2,3,2,0,2,127,2,3,2,7,2,5,2,3,2,139,2,31,2,3,2,5,2,7,2,3,2,59,2,11,2,3,2,13,2,0,2,3,2,0,2,5,2,3,2,17,2,41,2,3,2,5] a555157672589 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 555157672301 555157672589 555157672685 11 15 [2,647,2,3,2,5,2,11,2,3,2,7,2,64153,2,3,2,43,2,29,2,3,2,109,2,5,2,3,2,11,2,743,2,3,2,5,2,0,2,3,2,2837,2,61,2,3,2,0,2,127,2,3,2,7,2,5,2,3,2,139,2,31,2,3,2,5,2,7,2,3,2,59,2,11,2,3,2,13,2,0,2,3,2,0,2,5,2,3,2,17,2,41,2,3,2,5] a555157672589
 
 theorem a555157672717 : Nat.primeCounting 555157672717=Nat.primeCounting 555157672301+18 :=
-  extend primeTable table_valid 555157672301 555157672685 555157672717 15 18 [2,0,2,3,2,23,2,13,2,3,2,83,2,7,2,3,2,0,2,5,2,3,2,4159,2,1657,2,3,2,5,2,0] a555157672685 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 555157672301 555157672685 555157672717 15 18 [2,0,2,3,2,23,2,13,2,3,2,83,2,7,2,3,2,0,2,5,2,3,2,4159,2,1657,2,3,2,5,2,0] a555157672685
 
 theorem a555157672813 : Nat.primeCounting 555157672813=Nat.primeCounting 555157672301+21 :=
-  extend primeTable table_valid 555157672301 555157672717 555157672813 18 21 [2,3,2,71,2,0,2,3,2,7,2,11,2,3,2,599,2,5,2,3,2,19,2,7,2,3,2,5,2,17,2,3,2,11,2,71329,2,3,2,0,2,163,2,3,2,41,2,5,2,3,2,7,2,13,2,3,2,5,2,19,2,3,2,17,2,7,2,3,2,17707,2,239,2,3,2,0,2,5,2,3,2,37,2,2293,2,3,2,5,2,251,2,3,2,7,2,47] a555157672717 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 555157672301 555157672717 555157672813 18 21 [2,3,2,71,2,0,2,3,2,7,2,11,2,3,2,599,2,5,2,3,2,19,2,7,2,3,2,5,2,17,2,3,2,11,2,71329,2,3,2,0,2,163,2,3,2,41,2,5,2,3,2,7,2,13,2,3,2,5,2,19,2,3,2,17,2,7,2,3,2,17707,2,239,2,3,2,0,2,5,2,3,2,37,2,2293,2,3,2,5,2,251,2,3,2,7,2,47] a555157672717
 
 theorem a555157672909 : Nat.primeCounting 555157672909=Nat.primeCounting 555157672301+23 :=
-  extend primeTable table_valid 555157672301 555157672813 555157672909 21 23 [2,3,2,11,2,137,2,3,2,13,2,5,2,3,2,23,2,109,2,3,2,5,2,31,2,3,2,29,2,0,2,3,2,79979,2,13,2,3,2,7,2,5,2,3,2,257,2,11,2,3,2,5,2,7,2,3,2,1213,2,37,2,3,2,61,2,823,2,3,2,11,2,5,2,3,2,907,2,19,2,3,2,5,2,59,2,3,2,13,2,0,2,3,2,47,2,7] a555157672813 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 555157672301 555157672813 555157672909 21 23 [2,3,2,11,2,137,2,3,2,13,2,5,2,3,2,23,2,109,2,3,2,5,2,31,2,3,2,29,2,0,2,3,2,79979,2,13,2,3,2,7,2,5,2,3,2,257,2,11,2,3,2,5,2,7,2,3,2,1213,2,37,2,3,2,61,2,823,2,3,2,11,2,5,2,3,2,907,2,19,2,3,2,5,2,59,2,3,2,13,2,0,2,3,2,47,2,7] a555157672813
 
 theorem a555157673003 : Nat.primeCounting 555157673003=Nat.primeCounting 555157672301+26 :=
-  extend primeTable table_valid 555157672301 555157672909 555157673003 23 26 [2,3,2,18233,2,5,2,3,2,461,2,23,2,3,2,5,2,11,2,3,2,70237,2,641,2,3,2,7,2,67,2,3,2,0,2,5,2,3,2,11,2,7,2,3,2,5,2,29,2,3,2,31,2,97,2,3,2,19,2,107,2,3,2,18379,2,5,2,3,2,7,2,167,2,3,2,5,2,83591,2,3,2,541,2,7,2,3,2,0,2,61,2,3,2,0] a555157672909 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 555157672301 555157672909 555157673003 23 26 [2,3,2,18233,2,5,2,3,2,461,2,23,2,3,2,5,2,11,2,3,2,70237,2,641,2,3,2,7,2,67,2,3,2,0,2,5,2,3,2,11,2,7,2,3,2,5,2,29,2,3,2,31,2,97,2,3,2,19,2,107,2,3,2,18379,2,5,2,3,2,7,2,167,2,3,2,5,2,83591,2,3,2,541,2,7,2,3,2,0,2,61,2,3,2,0] a555157672909
 
 theorem a555157673099 : Nat.primeCounting 555157673099=Nat.primeCounting 555157672301+30 :=
-  extend primeTable table_valid 555157672301 555157673003 555157673099 26 30 [2,5,2,3,2,41,2,193,2,3,2,5,2,648133,2,3,2,7,2,31,2,3,2,149,2,83,2,3,2,0,2,5,2,3,2,64601,2,0,2,3,2,5,2,727,2,3,2,263,2,17,2,3,2,13,2,11,2,3,2,7,2,5,2,3,2,0,2,390739,2,3,2,5,2,7,2,3,2,11,2,13,2,3,2,17,2,256579,2,3,2,137,2,5,2,3,2,0] a555157673003 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 555157672301 555157673003 555157673099 26 30 [2,5,2,3,2,41,2,193,2,3,2,5,2,648133,2,3,2,7,2,31,2,3,2,149,2,83,2,3,2,0,2,5,2,3,2,64601,2,0,2,3,2,5,2,727,2,3,2,263,2,17,2,3,2,13,2,11,2,3,2,7,2,5,2,3,2,0,2,390739,2,3,2,5,2,7,2,3,2,11,2,13,2,3,2,17,2,256579,2,3,2,137,2,5,2,3,2,0] a555157673003
 
 theorem a555157673159 : Nat.primeCounting 555157673159=Nat.primeCounting 555157672301+34 :=
-  extend primeTable table_valid 555157672301 555157673099 555157673159 30 34 [2,11821,2,3,2,5,2,1319,2,3,2,661,2,0,2,3,2,542873,2,7,2,3,2,43,2,5,2,3,2,373,2,29,2,3,2,5,2,0,2,3,2,0,2,173,2,3,2,7,2,199,2,3,2,283,2,5,2,3,2,0] a555157673099 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 555157672301 555157673099 555157673159 30 34 [2,11821,2,3,2,5,2,1319,2,3,2,661,2,0,2,3,2,542873,2,7,2,3,2,43,2,5,2,3,2,373,2,29,2,3,2,5,2,0,2,3,2,0,2,173,2,3,2,7,2,199,2,3,2,283,2,5,2,3,2,0] a555157673099
 
 theorem a555157673237 : Nat.primeCounting 555157673237=Nat.primeCounting 555157672301+36 :=
-  extend primeTable table_valid 555157672301 555157673159 555157673237 34 36 [2,7,2,3,2,5,2,457,2,3,2,1021,2,41,2,3,2,643,2,46073,2,3,2,107,2,5,2,3,2,7,2,11,2,3,2,5,2,23,2,3,2,79,2,7,2,3,2,67,2,31,2,3,2,11,2,5,2,3,2,113,2,1453,2,3,2,5,2,0,2,3,2,7,2,19,2,3,2,0] a555157673159 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 555157672301 555157673159 555157673237 34 36 [2,7,2,3,2,5,2,457,2,3,2,1021,2,41,2,3,2,643,2,46073,2,3,2,107,2,5,2,3,2,7,2,11,2,3,2,5,2,23,2,3,2,79,2,7,2,3,2,67,2,31,2,3,2,11,2,5,2,3,2,113,2,1453,2,3,2,5,2,0,2,3,2,7,2,19,2,3,2,0] a555157673159
 
 theorem a555157673263 : Nat.primeCounting 555157673263=Nat.primeCounting 555157672301+37 :=
-  extend primeTable table_valid 555157672301 555157673237 555157673263 36 37 [2,13,2,3,2,23,2,5,2,3,2,2549,2,59,2,3,2,5,2,11,2,3,2,3659,2,0] a555157673237 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 555157672301 555157673237 555157673263 36 37 [2,13,2,3,2,23,2,5,2,3,2,2549,2,59,2,3,2,5,2,11,2,3,2,3659,2,0] a555157673237
 
 theorem a11092009835179 : Nat.primeCounting 11092009835179=Nat.primeCounting 11092009835083+4 :=
-  extend primeTable table_valid 11092009835083 11092009835083 11092009835179 0 4 [2,3,2,67391,2,37,2,3,2,11,2,5,2,3,2,19,2,13,2,3,2,5,2,17,2,3,2,73,2,127,2,3,2,23,2,0,2,3,2,7,2,5,2,3,2,97,2,0,2,3,2,5,2,7,2,3,2,17,2,137,2,3,2,0,2,3793,2,3,2,13,2,5,2,3,2,11,2,53,2,3,2,5,2,5737,2,3,2,43,2,47,2,3,2,0,2,7] a11092009835083 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009835083 11092009835179 0 4 [2,3,2,67391,2,37,2,3,2,11,2,5,2,3,2,19,2,13,2,3,2,5,2,17,2,3,2,73,2,127,2,3,2,23,2,0,2,3,2,7,2,5,2,3,2,97,2,0,2,3,2,5,2,7,2,3,2,17,2,137,2,3,2,0,2,3793,2,3,2,13,2,5,2,3,2,11,2,53,2,3,2,5,2,5737,2,3,2,43,2,47,2,3,2,0,2,7] a11092009835083
 
 theorem a11092009835275 : Nat.primeCounting 11092009835275=Nat.primeCounting 11092009835083+8 :=
-  extend primeTable table_valid 11092009835083 11092009835179 11092009835275 4 8 [2,3,2,827,2,5,2,3,2,109,2,0,2,3,2,5,2,3037,2,3,2,811199,2,11,2,3,2,7,2,17,2,3,2,19,2,5,2,3,2,0,2,7,2,3,2,5,2,61,2,3,2,13,2,0,2,3,2,37,2,313,2,3,2,17,2,5,2,3,2,7,2,19,2,3,2,5,2,13,2,3,2,0,2,7,2,3,2,47,2,11,2,3,2,8069,2,5] a11092009835179 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009835179 11092009835275 4 8 [2,3,2,827,2,5,2,3,2,109,2,0,2,3,2,5,2,3037,2,3,2,811199,2,11,2,3,2,7,2,17,2,3,2,19,2,5,2,3,2,0,2,7,2,3,2,5,2,61,2,3,2,13,2,0,2,3,2,37,2,313,2,3,2,17,2,5,2,3,2,7,2,19,2,3,2,5,2,13,2,3,2,0,2,7,2,3,2,47,2,11,2,3,2,8069,2,5] a11092009835179
 
 theorem a11092009835371 : Nat.primeCounting 11092009835371=Nat.primeCounting 11092009835083+12 :=
-  extend primeTable table_valid 11092009835083 11092009835275 11092009835371 8 12 [2,3,2,4289,2,0,2,3,2,5,2,887759,2,3,2,7,2,191,2,3,2,1061,2,0,2,3,2,887,2,5,2,3,2,13,2,17,2,3,2,5,2,0,2,3,2,149,2,97,2,3,2,19,2,8501,2,3,2,7,2,5,2,3,2,1291,2,218761,2,3,2,5,2,7,2,3,2,139,2,1187,2,3,2,11,2,29,2,3,2,0,2,5,2,3,2,71,2,3671] a11092009835275 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009835275 11092009835371 8 12 [2,3,2,4289,2,0,2,3,2,5,2,887759,2,3,2,7,2,191,2,3,2,1061,2,0,2,3,2,887,2,5,2,3,2,13,2,17,2,3,2,5,2,0,2,3,2,149,2,97,2,3,2,19,2,8501,2,3,2,7,2,5,2,3,2,1291,2,218761,2,3,2,5,2,7,2,3,2,139,2,1187,2,3,2,11,2,29,2,3,2,0,2,5,2,3,2,71,2,3671] a11092009835275
 
 theorem a11092009835467 : Nat.primeCounting 11092009835467=Nat.primeCounting 11092009835083+16 :=
-  extend primeTable table_valid 11092009835083 11092009835371 11092009835467 12 16 [2,3,2,5,2,89,2,3,2,58573,2,0,2,3,2,13,2,7,2,3,2,23,2,5,2,3,2,673,2,11,2,3,2,5,2,109,2,3,2,0,2,13,2,3,2,7,2,947,2,3,2,11,2,5,2,3,2,43,2,7,2,3,2,5,2,223,2,3,2,19,2,0,2,3,2,17,2,1058677,2,3,2,0,2,5,2,3,2,7,2,7829,2,3,2,5,2,11] a11092009835371 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009835371 11092009835467 12 16 [2,3,2,5,2,89,2,3,2,58573,2,0,2,3,2,13,2,7,2,3,2,23,2,5,2,3,2,673,2,11,2,3,2,5,2,109,2,3,2,0,2,13,2,3,2,7,2,947,2,3,2,11,2,5,2,3,2,43,2,7,2,3,2,5,2,223,2,3,2,19,2,0,2,3,2,17,2,1058677,2,3,2,0,2,5,2,3,2,7,2,7829,2,3,2,5,2,11] a11092009835371
 
 theorem a11092009835563 : Nat.primeCounting 11092009835563=Nat.primeCounting 11092009835083+19 :=
-  extend primeTable table_valid 11092009835083 11092009835467 11092009835563 16 19 [2,3,2,61,2,7,2,3,2,59,2,19,2,3,2,7333,2,5,2,3,2,11,2,13,2,3,2,5,2,31,2,3,2,7,2,726469,2,3,2,29927,2,23279,2,3,2,0,2,5,2,3,2,0,2,194899,2,3,2,5,2,0,2,3,2,23,2,11,2,3,2,41,2,277,2,3,2,7,2,5,2,3,2,17,2,7621,2,3,2,5,2,7,2,3,2,107,2,151121] a11092009835467 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009835467 11092009835563 16 19 [2,3,2,61,2,7,2,3,2,59,2,19,2,3,2,7333,2,5,2,3,2,11,2,13,2,3,2,5,2,31,2,3,2,7,2,726469,2,3,2,29927,2,23279,2,3,2,0,2,5,2,3,2,0,2,194899,2,3,2,5,2,0,2,3,2,23,2,11,2,3,2,41,2,277,2,3,2,7,2,5,2,3,2,17,2,7621,2,3,2,5,2,7,2,3,2,107,2,151121] a11092009835467
 
 theorem a11092009835659 : Nat.primeCounting 11092009835659=Nat.primeCounting 11092009835083+23 :=
-  extend primeTable table_valid 11092009835083 11092009835563 11092009835659 19 23 [2,3,2,0,2,13,2,3,2,14621,2,5,2,3,2,0,2,911,2,3,2,5,2,563,2,3,2,29,2,19,2,3,2,1553,2,7,2,3,2,0,2,5,2,3,2,46687,2,0,2,3,2,5,2,17,2,3,2,11,2,23,2,3,2,7,2,139,2,3,2,20233,2,5,2,3,2,485063,2,7,2,3,2,5,2,13,2,3,2,17,2,71,2,3,2,643,2,1721] a11092009835563 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009835563 11092009835659 19 23 [2,3,2,0,2,13,2,3,2,14621,2,5,2,3,2,0,2,911,2,3,2,5,2,563,2,3,2,29,2,19,2,3,2,1553,2,7,2,3,2,0,2,5,2,3,2,46687,2,0,2,3,2,5,2,17,2,3,2,11,2,23,2,3,2,7,2,139,2,3,2,20233,2,5,2,3,2,485063,2,7,2,3,2,5,2,13,2,3,2,17,2,71,2,3,2,643,2,1721] a11092009835563
 
 theorem a11092009835755 : Nat.primeCounting 11092009835755=Nat.primeCounting 11092009835083+27 :=
-  extend primeTable table_valid 11092009835083 11092009835659 11092009835755 23 27 [2,3,2,67453,2,5,2,3,2,7,2,0,2,3,2,5,2,83,2,3,2,37,2,7,2,3,2,11,2,0,2,3,2,0,2,5,2,3,2,13,2,41,2,3,2,5,2,19,2,3,2,7,2,59,2,3,2,131,2,17,2,3,2,0,2,5,2,3,2,193,2,11,2,3,2,5,2,47,2,3,2,661,2,103,2,3,2,23567,2,577,2,3,2,7,2,5] a11092009835659 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009835659 11092009835755 23 27 [2,3,2,67453,2,5,2,3,2,7,2,0,2,3,2,5,2,83,2,3,2,37,2,7,2,3,2,11,2,0,2,3,2,0,2,5,2,3,2,13,2,41,2,3,2,5,2,19,2,3,2,7,2,59,2,3,2,131,2,17,2,3,2,0,2,5,2,3,2,193,2,11,2,3,2,5,2,47,2,3,2,661,2,103,2,3,2,23567,2,577,2,3,2,7,2,5] a11092009835659
 
 theorem a11092009835779 : Nat.primeCounting 11092009835779=Nat.primeCounting 11092009835083+30 :=
-  extend primeTable table_valid 11092009835083 11092009835755 11092009835779 27 30 [2,3,2,0,2,23,2,3,2,5,2,7,2,3,2,0,2,43,2,3,2,13,2,0] a11092009835755 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009835755 11092009835779 27 30 [2,3,2,0,2,23,2,3,2,5,2,7,2,3,2,0,2,43,2,3,2,13,2,0] a11092009835755
 
 theorem a11092009835875 : Nat.primeCounting 11092009835875=Nat.primeCounting 11092009835083+33 :=
-  extend primeTable table_valid 11092009835083 11092009835779 11092009835875 30 33 [2,3,2,19,2,5,2,3,2,157,2,11003,2,3,2,5,2,11,2,3,2,0,2,13,2,3,2,23,2,7,2,3,2,114319,2,5,2,3,2,11,2,17,2,3,2,5,2,0,2,3,2,47,2,641,2,3,2,7,2,0,2,3,2,83,2,5,2,3,2,6221,2,7,2,3,2,5,2,1019,2,3,2,3727,2,11,2,3,2,9587,2,31,2,3,2,851131,2,5] a11092009835779 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009835779 11092009835875 30 33 [2,3,2,19,2,5,2,3,2,157,2,11003,2,3,2,5,2,11,2,3,2,0,2,13,2,3,2,23,2,7,2,3,2,114319,2,5,2,3,2,11,2,17,2,3,2,5,2,0,2,3,2,47,2,641,2,3,2,7,2,0,2,3,2,83,2,5,2,3,2,6221,2,7,2,3,2,5,2,1019,2,3,2,3727,2,11,2,3,2,9587,2,31,2,3,2,851131,2,5] a11092009835779
 
 theorem a11092009835971 : Nat.primeCounting 11092009835971=Nat.primeCounting 11092009835083+35 :=
-  extend primeTable table_valid 11092009835083 11092009835875 11092009835971 33 35 [2,3,2,7,2,13,2,3,2,5,2,10111,2,3,2,431,2,7,2,3,2,19,2,23,2,3,2,37,2,5,2,3,2,2897,2,89,2,3,2,5,2,149,2,3,2,7,2,17,2,3,2,113,2,11,2,3,2,13,2,5,2,3,2,29,2,0,2,3,2,5,2,41,2,3,2,11,2,2503,2,3,2,17,2,13,2,3,2,7,2,5,2,3,2,5953,2,0] a11092009835875 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009835875 11092009835971 33 35 [2,3,2,7,2,13,2,3,2,5,2,10111,2,3,2,431,2,7,2,3,2,19,2,23,2,3,2,37,2,5,2,3,2,2897,2,89,2,3,2,5,2,149,2,3,2,7,2,17,2,3,2,113,2,11,2,3,2,13,2,5,2,3,2,29,2,0,2,3,2,5,2,41,2,3,2,11,2,2503,2,3,2,17,2,13,2,3,2,7,2,5,2,3,2,5953,2,0] a11092009835875
 
 theorem a11092009836067 : Nat.primeCounting 11092009836067=Nat.primeCounting 11092009835083+41 :=
-  extend primeTable table_valid 11092009835083 11092009835971 11092009836067 35 41 [2,3,2,5,2,7,2,3,2,0,2,0,2,3,2,73,2,107,2,3,2,31,2,5,2,3,2,3327773,2,1367,2,3,2,5,2,0,2,3,2,13,2,977,2,3,2,11,2,7,2,3,2,919,2,5,2,3,2,41,2,43,2,3,2,5,2,13,2,3,2,0,2,0,2,3,2,7,2,19,2,3,2,0,2,5,2,3,2,17,2,7,2,3,2,5,2,59] a11092009835971 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009835971 11092009836067 35 41 [2,3,2,5,2,7,2,3,2,0,2,0,2,3,2,73,2,107,2,3,2,31,2,5,2,3,2,3327773,2,1367,2,3,2,5,2,0,2,3,2,13,2,977,2,3,2,11,2,7,2,3,2,919,2,5,2,3,2,41,2,43,2,3,2,5,2,13,2,3,2,0,2,0,2,3,2,7,2,19,2,3,2,0,2,5,2,3,2,17,2,7,2,3,2,5,2,59] a11092009835971
 
 theorem a11092009836163 : Nat.primeCounting 11092009836163=Nat.primeCounting 11092009835083+46 :=
-  extend primeTable table_valid 11092009835083 11092009836067 11092009836163 41 46 [2,3,2,67,2,2687,2,3,2,65183,2,71,2,3,2,11,2,5,2,3,2,7,2,0,2,3,2,5,2,0,2,3,2,0,2,7,2,3,2,523,2,57173,2,3,2,29,2,5,2,3,2,181,2,79,2,3,2,5,2,11,2,3,2,7,2,73,2,3,2,163,2,833057,2,3,2,6113,2,5,2,3,2,11,2,0,2,3,2,5,2,0,2,3,2,17,2,19] a11092009836067 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009836067 11092009836163 41 46 [2,3,2,67,2,2687,2,3,2,65183,2,71,2,3,2,11,2,5,2,3,2,7,2,0,2,3,2,5,2,0,2,3,2,0,2,7,2,3,2,523,2,57173,2,3,2,29,2,5,2,3,2,181,2,79,2,3,2,5,2,11,2,3,2,7,2,73,2,3,2,163,2,833057,2,3,2,6113,2,5,2,3,2,11,2,0,2,3,2,5,2,0,2,3,2,17,2,19] a11092009836067
 
 theorem a11092009836259 : Nat.primeCounting 11092009836259=Nat.primeCounting 11092009835083+51 :=
-  extend primeTable table_valid 11092009835083 11092009836163 11092009836259 46 51 [2,3,2,13,2,0,2,3,2,7,2,5,2,3,2,31,2,92761,2,3,2,5,2,7,2,3,2,0,2,11,2,3,2,62929,2,37,2,3,2,43,2,5,2,3,2,263,2,0,2,3,2,5,2,1129,2,3,2,23,2,3307307,2,3,2,0,2,7,2,3,2,151,2,5,2,3,2,19,2,31,2,3,2,5,2,0,2,3,2,55823,2,281,2,3,2,7,2,11] a11092009836163 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009836163 11092009836259 46 51 [2,3,2,13,2,0,2,3,2,7,2,5,2,3,2,31,2,92761,2,3,2,5,2,7,2,3,2,0,2,11,2,3,2,62929,2,37,2,3,2,43,2,5,2,3,2,263,2,0,2,3,2,5,2,1129,2,3,2,23,2,3307307,2,3,2,0,2,7,2,3,2,151,2,5,2,3,2,19,2,31,2,3,2,5,2,0,2,3,2,55823,2,281,2,3,2,7,2,11] a11092009836163
 
 theorem a11092009836355 : Nat.primeCounting 11092009836355=Nat.primeCounting 11092009835083+53 :=
-  extend primeTable table_valid 11092009835083 11092009836259 11092009836355 51 53 [2,3,2,17,2,5,2,3,2,1213,2,7,2,3,2,5,2,19,2,3,2,11,2,239,2,3,2,29,2,43,2,3,2,97,2,5,2,3,2,7,2,47,2,3,2,5,2,1931,2,3,2,1249,2,7,2,3,2,0,2,317,2,3,2,13,2,5,2,3,2,223,2,17,2,3,2,5,2,291349,2,3,2,7,2,0,2,3,2,11,2,13,2,3,2,19,2,5] a11092009836259 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009836259 11092009836355 51 53 [2,3,2,17,2,5,2,3,2,1213,2,7,2,3,2,5,2,19,2,3,2,11,2,239,2,3,2,29,2,43,2,3,2,97,2,5,2,3,2,7,2,47,2,3,2,5,2,1931,2,3,2,1249,2,7,2,3,2,0,2,317,2,3,2,13,2,5,2,3,2,223,2,17,2,3,2,5,2,291349,2,3,2,7,2,0,2,3,2,11,2,13,2,3,2,19,2,5] a11092009836259
 
 theorem a11092009836451 : Nat.primeCounting 11092009836451=Nat.primeCounting 11092009835083+58 :=
-  extend primeTable table_valid 11092009835083 11092009836355 11092009836451 53 58 [2,3,2,23,2,103,2,3,2,5,2,211,2,3,2,0,2,24923,2,3,2,0,2,113,2,3,2,7,2,5,2,3,2,0,2,11,2,3,2,5,2,7,2,3,2,13,2,29,2,3,2,109363,2,0,2,3,2,11,2,5,2,3,2,607,2,37,2,3,2,5,2,13,2,3,2,0,2,17,2,3,2,79,2,7,2,3,2,344807,2,5,2,3,2,749843,2,23] a11092009836355 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009836355 11092009836451 53 58 [2,3,2,23,2,103,2,3,2,5,2,211,2,3,2,0,2,24923,2,3,2,0,2,113,2,3,2,7,2,5,2,3,2,0,2,11,2,3,2,5,2,7,2,3,2,13,2,29,2,3,2,109363,2,0,2,3,2,11,2,5,2,3,2,607,2,37,2,3,2,5,2,13,2,3,2,0,2,17,2,3,2,79,2,7,2,3,2,344807,2,5,2,3,2,749843,2,23] a11092009836355
 
 theorem a11092009836547 : Nat.primeCounting 11092009836547=Nat.primeCounting 11092009835083+60 :=
-  extend primeTable table_valid 11092009835083 11092009836451 11092009836547 58 60 [2,3,2,5,2,11,2,3,2,29,2,139,2,3,2,7,2,101,2,3,2,67,2,5,2,3,2,11,2,7,2,3,2,5,2,97,2,3,2,313,2,9479,2,3,2,23,2,251,2,3,2,131,2,5,2,3,2,7,2,787,2,3,2,5,2,3313,2,3,2,41,2,7,2,3,2,0,2,404941,2,3,2,229,2,5,2,3,2,53,2,0,2,3,2,5,2,43] a11092009836451 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009836451 11092009836547 58 60 [2,3,2,5,2,11,2,3,2,29,2,139,2,3,2,7,2,101,2,3,2,67,2,5,2,3,2,11,2,7,2,3,2,5,2,97,2,3,2,313,2,9479,2,3,2,23,2,251,2,3,2,131,2,5,2,3,2,7,2,787,2,3,2,5,2,3313,2,3,2,41,2,7,2,3,2,0,2,404941,2,3,2,229,2,5,2,3,2,53,2,0,2,3,2,5,2,43] a11092009836451
 
 theorem a11092009836643 : Nat.primeCounting 11092009836643=Nat.primeCounting 11092009835083+61 :=
-  extend primeTable table_valid 11092009835083 11092009836547 11092009836643 60 61 [2,3,2,7,2,467,2,3,2,13,2,10099,2,3,2,463,2,5,2,3,2,17,2,73,2,3,2,5,2,29,2,3,2,19,2,13,2,3,2,290183,2,11,2,3,2,7,2,5,2,3,2,353,2,4481,2,3,2,5,2,7,2,3,2,11,2,31,2,3,2,311153,2,19,2,3,2,89,2,5,2,3,2,743,2,107,2,3,2,5,2,17,2,3,2,0,2,37] a11092009836547 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009836547 11092009836643 60 61 [2,3,2,7,2,467,2,3,2,13,2,10099,2,3,2,463,2,5,2,3,2,17,2,73,2,3,2,5,2,29,2,3,2,19,2,13,2,3,2,290183,2,11,2,3,2,7,2,5,2,3,2,353,2,4481,2,3,2,5,2,7,2,3,2,11,2,31,2,3,2,311153,2,19,2,3,2,89,2,5,2,3,2,743,2,107,2,3,2,5,2,17,2,3,2,0,2,37] a11092009836547
 
 theorem a11092009836739 : Nat.primeCounting 11092009836739=Nat.primeCounting 11092009835083+65 :=
-  extend primeTable table_valid 11092009835083 11092009836643 11092009836739 61 65 [2,3,2,71,2,7,2,3,2,2089,2,5,2,3,2,269,2,13,2,3,2,5,2,0,2,3,2,17,2,83,2,3,2,7,2,0,2,3,2,1009,2,5,2,3,2,0,2,7,2,3,2,5,2,443567,2,3,2,233267,2,0,2,3,2,307,2,1667,2,3,2,13,2,5,2,3,2,7,2,11,2,3,2,5,2,23,2,3,2,157,2,7,2,3,2,31,2,13] a11092009836643 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009836643 11092009836739 61 65 [2,3,2,71,2,7,2,3,2,2089,2,5,2,3,2,269,2,13,2,3,2,5,2,0,2,3,2,17,2,83,2,3,2,7,2,0,2,3,2,1009,2,5,2,3,2,0,2,7,2,3,2,5,2,443567,2,3,2,233267,2,0,2,3,2,307,2,1667,2,3,2,13,2,5,2,3,2,7,2,11,2,3,2,5,2,23,2,3,2,157,2,7,2,3,2,31,2,13] a11092009836643
 
 theorem a11092009836835 : Nat.primeCounting 11092009836835=Nat.primeCounting 11092009835083+69 :=
-  extend primeTable table_valid 11092009835083 11092009836739 11092009836835 65 69 [2,3,2,11,2,5,2,3,2,0,2,29,2,3,2,5,2,25169,2,3,2,7,2,2129,2,3,2,41,2,0,2,3,2,17,2,5,2,3,2,179,2,97157,2,3,2,5,2,11,2,3,2,13,2,0,2,3,2,1399,2,31,2,3,2,7,2,5,2,3,2,11,2,149,2,3,2,5,2,7,2,3,2,191,2,17909,2,3,2,0,2,213449,2,3,2,2777,2,5] a11092009836739 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009836739 11092009836835 65 69 [2,3,2,11,2,5,2,3,2,0,2,29,2,3,2,5,2,25169,2,3,2,7,2,2129,2,3,2,41,2,0,2,3,2,17,2,5,2,3,2,179,2,97157,2,3,2,5,2,11,2,3,2,13,2,0,2,3,2,1399,2,31,2,3,2,7,2,5,2,3,2,11,2,149,2,3,2,5,2,7,2,3,2,191,2,17909,2,3,2,0,2,213449,2,3,2,2777,2,5] a11092009836739
 
 theorem a11092009836931 : Nat.primeCounting 11092009836931=Nat.primeCounting 11092009835083+72 :=
-  extend primeTable table_valid 11092009835083 11092009836835 11092009836931 69 72 [2,3,2,83,2,17,2,3,2,5,2,19,2,3,2,18047,2,11,2,3,2,53,2,7,2,3,2,73,2,5,2,3,2,13,2,3463,2,3,2,5,2,1913,2,3,2,173,2,0,2,3,2,7,2,233,2,3,2,59,2,5,2,3,2,0,2,7,2,3,2,5,2,349,2,3,2,23,2,1723,2,3,2,0,2,11,2,3,2,19,2,5,2,3,2,7,2,41] a11092009836835 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009836835 11092009836931 69 72 [2,3,2,83,2,17,2,3,2,5,2,19,2,3,2,18047,2,11,2,3,2,53,2,7,2,3,2,73,2,5,2,3,2,13,2,3463,2,3,2,5,2,1913,2,3,2,173,2,0,2,3,2,7,2,233,2,3,2,59,2,5,2,3,2,0,2,7,2,3,2,5,2,349,2,3,2,23,2,1723,2,3,2,0,2,11,2,3,2,19,2,5,2,3,2,7,2,41] a11092009836835
 
 theorem a11092009837027 : Nat.primeCounting 11092009837027=Nat.primeCounting 11092009835083+74 :=
-  extend primeTable table_valid 11092009835083 11092009836931 11092009837027 72 74 [2,3,2,5,2,0,2,3,2,11,2,7,2,3,2,13,2,2191723,2,3,2,317,2,5,2,3,2,47,2,19,2,3,2,5,2,10103,2,3,2,7,2,13,2,3,2,17,2,89,2,3,2,29,2,5,2,3,2,710023,2,229,2,3,2,5,2,6719,2,3,2,251,2,23,2,3,2,11,2,67,2,3,2,7,2,5,2,3,2,139,2,0,2,3,2,5,2,7] a11092009836931 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009836931 11092009837027 72 74 [2,3,2,5,2,0,2,3,2,11,2,7,2,3,2,13,2,2191723,2,3,2,317,2,5,2,3,2,47,2,19,2,3,2,5,2,10103,2,3,2,7,2,13,2,3,2,17,2,89,2,3,2,29,2,5,2,3,2,710023,2,229,2,3,2,5,2,6719,2,3,2,251,2,23,2,3,2,11,2,67,2,3,2,7,2,5,2,3,2,139,2,0,2,3,2,5,2,7] a11092009836931
 
 theorem a11092009837123 : Nat.primeCounting 11092009837123=Nat.primeCounting 11092009835083+80 :=
-  extend primeTable table_valid 11092009835083 11092009837027 11092009837123 74 80 [2,3,2,0,2,4177,2,3,2,19,2,683,2,3,2,0,2,5,2,3,2,23,2,11,2,3,2,5,2,61,2,3,2,137,2,43,2,3,2,0,2,7,2,3,2,11,2,5,2,3,2,17,2,0,2,3,2,5,2,37,2,3,2,0,2,0,2,3,2,7,2,29,2,3,2,13,2,5,2,3,2,31,2,7,2,3,2,5,2,11,2,3,2,13417,2,4969] a11092009837027 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009837027 11092009837123 74 80 [2,3,2,0,2,4177,2,3,2,19,2,683,2,3,2,0,2,5,2,3,2,23,2,11,2,3,2,5,2,61,2,3,2,137,2,43,2,3,2,0,2,7,2,3,2,11,2,5,2,3,2,17,2,0,2,3,2,5,2,37,2,3,2,0,2,0,2,3,2,7,2,29,2,3,2,13,2,5,2,3,2,31,2,7,2,3,2,5,2,11,2,3,2,13417,2,4969] a11092009837027
 
 theorem a11092009837219 : Nat.primeCounting 11092009837219=Nat.primeCounting 11092009835083+84 :=
-  extend primeTable table_valid 11092009835083 11092009837123 11092009837219 80 84 [2,3,2,0,2,13,2,3,2,11587,2,5,2,3,2,7,2,23,2,3,2,5,2,17,2,3,2,19,2,7,2,3,2,29,2,6571,2,3,2,419,2,5,2,3,2,0,2,31,2,3,2,5,2,41,2,3,2,7,2,11,2,3,2,23,2,19,2,3,2,227,2,5,2,3,2,60647,2,277,2,3,2,5,2,13,2,3,2,197,2,0,2,3,2,1420999,2,0] a11092009837123 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009837123 11092009837219 80 84 [2,3,2,0,2,13,2,3,2,11587,2,5,2,3,2,7,2,23,2,3,2,5,2,17,2,3,2,19,2,7,2,3,2,29,2,6571,2,3,2,419,2,5,2,3,2,0,2,31,2,3,2,5,2,41,2,3,2,7,2,11,2,3,2,23,2,19,2,3,2,227,2,5,2,3,2,60647,2,277,2,3,2,5,2,13,2,3,2,197,2,0,2,3,2,1420999,2,0] a11092009837123
 
 theorem a11092009837229 : Nat.primeCounting 11092009837229=Nat.primeCounting 11092009835083+85 :=
-  extend primeTable table_valid 11092009835083 11092009837219 11092009837229 84 85 [2,3,2,7,2,5,2,3,2,0] a11092009837219 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009837219 11092009837229 84 85 [2,3,2,7,2,5,2,3,2,0] a11092009837219
 
 theorem a11092009837325 : Nat.primeCounting 11092009837325=Nat.primeCounting 11092009835083+88 :=
-  extend primeTable table_valid 11092009835083 11092009837229 11092009837325 85 88 [2,205603,2,3,2,5,2,7,2,3,2,47,2,0,2,3,2,59,2,11,2,3,2,19739,2,5,2,3,2,13,2,263,2,3,2,5,2,0,2,3,2,11,2,29,2,3,2,67,2,7,2,3,2,17,2,5,2,3,2,131,2,0,2,3,2,5,2,139,2,3,2,61,2,19,2,3,2,7,2,37,2,3,2,947,2,5,2,3,2,839,2,7,2,3,2,5] a11092009837229 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009837229 11092009837325 85 88 [2,205603,2,3,2,5,2,7,2,3,2,47,2,0,2,3,2,59,2,11,2,3,2,19739,2,5,2,3,2,13,2,263,2,3,2,5,2,0,2,3,2,11,2,29,2,3,2,67,2,7,2,3,2,17,2,5,2,3,2,131,2,0,2,3,2,5,2,139,2,3,2,61,2,19,2,3,2,7,2,37,2,3,2,947,2,5,2,3,2,839,2,7,2,3,2,5] a11092009837229
 
 theorem a11092009837421 : Nat.primeCounting 11092009837421=Nat.primeCounting 11092009835083+92 :=
-  extend primeTable table_valid 11092009835083 11092009837325 11092009837421 88 92 [2,0,2,3,2,29,2,0,2,3,2,11,2,3299,2,3,2,0,2,5,2,3,2,7,2,17,2,3,2,5,2,31,2,3,2,167,2,7,2,3,2,7019,2,109,2,3,2,1109,2,5,2,3,2,19,2,11,2,3,2,5,2,53,2,3,2,7,2,6491,2,3,2,15787,2,127,2,3,2,11,2,5,2,3,2,0,2,67,2,3,2,5,2,19,2,3,2,757] a11092009837325 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009837325 11092009837421 88 92 [2,0,2,3,2,29,2,0,2,3,2,11,2,3299,2,3,2,0,2,5,2,3,2,7,2,17,2,3,2,5,2,31,2,3,2,167,2,7,2,3,2,7019,2,109,2,3,2,1109,2,5,2,3,2,19,2,11,2,3,2,5,2,53,2,3,2,7,2,6491,2,3,2,15787,2,127,2,3,2,11,2,5,2,3,2,0,2,67,2,3,2,5,2,19,2,3,2,757] a11092009837325
 
 theorem a11092009837517 : Nat.primeCounting 11092009837517=Nat.primeCounting 11092009835083+94 :=
-  extend primeTable table_valid 11092009835083 11092009837421 11092009837517 92 94 [2,41,2,3,2,14341,2,47,2,3,2,7,2,5,2,3,2,983,2,13,2,3,2,5,2,7,2,3,2,0,2,17,2,3,2,37,2,0,2,3,2,23,2,5,2,3,2,11,2,1737317,2,3,2,5,2,1321,2,3,2,31,2,59,2,3,2,17,2,7,2,3,2,13,2,5,2,3,2,71,2,268823,2,3,2,5,2,2579,2,3,2,2539,2,11,2,3,2,7] a11092009837421 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009837421 11092009837517 92 94 [2,41,2,3,2,14341,2,47,2,3,2,7,2,5,2,3,2,983,2,13,2,3,2,5,2,7,2,3,2,0,2,17,2,3,2,37,2,0,2,3,2,23,2,5,2,3,2,11,2,1737317,2,3,2,5,2,1321,2,3,2,31,2,59,2,3,2,17,2,7,2,3,2,13,2,5,2,3,2,71,2,268823,2,3,2,5,2,2579,2,3,2,2539,2,11,2,3,2,7] a11092009837421
 
 theorem a11092009837577 : Nat.primeCounting 11092009837577=Nat.primeCounting 11092009835083+98 :=
-  extend primeTable table_valid 11092009835083 11092009837517 11092009837577 94 98 [2,13,2,3,2,47,2,5,2,3,2,0,2,7,2,3,2,5,2,1021,2,3,2,0,2,31,2,3,2,811,2,165667,2,3,2,6389,2,5,2,3,2,7,2,0,2,3,2,5,2,181,2,3,2,13,2,7,2,3,2,0] a11092009837517 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009837517 11092009837577 94 98 [2,13,2,3,2,47,2,5,2,3,2,0,2,7,2,3,2,5,2,1021,2,3,2,0,2,31,2,3,2,811,2,165667,2,3,2,6389,2,5,2,3,2,7,2,0,2,3,2,5,2,181,2,3,2,13,2,7,2,3,2,0] a11092009837517
 
 theorem a11092009837673 : Nat.primeCounting 11092009837673=Nat.primeCounting 11092009835083+100 :=
-  extend primeTable table_valid 11092009835083 11092009837577 11092009837673 98 100 [2,11,2,3,2,1619,2,5,2,3,2,17,2,823,2,3,2,5,2,13,2,3,2,7,2,0,2,3,2,19,2,137,2,3,2,401,2,5,2,3,2,12541,2,29,2,3,2,5,2,30391,2,3,2,3457,2,211,2,3,2,0,2,1013,2,3,2,7,2,5,2,3,2,13,2,97,2,3,2,5,2,7,2,3,2,2179,2,948139,2,3,2,11,2,41,2,3,2,157] a11092009837577 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009837577 11092009837673 98 100 [2,11,2,3,2,1619,2,5,2,3,2,17,2,823,2,3,2,5,2,13,2,3,2,7,2,0,2,3,2,19,2,137,2,3,2,401,2,5,2,3,2,12541,2,29,2,3,2,5,2,30391,2,3,2,3457,2,211,2,3,2,0,2,1013,2,3,2,7,2,5,2,3,2,13,2,97,2,3,2,5,2,7,2,3,2,2179,2,948139,2,3,2,11,2,41,2,3,2,157] a11092009837577
 
 theorem a11092009837769 : Nat.primeCounting 11092009837769=Nat.primeCounting 11092009835083+103 :=
-  extend primeTable table_valid 11092009835083 11092009837673 11092009837769 100 103 [2,5,2,3,2,29,2,101,2,3,2,5,2,461,2,3,2,17,2,23,2,3,2,199,2,7,2,3,2,0,2,5,2,3,2,824951,2,11,2,3,2,5,2,239,2,3,2,19,2,3583,2,3,2,7,2,31,2,3,2,11,2,5,2,3,2,23,2,7,2,3,2,5,2,0,2,3,2,41,2,13,2,3,2,503,2,17,2,3,2,0,2,5,2,3,2,7] a11092009837673 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009837673 11092009837769 100 103 [2,5,2,3,2,29,2,101,2,3,2,5,2,461,2,3,2,17,2,23,2,3,2,199,2,7,2,3,2,0,2,5,2,3,2,824951,2,11,2,3,2,5,2,239,2,3,2,19,2,3583,2,3,2,7,2,31,2,3,2,11,2,5,2,3,2,23,2,7,2,3,2,5,2,0,2,3,2,41,2,13,2,3,2,503,2,17,2,3,2,0,2,5,2,3,2,7] a11092009837673
 
 theorem a11092009837865 : Nat.primeCounting 11092009837865=Nat.primeCounting 11092009835083+107 :=
-  extend primeTable table_valid 11092009835083 11092009837769 11092009837865 103 107 [2,53411,2,3,2,5,2,11,2,3,2,0,2,7,2,3,2,263,2,61,2,3,2,17,2,5,2,3,2,11,2,3343,2,3,2,5,2,0,2,3,2,7,2,67,2,3,2,89669,2,617,2,3,2,2819,2,5,2,3,2,751,2,13,2,3,2,5,2,43,2,3,2,301219,2,11,2,3,2,0,2,0,2,3,2,7,2,5,2,3,2,79,2,17,2,3,2,5] a11092009837769 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009837769 11092009837865 103 107 [2,53411,2,3,2,5,2,11,2,3,2,0,2,7,2,3,2,263,2,61,2,3,2,17,2,5,2,3,2,11,2,3343,2,3,2,5,2,0,2,3,2,7,2,67,2,3,2,89669,2,617,2,3,2,2819,2,5,2,3,2,751,2,13,2,3,2,5,2,43,2,3,2,301219,2,11,2,3,2,0,2,0,2,3,2,7,2,5,2,3,2,79,2,17,2,3,2,5] a11092009837769
 
 theorem a11092009837961 : Nat.primeCounting 11092009837961=Nat.primeCounting 11092009835083+110 :=
-  extend primeTable table_valid 11092009835083 11092009837865 11092009837961 107 110 [2,7,2,3,2,271,2,19,2,3,2,23,2,64303,2,3,2,13,2,5,2,3,2,115613,2,491,2,3,2,5,2,54631,2,3,2,37,2,128159,2,3,2,127,2,7,2,3,2,0,2,5,2,3,2,173,2,1291,2,3,2,5,2,0,2,3,2,11,2,601819,2,3,2,7,2,281,2,3,2,38371,2,5,2,3,2,19,2,7,2,3,2,5,2,0,2,3,2,13] a11092009837865 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009837865 11092009837961 107 110 [2,7,2,3,2,271,2,19,2,3,2,23,2,64303,2,3,2,13,2,5,2,3,2,115613,2,491,2,3,2,5,2,54631,2,3,2,37,2,128159,2,3,2,127,2,7,2,3,2,0,2,5,2,3,2,173,2,1291,2,3,2,5,2,0,2,3,2,11,2,601819,2,3,2,7,2,281,2,3,2,38371,2,5,2,3,2,19,2,7,2,3,2,5,2,0,2,3,2,13] a11092009837865
 
 theorem a11092009838057 : Nat.primeCounting 11092009838057=Nat.primeCounting 11092009835083+114 :=
-  extend primeTable table_valid 11092009835083 11092009837961 11092009838057 110 114 [2,17,2,3,2,191,2,23,2,3,2,0,2,5,2,3,2,7,2,479,2,3,2,5,2,13,2,3,2,0,2,7,2,3,2,11,2,197,2,3,2,149,2,5,2,3,2,43,2,353,2,3,2,5,2,79,2,3,2,7,2,53,2,3,2,29,2,167,2,3,2,61,2,5,2,3,2,13,2,11,2,3,2,5,2,89,2,3,2,0,2,0,2,3,2,577] a11092009837961 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009837961 11092009838057 110 114 [2,17,2,3,2,191,2,23,2,3,2,0,2,5,2,3,2,7,2,479,2,3,2,5,2,13,2,3,2,0,2,7,2,3,2,11,2,197,2,3,2,149,2,5,2,3,2,43,2,353,2,3,2,5,2,79,2,3,2,7,2,53,2,3,2,29,2,167,2,3,2,61,2,5,2,3,2,13,2,11,2,3,2,5,2,89,2,3,2,0,2,0,2,3,2,577] a11092009837961
 
 theorem a11092009838153 : Nat.primeCounting 11092009838153=Nat.primeCounting 11092009835083+117 :=
-  extend primeTable table_valid 11092009835083 11092009838057 11092009838153 114 117 [2,1559,2,3,2,7,2,5,2,3,2,16139,2,23371,2,3,2,5,2,7,2,3,2,67,2,0,2,3,2,47,2,0,2,3,2,163,2,5,2,3,2,17,2,19,2,3,2,5,2,11,2,3,2,0,2,223,2,3,2,13,2,7,2,3,2,37,2,5,2,3,2,11,2,139,2,3,2,5,2,28123,2,3,2,2381,2,13,2,3,2,7,2,991,2,3,2,23] a11092009838057 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009838057 11092009838153 114 117 [2,1559,2,3,2,7,2,5,2,3,2,16139,2,23371,2,3,2,5,2,7,2,3,2,67,2,0,2,3,2,47,2,0,2,3,2,163,2,5,2,3,2,17,2,19,2,3,2,5,2,11,2,3,2,0,2,223,2,3,2,13,2,7,2,3,2,37,2,5,2,3,2,11,2,139,2,3,2,5,2,28123,2,3,2,2381,2,13,2,3,2,7,2,991,2,3,2,23] a11092009838057
 
 theorem a11092009838249 : Nat.primeCounting 11092009838249=Nat.primeCounting 11092009835083+121 :=
-  extend primeTable table_valid 11092009835083 11092009838153 11092009838249 117 121 [2,5,2,3,2,15233,2,7,2,3,2,5,2,17,2,3,2,0,2,11,2,3,2,19,2,711563,2,3,2,0,2,5,2,3,2,7,2,59,2,3,2,5,2,37,2,3,2,17,2,7,2,3,2,158761,2,71,2,3,2,0,2,5,2,3,2,6637,2,13,2,3,2,5,2,3169,2,3,2,7,2,97,2,3,2,0,2,11,2,3,2,41,2,5,2,3,2,1949] a11092009838153 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009838153 11092009838249 117 121 [2,5,2,3,2,15233,2,7,2,3,2,5,2,17,2,3,2,0,2,11,2,3,2,19,2,711563,2,3,2,0,2,5,2,3,2,7,2,59,2,3,2,5,2,37,2,3,2,17,2,7,2,3,2,158761,2,71,2,3,2,0,2,5,2,3,2,6637,2,13,2,3,2,5,2,3169,2,3,2,7,2,97,2,3,2,0,2,11,2,3,2,41,2,5,2,3,2,1949] a11092009838153
 
 theorem a11092009838345 : Nat.primeCounting 11092009838345=Nat.primeCounting 11092009835083+127 :=
-  extend primeTable table_valid 11092009835083 11092009838249 11092009838345 121 127 [2,0,2,3,2,5,2,397,2,3,2,11,2,439,2,3,2,43,2,17,2,3,2,7,2,5,2,3,2,0,2,0,2,3,2,5,2,7,2,3,2,19,2,2273,2,3,2,0,2,13,2,3,2,17,2,5,2,3,2,59,2,1741,2,3,2,5,2,29,2,3,2,0,2,73,2,3,2,11,2,7,2,3,2,79,2,5,2,3,2,0,2,53,2,3,2,5] a11092009838249 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009838249 11092009838345 121 127 [2,0,2,3,2,5,2,397,2,3,2,11,2,439,2,3,2,43,2,17,2,3,2,7,2,5,2,3,2,0,2,0,2,3,2,5,2,7,2,3,2,19,2,2273,2,3,2,0,2,13,2,3,2,17,2,5,2,3,2,59,2,1741,2,3,2,5,2,29,2,3,2,0,2,73,2,3,2,11,2,7,2,3,2,79,2,5,2,3,2,0,2,53,2,3,2,5] a11092009838249
 
 theorem a11092009838389 : Nat.primeCounting 11092009838389=Nat.primeCounting 11092009835083+129 :=
-  extend primeTable table_valid 11092009835083 11092009838345 11092009838389 127 129 [2,151,2,3,2,13,2,43,2,3,2,7,2,152657,2,3,2,167,2,5,2,3,2,47,2,7,2,3,2,5,2,13,2,3,2,0,2,23,2,3,2,195883,2,0] a11092009838345 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009838345 11092009838389 127 129 [2,151,2,3,2,13,2,43,2,3,2,7,2,152657,2,3,2,167,2,5,2,3,2,47,2,7,2,3,2,5,2,13,2,3,2,0,2,23,2,3,2,195883,2,0] a11092009838345
 
 theorem a11092009838485 : Nat.primeCounting 11092009838485=Nat.primeCounting 11092009835083+132 :=
-  extend primeTable table_valid 11092009835083 11092009838389 11092009838485 129 132 [2,3,2,11,2,5,2,3,2,7,2,389,2,3,2,5,2,41,2,3,2,31,2,7,2,3,2,101977,2,37,2,3,2,0,2,5,2,3,2,13,2,137,2,3,2,5,2,11,2,3,2,7,2,19,2,3,2,53,2,241,2,3,2,1924487,2,5,2,3,2,11,2,3181,2,3,2,5,2,23599,2,3,2,0,2,17,2,3,2,211,2,0,2,3,2,7,2,5] a11092009838389 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009838389 11092009838485 129 132 [2,3,2,11,2,5,2,3,2,7,2,389,2,3,2,5,2,41,2,3,2,31,2,7,2,3,2,101977,2,37,2,3,2,0,2,5,2,3,2,13,2,137,2,3,2,5,2,11,2,3,2,7,2,19,2,3,2,53,2,241,2,3,2,1924487,2,5,2,3,2,11,2,3181,2,3,2,5,2,23599,2,3,2,0,2,17,2,3,2,211,2,0,2,3,2,7,2,5] a11092009838389
 
 theorem a11092009838581 : Nat.primeCounting 11092009838581=Nat.primeCounting 11092009835083+135 :=
-  extend primeTable table_valid 11092009835083 11092009838485 11092009838581 132 135 [2,3,2,41,2,29,2,3,2,5,2,7,2,3,2,281,2,11,2,3,2,13,2,0,2,3,2,0,2,5,2,3,2,19,2,23,2,3,2,5,2,181871,2,3,2,12251,2,13,2,3,2,15649,2,7,2,3,2,21227,2,5,2,3,2,29,2,47057,2,3,2,5,2,19,2,3,2,1987,2,1433,2,3,2,7,2,11,2,3,2,881,2,5,2,3,2,0,2,7] a11092009838485 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009838485 11092009838581 132 135 [2,3,2,41,2,29,2,3,2,5,2,7,2,3,2,281,2,11,2,3,2,13,2,0,2,3,2,0,2,5,2,3,2,19,2,23,2,3,2,5,2,181871,2,3,2,12251,2,13,2,3,2,15649,2,7,2,3,2,21227,2,5,2,3,2,29,2,47057,2,3,2,5,2,19,2,3,2,1987,2,1433,2,3,2,7,2,11,2,3,2,881,2,5,2,3,2,0,2,7] a11092009838485
 
 theorem a11092009838677 : Nat.primeCounting 11092009838677=Nat.primeCounting 11092009835083+137 :=
-  extend primeTable table_valid 11092009835083 11092009838581 11092009838677 135 137 [2,3,2,5,2,3917,2,3,2,11,2,859,2,3,2,31,2,131,2,3,2,0,2,5,2,3,2,7,2,13,2,3,2,5,2,67,2,3,2,97,2,7,2,3,2,103,2,3011,2,3,2,19,2,5,2,3,2,113,2,37,2,3,2,5,2,0,2,3,2,7,2,41,2,3,2,11,2,23,2,3,2,13,2,5,2,3,2,127,2,19,2,3,2,5,2,17] a11092009838581 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009838581 11092009838677 135 137 [2,3,2,5,2,3917,2,3,2,11,2,859,2,3,2,31,2,131,2,3,2,0,2,5,2,3,2,7,2,13,2,3,2,5,2,67,2,3,2,97,2,7,2,3,2,103,2,3011,2,3,2,19,2,5,2,3,2,113,2,37,2,3,2,5,2,0,2,3,2,7,2,41,2,3,2,11,2,23,2,3,2,13,2,5,2,3,2,127,2,19,2,3,2,5,2,17] a11092009838581
 
 theorem a11092009838737 : Nat.primeCounting 11092009838737=Nat.primeCounting 11092009835083+140 :=
-  extend primeTable table_valid 11092009835083 11092009838677 11092009838737 137 140 [2,3,2,3557,2,17333,2,3,2,139,2,13,2,3,2,7,2,5,2,3,2,421,2,11,2,3,2,5,2,7,2,3,2,17,2,0,2,3,2,353,2,0,2,3,2,11,2,5,2,3,2,1168397,2,191,2,3,2,5,2,0] a11092009838677 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009838677 11092009838737 137 140 [2,3,2,3557,2,17333,2,3,2,139,2,13,2,3,2,7,2,5,2,3,2,421,2,11,2,3,2,5,2,7,2,3,2,17,2,0,2,3,2,353,2,0,2,3,2,11,2,5,2,3,2,1168397,2,191,2,3,2,5,2,0] a11092009838677
 
 theorem a11092009838833 : Nat.primeCounting 11092009838833=Nat.primeCounting 11092009835083+141 :=
-  extend primeTable table_valid 11092009835083 11092009838737 11092009838833 140 141 [2,3,2,13,2,211501,2,3,2,19,2,7,2,3,2,233,2,5,2,3,2,89,2,73,2,3,2,5,2,11,2,3,2,107,2,355841,2,3,2,7,2,17,2,3,2,31,2,5,2,3,2,11,2,7,2,3,2,5,2,23,2,3,2,0,2,4273,2,3,2,79,2,1249,2,3,2,17,2,5,2,3,2,7,2,41243,2,3,2,5,2,27653,2,3,2,83,2,7] a11092009838737 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009838737 11092009838833 140 141 [2,3,2,13,2,211501,2,3,2,19,2,7,2,3,2,233,2,5,2,3,2,89,2,73,2,3,2,5,2,11,2,3,2,107,2,355841,2,3,2,7,2,17,2,3,2,31,2,5,2,3,2,11,2,7,2,3,2,5,2,23,2,3,2,0,2,4273,2,3,2,79,2,1249,2,3,2,17,2,5,2,3,2,7,2,41243,2,3,2,5,2,27653,2,3,2,83,2,7] a11092009838737
 
 theorem a11092009838929 : Nat.primeCounting 11092009838929=Nat.primeCounting 11092009835083+144 :=
-  extend primeTable table_valid 11092009835083 11092009838833 11092009838929 141 144 [2,3,2,0,2,29,2,3,2,23,2,5,2,3,2,13463,2,887,2,3,2,5,2,218453,2,3,2,7,2,37,2,3,2,0,2,43,2,3,2,491,2,5,2,3,2,0,2,17,2,3,2,5,2,61,2,3,2,199,2,101,2,3,2,13,2,11,2,3,2,7,2,5,2,3,2,647,2,9397,2,3,2,5,2,7,2,3,2,11,2,13,2,3,2,179,2,157] a11092009838833 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009838833 11092009838929 141 144 [2,3,2,0,2,29,2,3,2,23,2,5,2,3,2,13463,2,887,2,3,2,5,2,218453,2,3,2,7,2,37,2,3,2,0,2,43,2,3,2,491,2,5,2,3,2,0,2,17,2,3,2,5,2,61,2,3,2,199,2,101,2,3,2,13,2,11,2,3,2,7,2,5,2,3,2,647,2,9397,2,3,2,5,2,7,2,3,2,11,2,13,2,3,2,179,2,157] a11092009838833
 
 theorem a11092009839025 : Nat.primeCounting 11092009839025=Nat.primeCounting 11092009835083+149 :=
-  extend primeTable table_valid 11092009835083 11092009838929 11092009839025 144 149 [2,3,2,47,2,5,2,3,2,479,2,0,2,3,2,5,2,829,2,3,2,151,2,0,2,3,2,173,2,7,2,3,2,547,2,5,2,3,2,31,2,0,2,3,2,5,2,53,2,3,2,23,2,17,2,3,2,7,2,0,2,3,2,601,2,5,2,3,2,0,2,7,2,3,2,5,2,907,2,3,2,37,2,19,2,3,2,17,2,67,2,3,2,2027,2,5] a11092009838929 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009838929 11092009839025 144 149 [2,3,2,47,2,5,2,3,2,479,2,0,2,3,2,5,2,829,2,3,2,151,2,0,2,3,2,173,2,7,2,3,2,547,2,5,2,3,2,31,2,0,2,3,2,5,2,53,2,3,2,23,2,17,2,3,2,7,2,0,2,3,2,601,2,5,2,3,2,0,2,7,2,3,2,5,2,907,2,3,2,37,2,19,2,3,2,17,2,67,2,3,2,2027,2,5] a11092009838929
 
 theorem a11092009839121 : Nat.primeCounting 11092009839121=Nat.primeCounting 11092009835083+151 :=
-  extend primeTable table_valid 11092009835083 11092009839025 11092009839121 149 151 [2,3,2,7,2,11,2,3,2,5,2,1051,2,3,2,43,2,7,2,3,2,0,2,5387,2,3,2,11,2,5,2,3,2,1861,2,71,2,3,2,5,2,183763,2,3,2,7,2,23,2,3,2,691,2,13,2,3,2,53,2,5,2,3,2,19,2,113,2,3,2,5,2,11,2,3,2,1721,2,3907,2,3,2,947963,2,0,2,3,2,7,2,5,2,3,2,11,2,47] a11092009839025 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009839025 11092009839121 149 151 [2,3,2,7,2,11,2,3,2,5,2,1051,2,3,2,43,2,7,2,3,2,0,2,5387,2,3,2,11,2,5,2,3,2,1861,2,71,2,3,2,5,2,183763,2,3,2,7,2,23,2,3,2,691,2,13,2,3,2,53,2,5,2,3,2,19,2,113,2,3,2,5,2,11,2,3,2,1721,2,3907,2,3,2,947963,2,0,2,3,2,7,2,5,2,3,2,11,2,47] a11092009839025
 
 theorem a11092009839217 : Nat.primeCounting 11092009839217=Nat.primeCounting 11092009835083+152 :=
-  extend primeTable table_valid 11092009835083 11092009839121 11092009839217 151 152 [2,3,2,5,2,7,2,3,2,13,2,1345931,2,3,2,0,2,1269049,2,3,2,21803,2,5,2,3,2,3172357,2,239,2,3,2,5,2,13,2,3,2,2731,2,11,2,3,2,5011,2,7,2,3,2,1523,2,5,2,3,2,389,2,197,2,3,2,5,2,17,2,3,2,146051,2,18211,2,3,2,7,2,73,2,3,2,19,2,5,2,3,2,13,2,7,2,3,2,5,2,31] a11092009839121 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009839121 11092009839217 151 152 [2,3,2,5,2,7,2,3,2,13,2,1345931,2,3,2,0,2,1269049,2,3,2,21803,2,5,2,3,2,3172357,2,239,2,3,2,5,2,13,2,3,2,2731,2,11,2,3,2,5011,2,7,2,3,2,1523,2,5,2,3,2,389,2,197,2,3,2,5,2,17,2,3,2,146051,2,18211,2,3,2,7,2,73,2,3,2,19,2,5,2,3,2,13,2,7,2,3,2,5,2,31] a11092009839121
 
 theorem a11092009839259 : Nat.primeCounting 11092009839259=Nat.primeCounting 11092009835083+153 :=
-  extend primeTable table_valid 11092009835083 11092009839217 11092009839259 152 153 [2,3,2,17,2,3709,2,3,2,41,2,11,2,3,2,37,2,5,2,3,2,7,2,19,2,3,2,5,2,3697,2,3,2,11,2,7,2,3,2,23,2,0] a11092009839217 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009839217 11092009839259 152 153 [2,3,2,17,2,3709,2,3,2,41,2,11,2,3,2,37,2,5,2,3,2,7,2,19,2,3,2,5,2,3697,2,3,2,11,2,7,2,3,2,23,2,0] a11092009839217
 
 theorem a11092009839355 : Nat.primeCounting 11092009839355=Nat.primeCounting 11092009835083+157 :=
-  extend primeTable table_valid 11092009835083 11092009839259 11092009839355 153 157 [2,3,2,257,2,5,2,3,2,0,2,0,2,3,2,5,2,677,2,3,2,7,2,12239,2,3,2,13,2,17,2,3,2,89,2,5,2,3,2,43,2,3271,2,3,2,5,2,37,2,3,2,0,2,13,2,3,2,11,2,2441,2,3,2,7,2,5,2,3,2,83,2,109,2,3,2,5,2,7,2,3,2,31,2,0,2,3,2,10799,2,23,2,3,2,225149,2,5] a11092009839259 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009839259 11092009839355 153 157 [2,3,2,257,2,5,2,3,2,0,2,0,2,3,2,5,2,677,2,3,2,7,2,12239,2,3,2,13,2,17,2,3,2,89,2,5,2,3,2,43,2,3271,2,3,2,5,2,37,2,3,2,0,2,13,2,3,2,11,2,2441,2,3,2,7,2,5,2,3,2,83,2,109,2,3,2,5,2,7,2,3,2,31,2,0,2,3,2,10799,2,23,2,3,2,225149,2,5] a11092009839259
 
 theorem a11092009839433 : Nat.primeCounting 11092009839433=Nat.primeCounting 11092009835083+160 :=
-  extend primeTable table_valid 11092009835083 11092009839355 11092009839433 157 160 [2,3,2,40519,2,11,2,3,2,5,2,9791,2,3,2,59,2,0,2,3,2,181,2,7,2,3,2,11,2,5,2,3,2,0,2,13,2,3,2,5,2,97,2,3,2,53,2,31,2,3,2,7,2,8161,2,3,2,107,2,5,2,3,2,29,2,7,2,3,2,5,2,11,2,3,2,19,2,0] a11092009839355 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009839355 11092009839433 157 160 [2,3,2,40519,2,11,2,3,2,5,2,9791,2,3,2,59,2,0,2,3,2,181,2,7,2,3,2,11,2,5,2,3,2,0,2,13,2,3,2,5,2,97,2,3,2,53,2,31,2,3,2,7,2,8161,2,3,2,107,2,5,2,3,2,29,2,7,2,3,2,5,2,11,2,3,2,19,2,0] a11092009839355
 
 theorem a11092009839529 : Nat.primeCounting 11092009839529=Nat.primeCounting 11092009835083+165 :=
-  extend primeTable table_valid 11092009835083 11092009839433 11092009839529 160 165 [2,3,2,673,2,79,2,3,2,13,2,5,2,3,2,7,2,103,2,3,2,5,2,0,2,3,2,521,2,7,2,3,2,4733,2,13,2,3,2,41,2,5,2,3,2,0,2,530597,2,3,2,5,2,23,2,3,2,7,2,11,2,3,2,47,2,101,2,3,2,1231,2,5,2,3,2,0,2,251,2,3,2,5,2,0,2,3,2,13,2,0,2,3,2,17,2,37] a11092009839433 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009839433 11092009839529 160 165 [2,3,2,673,2,79,2,3,2,13,2,5,2,3,2,7,2,103,2,3,2,5,2,0,2,3,2,521,2,7,2,3,2,4733,2,13,2,3,2,41,2,5,2,3,2,0,2,530597,2,3,2,5,2,23,2,3,2,7,2,11,2,3,2,47,2,101,2,3,2,1231,2,5,2,3,2,0,2,251,2,3,2,5,2,0,2,3,2,13,2,0,2,3,2,17,2,37] a11092009839433
 
 theorem a11092009839625 : Nat.primeCounting 11092009839625=Nat.primeCounting 11092009835083+167 :=
-  extend primeTable table_valid 11092009835083 11092009839529 11092009839625 165 167 [2,3,2,7,2,5,2,3,2,571,2,421,2,3,2,5,2,7,2,3,2,25307,2,1288099,2,3,2,43,2,11,2,3,2,334619,2,5,2,3,2,0,2,541,2,3,2,5,2,798173,2,3,2,11,2,19,2,3,2,0,2,7,2,3,2,29,2,5,2,3,2,13,2,743,2,3,2,5,2,59,2,3,2,457,2,53,2,3,2,7,2,61,2,3,2,736111,2,5] a11092009839529 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009839529 11092009839625 165 167 [2,3,2,7,2,5,2,3,2,571,2,421,2,3,2,5,2,7,2,3,2,25307,2,1288099,2,3,2,43,2,11,2,3,2,334619,2,5,2,3,2,0,2,541,2,3,2,5,2,798173,2,3,2,11,2,19,2,3,2,0,2,7,2,3,2,29,2,5,2,3,2,13,2,743,2,3,2,5,2,59,2,3,2,457,2,53,2,3,2,7,2,61,2,3,2,736111,2,5] a11092009839529
 
 theorem a11092009839721 : Nat.primeCounting 11092009839721=Nat.primeCounting 11092009835083+170 :=
-  extend primeTable table_valid 11092009835083 11092009839625 11092009839721 167 170 [2,3,2,17,2,7,2,3,2,5,2,41,2,3,2,0,2,43,2,3,2,11,2,89,2,3,2,1901,2,5,2,3,2,7,2,83,2,3,2,5,2,0,2,3,2,23,2,7,2,3,2,13,2,641,2,3,2,0,2,5,2,3,2,67,2,11,2,3,2,5,2,17,2,3,2,7,2,13,2,3,2,661,2,29,2,3,2,11,2,5,2,3,2,41,2,15559] a11092009839625 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009839625 11092009839721 167 170 [2,3,2,17,2,7,2,3,2,5,2,41,2,3,2,0,2,43,2,3,2,11,2,89,2,3,2,1901,2,5,2,3,2,7,2,83,2,3,2,5,2,0,2,3,2,23,2,7,2,3,2,13,2,641,2,3,2,0,2,5,2,3,2,67,2,11,2,3,2,5,2,17,2,3,2,7,2,13,2,3,2,661,2,29,2,3,2,11,2,5,2,3,2,41,2,15559] a11092009839625
 
 theorem a11092009839817 : Nat.primeCounting 11092009839817=Nat.primeCounting 11092009835083+175 :=
-  extend primeTable table_valid 11092009835083 11092009839721 11092009839817 170 175 [2,3,2,5,2,36457,2,3,2,17,2,593,2,3,2,0,2,181,2,3,2,7,2,5,2,3,2,0,2,37,2,3,2,5,2,7,2,3,2,487,2,23,2,3,2,29,2,113,2,3,2,19,2,5,2,3,2,11,2,13,2,3,2,5,2,23819,2,3,2,149,2,0,2,3,2,0,2,7,2,3,2,32057,2,5,2,3,2,23,2,19,2,3,2,5,2,0] a11092009839721 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009839721 11092009839817 170 175 [2,3,2,5,2,36457,2,3,2,17,2,593,2,3,2,0,2,181,2,3,2,7,2,5,2,3,2,0,2,37,2,3,2,5,2,7,2,3,2,487,2,23,2,3,2,29,2,113,2,3,2,19,2,5,2,3,2,11,2,13,2,3,2,5,2,23819,2,3,2,149,2,0,2,3,2,0,2,7,2,3,2,32057,2,5,2,3,2,23,2,19,2,3,2,5,2,0] a11092009839721
 
 theorem a11092009839913 : Nat.primeCounting 11092009839913=Nat.primeCounting 11092009835083+176 :=
-  extend primeTable table_valid 11092009835083 11092009839817 11092009839913 175 176 [2,3,2,1087,2,11,2,3,2,7,2,0,2,3,2,13,2,5,2,3,2,3361,2,7,2,3,2,5,2,85549,2,3,2,15467,2,12011,2,3,2,151,2,13,2,3,2,61,2,5,2,3,2,7,2,157,2,3,2,5,2,191,2,3,2,914611,2,7,2,3,2,19,2,11,2,3,2,685369,2,5,2,3,2,31,2,17,2,3,2,5,2,6299,2,3,2,7,2,71] a11092009839817 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009839817 11092009839913 175 176 [2,3,2,1087,2,11,2,3,2,7,2,0,2,3,2,13,2,5,2,3,2,3361,2,7,2,3,2,5,2,85549,2,3,2,15467,2,12011,2,3,2,151,2,13,2,3,2,61,2,5,2,3,2,7,2,157,2,3,2,5,2,191,2,3,2,914611,2,7,2,3,2,19,2,11,2,3,2,685369,2,5,2,3,2,31,2,17,2,3,2,5,2,6299,2,3,2,7,2,71] a11092009839817
 
 theorem a11092009840009 : Nat.primeCounting 11092009840009=Nat.primeCounting 11092009835083+182 :=
-  extend primeTable table_valid 11092009835083 11092009839913 11092009840009 176 182 [2,3,2,227,2,569,2,3,2,0,2,5,2,3,2,73,2,53,2,3,2,5,2,13,2,3,2,29,2,0,2,3,2,23,2,0,2,3,2,7,2,5,2,3,2,0,2,31,2,3,2,5,2,7,2,3,2,277,2,37,2,3,2,11,2,97,2,3,2,383,2,5,2,3,2,13,2,0,2,3,2,5,2,0,2,3,2,19,2,17,2,3,2,107671,2,7] a11092009839913 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009839913 11092009840009 176 182 [2,3,2,227,2,569,2,3,2,0,2,5,2,3,2,73,2,53,2,3,2,5,2,13,2,3,2,29,2,0,2,3,2,23,2,0,2,3,2,7,2,5,2,3,2,0,2,31,2,3,2,5,2,7,2,3,2,277,2,37,2,3,2,11,2,97,2,3,2,383,2,5,2,3,2,13,2,0,2,3,2,5,2,0,2,3,2,19,2,17,2,3,2,107671,2,7] a11092009839913
 
 theorem a11092009840105 : Nat.primeCounting 11092009840105=Nat.primeCounting 11092009835083+185 :=
-  extend primeTable table_valid 11092009835083 11092009840009 11092009840105 182 185 [2,3,2,251,2,5,2,3,2,401,2,11,2,3,2,5,2,731827,2,3,2,0,2,167,2,3,2,7,2,19,2,3,2,11,2,5,2,3,2,163,2,7,2,3,2,5,2,29,2,3,2,47,2,2446153,2,3,2,13,2,103,2,3,2,43,2,5,2,3,2,7,2,0,2,3,2,5,2,11,2,3,2,67,2,7,2,3,2,121487,2,733,2,3,2,0,2,5] a11092009840009 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009840009 11092009840105 182 185 [2,3,2,251,2,5,2,3,2,401,2,11,2,3,2,5,2,731827,2,3,2,0,2,167,2,3,2,7,2,19,2,3,2,11,2,5,2,3,2,163,2,7,2,3,2,5,2,29,2,3,2,47,2,2446153,2,3,2,13,2,103,2,3,2,43,2,5,2,3,2,7,2,0,2,3,2,5,2,11,2,3,2,67,2,7,2,3,2,121487,2,733,2,3,2,0,2,5] a11092009840009
 
 theorem a11092009840201 : Nat.primeCounting 11092009840201=Nat.primeCounting 11092009835083+188 :=
-  extend primeTable table_valid 11092009835083 11092009840105 11092009840201 185 188 [2,3,2,11,2,0,2,3,2,5,2,1862447,2,3,2,7,2,317,2,3,2,3559,2,41,2,3,2,433,2,5,2,3,2,17,2,0,2,3,2,5,2,31,2,3,2,233,2,11,2,3,2,599,2,43,2,3,2,7,2,5,2,3,2,1931,2,13,2,3,2,5,2,7,2,3,2,1252063,2,89,2,3,2,281,2,6323,2,3,2,127,2,5,2,3,2,0,2,431] a11092009840105 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009840105 11092009840201 185 188 [2,3,2,11,2,0,2,3,2,5,2,1862447,2,3,2,7,2,317,2,3,2,3559,2,41,2,3,2,433,2,5,2,3,2,17,2,0,2,3,2,5,2,31,2,3,2,233,2,11,2,3,2,599,2,43,2,3,2,7,2,5,2,3,2,1931,2,13,2,3,2,5,2,7,2,3,2,1252063,2,89,2,3,2,281,2,6323,2,3,2,127,2,5,2,3,2,0,2,431] a11092009840105
 
 theorem a11092009840297 : Nat.primeCounting 11092009840297=Nat.primeCounting 11092009835083+191 :=
-  extend primeTable table_valid 11092009835083 11092009840201 11092009840297 188 191 [2,3,2,5,2,17,2,3,2,41,2,14369,2,3,2,0,2,7,2,3,2,13,2,5,2,3,2,19,2,29,2,3,2,5,2,45481,2,3,2,11,2,0,2,3,2,7,2,13,2,3,2,0,2,5,2,3,2,191,2,7,2,3,2,5,2,19,2,3,2,31,2,522017,2,3,2,2386771,2,129901,2,3,2,573763,2,5,2,3,2,7,2,257,2,3,2,5,2,2437] a11092009840201 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009840201 11092009840297 188 191 [2,3,2,5,2,17,2,3,2,41,2,14369,2,3,2,0,2,7,2,3,2,13,2,5,2,3,2,19,2,29,2,3,2,5,2,45481,2,3,2,11,2,0,2,3,2,7,2,13,2,3,2,0,2,5,2,3,2,191,2,7,2,3,2,5,2,19,2,3,2,31,2,522017,2,3,2,2386771,2,129901,2,3,2,573763,2,5,2,3,2,7,2,257,2,3,2,5,2,2437] a11092009840201
 
 theorem a11092009840393 : Nat.primeCounting 11092009840393=Nat.primeCounting 11092009835083+195 :=
-  extend primeTable table_valid 11092009835083 11092009840297 11092009840393 191 195 [2,3,2,13,2,7,2,3,2,11,2,17,2,3,2,1548763,2,5,2,3,2,0,2,14843,2,3,2,5,2,13,2,3,2,7,2,31,2,3,2,1171,2,71,2,3,2,17,2,5,2,3,2,137,2,11,2,3,2,5,2,0,2,3,2,23,2,197,2,3,2,73,2,0,2,3,2,7,2,5,2,3,2,13,2,19,2,3,2,5,2,7,2,3,2,307,2,0] a11092009840297 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009840297 11092009840393 191 195 [2,3,2,13,2,7,2,3,2,11,2,17,2,3,2,1548763,2,5,2,3,2,0,2,14843,2,3,2,5,2,13,2,3,2,7,2,31,2,3,2,1171,2,71,2,3,2,17,2,5,2,3,2,137,2,11,2,3,2,5,2,0,2,3,2,23,2,197,2,3,2,73,2,0,2,3,2,7,2,5,2,3,2,13,2,19,2,3,2,5,2,7,2,3,2,307,2,0] a11092009840297
 
 theorem a11092009840489 : Nat.primeCounting 11092009840489=Nat.primeCounting 11092009835083+200 :=
-  extend primeTable table_valid 11092009835083 11092009840393 11092009840489 195 200 [2,3,2,349,2,25801,2,3,2,0,2,5,2,3,2,0,2,17,2,3,2,5,2,11,2,3,2,109,2,9643,2,3,2,1549,2,7,2,3,2,59,2,5,2,3,2,11,2,0,2,3,2,5,2,113,2,3,2,289789,2,23,2,3,2,7,2,691,2,3,2,29,2,5,2,3,2,0,2,7,2,3,2,5,2,3323,2,3,2,71,2,11,2,3,2,6869,2,0] a11092009840393 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009840393 11092009840489 195 200 [2,3,2,349,2,25801,2,3,2,0,2,5,2,3,2,0,2,17,2,3,2,5,2,11,2,3,2,109,2,9643,2,3,2,1549,2,7,2,3,2,59,2,5,2,3,2,11,2,0,2,3,2,5,2,113,2,3,2,289789,2,23,2,3,2,7,2,691,2,3,2,29,2,5,2,3,2,0,2,7,2,3,2,5,2,3323,2,3,2,71,2,11,2,3,2,6869,2,0] a11092009840393
 
 theorem a11092009840585 : Nat.primeCounting 11092009840585=Nat.primeCounting 11092009835083+206 :=
-  extend primeTable table_valid 11092009835083 11092009840489 11092009840585 200 206 [2,3,2,67,2,5,2,3,2,7,2,0,2,3,2,5,2,2996089,2,3,2,1847,2,7,2,3,2,0,2,31,2,3,2,0,2,5,2,3,2,110777,2,47,2,3,2,5,2,0,2,3,2,7,2,0,2,3,2,17,2,11,2,3,2,187217,2,5,2,3,2,0,2,13,2,3,2,5,2,53,2,3,2,11,2,1447,2,3,2,27611,2,29,2,3,2,7,2,5] a11092009840489 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009840489 11092009840585 200 206 [2,3,2,67,2,5,2,3,2,7,2,0,2,3,2,5,2,2996089,2,3,2,1847,2,7,2,3,2,0,2,31,2,3,2,0,2,5,2,3,2,110777,2,47,2,3,2,5,2,0,2,3,2,7,2,0,2,3,2,17,2,11,2,3,2,187217,2,5,2,3,2,0,2,13,2,3,2,5,2,53,2,3,2,11,2,1447,2,3,2,27611,2,29,2,3,2,7,2,5] a11092009840489
 
 theorem a11092009840651 : Nat.primeCounting 11092009840651=Nat.primeCounting 11092009835083+207 :=
-  extend primeTable table_valid 11092009835083 11092009840585 11092009840651 206 207 [2,3,2,43,2,23,2,3,2,5,2,7,2,3,2,31547,2,9161,2,3,2,2293,2,19,2,3,2,13,2,5,2,3,2,783779,2,41,2,3,2,5,2,67,2,3,2,677,2,139,2,3,2,11,2,7,2,3,2,31,2,5,2,3,2,17,2,0] a11092009840585 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009840585 11092009840651 206 207 [2,3,2,43,2,23,2,3,2,5,2,7,2,3,2,31547,2,9161,2,3,2,2293,2,19,2,3,2,13,2,5,2,3,2,783779,2,41,2,3,2,5,2,67,2,3,2,677,2,139,2,3,2,11,2,7,2,3,2,31,2,5,2,3,2,17,2,0] a11092009840585
 
 theorem a11092009840747 : Nat.primeCounting 11092009840747=Nat.primeCounting 11092009835083+209 :=
-  extend primeTable table_valid 11092009835083 11092009840651 11092009840747 207 209 [2,3,2,5,2,83,2,3,2,135241,2,280717,2,3,2,7,2,59,2,3,2,53,2,5,2,3,2,0,2,7,2,3,2,5,2,103,2,3,2,13,2,1327,2,3,2,107,2,0,2,3,2,11,2,5,2,3,2,7,2,101,2,3,2,5,2,13,2,3,2,85843,2,7,2,3,2,761,2,23,2,3,2,1129,2,5,2,3,2,6067,2,773,2,3,2,5,2,11] a11092009840651 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009840651 11092009840747 207 209 [2,3,2,5,2,83,2,3,2,135241,2,280717,2,3,2,7,2,59,2,3,2,53,2,5,2,3,2,0,2,7,2,3,2,5,2,103,2,3,2,13,2,1327,2,3,2,107,2,0,2,3,2,11,2,5,2,3,2,7,2,101,2,3,2,5,2,13,2,3,2,85843,2,7,2,3,2,761,2,23,2,3,2,1129,2,5,2,3,2,6067,2,773,2,3,2,5,2,11] a11092009840651
 
 theorem a11092009840843 : Nat.primeCounting 11092009840843=Nat.primeCounting 11092009835083+213 :=
-  extend primeTable table_valid 11092009835083 11092009840747 11092009840843 209 213 [2,3,2,7,2,29,2,3,2,197,2,0,2,3,2,151,2,5,2,3,2,11,2,0,2,3,2,5,2,0,2,3,2,161363,2,673,2,3,2,37,2,223,2,3,2,7,2,5,2,3,2,19,2,643,2,3,2,5,2,7,2,3,2,29,2,11,2,3,2,0,2,17,2,3,2,83,2,5,2,3,2,31,2,863,2,3,2,5,2,19,2,3,2,437363,2,1607107] a11092009840747 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009840747 11092009840843 209 213 [2,3,2,7,2,29,2,3,2,197,2,0,2,3,2,151,2,5,2,3,2,11,2,0,2,3,2,5,2,0,2,3,2,161363,2,673,2,3,2,37,2,223,2,3,2,7,2,5,2,3,2,19,2,643,2,3,2,5,2,7,2,3,2,29,2,11,2,3,2,0,2,17,2,3,2,83,2,5,2,3,2,31,2,863,2,3,2,5,2,19,2,3,2,437363,2,1607107] a11092009840747
 
 theorem a11092009840939 : Nat.primeCounting 11092009840939=Nat.primeCounting 11092009835083+215 :=
-  extend primeTable table_valid 11092009835083 11092009840843 11092009840939 213 215 [2,3,2,13,2,7,2,3,2,17,2,5,2,3,2,241,2,37,2,3,2,5,2,23,2,3,2,29683,2,13,2,3,2,7,2,11,2,3,2,823,2,5,2,3,2,437093,2,7,2,3,2,5,2,137,2,3,2,11,2,1637,2,3,2,47,2,86461,2,3,2,19,2,5,2,3,2,7,2,17,2,3,2,5,2,29,2,3,2,0,2,7,2,3,2,0,2,57991] a11092009840843 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009840843 11092009840939 213 215 [2,3,2,13,2,7,2,3,2,17,2,5,2,3,2,241,2,37,2,3,2,5,2,23,2,3,2,29683,2,13,2,3,2,7,2,11,2,3,2,823,2,5,2,3,2,437093,2,7,2,3,2,5,2,137,2,3,2,11,2,1637,2,3,2,47,2,86461,2,3,2,19,2,5,2,3,2,7,2,17,2,3,2,5,2,29,2,3,2,0,2,7,2,3,2,0,2,57991] a11092009840843
 
 theorem a11092009841035 : Nat.primeCounting 11092009841035=Nat.primeCounting 11092009835083+218 :=
-  extend primeTable table_valid 11092009835083 11092009840939 11092009841035 215 218 [2,3,2,263,2,5,2,3,2,41,2,13,2,3,2,5,2,131,2,3,2,7,2,269,2,3,2,11,2,0,2,3,2,0,2,5,2,3,2,2711,2,1031,2,3,2,5,2,0,2,3,2,53,2,1873,2,3,2,9341,2,433,2,3,2,7,2,5,2,3,2,37,2,11,2,3,2,5,2,7,2,3,2,1493,2,17,2,3,2,19,2,13,2,3,2,11,2,5] a11092009840939 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009840939 11092009841035 215 218 [2,3,2,263,2,5,2,3,2,41,2,13,2,3,2,5,2,131,2,3,2,7,2,269,2,3,2,11,2,0,2,3,2,0,2,5,2,3,2,2711,2,1031,2,3,2,5,2,0,2,3,2,53,2,1873,2,3,2,9341,2,433,2,3,2,7,2,5,2,3,2,37,2,11,2,3,2,5,2,7,2,3,2,1493,2,17,2,3,2,19,2,13,2,3,2,11,2,5] a11092009840939
 
 theorem a11092009841131 : Nat.primeCounting 11092009841131=Nat.primeCounting 11092009835083+223 :=
-  extend primeTable table_valid 11092009835083 11092009841035 11092009841131 218 223 [2,3,2,877,2,0,2,3,2,5,2,911,2,3,2,23,2,0,2,3,2,17,2,7,2,3,2,239,2,5,2,3,2,57587,2,2593,2,3,2,5,2,11,2,3,2,13,2,37,2,3,2,7,2,17609,2,3,2,2549,2,5,2,3,2,11,2,7,2,3,2,5,2,13,2,3,2,0,2,41,2,3,2,0,2,2003,2,3,2,271,2,5,2,3,2,7,2,0] a11092009841035 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009841035 11092009841131 218 223 [2,3,2,877,2,0,2,3,2,5,2,911,2,3,2,23,2,0,2,3,2,17,2,7,2,3,2,239,2,5,2,3,2,57587,2,2593,2,3,2,5,2,11,2,3,2,13,2,37,2,3,2,7,2,17609,2,3,2,2549,2,5,2,3,2,11,2,7,2,3,2,5,2,13,2,3,2,0,2,41,2,3,2,0,2,2003,2,3,2,271,2,5,2,3,2,7,2,0] a11092009841035
 
 theorem a11092009841227 : Nat.primeCounting 11092009841227=Nat.primeCounting 11092009835083+228 :=
-  extend primeTable table_valid 11092009835083 11092009841131 11092009841227 223 228 [2,3,2,5,2,683,2,3,2,19,2,7,2,3,2,387253,2,3079009,2,3,2,0,2,5,2,3,2,13,2,0,2,3,2,5,2,0,2,3,2,7,2,709,2,3,2,79,2,19,2,3,2,0,2,5,2,3,2,23,2,43,2,3,2,5,2,28349,2,3,2,31,2,53,2,3,2,33713,2,11,2,3,2,7,2,5,2,3,2,131,2,0,2,3,2,5,2,7] a11092009841131 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009841131 11092009841227 223 228 [2,3,2,5,2,683,2,3,2,19,2,7,2,3,2,387253,2,3079009,2,3,2,0,2,5,2,3,2,13,2,0,2,3,2,5,2,0,2,3,2,7,2,709,2,3,2,79,2,19,2,3,2,0,2,5,2,3,2,23,2,43,2,3,2,5,2,28349,2,3,2,31,2,53,2,3,2,33713,2,11,2,3,2,7,2,5,2,3,2,131,2,0,2,3,2,5,2,7] a11092009841131
 
 theorem a11092009841323 : Nat.primeCounting 11092009841323=Nat.primeCounting 11092009835083+235 :=
-  extend primeTable table_valid 11092009835083 11092009841227 11092009841323 228 235 [2,3,2,11,2,787,2,3,2,13,2,1338661,2,3,2,73,2,5,2,3,2,509,2,89,2,3,2,5,2,0,2,3,2,17,2,13,2,3,2,0,2,7,2,3,2,0,2,5,2,3,2,199,2,23,2,3,2,5,2,0,2,3,2,3623,2,19,2,3,2,7,2,0,2,3,2,0,2,5,2,3,2,53,2,7,2,3,2,5,2,101,2,3,2,83,2,0] a11092009841227 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009841227 11092009841323 228 235 [2,3,2,11,2,787,2,3,2,13,2,1338661,2,3,2,73,2,5,2,3,2,509,2,89,2,3,2,5,2,0,2,3,2,17,2,13,2,3,2,0,2,7,2,3,2,0,2,5,2,3,2,199,2,23,2,3,2,5,2,0,2,3,2,3623,2,19,2,3,2,7,2,0,2,3,2,0,2,5,2,3,2,53,2,7,2,3,2,5,2,101,2,3,2,83,2,0] a11092009841227
 
 theorem a11092009841347 : Nat.primeCounting 11092009841347=Nat.primeCounting 11092009835083+236 :=
-  extend primeTable table_valid 11092009835083 11092009841323 11092009841347 235 236 [2,3,2,23,2,17,2,3,2,29,2,5,2,3,2,7,2,11,2,3,2,5,2,0] a11092009841323 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009841323 11092009841347 235 236 [2,3,2,23,2,17,2,3,2,29,2,5,2,3,2,7,2,11,2,3,2,5,2,0] a11092009841323
 
 theorem a11092009841443 : Nat.primeCounting 11092009841443=Nat.primeCounting 11092009835083+239 :=
-  extend primeTable table_valid 11092009835083 11092009841347 11092009841443 236 239 [2,3,2,113,2,7,2,3,2,0,2,41,2,3,2,11,2,5,2,3,2,19,2,983,2,3,2,5,2,47,2,3,2,7,2,4001,2,3,2,31,2,73,2,3,2,13,2,5,2,3,2,455711,2,0,2,3,2,5,2,11,2,3,2,1851371,2,6619,2,3,2,0,2,13,2,3,2,7,2,5,2,3,2,11,2,17,2,3,2,5,2,7,2,3,2,41,2,1063] a11092009841347 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009841347 11092009841443 236 239 [2,3,2,113,2,7,2,3,2,0,2,41,2,3,2,11,2,5,2,3,2,19,2,983,2,3,2,5,2,47,2,3,2,7,2,4001,2,3,2,31,2,73,2,3,2,13,2,5,2,3,2,455711,2,0,2,3,2,5,2,11,2,3,2,1851371,2,6619,2,3,2,0,2,13,2,3,2,7,2,5,2,3,2,11,2,17,2,3,2,5,2,7,2,3,2,41,2,1063] a11092009841347
 
 theorem a11092009841539 : Nat.primeCounting 11092009841539=Nat.primeCounting 11092009835083+243 :=
-  extend primeTable table_valid 11092009835083 11092009841443 11092009841539 239 243 [2,3,2,2687,2,29,2,3,2,37,2,5,2,3,2,0,2,1341553,2,3,2,5,2,139,2,3,2,13,2,11,2,3,2,0,2,7,2,3,2,19,2,5,2,3,2,14347,2,467147,2,3,2,5,2,13,2,3,2,269,2,0,2,3,2,7,2,0,2,3,2,389,2,5,2,3,2,101,2,7,2,3,2,5,2,37,2,3,2,97,2,17,2,3,2,919,2,11] a11092009841443 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009841443 11092009841539 239 243 [2,3,2,2687,2,29,2,3,2,37,2,5,2,3,2,0,2,1341553,2,3,2,5,2,139,2,3,2,13,2,11,2,3,2,0,2,7,2,3,2,19,2,5,2,3,2,14347,2,467147,2,3,2,5,2,13,2,3,2,269,2,0,2,3,2,7,2,0,2,3,2,389,2,5,2,3,2,101,2,7,2,3,2,5,2,37,2,3,2,97,2,17,2,3,2,919,2,11] a11092009841443
 
 theorem a11092009841635 : Nat.primeCounting 11092009841635=Nat.primeCounting 11092009835083+247 :=
-  extend primeTable table_valid 11092009835083 11092009841539 11092009841635 243 247 [2,3,2,150301,2,5,2,3,2,7,2,138893,2,3,2,5,2,23,2,3,2,11,2,7,2,3,2,17,2,0,2,3,2,31,2,5,2,3,2,149,2,331,2,3,2,5,2,26641,2,3,2,7,2,0,2,3,2,19,2,2753,2,3,2,23,2,5,2,3,2,0,2,0,2,3,2,5,2,71,2,3,2,43,2,29,2,3,2,11,2,5021,2,3,2,7,2,5] a11092009841539 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009841539 11092009841635 243 247 [2,3,2,150301,2,5,2,3,2,7,2,138893,2,3,2,5,2,23,2,3,2,11,2,7,2,3,2,17,2,0,2,3,2,31,2,5,2,3,2,149,2,331,2,3,2,5,2,26641,2,3,2,7,2,0,2,3,2,19,2,2753,2,3,2,23,2,5,2,3,2,0,2,0,2,3,2,5,2,71,2,3,2,43,2,29,2,3,2,11,2,5021,2,3,2,7,2,5] a11092009841539
 
 theorem a11092009841731 : Nat.primeCounting 11092009841731=Nat.primeCounting 11092009835083+251 :=
-  extend primeTable table_valid 11092009835083 11092009841635 11092009841731 247 251 [2,3,2,0,2,1601,2,3,2,5,2,7,2,3,2,79,2,13,2,3,2,0,2,47,2,3,2,1061,2,5,2,3,2,17,2,11,2,3,2,5,2,199,2,3,2,29,2,1277,2,3,2,41,2,7,2,3,2,11,2,5,2,3,2,67,2,0,2,3,2,5,2,43,2,3,2,19,2,6971,2,3,2,7,2,137,2,3,2,0,2,5,2,3,2,109,2,7] a11092009841635 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009841635 11092009841731 247 251 [2,3,2,0,2,1601,2,3,2,5,2,7,2,3,2,79,2,13,2,3,2,0,2,47,2,3,2,1061,2,5,2,3,2,17,2,11,2,3,2,5,2,199,2,3,2,29,2,1277,2,3,2,41,2,7,2,3,2,11,2,5,2,3,2,67,2,0,2,3,2,5,2,43,2,3,2,19,2,6971,2,3,2,7,2,137,2,3,2,0,2,5,2,3,2,109,2,7] a11092009841635
 
 theorem a11092009841827 : Nat.primeCounting 11092009841827=Nat.primeCounting 11092009835083+252 :=
-  extend primeTable table_valid 11092009835083 11092009841731 11092009841827 251 252 [2,3,2,5,2,11,2,3,2,23,2,131,2,3,2,931921,2,19,2,3,2,47,2,5,2,3,2,7,2,0,2,3,2,5,2,107,2,3,2,17,2,7,2,3,2,16691,2,1193,2,3,2,13,2,5,2,3,2,199429,2,179,2,3,2,5,2,29,2,3,2,7,2,11,2,3,2,379,2,13,2,3,2,479,2,5,2,3,2,83,2,31,2,3,2,5,2,73] a11092009841731 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009841731 11092009841827 251 252 [2,3,2,5,2,11,2,3,2,23,2,131,2,3,2,931921,2,19,2,3,2,47,2,5,2,3,2,7,2,0,2,3,2,5,2,107,2,3,2,17,2,7,2,3,2,16691,2,1193,2,3,2,13,2,5,2,3,2,199429,2,179,2,3,2,5,2,29,2,3,2,7,2,11,2,3,2,379,2,13,2,3,2,479,2,5,2,3,2,83,2,31,2,3,2,5,2,73] a11092009841731
 
 theorem a11092009841923 : Nat.primeCounting 11092009841923=Nat.primeCounting 11092009835083+255 :=
-  extend primeTable table_valid 11092009835083 11092009841827 11092009841923 252 255 [2,3,2,317903,2,23,2,3,2,1181,2,17,2,3,2,7,2,5,2,3,2,59,2,41,2,3,2,5,2,7,2,3,2,13,2,19,2,3,2,675413,2,11,2,3,2,17,2,5,2,3,2,23,2,0,2,3,2,5,2,13,2,3,2,11,2,0,2,3,2,37,2,7,2,3,2,0,2,5,2,3,2,569083,2,181,2,3,2,5,2,631,2,3,2,3203,2,101] a11092009841827 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009841827 11092009841923 252 255 [2,3,2,317903,2,23,2,3,2,1181,2,17,2,3,2,7,2,5,2,3,2,59,2,41,2,3,2,5,2,7,2,3,2,13,2,19,2,3,2,675413,2,11,2,3,2,17,2,5,2,3,2,23,2,0,2,3,2,5,2,13,2,3,2,11,2,0,2,3,2,37,2,7,2,3,2,0,2,5,2,3,2,569083,2,181,2,3,2,5,2,631,2,3,2,3203,2,101] a11092009841827
 
 theorem a11092009842019 : Nat.primeCounting 11092009842019=Nat.primeCounting 11092009835083+259 :=
-  extend primeTable table_valid 11092009835083 11092009841923 11092009842019 255 259 [2,3,2,7,2,11903,2,3,2,41,2,5,2,3,2,13,2,7,2,3,2,5,2,109,2,3,2,1823,2,0,2,3,2,11,2,12959,2,3,2,89,2,5,2,3,2,7,2,23,2,3,2,5,2,19,2,3,2,107,2,7,2,3,2,0,2,0,2,3,2,137,2,5,2,3,2,4967,2,11,2,3,2,5,2,31,2,3,2,7,2,0,2,3,2,13,2,239] a11092009841923 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009841923 11092009842019 255 259 [2,3,2,7,2,11903,2,3,2,41,2,5,2,3,2,13,2,7,2,3,2,5,2,109,2,3,2,1823,2,0,2,3,2,11,2,12959,2,3,2,89,2,5,2,3,2,7,2,23,2,3,2,5,2,19,2,3,2,107,2,7,2,3,2,0,2,0,2,3,2,137,2,5,2,3,2,4967,2,11,2,3,2,5,2,31,2,3,2,7,2,0,2,3,2,13,2,239] a11092009841923
 
 theorem a11092009842115 : Nat.primeCounting 11092009842115=Nat.primeCounting 11092009835083+263 :=
-  extend primeTable table_valid 11092009835083 11092009842019 11092009842115 259 263 [2,3,2,11,2,5,2,3,2,29,2,659,2,3,2,5,2,167,2,3,2,0,2,13,2,3,2,809,2,0,2,3,2,7,2,5,2,3,2,61,2,853,2,3,2,5,2,7,2,3,2,173,2,10957,2,3,2,17,2,3733,2,3,2,0,2,5,2,3,2,11,2,19,2,3,2,5,2,41,2,3,2,67,2,101051,2,3,2,0,2,7,2,3,2,97,2,5] a11092009842019 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009842019 11092009842115 259 263 [2,3,2,11,2,5,2,3,2,29,2,659,2,3,2,5,2,167,2,3,2,0,2,13,2,3,2,809,2,0,2,3,2,7,2,5,2,3,2,61,2,853,2,3,2,5,2,7,2,3,2,173,2,10957,2,3,2,17,2,3733,2,3,2,0,2,5,2,3,2,11,2,19,2,3,2,5,2,41,2,3,2,67,2,101051,2,3,2,0,2,7,2,3,2,97,2,5] a11092009842019
 
 theorem a11092009842211 : Nat.primeCounting 11092009842211=Nat.primeCounting 11092009835083+265 :=
-  extend primeTable table_valid 11092009835083 11092009842115 11092009842211 263 265 [2,3,2,37,2,13,2,3,2,5,2,223,2,3,2,31,2,11,2,3,2,7,2,837359,2,3,2,100537,2,5,2,3,2,179,2,7,2,3,2,5,2,53,2,3,2,192097,2,0,2,3,2,19,2,191,2,3,2,13,2,5,2,3,2,7,2,61,2,3,2,5,2,227,2,3,2,419,2,7,2,3,2,1787,2,11,2,3,2,29,2,5,2,3,2,18457,2,0] a11092009842115 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009842115 11092009842211 263 265 [2,3,2,37,2,13,2,3,2,5,2,223,2,3,2,31,2,11,2,3,2,7,2,837359,2,3,2,100537,2,5,2,3,2,179,2,7,2,3,2,5,2,53,2,3,2,192097,2,0,2,3,2,19,2,191,2,3,2,13,2,5,2,3,2,7,2,61,2,3,2,5,2,227,2,3,2,419,2,7,2,3,2,1787,2,11,2,3,2,29,2,5,2,3,2,18457,2,0] a11092009842115
 
 theorem a11092009842307 : Nat.primeCounting 11092009842307=Nat.primeCounting 11092009835083+270 :=
-  extend primeTable table_valid 11092009835083 11092009842211 11092009842307 265 270 [2,3,2,5,2,70009,2,3,2,7,2,43,2,3,2,397,2,0,2,3,2,307,2,5,2,3,2,0,2,337,2,3,2,5,2,17,2,3,2,13,2,41333,2,3,2,873767,2,0,2,3,2,7,2,5,2,3,2,0,2,201049,2,3,2,5,2,7,2,3,2,17,2,79,2,3,2,11,2,0,2,3,2,23,2,5,2,3,2,3767,2,139,2,3,2,5,2,97] a11092009842211 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009842211 11092009842307 265 270 [2,3,2,5,2,70009,2,3,2,7,2,43,2,3,2,397,2,0,2,3,2,307,2,5,2,3,2,0,2,337,2,3,2,5,2,17,2,3,2,13,2,41333,2,3,2,873767,2,0,2,3,2,7,2,5,2,3,2,0,2,201049,2,3,2,5,2,7,2,3,2,17,2,79,2,3,2,11,2,0,2,3,2,23,2,5,2,3,2,3767,2,139,2,3,2,5,2,97] a11092009842211
 
 theorem a11092009842403 : Nat.primeCounting 11092009842403=Nat.primeCounting 11092009835083+272 :=
-  extend primeTable table_valid 11092009835083 11092009842307 11092009842403 270 272 [2,3,2,24989,2,769,2,3,2,31,2,7,2,3,2,1307,2,5,2,3,2,13,2,11,2,3,2,5,2,0,2,3,2,37,2,41,2,3,2,7,2,17,2,3,2,11,2,5,2,3,2,166457,2,7,2,3,2,5,2,1973,2,3,2,167,2,0,2,3,2,29,2,31,2,3,2,17,2,5,2,3,2,7,2,6961,2,3,2,5,2,11,2,3,2,5323,2,7] a11092009842307 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009842307 11092009842403 270 272 [2,3,2,24989,2,769,2,3,2,31,2,7,2,3,2,1307,2,5,2,3,2,13,2,11,2,3,2,5,2,0,2,3,2,37,2,41,2,3,2,7,2,17,2,3,2,11,2,5,2,3,2,166457,2,7,2,3,2,5,2,1973,2,3,2,167,2,0,2,3,2,29,2,31,2,3,2,17,2,5,2,3,2,7,2,6961,2,3,2,5,2,11,2,3,2,5323,2,7] a11092009842307
 
 theorem a11092009842449 : Nat.primeCounting 11092009842449=Nat.primeCounting 11092009835083+275 :=
-  extend primeTable table_valid 11092009835083 11092009842403 11092009842449 272 275 [2,3,2,13,2,107,2,3,2,811,2,5,2,3,2,11,2,0,2,3,2,5,2,446753,2,3,2,7,2,13,2,3,2,655489,2,59,2,3,2,0,2,5,2,3,2,0] a11092009842403 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009842403 11092009842449 272 275 [2,3,2,13,2,107,2,3,2,811,2,5,2,3,2,11,2,0,2,3,2,5,2,446753,2,3,2,7,2,13,2,3,2,655489,2,59,2,3,2,0,2,5,2,3,2,0] a11092009842403
 
 theorem a11092009842545 : Nat.primeCounting 11092009842545=Nat.primeCounting 11092009835083+278 :=
-  extend primeTable table_valid 11092009835083 11092009842449 11092009842545 275 278 [2,17,2,3,2,5,2,0,2,3,2,2200397,2,11,2,3,2,61169,2,71,2,3,2,7,2,5,2,3,2,127,2,43,2,3,2,5,2,7,2,3,2,349,2,29,2,3,2,89,2,0,2,3,2,31,2,5,2,3,2,19,2,13,2,3,2,5,2,0,2,3,2,263,2,23,2,3,2,283,2,7,2,3,2,883,2,5,2,3,2,7741,2,103,2,3,2,5] a11092009842449 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009842449 11092009842545 275 278 [2,17,2,3,2,5,2,0,2,3,2,2200397,2,11,2,3,2,61169,2,71,2,3,2,7,2,5,2,3,2,127,2,43,2,3,2,5,2,7,2,3,2,349,2,29,2,3,2,89,2,0,2,3,2,31,2,5,2,3,2,19,2,13,2,3,2,5,2,0,2,3,2,263,2,23,2,3,2,283,2,7,2,3,2,883,2,5,2,3,2,7741,2,103,2,3,2,5] a11092009842449
 
 theorem a11092009842641 : Nat.primeCounting 11092009842641=Nat.primeCounting 11092009835083+280 :=
-  extend primeTable table_valid 11092009835083 11092009842545 11092009842641 278 280 [2,19,2,3,2,11,2,17,2,3,2,7,2,1657,2,3,2,13,2,5,2,3,2,23,2,7,2,3,2,5,2,269,2,3,2,53,2,0,2,3,2,17,2,13,2,3,2,25693,2,5,2,3,2,7,2,109,2,3,2,5,2,729367,2,3,2,71,2,7,2,3,2,11,2,4583,2,3,2,19,2,5,2,3,2,26539,2,0,2,3,2,5,2,37,2,3,2,7] a11092009842545 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009842545 11092009842641 278 280 [2,19,2,3,2,11,2,17,2,3,2,7,2,1657,2,3,2,13,2,5,2,3,2,23,2,7,2,3,2,5,2,269,2,3,2,53,2,0,2,3,2,17,2,13,2,3,2,25693,2,5,2,3,2,7,2,109,2,3,2,5,2,729367,2,3,2,71,2,7,2,3,2,11,2,4583,2,3,2,19,2,5,2,3,2,26539,2,0,2,3,2,5,2,37,2,3,2,7] a11092009842545
 
 theorem a11092009842737 : Nat.primeCounting 11092009842737=Nat.primeCounting 11092009835083+281 :=
-  extend primeTable table_valid 11092009835083 11092009842641 11092009842737 280 281 [2,153137,2,3,2,43943,2,83,2,3,2,43,2,5,2,3,2,317,2,11,2,3,2,5,2,13,2,3,2,41,2,577,2,3,2,193,2,1171,2,3,2,7,2,5,2,3,2,17,2,2561267,2,3,2,5,2,7,2,3,2,0,2,73,2,3,2,23,2,1493563,2,3,2,3671,2,5,2,3,2,13,2,335813,2,3,2,5,2,11,2,3,2,101,2,127,2,3,2,19] a11092009842641 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009842641 11092009842737 280 281 [2,153137,2,3,2,43943,2,83,2,3,2,43,2,5,2,3,2,317,2,11,2,3,2,5,2,13,2,3,2,41,2,577,2,3,2,193,2,1171,2,3,2,7,2,5,2,3,2,17,2,2561267,2,3,2,5,2,7,2,3,2,0,2,73,2,3,2,23,2,1493563,2,3,2,3671,2,5,2,3,2,13,2,335813,2,3,2,5,2,11,2,3,2,101,2,127,2,3,2,19] a11092009842641
 
 theorem a11092009842833 : Nat.primeCounting 11092009842833=Nat.primeCounting 11092009835083+284 :=
-  extend primeTable table_valid 11092009835083 11092009842737 11092009842833 281 284 [2,7,2,3,2,653,2,5,2,3,2,11,2,31,2,3,2,5,2,17,2,3,2,967,2,173,2,3,2,7,2,258487,2,3,2,0,2,5,2,3,2,3581,2,7,2,3,2,5,2,47,2,3,2,17,2,11,2,3,2,13,2,23,2,3,2,1259,2,5,2,3,2,7,2,320339,2,3,2,5,2,541,2,3,2,6451,2,7,2,3,2,0,2,3126131,2,3,2,0] a11092009842737 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009842737 11092009842833 281 284 [2,7,2,3,2,653,2,5,2,3,2,11,2,31,2,3,2,5,2,17,2,3,2,967,2,173,2,3,2,7,2,258487,2,3,2,0,2,5,2,3,2,3581,2,7,2,3,2,5,2,47,2,3,2,17,2,11,2,3,2,13,2,23,2,3,2,1259,2,5,2,3,2,7,2,320339,2,3,2,5,2,541,2,3,2,6451,2,7,2,3,2,0,2,3126131,2,3,2,0] a11092009842737
 
 theorem a11092009842929 : Nat.primeCounting 11092009842929=Nat.primeCounting 11092009835083+285 :=
-  extend primeTable table_valid 11092009835083 11092009842833 11092009842929 284 285 [2,5,2,3,2,2273,2,29,2,3,2,5,2,307,2,3,2,7,2,89,2,3,2,139,2,11,2,3,2,2006611,2,5,2,3,2,911,2,199,2,3,2,5,2,151,2,3,2,11,2,619,2,3,2,1828531,2,19,2,3,2,7,2,5,2,3,2,29,2,13,2,3,2,5,2,7,2,3,2,43,2,61,2,3,2,41,2,8971,2,3,2,0,2,5,2,3,2,2719] a11092009842833 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009842833 11092009842929 284 285 [2,5,2,3,2,2273,2,29,2,3,2,5,2,307,2,3,2,7,2,89,2,3,2,139,2,11,2,3,2,2006611,2,5,2,3,2,911,2,199,2,3,2,5,2,151,2,3,2,11,2,619,2,3,2,1828531,2,19,2,3,2,7,2,5,2,3,2,29,2,13,2,3,2,5,2,7,2,3,2,43,2,61,2,3,2,41,2,8971,2,3,2,0,2,5,2,3,2,2719] a11092009842833
 
 theorem a11092009842971 : Nat.primeCounting 11092009842971=Nat.primeCounting 11092009835083+290 :=
-  extend primeTable table_valid 11092009835083 11092009842929 11092009842971 285 290 [2,0,2,3,2,5,2,23,2,3,2,275161,2,0,2,3,2,11,2,7,2,3,2,13,2,5,2,3,2,0,2,17,2,3,2,5,2,0,2,3,2,0] a11092009842929 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009842929 11092009842971 285 290 [2,0,2,3,2,5,2,23,2,3,2,275161,2,0,2,3,2,11,2,7,2,3,2,13,2,5,2,3,2,0,2,17,2,3,2,5,2,0,2,3,2,0] a11092009842929
 
 theorem a11092009843067 : Nat.primeCounting 11092009843067=Nat.primeCounting 11092009835083+293 :=
-  extend primeTable table_valid 11092009835083 11092009842971 11092009843067 290 293 [2,46301,2,3,2,7,2,13,2,3,2,23,2,5,2,3,2,0,2,7,2,3,2,5,2,43,2,3,2,0,2,19,2,3,2,37,2,359,2,3,2,11,2,5,2,3,2,7,2,397,2,3,2,5,2,0,2,3,2,13,2,7,2,3,2,71,2,67,2,3,2,1031,2,5,2,3,2,373937,2,107,2,3,2,5,2,11,2,3,2,7,2,17,2,3,2,2808881] a11092009842971 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009842971 11092009843067 290 293 [2,46301,2,3,2,7,2,13,2,3,2,23,2,5,2,3,2,0,2,7,2,3,2,5,2,43,2,3,2,0,2,19,2,3,2,37,2,359,2,3,2,11,2,5,2,3,2,7,2,397,2,3,2,5,2,0,2,3,2,13,2,7,2,3,2,71,2,67,2,3,2,1031,2,5,2,3,2,373937,2,107,2,3,2,5,2,11,2,3,2,7,2,17,2,3,2,2808881] a11092009842971
 
 theorem a11092009843087 : Nat.primeCounting 11092009843087=Nat.primeCounting 11092009835083+294 :=
-  extend primeTable table_valid 11092009835083 11092009843067 11092009843087 293 294 [2,47,2,3,2,29,2,5,2,3,2,11,2,37,2,3,2,5,2,0] a11092009843067 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009843067 11092009843087 293 294 [2,47,2,3,2,29,2,5,2,3,2,11,2,37,2,3,2,5,2,0] a11092009843067
 
 theorem a11092009843183 : Nat.primeCounting 11092009843183=Nat.primeCounting 11092009835083+300 :=
-  extend primeTable table_valid 11092009835083 11092009843087 11092009843183 294 300 [2,3,2,443,2,283,2,3,2,17,2,17203,2,3,2,7,2,5,2,3,2,13,2,53,2,3,2,5,2,7,2,3,2,23,2,11,2,3,2,0,2,0,2,3,2,0,2,5,2,3,2,0,2,73,2,3,2,5,2,59,2,3,2,7079,2,1163,2,3,2,61,2,7,2,3,2,41,2,5,2,3,2,43,2,0,2,3,2,5,2,0,2,3,2,1049,2,135257] a11092009843087 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009843087 11092009843183 294 300 [2,3,2,443,2,283,2,3,2,17,2,17203,2,3,2,7,2,5,2,3,2,13,2,53,2,3,2,5,2,7,2,3,2,23,2,11,2,3,2,0,2,0,2,3,2,0,2,5,2,3,2,0,2,73,2,3,2,5,2,59,2,3,2,7079,2,1163,2,3,2,61,2,7,2,3,2,41,2,5,2,3,2,43,2,0,2,3,2,5,2,0,2,3,2,1049,2,135257] a11092009843087
 
 theorem a11092009843279 : Nat.primeCounting 11092009843279=Nat.primeCounting 11092009835083+302 :=
-  extend primeTable table_valid 11092009835083 11092009843183 11092009843279 300 302 [2,3,2,7,2,11,2,3,2,19,2,5,2,3,2,17,2,7,2,3,2,5,2,430193,2,3,2,11,2,13,2,3,2,53,2,461,2,3,2,179,2,5,2,3,2,7,2,19,2,3,2,5,2,147331,2,3,2,127,2,7,2,3,2,29,2,0,2,3,2,2467,2,5,2,3,2,23,2,613,2,3,2,5,2,17,2,3,2,7,2,0,2,3,2,11,2,61] a11092009843183 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009843183 11092009843279 300 302 [2,3,2,7,2,11,2,3,2,19,2,5,2,3,2,17,2,7,2,3,2,5,2,430193,2,3,2,11,2,13,2,3,2,53,2,461,2,3,2,179,2,5,2,3,2,7,2,19,2,3,2,5,2,147331,2,3,2,127,2,7,2,3,2,29,2,0,2,3,2,2467,2,5,2,3,2,23,2,613,2,3,2,5,2,17,2,3,2,7,2,0,2,3,2,11,2,61] a11092009843183
 
 theorem a11092009843375 : Nat.primeCounting 11092009843375=Nat.primeCounting 11092009835083+302 :=
-  extend primeTable table_valid 11092009835083 11092009843279 11092009843375 302 302 [2,3,2,32323,2,5,2,3,2,77269,2,13,2,3,2,5,2,3041,2,3,2,17,2,37,2,3,2,19,2,31,2,3,2,7,2,5,2,3,2,6481,2,11,2,3,2,5,2,7,2,3,2,111217,2,569,2,3,2,101,2,547,2,3,2,11,2,5,2,3,2,659,2,23,2,3,2,5,2,2543,2,3,2,225341,2,29,2,3,2,149,2,7,2,3,2,167,2,5] a11092009843279 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009843279 11092009843375 302 302 [2,3,2,32323,2,5,2,3,2,77269,2,13,2,3,2,5,2,3041,2,3,2,17,2,37,2,3,2,19,2,31,2,3,2,7,2,5,2,3,2,6481,2,11,2,3,2,5,2,7,2,3,2,111217,2,569,2,3,2,101,2,547,2,3,2,11,2,5,2,3,2,659,2,23,2,3,2,5,2,2543,2,3,2,225341,2,29,2,3,2,149,2,7,2,3,2,167,2,5] a11092009843279
 
 theorem a11092009843471 : Nat.primeCounting 11092009843471=Nat.primeCounting 11092009835083+306 :=
-  extend primeTable table_valid 11092009835083 11092009843375 11092009843471 302 306 [2,3,2,0,2,108089,2,3,2,5,2,11,2,3,2,11113,2,0,2,3,2,7,2,0,2,3,2,17,2,5,2,3,2,11,2,7,2,3,2,5,2,0,2,3,2,13,2,6089,2,3,2,43,2,53,2,3,2,31,2,5,2,3,2,7,2,67,2,3,2,5,2,13,2,3,2,37,2,7,2,3,2,37861,2,19,2,3,2,71,2,5,2,3,2,563,2,17] a11092009843375 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009843375 11092009843471 302 306 [2,3,2,0,2,108089,2,3,2,5,2,11,2,3,2,11113,2,0,2,3,2,7,2,0,2,3,2,17,2,5,2,3,2,11,2,7,2,3,2,5,2,0,2,3,2,13,2,6089,2,3,2,43,2,53,2,3,2,31,2,5,2,3,2,7,2,67,2,3,2,5,2,13,2,3,2,37,2,7,2,3,2,37861,2,19,2,3,2,71,2,5,2,3,2,563,2,17] a11092009843375
 
 theorem a11092009843567 : Nat.primeCounting 11092009843567=Nat.primeCounting 11092009835083+309 :=
-  extend primeTable table_valid 11092009835083 11092009843471 11092009843567 306 309 [2,3,2,5,2,757,2,3,2,7,2,0,2,3,2,36541,2,23,2,3,2,6073,2,5,2,3,2,13,2,59,2,3,2,5,2,20477,2,3,2,1279,2,43,2,3,2,0,2,11,2,3,2,7,2,5,2,3,2,2999,2,439,2,3,2,5,2,7,2,3,2,11,2,1429,2,3,2,79,2,227,2,3,2,5507,2,5,2,3,2,281,2,0,2,3,2,5,2,331] a11092009843471 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009843471 11092009843567 306 309 [2,3,2,5,2,757,2,3,2,7,2,0,2,3,2,36541,2,23,2,3,2,6073,2,5,2,3,2,13,2,59,2,3,2,5,2,20477,2,3,2,1279,2,43,2,3,2,0,2,11,2,3,2,7,2,5,2,3,2,2999,2,439,2,3,2,5,2,7,2,3,2,11,2,1429,2,3,2,79,2,227,2,3,2,5507,2,5,2,3,2,281,2,0,2,3,2,5,2,331] a11092009843471
 
 theorem a11092009843609 : Nat.primeCounting 11092009843609=Nat.primeCounting 11092009835083+311 :=
-  extend primeTable table_valid 11092009835083 11092009843567 11092009843609 309 311 [2,3,2,103,2,17,2,3,2,13,2,7,2,3,2,86083,2,5,2,3,2,337,2,0,2,3,2,5,2,433,2,3,2,841189,2,13,2,3,2,7,2,0] a11092009843567 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009843567 11092009843609 309 311 [2,3,2,103,2,17,2,3,2,13,2,7,2,3,2,86083,2,5,2,3,2,337,2,0,2,3,2,5,2,433,2,3,2,841189,2,13,2,3,2,7,2,0] a11092009843567
 
 theorem a11092009843705 : Nat.primeCounting 11092009843705=Nat.primeCounting 11092009835083+316 :=
-  extend primeTable table_valid 11092009835083 11092009843609 11092009843705 311 316 [2,3,2,5081,2,5,2,3,2,31,2,7,2,3,2,5,2,23,2,3,2,0,2,47,2,3,2,137,2,157,2,3,2,0,2,5,2,3,2,7,2,11,2,3,2,5,2,487,2,3,2,0,2,7,2,3,2,199,2,0,2,3,2,11,2,5,2,3,2,2311,2,13,2,3,2,5,2,19,2,3,2,7,2,107,2,3,2,191,2,0,2,3,2,607,2,5] a11092009843609 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009843609 11092009843705 311 316 [2,3,2,5081,2,5,2,3,2,31,2,7,2,3,2,5,2,23,2,3,2,0,2,47,2,3,2,137,2,157,2,3,2,0,2,5,2,3,2,7,2,11,2,3,2,5,2,487,2,3,2,0,2,7,2,3,2,199,2,0,2,3,2,11,2,5,2,3,2,2311,2,13,2,3,2,5,2,19,2,3,2,7,2,107,2,3,2,191,2,0,2,3,2,607,2,5] a11092009843609
 
 theorem a11092009843801 : Nat.primeCounting 11092009843801=Nat.primeCounting 11092009835083+317 :=
-  extend primeTable table_valid 11092009835083 11092009843705 11092009843801 316 317 [2,3,2,17,2,29,2,3,2,5,2,11,2,3,2,181,2,13183,2,3,2,47,2,479,2,3,2,7,2,5,2,3,2,11,2,101,2,3,2,5,2,7,2,3,2,241,2,0,2,3,2,13693,2,13,2,3,2,19,2,5,2,3,2,29,2,43,2,3,2,5,2,17,2,3,2,2985107,2,11,2,3,2,14243,2,7,2,3,2,503,2,5,2,3,2,897059,2,19] a11092009843705 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009843705 11092009843801 316 317 [2,3,2,17,2,29,2,3,2,5,2,11,2,3,2,181,2,13183,2,3,2,47,2,479,2,3,2,7,2,5,2,3,2,11,2,101,2,3,2,5,2,7,2,3,2,241,2,0,2,3,2,13693,2,13,2,3,2,19,2,5,2,3,2,29,2,43,2,3,2,5,2,17,2,3,2,2985107,2,11,2,3,2,14243,2,7,2,3,2,503,2,5,2,3,2,897059,2,19] a11092009843705
 
 theorem a11092009843897 : Nat.primeCounting 11092009843897=Nat.primeCounting 11092009835083+319 :=
-  extend primeTable table_valid 11092009835083 11092009843801 11092009843897 317 319 [2,3,2,5,2,0,2,3,2,13,2,383,2,3,2,7,2,41,2,3,2,69697,2,5,2,3,2,977,2,7,2,3,2,5,2,13,2,3,2,126857,2,67,2,3,2,389,2,11,2,3,2,53,2,5,2,3,2,7,2,229,2,3,2,5,2,31,2,3,2,11,2,7,2,3,2,19,2,17,2,3,2,0,2,5,2,3,2,13,2,293,2,3,2,5,2,36161] a11092009843801 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009843801 11092009843897 317 319 [2,3,2,5,2,0,2,3,2,13,2,383,2,3,2,7,2,41,2,3,2,69697,2,5,2,3,2,977,2,7,2,3,2,5,2,13,2,3,2,126857,2,67,2,3,2,389,2,11,2,3,2,53,2,5,2,3,2,7,2,229,2,3,2,5,2,31,2,3,2,11,2,7,2,3,2,19,2,17,2,3,2,0,2,5,2,3,2,13,2,293,2,3,2,5,2,36161] a11092009843801
 
 theorem a11092009843993 : Nat.primeCounting 11092009843993=Nat.primeCounting 11092009835083+321 :=
-  extend primeTable table_valid 11092009835083 11092009843897 11092009843993 319 321 [2,3,2,7,2,23,2,3,2,107,2,109,2,3,2,17,2,5,2,3,2,0,2,89,2,3,2,5,2,317,2,3,2,239,2,0,2,3,2,11,2,179,2,3,2,7,2,5,2,3,2,23,2,797161,2,3,2,5,2,7,2,3,2,163,2,149,2,3,2,13,2,37,2,3,2,59,2,5,2,3,2,8693,2,11,2,3,2,5,2,1097,2,3,2,19,2,13] a11092009843897 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009843897 11092009843993 319 321 [2,3,2,7,2,23,2,3,2,107,2,109,2,3,2,17,2,5,2,3,2,0,2,89,2,3,2,5,2,317,2,3,2,239,2,0,2,3,2,11,2,179,2,3,2,7,2,5,2,3,2,23,2,797161,2,3,2,5,2,7,2,3,2,163,2,149,2,3,2,13,2,37,2,3,2,59,2,5,2,3,2,8693,2,11,2,3,2,5,2,1097,2,3,2,19,2,13] a11092009843897
 
 theorem a11092009844089 : Nat.primeCounting 11092009844089=Nat.primeCounting 11092009835083+322 :=
-  extend primeTable table_valid 11092009835083 11092009843993 11092009844089 321 322 [2,3,2,26107,2,7,2,3,2,11,2,5,2,3,2,47,2,61,2,3,2,5,2,73,2,3,2,79,2,85837,2,3,2,7,2,19,2,3,2,2309,2,5,2,3,2,123457,2,7,2,3,2,5,2,11,2,3,2,1282969,2,31,2,3,2,14051,2,29,2,3,2,113,2,5,2,3,2,7,2,13,2,3,2,5,2,0,2,3,2,379,2,7,2,3,2,23,2,15329] a11092009843993 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009843993 11092009844089 321 322 [2,3,2,26107,2,7,2,3,2,11,2,5,2,3,2,47,2,61,2,3,2,5,2,73,2,3,2,79,2,85837,2,3,2,7,2,19,2,3,2,2309,2,5,2,3,2,123457,2,7,2,3,2,5,2,11,2,3,2,1282969,2,31,2,3,2,14051,2,29,2,3,2,113,2,5,2,3,2,7,2,13,2,3,2,5,2,0,2,3,2,379,2,7,2,3,2,23,2,15329] a11092009843993
 
 theorem a11092009844185 : Nat.primeCounting 11092009844185=Nat.primeCounting 11092009835083+323 :=
-  extend primeTable table_valid 11092009835083 11092009844089 11092009844185 322 323 [2,3,2,34847,2,5,2,3,2,89,2,131,2,3,2,5,2,571,2,3,2,7,2,11,2,3,2,17,2,3191,2,3,2,13,2,5,2,3,2,33119,2,2339,2,3,2,5,2,13619,2,3,2,461,2,19,2,3,2,41,2,13,2,3,2,7,2,5,2,3,2,14419,2,0,2,3,2,5,2,7,2,3,2,53,2,71,2,3,2,31,2,11,2,3,2,14951,2,5] a11092009844089 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009844089 11092009844185 322 323 [2,3,2,34847,2,5,2,3,2,89,2,131,2,3,2,5,2,571,2,3,2,7,2,11,2,3,2,17,2,3191,2,3,2,13,2,5,2,3,2,33119,2,2339,2,3,2,5,2,13619,2,3,2,461,2,19,2,3,2,41,2,13,2,3,2,7,2,5,2,3,2,14419,2,0,2,3,2,5,2,7,2,3,2,53,2,71,2,3,2,31,2,11,2,3,2,14951,2,5] a11092009844089
 
 theorem a11092009844281 : Nat.primeCounting 11092009844281=Nat.primeCounting 11092009835083+324 :=
-  extend primeTable table_valid 11092009835083 11092009844185 11092009844281 323 324 [2,3,2,103,2,37,2,3,2,5,2,47,2,3,2,11,2,1367,2,3,2,0,2,7,2,3,2,1590077,2,5,2,3,2,17,2,193,2,3,2,5,2,13,2,3,2,608693,2,29,2,3,2,7,2,31,2,3,2,254209,2,5,2,3,2,1531,2,7,2,3,2,5,2,19,2,3,2,149,2,337,2,3,2,11,2,23981,2,3,2,727,2,5,2,3,2,7,2,2571337] a11092009844185 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009844185 11092009844281 323 324 [2,3,2,103,2,37,2,3,2,5,2,47,2,3,2,11,2,1367,2,3,2,0,2,7,2,3,2,1590077,2,5,2,3,2,17,2,193,2,3,2,5,2,13,2,3,2,608693,2,29,2,3,2,7,2,31,2,3,2,254209,2,5,2,3,2,1531,2,7,2,3,2,5,2,19,2,3,2,149,2,337,2,3,2,11,2,23981,2,3,2,727,2,5,2,3,2,7,2,2571337] a11092009844185
 
 theorem a11092009844377 : Nat.primeCounting 11092009844377=Nat.primeCounting 11092009835083+326 :=
-  extend primeTable table_valid 11092009835083 11092009844281 11092009844377 324 326 [2,3,2,5,2,17,2,3,2,29,2,7,2,3,2,179,2,311,2,3,2,197,2,5,2,3,2,73,2,11,2,3,2,5,2,23,2,3,2,7,2,377543,2,3,2,59,2,1696571,2,3,2,11,2,5,2,3,2,37,2,0,2,3,2,5,2,101,2,3,2,1123,2,5197,2,3,2,13,2,739,2,3,2,7,2,5,2,3,2,0,2,19,2,3,2,5,2,7] a11092009844281 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009844281 11092009844377 324 326 [2,3,2,5,2,17,2,3,2,29,2,7,2,3,2,179,2,311,2,3,2,197,2,5,2,3,2,73,2,11,2,3,2,5,2,23,2,3,2,7,2,377543,2,3,2,59,2,1696571,2,3,2,11,2,5,2,3,2,37,2,0,2,3,2,5,2,101,2,3,2,1123,2,5197,2,3,2,13,2,739,2,3,2,7,2,5,2,3,2,0,2,19,2,3,2,5,2,7] a11092009844281
 
 theorem a11092009844473 : Nat.primeCounting 11092009844473=Nat.primeCounting 11092009835083+332 :=
-  extend primeTable table_valid 11092009835083 11092009844377 11092009844473 326 332 [2,3,2,787,2,13,2,3,2,151,2,17,2,3,2,41,2,5,2,3,2,11,2,0,2,3,2,5,2,29,2,3,2,0,2,37,2,3,2,0,2,7,2,3,2,17,2,5,2,3,2,0,2,156589,2,3,2,5,2,0,2,3,2,97,2,11,2,3,2,7,2,907,2,3,2,0,2,5,2,3,2,43,2,7,2,3,2,5,2,6551,2,3,2,569,2,436649] a11092009844377 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009844377 11092009844473 326 332 [2,3,2,787,2,13,2,3,2,151,2,17,2,3,2,41,2,5,2,3,2,11,2,0,2,3,2,5,2,29,2,3,2,0,2,37,2,3,2,0,2,7,2,3,2,17,2,5,2,3,2,0,2,156589,2,3,2,5,2,0,2,3,2,97,2,11,2,3,2,7,2,907,2,3,2,0,2,5,2,3,2,43,2,7,2,3,2,5,2,6551,2,3,2,569,2,436649] a11092009844377
 
 theorem a11092009844569 : Nat.primeCounting 11092009844569=Nat.primeCounting 11092009835083+336 :=
-  extend primeTable table_valid 11092009835083 11092009844473 11092009844569 332 336 [2,3,2,293,2,47,2,3,2,140533,2,5,2,3,2,7,2,17,2,3,2,5,2,733,2,3,2,23,2,7,2,3,2,49369,2,11,2,3,2,13,2,5,2,3,2,15817,2,0,2,3,2,5,2,0,2,3,2,7,2,449,2,3,2,19813,2,13,2,3,2,0,2,5,2,3,2,31,2,15907,2,3,2,5,2,41,2,3,2,19,2,59,2,3,2,2340241,2,0] a11092009844473 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009844473 11092009844569 332 336 [2,3,2,293,2,47,2,3,2,140533,2,5,2,3,2,7,2,17,2,3,2,5,2,733,2,3,2,23,2,7,2,3,2,49369,2,11,2,3,2,13,2,5,2,3,2,15817,2,0,2,3,2,5,2,0,2,3,2,7,2,449,2,3,2,19813,2,13,2,3,2,0,2,5,2,3,2,31,2,15907,2,3,2,5,2,41,2,3,2,19,2,59,2,3,2,2340241,2,0] a11092009844473
 
 theorem a11092009844665 : Nat.primeCounting 11092009844665=Nat.primeCounting 11092009835083+336 :=
-  extend primeTable table_valid 11092009835083 11092009844569 11092009844665 336 336 [2,3,2,7,2,5,2,3,2,383,2,29,2,3,2,5,2,7,2,3,2,13,2,17,2,3,2,11,2,19,2,3,2,629773,2,5,2,3,2,397,2,31,2,3,2,5,2,13,2,3,2,61,2,2731,2,3,2,17,2,7,2,3,2,89,2,5,2,3,2,23,2,11,2,3,2,5,2,67,2,3,2,3011,2,79,2,3,2,7,2,643,2,3,2,11,2,5] a11092009844569 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009844569 11092009844665 336 336 [2,3,2,7,2,5,2,3,2,383,2,29,2,3,2,5,2,7,2,3,2,13,2,17,2,3,2,11,2,19,2,3,2,629773,2,5,2,3,2,397,2,31,2,3,2,5,2,13,2,3,2,61,2,2731,2,3,2,17,2,7,2,3,2,89,2,5,2,3,2,23,2,11,2,3,2,5,2,67,2,3,2,3011,2,79,2,3,2,7,2,643,2,3,2,11,2,5] a11092009844569
 
 theorem a11092009844761 : Nat.primeCounting 11092009844761=Nat.primeCounting 11092009835083+339 :=
-  extend primeTable table_valid 11092009835083 11092009844665 11092009844761 336 339 [2,3,2,13,2,7,2,3,2,5,2,0,2,3,2,59,2,281,2,3,2,479,2,151,2,3,2,677,2,5,2,3,2,7,2,53,2,3,2,5,2,11,2,3,2,15809,2,7,2,3,2,43,2,1381,2,3,2,971,2,5,2,3,2,11,2,23,2,3,2,5,2,2633,2,3,2,7,2,61,2,3,2,13,2,0,2,3,2,2994169,2,5,2,3,2,0,2,47] a11092009844665 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009844665 11092009844761 336 339 [2,3,2,13,2,7,2,3,2,5,2,0,2,3,2,59,2,281,2,3,2,479,2,151,2,3,2,677,2,5,2,3,2,7,2,53,2,3,2,5,2,11,2,3,2,15809,2,7,2,3,2,43,2,1381,2,3,2,971,2,5,2,3,2,11,2,23,2,3,2,5,2,2633,2,3,2,7,2,61,2,3,2,13,2,0,2,3,2,2994169,2,5,2,3,2,0,2,47] a11092009844665
 
 theorem a11092009844857 : Nat.primeCounting 11092009844857=Nat.primeCounting 11092009835083+343 :=
-  extend primeTable table_valid 11092009835083 11092009844761 11092009844857 339 343 [2,3,2,5,2,0,2,3,2,0,2,11,2,3,2,23,2,0,2,3,2,7,2,5,2,3,2,19,2,283,2,3,2,5,2,7,2,3,2,313153,2,41,2,3,2,53,2,157429,2,3,2,29,2,5,2,3,2,0,2,673,2,3,2,5,2,19,2,3,2,17,2,13327,2,3,2,9787,2,7,2,3,2,191,2,5,2,3,2,1187,2,13,2,3,2,5,2,37] a11092009844761 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009844761 11092009844857 339 343 [2,3,2,5,2,0,2,3,2,0,2,11,2,3,2,23,2,0,2,3,2,7,2,5,2,3,2,19,2,283,2,3,2,5,2,7,2,3,2,313153,2,41,2,3,2,53,2,157429,2,3,2,29,2,5,2,3,2,0,2,673,2,3,2,5,2,19,2,3,2,17,2,13327,2,3,2,9787,2,7,2,3,2,191,2,5,2,3,2,1187,2,13,2,3,2,5,2,37] a11092009844761
 
 theorem a11092009844953 : Nat.primeCounting 11092009844953=Nat.primeCounting 11092009835083+345 :=
-  extend primeTable table_valid 11092009835083 11092009844857 11092009844953 343 345 [2,3,2,11,2,443,2,3,2,7,2,23,2,3,2,0,2,5,2,3,2,2749,2,7,2,3,2,5,2,131,2,3,2,331,2,73,2,3,2,463,2,17,2,3,2,13,2,5,2,3,2,7,2,227,2,3,2,5,2,59,2,3,2,31,2,7,2,3,2,11,2,13,2,3,2,17,2,5,2,3,2,163,2,19,2,3,2,5,2,0,2,3,2,7,2,101] a11092009844857 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009844857 11092009844953 343 345 [2,3,2,11,2,443,2,3,2,7,2,23,2,3,2,0,2,5,2,3,2,2749,2,7,2,3,2,5,2,131,2,3,2,331,2,73,2,3,2,463,2,17,2,3,2,13,2,5,2,3,2,7,2,227,2,3,2,5,2,59,2,3,2,31,2,7,2,3,2,11,2,13,2,3,2,17,2,5,2,3,2,163,2,19,2,3,2,5,2,0,2,3,2,7,2,101] a11092009844857
 
 theorem a11092009845049 : Nat.primeCounting 11092009845049=Nat.primeCounting 11092009835083+347 :=
-  extend primeTable table_valid 11092009835083 11092009844953 11092009845049 345 347 [2,3,2,277,2,467,2,3,2,5351,2,5,2,3,2,79,2,11,2,3,2,5,2,107,2,3,2,13,2,31,2,3,2,29,2,89,2,3,2,7,2,5,2,3,2,109,2,17,2,3,2,5,2,7,2,3,2,0,2,103,2,3,2,19,2,53,2,3,2,97,2,5,2,3,2,342131,2,0,2,3,2,5,2,11,2,3,2,143113,2,47,2,3,2,1138733,2,7] a11092009844953 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009844953 11092009845049 345 347 [2,3,2,277,2,467,2,3,2,5351,2,5,2,3,2,79,2,11,2,3,2,5,2,107,2,3,2,13,2,31,2,3,2,29,2,89,2,3,2,7,2,5,2,3,2,109,2,17,2,3,2,5,2,7,2,3,2,0,2,103,2,3,2,19,2,53,2,3,2,97,2,5,2,3,2,342131,2,0,2,3,2,5,2,11,2,3,2,143113,2,47,2,3,2,1138733,2,7] a11092009844953
 
 theorem a11092009845145 : Nat.primeCounting 11092009845145=Nat.primeCounting 11092009835083+350 :=
-  extend primeTable table_valid 11092009835083 11092009845049 11092009845145 347 350 [2,3,2,23,2,5,2,3,2,11,2,43,2,3,2,5,2,41953,2,3,2,353,2,0,2,3,2,7,2,37,2,3,2,572417,2,5,2,3,2,420769,2,7,2,3,2,5,2,9173,2,3,2,3499,2,11,2,3,2,31,2,61,2,3,2,3461,2,5,2,3,2,7,2,0,2,3,2,5,2,79,2,3,2,19,2,7,2,3,2,13,2,83,2,3,2,0,2,5] a11092009845049 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009845049 11092009845145 347 350 [2,3,2,23,2,5,2,3,2,11,2,43,2,3,2,5,2,41953,2,3,2,353,2,0,2,3,2,7,2,37,2,3,2,572417,2,5,2,3,2,420769,2,7,2,3,2,5,2,9173,2,3,2,3499,2,11,2,3,2,31,2,61,2,3,2,3461,2,5,2,3,2,7,2,0,2,3,2,5,2,79,2,3,2,19,2,7,2,3,2,13,2,83,2,3,2,0,2,5] a11092009845049
 
 theorem a11092009845241 : Nat.primeCounting 11092009845241=Nat.primeCounting 11092009835083+352 :=
-  extend primeTable table_valid 11092009835083 11092009845145 11092009845241 350 352 [2,3,2,131,2,263,2,3,2,5,2,5557,2,3,2,7,2,13,2,3,2,71,2,11,2,3,2,91423,2,5,2,3,2,0,2,1993,2,3,2,5,2,13913,2,3,2,11,2,113,2,3,2,241,2,1499,2,3,2,7,2,5,2,3,2,157,2,1093,2,3,2,5,2,7,2,3,2,0,2,617,2,3,2,37,2,211,2,3,2,43,2,5,2,3,2,17,2,13] a11092009845145 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009845145 11092009845241 350 352 [2,3,2,131,2,263,2,3,2,5,2,5557,2,3,2,7,2,13,2,3,2,71,2,11,2,3,2,91423,2,5,2,3,2,0,2,1993,2,3,2,5,2,13913,2,3,2,11,2,113,2,3,2,241,2,1499,2,3,2,7,2,5,2,3,2,157,2,1093,2,3,2,5,2,7,2,3,2,0,2,617,2,3,2,37,2,211,2,3,2,43,2,5,2,3,2,17,2,13] a11092009845145
 
 theorem a11092009845337 : Nat.primeCounting 11092009845337=Nat.primeCounting 11092009835083+356 :=
-  extend primeTable table_valid 11092009835083 11092009845241 11092009845337 352 356 [2,3,2,5,2,434981,2,3,2,0,2,0,2,3,2,11,2,7,2,3,2,0,2,5,2,3,2,10567,2,59,2,3,2,5,2,29,2,3,2,137,2,19,2,3,2,7,2,0,2,3,2,13,2,5,2,3,2,2314373,2,7,2,3,2,5,2,17,2,3,2,2377,2,80669,2,3,2,67,2,13,2,3,2,11,2,5,2,3,2,7,2,73,2,3,2,5,2,53] a11092009845241 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009845241 11092009845337 352 356 [2,3,2,5,2,434981,2,3,2,0,2,0,2,3,2,11,2,7,2,3,2,0,2,5,2,3,2,10567,2,59,2,3,2,5,2,29,2,3,2,137,2,19,2,3,2,7,2,0,2,3,2,13,2,5,2,3,2,2314373,2,7,2,3,2,5,2,17,2,3,2,2377,2,80669,2,3,2,67,2,13,2,3,2,11,2,5,2,3,2,7,2,73,2,3,2,5,2,53] a11092009845241
 
 theorem a11092009845407 : Nat.primeCounting 11092009845407=Nat.primeCounting 11092009835083+359 :=
-  extend primeTable table_valid 11092009835083 11092009845337 11092009845407 356 359 [2,3,2,17,2,7,2,3,2,0,2,3229,2,3,2,61,2,5,2,3,2,19,2,603257,2,3,2,5,2,11,2,3,2,7,2,431,2,3,2,41,2,193,2,3,2,929,2,5,2,3,2,11,2,0,2,3,2,5,2,13,2,3,2,9437,2,389,2,3,2,0] a11092009845337 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 11092009835083 11092009845337 11092009845407 356 359 [2,3,2,17,2,7,2,3,2,0,2,3229,2,3,2,61,2,5,2,3,2,19,2,603257,2,3,2,5,2,11,2,3,2,7,2,431,2,3,2,41,2,193,2,3,2,929,2,5,2,3,2,11,2,0,2,3,2,5,2,13,2,3,2,9437,2,389,2,3,2,0] a11092009845337
 
 theorem a30110134441993 : Nat.primeCounting 30110134441993=Nat.primeCounting 30110134441897+5 :=
-  extend primeTable table_valid 30110134441897 30110134441897 30110134441993 0 5 [2,3,2,97,2,491,2,3,2,13,2,23,2,3,2,29,2,5,2,3,2,7,2,431297,2,3,2,5,2,31,2,3,2,0,2,7,2,3,2,11,2,0,2,3,2,19,2,5,2,3,2,199,2,0,2,3,2,5,2,67,2,3,2,7,2,17,2,3,2,193757,2,6977,2,3,2,0,2,5,2,3,2,383,2,11,2,3,2,5,2,37,2,3,2,0,2,75577] a30110134441897 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 30110134441897 30110134441897 30110134441993 0 5 [2,3,2,97,2,491,2,3,2,13,2,23,2,3,2,29,2,5,2,3,2,7,2,431297,2,3,2,5,2,31,2,3,2,0,2,7,2,3,2,11,2,0,2,3,2,19,2,5,2,3,2,199,2,0,2,3,2,5,2,67,2,3,2,7,2,17,2,3,2,193757,2,6977,2,3,2,0,2,5,2,3,2,383,2,11,2,3,2,5,2,37,2,3,2,0,2,75577] a30110134441897
 
 theorem a30110134442089 : Nat.primeCounting 30110134442089=Nat.primeCounting 30110134441897+9 :=
-  extend primeTable table_valid 30110134441897 30110134441993 30110134442089 5 9 [2,3,2,17,2,0,2,3,2,7,2,5,2,3,2,389,2,13,2,3,2,5,2,7,2,3,2,5897,2,5981,2,3,2,47,2,29,2,3,2,137399,2,5,2,3,2,0,2,563,2,3,2,5,2,11,2,3,2,31,2,0,2,3,2,19,2,7,2,3,2,13,2,5,2,3,2,11,2,331,2,3,2,5,2,197,2,3,2,73,2,0,2,3,2,7,2,13] a30110134441993 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 30110134441897 30110134441993 30110134442089 5 9 [2,3,2,17,2,0,2,3,2,7,2,5,2,3,2,389,2,13,2,3,2,5,2,7,2,3,2,5897,2,5981,2,3,2,47,2,29,2,3,2,137399,2,5,2,3,2,0,2,563,2,3,2,5,2,11,2,3,2,31,2,0,2,3,2,19,2,7,2,3,2,13,2,5,2,3,2,11,2,331,2,3,2,5,2,197,2,3,2,73,2,0,2,3,2,7,2,13] a30110134441993
 
 theorem a30110134442137 : Nat.primeCounting 30110134442137=Nat.primeCounting 30110134441897+12 :=
-  extend primeTable table_valid 30110134441897 30110134442089 30110134442137 9 12 [2,3,2,23,2,5,2,3,2,17,2,7,2,3,2,5,2,19259,2,3,2,0,2,11,2,3,2,311,2,422287,2,3,2,53,2,5,2,3,2,7,2,0,2,3,2,5,2,0] a30110134442089 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 30110134441897 30110134442089 30110134442137 9 12 [2,3,2,23,2,5,2,3,2,17,2,7,2,3,2,5,2,19259,2,3,2,0,2,11,2,3,2,311,2,422287,2,3,2,53,2,5,2,3,2,7,2,0,2,3,2,5,2,0] a30110134442089
 
 theorem a30110134442233 : Nat.primeCounting 30110134442233=Nat.primeCounting 30110134441897+14 :=
-  extend primeTable table_valid 30110134441897 30110134442137 30110134442233 12 14 [2,3,2,13,2,7,2,3,2,1910651,2,3061,2,3,2,103,2,5,2,3,2,0,2,828379,2,3,2,5,2,13,2,3,2,7,2,1451423,2,3,2,163,2,11,2,3,2,643,2,5,2,3,2,229,2,827,2,3,2,5,2,19763,2,3,2,11,2,29,2,3,2,0,2,19,2,3,2,7,2,5,2,3,2,13,2,41,2,3,2,5,2,7,2,3,2,23,2,5689] a30110134442137 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 30110134441897 30110134442137 30110134442233 12 14 [2,3,2,13,2,7,2,3,2,1910651,2,3061,2,3,2,103,2,5,2,3,2,0,2,828379,2,3,2,5,2,13,2,3,2,7,2,1451423,2,3,2,163,2,11,2,3,2,643,2,5,2,3,2,229,2,827,2,3,2,5,2,19763,2,3,2,11,2,29,2,3,2,0,2,19,2,3,2,7,2,5,2,3,2,13,2,41,2,3,2,5,2,7,2,3,2,23,2,5689] a30110134442137
 
 theorem a30110134442287 : Nat.primeCounting 30110134442287=Nat.primeCounting 30110134441897+16 :=
-  extend primeTable table_valid 30110134441897 30110134442233 30110134442287 14 16 [2,3,2,31,2,251,2,3,2,107269,2,5,2,3,2,787,2,131,2,3,2,5,2,271,2,3,2,29,2,401,2,3,2,11,2,7,2,3,2,12409,2,5,2,3,2,0,2,89,2,3,2,5,2,0] a30110134442233 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 30110134441897 30110134442233 30110134442287 14 16 [2,3,2,31,2,251,2,3,2,107269,2,5,2,3,2,787,2,131,2,3,2,5,2,271,2,3,2,29,2,401,2,3,2,11,2,7,2,3,2,12409,2,5,2,3,2,0,2,89,2,3,2,5,2,0] a30110134442233
 
 theorem a30110134442383 : Nat.primeCounting 30110134442383=Nat.primeCounting 30110134441897+20 :=
-  extend primeTable table_valid 30110134441897 30110134442287 30110134442383 16 20 [2,3,2,0,2,101,2,3,2,7,2,31,2,3,2,17,2,5,2,3,2,47,2,7,2,3,2,5,2,397,2,3,2,30949,2,13,2,3,2,157,2,557,2,3,2,11,2,5,2,3,2,7,2,0,2,3,2,5,2,199,2,3,2,16573,2,7,2,3,2,37,2,67,2,3,2,0,2,5,2,3,2,23,2,17,2,3,2,5,2,11,2,3,2,7,2,0] a30110134442287 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 30110134441897 30110134442287 30110134442383 16 20 [2,3,2,0,2,101,2,3,2,7,2,31,2,3,2,17,2,5,2,3,2,47,2,7,2,3,2,5,2,397,2,3,2,30949,2,13,2,3,2,157,2,557,2,3,2,11,2,5,2,3,2,7,2,0,2,3,2,5,2,199,2,3,2,16573,2,7,2,3,2,37,2,67,2,3,2,0,2,5,2,3,2,23,2,17,2,3,2,5,2,11,2,3,2,7,2,0] a30110134442287
 
 theorem a30110134442479 : Nat.primeCounting 30110134442479=Nat.primeCounting 30110134441897+22 :=
-  extend primeTable table_valid 30110134441897 30110134442383 30110134442479 20 22 [2,3,2,71,2,263,2,3,2,1196959,2,5,2,3,2,11,2,13,2,3,2,5,2,151,2,3,2,61,2,1873,2,3,2,158749,2,124231,2,3,2,7,2,5,2,3,2,0,2,37,2,3,2,5,2,7,2,3,2,53,2,11,2,3,2,0,2,44053,2,3,2,13,2,5,2,3,2,89,2,23,2,3,2,5,2,41,2,3,2,197,2,17,2,3,2,1129,2,7] a30110134442383 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 30110134441897 30110134442383 30110134442479 20 22 [2,3,2,71,2,263,2,3,2,1196959,2,5,2,3,2,11,2,13,2,3,2,5,2,151,2,3,2,61,2,1873,2,3,2,158749,2,124231,2,3,2,7,2,5,2,3,2,0,2,37,2,3,2,5,2,7,2,3,2,53,2,11,2,3,2,0,2,44053,2,3,2,13,2,5,2,3,2,89,2,23,2,3,2,5,2,41,2,3,2,197,2,17,2,3,2,1129,2,7] a30110134442383
 
 theorem a30110134442575 : Nat.primeCounting 30110134442575=Nat.primeCounting 30110134441897+24 :=
-  extend primeTable table_valid 30110134441897 30110134442479 30110134442575 22 24 [2,3,2,59,2,5,2,3,2,5209,2,0,2,3,2,5,2,47,2,3,2,521,2,163,2,3,2,7,2,11,2,3,2,19,2,5,2,3,2,73,2,7,2,3,2,5,2,173,2,3,2,11,2,61,2,3,2,1431751,2,457,2,3,2,162593,2,5,2,3,2,7,2,19,2,3,2,5,2,13,2,3,2,10391,2,7,2,3,2,0,2,79,2,3,2,43,2,5] a30110134442479 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 30110134441897 30110134442479 30110134442575 22 24 [2,3,2,59,2,5,2,3,2,5209,2,0,2,3,2,5,2,47,2,3,2,521,2,163,2,3,2,7,2,11,2,3,2,19,2,5,2,3,2,73,2,7,2,3,2,5,2,173,2,3,2,11,2,61,2,3,2,1431751,2,457,2,3,2,162593,2,5,2,3,2,7,2,19,2,3,2,5,2,13,2,3,2,10391,2,7,2,3,2,0,2,79,2,3,2,43,2,5] a30110134442479
 
 theorem a30110134442671 : Nat.primeCounting 30110134442671=Nat.primeCounting 30110134441897+28 :=
-  extend primeTable table_valid 30110134441897 30110134442575 30110134442671 24 28 [2,3,2,37,2,167,2,3,2,5,2,16547,2,3,2,7,2,449,2,3,2,11,2,23,2,3,2,463,2,5,2,3,2,13,2,139,2,3,2,5,2,2861,2,3,2,0,2,0,2,3,2,19,2,257,2,3,2,7,2,5,2,3,2,0,2,11,2,3,2,5,2,7,2,3,2,1237,2,37,2,3,2,154747,2,43,2,3,2,11,2,5,2,3,2,0,2,31] a30110134442575 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  extend primeTable table_valid 30110134441897 30110134442575 30110134442671 24 28 [2,3,2,37,2,167,2,3,2,5,2,16547,2,3,2,7,2,449,2,3,2,11,2,23,2,3,2,463,2,5,2,3,2,13,2,139,2,3,2,5,2,2861,2,3,2,0,2,0,2,3,2,19,2,257,2,3,2,7,2,5,2,3,2,0,2,11,2,3,2,5,2,7,2,3,2,1237,2,37,2,3,2,154747,2,43,2,3,2,11,2,5,2,3,2,0,2,31] a30110134442575
 
 theorem a30110134442767 : Nat.primeCounting 30110134442767=Nat.primeCounting 30110134441897+35 :=
-  extend primeTable table_valid 30110134441897 30110134442671 30110134442767 28 35 [2,3,2,5,2,17,2,3,2,0,2,2237,2,3,2,13,2,7,2,3,2,0,2,5,2,3,2,0,2,0,2,3,2,5,2,11,2,3,2,17,2,13,2,3,2,7,2,59,2,3,2,593,2,5,2,3,2,11,2,7,2,3,2,5,2,23,2,3,2,19,2,132403,2,3,2,0,2,0,2,3,2,15901,2,5,2,3,2,7,2,67,2,3,2,5,2,0] a30110134442671 (by decide +kernel) (by decide +kernel) (by decide +kernel)
-
-end WindowRanks
-
-namespace WindowRanks
-
-end WindowRanks
-
-namespace WindowRanks
+  extend primeTable table_valid 30110134441897 30110134442671 30110134442767 28 35 [2,3,2,5,2,17,2,3,2,0,2,2237,2,3,2,13,2,7,2,3,2,0,2,5,2,3,2,0,2,0,2,3,2,5,2,11,2,3,2,17,2,13,2,3,2,7,2,59,2,3,2,593,2,5,2,3,2,11,2,7,2,3,2,5,2,23,2,3,2,19,2,132403,2,3,2,0,2,0,2,3,2,15901,2,5,2,3,2,7,2,67,2,3,2,5,2,0] a30110134442671
 
 end WindowRanks
 
@@ -1424,7 +1416,6 @@ private theorem window30 (count : ℕ → ℕ)
 
 end LocalRankWindows
 
-set_option maxRecDepth 5000 in
 theorem OMA.solution : OMA.R_OeisA247824_conjecture_2_R2_H4_R2.H4 := by
   refine ⟨?_,?_,?_,?_⟩
   · exact LocalRankWindows.window25 Nat.primeCounting

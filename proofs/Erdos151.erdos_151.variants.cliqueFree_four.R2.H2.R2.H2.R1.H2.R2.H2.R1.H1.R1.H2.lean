@@ -1,6 +1,10 @@
 import OMAReductions.R_Erdos151_erdos_151_variants_cliqueFree_four_R2_H2_R2_H2_R1_H2_R2_H2_R1_H1_R1
 import Mathlib.Data.Nat.Bitwise
 import Mathlib.Tactic.IntervalCases
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 16000 in
+section
 
 /-!
 Erdős 151, threshold fifteen in the pure-triangle case.
@@ -14,7 +18,6 @@ reduction. Swapping the center of a two-neighbor block out of a neighborhood
 strengthens the local incidence estimate. Summing it contradicts the triangle
 lower bound from the averaging premise.
 -/
-
 
 section
 
@@ -80,7 +83,6 @@ lemma transversal_of_free {n : ℕ} {G : SimpleGraph (Fin n)}
         ⟨hG_ab, hMax.prop ha hcK hca.symm, hMax.prop hb hcK hcb.symm⟩
   refine Nat.sInf_le ⟨Sᶜ, htrans, ?_⟩
   simp [card_compl, Fintype.card_fin]
-
 
 lemma card_filter_add_not {α : Type*} (s : Finset α) (p : α → Prop) [DecidablePred p] :
     (s.filter p).card + (s.filter (fun x => ¬ p x)).card = s.card := by
@@ -461,7 +463,6 @@ lemma mantel_ordered_edges {m : ℕ} (G : SimpleGraph (Fin m)) (N : Finset (Fin 
   have hEpos : 0 < E := Nat.pos_of_ne_zero hE0
   exact Nat.le_of_mul_le_mul_right (by linarith [sq E] : 2 * E * E ≤ N.card ^ 2 * E) hEpos
 
-
 lemma sum_link_ordered_edges_eq_six_tri {m : ℕ} (G : SimpleGraph (Fin m)) :
     ∑ w : Fin m, ∑ a ∈ univ.filter (G.Adj w),
       ((univ.filter (G.Adj w)).filter (G.Adj a)).card =
@@ -565,7 +566,6 @@ lemma sum_link_ordered_edges_eq_six_tri {m : ℕ} (G : SimpleGraph (Fin m)) :
       card_pair (by simp [hab])]
   rw [Finset.card_eq_sum_card_fiberwise hf]
   rw [Finset.sum_congr rfl hfiber, Finset.sum_const, smul_eq_mul, mul_comm]
-
 
 lemma ramsey_3_5 {m : ℕ} {G : SimpleGraph (Fin m)}
     (S : Finset (Fin m))
@@ -788,7 +788,6 @@ lemma sum_twoS_lower {m : ℕ} {G : SimpleGraph (Fin m)} (h4 : G.CliqueFree 4) :
   rw [← Finset.mul_sum, ← hsum_eq] at hagg
   omega
 
-
 lemma local_peeling_setup_gen {m k : ℕ} {G : SimpleGraph (Fin m)}
     (hk1 : 1 ≤ k)
     (h4 : G.CliqueFree 4)
@@ -947,7 +946,6 @@ lemma local_peeling_setup_gen {m k : ℕ} {G : SimpleGraph (Fin m)}
     have hAle : A.card ≤ R.card := Finset.card_le_card hAs
     omega
   exact ⟨hMantelT, hEvenT, htwoS_eq, hEvenS, hsum_k, hA2, hMantelE, hEleT, hEvenE, hRam⟩
-
 
 end Threshold15
 
@@ -1287,8 +1285,6 @@ def R (v : ℕ) : ℕ := rows[v]?.getD 0
 
 def t (i j : Fin 73) : Bool := (R i.val).testBit j.val
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 lemma t_symm : ∀ i j : Fin 73, t i j = t j i := by decide +kernel
 
 lemma t_irrefl : ∀ i : Fin 73, t i i = false := by decide +kernel
@@ -1300,8 +1296,6 @@ def G : SimpleGraph (Fin 73) where
 
 lemma R_adj (a b : Fin 73) : (R a.val).testBit b.val = t a b := rfl
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 0 in
 lemma edge_rows_disjoint : ∀ a b : Fin 73, t a b = true → (R a.val &&& R b.val) = 0 := by
   decide +kernel
 
@@ -1475,7 +1469,7 @@ abbrev neighborsWithin (m v a b : ℕ) : Prop :=
   row = row &&& (2 ^ a ||| 2 ^ b)
 
 lemma neighbor_mem {m v a b x : ℕ} (h : neighborsWithin m v a b)
-    (hm : m.testBit x = true) (hx : (R v).testBit x = true) : x = a ∨ x = b := by
+    (hm : m.testBit x = true) (hx : (R v).testBit x = true := by simpa using he) : x = a ∨ x = b := by
   unfold neighborsWithin at h
   have hb := congrArg (fun y : ℕ => y.testBit x) h
   by_contra! hn
@@ -1501,7 +1495,7 @@ lemma leaf_step (m v a k : ℕ) (hn : neighborsWithin m v a a) (hi : P (clrv m v
       intro x hx
       refine mem_clrv (hs x (hsub hx)) (hv x (hsub hx)) ?_
       by_contra! he
-      rcases neighbor_mem hn (hs x (hsub hx)) (by simpa using he) with h | h
+      rcases neighbor_mem hn (hs x (hsub hx)) with h | h
       all_goals exact hav x hx h
     have := hi _ hmem (hInd.mono (coe_subset.mpr hsub))
     omega
@@ -1526,7 +1520,7 @@ lemma fold_step_single (m v a b k : ℕ) (hn : neighborsWithin m v a b)
       intro x hx
       refine mem_clrv (hs x (hsub hx)) (hv x (hsub hx)) ?_
       by_contra! he
-      rcases neighbor_mem hn (hs x (hsub hx)) (by simpa using he) with h | h
+      rcases neighbor_mem hn (hs x (hsub hx)) with h | h
       · exact hav x hx h
       · exact hkeep x (hsub hx) h
     have := hi _ hmem (hInd.mono (coe_subset.mpr hsub))
@@ -1601,7 +1595,6 @@ lemma checkCover_sound (count code m : ℕ) (h : checkCover count code m = true)
     omega
 
 end Threshold15Witness
-
 
 end
 
@@ -1810,7 +1803,7 @@ lemma lookUp_sound {group : List Chunk} (sound : GroupSound group) :
     simpa [h.1,h.2] using hc
 
 lemma verify_root {group : List Chunk} (sound : GroupSound group) (mask k code : ℕ)
-    (checked : (walk (lookUp group) 74 code mask k).isSome = true) : P mask k := by
+    (checked : (walk (lookUp group) 74 code mask k).isSome = true := by decide +kernel) : P mask k := by
   cases h : walk (lookUp group) 74 code mask k with
   | none => simp [h] at checked
   | some after => exact walk_sound (lookUp_sound sound) _ _ _ _ _ h
@@ -1823,652 +1816,404 @@ section
 
 namespace Threshold15Witness
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g0_0 : CertifiedGroup := ⟨[
   0x1c000000000000000000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part0 : PLift (P 0x0 14) :=
-  ⟨verify_root (certifiedGroups_sound [g0_0]) 0x0 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g0_0]) 0x0 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root0 : P (rootMask 0) 14 := by
   change P 0x0 14
   exact part0.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private def g1_0 : CertifiedGroup := ⟨[
-  0x1c000000000000000000], by decide +kernel⟩
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
-private def part1 : PLift (P 0x0 14) :=
-  ⟨verify_root (certifiedGroups_sound [g1_0]) 0x0 14 0x4 (by decide +kernel)⟩
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root1 : P (rootMask 1) 14 := by
   change P 0x0 14
-  exact part1.down
+  exact part0.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g2_0 : CertifiedGroup := ⟨[
   0x1c000000000000000001], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part2 : PLift (P 0x1 14) :=
-  ⟨verify_root (certifiedGroups_sound [g2_0]) 0x1 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g2_0]) 0x1 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root2 : P (rootMask 2) 14 := by
   change P 0x1 14
   exact part2.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g3_0 : CertifiedGroup := ⟨[
   0x1c000000000000000002], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part3 : PLift (P 0x2 14) :=
-  ⟨verify_root (certifiedGroups_sound [g3_0]) 0x2 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g3_0]) 0x2 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root3 : P (rootMask 3) 14 := by
   change P 0x2 14
   exact part3.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g4_0 : CertifiedGroup := ⟨[
   0x1c000000000000000005], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part4 : PLift (P 0x5 14) :=
-  ⟨verify_root (certifiedGroups_sound [g4_0]) 0x5 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g4_0]) 0x5 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root4 : P (rootMask 4) 14 := by
   change P 0x5 14
   exact part4.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g5_0 : CertifiedGroup := ⟨[
   0x1c00000000000000000a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part5 : PLift (P 0xa 14) :=
-  ⟨verify_root (certifiedGroups_sound [g5_0]) 0xa 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g5_0]) 0xa 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root5 : P (rootMask 5) 14 := by
   change P 0xa 14
   exact part5.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g6_0 : CertifiedGroup := ⟨[
   0x1c000000000000000015], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part6 : PLift (P 0x15 14) :=
-  ⟨verify_root (certifiedGroups_sound [g6_0]) 0x15 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g6_0]) 0x15 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root6 : P (rootMask 6) 14 := by
   change P 0x15 14
   exact part6.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g7_0 : CertifiedGroup := ⟨[
   0x1c00000000000000002b], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part7 : PLift (P 0x2b 14) :=
-  ⟨verify_root (certifiedGroups_sound [g7_0]) 0x2b 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g7_0]) 0x2b 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root7 : P (rootMask 7) 14 := by
   change P 0x2b 14
   exact part7.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g8_0 : CertifiedGroup := ⟨[
   0x1c0000000000000000ba], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part8 : PLift (P 0xba 14) :=
-  ⟨verify_root (certifiedGroups_sound [g8_0]) 0xba 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g8_0]) 0xba 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root8 : P (rootMask 8) 14 := by
   change P 0xba 14
   exact part8.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g9_0 : CertifiedGroup := ⟨[
   0x1c000000000000000077], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part9 : PLift (P 0x77 14) :=
-  ⟨verify_root (certifiedGroups_sound [g9_0]) 0x77 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g9_0]) 0x77 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root9 : P (rootMask 9) 14 := by
   change P 0x77 14
   exact part9.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g10_0 : CertifiedGroup := ⟨[
   0x1c0000000000000001af], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part10 : PLift (P 0x1af 14) :=
-  ⟨verify_root (certifiedGroups_sound [g10_0]) 0x1af 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g10_0]) 0x1af 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root10 : P (rootMask 10) 14 := by
   change P 0x1af 14
   exact part10.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g11_0 : CertifiedGroup := ⟨[
   0x1c000000000000000375], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part11 : PLift (P 0x375 14) :=
-  ⟨verify_root (certifiedGroups_sound [g11_0]) 0x375 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g11_0]) 0x375 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root11 : P (rootMask 11) 14 := by
   change P 0x375 14
   exact part11.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g12_0 : CertifiedGroup := ⟨[
   0x1c0000000000000006df], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part12 : PLift (P 0x6df 14) :=
-  ⟨verify_root (certifiedGroups_sound [g12_0]) 0x6df 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g12_0]) 0x6df 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root12 : P (rootMask 12) 14 := by
   change P 0x6df 14
   exact part12.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g13_0 : CertifiedGroup := ⟨[
   0x1c000000000000000dfd], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part13 : PLift (P 0xdfd 14) :=
-  ⟨verify_root (certifiedGroups_sound [g13_0]) 0xdfd 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g13_0]) 0xdfd 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root13 : P (rootMask 13) 14 := by
   change P 0xdfd 14
   exact part13.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g14_0 : CertifiedGroup := ⟨[
   0x1c000000000000001eef], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part14 : PLift (P 0x1eef 14) :=
-  ⟨verify_root (certifiedGroups_sound [g14_0]) 0x1eef 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g14_0]) 0x1eef 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root14 : P (rootMask 14) 14 := by
   change P 0x1eef 14
   exact part14.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g15_0 : CertifiedGroup := ⟨[
   0x1c000000000000002f7e], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part15 : PLift (P 0x2f7e 14) :=
-  ⟨verify_root (certifiedGroups_sound [g15_0]) 0x2f7e 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g15_0]) 0x2f7e 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root15 : P (rootMask 15) 14 := by
   change P 0x2f7e 14
   exact part15.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g16_0 : CertifiedGroup := ⟨[
   0x1c00000000000000f5eb], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part16 : PLift (P 0xf5eb 14) :=
-  ⟨verify_root (certifiedGroups_sound [g16_0]) 0xf5eb 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g16_0]) 0xf5eb 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root16 : P (rootMask 16) 14 := by
   change P 0xf5eb 14
   exact part16.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g17_0 : CertifiedGroup := ⟨[
   0x1c000000000000005fbf], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part17 : PLift (P 0x5fbf 14) :=
-  ⟨verify_root (certifiedGroups_sound [g17_0]) 0x5fbf 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g17_0]) 0x5fbf 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root17 : P (rootMask 17) 14 := by
   change P 0x5fbf 14
   exact part17.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g18_0 : CertifiedGroup := ⟨[
   0x1c00000000000001abfb], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part18 : PLift (P 0x1abfb 14) :=
-  ⟨verify_root (certifiedGroups_sound [g18_0]) 0x1abfb 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g18_0]) 0x1abfb 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root18 : P (rootMask 18) 14 := by
   change P 0x1abfb 14
   exact part18.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g19_0 : CertifiedGroup := ⟨[
   0x8103080a30107204470d16281808bc000000000000037dfd], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part19 : PLift (P 0x37dfd 14) :=
-  ⟨verify_root (certifiedGroups_sound [g19_0]) 0x37dfd 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g19_0]) 0x37dfd 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root19 : P (rootMask 19) 14 := by
   change P 0x37dfd 14
   exact part19.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g20_0 : CertifiedGroup := ⟨[
   0x1020487040c3011448210003c60d8bc00000000000005b7df], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part20 : PLift (P 0x5b7df 14) :=
-  ⟨verify_root (certifiedGroups_sound [g20_0]) 0x5b7df 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g20_0]) 0x5b7df 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root20 : P (rootMask 20) 14 := by
   change P 0x5b7df 14
   exact part20.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g21_0 : CertifiedGroup := ⟨[
   0x204408285070d2408311182c9890e10280abc0000000000001e7bf7], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part21 : PLift (P 0x1e7bf7 14) :=
-  ⟨verify_root (certifiedGroups_sound [g21_0]) 0x1e7bf7 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g21_0]) 0x1e7bf7 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root21 : P (rootMask 21) 14 := by
   change P 0x1e7bf7 14
   exact part21.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g22_0 : CertifiedGroup := ⟨[
   0x301124060c080c691103858a04147939bc0000000000000bff7e], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part22 : PLift (P 0xbff7e 14) :=
-  ⟨verify_root (certifiedGroups_sound [g22_0]) 0xbff7e 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g22_0]) 0xbff7e 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root22 : P (rootMask 22) 14 := by
   change P 0xbff7e 14
   exact part22.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g23_0 : CertifiedGroup := ⟨[
   0x2040c20583142460504048111e3a2967c00000000000057df7e], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part23 : PLift (P 0x57df7e 14) :=
-  ⟨verify_root (certifiedGroups_sound [g23_0]) 0x57df7e 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g23_0]) 0x57df7e 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root23 : P (rootMask 23) 14 := by
   change P 0x57df7e 14
   exact part23.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g24_0 : CertifiedGroup := ⟨[
   0x161c1822a3c68d1814301005c5121240714abc000000000000b5feef], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part24 : PLift (P 0xb5feef 14) :=
-  ⟨verify_root (certifiedGroups_sound [g24_0]) 0xb5feef 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g24_0]) 0xb5feef 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root24 : P (rootMask 24) 14 := by
   change P 0xb5feef 14
   exact part24.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g25_0 : CertifiedGroup := ⟨[
   0x489244888f0c0c1010e58a9014104001a30994bbc0000000000007fb7df], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part25 : PLift (P 0x7fb7df 14) :=
-  ⟨verify_root (certifiedGroups_sound [g25_0]) 0x7fb7df 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g25_0]) 0x7fb7df 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root25 : P (rootMask 25) 14 := by
   change P 0x7fb7df 14
   exact part25.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g26_0 : CertifiedGroup := ⟨[
   0x2041c346081e1c58304485090004b950a50898bbc000000000001b6ffbf], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part26 : PLift (P 0x1b6ffbf 14) :=
-  ⟨verify_root (certifiedGroups_sound [g26_0]) 0x1b6ffbf 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g26_0]) 0x1b6ffbf 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root26 : P (rootMask 26) 14 := by
   change P 0x1b6ffbf 14
   exact part26.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g27_0 : CertifiedGroup := ⟨[
   0x70e1e30587120c301084088d0020b15244c299bbc0000000000026ffbfb], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part27 : PLift (P 0x26ffbfb 14) :=
-  ⟨verify_root (certifiedGroups_sound [g27_0]) 0x26ffbfb 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g27_0]) 0x26ffbfb 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root27 : P (rootMask 27) 14 := by
   change P 0x26ffbfb 14
   exact part27.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g28_0 : CertifiedGroup := ⟨[
   0x70e1e1c8860210992123480b00202992c56a9b7c00000000000a6feff7], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part28 : PLift (P 0xa6feff7 14) :=
-  ⟨verify_root (certifiedGroups_sound [g28_0]) 0xa6feff7 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g28_0]) 0xa6feff7 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root28 : P (rootMask 28) 14 := by
   change P 0xa6feff7 14
   exact part28.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g29_0 : CertifiedGroup := ⟨[
   0x78f0c182040e58a902814898005c40e060899a183458adbc000000000005fbfdfd], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part29 : PLift (P 0x5fbfdfd 14) :=
-  ⟨verify_root (certifiedGroups_sound [g29_0]) 0x5fbfdfd 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g29_0]) 0x5fbfdfd 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root29 : P (rootMask 29) 14 := by
   change P 0x5fbfdfd 14
   exact part29.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g30_0 : CertifiedGroup := ⟨[
   0x160cd1a3860d942010916323888604040171e30509cbc00000000001fd7de5f], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part30 : PLift (P 0x1fd7de5f 14) :=
-  ⟨verify_root (certifiedGroups_sound [g30_0]) 0x1fd7de5f 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g30_0]) 0x1fd7de5f 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root30 : P (rootMask 30) 14 := by
   change P 0x1fd7de5f 14
   exact part30.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g31_0 : CertifiedGroup := ⟨[
   0x708321408120405043a78b951a2431a3860594044800fda00d601a655873c000000000077b5eff7], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part31 : PLift (P 0x77b5eff7 14) :=
-  ⟨verify_root (certifiedGroups_sound [g31_0]) 0x77b5eff7 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g31_0]) 0x77b5eff7 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root31 : P (rootMask 31) 14 := by
   change P 0x77b5eff7 14
   exact part31.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g32_0 : CertifiedGroup := ⟨[
   0xa0b26487870a088982c541861a78490020061c146c719dbc00000000005b7ffeef], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part32 : PLift (P 0x5b7ffeef 14) :=
-  ⟨verify_root (certifiedGroups_sound [g32_0]) 0x5b7ffeef 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g32_0]) 0x5b7ffeef 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root32 : P (rootMask 32) 14 := by
   change P 0x5b7ffeef 14
   exact part32.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g33_0 : CertifiedGroup := ⟨[
   0xd9a2648b870c0489f380cb14003c60d3c201100828e99dbc0000000000fedfb5df], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part33 : PLift (P 0xfedfb5df 14) :=
-  ⟨verify_root (certifiedGroups_sound [g33_0]) 0xfedfb5df 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g33_0]) 0xfedfb5df 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root33 : P (rootMask 33) 14 := by
   change P 0xfedfb5df 14
   exact part33.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g34_0 : CertifiedGroup := ⟨[
   0x19323841b287490d184431808141202e68b01165478313b400818165507200059a066d933c00000000012ffefbfe], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part34 : PLift (P 0x12ffefbfe 14) :=
-  ⟨verify_root (certifiedGroups_sound [g34_0]) 0x12ffefbfe 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g34_0]) 0x12ffefbfe 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root34 : P (rootMask 34) 14 := by
   change P 0x12ffefbfe 14
   exact part34.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g35_0 : CertifiedGroup := ⟨[
   0x4c9010c0c1000a6ce9a20446841478417387cb0e1e2d0ed0290035106212161c8001d6299a67d183c0000000002fdcfedff], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part35 : PLift (P 0x2fdcfedff 14) :=
-  ⟨verify_root (certifiedGroups_sound [g35_0]) 0x2fdcfedff 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g35_0]) 0x2fdcfedff 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root35 : P (rootMask 35) 14 := by
   change P 0x2fdcfedff 14
   exact part35.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g36_0 : CertifiedGroup := ⟨[
   0x16648092c54f911a303971e3810340684182814e81148b682c81a007240c8a44c990000658a659a06708001a675a2609043c0000000005b7fbffbe], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part36 : PLift (P 0x5b7fbffbe 14) :=
-  ⟨verify_root (certifiedGroups_sound [g36_0]) 0x5b7fbffbe 14 0x4 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g36_0]) 0x5b7fbffbe 14 0x4⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root36 : P (rootMask 36) 14 := by
   change P 0x5b7fbffbe 14
   exact part36.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g37_0 : CertifiedGroup := ⟨[
   0xa95422c605080d1a21c20b078a459d5a000000000e286359f9,
   0x1e3c10208003118316243940a88f921c740913054be534c00391847da364080798001e67d9268da1204893c7908b18151a210382033a0629165d163c000000000eedf75bfb], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part37 : PLift (P 0xeedff5bfb 14) :=
-  ⟨verify_root (certifiedGroups_sound [g37_0]) 0xeedff5bfb 14 0x30001099 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g37_0]) 0xeedff5bfb 14 0x30001099⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root37 : P (rootMask 37) 14 := by
   change P 0xeedff5bfb 14
   exact part37.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g38_0 : CertifiedGroup := ⟨[
   0x3cc322428894124098f447811b005868c061a6a07a0000000007485fb65d,
   0x111a6ca0906411122c387a11631198080929d3c00b9a0db4000c30c84b3cd0108d0011b068bb3cc51000035a168d9d659133c000000002f6ddffe5d], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part38 : PLift (P 0x2f6fdffe5d 14) :=
-  ⟨verify_root (certifiedGroups_sound [g38_0]) 0x2f6fdffe5d 14 0x300010c9 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g38_0]) 0x2f6fdffe5d 14 0x300010c9⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root38 : P (rootMask 38) 14 := by
   change P 0x2f6fdffe5d 14
   exact part38.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g39_0 : CertifiedGroup := ⟨[
   0xb973260a14263c70d2c5460b3a250049a89a45a0000000015b3f8fa50,
   0x10cab0098f121cb122a4070d1605a856819b7a00000000118a6debf2,
   0x1233acc31a3460808807143a492a4365cc162a3c08b0624305ca0048cc32a839039000b34aceb2640263c4872c4868c2a0c3016a6da0664a27c0000000035abfdfbfa], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part39 : PLift (P 0x35bbfdfbfe 14) :=
-  ⟨verify_root (certifiedGroups_sound [g39_0]) 0x35bbfdfbfe 14 0x14000c384001011 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g39_0]) 0x35bbfdfbfe 14 0x14000c384001011⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root39 : P (rootMask 39) 14 := by
   change P 0x35bbfdfbfe 14
   exact part39.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g40_0 : CertifiedGroup := ⟨[
   0x13153c1d223062c509447c294044800f0236a9a5a000000005dc434aeaf,
   0x264c50a288c4834484d162444599003cf0d4010d82cba000000000f4e5eae1d,
@@ -2476,19 +2221,13 @@ private def g40_0 : CertifiedGroup := ⟨[
   0x60c0224254504407d21204207878a35995a00000000178624a79f,
   0x2461587421048910a02c5890a0e08aa33e6c28416647930022e9c6002cc7b108191ac0001966da0671893c000000001f9e6eafbf], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part40 : PLift (P 0x5fdf7eafbf 14) :=
-  ⟨verify_root (certifiedGroups_sound [g40_0]) 0x5fdf7eafbf 14 0x24001c2840050f1000c4c40010c1 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g40_0]) 0x5fdf7eafbf 14 0x24001c2840050f1000c4c40010c1⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root40 : P (rootMask 40) 14 := by
   change P 0x5fdf7eafbf 14
   exact part40.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g41_0 : CertifiedGroup := ⟨[
   0x46cb24cc32187ce1d2650b8d0298d8a3c20ca3245928f0c0ee907a0000000068faddb55e,
   0x65a763d04e90214291a312203050440f27088121b166408daa3d967a0000000099ca4def76,
@@ -2500,19 +2239,13 @@ private def g41_0 : CertifiedGroup := ⟨[
   0x2565d185600000000302394e062,
   0x1c38c98365ca164a3c60b40109028a25065800000000210bd5da5c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part41 : PLift (P 0xfffbddff7e 14) :=
-  ⟨verify_root (certifiedGroups_sound [g41_0]) 0xfffbddff7e 14 0x44003c003444d3b002c464009041001c144005099000c384001109 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g41_0]) 0xfffbddff7e 14 0x44003c003444d3b002c464009041001c144005099000c384001109⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root41 : P (rootMask 41) 14 := by
   change P 0xfffbddff7e 14
   exact part41.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g42_0 : CertifiedGroup := ⟨[
   0x508ca00cb0482034414043064ba112181b524c7b28c050c003d966859946c8001665da1631253800000001230fd7965d,
   0x7526631001133a93314290a112203014c90103208891d4e68218aa3d947a00000000f62557975e,
@@ -2521,19 +2254,13 @@ private def g42_0 : CertifiedGroup := ⟨[
   0x55a4681a7689945a00000001f52035b2cf,
   0x9d395201d3224200b110c0c23d1889a00b3068da01231a9422444386263c1014c90b151a30483509ca1baa81a26000a184485a6600997c00000001f72a7fb3df], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part42 : PLift (P 0x1f76fffb7df 14) :=
-  ⟨verify_root (certifiedGroups_sound [g42_0]) 0x1f76fffb7df 14 0x2c00243040070d100141440030b900044c8f1 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g42_0]) 0x1f76fffb7df 14 0x2c00243040070d100141440030b900044c8f1⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root42 : P (rootMask 42) 14 := by
   change P 0x1f76fffb7df 14
   exact part42.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g43_0 : CertifiedGroup := ⟨[
   0x4c800999368da5580000000268841b31d9,
   0x296419944900792661420004ad4b20c9346cdb001f649234a19a3a0000000368de1f31db,
@@ -2543,19 +2270,13 @@ private def g43_0 : CertifiedGroup := ⟨[
   0x1122a931f46650040a50c080088d9a06545879a35925a000000004d8f3c2bbb,
   0xe9d1c38c9826486894a80a1b084058c9a191d3a6471324604254050d8c0a340c544803092b3a64708304c08b1a2420518483034094a1baa89a969d8308aa0001ccab30d134a8d10804d130c1c19f106130500a4d9d164090eaa95233c00000002edaf3d7bfb], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part43 : PLift (P 0x3efff3f7bfb 14) :=
-  ⟨verify_root (certifiedGroups_sound [g43_0]) 0x3efff3f7bfb 14 0x34002c504009089001c3840050f1000c00043a509 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g43_0]) 0x3efff3f7bfb 14 0x34002c504009089001c3840050f1000c00043a509⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root43 : P (rootMask 43) 14 := by
   change P 0x3efff3f7bfb 14
   exact part43.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g44_0 : CertifiedGroup := ⟨[
   0x4ec5a00fb2089935074e172458d101e1c89f4a285819a8d8014348c3a2a40059a34a19c46c887a00000001b8bcefcf82,
   0x16292234e852992a404021ca8e0c0e10d9d0058311ca0006da16659c445283a00000005ba3a635dd5,
@@ -2567,19 +2288,13 @@ private def g44_0 : CertifiedGroup := ⟨[
   0x15332d43028d9a187c8942c48ba80c2880238a9199003c084ba00059976312a6949e7a0000000528ded795d7,
   0x28665aa601045800000005209e161057], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part44 : PLift (P 0x5bafeffdff7 14) :=
-  ⟨verify_root (certifiedGroups_sound [g44_0]) 0x5bafeffdff7 14 0x44003c00343a50b002c484009139001c164005071000c264001029 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g44_0]) 0x5bafeffdff7 14 0x44003c00343a50b002c484009139001c164005071000c264001029⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root44 : P (rootMask 44) 14 := by
   change P 0x5bafeffdff7 14
   exact part44.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g45_0 : CertifiedGroup := ⟨[
   0x4880a7908b4c9118c4428182027420e9a026661007d80016675a26918011b3cc124c4034291648d2123da97a000000025ee552df3e,
   0x8da66a18060b24686a000f67da63e4c0872c0079e100c11c34446c546d43001e609266308a7a0000000b48f65ab59f,
@@ -2587,8 +2302,6 @@ private def g45_0 : CertifiedGroup := ⟨[
   0x206092640040d4b0810b16344cc190e24ea006554912838082aa91a27a0000000a55277a469f,
   0x2663528611a0000699f635956a1ab7a0000000949b73a6e94], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g45_1 : CertifiedGroup := ⟨[
   0x2960d1d40052d03000081a96598b609a27a0000000b0d275aee1c,
   0x16665a26a182580000000304b67aab04,
@@ -2596,20 +2309,14 @@ private def g45_1 : CertifiedGroup := ⟨[
   0x2c8e240942014b2c902014352a4d13304478e50750082c1c6818a0da260050cc234cf900226a18b424857a0000000305b76aefae,
   0x1c61d2862185580000000300b50a69ba], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part45 : PLift (P 0xb5ff7faffbf 14) :=
   ⟨verify_root (certifiedGroups_sound [g45_0, g45_1]) 0xb5ff7faffbf 14
-    0x130011000f0a1003408523002c4c4009001001c1840050f1000c4240010b9 (by decide +kernel)⟩
+    0x130011000f0a1003408523002c4c4009001001c1840050f1000c4240010b9⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root45 : P (rootMask 45) 14 := by
   change P 0xb5ff7faffbf 14
   exact part45.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g46_0 : CertifiedGroup := ⟨[
   0x918949d8f459050a9d3a11640486508cc9e10100c51e8046c050a9d3a11640486508cc9e10100c536c08405284288f659ac7a000000139bca47cf76,
   0x2c889244b0527305849034a51a44a3c7083e0ea97600f489274a583480815a00000013bd8dc7cf0a,
@@ -2619,28 +2326,20 @@ private def g46_0 : CertifiedGroup := ⟨[
   0x3c9331e803c933149c324447881a04484834c05e8f65d945800000001f54495964e,
   0x34591940164658059196052c6792178000000115346d3910e], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g46_1 : CertifiedGroup := ⟨[
   0x7a2880081914a196465a278000000118506d3931e,
   0xda448003d9646d9e499995800000001c44a57924e,
   0x14253668c972c509111e31a803d1444988489a84a6cd192e58a0f184431204f44a007a32c325094d9a325cb141e308862409e9e485ac61180958095864b19e485103a00000011e64ed7935e,
   0x81864250f49d225800000000f549c48354], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part46 : PLift (P 0x17ffdfd7df7e 14) :=
   ⟨verify_root (certifiedGroups_sound [g46_0, g46_1]) 0x17ffdfd7df7e 14
-    0x54004c004440400f121003414400b0c154c009071001c3e4005119000c0a40010e1 (by decide +kernel)⟩
+    0x54004c004440400f121003414400b0c154c009071001c3e4005119000c0a40010e1⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root46 : P (rootMask 46) 14 := by
   change P 0x17ffdfd7df7e 14
   exact part46.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g47_0 : CertifiedGroup := ⟨[
   0x4a11079324027421844281827a3d144000892b4cc6200042cf34cc41e42252060298103208939a0860e929a02160d1a4288f651aa7a00000026f66557975e,
   0x19485a86990014b3acd1a304c8a918a0e992c510081e1c6819a9180510f4a1a647883780000000353675ab18f,
@@ -2650,8 +2349,6 @@ private def g47_0 : CertifiedGroup := ⟨[
   0x999e10250a60e541804410c011af54300f30093200810f1e946890e754014c3091507151330c0d4a112489082a9945a0000002d666136b39f,
   0x3c204a14c1ca830088220024dea846502a54f080e98483428822000580938aa11946daa7a0000002d676a68139f], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g47_1 : CertifiedGroup := ⟨[
   0x4ac01a8ca36d53068056c6a32804ac1a00136351946daa69da27a0000002fa62a7da09a,
   0x50c6a408ca00d0002569d9548998651ab5a0000002da72b3d300b,
@@ -2661,20 +2358,14 @@ private def g47_1 : CertifiedGroup := ⟨[
   0x4a18002a61994679a6560000002f40485cb045,
   0x276a5924ad14580000000ec44035124b], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part47 : PLift (P 0x2ff76fffb7df 14) :=
   ⟨verify_root (certifiedGroups_sound [g47_0, g47_1]) 0x2ff76fffb7df 14
-    0x6c0064005c00542a50332c0130e900440e400f041003422400b0d10024001c5ad12484005000316b1440010b9 (by decide +kernel)⟩
+    0x6c0064005c00542a50332c0130e900440e400f041003422400b0d10024001c5ad12484005000316b1440010b9⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root47 : P (rootMask 47) 14 := by
   change P 0x2ff76fffb7df 14
   exact part47.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g48_0 : CertifiedGroup := ⟨[
   0x919c605055600000001b834254423,
   0xf246cba5c80a4e192024a40d23127828b02f4ba5cc04ec4a168a91cc00792363d2e671283800000041b874a5ce67,
@@ -2685,8 +2376,6 @@ private def g48_0 : CertifiedGroup := ⟨[
   0x9500450c495aa7600000005202c0e5ac4,
   0x1869985091200012120e1c51b0ca13a62c61110263c103aaa9a06000a9a663da84611a3a00000005dd2d4d8ced], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g48_1 : CertifiedGroup := ⟨[
   0x256a980027689a46004ac0091986058e615837a00000015bd2d0f542b,
   0x234390129410142860b4a8150e4624d06240a298679a65a00000015696d0f5e44,
@@ -2696,20 +2385,14 @@ private def g48_1 : CertifiedGroup := ⟨[
   0x152000f69d89489965600000004c44047da6a,
   0x3064e9d324468850b06b0125204428c9a39165800000014fc00435c6c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part48 : PLift (P 0x55fdfdeffeef 14) :=
   ⟨verify_root (certifiedGroups_sound [g48_0, g48_1]) 0x55fdfdeffeef 14
-    0x74006c00642ec017141005414573004c004011039003c1a400d000b000909144ca9001c3840050003000103958cf9 (by decide +kernel)⟩
+    0x74006c00642ec017141005414573004c004011039003c1a400d000b000909144ca9001c3840050003000103958cf9⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root48 : P (rootMask 48) 14 := by
   change P 0x55fdfdeffeef 14
   exact part48.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g49_0 : CertifiedGroup := ⟨[
   0x1689a608016c002da467dac7600000110118a0c69f4,
   0x3a95203918400e6001cd2330d0360c00e9531a84100146818d4a9193600000104312b1c79f4,
@@ -2719,8 +2402,6 @@ private def g49_0 : CertifiedGroup := ⟨[
   0x102030611941ca8e0c42c0c9d3e4d60d9a41007523495993238a18422c630088d51b3a4898220946d54cc01c9834696238400412a6c1a6480867a000001146bbb1d7cd4,
   0x1648926405a010a4cd1b2c8264153223e84c0b06911942c1050805147b2eceb00206918d44d16470a95a000000025fb3d8fdbc], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g49_1 : CertifiedGroup := ⟨[
   0x50a4280286469d21b166421004222a945900919649d000834ec50a42c0c8b0a193a34848210042229f6b18f4b9860804ec00918a67dac641073a000001529b8a4dedf4,
   0x276959d609a4e982000081a4635a76a98095b04152320d905a00000114bfab1d7528,
@@ -2728,8 +2409,6 @@ private def g49_1 : CertifiedGroup := ⟨[
   0x311640a2001b6598f465ae7600000040202add9554,
   0xc34893b5287a0004ac834ec0000b6918f69dac65d2e7a00000152b82395ed74], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g49_2 : CertifiedGroup := ⟨[
   0x48d124ecb200420016681a269d8f4b9aa5a00000056d5085db55c,
   0x224912763d0012b000f661a269d974b9aa5a00000056f52185b55c,
@@ -2739,21 +2418,15 @@ private def g49_2 : CertifiedGroup := ⟨[
   0x294182000e6a5a269da55600000116ec0001d978,
   0x8927695174b9305800000146ed0081a868], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part49 : PLift (P 0x176ffbbfdfdfd 14) :=
   ⟨verify_root (certifiedGroups_sound [g49_0, g49_1, g49_2]) 0x176ffbbfdfdfd 14
     0x94008c0084007c2eceb0074404b3006c2840190c9005c3e4015001314b424011039003c38400d169002c00245a401001c0014000c44c0010e14eca9
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root49 : P (rootMask 49) 14 := by
   change P 0x176ffbbfdfdfd 14
   exact part49.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g50_0 : CertifiedGroup := ⟨[
   0x288a4a8d9b34405060494e173e4408b2c022a37400000000289cc31e47,
   0x4e8cb15224060b0e182806a4da55400000000a8106b1ae3,
@@ -2766,8 +2439,6 @@ private def g50_0 : CertifiedGroup := ⟨[
   0x4a94d9b3459427227cb9c4848a8f8a2d2c5600000011b09ce68802,
   0x3068d9e67d255600000104aac4118b52], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g50_1 : CertifiedGroup := ⟨[
   0x699e63d21400188f342c24405064a90f1d4e448090405ab0631966a9809580758243d1f6110b3800000104bae4539f56,
   0x1d6918f4511a56000000001264529716,
@@ -2776,8 +2447,6 @@ private def g50_1 : CertifiedGroup := ⟨[
   0x485934452f40014c6b3e90a3c9038f14295821000aa112340848a3d5890e040162a910932844682102824d000f651a1478af665a87a000000891af67ab797,
   0x30675a754000001008022589582], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g50_2 : CertifiedGroup := ⟨[
   0x194a1012800c19d6318260286051541c8608084652864513360000010180267a9796,
   0x156a19954000001018002218796,
@@ -2786,8 +2455,6 @@ private def g50_2 : CertifiedGroup := ⟨[
   0x210051994a1aa54000000050026598185,
   0x1c4491f60103e8000b322d43368e3001664da547480711e4a184408ac780000001920fc4fa1d7], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g50_3 : CertifiedGroup := ⟨[
   0x10b4a8a2013b2692a188044510000643582611a16bdaa7a0000019ca2847bb1d5,
   0xd685a8449144028679094002000f685924a1944bdaa7a0000019d22c036b397,
@@ -2797,21 +2464,15 @@ private def g50_3 : CertifiedGroup := ⟨[
   0x12161c3a74e5481e101940942007840315632483874e9ca903c20328128400f0806292404a0883200050d0b1ac0f4851e249aa4bd947a0000009d82d835b3d7,
   0x3874e9cb153c4c80922180807a311b4a92c580000001480c86f12c3], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part50 : PLift (P 0x1bdbafefffff7 14) :=
   ⟨verify_root (certifiedGroups_sound [g50_0, g50_1, g50_2, g50_3]) 0x1bdbafefffff7 14
     0xe400dc00d42640330b100c4224cb00bc34402d0e900ac4291900a4009c58d0a14402500230021001f08154d6348401d169006c0064484221640170015001309158cb90044003c00342e4430a400b0009000708100140c40030d900043c56260c71
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root50 : P (rootMask 50) 14 := by
   change P 0x1bdbafefffff7 14
   exact part50.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g51_0 : CertifiedGroup := ⟨[
   0x48c5a26982003062d8003062da467dac7400000110118a0c69f4,
   0x1230024651a06352a520000000411081c31d4,
@@ -2822,8 +2483,6 @@ private def g51_0 : CertifiedGroup := ⟨[
   0x60cea4692b00216a99d411a00104c193675a5601b6110d4852a464a676000001146aab1d7814,
   0x70c0e1c85820587d5193a5098d19141d47d3048c9054000001140bb3197000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g51_1 : CertifiedGroup := ⟨[
   0x13a0a982013b00246299f6b19056000001109b8a0d6520,
   0x196919649d00030641a760060c00c18b691a7601268d2127dac74000001129b8a450d74,
@@ -2832,8 +2491,6 @@ private def g51_1 : CertifiedGroup := ⟨[
   0x276959d7200000100ba22144520,
   0x2e6290f44114412a2e97200db5c8254010601063d17675a3659a6760000004068aaddb55c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g51_2 : CertifiedGroup := ⟨[
   0x190c4590248a2001b6598f465ae7400000040202add9554,
   0x2492b20d3b0c100183003062da463da76b1975600000112b80395cd74,
@@ -2843,8 +2500,6 @@ private def g51_2 : CertifiedGroup := ⟨[
   0x91a249daa61520153002a63da4689276b9b05600000146d40809fc6c,
   0x2a699b060d105200000116580001d12c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g51_3 : CertifiedGroup := ⟨[
   0x2216832528058983188054d82000842d0f6a5a2691a77400000116fc0001d97c,
   0x1224ec064042169124893b04123428a97200000106dc00010d7c,
@@ -2853,21 +2508,15 @@ private def g51_3 : CertifiedGroup := ⟨[
   0x41913475255600000000a22a3940d1,
   0x23611000cb2a93b10c6a38804ed2a011b08800659549d886710d4499f7800000000aaba3d69f1], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part51 : PLift (P 0x75effbbfdfdfd 14) :=
   ⟨verify_root (certifiedGroups_sound [g51_0, g51_1, g51_2, g51_3]) 0x75effbbfdfdfd 14
     0x35003306100c400bc00b400ac00a4144bb3ac0271012cc0250a1008c324021001f1733e401d001b14b424019001701b208390054004c1e97300440e4e1003c0034002c3840091010cc01001c0014000c3251300043853a2a58b
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root51 : P (rootMask 51) 14 := by
   change P 0x75effbbfdfdfd 14
   exact part51.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g52_0 : CertifiedGroup := ⟨[
   0x122001863524651277200000000b0051a31d4,
   0xda001366d99481a75200000000a10b1c3214,
@@ -2879,8 +2528,6 @@ private def g52_0 : CertifiedGroup := ⟨[
   0x14665206a1a2520000000107271a3102,
   0x2564d0c401216412a5600000004b22a1d1501], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g52_1 : CertifiedGroup := ⟨[
   0x50d0a328284650081894001281232c3318ca33cc0069844958c4851d3400000001236f1f3654,
   0x10a002062514479a8720000000103671a3210,
@@ -2891,8 +2538,6 @@ private def g52_1 : CertifiedGroup := ⟨[
   0x22611264310069226990001a6859e499809d8140d08249947400000000c66557135a,
   0x1168526431165200000000c600431158], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g52_2 : CertifiedGroup := ⟨[
   0x42932188044c324c8489109939e4261110080c3017a49947400000000c6691d135a,
   0x1e6852640136a10009a449434cd0306c00a1a668122424965400000001c7404fb35a,
@@ -2904,28 +2549,20 @@ private def g52_2 : CertifiedGroup := ⟨[
   0x3a9224074f084c91098325c6816a0d0a602060924489093200000000576380271e,
   0x892040f20020689ad699a95400000022c76701025a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g52_3 : CertifiedGroup := ⟨[
   0x10a4c8621224426428121e44282030405ea8465ad5600000025576280171e,
   0x91a249d8f40226192640920018691a249d8099834410a23d977400000000f70385955c,
   0x206892763d195200000000e702019158], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part52 : PLift (P 0x2fff76fffb7df 14) :=
   ⟨verify_root (certifiedGroups_sound [g52_0, g52_1, g52_2, g52_3]) 0x2fff76fffb7df 14
     0x3900370a354803500330031002f002d04100ac3a5531eca300a42640270025153328d9008c0084007c2ed534a57b0074006c00642ec0171415cd5258401500131535e932004011000f000d000b12954c1a5ec390024001c0014000c0c40010e954d125eca9
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root52 : P (rootMask 52) 14 := by
   change P 0x2fff76fffb7df 14
   exact part52.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g53_0 : CertifiedGroup := ⟨[
   0x26c2a228032c42000d6659f6b595540000013000822a2fb6,
   0x26c8a000d67da14b5a354000001300ac20a21a7,
@@ -2936,8 +2573,6 @@ private def g53_0 : CertifiedGroup := ⟨[
   0x14200246a1b065522560000092914092e640a,
   0x1431095a0143039254b13068d327600000d192c002e610a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g53_1 : CertifiedGroup := ⟨[
   0x56cfa64c425a800c9a36c100918002b6b59f4c9886a18176000005393ca126650a,
   0x60c00958e4b1306c99d54000005183c20206508,
@@ -2948,8 +2583,6 @@ private def g53_1 : CertifiedGroup := ⟨[
   0x3491a0025631114a9844858056000001052a8e125417,
   0x1d69580cd9d4012543930740000090122ac0a4503], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g53_2 : CertifiedGroup := ⟨[
   0xcd1d4c10008a50ccb0750075004950c4c191655aa760000090532ae3a5503,
   0xcd9d4312a6850054000008051aa63a1001,
@@ -2960,8 +2593,6 @@ private def g53_2 : CertifiedGroup := ⟨[
   0x1d64dab41d215600000829222c0e2480,
   0x154ad02a80d4001ad5b2ac004851e2512d6a182a80095956c18e36000001293260346f97], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g53_3 : CertifiedGroup := ⟨[
   0x2b601216351454000000081200342595,
   0x16b4a949243c745091a059ad04ade9476000008283060146e06,
@@ -2972,8 +2603,6 @@ private def g53_3 : CertifiedGroup := ⟨[
   0x65224992b401e499ab41124c803400085ab67926631996b5947800000028776b1c371e,
   0x4999446903290a001b601b6112166580499a87600000401630f16161f], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g53_4 : CertifiedGroup := ⟨[
   0x9900958000d6a1a4655a2669145600000001752434368f,
   0x48c0a508ca001b66528601044c9955600000401750e361017,
@@ -2983,21 +2612,15 @@ private def g53_4 : CertifiedGroup := ⟨[
   0x30c3b288d20015689944000c99561d89067910800819212a1038d02f40089a069894665a8760000040147673a339b,
   0x224000c9876758c44daa580000040475292c348d], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part53 : PLift (P 0xdbf7fff3e7fbf 14) :=
   ⟨verify_root (certifiedGroups_sound [g53_0, g53_1, g53_2, g53_3, g53_4]) 0xdbf7fff3e7fbf 14
     0x134012c0124011c50c045129010c1240410c100fc3c55300f45257b00ec164039003718300d4524621c40330031002f0d364cf900b400ac00a464c03009c5240250094640230021001f1190ec01d0f1006c124019059005c24592584015001300110d3003c36400d1010ec00b0490a400900070005000305100044854364ce1
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root53 : P (rootMask 53) 14 := by
   change P 0xdbf7fff3e7fbf 14
   exact part53.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g54_0 : CertifiedGroup := ⟨[
   0x28621000196a18d64dab56000002098b022f6123,
   0xa10000e64d8b681ab560000020981020e6b73,
@@ -3009,8 +2632,6 @@ private def g54_0 : CertifiedGroup := ⟨[
   0x46cd23a8034c4200236699d695ab5800000228aa25356123,
   0x5a348ea061004909461a7695ab5800000228a025146b73], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g54_1 : CertifiedGroup := ⟨[
   0x16b46cea02d0f48d3140c20010461b169d80c59048d21249254b9977800000268aa6195eb72,
   0x44790075236b5ab56000000282a61146a10,
@@ -3022,8 +2643,6 @@ private def g54_1 : CertifiedGroup := ⟨[
   0x1d68d8540d2b56000002088c2d0b102b,
   0x1e62d236ad265600000208486d0b1a40], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g54_2 : CertifiedGroup := ⟨[
   0x1e3c2c5a3129d3013a8880518181c5000c689276c501880031b168927603160d1048c9b4b9967600000248cc69c91a6a,
   0x79266b91754000000484c60801a2a,
@@ -3035,8 +2654,6 @@ private def g54_2 : CertifiedGroup := ⟨[
   0x81a74a58f449ae740000006ba10dc68100,
   0x2e695964c58840d29560000024a2029cca10a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g54_3 : CertifiedGroup := ⟨[
   0x2500479266ad000ea44d3301134c8002500479a66a1ab6b5945600000029666196b31b,
   0x8500411264312b40226112643100022681a66a1194adad7600000029676ac8131b,
@@ -3045,28 +2662,20 @@ private def g54_3 : CertifiedGroup := ⟨[
   0x89264112308042c323c93308927420927000000020c66105035a,
   0x9d0d4004cd0b06883081274890923d195200000000e74201b35a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g54_4 : CertifiedGroup := ⟨[
   0x2d63521411194992b5400000028434b1c2210,
   0x6d0288ba4ac32208040c7a32800819963d12451a249da95600000002e70bd59158,
   0x25675164c5864a580752d6688015b5ad41002965d256792e21126580000026b606dcea151], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part54 : PLift (P 0x12ebeffffffbfb 14) :=
   ⟨verify_root (certifiedGroups_sound [g54_0, g54_1, g54_2, g54_3, g54_4]) 0x12ebeffffffbfb 14
     0x47004500430041003f003d15b28c03b09952c03908900dc3457b68c0350033003105b44c2900bc00b400ac44d7a68c1a5683900a4009c009452c02300100840e52b1c401f001d001b03100643a57a68c0170714495a2a4015001314b00442a400f039003432400b1413e400900070005089000c2a400103936ce1
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root54 : P (rootMask 54) 14 := by
   change P 0x12ebeffffffbfb 14
   exact part54.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g55_0 : CertifiedGroup := ⟨[
   0x19b4ec920000858848da84d580213369c926c99b5800002c038bca074b72,
   0x6da8679a35000000801084a010556,
@@ -3075,8 +2684,6 @@ private def g55_0 : CertifiedGroup := ⟨[
   0x50cf246d83001069d9920060c834e9990028679a34848f52000009018a42018b72,
   0x65a46cda763d165400000800904a45ce66], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g55_1 : CertifiedGroup := ⟨[
   0x1833cd1b00024cf246d83000a691992012679234849f72000001001aca060f36,
   0x1f48d3050000001001888000c24,
@@ -3087,8 +2694,6 @@ private def g55_1 : CertifiedGroup := ⟨[
   0x244590343d1045d2e5400002040bc88c58408,
   0x193248fa4a802c8ba44804acba002463d20689b06b9a7760000255abd89c4c100], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g55_2 : CertifiedGroup := ⟨[
   0x17a010a5ec70e46805af329540c42242037a999e66d3558000024816f4e005b1a,
   0x356792666d194bda95600002883c44b110a4a,
@@ -3102,8 +2707,6 @@ private def g55_2 : CertifiedGroup := ⟨[
   0x30645165200000110420046881a,
   0x290f441174852954000000122288c58c18], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g55_3 : CertifiedGroup := ⟨[
   0xc19e495000126a1b06791a47dac560000091122cc064d16,
   0x324ed82013b0484a0000699e68592601e6850a2518f7400000900b24415cf56,
@@ -3114,8 +2717,6 @@ private def g55_3 : CertifiedGroup := ⟨[
   0x94691e4452c5200000810304c020606,
   0x2562517479265200000000e540859204], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g55_4 : CertifiedGroup := ⟨[
   0xd5a0691224062012b00256899a65d8091a04d528205037400002001f54485960e,
   0x2463da249d975200000000f50085944c,
@@ -3125,8 +2726,6 @@ private def g55_4 : CertifiedGroup := ⟨[
   0x25631164c1a24002c9832ec1943d000206658f49196689b37600000910350ad5931e,
   0x248a200096592463d197400000000300ad59316], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g55_5 : CertifiedGroup := ⟨[
   0x6d9040d0f49904c8f2068006d9e4998448004994679266d5a86bd9958000029c1544a57960e,
   0xdb1e8cb3c90a028006d8f465a140006d8f465a1499b360d2e7800000dd0724ad4950a,
@@ -3134,28 +2733,20 @@ private def g55_5 : CertifiedGroup := ⟨[
   0x9431114691e4b10228ba348009597469806917495814252c679ae7800002451744cc6960e,
   0x193428f21888a00326792164914469357600002400464cd6131a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g55_6 : CertifiedGroup := ⟨[
   0x1931490a3cca234932444281b2128441e046c2017a0064cf242d32444281b2128441e04482017a51b5665287800002401564ed6971e,
   0xca50c12088032943366d2a8325cd16284478c2409e84679217600000001324ed69716,
   0x244590445d8f49d334892e5800002840f549c48354], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part55 : PLift (P 0x2ddfffdfd7df7e 14) :=
   ⟨verify_root (certifiedGroups_sound [g55_0, g55_1, g55_2, g55_3, g55_4, g55_5, g55_6]) 0x2ddfffdfd7df7e 14
     0x5f005d005b00591295ec0571810154664053081014440404f004d1734e404b0049004719b5cc310114010c01040c57b288c154c03f003d173189821c403b0039003700350bb58d733e40330031002f002d002b0892ecf35cd1900a4009c0094008c00841654b4ac01f10124c01d08956401b00190017001500131015cd8300445640b0a400f000d14358800b00090007000500031091ecb358d730004564e1
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root55 : P (rootMask 55) 14 := by
   change P 0x2ddfffdfd7df7e 14
   exact part55.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g56_0 : CertifiedGroup := ⟨[
   0x58d2a6099a018334800cda54b1306c9b562d0e5600002f38b4850a4980,
   0x1904451274a90288d2091009598451276a9a24bd8c56000002bcb4051a11d5,
@@ -3165,8 +2756,6 @@ private def g56_0 : CertifiedGroup := ⟨[
   0xc439134c1a54b132520000051c2081185894,
   0x95074310e4c1ac4c935540000251c3400005995], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g56_1 : CertifiedGroup := ⟨[
   0x2d6512f63100458039114c12c695b26d51a56000035bcb485125020,
   0x25651104a903491200d30027689a56a9834bd8c56000002bcb6051b1509,
@@ -3177,8 +2766,6 @@ private def g56_1 : CertifiedGroup := ⟨[
   0x1834a800918e4c18a4b132720000051c3e00005529,
   0x39244c1000246393064dac6293354000009143a81185529], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g56_2 : CertifiedGroup := ⟨[
   0x1632080089986952765d1d4c1335600000972bca1c90c08,
   0x1932292200d33a800c98b475236adb5760000240a1ca5ca0e0a,
@@ -3189,8 +2776,6 @@ private def g56_2 : CertifiedGroup := ⟨[
   0xb5844511a4d5a14990c560000242c62051b1454,
   0x72002167d236c9824693556000026084a851a5c14], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g56_3 : CertifiedGroup := ⟨[
   0x182007226983589936a800859f48d81c8826080039104c1936b1b161925760000271c6a81195c54,
   0x23439306092c4c935540000251c6a00005c14,
@@ -3200,8 +2785,6 @@ private def g56_3 : CertifiedGroup := ⟨[
   0x25419004125661266c10e52000001126081414c5c,
   0x3060d104610c405a00306a98c48986087208900b1164c1aa63186495a77400000116f481515c5c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g56_4 : CertifiedGroup := ⟨[
   0x89824990c451295200000002560150151c,
   0x489488458a1c20f1d4650084560a2b246935580000240a1a65904f16,
@@ -3213,8 +2796,6 @@ private def g56_4 : CertifiedGroup := ⟨[
   0xb4cd27404a001a679236393060274cd8829580691e48d0e4c18a3200000900b844114f56,
   0x824a800c85a66d3b079234288e5000000800b840114e46], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g56_5 : CertifiedGroup := ⟨[
   0x723c80085a36791a4c9a55400000c022a45104b12,
   0x19b528c21c9330790e49930414a66800b1b361930439966b9177600002d5acc45c24350,
@@ -3225,8 +2806,6 @@ private def g56_5 : CertifiedGroup := ⟨[
   0x4492a608064b10095104b1964c1b37000000910340151025e,
   0xc18349504a93200256b1964c1b37000000910724150044a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g56_6 : CertifiedGroup := ⟨[
   0x306030689336952650000009106641500214,
   0x89266c180c18242506088a4a8060c008594695a66799a7200000910764552061e,
@@ -3236,21 +2815,15 @@ private def g56_6 : CertifiedGroup := ⟨[
   0x95a249d964cd02092a00256cda249d80cd834410a261174b937760000a840f461c9064e,
   0xad356cd00c980a5336592e45db769521580000ac5a2224cb041a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part56 : PLift (P 0xbffefee5fb5fff 14) :=
   ⟨verify_root (certifiedGroups_sound [g56_0, g56_1, g56_2, g56_3, g56_4, g56_5, g56_6]) 0xbffefee5fb5fff 14
     0x6b00690067006500630061005f031017420405b1395cdbb2ed530164015c5ed2a564630154014c01444adbb16404f004d004b004910958d722edba3e4047004500431a31897b010416403f0f95a403d003b003911900dc10403510966cba3a98900cc00c400bc66c02d16900ac5e40291a13ac01009c0094008c60dbb00845a401f1891c8290074006c0064005c444d36ac015139004c5e40111a13a839003c0034002c00244ed9b001c5a4005179000c6840010293aca9
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root56 : P (rootMask 56) 14 := by
   change P 0xbffefee5fb5fff 14
   exact part56.down
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g57_0 : CertifiedGroup := ⟨[
   0x1f6090a485326652856000044010b8242c607,
   0x4a1e8b2328da001f6052863d000286051b659a34c1ac76000041110b8a47c646,
@@ -3260,8 +2833,6 @@ private def g57_0 : CertifiedGroup := ⟨[
   0x52c4c98740276210f4b10468009d9961d0d4d9b16419b58000047518b8a21a1a3,
   0x14264c70e40c90b06cb18a84664a90223629b61d1358000047310b8a2b6484], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g57_1 : CertifiedGroup := ⟨[
   0x5cc1646d3660004d966b50a4c9a8621235800004671088a4ba586,
   0x8d1b40286028629246b130605165600004311998843c502,
@@ -3269,14 +2840,10 @@ private def g57_1 : CertifiedGroup := ⟨[
   0x290d40276c12c40204c18d4c59074000047319908012502,
   0xb180b5326590a4a1a4560000067191806aa400], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part57 : PLift (P 0x47719bca6fe7e7 13) :=
   ⟨verify_root (certifiedGroups_sound [g57_0, g57_1]) 0x47719bca6fe7e7 13
-    0x170015001303b00445c42b003c42400d001002c244009031001c124005000317300045a4f1 (by decide +kernel)⟩
+    0x170015001303b00445c42b003c42400d001002c244009031001c124005000317300045a4f1⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g58_0 : CertifiedGroup := ⟨[
   0x81a86004ec724ad620000959f49d976b1ae6c1815800004571b18de6c002,
   0x2cd430c51049d020800a1814b996629246c183580000436190096fe48a,
@@ -3286,8 +2853,6 @@ private def g58_0 : CertifiedGroup := ⟨[
   0x6d814950e4c92c5400000451202cc0448a,
   0x287a248fa001f639256b10095ae45d000176291d661836c590760000065120adc5e48a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g58_1 : CertifiedGroup := ⟨[
   0x7d2c40007dac6399d4c590540000065000a1c9e08a,
   0x4a98a0e941d22343ae2e6cb12344128f6206280c59646d1320d237600000241a8acefa08a,
@@ -3296,8 +2861,6 @@ private def g58_1 : CertifiedGroup := ⟨[
   0x1431e8fa3499309903c800a19e4b13267d9a6c18a580000077142e5c2e401,
   0x99904c51d42903e9425a803ed6a00d003d9d641316d9a1780000472142ad458589], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g58_2 : CertifiedGroup := ⟨[
   0x1f669000014a19f4c99a6858a580000460142e5c2c58b,
   0x12b2e8d23c97200724ac0095974052e4799a67db0580000434160e485c48b,
@@ -3308,8 +2871,6 @@ private def g58_2 : CertifiedGroup := ⟨[
   0x216698161720e1d89e2ab8d27005c8090c05e986d99256000046508265a503c3,
   0x214a10128ba24800a1996852c6b98f56000044710207858647], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g58_3 : CertifiedGroup := ⟨[
   0xc99a4a1005d12401949dac6b98f76000044719007a48047,
   0x4ec274b90f441124d9b156000046508223a5a005,
@@ -3321,8 +2882,6 @@ private def g58_3 : CertifiedGroup := ⟨[
   0x523ad2302517478b24b19154000004507061a2068f,
   0x912740da4a8004d9b495a76c92c7400000610b1290a02c7], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g58_4 : CertifiedGroup := ⟨[
   0x9d9d4b1934c5905400000610b1290b040b,
   0x274b1904c5975200000610f0008b044c,
@@ -3335,8 +2894,6 @@ private def g58_4 : CertifiedGroup := ⟨[
   0x288009194665a75200000000b02a1c11c5,
   0xb24c8622090a0591b4a103402866d020828402860d1b69996681997400000001f32a4335cd], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g58_5 : CertifiedGroup := ⟨[
   0x958740121631105200000000b22a4115c5,
   0x148624c90a2e80f4291a40d005da642904881a001749da563190661947400000000f205d3b5cd,
@@ -3346,8 +2903,6 @@ private def g58_5 : CertifiedGroup := ⟨[
   0x64c590413a208ba001a65d26479af6619254000002d0c2458512cb,
   0x290c44119402743110465204918140d2f7400000291930705340b], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g58_6 : CertifiedGroup := ⟨[
   0xb1a4402c61912441317000000210110385024e,
   0x4081a2085201432490a005250c024c0049a8681986999e7200000211534785064e,
@@ -3358,27 +2913,19 @@ private def g58_6 : CertifiedGroup := ⟨[
   0x1a40102688a429332a9838f3c34483020169440026cb3068000b3128f34cc1340107454a0665a8740000000143677ab38b,
   0x552766da57200000001a04ca182c3], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g58_7 : CertifiedGroup := ⟨[
   0x5d254000412569d82c9221449b3ac00411669da546c805d01445094959e3200000000b06ceb06c7,
   0x591e5000000000104c400606], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part58 : PLift (P 0x57f5fbeffff7ef 14) :=
   ⟨verify_root (certifiedGroups_sound [g58_0, g58_1, g58_2, g58_3, g58_4, g58_5, g58_6, g58_7]) 0x57f5fbeffff7ef 14
     0x1c401bc18c06d0915895201ac01a42e57a019c0194018c0184017c4e5731ec05d039016c4a405904128c0570890154014c5ece90144013c5ec990134012c01241040470e95eca954da30114010c010400fc3a4b300f40e403b0a900e4345831887100dc00d400cc2e403113900bc5c402d03100ac1240290f1009c4a4a33e402500230021043007c0050b007430401b16900641a401701100540c4013099464011000f000d000b08900242651b001c2a58300145a4003101000412429
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root57 : P (rootMask 57) 14 := by
   change P 0x57f5fbfffff7ef 14
   exact (P_step' 0x57f5fbfffff7ef 28 13 part57.down part58.down)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g59_0 : CertifiedGroup := ⟨[
   0x6d2b60ca128da00fb08803ec00499f6c1a36b1a8740000011b0b8a064e16,
   0x21665824452852000000090b82024e14,
@@ -3388,8 +2935,6 @@ private def g59_0 : CertifiedGroup := ⟨[
   0x16842248fa4699a08d0001f6052168d884a1ac6024600b439b34a5a0360000081b1b8a064d36,
   0x1231689a2a99a001b6012364d02688a001b60113445a36a1ac760000081119882e6ca7], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g59_1 : CertifiedGroup := ⟨[
   0xe47d234b13354000008101988044c24,
   0x1247d234c50148fa0a10001262db14cd9f68dac602460246cd314a5a03800004a131b8a064d36,
@@ -3399,14 +2944,10 @@ private def g59_1 : CertifiedGroup := ⟨[
   0x8dab61d284212d540000003b1a022045a0,
   0x4694b10c008d29621934b58d56000000220b8a2c69b1], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part59 : PLift (P 0xeb7b1bca2e6fb7 13) :=
   ⟨verify_root (certifiedGroups_sound [g59_0, g59_1]) 0xeb7b1bca2e6fb7 13
-    0x6c0064005c00545249b004c245ab00445c400f000d1ab60400b00091816a9b9001c124005000300011bb6acf1 (by decide +kernel)⟩
+    0x6c0064005c00545249b004c245ab00445c400f000d1ab60400b00091816a9b9001c124005000300011bb6acf1⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g60_0 : CertifiedGroup := ⟨[
   0x2a6892040fa00054cab24c3b00226a9a6269186a1355800002a055d8d2c0cad,
   0x2060d074a12d402362d1241120020655226b5874a1ab760000082b1d8d2c0d88,
@@ -3414,8 +2955,6 @@ private def g60_0 : CertifiedGroup := ⟨[
   0x40d4b288ca4496a0103288aa32912069144000619a65195489a84b5b57800003a270587380d9c,
   0x8519451ad400848519451ab400085a36ad80469284b5b57800006a2b0a07340d95], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g60_1 : CertifiedGroup := ⟨[
   0x14b088052c222696b081224990099844023401266b5a86ad357800006a2b4d0d2c0115,
   0xa59346d05a9320991b402660266692d6a1ab6d5a15800006a2b420d0c059d,
@@ -3425,8 +2964,6 @@ private def g60_1 : CertifiedGroup := ⟨[
   0x3681a409124c80081a2600081a2649946a999560000000e470b3c059d,
   0x229826a81a0c13340007dac61d306d58e4e1a4580001ab7319850a418a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g60_2 : CertifiedGroup := ⟨[
   0x14b30872049234952e409a448007d2e68da54e18e4c1b378000149723d892c4988,
   0x9b228aa4481a4610025154611a6898e4e1ab560001000b1d852a4b8a,
@@ -3436,8 +2973,6 @@ private def g60_2 : CertifiedGroup := ⟨[
   0x6ed126681a44500451a4dda36e1a554000188012c8c2e088a,
   0x23649296958156000000032d8d064b0a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g60_3 : CertifiedGroup := ⟨[
   0x30cab28cd2000061956519a4a1ad76000000232a47344b93,
   0x26479a14451a41323c80099807929649a166da57600000023624d0e499b,
@@ -3448,8 +2983,6 @@ private def g60_3 : CertifiedGroup := ⟨[
   0xb5914011e425265400000022654d2a0201,
   0x950444903681a449a2001845134689a5699a956000010026f8b145918], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g60_4 : CertifiedGroup := ⟨[
   0xc19a4793740306010085ad401114691e699b8560001893342c50a4c11,
   0x4c8002d00445266799a6ad38560001000b42c50a4d9b,
@@ -3461,8 +2994,6 @@ private def g60_4 : CertifiedGroup := ⟨[
   0xf212800dd8242d09639386692c56000188113045244e87,
   0x21214ad00037685ac6008485a54acb8740001801a3203240595], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g60_5 : CertifiedGroup := ⟨[
   0x3c822001e4dd816952b60376b12142880298061954b5a432000080383241200797,
   0x7937605ab50000080180241200393,
@@ -3475,8 +3006,6 @@ private def g60_5 : CertifiedGroup := ⟨[
   0x2b402c455306e18e540001011a7508204015,
   0xe1a5699a94893356000109127509044114], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g60_6 : CertifiedGroup := ⟨[
   0xad8341d1344500e81a001a61d15689246e1b4580001320b16063a049a,
   0x1b6652860500a1914000e181469946ddb560044512e6d131340001ba41200e1e0492,
@@ -3487,8 +3016,6 @@ private def g60_6 : CertifiedGroup := ⟨[
   0xb9a249194402e60900e8aa00264b9a2661b06e18055074953064d1b3400010150750b38049d,
   0x38461224992e5200010040750908040c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g60_7 : CertifiedGroup := ⟨[
   0x29689246000a5a2491986e1945400010002570338049d,
   0x79a164500553060106e8f2002547937625b06451a6e1aa5600018904324e3a4697,
@@ -3497,8 +3024,6 @@ private def g60_7 : CertifiedGroup := ⟨[
   0x44932002b4893369994461377400008828744118461e,
   0xaa029130112012b3c9336ec0949122454aa700000802c744020068f], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g60_8 : CertifiedGroup := ⟨[
   0x44804acf24cdbb02524489152e00008000744020068f,
   0x2640264dd824a989500000802c7440200205,
@@ -3507,21 +3032,15 @@ private def g60_8 : CertifiedGroup := ⟨[
   0x386090945100e191485008599400085a566938651a6679aa5600010016774f12061e,
   0x42cd34cca23c800dd81489a04006ec0a44ca8358983b7447821842240017a69946d5aa580000b15c474f30029b], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part60 : PLift (P 0x1fb7f7fcf3e7fbf 14) :=
   ⟨verify_root (certifiedGroups_sound [g60_0, g60_1, g60_2, g60_3, g60_4, g60_5, g60_6, g60_7, g60_8]) 0x1fb7f7fcf3e7fbf 14
     0x830081007f007d007b007900770a330cd301d4525c301cc36407110901bc585ab01b401ac01a4019c4255366d8918c06500630061005f10b58d5301745a441016c0164015c01545844b014c105ab164051004f004d004b00491c334c04719928c0451816acf9010c010400fc00f400ec56dc34ac03916900dc045ab46403500330031002f002d16b32c02b0c168c029119009c3e55b6c402500230021001f07360c01d149006c5a5ab00646240170510a401500130011000f0cb50da3003446400b05900243e40071210014000c6ac29000460469
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root58 : P (rootMask 58) 14 := by
   change P 0x1fb7f7fdf3e7fbf 14
   exact (P_step' 0x1fb7f7fdf3e7fbf 28 13 part59.down part60.down)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g61_0 : CertifiedGroup := ⟨[
   0x26c004da868d85406a2699a0013601368523621286d5ab74000229098a022f6123,
   0x4d004652865539520002000980022f6023,
@@ -3530,8 +3049,6 @@ private def g61_0 : CertifiedGroup := ⟨[
   0x79194e589403060506e800dda36110b6ad356c9a8560002e5090942684b33,
   0x7992465864ad000f32091b0c8234cd008d924a10442d356adb27600026d0909422d6a50], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g61_1 : CertifiedGroup := ⟨[
   0x9d0001e63d9048d9660b25082a00b20591043506465a7681b6760000450189426de362,
   0x249aa56c4a0d5124a10002863d166c1a36c9b7560000e50b090245ca52,
@@ -3540,19 +3057,13 @@ private def g61_1 : CertifiedGroup := ⟨[
   0x3369d854c9375200008c018900012a62,
   0x2d020800c1906c9a74cd8d5400004d038902012970], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g61_2 : CertifiedGroup := ⟨[
   0x421a800210d66595602360104478a84ad008d814a100a84f07166519512340841001ea86adb6760002640b0a4220ebb3], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part61 : PLift (P 0x2ed2b8bca6febf3 13) :=
   ⟨verify_root (certifiedGroups_sound [g61_0, g61_1, g61_2]) 0x2ed2b8bca6febf3 13
-    0x1900170015001315b24c011071003c3c400d1c9002c004009089001c001464d1a42400300011930e4db (by decide +kernel)⟩
+    0x1900170015001315b24c011071003c3c400d1c9002c004009089001c001464d1a42400300011930e4db⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g62_0 : CertifiedGroup := ⟨[
   0x3cc8242c2142135404201ab0090b1a99b0010445509203568537478ab720002a809824021a3d3,
   0x1069dab5000000008824001a352,
@@ -3561,8 +3072,6 @@ private def g62_0 : CertifiedGroup := ⟨[
   0x13b0a8ea1c92a075254cd008d81421008d884351d4b59a4d5ab7600022928aa24356123,
   0x154691d4027615009d854391d695b95400020028a824356023], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g62_1 : CertifiedGroup := ⟨[
   0xa8ea4681d411a00034cf346dbb2ec00dda362d1a4d48e495b2580002ac00a865a5ea63,
   0xa34ec921292b075254cd005189400842d0d475ad669356c9ab5800026c28a025146b73,
@@ -3570,22 +3079,16 @@ private def g62_1 : CertifiedGroup := ⟨[
   0x85a36051a411a08d00691e60512661a565d365800004420aa6595e362,
   0x411869d86a99a00104cda7600b48db526180213568d2124937740000e8008a61154b72], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g62_2 : CertifiedGroup := ⟨[
   0x2d234d91d52000060000a21100930,
   0x1691a108ea00216212364937495b5540000a0202a60146b32,
   0x10461a764901691a061000a3128c34ec1e48d21249b6740000c8208a61150b72,
   0x468420021621236493772000080200a60140b32], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part62 : PLift (P 0x2ed2baa67b5ebf3 13) :=
   ⟨verify_root (certifiedGroups_sound [g62_0, g62_1, g62_2]) 0x2ed2baa67b5ebf3 13
-    0x74006c52c0190017001512b52d5b004c724011001003c2a400d181002c002464c39001c001464c9234941000c000464c92288c9 (by decide +kernel)⟩
+    0x74006c52c0190017001512b52d5b004c724011001003c2a400d181002c002464c39001c001464c9234941000c000464c92288c9⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g63_0 : CertifiedGroup := ⟨[
   0x66cb24c8320990003368db26598e4c180a533615083400000d02cc45464370,
   0xe659274a5a25200000002cc05424170,
@@ -3595,21 +3098,15 @@ private def g63_0 : CertifiedGroup := ⟨[
   0x34c1a42933025184510069a140004596685a6679b77200028400c66553025a,
   0x448c2002167986499945000000000c66151025a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g63_1 : CertifiedGroup := ⟨[
   0xd34cc4a0591040b2001a661a6679b97200028400c46543024a,
   0x4293200214a5a66dd9e540002c502424501005a,
   0x26685144bd8341124c97a128429e16bd1a20275308080de966a5b656000244824e65500b3a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part63 : PLift (P 0x2cda6ee6557db7a 13) :=
   ⟨verify_root (certifiedGroups_sound [g63_0, g63_1]) 0x2cda6ee6557db7a 13
-    0x130011000f000d000b1535ec63002410400719900140a400300011bb1652b (by decide +kernel)⟩
+    0x130011000f000d000b1535ec63002410400719900140a400300011bb1652b⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g64_0 : CertifiedGroup := ⟨[
   0x224d5a66cd000634493b0004499b4cdab000c6cda249cb766dab560000e808cc69491a6a,
   0x1b6250c4990228b236806ac00459646da3699b7740002a400480d431a4b,
@@ -3620,29 +3117,21 @@ private def g64_0 : CertifiedGroup := ⟨[
   0x4e99195160c835008828c0c1deb35200022800cc002118e9,
   0x1b601b62d23601265200000000480d031a4b], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g64_1 : CertifiedGroup := ⟨[
   0x3ac1a0e8009998475a37200000000c8290810eb,
   0x1a6750b49903a86200eb0a8018c00319366da7655a27400000000cc2d2a1aeb,
   0x990c445000ab002662529661a26adb6560002600a44416a1aab], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part64 : PLift (P 0x2ed2aed6d6b1aeb 13) :=
   ⟨verify_root (certifiedGroups_sound [g64_0, g64_1]) 0x2ed2aed6d6b1aeb 13
-    0x54004c004420400f0f10034002c00244c400700136c0050d1000c3c58300045252b (by decide +kernel)⟩
+    0x54004c004420400f0f10034002c00244c400700136c0050d1000c3c58300045252b⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g65_0 : CertifiedGroup := ⟨[
   0x952b4491b4a50369021a8040dba3681b400846d124dda56ada96cda2580000cd0a25296ca370,
   0x10350c925683544906a95a00356a1306819b6dd8069004ada84d92d22526580000e52b690d468251,
   0x35415a6a8924a99b36804a95a6acda0d51241aa56800d5a84c1a066d89499a27800002d0b6d0d468370,
   0x40d331a95a00ea5ac6a04d006d0449586499ab6d9a258000068286d294ca370], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g65_1 : CertifiedGroup := ⟨[
   0x6d264c10d401366d15400061954adad6d9854a1a2580000692944096ea261,
   0x124892640ea4a8094026635284b59a4d9ab78000069296c2424a261,
@@ -3651,8 +3140,6 @@ private def g65_1 : CertifiedGroup := ⟨[
   0x424686a00186818740074698848d396a1b6560002600b0d254aa182,
   0x422283a00396c181461124a1a3560002e1092c2106a182], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g65_2 : CertifiedGroup := ⟨[
   0x4a804a95b6cd4a0e536402940294ddb56ad92603660528444a3740002e80bac004fa082,
   0x2cc6a4e802cc6a001361d356a1a2720002a80184004fa082,
@@ -3662,8 +3149,6 @@ private def g65_2 : CertifiedGroup := ⟨[
   0x25689304a9034032208920812240254dd834d5224a52b651a6780000a10eed2015b0c9,
   0x4ad0a56d32002561d2b485326d593560000250c6b020d30d0], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g65_3 : CertifiedGroup := ⟨[
   0x1835480065226adb560d13560000250caf020d3108,
   0x81a269d99412a0850095834d5a66a52b600f441276a930340000250eef02018158,
@@ -3675,8 +3160,6 @@ private def g65_3 : CertifiedGroup := ⟨[
   0x85a6679a84e00000401474000031a,
   0xc99e48592495355200002401664004931a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g65_4 : CertifiedGroup := ⟨[
   0x2240356792661123080085b567926603560503420a5649145400002000e74b15135a,
   0x248ca4091201130c8ca06125408200216b5996798c6998065124892760d083200000020e76305335a,
@@ -3685,8 +3168,6 @@ private def g65_4 : CertifiedGroup := ⟨[
   0x1ad03328da01031a8ca06125404a000d68199649946552b7400000008212b7cb3da,
   0x204651b41023280031256619461d835200000000212b5cb1ca], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g65_5 : CertifiedGroup := ⟨[
   0x256410000d44d966419946db95400020000202a7db3d2,
   0x1323cc9201323cc1e499154c1c79e1a2418100b54324d030b50046900080d4b51a6999d3200000021616425b2cb,
@@ -3695,8 +3176,6 @@ private def g65_5 : CertifiedGroup := ⟨[
   0x79964651b600c4958001664d8d60166191e2651b6c9a14a939580002440c636a5cb1cb,
   0x16b329431a9326c80108b2368ca50d0a002660266592d68503465286d9b97800024425476e54235a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g65_6 : CertifiedGroup := ⟨[
   0x4280079a163125601394062408ca3681b401e63125685004112b69936780002440c676a7c3211,
   0x421a8a23490a5682640d134850055084898d4511a4adb6760002640846047a3199,
@@ -3705,29 +3184,21 @@ private def g65_6 : CertifiedGroup := ⟨[
   0x9983485914e0000040043400a230a,
   0xe90344c0003a2ad0344c094012647892700000000047402e239b], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g65_7 : CertifiedGroup := ⟨[
   0xe801086b64cab010a64cf10022681a62d52b5200026408474020239b,
   0x9b2ad13085264788068f2428008584401326026685032d5aa66d11560002640c464c7a029b,
   0x124692847900a10012b309333cc93001e6c9a5444801d004c99b44cb9780002a401606d4fa0cb], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part65 : PLift (P 0x2edafef6f7fbbfb 14) :=
   ⟨verify_root (certifiedGroups_sound [g65_0, g65_1, g65_2, g65_3, g65_4, g65_5, g65_6, g65_7]) 0x2edafef6f7fbbfb 14
     0x174016c0164015c0154014c6ad5336cca50c051004f16b3a404d031012c1e4049081011c0114010c72db3288c1010400fc00f444db34e403b003900370a356db252403500330031002f0b3328db00b4305536e57b00ac00a4009c009424dbb008c0e402100136c01f0c100742a599006c0064005c005410cdb004c34401116906c00f0490a400d000b0c1002440400714900146e40030f100044e459
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root59 : P (rootMask 59) 14 := by
   change P 0x2edafeffffffbfb 14
   exact (P_step' 0x2edafeffffffbfb 28 13 part61.down (P_step' 0x2edafefeffffbfb 31 13 part62.down (P_step' 0x2edafef6ffffbfb 23 13
     part63.down (P_step' 0x2edafef6f7ffbfb 14 13 part64.down part65.down))))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g66_0 : CertifiedGroup := ⟨[
   0x17a68c2232c204ad1948901a8e20892a402a689204c1b16cd937400001f9c05120c7a10,
   0xc5346112a431135200001f940400085a10,
@@ -3737,8 +3208,6 @@ private def g66_0 : CertifiedGroup := ⟨[
   0x12250982091304024611194a1ac7000010111150a001195,
   0x1960196ad2d671285000010039141a0008b0], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g66_1 : CertifiedGroup := ⟨[
   0x1830e91240802465016803283a56d6b40ce250c074890031a44b130639383200010139151a0058b5,
   0xca568da408032c4200206652a691a2700000010c151a0009b5,
@@ -3746,14 +3215,10 @@ private def g66_1 : CertifiedGroup := ⟨[
   0xb10c402063522491934652a5400010034150a0c3195,
   0x38491b04b100658846d1c4000318e4c1b86912c64d33760001091c101a0c7bb6], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part66 : PLift (P 0x53fbd951a0e7bf7 13) :=
   ⟨verify_root (certifiedGroups_sound [g66_0, g66_1]) 0x53fbd951a0e7bf7 13
-    0x17001500130011000f000d041002c5448b26c0090916add3001c00146acca5e400300010db4e831 (by decide +kernel)⟩
+    0x17001500130011000f000d041002c5448b26c0090916add3001c00146acca5e400300010db4e831⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g67_0 : CertifiedGroup := ⟨[
   0x5ac422290a5082048928414210800a1a2681246a9834d199560001342d970a033509,
   0xd4711b415203900a983481b069131641335600011f1c151a017128,
@@ -3764,19 +3229,13 @@ private def g67_0 : CertifiedGroup := ⟨[
   0x4081a002c6859b6652a5200010034170a003509,
   0x2148d1b47100024639306e18a4b1b3540001091c1a1a007521], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g67_1 : CertifiedGroup := ⟨[
   0x17a68c4232c0448008d834ad886e9b54a19b560004359d8f1a010128], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part67 : PLift (P 0x53fbd9f1a0f752b 13) :=
   ⟨verify_root (certifiedGroups_sound [g67_0, g67_1]) 0x53fbd9f1a0f752b 13 0x44003c0034002c0024001c44400515122dab74c00313900045e49b
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g68_0 : CertifiedGroup := ⟨[
   0x5250800e1a94c5800386a5316898b64d80812262d09340001060305100aef0a,
   0x13689a04102001363938689a9720001000305100a6f0a,
@@ -3785,22 +3244,16 @@ private def g68_0 : CertifiedGroup := ⟨[
   0x3891a6a9d31094a668204a53340e24684208d1c42d124cd296e9356dd9b580005ac038d180f690a,
   0x1634e8b2668074d6214800b1a74592e6cdb76910e560004ae509c004b4c0a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g68_1 : CertifiedGroup := ⟨[
   0x13b208b21c99a019b168da468104cd164142003363d9666d236c9b7740004ae4198084fcc02,
   0x4d1646d276c5335200042a0190084d8c00,
   0x124b9374005ccb24e98b66c35405374e91126d20540004aa4191084ee002,
   0x38d1b7480089a449d96411a3680089a449d8f459ae6c5b3560005aa409c184dac0a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part68 : PLift (P 0x5af7b9d184fef0a 13) :=
   ⟨verify_root (certifiedGroups_sound [g68_0, g68_1]) 0x5af7b9d184fef0a 13
-    0x130011000f000d16338c00b1c160c009159001c124005000300010b348d69 (by decide +kernel)⟩
+    0x130011000f000d16338c00b1c160c009159001c124005000300010b348d69⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g69_0 : CertifiedGroup := ⟨[
   0x89244d101a9020022635194d18085b848ca6609934592958000510025f1248fd1d,
   0x6482201120113049331ac2049122424b44bd196a11658000014835f52402f1e,
@@ -3810,8 +3263,6 @@ private def g69_0 : CertifiedGroup := ⟨[
   0x2b41100020689a46022499ab2659352000000085f12080d1c,
   0x134112b685914a119540001000912420a3717], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g69_1 : CertifiedGroup := ⟨[
   0x8900898249993610248912124224911341124080089a060926631a96652f560001008357420a371e,
   0x44d02002c63138691b341c218922011340800b18c4e1a46cdae4dd965600018e501518491a4e,
@@ -3820,8 +3271,6 @@ private def g69_1 : CertifiedGroup := ⟨[
   0xdd0247906a8164cd00e980e9824cdb76918a720004ae4010404b0647,
   0x74dba003a601136cd82500004ae4000404a0045], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g69_2 : CertifiedGroup := ⟨[
   0x1d36e800e98044db362da3520004ae4008404b0a43,
   0xf2229ab74833404a2c8f26e973079114e93526d8c540004aa4000484b1e45,
@@ -3831,8 +3280,6 @@ private def g69_2 : CertifiedGroup := ⟨[
   0x2a6c18247911520000090c0a400a1e14,
   0x22428ca5489a0812a40234112b66d84095200236112b66d91479a8740000090d0b4a0e3e14], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g69_3 : CertifiedGroup := ⟨[
   0xc1a3609114792852000009010a4a0e0e14,
   0x1e66d044a1194852a540001000d024a0e3614,
@@ -3844,8 +3291,6 @@ private def g69_3 : CertifiedGroup := ⟨[
   0x8d044020489a66a58089266c09b52000001164f1a000918,
   0x24689276810368e20881046d0389020020689a469d8099834410a265a97200000106df1a010d5c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g69_4 : CertifiedGroup := ⟨[
   0x3d16499294b984520001045a4018458014,
   0x99924a11b4e9355200052403401807001a,
@@ -3855,8 +3300,6 @@ private def g69_4 : CertifiedGroup := ⟨[
   0x64591c41d2568da003a6ad1b699a14a5b35600042d0b4218410d5c,
   0x1b4791c4a12c40f2508da016300276192963d82459ae60264a53a4d59246d2b340005245bd458468044], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g69_5 : CertifiedGroup := ⟨[
   0x1b4890f40266090099824453a6a1ae5200042041d458468044,
   0x6d0f471274024459274b9a24a584540005245a9418448010,
@@ -3867,8 +3310,6 @@ private def g69_5 : CertifiedGroup := ⟨[
   0xf242942368036d0a3c8084cd000db3c94342c1b479284248f659aa54000028059258479716,
   0x79214a1356051b52000020018248071312], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g69_6 : CertifiedGroup := ⟨[
   0x852a4d500ad1b4859c4cd88540000288d9218410514,
   0xf242942368036d0a3c8084cd000db3c94342c1b479284248f659ae54000428419248479716,
@@ -3877,8 +3318,6 @@ private def g69_6 : CertifiedGroup := ⟨[
   0x2e4dd9b48133520000884811084ca102,
   0x1331487a2c972009b148b20133001e699ab66d216bd3460d2958000098ce53584cb50a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g69_7 : CertifiedGroup := ⟨[
   0x204892666d2b60040d134840081224999246d2b600c489a42ddb5540000a04857180c351c,
   0x20689a46020489a62b9375200008040571800251c,
@@ -3887,28 +3326,20 @@ private def g69_7 : CertifiedGroup := ⟨[
   0x44902001b6859e49980918140d082453a5200040080574806071e,
   0x81094491e4dd9b4d53a540004a00003480e2312], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g69_8 : CertifiedGroup := ⟨[
   0x6d22681a66d100891b4ada64000859b4ad9e499b54ddba760004b0c8574848061e,
   0x52229225880a44504e800cda76b1a4602c62502418964b9b74312a580004ac54d4404b164e], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part69 : PLift (P 0x5bfffdf5a4fff5f 14) :=
   ⟨verify_root (certifiedGroups_sound [g69_0, g69_1, g69_2, g69_3, g69_4, g69_5, g69_6, g69_7, g69_8]) 0x5bfffdf5a4fff5f 14
     0x730071006f006d006b006917b68d5350c06700651d352999018c204061005f113529390174016c6ed52584059005700551636ed91014c0144013c54cb33683132c04d004b0049004702312dbb16404500430041003f003d15900ec0c4f342dbb4640390b200dc00d400cc00c432c02f1191ecb35cd9a62402d002b0029002700251c14cdd36ac023081008462401007c0074006c0064005c18dc358c015019004c44401113960c71003c0034002c0024001c48400504122dd36ac003079000462569
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root60 : P (rootMask 60) 14 := by
   change P 0x5bfffdf5a6fffff 14
   exact (P_step' 0x5bfffdf5a6fffff 21 13 part66.down (P_step' 0x5bfffdf5a4fffff 7 13 part67.down (P_step' 0x5bfffdf5a4fff7f 5 13
     part68.down part69.down)))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g70_0 : CertifiedGroup := ⟨[
   0xb47d3540aa608fa588044cba0017689984c1a74c5a4740000271a9c81a10d88,
   0xad9f4c9874213552000024081c81a00d88,
@@ -3917,8 +3348,6 @@ private def g70_0 : CertifiedGroup := ⟨[
   0x22699008526611024a98088fa0021499aa611024c5b37400001e8ec681a10015,
   0x5da7691886042428d26a80a4693540154d51a621246a9af74000028ac9284a10595], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g70_1 : CertifiedGroup := ⟨[
   0x30cba0017661a24a9b34c5245400001a8e1481a1019c,
   0x61a24912d4018691224b52f469357400003aac1485000195,
@@ -3931,22 +3360,16 @@ private def g70_1 : CertifiedGroup := ⟨[
   0x4895200276190b609984c5335400000e04dc85010c4c,
   0x4893b0027621246a92f72000008a49284010554], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g70_2 : CertifiedGroup := ⟨[
   0x448044c124cc0a4690308030d124ed2308902499062a9af52000002a6d60501055c,
   0x18691276a53150000002029201010554,
   0xcd824111f5200000e224085000154], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part70 : PLift (P 0x13fbede85b1adfd 13) :=
   ⟨verify_root (certifiedGroups_sound [g70_0, g70_1, g70_2]) 0x13fbede85b1adfd 13
     0x94008c008468c01f19128c01d181006c0a401900170015001310b14c011159003c2a400d139002c644009031001c584a30014604003000119b0a5c3
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g71_0 : CertifiedGroup := ⟨[
   0xc50448c2010b048f24cc22491082bd3445180c5984910534000012805ec1100f3e,
   0x11b088123cc244149f52000000801ac0100f36,
@@ -3956,22 +3379,16 @@ private def g71_0 : CertifiedGroup := ⟨[
   0xa26693a003368d8b47d2c70000008168cc4100b40,
   0x7d104cda740f23e80540054cf334c0b002a689a74ccb070000009068cc4110a6a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g71_1 : CertifiedGroup := ⟨[
   0xcda34151f4e000008048884110822,
   0xb4030661226cd2750000009168485100a10,
   0x34cf242c930691e4850a2512a52000000049244150756,
   0x82248058c0061a2691a7602660d10428aa4512e5400000056d60115055c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part71 : PLift (P 0x19ff6dec5158f7e 13) :=
   ⟨verify_root (certifiedGroups_sound [g71_0, g71_1]) 0x19ff6dec5158f7e 13
-    0x1500130011000f000d0c3002c0849300241440071310014425736ec003000114b5a47a (by decide +kernel)⟩
+    0x1500130011000f000d0c3002c0849300241440071310014425736ec003000114b5a47a⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g72_0 : CertifiedGroup := ⟨[
   0xc13164106e87a58800b93763d904859c4f1b35600108f5a42d101a811,
   0xf26e87b088ca02d0f4b13740aa088ca003069d0f4ddac6cd9c740000899c825221aa11,
@@ -3981,8 +3398,6 @@ private def g72_0 : CertifiedGroup := ⟨[
   0x852f4d1264132549a20163548058c00b1aa6cdb76b98f7200009adec65000a201,
   0x5e9a24c8009d334ddae63d297000009acec05000a001], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g72_1 : CertifiedGroup := ⟨[
   0x2e4dd0002e6b1b16cd845200008a5a824021a211,
   0x1ba4c83143d274a5224cda05400008a4ac5c020a201,
@@ -3990,14 +3405,10 @@ private def g72_1 : CertifiedGroup := ⟨[
   0xddb26cdac5000008e528240200201,
   0x276b9b14cd8b5200008a44ccc0200a01], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part72 : PLift (P 0x119fdecfd335aa15 13) :=
   ⟨verify_root (certifiedGroups_sound [g72_0, g72_1]) 0x119fdecfd335aa15 13
-    0x17001500131e308c011000f000d000b00090a908de332c0071810014000c78d91000446493 (by decide +kernel)⟩
+    0x17001500131e308c011000f000d000b00090a908de332c0071810014000c78d91000446493⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g73_0 : CertifiedGroup := ⟨[
   0x12c7a32922548006903328920251540003595681996912a68934760001940e150325a39e,
   0x6a3480740074619a68980818d48901a8d201d001d18669a26adad6a135560001342d1507042397,
@@ -4006,21 +3417,15 @@ private def g73_0 : CertifiedGroup := ⟨[
   0x918342104c8009198605036012679214c8b7601263532485003000008400564104259f,
   0x448024cf24cdbb09103435072e00008000544004268f], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g73_1 : CertifiedGroup := ⟨[
   0x1134cc0d40d000421ad9342c264011e4249a7000000400474700239b,
   0x85ab67926602b60503420b75200008028564100071e,
   0x89003512489a6610a068224012461226998d6026661224249a6a9285400000027574704271e], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part73 : PLift (P 0x11b42fd74735a79f 13) :=
   ⟨verify_root (certifiedGroups_sound [g73_0, g73_1]) 0x11b42fd74735a79f 13
-    0x11000f000d000b0009000704934d5350dab00142040030a900044e4a2 (by decide +kernel)⟩
+    0x11000f000d000b0009000704934d5350dab00142040030a900044e4a2⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g74_0 : CertifiedGroup := ⟨[
   0xddae43d204a90329525c8204a900c1a043d2e6c5336f1a25600119b46050311a1a2,
   0x204892e417210800819543519689b16512a5600110256050331a396,
@@ -4031,8 +3436,6 @@ private def g74_0 : CertifiedGroup := ⟨[
   0xe200306f1a24818f4b93754001185560593308020,
   0x206a5bc465225400100002050331239a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g74_1 : CertifiedGroup := ⟨[
   0xf1a2481294dd00a58548902a9923280065954c91c6f188635337600108c020593312bba,
   0x1f42d00812a61d0d60204898541024480588fb0813c2150b625a472001000141595042aa7,
@@ -4042,8 +3445,6 @@ private def g74_1 : CertifiedGroup := ⟨[
   0x740074619a6512250001000000507102393,
   0x1f402a6c10002a6c1bc6b1a4720010011c14811009b5], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g74_2 : CertifiedGroup := ⟨[
   0x351940206650d489246512a54001100341503142195,
   0x38629214122001267921669286b9aa54000102451246040797,
@@ -4055,8 +3456,6 @@ private def g74_2 : CertifiedGroup := ⟨[
   0xca0a11e4a92e6852652000102675646002000,
   0x266c583429194a92e5400000256534304250a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g74_3 : CertifiedGroup := ⟨[
   0x91284a9034142129220026625204a1aa6dd9854001188055105042aae,
   0x40c6a50ca201e34086a003c6818d4a12d6ad83540011082d110714212a,
@@ -4066,8 +3465,6 @@ private def g74_3 : CertifiedGroup := ⟨[
   0x1e340c006503481a66ada8520010000b510710093c,
   0x204992a41024c820400842d38691a96f1b35400110906510314093c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g74_4 : CertifiedGroup := ⟨[
   0x2b45103081440306b19f66980163329537841940306b1bc47092500010011c4197140816,
   0x7d2c62d304e001001100195000802,
@@ -4078,8 +3475,6 @@ private def g74_4 : CertifiedGroup := ⟨[
   0xdd8340034dd1e6653c7000108000405310288b,
   0x376219f68503c93234800dd886000dd88671bc685a372001080004ad710299b], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g74_5 : CertifiedGroup := ⟨[
   0x542d1c421236f1808126660b750001080004b93102938,
   0x4c8f242c000f342c184149f669a352001000024ac51009bb,
@@ -4089,8 +3484,6 @@ private def g74_5 : CertifiedGroup := ⟨[
   0x812a6f1924b9314cd035600108b460b43142408,
   0x148e2489ba006a48ce2148074910a40376007415246299c6c1a874000089271052042caf], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g74_6 : CertifiedGroup := ⟨[
   0x2a6c18a4913352000009061012040c2c,
   0x3060d334910a4dd2e5400008b46105204242a,
@@ -4100,8 +3493,6 @@ private def g74_6 : CertifiedGroup := ⟨[
   0xc1924b1376712852000089310054042134,
   0x386f1a14b1074cd00f1a14b10002367da14b19e4a1824d53a7800152f350ad7112084], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g74_7 : CertifiedGroup := ⟨[
   0x3c665086918589e20a53c4000c1ac67d80b1306f0a46e1ae74001101561a931021ac,
   0x294f1084000b1bc66508691ae52001001561a93102128,
@@ -4110,30 +3501,22 @@ private def g74_7 : CertifiedGroup := ⟨[
   0x78800c13c6b1b870001101161a93100000,
   0x214b11940246210018346ce258de3002a6c1834608152001009161ad310012a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g74_8 : CertifiedGroup := ⟨[
   0x12260de308519410a003068d9c67d814a1ac54001109151ad6100126,
   0x3c62100a8d2003c66588691a84e9355600142d051a97110128,
   0xf1994b1084cd0011b3ed42002367d9e4a12c4ddb5740010aa5708d6102101,
   0x8d9f679284b137520010881508d6102100], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part74 : PLift (P 0x15bf7fdfd735afbf 14) :=
   ⟨verify_root (certifiedGroups_sound [g74_0, g74_1, g74_2, g74_3, g74_4, g74_5, g74_6, g74_7, g74_8]) 0x15bf7fdfd735afbf 14
     0x1f401ec74d0a01e401dc01d401cc01c402dd35cdbb01bc5a406d006b1d36698901a400453019c0194018c6add33e91a164061005f005d005b1ab74de34040590057005500530f36add34c4051004f004d004b10101240a54324dd26a959011c0114010c010400fc3cd436edaa74c4900f400ec00e400dc28c0350296ec03303900c4605ab7491100bc00b400ac00a444c0270f106c025001008c12402116174ca268401f001d001b0019001715b5ac015161004c605436add22a4011000f1a10034002c0024001c78c0050c162d9b000c68400101948d39
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root61 : P (rootMask 61) 14 := by
   change P 0x15bfffdff7b5afff 14
   exact (P_step' 0x15bfffdff7b5afff 29 13 part70.down (P_step' 0x15bfffdfd7b5afff 23 13 part71.down (P_step' 0x15bfffdfd735afff 6 13
     part72.down (P_step' 0x15bfffdfd735afbf 47 13 part73.down part74.down))))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g75_0 : CertifiedGroup := ⟨[
   0x8210800c590485946082628000d33cd0b46c14401469d892b13d72002242128a44110b72,
   0x11b002148d9a6053970000200008a44110b72,
@@ -4143,8 +3526,6 @@ private def g75_0 : CertifiedGroup := ⟨[
   0x276590c4bd8650000000808ae0501340,
   0x10a46c0a3e808485002d1d4212367da972000200820ae4500b32], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g75_1 : CertifiedGroup := ⟨[
   0x842d1d68d80bd0c40214bd0c67982601d63924414ad72000000b03a60005f36,
   0x256851e4312c50000000103240001716,
@@ -4154,8 +3535,6 @@ private def g75_1 : CertifiedGroup := ⟨[
   0xc99a4e5815200034472b004000002,
   0x2098b4ed73188b2011b09d0c441164002092b4ed3a74818525128cf1d34401017a7db26b1b97800034672b8e4411646], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g75_2 : CertifiedGroup := ⟨[
   0x4a93a085009d86431256bd84a93a208084851a401047921631256bdb974000202e2a264019352,
   0x290029a46b900212449d8108ea001e6292d68580b582411092bda972000002f29264010756,
@@ -4163,20 +3542,14 @@ private def g75_2 : CertifiedGroup := ⟨[
   0x3cd0a148d20c500691e629216027609092b92c72000002f09264010746,
   0x79904858108ea06900291a679a1602760904424b84f5ac5400230030b264018756], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g75_3 : CertifiedGroup := ⟨[
   0x1e6c9904b103a98a6c800c988429104b1b963da156000346722260018556], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part75 : PLift (P 0x2b56f2bae457df76 13) :=
   ⟨verify_root (certifiedGroups_sound [g75_0, g75_1, g75_2, g75_3]) 0x2b56f2bae457df76 13
     0x27002500230021001f1eb70c01d1b168ca3006c1c401900170433e82900541640130011000f19370cd222400d000b00091cb001c1652b6c9d90014000c00045ccfb1e891
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g76_0 : CertifiedGroup := ⟨[
   0x2525679ac4e13a54000740103840001e26,
   0x3a188ab5a8001d1d655800074ad95675808d824011e2b5b874000b00383860201ea7,
@@ -4187,8 +3560,6 @@ private def g76_0 : CertifiedGroup := ⟨[
   0x3162d3852000102003850000a26,
   0x413169d9646d255400040200a8d8411a62], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g76_1 : CertifiedGroup := ⟨[
   0x552c49d3140316e90031934550001064d9669d326b1bc760014063280a06b1aa6,
   0x1547d01415274b132540000063080806b02a6,
@@ -4198,8 +3569,6 @@ private def g76_1 : CertifiedGroup := ⟨[
   0x8d801d3967536740013400208306018a1,
   0x104752549d16403961d1040166151b4010459b84752569dac7600134012a8386118e1], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g76_2 : CertifiedGroup := ⟨[
   0x1d13655ab40236011c400059a3671b96ed9156001b000808f06a1aa3,
   0x1648d93475846882059000822cd3b025164788c66db9740003000088e86b1ae3,
@@ -4207,15 +3576,11 @@ private def g76_2 : CertifiedGroup := ⟨[
   0xaa4ec13409a000c64da7655808d864011e26da55400000000a8f82b1ae3,
   0x7d2340fa001044d9b69da56ad3b5600080028a8f8491a62], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part76 : PLift (P 0x1f467ab8fc6b1ee7 13) :=
   ⟨verify_root (certifiedGroups_sound [g76_0, g76_1, g76_2]) 0x1f467ab8fc6b1ee7 13
     0x2700250023002112b58c01f16964c01d001b169269890064005c56dd1005404401300111c348400f000d000b0b358d710024001c70c510014000c64c001171228d1
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g77_0 : CertifiedGroup := ⟨[
   0x3c6f507a8fa0f5001eb78da332d4305900593c6e1b44308152003710010896539006,
   0x3c6f59943d1050003710000892518000,
@@ -4224,8 +3589,6 @@ private def g77_0 : CertifiedGroup := ⟨[
   0x688ca1a9e201e3048f2001e601e6bd344f19963dbd740035108008f258a106,
   0xf31ecfa001e63d8000f6518d60166091e2bd99700000008008d65aa187], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g77_1 : CertifiedGroup := ⟨[
   0x798f68d1c4e00000080085200a187,
   0x74693d40074513d469af700020008008845a0185,
@@ -4236,14 +3599,10 @@ private def g77_1 : CertifiedGroup := ⟨[
   0x1eb1e8e22081c4e50003867d3d605876c980a10147d3d61d3a320037064100b44b8082,
   0x1ea0e8e2003d6f19c4a132700036060100b4488080], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part77 : PLift (P 0x3716f31af65bb1a7 13) :=
   ⟨verify_root (certifiedGroups_sound [g77_0, g77_1]) 0x3716f31af65bb1a7 13
-    0x1b0019163005c524420054004c64c011000f000d000b1cb50d93002452400718900141856b000c00043cd625c50b (by decide +kernel)⟩
+    0x1b0019163005c524420054004c64c011000f000d000b1cb50d93002452400718900141856b000c00043cd625c50b⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g78_0 : CertifiedGroup := ⟨[
   0x51214951e4e13a52000700003240120216,
   0x8b2ccf242c00c5a449d84e82200116792166d964f1997400170200b24a530256,
@@ -4252,8 +3611,6 @@ private def g78_0 : CertifiedGroup := ⟨[
   0x94214f0b68058a7462031008f400c5a144139610a00276213164139603a6110b27d9276000712008ac8550b72,
   0x18a4e822041314000a19e685a36019479286249270000002019a42050b76], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g78_1 : CertifiedGroup := ⟨[
   0x104c500028679a168d80651e4a1892e000002018a42010b72,
   0x410844900031641216499970000002019a42050366,
@@ -4262,14 +3619,10 @@ private def g78_1 : CertifiedGroup := ⟨[
   0x2121400b4c50848da56031611064d10001969d884c58065a74249c43d967400041200aa52459b72,
   0x4100413169d8f465125200040200a242058352], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part78 : PLift (P 0x375213bade579b76 13) :=
   ⟨verify_root (certifiedGroups_sound [g78_0, g78_1]) 0x375213bade579b76 13
-    0x5c005436c0130011000f000d000b1eb78ce31ec009129001c2240050d1000c0004345a218563 (by decide +kernel)⟩
+    0x5c005436c0130011000f000d000b1eb78ce31ec009129001c2240050d1000c0004345a218563⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g79_0 : CertifiedGroup := ⟨[
   0x346f100751f4c9ac41d3d720030169200a05800a2,
   0xfb72c6a628068c6a78800c5b46032602f4a5346f1bd63d99740032169200b258a0a2,
@@ -4279,8 +3632,6 @@ private def g79_0 : CertifiedGroup := ⟨[
   0x50c3a2a81543519400d45528465af6d1bd540025168300a220a092,
   0xbd34665044353d52002016830012402832], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g79_1 : CertifiedGroup := ⟨[
   0x168e21a98a26800659c4e9a8406a329420710740196710d4c5ba6f595740025168300126a28b2,
   0x2942d0d4c53d5200210602000020a8b0,
@@ -4288,14 +3639,10 @@ private def g79_1 : CertifiedGroup := ⟨[
   0x196253c4710388012c005188475b867d3d60a200136f1b863095740033000000b2789bb6,
   0x598241100213d451154e19d72003300000022789194], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part79 : PLift (P 0x3716b380b67bbbb6 13) :=
   ⟨verify_root (certifiedGroups_sound [g79_0, g79_1]) 0x3716b380b67bbbb6 13
-    0x170015193004c0044003c00341e5e3002c2840090d1001c7244300141856b000c0004704424e881 (by decide +kernel)⟩
+    0x170015193004c0044003c00341e5e3002c2840090d1001c7244300141856b000c0004704424e881⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g80_0 : CertifiedGroup := ⟨[
   0x10b0895a5a97a010b5a97a0ad2d402d6851e4e9844e1b46011458000f54b82260320297,
   0x8d9f4e983c8a200236799f4c9b86013d4112d58002714b10ae032aa11,
@@ -4304,8 +3651,6 @@ private def g80_0 : CertifiedGroup := ⟨[
   0x421a800210d651956023601044789f50000000800ac0302bb3,
   0x85a36211f4c93d52002014800a803209b1], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g80_1 : CertifiedGroup := ⟨[
   0x3cd0b288000f342ca3021154149f4edb654000c54800ac0300bb3,
   0x21651814491f4953256000014012ae03603a3,
@@ -4314,8 +3659,6 @@ private def g80_1 : CertifiedGroup := ⟨[
   0x46c025a8e25095a011b0095a3680268b246c2340236012b6b59c4a13c6c98458001d44392858680315,
   0x329a3749e20d10c4d90389420650065346e9bc6b5ab72001d54b9281a001004], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g80_2 : CertifiedGroup := ⟨[
   0xa12f402346d2c471284f1b270001954b1281a000000,
   0x652f6d93b6011b52000854b1281a001101,
@@ -4324,8 +3667,6 @@ private def g80_2 : CertifiedGroup := ⟨[
   0xca6cd5b00822000258ca20a51e4ad2d418a00800a5ab6b5bc665a1760011423a224a380297,
   0x44d04281d40121441256d9ab5400134028a22a390003], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g80_3 : CertifiedGroup := ⟨[
   0x7980485254d9009db84f1294004ed4b00eb001d69da9695366ad84740013400aa26a790215,
   0x194852b4a51e520013400a0242700200,
@@ -4335,8 +3676,6 @@ private def g80_3 : CertifiedGroup := ⟨[
   0x758d43d00e1894552c4c9865200010612003230aa40,
   0x46d0a1a98b011b708046c008d9e671286e98072000506030a7230aa01], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g80_4 : CertifiedGroup := ⟨[
   0xf20023679b86013250000106000a72308a01,
   0x10a528042d420096a74c0f4c50649c995200050233824220a241,
@@ -4347,8 +3686,6 @@ private def g80_4 : CertifiedGroup := ⟨[
   0x10a00216212367d9252000010000ac81c0b32,
   0x421a800210d665956023601044789c4a12d54000010230a52242bb3], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g80_5 : CertifiedGroup := ⟨[
   0xe278c3a0f1000196713c6f5926558856003110002a9a3c09b1,
   0x19308832001214c900b5a14bd00bd84419004c9bc6ad3d78003014ba2a80510a53,
@@ -4359,8 +3696,6 @@ private def g80_5 : CertifiedGroup := ⟨[
   0x2d6bdb241d2b4f50856002014ba8a006101a0,
   0xf1bd6c9828800bdb64edb960346f53c23d8652003a549a0098108043], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g80_6 : CertifiedGroup := ⟨[
   0x3c6f5b26ad0050003854980098108001,
   0xed39405284bd0f52001a54830010008012,
@@ -4374,8 +3709,6 @@ private def g80_6 : CertifiedGroup := ⟨[
   0x39405284bd0f54001a54830010008012,
   0x491b4d93b4052756000a441a8088640002], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g80_7 : CertifiedGroup := ⟨[
   0xbd9346d1040036d7b4e803ec006daf69d904a5ab740002008a8aa87d00b2,
   0x1d601d61d104e5a7520002000282287d0090,
@@ -4384,8 +3717,6 @@ private def g80_7 : CertifiedGroup := ⟨[
   0x9d9047129413a3297a00236a187471326ad9254000016ab8a122580b0,
   0x4e8ca5e8008da861d1c4c9ab520000168b8a122100b0], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g80_8 : CertifiedGroup := ⟨[
   0xe2002367dad68504e8050c9206d00b5a14a1af66580b5a84712148c8772000000a38aba3d00b0,
   0x3e882002f649194a1a170000000a18aba150020,
@@ -4394,22 +3725,16 @@ private def g80_8 : CertifiedGroup := ⟨[
   0x11b50c008da86f13d61d124713256003214018a9a7580a0,
   0xedb669539403b67d3940346d90003c6f5b26ad8d465926412158003a56982aba3d2010], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part80 : PLift (P 0x3f56bbaafe7fbbf7 14) :=
   ⟨verify_root (certifiedGroups_sound [g80_0, g80_1, g80_2, g80_3, g80_4, g80_5, g80_6, g80_7, g80_8]) 0x3f56bbaafe7fbbf7 14
     0x1fc01f401ec01e401dc01d456ddb6cc07300711eb78406f0b11ac06d006b00691db6cd2910c0670065006309332c490184017c0174016c46c6b38c22164059005700550053005108324ccb42cf1013c0134012c012426d2b3ac04704901143c5c1010c010400fc00f400ec5ad436cc0391c156dd100dc00d400cc00c45ac02f1393ec02d1797ac2204402b002900270025033008c0e57b0084745a318401f001d001b0019001700308c9b42c015059004c0a401109a3a489003c0034002c0024001c6cd435ad5b00141e40030110004184d1
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root62 : P (rootMask 62) 14 := by
   change P 0x3f56fbbafefffff7 14
   exact (P_step' 0x3f56fbbafefffff7 23 13 part75.down (P_step' 0x3f56fbbafe7ffff7 14 13 part76.down (P_step' 0x3f56fbbafe7fbff7 10
     13 part77.down (P_step' 0x3f56fbbafe7fbbf7 46 13 part78.down (P_step' 0x3f56bbbafe7fbbf7 36 13 part79.down part80.down)))))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g81_0 : CertifiedGroup := ⟨[
   0x91024b18c402569918402c61904e80091a76b18049a14988f6c5947200000210f20556974c,
   0x4c84a18804ad32002463da74c5947000000200f004569344,
@@ -4418,8 +3743,6 @@ private def g81_0 : CertifiedGroup := ⟨[
   0x2e64904c972002e631246c5a07000000241710424328c,
   0x1e9331aca200166b193400d49980173049330b90f420946c599720000025140265ab18d], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g81_1 : CertifiedGroup := ⟨[
   0xb2002e659b160d19500000024100025ab08c,
   0x4a8620032189634ec2742104a862012b188aa4ed630350241921498947200000010f20078b1cd,
@@ -4428,8 +3751,6 @@ private def g81_1 : CertifiedGroup := ⟨[
   0x48c048c4258caa62800b19566d1340aa4091200204899564d1b6c5ba740006021197083e3109,
   0x9a188036c6a42933628036d8a42813401b625286552c6113a740006021143083e3254], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g81_2 : CertifiedGroup := ⟨[
   0x812666dae402244922001b48126689ae6e9a85400060051570868131c,
   0x48ca31a8036c320024651ac6e5a7520006001095081c3154,
@@ -4440,22 +3761,16 @@ private def g81_2 : CertifiedGroup := ⟨[
   0x316853940d0c4752654000202004625529318,
   0x4080081944e9a26992854000600014507729011], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g81_3 : CertifiedGroup := ⟨[
   0x4cdca2883940d264132068001d20689ba6519972000600004723788199,
   0x4c81a0007461a26e99450000600004601308199,
   0x22699ba6651352000600004726680099], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part81 : PLift (P 0x64275f72ffeb7dd 13) :=
   ⟨verify_root (certifiedGroups_sound [g81_0, g81_1, g81_2, g81_3]) 0x64275f72ffeb7dd 13
     0x2d002b002918b1ac02704900942e40230021001f001d173006c2a58b006422401700100540e4cb004c0044003c62dcb3a400d000b10b728510024001c00144a5cb288c1000c000472d722e553
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g82_0 : CertifiedGroup := ⟨[
   0x30c005103461a66d93b7200084000500112d93c,
   0x2168da660d0051a440fa00a21e8fb48d93002168d834988a72000844005a8112d52c,
@@ -4465,8 +3780,6 @@ private def g82_0 : CertifiedGroup := ⟨[
   0x54c2a409244b1b070000001145a0000d12c,
   0x1649130418200164c1a46b180c1834a92623dae54000005545a8150d12c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g82_1 : CertifiedGroup := ⟨[
   0xa23a9da015358802895300a254d9276dbb0c99b00366753b66911340008ce5448a4561140,
   0x11b0451a4753b6993652000842444824561100,
@@ -4476,8 +3789,6 @@ private def g82_1 : CertifiedGroup := ⟨[
   0x13b09d1f4e59840c24c872039184000318e659a7689808d0e4613967c9d7400020000cca5545b78,
   0x618b4190248c21c20a050860b12182c3036a89a77200020000cc81545978], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g82_2 : CertifiedGroup := ⟨[
   0xea3e96264c2a402a6112c6910168fa2482a402a6112c6912e6dda74cd8f58000a8e54bca4548838,
   0x723a92a4c9db01534880095aa6b93769d224cd9856000a8a44fc2544d020,
@@ -4486,21 +3797,15 @@ private def g82_2 : CertifiedGroup := ⟨[
   0x1c8054c1248c0e402a609246592c7000000014348140d864,
   0x48c7b3ec00190c4a9966b1327200080454308144d064], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g82_3 : CertifiedGroup := ⟨[
   0x3b649254153742d1f54000a845020a104c824,
   0x32189624e99a0950649d009580958649da24b9894ddaa5600088e54f4a4049244], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part82 : PLift (P 0xacf74fea556df7c 13) :=
   ⟨verify_root (certifiedGroups_sound [g82_0, g82_1, g82_2, g82_3]) 0xacf74fea556df7c 13
     0x2b00290027002500231bb66d3b00844c401f01960c01d041006c006476d2a6c4017001512b34889004c0044003c08d2b42400d000b00090d33a9cb144007000500031cb0004444d33a969
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g83_0 : CertifiedGroup := ⟨[
   0xa9a4600c48124639336d53a5400042845598400d02c,
   0x15348c00a9a467531635395400020a4559a400202c,
@@ -4510,8 +3815,6 @@ private def g83_0 : CertifiedGroup := ⟨[
   0x48942548144652a41420cd00a911469b0691ac609807133639244c10534000009155b9612512c,
   0x60d23389630812a498b352000009155b1200012c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g83_1 : CertifiedGroup := ⟨[
   0x1f4a1050833402a4451a6c182691ac54000009151a96125124,
   0xc19c691a843d2c54000003111a1610c124,
@@ -4521,8 +3824,6 @@ private def g83_1 : CertifiedGroup := ⟨[
   0x306310015360c9a62c2d48505a82840336a930681936d53a7400062b250b261a7000,
   0x214b5b14e50d5200020b250b22002000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g83_2 : CertifiedGroup := ⟨[
   0x18a7286a32800a9b0606a001c639b06c5850800a9b36c18341d354e9937600062b2500125af0ac,
   0xa1354e9874210188ca6680c47500319d469396c9ac7400062e11002600b18d,
@@ -4532,21 +3833,15 @@ private def g83_2 : CertifiedGroup := ⟨[
   0x42d1b0024639306b13370000009341a00027121,
   0x2d41820005491ad60d9d72000001341a32007129], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g83_3 : CertifiedGroup := ⟨[
   0xa900752a691306b1114c9395400020f351a32027000,
   0x850d4b587475234c93556000625311a200061a5], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part83 : PLift (P 0x6af755bb75af1ad 13) :=
   ⟨verify_root (certifiedGroups_sound [g83_0, g83_1, g83_2, g83_3]) 0x6af755bb75af1ad 13
     0x2d002b0029002700251d36ac3b26c0230790084007c54d0a28401d12240401b001900304931005c0054004c2cc0110f972d71003c0034002c74d736e4009000700051d3000c1e40011b960cc1
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g84_0 : CertifiedGroup := ⟨[
   0x8da6601044d5008d8847d32400847d8001f6718868db64e5bb74000e6400489658819d,
   0x590344da34d9395200024000488058819d,
@@ -4557,8 +3852,6 @@ private def g84_0 : CertifiedGroup := ⟨[
   0xe3089923ec04c800a8c272d1b34c0b48d0847d1c2d93b74000a44005d9710093c,
   0x3e800613968db672000240005c8110093c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g84_1 : CertifiedGroup := ⟨[
   0xa330d024480d40030c2a46cd23ac204a1192e53b74000e02010d271a7120,
   0x4080065a0635286e922520004000105271a7120,
@@ -4567,20 +3860,14 @@ private def g84_1 : CertifiedGroup := ⟨[
   0x146210d47d9a500000000000841a79b4,
   0x1430691d4000718d47da8611b2720000040101b71a7a90], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g84_2 : CertifiedGroup := ⟨[
   0x9a38942051184013465286818288ea308d23e41144d20465284708061d3b540008000101b71a73a1,
   0xc3349b20351a4a1354093a62d0056000e620100250a6815], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part84 : PLift (P 0xe66015fb77afbbd 13) :=
   ⟨verify_root (certifiedGroups_sound [g84_0, g84_1, g84_2]) 0xe66015fb77afbbd 13
-    0x1f001d001b001900171d348dab0054624ab004c00446cc3a06400f000d1431a879002c0024001c22c9b2c4005000300011431ad09 (by decide +kernel)⟩
+    0x1f001d001b001900171d348dab0054624ab004c00446cc3a06400f000d1431a879002c0024001c22c9b2c4005000300011431ad09⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g85_0 : CertifiedGroup := ⟨[
   0x2a6650f4cd03899a3681f40054d2b66c926ac4306d3340194cdb56a90c3200002805289e569144,
   0x652a40fa002a695b3649087000000805289e161104,
@@ -4590,8 +3877,6 @@ private def g85_0 : CertifiedGroup := ⟨[
   0x95b16591b699365400004205680e569100,
   0xcd044b132403b61d0841b202100d5844cdb24ed8d4719276000e6e11203404a1d5], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g85_1 : CertifiedGroup := ⟨[
   0x6c8084035611336c93b6351254000e6e11000004a1d5,
   0x28421324ed0d4039621324a106c8084035611336c93b6359366d2358000e6e11080a4ea1d5,
@@ -4600,21 +3885,15 @@ private def g85_1 : CertifiedGroup := ⟨[
   0x12b1880328da76d930310021114a13b6651b6e59356000a0e11602a0a311c,
   0x6d8d4cd9960336750c401b40ea1892b66c1346d194a0bb6c98054000c0c11602e1e3105], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g85_2 : CertifiedGroup := ⟨[
   0x6d194cd8d6213b52000c0801202e1e3100,
   0x188a2002c61d1346d997400000010602a1c318d,
   0x1332692a3680268da50c1a00d0059034352866da66e53b76000e0201602c4ea1d9], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part85 : PLift (P 0xeee5568be5eb1dd 13) :=
   ⟨verify_root (certifiedGroups_sound [g85_0, g85_1, g85_2]) 0xeee5568be5eb1dd 13
-    0x7c0074006c006408dab005c2c4015031004c1e553004438400f000d11b3e400b0009000716308d710014000c000464d63089b9 (by decide +kernel)⟩
+    0x7c0074006c006408dab005c2c4015031004c1e553004438400f000d11b3e400b0009000716308d710014000c000464d63089b9⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g86_0 : CertifiedGroup := ⟨[
   0x3069d2a4cd80d98744d00033699356a930631a57400006904e0055af1a0,
   0x4d00618d4a9b069d335200000904800158f1a0,
@@ -4625,20 +3904,14 @@ private def g86_0 : CertifiedGroup := ⟨[
   0x376e9000376e9a6649aa50000ca244d00004b080,
   0x591b465266ed0d52000c0040400b5ca0a0], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g86_1 : CertifiedGroup := ⟨[
   0x134000ddbb69db36151b54000cea4480085e00a0,
   0x6d25401344500598d46d28621bb615365600084341602d4ee1a0], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part86 : PLift (P 0xeeb45fd2f5ef1a0 13) :=
   ⟨verify_root (certifiedGroups_sound [g86_0, g86_1]) 0xeeb45fd2f5ef1a0 13
-    0x130011000f000d000b000915360d9b001c22503001434400300011db3a513 (by decide +kernel)⟩
+    0x130011000f000d000b000915360d9b001c22503001434400300011db3a513⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g87_0 : CertifiedGroup := ⟨[
   0xcdb5401304390069804e506a8034c00cdb5689b06a98c74000269040c055a5851,
   0x306a9224cd8652000249040c05500850,
@@ -4648,8 +3921,6 @@ private def g87_0 : CertifiedGroup := ⟨[
   0x76c32329020491948133410250892065204019481286e9ae62537689aa58000eea45250304b255,
   0x1025491266c00c1334dda0489bb6191656000acb450d02442a50], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g87_1 : CertifiedGroup := ⟨[
   0x6cd02188b20c8004da8681000136a199481b66013b760008434529024e7241,
   0x1db2284a6ec2842537419a01426ac4a6eddb04d16419334c4aa72000caa4500004e7a40,
@@ -4658,14 +3929,10 @@ private def g87_1 : CertifiedGroup := ⟨[
   0x18266800cdb04d5bb64d0b54000c6b0120000e6850,
   0x37489334e900c8314cd0031354ddba689aa68130560006ab450d0000fa41], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part87 : PLift (P 0xeeb452d2f5efa55 13) :=
   ⟨verify_root (certifiedGroups_sound [g87_0, g87_1]) 0xeeb452d2f5efa55 13
-    0x64005c0054004c004460d0344c00f1c900341e4db002c28400900070c33440050003000112b76ce9 (by decide +kernel)⟩
+    0x64005c0054004c004460d0344c00f1c900341e4db002c28400900070c33440050003000112b76ce9⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g88_0 : CertifiedGroup := ⟨[
   0xedb74151240723a80200ea1c92a76dab075314350f20254e9b74b8b36c11f56000ceb4120a404e065,
   0x3b645a540e21a9da0e9004d164ed9b4712860256ed1d2218476000c024120bc4ee171,
@@ -4674,8 +3941,6 @@ private def g88_0 : CertifiedGroup := ⟨[
   0x1f4d5054dd3a500004a4400080064021,
   0x6a8923e800d59366d1c4cdb25200002c0100bc4c8061], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g88_1 : CertifiedGroup := ⟨[
   0xcd006d1c4cdb56c90019b3e892003367d124d5b26dd80cdb549532474ac74000cae5120bc4ea000,
   0xe49530408a04d1b4712860d21c92a3a4004d1b47128621b66ed85560008471120bd0e6121,
@@ -4684,8 +3949,6 @@ private def g88_1 : CertifiedGroup := ⟨[
   0xb100b18b4393060060c5b0352a4000318e6c193689a4720000011434811879f4,
   0xc6393064da5500000010420801879f0], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g88_2 : CertifiedGroup := ⟨[
   0xe44d30600c439134c1a54edb252000805142081187894,
   0x3930601f439306953b61d32540008051430811071a5,
@@ -4695,8 +3958,6 @@ private def g88_2 : CertifiedGroup := ⟨[
   0x114b1004252a400d4613067d00c10942d8309820018635146a9a2691a874000001153481163bb5,
   0xc18b67d1240920a90039116c180425a572000001052080167bb1], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g88_3 : CertifiedGroup := ⟨[
   0x144611247d00491847da561d3b540008000120811673a1,
   0x286a92c40054c1248c00a982445246b1b06253a56000401153481165b34,
@@ -4707,8 +3968,6 @@ private def g88_3 : CertifiedGroup := ⟨[
   0x509020028601154ed9f4e59256000e0241a58024b2c1,
   0x409cb368e300204e59b4718d4ed9256000a0240059a542b70], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g88_4 : CertifiedGroup := ⟨[
   0xc9520123168b260c048c22328048c00919f6c18b471ac7200000114159a540974,
   0x19403062d1c47d925000000104009a540970,
@@ -4719,8 +3978,6 @@ private def g88_4 : CertifiedGroup := ⟨[
   0xd481000196818768993520000000025120c79b1,
   0x8109471040800398b495a26c5277400020201a512025b70], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g88_5 : CertifiedGroup := ⟨[
   0xa1074e53b635154651256000e0241a0022423d1,
   0xe5b24ed874351252000e2e119400042090,
@@ -4732,16 +3989,12 @@ private def g88_5 : CertifiedGroup := ⟨[
   0x153228b2000b439276599b625305400040905900a465a64,
   0x71000246718e459b06b1275600000114b19a445164], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g88_6 : CertifiedGroup := ⟨[
   0x95074b1304c9000356c9824b180d53a603b4c9004d5874951b6c1b364d2a58000e2f14b50a0a42d5,
   0x3692b5898264803885a60c9a36803691254c6a00da04d0e4b19c62d306c5b376000a0f14259a0c6a14,
   0x76dab269526683344d0e41535405a1c89a6681341d0039134cd804d5b26b1b076000e2f1484000e4bb1,
   0x918b44d3040060c5b0183003062da467dac6e9335600060910918a0c69b5], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g88_7 : CertifiedGroup := ⟨[
   0x48c5a26982668048c5a2698201821285b0183003062da464d116a1ac7400000911118a0e6bb5,
   0xb44d30418216800c18b645136a19b5200000901008a0e6bb1,
@@ -4750,23 +4003,17 @@ private def g88_7 : CertifiedGroup := ⟨[
   0x1821285a38922007260c002d0e4c1a566db349dac5600080915b01a025b74,
   0xa991400b4392766d3b625305400080905900a025a64], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part88 : PLift (P 0xeef55bdbf7efbf5 14) :=
   ⟨verify_root (certifiedGroups_sound [g88_0, g88_1, g88_2, g88_3, g88_4, g88_5, g88_6, g88_7]) 0xeef55bdbf7efbf5 14
     0x1ac01a464c0670065006300611d36ac05f18938c05d0da4a405b13a0c40590612ac05700550053005104b58dbb5c404f004d004b1d90124104ab32952284047004500430041003f09b76cab36db100f400ec00e400dc5cdbb66c0351b14e87900cc00c400bc00b400ac66d1340d83304029002700250023002107174dab2ac01f07934401d001b00190017001518b4ed9b004c2240111b12ace9003c0034002c0024001c38c0050e958d83000c6c40010c116d19
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root63 : P (rootMask 63) 14 := by
   change P 0xeff75ffbffefffd 14
   exact (P_step' 0xeff75ffbffefffd 52 13 part81.down (P_step' 0xeef75ffbffefffd 23 13 part82.down (P_step' 0xeef75ffbf7efffd 10 13
     part83.down (P_step' 0xeef75ffbf7efbfd 45 13 part84.down (P_step' 0xeef55ffbf7efbfd 33 13 part85.down (P_step' 0xeef55fdbf7efbfd
     3 13 part86.down (P_step' 0xeef55fdbf7efbf5 38 13 part87.down part88.down)))))))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g89_0 : CertifiedGroup := ⟨[
   0x11b00800150f68db96712d5200020028085424aaa3,
   0x1c92b04900752d669a3615395200020028a834256023,
@@ -4778,8 +4025,6 @@ private def g89_0 : CertifiedGroup := ⟨[
   0x1240136552761539500002000988002d6023,
   0x1240136192762d2b500002000980000c6a63], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g89_1 : CertifiedGroup := ⟨[
   0x15b0c85a528056c2a1a80079926000798f659b9641a3720002000b88404dea63,
   0x468d24c8020690061a0499894bd3972004200884905428a0b,
@@ -4788,8 +4033,6 @@ private def g89_1 : CertifiedGroup := ⟨[
   0x79264812f600d60001d15689af681ab72004200884d4020aaab,
   0xd6bd9b481275000000080a10d002ae2], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g89_2 : CertifiedGroup := ⟨[
   0xea5ac3a009b0a88a00eb0a8018c00319366da76958e72000000a0a12d0a7ae2,
   0x1d64525401a475074450c495af70000000a0202c0e7ac0,
@@ -4798,8 +4041,6 @@ private def g89_2 : CertifiedGroup := ⟨[
   0x1348183084a3c8036cf2001b6798b48da563980bd8646125479122992b56004200a8696d0f7a40,
   0x188f202872728ba08d3945d05e9ca2e82f402f65d3960d1d6999874004200884c6182fa2a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g89_3 : CertifiedGroup := ⟨[
   0x992f4793965d1852004200884c41800a2a,
   0x631cd124e80449330410031104f9a763925675ab54004000a8ed28417868,
@@ -4808,21 +4049,15 @@ private def g89_3 : CertifiedGroup := ⟨[
   0x8200634493b1c810403e605276010402f625276f980bd86479262499b7200400080cc69055a6a,
   0x752740820062208eb4edf30023679864988e5000400080cc60015a6a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g89_4 : CertifiedGroup := ⟨[
   0x820252249daf6591b5200000080c449450a6a,
   0x8d0188f2029f3011a0311e4053e65dad6391654004000a06968c8522a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part89 : PLift (P 0x4a00abedfdeffaeb 13) :=
   ⟨verify_root (certifiedGroups_sound [g89_0, g89_1, g89_2, g89_3, g89_4]) 0x4a00abedfdeffaeb 13
     0xe400dc00d400cc56d2b00c45a402f06900b42654b00ac00a45acd1009c004025002301b568390084007c007424513568a9006c0064005c2c40150f15ad41004c00442a400f0390034224da7c8e1002c0024001c1a51b00142a40030390004505f23e5da
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g90_0 : CertifiedGroup := ⟨[
   0xb400b435a3611a1a806ec00359569185601268d37478b070000081281840242ea7,
   0x29003585491ad4e000000201840042e26,
@@ -4831,8 +4066,6 @@ private def g90_0 : CertifiedGroup := ⟨[
   0x176759a4b53e500040012000748100a7,
   0x46804699b7ac5a76e1ea5484878e4a9d054edc3d4a3c71204943276e1ea51e389024a1ea76e1ea51e389024a19a76258b65db05600292908b85485ca66], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g90_1 : CertifiedGroup := ⟨[
   0x154692d6053e4003acaa70cd200eb708aa01c300176e19d4cda76c1bd74006329208034a1ea82,
   0x388920490041124799768d8248e2016b16800b51a6799768dbd74002a00208874852a66,
@@ -4842,8 +4075,6 @@ private def g90_1 : CertifiedGroup := ⟨[
   0x168034c0246ceb02d0048d1e2e000000008864210ae3,
   0x2d0079a36ad3e50004220080840200aa3], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g90_2 : CertifiedGroup := ⟨[
   0x3a4688202d00d58048db04cd9c520042290888142108e1,
   0x668eb46c23475002d002d1d68d9a4b5807585455272f9ab74004029288864a10ae3,
@@ -4851,15 +4082,11 @@ private def g90_2 : CertifiedGroup := ⟨[
   0x19a16892469da4a9db87a9478e240928b4193b70f52a4243c7250a83d4edc3d4a3c7120494331699b4ec05441234e13d428977400292808b84085ce66,
   0x384f58542d235200292008180080cc24], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part90 : PLift (P 0x6bad2bb875a5eee7 13) :=
   ⟨verify_root (certifiedGroups_sound [g90_0, g90_1, g90_2]) 0x6bad2bb875a5eee7 13
     0x8c00846ec01f0690074006c0064005c005460d2b1cddb004c044011000f1f31e400d02a48400b1b90024001c7ad1a144005000300011ab7ace250593
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g91_0 : CertifiedGroup := ⟨[
   0x1e68d8046d00f58f4dd00f58d407a00376599b69db36c18b540060890888486dea05,
   0xd6499546d00f58f4dd00558d409a003765990691b36c185540060890810086deaa6,
@@ -4868,8 +4095,6 @@ private def g91_0 : CertifiedGroup := ⟨[
   0x5a00db3c91b02d006d9e48d914d5b052002021081848428e26,
   0x2900290f6f5a34e002000080800428e07], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g91_1 : CertifiedGroup := ⟨[
   0xf59542d00f587404a000d655bd60166451329185700020000818006aaea7,
   0xa405a2a92301d13409a009b0a9232ac0b4012347891700020000018482a2ea7,
@@ -4878,19 +4103,13 @@ private def g91_1 : CertifiedGroup := ⟨[
   0x1246d2b4250015b36c2a00048deb1ec5a66d3b05910415334910a3200202808904845ce66,
   0x2462d1649db350000028089008410c64], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g91_2 : CertifiedGroup := ⟨[
   0x2688246c050c3a059000b350d1b0143128a902c2b00286051668d1e300000000188406fe2e3], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part91 : PLift (P 0x7aad2b99486feee7 13) :=
   ⟨verify_root (certifiedGroups_sound [g91_0, g91_1, g91_2]) 0x7aad2b99486feee7 13
-    0x64369f264801700151bb004c5a4011000f000d000b0f15a9f300246e543001c204005091000c4e400103164de3 (by decide +kernel)⟩
+    0x64369f264801700151bb004c5a4011000f000d000b0f15a9f300246e543001c204005091000c4e400103164de3⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g92_0 : CertifiedGroup := ⟨[
   0x2f6251564500e8aa00074bd956f5bc720038008008442a2aa3,
   0xf5bc40900451a4ed396252f72003a00800804428e07,
@@ -4901,8 +4120,6 @@ private def g92_0 : CertifiedGroup := ⟨[
   0x112001368982499a0520000040055400aa60e,
   0x4db2401e60d264812a6c11b54000005a449480aa22a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g92_1 : CertifiedGroup := ⟨[
   0xd65502a80035956a9b068900359540aa000d655aa6c1a24813c74001085a40505202eae,
   0xa9b0655224813c52001005a40500200cac,
@@ -4910,8 +4127,6 @@ private def g92_1 : CertifiedGroup := ⟨[
   0x1e499800f26ec1b4698300f24cd020c900dd1e499a04a9b06f1bd56003085a449450220af,
   0x4a00f26ec5a60d320252648100dd094812662d306f1bd56003085a44d45222a01], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g92_2 : CertifiedGroup := ⟨[
   0x22402f679266610017b128ab0000e8ab5ed1302d004991e261ad72000084a04c41262aab,
   0x154890003760da26bd9250000080804440262aab,
@@ -4919,15 +4134,11 @@ private def g92_2 : CertifiedGroup := ⟨[
   0x3760da2681001bb16c154890003760da26a9a06c19254000085ac4d40242aab,
   0x3b679266611a40c2348927680128f3003b67926661206a9b076000805a4594d04262e], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part92 : PLift (P 0x7aa5ac5d4d6eaeaf 13) :=
   ⟨verify_root (certifiedGroups_sound [g92_0, g92_1, g92_2]) 0x7aa5ac5d4d6eaeaf 13
     0x8c0084007c0074006c34d5b76c019011005c144015099004c00447ad216ac00f000d000b18378cb10024001c00147a40030f100045656b649f1
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g93_0 : CertifiedGroup := ⟨[
   0xc1894030605094693560304cd8002f6ad3e625a766d327400422d8c840d000ae3,
   0xa9a7489304cd9b520002298c84090008e1,
@@ -4936,8 +4147,6 @@ private def g93_0 : CertifiedGroup := ⟨[
   0x6099a3a803ac0075aa6c19a4913572000029ac9024000ae6,
   0x6099a002a6c133691356893c54001029ac94010008e5], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g93_1 : CertifiedGroup := ⟨[
   0x1db8789501d36092bb70f12a03a6c1251895344800318e6913c41520083a01d0031074958e4e19d6c9b564d30580019250cb5290878e5,
   0x15360cda7880769cb1883b4952b403b4952b6312f6f9b274005b058c2528007804,
@@ -4946,22 +4155,16 @@ private def g93_1 : CertifiedGroup := ⟨[
   0x60cd26a805e9cb26993017b349aa002f4f9b964d3261d3b76004a25ac94050808a5,
   0xa9b0691224d51354000021ac94000808a5], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g93_2 : CertifiedGroup := ⟨[
   0x4886200620e95b1c96b002d6bd8c412a0e86203107400c41d256c18e6759a72001001ac3024085aa7,
   0x4d854392b4b5a252000001ac0400085aa3,
   0x75074ed8c4391a4b53254000804a030240852a7,
   0x30631014250000c6758e491306e1a256000b018c3520005aa6], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part93 : PLift (P 0x7b2dacb52d0e7ae7 13) :=
   ⟨verify_root (certifiedGroups_sound [g93_0, g93_1, g93_2]) 0x7b2dacb52d0e7ae7 13
-    0x1f001d001b001919270dab22c01700150eb1a40130d90044003c26d3a0c400d199002c0024001c64dc37a40050003000112b76c91 (by decide +kernel)⟩
+    0x1f001d001b001919270dab22c01700150eb1a40130d90044003c26d3a0c400d199002c0024001c64dc37a40050003000112b76c91⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g94_0 : CertifiedGroup := ⟨[
   0xc84a3692a01d1b4410001b6251e695af6e5b2560002048aa84c81aae3,
   0xd26a91209d3340234e581495854c183540002298cad0401202b,
@@ -4971,8 +4174,6 @@ private def g94_0 : CertifiedGroup := ⟨[
   0x208094892760104033689276a9b07000000986c440010a6a,
   0x9d2a481104c10f5200000184c904018068], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g94_1 : CertifiedGroup := ⟨[
   0x94793769502093a66807441000276e5906a9808d356dd0b295b0740002a98ca84001aae3,
   0x276bd906ad32540000048a884001aae3,
@@ -4980,14 +4181,10 @@ private def g94_1 : CertifiedGroup := ⟨[
   0x2a4c1334990208066d124ec7a0992f405a0033699b5689ab4a5b7740000a98ec44001aa6b,
   0xf6418d4cdb0520000a908004001a8e3], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part94 : PLift (P 0x7aad8eed4d81aaeb 13) :=
   ⟨verify_root (certifiedGroups_sound [g94_0, g94_1]) 0x7aad8eed4d81aaeb 13
-    0x170015001303940c0111f1003c0034002c0024001c2ed2b6ec005001000c0e4c300047c5db (by decide +kernel)⟩
+    0x170015001303940c0111f1003c0034002c0024001c2ed2b6ec005001000c0e4c300047c5db⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g95_0 : CertifiedGroup := ⟨[
   0xbd8a4b500ad85405104f1b854001100a89824012423,
   0x2f69d904ad009d8e4412540722296a002763910495bb6e59d74001b00a8b828037421,
@@ -4997,22 +4194,16 @@ private def g95_0 : CertifiedGroup := ⟨[
   0x256611d4e13550000b20003c21020402,
   0x76c04e9db72883012a76c04a9db0913c2004a9db0913c289b56cd9372001b2800bd290b0402], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g95_1 : CertifiedGroup := ⟨[
   0xd5a44f1134813372001a2800952d090400,
   0x1d6953b6450c4d5225400192000a52d0b3002,
   0x2a6c13364d00cd9340724a982002d6bd8c4451a6e19d74003909ac282c0a7400,
   0x391d495304ed1352000801842828087400], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part95 : PLift (P 0x7b2dacbd2d0b742b 13) :=
   ⟨verify_root (certifiedGroups_sound [g95_0, g95_1]) 0x7b2dacbd2d0b742b 13
-    0x54004c6ac011000f000d000b0d10a87360c009169001c7a41b0014000c26c0011e9649f1 (by decide +kernel)⟩
+    0x54004c6ac011000f000d000b0d10a87360c009169001c7a41b0014000c26c0011e9649f1⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g96_0 : CertifiedGroup := ⟨[
   0xa90a40935619a3a800a9b06091e469356e19856001129ac0965012e44,
   0x204a99b4ed8789020f100753862d23639b564d30560019210c2929097c44,
@@ -5023,8 +4214,6 @@ private def g96_0 : CertifiedGroup := ⟨[
   0x950c4a9984c13b54000801842961087204,
   0x2d6bdbc4793854001100a80864012e44], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g96_1 : CertifiedGroup := ⟨[
   0x76cd25ac8a3c825400b4952b6e184a95a000b4e19a4b591679a374001b0028286c0b1e44,
   0xed9d4e59352001a0028002c090444,
@@ -5035,8 +4224,6 @@ private def g96_1 : CertifiedGroup := ⟨[
   0x1e40500311d49d9065d255000000020a8608b1262,
   0x14196a77690f1d20241016a5d3952001a00209068810646], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g96_2 : CertifiedGroup := ⟨[
   0x2d23639114b53b54000900a02860027a22,
   0x2a402049d2a66d3b641135400080404d92809846c,
@@ -5046,8 +4233,6 @@ private def g96_2 : CertifiedGroup := ⟨[
   0x3b6792661da06800ed9e4998c639975400080004786080f62e,
   0x1db3c9331e8ba0291d4132000a491b265d8c4459676000804005165cab60e], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g96_3 : CertifiedGroup := ⟨[
   0x2511411a0450045a36c99e60018c4a64d390410031104c9a76cc8e5000000c04cc40035a6a,
   0x820252249d8c4e00000000c44001124a,
@@ -5058,8 +4243,6 @@ private def g96_3 : CertifiedGroup := ⟨[
   0x264a9001124893b54c020d324658266c00bd82499a94b4985400000da6dc05010c6c,
   0x104c9a76c1337200000da6cc00010868], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g96_4 : CertifiedGroup := ⟨[
   0x13252993254a9da4468858a4c141827ac1337400080da65c00000c2c,
   0x449326a94a01ab169120022491276a98f4c1b374000029aed400018c6c,
@@ -5071,8 +4254,6 @@ private def g96_4 : CertifiedGroup := ⟨[
   0x132002a679266c1376611756000085a44c61800a2a,
   0x1124c95a00224ada66e13c6393556001920885d20405c2c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g96_5 : CertifiedGroup := ⟨[
   0x266250e4892b4004495b4cc001125ed3356c0075af689242f5b874002900885d60005e2e,
   0x8982499af602660d0a48cbd52002800805c60000e2e,
@@ -5081,8 +4262,6 @@ private def g96_5 : CertifiedGroup := ⟨[
   0x4a1c8f26a8008935699a746405866a157a23c241a602f400d5a3499b32f5a97400202c82cc40035a6a,
   0x33499044801891266d336ac0031b368927239295200002882cc40015a6a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g96_6 : CertifiedGroup := ⟨[
   0x4c8620cd0031264cdb56898e461295400002882c441035a6a,
   0x2511411a0450045a36c99e60018c4a64d390410031104c9a76cc8e459175400002c04cc41c35a6a,
@@ -5090,8 +4269,6 @@ private def g96_6 : CertifiedGroup := ⟨[
   0x1e4c98940521880031894c9a46e13c6391656001924045540c05e2e,
   0x2a61520c88266d3a2c8264a900a9a74072002a63da76cda2661207600002c04c541c1da6a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g96_7 : CertifiedGroup := ⟨[
   0xa4cda46a98669224e80019b4893b64c0089b36988c639167400202c04d440415e6e,
   0x892449db360106991e2a9bd5200200804d440410e6e,
@@ -5099,28 +4276,20 @@ private def g96_7 : CertifiedGroup := ⟨[
   0x283274c90f22202418202d47a40800ed9e4998c402249d82092a012b129124ec264790a2313865d987600392000f541c1964e,
   0x22400c48935699a540824a825400c441256c9a7602660d10428964c18e540000250efc00415c6c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g96_8 : CertifiedGroup := ⟨[
   0x22499aa4d50c520000240c740040140c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part96 : PLift (P 0x7badaefd6dcbfe6f 14) :=
   ⟨verify_root (certifiedGroups_sound [g96_0, g96_1, g96_2, g96_3, g96_4, g96_5, g96_6, g96_7, g96_8]) 0x7badaefd6dcbfe6f 14
     0x71006f19b70806d006b006900671c378c0651d9018c224061119017c7692960c05d005b00591e370d596ec0570055005300511ab30c04f09952d690134012c0124011c011430d836edaa70cd1010c01047ac03f003d003b1eb1ec0391593ac6900dc00d400cc00c400bc60cb34adbb768d900b400ac00a4009c009418c73008c1a4b360dc90084007c0074006c70c0190d91cc0170692cc0151e9649f1004c00441cc00f1e90034002c002422dab001c2040050d9000c6640011e94cc01
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root64 : P (rootMask 64) 14 := by
   change P 0x7bedaffdfdeffeef 14
   exact (P_step' 0x7bedaffdfdeffeef 54 13 part89.down (P_step' 0x7badaffdfdeffeef 31 13 part90.down (P_step' 0x7badaffd7deffeef 28
     13 part91.down (P_step' 0x7badaffd6deffeef 40 13 part92.down (P_step' 0x7badaefd6deffeef 21 13 part93.down (P_step'
     0x7badaefd6dcffeef 18 13 part94.down (P_step' 0x7badaefd6dcbfeef 7 13 part95.down part96.down)))))))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g97_0 : CertifiedGroup := ⟨[
   0x793c6090044503c8ba00f278cb252c0247917401640164f19e609916f9b470005034024064da008f,
   0x5917499034a51e4e001004024040d0000a,
@@ -5130,8 +4299,6 @@ private def g97_0 : CertifiedGroup := ⟨[
   0xad00511a4d52b6953b6e00192008200ed30000,
   0x4a9da00da4a9db06d194f0966110642529520019000a200ad0025e], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g97_1 : CertifiedGroup := ⟨[
   0x590014b2eceb5a8078cb25280442517402212804400444dbc655916b5be72005000228424fb029e,
   0x110011136f1914552d500010002000243a0296,
@@ -5140,8 +4307,6 @@ private def g97_1 : CertifiedGroup := ⟨[
   0x7921611004c98099a140c914e0000040246402a029b,
   0x1e48584401326026685032452d500000042246402a029b], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g97_2 : CertifiedGroup := ⟨[
   0x7917485000ba3cd0b7cc03a9134c822001e485844013e6026685032adb870004340084660a0029f,
   0x2d40ca00eb4a93b6cc214452d40113409a2290a00eb0511d40110485a56d9be7200514020a62a3b000b,
@@ -5149,8 +4314,6 @@ private def g97_2 : CertifiedGroup := ⟨[
   0x269e32c94a5a80269e32c94a0793c401e4f1964a5a14b5be6e1045400530022c662da0251,
   0x1b47990419214ad3e500042000842681b0250], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g97_3 : CertifiedGroup := ⟨[
   0x428820750075276f984419809d3e61106410a20813401349dbe6110666dab7000400008c668d9025a,
   0x6d1e69903485164e004000004268c8020a,
@@ -5160,20 +4323,14 @@ private def g97_3 : CertifiedGroup := ⟨[
   0x3a0090a208274016419104859366d80751049d9645c80591b619104851e2e000000008268fb02c3,
   0x591e685914c0000000002407a0283], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g97_4 : CertifiedGroup := ⟨[
   0x3c90b2280228db04500451b679a1695804e00000020a26e3a0241], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part97 : PLift (P 0x5bf42af66efb17df 13) :=
   ⟨verify_root (certifiedGroups_sound [g97_0, g97_1, g97_2, g97_3, g97_4]) 0x5bf42af66efb17df 13
     0x330031002f002d0d14adcb7c802b00290027002514b008c0052b6cc021011007c2a401d15a0e401b0a25a8d168c0190017001516b76d5a6a40130011000f1a370d210034002c00244cd0a3cc0071216e40050003000116b70d0a14462
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g98_0 : CertifiedGroup := ⟨[
   0xd22e81a3ac8a4a8174752540b226800591767586495b1685347200081260222eda4249,
   0x17401645db16752d4853450000012600226da4001,
@@ -5184,8 +4341,6 @@ private def g98_0 : CertifiedGroup := ⟨[
   0x368ca78d7209538401b4953660da329e15cd8a68c0079b66953b2e0019da40206a880400,
   0x376eda54c0009d8002062000000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g98_1 : CertifiedGroup := ⟨[
   0xf26a9d27896a0e9005917475ad4c534603c6b9334dca9700014ba620060da0001,
   0x6a8025a800ddb3651ba4e0004ba6000005a0001,
@@ -5194,8 +4349,6 @@ private def g98_1 : CertifiedGroup := ⟨[
   0xda329e25299a5c81b4ad3c401b4f1ab4a5336d53a720095284a204a520044,
   0x5906495314025419164a5316e193500081422a20005a0045], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g98_2 : CertifiedGroup := ⟨[
   0x368ca78d4a5c98a00a23c95b0a53144d2d403f60a2051314fd804b5b6665ba720095426a204a5a0045,
   0x6d2b4f18044d3a500095000a202a180005,
@@ -5204,23 +4357,17 @@ private def g98_2 : CertifiedGroup := ⟨[
   0x2e8ea6c8b276d2a0593b47506a9ba00ba3a8b262c374e92b4d4b8695336a5a254009dea6a2468ca0000,
   0x748026a9c20d93b40354dd384e99e6959152008de0682060820005], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g98_3 : CertifiedGroup := ⟨[
   0x95174cd374e1a941916520095ca022048c20044,
   0x1b276800ddbb695064a596520089ca222060420044,
   0x951d4e13341931412a749aa0e9001b376cda4adfb0ad114b5354e13a4f08072009d6a2a2028420045,
   0xad1b403a609384f1a950001d200a2008420044], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part98 : PLift (P 0x9ffa6a2e6edb5e5d 13) :=
   ⟨verify_root (certifiedGroups_sound [g98_0, g98_1, g98_2, g98_3]) 0x9ffa6a2e6edb5e5d 13
     0xbc00b426c02b0b900a45c40270d11c80250023002114b007c0074006c3a5a300646e40171d900542e50b08c01300111c30490a14400f000d0b30690a52881002c00244ac007051228d10014000c00046cdfb72463
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g99_0 : CertifiedGroup := ⟨[
   0x368ca78d7209538401b4953660da329e15cd8a68c0075b66953b2e0019da40202a880204,
   0x376eda54c0009d8002022000200,
@@ -5231,8 +4378,6 @@ private def g99_0 : CertifiedGroup := ⟨[
   0x2a9d2002e6e9bf6313652008540480020a0139a,
   0x94dd814ad3540376d5000bb3a9b37eddb025384dd3a4b88552008de0480020a01aaa], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g99_1 : CertifiedGroup := ⟨[
   0xe93540364753b6fd8b50008de0480020a00800,
   0x34621802d054250e655354e9b852008530000020a05bba,
@@ -5242,8 +4387,6 @@ private def g99_1 : CertifiedGroup := ⟨[
   0x6d3c6ad04a8384913c4592e69d8c52001d2048b00a505020,
   0x943980250e6d53b6951b54000c2040300a405b38], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g99_2 : CertifiedGroup := ⟨[
   0x1cc4b4a8da6c800f1996d10c40da4a800150e6e1244f1b36c5a97600915a02300a125b3a,
   0x39001a310d8b3680e400b4150e6cd316e1244f1a95400915a02300a005b3a,
@@ -5251,8 +4394,6 @@ private def g99_2 : CertifiedGroup := ⟨[
   0xd13841d202800e9b8695ab72000d7a28b022000002,
   0x2d1d4950168ea4a93a6cc0b4551d49500598540166151d4b5914d9bf740080682aa02a6208b8], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g99_3 : CertifiedGroup := ⟨[
   0x3469500d1a546d3a60ea4e92a0551940166752549db46c53f740084122aa02a6208b8,
   0x91344a53140296912d40296cd1b4ad356e9bc5400943a2a9008620098,
@@ -5261,15 +4402,11 @@ private def g99_3 : CertifiedGroup := ⟨[
   0x3c491384cd274c504a9d26a83a4006cddb3692b7ec2b4452d4d5384e93c21d8354009d6a2ab028620088,
   0x344e13c40384b5354f1ba445154ad8c56001d702ab00a625020], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part99 : PLift (P 0x9dfa6ab02efa5bfe 13) :=
   ⟨verify_root (certifiedGroups_sound [g99_0, g99_1, g99_2, g99_3]) 0x9dfa6ab02efa5bfe 13
     0xcc00c400bc00b470c02b0c900a46c40271d910c9b0094008c2ac62284021001f1d35c401d001b001919b52db9005c005452cb22e40130011000f07300346852b228d1002c0024001c345c308862488110014000c00042cd4b088624e831
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g100_0 : CertifiedGroup := ⟨[
   0x792168d0149500250031094959e63980959e48d212b1b552000020583a40005f3e,
   0x9400c425256798e602567923484ac50000000103a40005f36,
@@ -5277,8 +4414,6 @@ private def g100_0 : CertifiedGroup := ⟨[
   0xd1802123695366e50688344850011214d10c6959e60256050e414b84b13e7400c350103a40005f3e,
   0x1cddb2a8ea6480e400e675236ad0048720073000e6ada3675b24e1be7400cd64081860a04335], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g100_1 : CertifiedGroup := ⟨[
   0x8580475324017475246024455094e9844d1b84f98c5400c734001a60a05611,
   0x68c1a2e8523a80c439014e9074290128622a81743901c80e42917675b26f9b87400c734000020a057ba,
@@ -5287,8 +4422,6 @@ private def g100_1 : CertifiedGroup := ⟨[
   0x42d1a649aa002168db640214210348db64e53f6ed80e5be4010c485343200cb74080a00205529,
   0x10a1091a0034655be6ad3850004170080a00205528], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g100_2 : CertifiedGroup := ⟨[
   0xed8c485394f90152004b54000a0000540a,
   0x10a3c8220086208d0b47502e802e85a46ceb0310945d1e239805d08475a3484b270000414000a60a05bb3,
@@ -5299,15 +4432,11 @@ private def g100_2 : CertifiedGroup := ⟨[
   0x4242808403b601216b59d50000800303220200795,
   0x1e685ad4ad3e5200c000282240200393], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part100 : PLift (P 0xcff4783ae0b25fbf 13) :=
   ⟨verify_root (certifiedGroups_sound [g100_0, g100_1, g100_2]) 0xcff4783ae0b25fbf 13
     0x94008c00847cc01f1b964c01d171006c0064709f3005c0054004c3ac3b004408400f049003448400b01100241656b001c2e9710014000c000474dc36e48b
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g101_0 : CertifiedGroup := ⟨[
   0x369e3569d20d9194e9006d254d98368ca784b22097368c19402b641254ddbb30001df068200ad10400,
   0x6d254b9344d9164e00085060200ac00400,
@@ -5316,8 +4445,6 @@ private def g101_0 : CertifiedGroup := ⟨[
   0x1bb5c94a00134adb46e9a15200049a4a82004b0082,
   0x2548d174e1964b98468da4a8009527615174e1964b9904a53376008d084aba0ad30422], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g101_1 : CertifiedGroup := ⟨[
   0x8d134411d49502296a3290a00da06d0549d90495bb6d98756000d5822aa2a1b00a2,
   0x1b40da0a93b4a813485005d164851148d9d495bf6e5365600824822aa2adb00a2,
@@ -5327,8 +4454,6 @@ private def g101_1 : CertifiedGroup := ⟨[
   0x366593f4e53452008258029200510400,
   0xd1874b50a402148d254d9ae4593974000750603a0ac004a0], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g101_2 : CertifiedGroup := ⟨[
   0x1b24e9720b531402e6c527495366fd965400884260b028cb0482,
   0x3695a001d6d9964a51049da5540080e82aa028cb0082,
@@ -5336,15 +4461,11 @@ private def g101_2 : CertifiedGroup := ⟨[
   0x13429244b53c4e93541d27881d44d00b93140376e9bc629246cda9740014aa6ab020cb0482,
   0xd5ba6cd25520004aa40a0004a0080], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part101 : PLift (P 0x9ffa6aba6adb55a2 13) :=
   ⟨verify_root (certifiedGroups_sound [g101_0, g101_1, g101_2]) 0x9ffa6aba6adb55a2 13
     0x8c008470c01f1b1007476401b1c90064005c00543ac0131d100443658b003c76400d159002c6e400900071c37840051a910c003000114b1890a028f1
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g102_0 : CertifiedGroup := ⟨[
   0x4e99a088002135685ab695325400802c0aa242810352,
   0x4266d0b041254004ac2266d3b021104850a25d327200042c40b240810756,
@@ -5355,8 +4476,6 @@ private def g102_0 : CertifiedGroup := ⟨[
   0x196919c4cd04280085a36e1814453c72009108001ad2025126,
   0xc639386253c400e62d3340084cd80010639b36e1bc6592774009128008092c35b36], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g102_1 : CertifiedGroup := ⟨[
   0x731699a38800318e4e1894453c72009108000092025b36,
   0x724ad3b3680188724edc2001969d9c46d3c6592c7400190018aa9ac05160,
@@ -5364,8 +4483,6 @@ private def g102_1 : CertifiedGroup := ⟨[
   0x1c46d3c65900959b401c46d3c6592c6c9a1540019045a2a9ac05000,
   0x78802c9627ed930c8074cda589e201d3589fa002b4d53a6f18846db36858456009c2c5a82c8420356], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g102_2 : CertifiedGroup := ⟨[
   0x1d301d33e91a66c5a019b169920c8046c8a3c8009db3619164c9bc6e1845600952c408ad0c25a50,
   0x210b48d914b100150842d3368d1f4a52b4e1b5560081285a0ac8025b32,
@@ -5373,20 +4490,14 @@ private def g102_2 : CertifiedGroup := ⟨[
   0x3342d03c84a003368d8b63980cd8448d212591752000028008ac0c25b72,
   0x39000731699b4ec33411234849645d3854000108008ac8c05b72], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g102_3 : CertifiedGroup := ⟨[
   0x54210b4cda34d53a60042cf32291a02d0e405a00216799168d964c9ac7400042c5a8a40424b72], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part102 : PLift (P 0x9d2c5abadad35f76 13) :=
   ⟨verify_root (certifiedGroups_sound [g102_0, g102_1, g102_2, g102_3]) 0x9d2c5abadad35f76 13
     0x943680230021001f1db64c01d1d14ac01b1620440190e23240170015001319366c810044003c64d6248400d000b00090b364d621440070005000316370c0011d93e8a1
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g103_0 : CertifiedGroup := ⟨[
   0xb5b86112140236111b4ad008d8447104280085a36e1824b5bc6458056001900382a9a125e17,
   0x3a3a9fa66962002d6e188419a4a80246500959d4b1336fd846559f560089083832a2201797,
@@ -5395,8 +4506,6 @@ private def g103_0 : CertifiedGroup := ⟨[
   0x1c802000e62da3603a1c80e400c41d0e6ed95603b60123484bf70008900081a00205db5,
   0x398b4000398b6ada36e000000081a00204db5], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g103_1 : CertifiedGroup := ⟨[
   0x42000e62da36713f50009000000a122059b1,
   0xb59c4f185439155200190038301a205020,
@@ -5406,14 +4515,10 @@ private def g103_1 : CertifiedGroup := ⟨[
   0x54210b48d1c44d2b50000000080a12085930,
   0x210b4cda34ad3852000108080a40004b32], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part103 : PLift (P 0x9d0c3a3afa3a5fb7 13) :=
   ⟨verify_root (certifiedGroups_sound [g103_0, g103_1]) 0x9d0c3a3afa3a5fb7 13
-    0x64005c00545ade3004c284011000f000d000b00090eb001c3256b00144a49b22c0030a100043c593 (by decide +kernel)⟩
+    0x64005c00545ade3004c284011000f000d000b00090eb001c3256b00144a49b22c0030a100043c593⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g104_0 : CertifiedGroup := ⟨[
   0x1262c6268801083a32c194b9001d1d6c58c4d1904e5a1540007164012e2811187,
   0x386f11140900d100d1386f191459814b9a154001714400a92c35007,
@@ -5422,22 +4527,16 @@ private def g104_0 : CertifiedGroup := ⟨[
   0x2c8720016685a3645134c93954000306001a804b51a5,
   0x9a008a269932cc7204d00c99045982c84201d0059914c993685a372000406401a004b51a7], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g104_1 : CertifiedGroup := ⟨[
   0xb21080740166453264da1500004064012004b0187,
   0x6524621014c9074411c52000006401a120141a7,
   0x1e374d0a00ba3ac42006268c9a000c4d19665d1d691b172001412001ae0d85126,
   0xc5a14e93c500014020012c0480106], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part104 : PLift (P 0x1716721af2db51a7 12) :=
   ⟨verify_root (certifiedGroups_sound [g104_0, g104_1]) 0x1716721af2db51a7 12
-    0x1300111c3003c0034002c70de300243a40071a100142e40030f1000428563 (by decide +kernel)⟩
+    0x1300111c3003c0034002c70de300243a40071a100142e40030f1000428563⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g105_0 : CertifiedGroup := ⟨[
   0x1ccfa2e80e459003980399747d9d6c9b8520011064000b0e84334,
   0xbb0110011176518c4d1807d8e441052c53852000316000080f951b4,
@@ -5447,8 +4546,6 @@ private def g105_0 : CertifiedGroup := ⟨[
   0x422081942107405154c99c500000064000122143a6,
   0x211360720022189a30390524db86553c52001110400012285bb6], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g105_1 : CertifiedGroup := ⟨[
   0x314113a4f1001e374c00398b64d0000e62d9665d1d6c5b8740015120000b2d85b36,
   0xc8823c90b019001111679216b1386312e52000342528260031352,
@@ -5458,8 +4555,6 @@ private def g105_1 : CertifiedGroup := ⟨[
   0x228ea46d9258801888a3cc0a07901400c47527641b64edb972000b44508860031a62,
   0xe1324451d48d0b50000944528820020800], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g105_2 : CertifiedGroup := ⟨[
   0x3b6e58644100b938619062800edb66e588441a772000b46528260010352,
   0x236791640346016431346851d4c5a96113854000316020ae0525a10,
@@ -5469,8 +4564,6 @@ private def g105_2 : CertifiedGroup := ⟨[
   0x74851040820211549dac4e19d520003401282202101d1,
   0x1047500211d655276082428f164810475000823ad4b4ec1048529478ab4d93b74000b441a82602103d3], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g105_3 : CertifiedGroup := ⟨[
   0x42428007929685ab4edb652000e460a0240200393,
   0x8510475314950428ca5a82144125475314e5b67200074238a222210003,
@@ -5481,8 +4574,6 @@ private def g105_3 : CertifiedGroup := ⟨[
   0x13a09d1340154251f671b2700000064088f0681201,
   0x42c007921631346e1804113c52001110400a52285a11], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g105_4 : CertifiedGroup := ⟨[
   0x8500c521431346e1ba4f18454001512000af2485a10,
   0x2d0e408a008b1c8f346c0041a7664800cb20d3a62400459e68d212e000002008a42034b72,
@@ -5491,8 +4582,6 @@ private def g105_4 : CertifiedGroup := ⟨[
   0x1c800210b4c5ba68da55200040200aa40014b72,
   0x1040104c5a761a220834431004134431276c586603163927414a56591b5400041200aada415b72], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g105_5 : CertifiedGroup := ⟨[
   0x210007316d1b02d094003cc5a46d4b0210145507201e4a5a34849f70000000020ac22a4bb3,
   0x792161100445194e0000000202422a0293,
@@ -5501,8 +4590,6 @@ private def g105_5 : CertifiedGroup := ⟨[
   0x1d21401194042000e62da36719b4f11354001110002a9a2859b1,
   0x42c220088a56c2b44502c800e5b164da166536740013420a02626a0293], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g105_6 : CertifiedGroup := ⟨[
   0x7939415a0882745902c90a209cb6289b0cc214413144d3941c9b520002020a82686b02d3,
   0x5927611064c5134758045964851e300000020082606b02d3,
@@ -5512,8 +4599,6 @@ private def g105_6 : CertifiedGroup := ⟨[
   0x392d400c4392566d3b4e59152001b00302a1a035200,
   0x2161925411a002168dad6711f6ad3b54000800282a9a415a52], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g105_7 : CertifiedGroup := ⟨[
   0x632296b1c804ec7236801687302d002d0e6b59f671bb7200190020a09a025873,
   0x27631254391b5000000000a09a025063,
@@ -5522,8 +4607,6 @@ private def g105_7 : CertifiedGroup := ⟨[
   0xb32090b021004508459a16b13c66d1c54001a003882186311d1,
   0xe4010007316d1b5680848d01c802000e62da36ad9d4ed9154001b00080a306259b1], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g105_8 : CertifiedGroup := ⟨[
   0x468b21681140100450b459a3600c4411669c8e60114211668d212e11d52000300008a286359f1,
   0x731682140054210b4459668d9b50000000008a086349f1,
@@ -5531,15 +4614,11 @@ private def g105_8 : CertifiedGroup := ⟨[
   0x4ec323a92b002168d87401668502c8720016685a36959046db97400020020aa3a6159f1,
   0x468824a8008dad671394edb241d0856000b443aaa122141a0], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part105 : PLift (P 0x1f567abafafb5bf7 13) :=
   ⟨verify_root (certifiedGroups_sound [g105_0, g105_1, g105_2, g105_3, g105_4, g105_5, g105_6, g105_7, g105_8]) 0x1f567abafafb5bf7 13
     0x7500730071006f006d12b58c06b16901a432593019c5249b0194018c018456caa64c49017c0174016c016456c0364cf1015c0154014c6cd2b01445a46268404f004d004b004900470e35adb356dd10114010c010400fc00f438de32c8db58d7100ec00e400dc00d408c3358c1100cc00c44ac02f16900b40e402b0029002718900947452b008c0440211713eca1007c0074006c0064005c5247300544240131890044684b34acb9003c0034002c002478c0070a100142e40030e900041653b58d21
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g106_0 : CertifiedGroup := ⟨[
   0x1224ec120001cd2b1693b0950448d2127dae5200000040baa0505d74,
   0x2127455002900b988491ba6659f5200040040b2a22015d5,
@@ -5549,13 +4628,9 @@ private def g106_0 : CertifiedGroup := ⟨[
   0x3a46d25431154e00040000b838201001,
   0x2d024052000e62da46e99c5000040000ba12004d74], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part106 : PLift (P 0xc0650babaf85df5 12) :=
-  ⟨verify_root (certifiedGroups_sound [g106_0]) 0xc0650babaf85df5 12 0x34002c002408c00702900141449b000c2840010b962962 (by decide +kernel)⟩
+  ⟨verify_root (certifiedGroups_sound [g106_0]) 0xc0650babaf85df5 12 0x34002c002408c00702900141449b000c2840010b962962⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root65 : P (rootMask 65) 14 := by
   change P 0xdffefafefefb5fff 14
   exact (P_step' 0xdffefafefefb5fff 47 13 part97.down (P_step' 0xdffe7afefefb5fff 38 13 part98.down (P_step' 0xdffe7abefefb5fff 34
@@ -5563,8 +4638,6 @@ lemma root65 : P (rootMask 65) 14 := by
     0xdffe7abafafb5ff7 55 13 part102.down (P_step' 0xdf7e7abafafb5ff7 53 13 part103.down (fold_step 0xdf5e7abafafb5ff7 62 51 63 12
     (by decide +kernel) (P_step' 0x1f567abafafb5ff7 10 12 part104.down part105.down) part106.down))))))))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g107_0 : CertifiedGroup := ⟨[
   0x1346d006d1e631256a5104e00000002206a1d3001,
   0x4d00511a6752560923680d400d451ad6652860144692d674886e00000021202e1f3103,
@@ -5574,8 +4647,6 @@ private def g107_0 : CertifiedGroup := ⟨[
   0xb9316651243d144e000002c0006294a000,
   0xb236802c8db1892b095004001e9732ccca36c12451254b9172c5b950002202c0206adcb001], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g107_1 : CertifiedGroup := ⟨[
   0x286bd8d401a4a13a6b50d41d3e70004402b54066012080,
   0x32882035003528669af61722e81940194b9b164129602f6051a4a0be6e004002f7002681200a,
@@ -5585,8 +4656,6 @@ private def g107_1 : CertifiedGroup := ⟨[
   0x16421114a10035316991640d3f6e00c002814000423189,
   0x74c53f40074f9801d3e641316d98c5000c042944000431189], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g107_2 : CertifiedGroup := ⟨[
   0x592d6990f40d194002c96b329431e800592d6652863d084f9af7200c002a1402e558189,
   0x1d401d4c5bf6990f40d1450008002814026518189,
@@ -5596,8 +4665,6 @@ private def g107_2 : CertifiedGroup := ⟨[
   0xba04914401646d994a18f6c00000001200ed78400,
   0x1b44900491b66528621014e00000001200e171502], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g107_3 : CertifiedGroup := ⟨[
   0x1940254750c4c5946fd075000800201206e171480,
   0x144690743125401a4a19444902c8da2080288d3188ba4ac114591b46528279817000000001206ed79183,
@@ -5608,15 +4675,11 @@ private def g107_3 : CertifiedGroup := ⟨[
   0xad3d6792f441124e00a2428c0040053000,
   0x50810402d6d9b96bd0350002640ad0000051408], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part107 : PLift (P 0xe642ff636fdfb5cb 13) :=
   ⟨verify_root (certifiedGroups_sound [g107_0, g107_1, g107_2, g107_3]) 0xe642ff636fdfb5cb 13
     0x3900370035003315906d33288031002f002d17b00ac00a4009c00944cd73008c3a41b54c0211b25a401f001d1b31a401b001900170db32c9972c015001300110431ec00f001148a27a400d000b00091cb7cc820c40070005000303b00040c5f35e9b25650b
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g108_0 : CertifiedGroup := ⟨[
   0x7c84242d1a1e800851648da660d3f4e59d5400e200024aa150d128,
   0x548d1d43d001d1f68d1d4e53f7200a6000249a01080a9,
@@ -5627,8 +4690,6 @@ private def g108_0 : CertifiedGroup := ⟨[
   0x2666d164002ccdb00124613d60d0f6992a635806d164b9a64a90c320020004440194cf4e9,
   0x3d63d2e60d26500020004040184cb448], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g108_1 : CertifiedGroup := ⟨[
   0x1721e8924c81c4000b996619266659b7200000040401b5cf0e9,
   0x21124852e43d1f402e601f43d2e6212160b202100211664d8d4859b4d9b9720022405202884ce5e1,
@@ -5637,8 +4698,6 @@ private def g108_1 : CertifiedGroup := ⟨[
   0x2645900999845d2e6e0000004040a9c80068,
   0x17475264c12a4032249722e9321e8124b91743d00c87a2e80541d0a4351d67da34c1bd740020014668a094b4e9], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g108_2 : CertifiedGroup := ⟨[
   0x999d48d02e8ea4c80099974b99248da5720000004068a094b0e9,
   0x652e6290843d0588421487a00084b1ae43d92465aa65133540040085648a294a5c9,
@@ -5648,8 +4707,6 @@ private def g108_2 : CertifiedGroup := ⟨[
   0x7b328003dbe635234d99b5200404014680a10a1c9,
   0x3e6d98d40084f9a340321880059be68d36695937200404014680058b5c9], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g108_3 : CertifiedGroup := ⟨[
   0xc86200166f98d4d9935000404014400048b1c9,
   0x2e6290f45102e9720b9005d0f4291d68d9660d26720000004068aadcb548,
@@ -5659,15 +4716,11 @@ private def g108_3 : CertifiedGroup := ⟨[
   0xa87260d1a588e20a9214210002a4687260d2b58c00718e6c12024d1b72000001142b9a0c7529,
   0x953040304610a4818c4a98350000001042b0b145408], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part108 : PLift (P 0xe649766bbbddf5e9 13) :=
   ⟨verify_root (certifiedGroups_sound [g108_0, g108_1, g108_2, g108_3]) 0xe649766bbbddf5e9 13
     0xdc00d400cc2840310c10ed9a00bc00b400ac00a43ac02709100945c40230b900843e5cb007c7a50b0074006c66cc10064005c72d1a4a8710054004c7cd1a384011000f000d183002c2859b404830024001c001442c0030c11ac0010b914969
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g109_0 : CertifiedGroup := ⟨[
   0x284d93e48d03891a065008d1c4a1a14f9b6603060d0c4a89e70004041152b52005128,
   0x40800a1a16d9834e000041052b02005008,
@@ -5678,8 +4731,6 @@ private def g109_0 : CertifiedGroup := ⟨[
   0x1c48d924792147d2850000000010ad6140520,
   0xba4a91a09500712363d1f4499e4859052000400002adad5d120], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g109_1 : CertifiedGroup := ⟨[
   0x491f4f580491f4f5904cd8f40066c831e83a4cd0019336410f4493d67db07200a4090102c845c562,
   0xf5814791943d105200240800004a45c462,
@@ -5687,8 +4738,6 @@ private def g109_1 : CertifiedGroup := ⟨[
   0x7ac7a2099a0092608c27ac7a049304610f41820c1184290c4e9bf6cda64a9835600a40907404b55946a,
   0x2880288bb4ad0a3c800c197495860800c1a56e9b34fd83499aa5600840916624fd1044a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g109_2 : CertifiedGroup := ⟨[
   0x2c48500b13067d2360084b1a140323e81f4006499a16a5a36cd9050000009164ac511016a,
   0x99034792a451214e0000001442c010010a,
@@ -5698,21 +4747,15 @@ private def g109_2 : CertifiedGroup := ⟨[
   0x851e402148d814a18f4591b54008000010bca45c162,
   0x2863d1248d04687a2481240042d1b2e92b0591b485192419e72000000012b4fd5d120], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g109_3 : CertifiedGroup := ⟨[
   0xda4291a011b308d22e92b00921e9434041b4850f4a11930000000012b0fd4d000,
   0x6123495174411e52008000002a4395c000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part109 : PLift (P 0xe6c9176bdfd7d56a 13) :=
   ⟨verify_root (certifiedGroups_sound [g109_0, g109_1, g109_2, g109_3]) 0xe6c9176bdfd7d56a 13
     0xac00a4009c02c1b00943840230021001f001d001b0bb7ac7b24c019061005c404015071004c004446963385bb003c0034002c72d63029f10024001c7ec0050003000100b36cb272c89
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g110_0 : CertifiedGroup := ⟨[
   0x1523439306142468284a9008d0e495b06019b61d1152000001052a3a4255e1,
   0xa91a1c983000548d0e4c1a566d8750000001042a3a0055a1,
@@ -5722,8 +4765,6 @@ private def g110_0 : CertifiedGroup := ⟨[
   0x511a4d53f4a90740ba668174e51a4fd805d1a40174693e6f59f68d887200e228040884d39181,
   0x236f91045d395000c208040880d11001], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g110_1 : CertifiedGroup := ⟨[
   0x6d0f400f4651b6a9bf40050cca36c1b401146d28471a36051e4f9b97400c28805285a839542,
   0x958c4a99e40500958c40107401b4712841d0848d814f9b97400c2a005285e801583,
@@ -5732,23 +4773,17 @@ private def g110_1 : CertifiedGroup := ⟨[
   0x84a103c9ba0280843d00190f479be641bd6e00e2a80100400181c3,
   0x841ba01cb109fb50c394791041899500082a80120420181c3], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g110_2 : CertifiedGroup := ⟨[
   0x7281e40074cd3f6d5996a9145200c2a8040046910083,
   0x35401c4a18143d376291f500000a80100b4858482,
   0x7d9c4a103e87a001f6d59c4a180cd124d5a52dd805d1f469396291d300002a80120bcc68480,
   0x959247db94e000280002098c48480], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part110 : PLift (P 0xe6ad052afedfd5e3 13) :=
   ⟨verify_root (certifiedGroups_sound [g110_0, g110_1, g110_2]) 0xe6ad052afedfd5e3 13
     0x84007c7ec01d1e946801b00190017001500131a946cfb24c011089003c2c400d000b0533a50b0024001c4ad1a608710014000c000472dfb26592
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g111_0 : CertifiedGroup := ⟨[
   0x8d0e4794060505e8234391650183e91a0492f401247d237019e605906d93954010244820ae4575162,
   0x1e4994043103c932808404021499bf475a36d98346939540182c5844a6440512a,
@@ -5758,22 +4793,16 @@ private def g111_0 : CertifiedGroup := ⟨[
   0x1900191e6e5a3439304e000289840860005062,
   0x6e8320192640064c9aa4e5924792f700002cc8640e004104a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g111_1 : CertifiedGroup := ⟨[
   0x6082a468008d0e461266d98367539520002c5044aa1145128,
   0x792660d21410a7e8ea001e501814f99f68d9a4d9395401c244824ae550012a,
   0x42468fa64803c98280c0a468334991850104c8f24280099336614068da960db77201408d864ae110012a,
   0xea109927cd0a0751f4c93e401d415324f91f701a370014004804ae110012a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part111 : PLift (P 0x1eacda66ae557d56a 13) :=
   ⟨verify_root (certifiedGroups_sound [g111_0, g111_1]) 0x1eacda66ae557d56a 13
-    0x1500130831e8011000f000d000b0009000701b30e03001410483000c2240011f14addb (by decide +kernel)⟩
+    0x1500130831e8011000f000d000b0009000701b30e03001410483000c2240011f14addb⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g112_0 : CertifiedGroup := ⟨[
   0x248f33691a00da3cd2a04d1b401b4798c495aa69980491e495b248d1f2e0000040469f90c7000,
   0x8d326791b4c000004044978002000,
@@ -5782,8 +4811,6 @@ private def g112_0 : CertifiedGroup := ⟨[
   0x1248d254ad2940f24a80248f24ad7b079254012479256bd804e5b669940540102c88a69e014f001,
   0x101204bd2646d08091a0492f40124bda55019b499ab679295401000c8a6bda54d000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g112_1 : CertifiedGroup := ⟨[
   0x8d1c4791b411a388da07d006d2f6959247980510c4bda5474806e0000008028fa5cb001,
   0x1e47d8048d254c0000000028f8481001,
@@ -5791,14 +4818,10 @@ private def g112_1 : CertifiedGroup := ⟨[
   0x923cc16400f4599e6e5c046d2f500102008a004a5cf001,
   0x1012343503e8ea4692a075004d1b47123635a16012b72010000082aba5cf001], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part112 : PLift (P 0x1eacd8e6bfb5df001 13) :=
   ⟨verify_root (certifiedGroups_sound [g112_0, g112_1]) 0x1eacd8e6bfb5df001 13
-    0x1500130011000f000d10b72df36cc00b1b900243040071510014000c000400dcb80981209da (by decide +kernel)⟩
+    0x1500130011000f000d10b72df36cc00b1b900243040071510014000c000400dcb80981209da⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g113_0 : CertifiedGroup := ⟨[
   0x1091a3890a006a1087b4280d43d00350543dc0671236a13267d2d56010404a30af611a1a3,
   0x2030691a011a60e020005501a347d2d6c9874698d5401000da64a851021a9,
@@ -5810,8 +4833,6 @@ private def g113_0 : CertifiedGroup := ⟨[
   0x264793760d2a4e91450000480a4404010208b,
   0x23421008114499836dd3a52010480004b93102128], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g113_1 : CertifiedGroup := ⟨[
   0x101184812a60d05291a0852f411a101184812f40da9603247d2370130279817201000d864bd310012a,
   0x848505281f415184c14068db35001000d864a81100128,
@@ -5821,14 +4842,10 @@ private def g113_1 : CertifiedGroup := ⟨[
   0x2148d08401948114499836dd3a50010480004b93102128,
   0x15406350748d1c47d3252010004820ad21021a3], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part113 : PLift (P 0x144adaf4bf715a5ab 13) :=
   ⟨verify_root (certifiedGroups_sound [g113_0, g113_1]) 0x144adaf4bf715a5ab 13
-    0x1f001d001b001903b005c4c5436ac01500131bb0044003c0034002c3cc00904134c0070e100140a543000c3a5ab00047c453 (by decide +kernel)⟩
+    0x1f001d001b001903b005c4c5436ac01500131bb0044003c0034002c3cc00904134c0070e100140a543000c3a5ab00047c453⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g114_0 : CertifiedGroup := ⟨[
   0x350843d9240420e800350843da86b59a6bd2152000000a122e605b183,
   0x2c8f30016479996b5914852f52010000a0226e4b4083,
@@ -5838,8 +4855,6 @@ private def g114_0 : CertifiedGroup := ⟨[
   0xd401144d966219b4a121500000002102484fa183,
   0x491e405256bd214e0000008022e2043102], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g114_1 : CertifiedGroup := ⟨[
   0x8082a4a91a0850848d1c40f22490a0bd1240124bd9e501a56059b70010000802afa0c7122,
   0x2031a932001843940631266953370010008a06a01187120,
@@ -5849,8 +4864,6 @@ private def g114_1 : CertifiedGroup := ⟨[
   0xdd1240334dd85501a350010088200a42046122,
   0x491e6999b4852f4e0000008043481c3102], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g114_2 : CertifiedGroup := ⟨[
   0x923697a0491b48d006d1e601b4798c4bda670180491e499a14bd142e010000804a691c5122,
   0x1346d264bd404c0100008040091c0020,
@@ -5862,8 +4875,6 @@ private def g114_2 : CertifiedGroup := ⟨[
   0x33441404c1054711250018009010214050122,
   0x420e86a5683f421003507421ab4d5a864921520082a829024005a183], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g114_3 : CertifiedGroup := ⟨[
   0xa83a01507400d4150f6a1ad6694048d395401820029286415e0a3,
   0x124d5a86dd014c140500102a109020047c003,
@@ -5875,8 +4886,6 @@ private def g114_3 : CertifiedGroup := ⟨[
   0xe8eb01d001d1366d916c00000000406d0b00a2,
   0x1e4990c459114e536500002600840414a10a2], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g114_4 : CertifiedGroup := ⟨[
   0xdd964999b4852a520000800c43085cb180,
   0x204dd98499aa520000800c632104b180,
@@ -5886,8 +4895,6 @@ private def g114_4 : CertifiedGroup := ⟨[
   0x2846d034892001246d90695876e00000001202d4fa082,
   0xc23481246d204a1a64a91e5000000005694d061022], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g114_5 : CertifiedGroup := ⟨[
   0x2280f4611a69904c8d203d1a400f469884858d48dbf70018000804a055ab1a0,
   0x4d404016501a64312f6e010000804a015811a0,
@@ -5897,8 +4904,6 @@ private def g114_5 : CertifiedGroup := ⟨[
   0x1a4b58f435364e5a840c2349425681246d003d184692d6a1b94d981501a3560182e029290d47a182,
   0x18501a063d284e53650010260090307529000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g114_6 : CertifiedGroup := ⟨[
   0x114590c46d06a9422480049356a19b501a060185018c49535468aa500100200d230f579000,
   0x228622c8da0a10f4490045286591b501a0614224828449185019a2e01000001230f579000,
@@ -5908,8 +4913,6 @@ private def g114_6 : CertifiedGroup := ⟨[
   0x3344d1d48d254ad405001800928282c0a1000,
   0x1a4a1004d1b40a23a8624ad9b0451346d194a0aa6e00000825282e1e3000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g114_7 : CertifiedGroup := ⟨[
   0x1446902289a329435ac1b4650d4a1122c00000021202e1e3000,
   0xda0cd134750c495aa4e00000805282c0e3000,
@@ -5920,29 +4923,21 @@ private def g114_7 : CertifiedGroup := ⟨[
   0x3ec2a469820612040e22681f46900711f6212168dad6352872000009250b970a6129,
   0x69304030461204cd8c4a98350000009050b07125008], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g114_8 : CertifiedGroup := ⟨[
   0x2040d304000c1a06a9036a1b752000081250b97125008], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part114 : PLift (P 0x1ceedaf6bff5ff5ab 14) :=
   ⟨verify_root (certifiedGroups_sound [g114_0, g114_1, g114_2, g114_3, g114_4, g114_5, g114_6, g114_7, g114_8]) 0x1ceedaf6bff5ff5ab
     14
     0x1ec01e401dc01d41840730a10edfb01c4525aa01bc01b401ac01a47ed0b019c1c5ab0e806500630061005f005d1bb016c5a4f302d7b01640a405700551cb36899014c0144013c5adb272ce90134012c012454dcb80981011c0114010c2840410c920d9900fc00f400ec60d1a4ae021c41b00e400dc00d400cc80c2b00c43c51a64cda38402f002d002b002900271ab0ec0250f146d933e40230021001f001d12b006c3241b0064005c00540a401307100443a41b6ad5b52400f000d0a120800b00090007000502b80d1b000c1840010a172db27c5db
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root66 : P (rootMask 66) 14 := by
   change P 0x1eeffff6bffdff5eb 14
   exact (P_step' 0x1eeffff6bffdff5eb 52 13 part107.down (P_step' 0x1eeefff6bffdff5eb 49 13 part108.down (P_step' 0x1eeedff6bffdff5eb
     46 13 part109.down (P_step' 0x1eeedbf6bffdff5eb 44 13 part110.down (P_step' 0x1eeedaf6bffdff5eb 23 13 part111.down (P_step'
     0x1eeedaf6bff5ff5eb 6 13 part112.down (P_step' 0x1eeedaf6bff5ff5ab 61 13 part113.down part114.down)))))))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g115_0 : CertifiedGroup := ⟨[
   0x2b6559c6254050010400085450680225,
   0x2cd130292209913409a04d000d13659a4689800d0a459a6478af4d119720104108854526806af,
@@ -5952,8 +4947,6 @@ private def g115_0 : CertifiedGroup := ⟨[
   0xe44d294912d500020002210002c6025,
   0x134c50241ea1e800493d635c0619a9520124026b00004ce244], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g115_1 : CertifiedGroup := ⟨[
   0x2d701094992b416a8082a568080c7a2483a404063d06449a66a5a2740104026bc44024e261,
   0x713c44d2d402d6710001c6b5b66e5c0760116422840512906c4,
@@ -5962,8 +4955,6 @@ private def g115_1 : CertifiedGroup := ⟨[
   0x2a96a50c0055286492b6f53c740032402900402d26c4,
   0x16b56805acb278c05ad7a1e8024c00c88224c034292d23d2f6f13d6653474013450e8000355c64c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g115_2 : CertifiedGroup := ⟨[
   0x10100ad094e9994f5bc5201344068000245c600,
   0x59194d1264bd2d40164652d4bd34605094d98f54010050e0401354860e,
@@ -5973,8 +4964,6 @@ private def g115_2 : CertifiedGroup := ⟨[
   0x493c4f5a24a50f41b20ad12402b4493d6f1a24a58d4bd9954003242ca04037da204,
   0x10403d641294f18d520032400a00006da204], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g115_3 : CertifiedGroup := ⟨[
   0xd9a66510069124e82448927402449d9040d316f13d6a5995400324203d40355060e,
   0x13a091274a53d4f18152003242039000450602,
@@ -5984,22 +4973,16 @@ private def g115_3 : CertifiedGroup := ⟨[
   0x2b40d0055074ada24a12d6e0000002bd40021048c,
   0xa50340034a5a44f13d6892d500030402254003c048c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g115_4 : CertifiedGroup := ⟨[
   0xb58749104e8920912d402d6910f4a5bd66183540032402b94012d8488,
   0x1a274cc2448aa02031e83a4d100d13a6f1954893d691a8540136508b1413708020,
   0x1a25ecaa0f1194d12f489294ad3d720132508a0413308020], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part115 : PLift (P 0x13652ebd4537feeef 13) :=
   ⟨verify_root (certifiedGroups_sound [g115_0, g115_1, g115_2, g115_3, g115_4]) 0x13652ebd4537feeef 13
     0x3b003916b00dc00d400cc00c428d7b329a300bc38402d0b11ac02b00291a31e971009c009468d3a0c4023002102b007c0c4710074006c00644cd4b3c40170015001317b329a300441c401003c0034002c002480c00717138de31640050003000105978d425a889
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g116_0 : CertifiedGroup := ⟨[
   0x79004007421136ada34c000000080842080597,
   0xa83a1c89a0390b44d01c80840054398b64dab655802d0e48d824011e2e000000081842284fb7,
@@ -6008,8 +4991,6 @@ private def g116_0 : CertifiedGroup := ⟨[
   0x2a2cd1b09105405a002b62da364d80291668d1e2f1ad52001240281840680ea7,
   0x2864905a800b5a36d9b96050552002240299800256423], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g116_1 : CertifiedGroup := ⟨[
   0x4885258a0a08500852b6b5bd4a13a602c4e541655272e022640399200250400,
   0x1549d1240154912d4e9bd6c002640209200250400,
@@ -6020,8 +5001,6 @@ private def g116_1 : CertifiedGroup := ⟨[
   0x798f4a107a812001e63d964a5bc68d2d540032002318c049e027,
   0x1425a84a028026cb25283d40136592962d2d6f1855400320023808069ea26], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g116_2 : CertifiedGroup := ⟨[
   0xa8b246c29402b68d284b58b4f18d540012402b8800616865,
   0xf32091b248052c4a168234a500c800a5a36358b649ab720002002b884025ea63,
@@ -6032,8 +5011,6 @@ private def g116_2 : CertifiedGroup := ⟨[
   0xe904400542d234b53a6212970000400228a02210971,
   0x32c42000b43989705a950020000020002256b72], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g116_3 : CertifiedGroup := ⟨[
   0xf24291a52804291b088420390b4250088f202d001121679a36a5c16b53a72020400230a42256b73,
   0xd9ad4005491274b1b96254152020642309000000a67,
@@ -6043,8 +5020,6 @@ private def g116_3 : CertifiedGroup := ⟨[
   0x13a013a4882a62c8300820150b491276c580291068d1e2593c700016020098c0410e66,
   0xb403142d3a68d9f4e0004020088c0410a62], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g116_4 : CertifiedGroup := ⟨[
   0x542d244e93c4a53150001642021800400c24,
   0x49044b13c4f53a40527481258a0a01d304812400a4092d4e9bd6359f6c5a1540236423102c00d2c54,
@@ -6053,23 +5028,17 @@ private def g116_4 : CertifiedGroup := ⟨[
   0x1949188401949188405286c000002011a42010126,
   0x3298a4e822021104c5062842041001128679a168d8328220111947928624926e000002019a42050b76], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g116_5 : CertifiedGroup := ⟨[
   0x468522090a00ca4ec2204100411969d24621b16004465a449d092e000002009a42010f76,
   0xc5104490840826281244100090a4a19e68580491e4a1892658f50020002019a42058766,
   0x46882428104010465a7621316006465a74248f4491f52020402008ac2458b72,
   0xa85a4680a400a465a46f13d6210f4a53154003642031a82408d34], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part116 : PLift (P 0x376427b9ac26feff7 13) :=
   ⟨verify_root (certifiedGroups_sound [g116_0, g116_1, g116_2, g116_3, g116_4, g116_5]) 0x376427b9ac26feff7 13
     0x134012c0124011c0114010c1447a7ade358d73010426403f003d11b00403b003900371635cc0350018287100cc00c400bc1c4fb2a402d002b13900a4009c7ac02507178d59008c0084007c6ccfb007426401b121006414601005c00548040130011000f000d00b32c43002c804fb0e400900070005000300011095add278e0b225f2
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g117_0 : CertifiedGroup := ⟨[
   0xfa349227482a07d31401a47dba60fa3a98a07d31403144d3c6e9a46098b7000140200b0a40a0ae7,
   0x2d136153c4453a4e0014000000a40a0aa3,
@@ -6080,8 +5049,6 @@ private def g117_0 : CertifiedGroup := ⟨[
   0xad8b47d3d469001d2f64500d9894e501a83a000d6152b6f59f669a8740033408910a40a2aa7,
   0xd6153c4f52b52003240880080002aa2], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g117_1 : CertifiedGroup := ⟨[
   0xe800e8a33ec42628068c42002212c0011096519f669ba700004120080a41a0bb3,
   0x6900512761d08475b44e0000100080241a0393,
@@ -6091,8 +5058,6 @@ private def g117_1 : CertifiedGroup := ⟨[
   0xf1194d1ab4e90288d26c9a20513440144d19a4e1ab4e9c161d08540237508910861203a0,
   0x51194bd346213641d0075914bd3440144692f4d188475074d9c1740200528110a61a23a5], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g117_2 : CertifiedGroup := ⟨[
   0x91024251450501086a5095a0212444d00212b60084ad8d4f5a86f199700231420910061a2305,
   0x94ad00212b635284f59a4e022142091004002305,
@@ -6101,22 +5066,16 @@ private def g117_2 : CertifiedGroup := ⟨[
   0x4262ca2688078c0740074519f6211d4c5b870524540233120010a2180bb6,
   0x709ea3a81240386f5af400e4953662d406ada75401215288a020146a04], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g117_3 : CertifiedGroup := ⟨[
   0xeb8082a568001d144d1ba61a25e80009144d1ba625b86913d72012550891020106aa6,
   0xd13a605094ad3650010450880000100aa2,
   0x346f5244e19d520021500030201468a4], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part117 : PLift (P 0x37752b9b4a71e6bf7 13) :=
   ⟨verify_root (certifiedGroups_sound [g117_0, g117_1, g117_2, g117_3]) 0x37752b9b4a71e6bf7 13
     0xbc00b400ac5acd300a40c4027002500230021001f1a308dd3007472401b0095ac01900171eb2440150013001116370e0a4a400f000d16b002c4a6010024001c08d3a0c40050003000116370e0a1c5f3
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g118_0 : CertifiedGroup := ⟨[
   0x274d184409164c000010008a00414815,
   0x489a3108520210a4012004242c3a14d1b74c00150e62d96491272e000410009a00414db5,
@@ -6126,8 +5085,6 @@ private def g118_0 : CertifiedGroup := ⟨[
   0x7cc520110845902c80840084598a6f9a16bd194d180ad234f9ba4110b32014410885e02400d9d,
   0x344bd164008465214d12f61d3e70014010804a024001a9], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g118_1 : CertifiedGroup := ⟨[
   0x7300321ccb25298b46800a8734696a7480e40900150e6912d659294c5bc720014022ab820424175,
   0x254190e475164c529500014022a2020424054,
@@ -6137,8 +5094,6 @@ private def g118_1 : CertifiedGroup := ⟨[
   0xf1244e1b44213145929520011528a30224041a0,
   0x8d008d2b6e13c4e98341d0e52005740081c20404588], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g118_2 : CertifiedGroup := ⟨[
   0x709e3148b202100211662982c842021002116629b8675be6e00534008402240059d,
   0x4421164e13c4c00110000002240019c,
@@ -6148,15 +5103,11 @@ private def g118_2 : CertifiedGroup := ⟨[
   0xd9b968d3e52004240a84800010cc4,
   0xd9854413e41f200224bda6601049dbe2d980913e6b50a2592974004240aadc00410cec], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part118 : PLift (P 0x35752bbfe22436dfd 13) :=
   ⟨verify_root (certifiedGroups_sound [g118_0, g118_1, g118_2]) 0x35752bbfe22436dfd 13
     0xa4009c004ea0094008c0084007c007442d7a68c01b02922d6b0064005c7cd390054004c7cc310044003c7cdc21660b0034002c00240a5e32296a50400700050003000103178dc362a0a7c961
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g119_0 : CertifiedGroup := ⟨[
   0x90a4008429a46f905680a0e842000088f356d0b7cc2b411004851e498ad7000400078564000079f,
   0x1214801085348df300d0a4851e498ad4e00400020564000071e,
@@ -6165,8 +5116,6 @@ private def g119_0 : CertifiedGroup := ⟨[
   0xb9ba40504a91a588008d256b12e6053a6f98e52004400783c20804f0a,
   0x3a96a5e8426882e4b102400842980210a475ad4bdb46f99752004410f00420804f1e], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g119_1 : CertifiedGroup := ⟨[
   0x2e6e9094990099a540044752665d2d4bdb472000410e86020804b1e,
   0x90a4852d4d100853461100410a468044004485a3695ae4b1ba70000410f82a00804e17,
@@ -6177,20 +5126,14 @@ private def g119_1 : CertifiedGroup := ⟨[
   0x1214801085348df300d0a4851e498b44e00401000564000071e,
   0x1e4bd344851741a2428ea001e485a36b90145dbe6692554004010e06a64c043ab], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g119_2 : CertifiedGroup := ⟨[
   0x1f2008f2728000f346df302d00479262ad36600a4bd394f9a432004240885c40000eaf,
   0x2f625246f980bd824792630004000805c40000e2e], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part119 : PLift (P 0x35750f97e66c04fbf 13) :=
   ⟨verify_root (certifiedGroups_sound [g119_0, g119_1, g119_2]) 0x35750f97e66c04fbf 13
-    0x1f001d0d35a801b0019001700151315cc0130011000f0f37cc00d111002c484009029001c0e4d370c005000300011d378da23260b (by decide +kernel)⟩
+    0x1f001d0d35a801b0019001700151315cc0130011000f0f37cc00d111002c484009029001c0e4d370c005000300011d378da23260b⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g120_0 : CertifiedGroup := ⟨[
   0x244f12d4e98748d24682548d3a402549d90475316b19f4f9855400540238bca401042b,
   0xe90b46904a85a7481049506475316b19f48d3e540054023868e4010e44,
@@ -6200,8 +5143,6 @@ private def g120_0 : CertifiedGroup := ⟨[
   0xa4031615246f980c58b409262e004002005c40000e2e,
   0xd0a400b4f9854919645d3150004002005c80c00c2c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g120_1 : CertifiedGroup := ⟨[
   0x542d002d25679236e92e47d3e520044004038e0800e26,
   0x164792e45d23402a2e972000645d9d4c59048d9f4f9a55400400260e8e4c102eb,
@@ -6211,14 +5152,10 @@ private def g120_1 : CertifiedGroup := ⟨[
   0xb479234992d500000002868e0000e04,
   0x5d9d67d9048da55200000020e8e48102eb], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part120 : PLift (P 0x357427afce5c10eef 13) :=
   ⟨verify_root (certifiedGroups_sound [g120_0, g120_1]) 0x357427afce5c10eef 13
-    0x1b0019001700150512e94b004c0e5c30044003c0034002c0024001c144b22ed7300145654b000c00400103970e0b (by decide +kernel)⟩
+    0x1b0019001700150512e94b004c0e5c30044003c0034002c0024001c144b22ed7300145654b000c00400103970e0b⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g121_0 : CertifiedGroup := ⟨[
   0x4682a0295a6c80d47d234a100a803e91b56c05401f48dab675386f5ad74002340a93ca004242b,
   0x386f5ab67d05520023408830a004202a,
@@ -6227,8 +5164,6 @@ private def g121_0 : CertifiedGroup := ⟨[
   0x105872a0a589223a98b075395052440ca82819400d449196f5ab6bd944d190540233529810a2152022,
   0x18a0752f4692d629414e022402b80024010402], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g121_1 : CertifiedGroup := ⟨[
   0xad3d6352d4bd02482d4e93d6092509ea0b528402d505b64e5af6059970022642b90026052402,
   0xe5414b10a47505aa0a002b4b5a84f5814e99a70022742390024052402,
@@ -6236,14 +5171,10 @@ private def g121_1 : CertifiedGroup := ⟨[
   0x329ea4896b0751a4b501a892001d505ad669b66ad2f6513454023552a9b026142022,
   0x7ac00f58d4752d6692f6d11456002752a928a4152400], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part121 : PLift (P 0x37752b9bea715252b 13) :=
   ⟨verify_root (certifiedGroups_sound [g121_0, g121_1]) 0x37752b9bea715252b 13
-    0x1500130011000f000d000b1c1289a342c009139001c4a5f310c005000300010d330e01 (by decide +kernel)⟩
+    0x1500130011000f000d000b1c1289a342c009139001c4a5f310c005000300010d330e01⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g122_0 : CertifiedGroup := ⟨[
   0x70de27ad5b3c8002d1a4b5bd612a568002d3d6a12d6699e67d2376003340a928e4052e44,
   0x2b4b5844e93d6691e50002640b80046042414,
@@ -6254,8 +5185,6 @@ private def g122_0 : CertifiedGroup := ⟨[
   0x2b4b5844793d4e91a50002640380044042414,
   0x88f20e9044ad1e4953670002642182044012050], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g122_1 : CertifiedGroup := ⟨[
   0x2d409316750628ea4a83a4111a412a089d2041254191d4c5ac6e1c172022742382064012454,
   0x709ea002d505b66ad9a47d3a4111e540235403920c4040054,
@@ -6263,14 +5192,10 @@ private def g122_1 : CertifiedGroup := ⟨[
   0xd9254ad144d12f40344e9894ad3641a21297a000a451346e9824f5a84b59a74012750a92804150e44,
   0x5ac0148d25adeb5e8002d1a4b5bd68d4072012250a80804110c44], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part122 : PLift (P 0x37752b96ae7152e54 13) :=
   ⟨verify_root (certifiedGroups_sound [g122_0, g122_1]) 0x37752b96ae7152e54 13
-    0x1900170f300546240130011000f091003450400b000920b001c244005129000c504a268d0b0004805f3 (by decide +kernel)⟩
+    0x1900170f300546240130011000f091003450400b000920b001c244005129000c504a268d0b0004805f3⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g123_0 : CertifiedGroup := ⟨[
   0x104bda760823e8044c0a0a93b041234792620820252249daf249187200400080cce1450a6a,
   0x2f6051e44918500040008048e104022a,
@@ -6279,22 +5204,16 @@ private def g123_0 : CertifiedGroup := ⟨[
   0x75af689a44e0000008014a0050a2e,
   0x1a3c91a0291f4003ad130a923011b168124c4224022609266bcad70000000a05ce0050e2e], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g123_1 : CertifiedGroup := ⟨[
   0x291f4001ad130a923011b168124c4224022609266bcad50000000a05cc0042e2e,
   0x150144917402a46800998348da86b51a72000000a1c8e485222a,
   0x234d9974b500a1ad4d906c80029246a1ad6bdb974000240a39860812e26,
   0x94bd9e60002d1f68dad6003ad130a93900224b5a66bc986a53d56007000a2cce5010a6a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part123 : PLift (P 0x7340abfce5c5ae6e 13) :=
   ⟨verify_root (certifiedGroups_sound [g123_0, g123_1]) 0x7340abfce5c5ae6e 13
-    0x4c0044003c0034002c00244e4ba52deb30c0071e100140c47b000c000452cba6c929 (by decide +kernel)⟩
+    0x4c0044003c0034002c00244e4ba52deb30c0071e100140c47b000c000452cba6c929⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g124_0 : CertifiedGroup := ⟨[
   0x22002224cf242cca0291440222480088934291b3cc0b44923421052691f70001010001ac6140f36,
   0x91194d1884050a4e000010001a42000726,
@@ -6303,8 +5222,6 @@ private def g124_0 : CertifiedGroup := ⟨[
   0x91a47980091a479b9505a14e022302001244018106,
   0x41084c58041084c5b8505a74e022302008004018316], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g124_1 : CertifiedGroup := ⟨[
   0x2487a7ac220c808292a72c82020a4a9cb10525401243d3d6119a679a17002230200a244058356,
   0x1242131685bd4e022002001240040716,
@@ -6314,8 +5231,6 @@ private def g124_1 : CertifiedGroup := ⟨[
   0x3e8d272800f91f6693d6918154007240001c8540270a,
   0x792660d2140221086a07900091e6f98a48580913e60904424bc6e00524000564000271e], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g124_2 : CertifiedGroup := ⟨[
   0x88421a81e4002479be6292160244f982411092c00400000564000271e,
   0x128f24c809489003522609266f5944e00224000544010260e,
@@ -6326,8 +5241,6 @@ private def g124_2 : CertifiedGroup := ⟨[
   0xd11e401e4852367d3e6051a50004010004ac710032a,
   0x174213e47d1d49131500050020018a180210a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g124_3 : CertifiedGroup := ⟨[
   0x84753165d214f90068ba3a80328f302100091e665be685944bd3472005012805ae390210e,
   0x1e37c90a091001a378c427cc3c48534498b170005012005ac110012e,
@@ -6336,8 +5249,6 @@ private def g124_3 : CertifiedGroup := ⟨[
   0x1e25c9c20e1174751f4f58105ad40ea5a800b925505976d99f68d8b5202354060b8a0c5a800,
   0x385059f4e9235002354020a880050000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g124_4 : CertifiedGroup := ⟨[
   0xe1416e907a9227882443d0095385051665d2e69db17202354268b020c4a002,
   0x2e44900b9244e1bd62d225400254068b480848802,
@@ -6347,8 +5258,6 @@ private def g124_4 : CertifiedGroup := ⟨[
   0x17262c420410840104211d6bdbe65d274d13854005112e08422810b1e,
   0x18a448a268d335c892089264c504493200346999e4adad4e1bd76002152686cc0142a0e], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g124_5 : CertifiedGroup := ⟨[
   0xe1416005ca0b6cc4262c05a9b282c00b941665366213165134720231526828c2142104,
   0x2e6e14167d1e500231406820c0040004,
@@ -6358,8 +5267,6 @@ private def g124_5 : CertifiedGroup := ⟨[
   0x2d489144bd346999d52000010a0cca0150848,
   0x628320191040064c5a249db4451ae4491754000012c8cce0950a4a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g124_6 : CertifiedGroup := ⟨[
   0x1e2248ca4c90a688124193c4653440323a8fa0212d47500212d6f1194d1a16f9847200501020cea215095c,
   0x16a7c82202100b5084f9a16d19d5000401020ce22010958,
@@ -6369,8 +5276,6 @@ private def g124_6 : CertifiedGroup := ⟨[
   0x1d401d49dbe619384f5045002610020c660008250,
   0x22108ea07900191e6f990485809d3e61106424a54e00400020e66001035a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g124_7 : CertifiedGroup := ⟨[
   0xc882004220d3b7cc0644121479262c00400000c64001035a,
   0x108ea0b50075084b5be68580f986411092e00400020c66001035a,
@@ -6379,23 +5284,17 @@ private def g124_7 : CertifiedGroup := ⟨[
   0x3d43d0105254d99445d8840927a87a00921e9eb095385049445d844193e72027140002402d5815c,
   0x249ea1e802487a7ac254e141251176110650023140002002d5805c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g124_8 : CertifiedGroup := ⟨[
   0x20a4a9b32097201c282c4200921e9eb09538504864b9844c5974853e56026142682260858156,
   0x429f3028f26c8264611e401a3a81e4002479be6858a63d2d6bd3454024050e072e104870e,
   0x105254b9014213e47d36520240406020a104850a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part124 : PLift (P 0x27752fbfee7d5af7e 14) :=
   ⟨verify_root (certifiedGroups_sound [g124_0, g124_1, g124_2, g124_3, g124_4, g124_5, g124_6, g124_7, g124_8]) 0x27752fbfee7d5af7e
     14
     0x71006f0a32e806d006b006913b019c0194018c0184017c82db30174044bb28d7b68c05b0059005711b7cc2216405500531eb6287a1a4051004f004d0bb7acc1012c0124011c011442df308c0430c1744041003f003d003b13b289a37ad2100e400dc00d400cc62df310c2900c400bc00b400ac00a40a47b5adeb1454b009c00947ac7a008c008434dea007c0074006c00642cccb5e9a3005c0a40150591ed6b5040130011000f000d000b1210024144bb28da3001c0a4005059000c00047ac7a505727c961
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root67 : P (rootMask 67) 14 := by
   change P 0x37752fbfff7ffefff 14
   exact (P_step' 0x37752fbfff7ffefff 32 13 part115.down (P_step' 0x37752fbfef7ffefff 28 13 part116.down (P_step' 0x37752fbfee7ffefff
@@ -6403,8 +5302,6 @@ lemma root67 : P (rootMask 67) 14 := by
     0x37752fbfee7d5efff 14 13 part120.down (P_step' 0x37752fbfee7d5afff 7 13 part121.down (P_step' 0x37752fbfee7d5af7f 0 13
     part122.down (P_step' 0x37752fbfee7d5af7e 64 13 part123.down part124.down)))))))))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g125_0 : CertifiedGroup := ⟨[
   0x542d00150b435a36712d4e000000200854242aa3,
   0x2949d0540321680540064a59068d9d60064412968d1e2c000000028864210ae3,
@@ -6416,8 +5313,6 @@ private def g125_0 : CertifiedGroup := ⟨[
   0x2d00a50b4b5a36c0000002288002108e1,
   0x544d074072268064006479926a59068d36500000400308400f60e3], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g125_1 : CertifiedGroup := ⟨[
   0x5a000a5ec4a2ac2643501a8aa006a0e8ab5ed1308d0b40126478986e004000804c41222aab,
   0x1541d2f645224c0000008044002228a9,
@@ -6427,8 +5322,6 @@ private def g125_1 : CertifiedGroup := ⟨[
   0x4a81e481264bda9441185000000082694d0120a2,
   0xda269025293200f24c94b18800e8eb06d006d1e699a9441a34958e72000000a2696d0b70a2], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g125_2 : CertifiedGroup := ⟨[
   0x451347525401144d1d431256bd8750000000a0286c0f7080,
   0x692d40094692d6bd84685a2492a02d0e40104bd86449256a5b670002140a22904054a49,
@@ -6438,8 +5331,6 @@ private def g125_2 : CertifiedGroup := ⟨[
   0x25154052f68981c85a4c8ea03915401541d2f6351d689ad70000000a06c20246aab,
   0x1323a81d455005507475af689ad4e000000a04c20200aab], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g125_3 : CertifiedGroup := ⟨[
   0xd900f53c6f98642d0016b5ec0e40064bd9249da04d9984892974007140a2e501244863,
   0xf13d4e100f53c60124953665518489a76150754007140a2ad012540a8,
@@ -6448,8 +5339,6 @@ private def g125_3 : CertifiedGroup := ⟨[
   0x529124e8001929689276bd8d4e00000082c4002128e9,
   0x22402d4892f699a9602f69d224549d50000000a2cc202108e9], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g125_4 : CertifiedGroup := ⟨[
   0xb5224005281a5ad135ec044805ad1a4cd4b02d27489152393872000100a2cd002168e9,
   0xa5274013401369d95609a2093a525f3002261929698a54bd365400504082e5402b42cb,
@@ -6457,21 +5346,15 @@ private def g125_4 : CertifiedGroup := ⟨[
   0x2123692a3c8184b50d401e4612d7098348126720c40002065490c320a,
   0xf34cc1a408014251145503084a4c81541d00350745598689a06b543720c400020454d2e228b], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g125_5 : CertifiedGroup := ⟨[
   0x4d426013e601e509a626d115004400000444d2a028b,
   0x3507455a2681284b5435208400023454024228b], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part125 : PLift (P 0xd7550a3edfd2f7aeb 13) :=
   ⟨verify_root (certifiedGroups_sound [g125_0, g125_1, g125_2, g125_3, g125_4, g125_5]) 0xd7550a3edfd2f7aeb 13
     0x11c0114010c50c0411496cc03f1c100f400ec00e400dc00d43adb330c0331f100c402402f04900b400ac6ccc23440290725a889009c0094008c30d333c61b0084007c00742441b006c0c5b28440190017001500130d36cd6a86d410044003c00347ac00b08978a1b7c8e10024001c0014000c4ac730004505b37ca1a3e603
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g126_0 : CertifiedGroup := ⟨[
   0xa86a0ec92608124c10543d00350543d80350543dad4d9c06e5a35201a64160084004a4a3,
   0xa801a82a1ed1b01d0a43501a801686b2ac2a48c024290f48d1e2f5ad5000224020184024aea7,
@@ -6480,8 +5363,6 @@ private def g126_0 : CertifiedGroup := ⟨[
   0x2484a1680542d002d12679236b98055246050541cba4f543520c2600401840248ea7,
   0x323891a8497200528491b003a00322ed1a84d2b01d1549d242758e7004000040b830a4c4e5], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g126_1 : CertifiedGroup := ⟨[
   0x274910013b1ec1301507429235089d4e0400000098202484e5,
   0xf45d854611d48d4250040000000831a0e0a1,
@@ -6492,8 +5373,6 @@ private def g126_1 : CertifiedGroup := ⟨[
   0x1d1247100190f6410015074692d675a36e0000002088342580e1,
   0x1d0a400b4a585491ad4f51c50002040221810240ca5], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g126_2 : CertifiedGroup := ⟨[
   0x8d256051a4b10095276411d40e25a823401549da56d981501b97001074230b834210402,
   0xe9b14712c4e010402108814210002,
@@ -6503,8 +5382,6 @@ private def g126_2 : CertifiedGroup := ⟨[
   0x64753840054911d4e1bd62d275000230000b030044865,
   0x384f58141501680169eb1ec0242900090a4f58f679a3669405201234202186400ce26], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g126_3 : CertifiedGroup := ⟨[
   0x91a47980091a479b84f5a34e00230200184401c026,
   0x314410041316e13d615274e00230200800401ca26,
@@ -6516,20 +5393,14 @@ private def g126_3 : CertifiedGroup := ⟨[
   0x2492b0a8ba0750545d000322eceb1c92b015074291d434c06e01000240206084e4e3,
   0x490f4b901c8064490f4b9b16c00000240004004c4e3], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g126_4 : CertifiedGroup := ⟨[
   0xc50740074c59c4b192500000025000550424a3], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part126 : PLift (P 0xde74373b875a5eee7 13) :=
   ⟨verify_root (certifiedGroups_sound [g126_0, g126_1, g126_2, g126_3, g126_4]) 0xde74373b875a5eee7 13
     0x3d003b00390c3209cb468037003500330031002f11b00b448402b05158d7300a45a4bb009c009480ca9008c00841cdd1007c00741cc2a0e401b0019001700150eb7ae031a5f286c0130011000f000d000b16360d8b72df90024001c0014000c80e1b0004844c334941
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g127_0 : CertifiedGroup := ⟨[
   0x2a000643d2e68d426c59b500400024188082082e1,
   0x6d23509854592e40244592e603a36800c8b336a1246c0745527490934c58e720400024198086ac6e5,
@@ -6538,8 +5409,6 @@ private def g127_0 : CertifiedGroup := ⟨[
   0x18b0a89a2a90201232698a2a8048caa26815402e6151b645286b1b0740000437119082e6225,
   0x4852005a26c2a48d6a01d0a44d0005a26cab0a9230090a48d2e478ac4e9a852010400711840684ea7], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g127_1 : CertifiedGroup := ⟨[
   0x553a6912c4c500a12c4e981018035284b53a655a46f585520124023198002d6423,
   0x244e9824b1314000a923509d3015244b50015244b5287018d6f58b520124023190000c6a67,
@@ -6547,8 +5416,6 @@ private def g127_1 : CertifiedGroup := ⟨[
   0xb400b4b5854918e4593150010402209800416c64,
   0x20800a9231693b0792344902483201500152469d8d62d80091e68d2d428c06e010002609840052e66], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g127_2 : CertifiedGroup := ⟨[
   0x820150b49127600242900a85a129235ac0b48d1e418c06e010002609840010e66,
   0x150b400b4499e48dba4f52e500024004018404c8e26,
@@ -6559,8 +5426,6 @@ private def g127_2 : CertifiedGroup := ⟨[
   0x2e6c5054c0000024000400c6022,
   0x7ac5a12942005036800599b6a18b425c07201240041000847ce47], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g127_3 : CertifiedGroup := ⟨[
   0xb42524409a2a8004d9661524701a852010400411008684ea7,
   0x74f502c8004d9670190615245201240241100049e0a7,
@@ -6570,15 +5435,11 @@ private def g127_3 : CertifiedGroup := ⟨[
   0x3d63d40415275001200040900844c020,
   0x3d1644100151660005993635805986478907019b520100024100484fe4e3], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part127 : PLift (P 0xdf6437399486feee7 13) :=
   ⟨verify_root (certifiedGroups_sound [g127_0, g127_1, g127_2, g127_3]) 0xdf6437399486feee7 13
     0xcc00c400bc00b40045b00ac0e4029051009c2240250f178c02300211cb6c91a007c0074006c4e6030064005c00541e9eb004c2654b004400400f0a900340e400b08978e1b7cc009000700050003000109158d8372df9
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g128_0 : CertifiedGroup := ⟨[
   0x101b848901018d4040625384f9bc6092754015112908521042a05,
   0x3a68c6a74800e86b50800e97b075001d1d6bdb87019a6612252015512810525002aa6,
@@ -6588,8 +5449,6 @@ private def g128_0 : CertifiedGroup := ⟨[
   0x1ad3a449e240809400d41d28681984e53650dc05609525005a50d0022c3,
   0x68c4a509d30a11a413a002762525701b96d9c35609165211a00c002ae3], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g128_1 : CertifiedGroup := ⟨[
   0x3a1a80035aa69d406c11b4892056090413158508002ae3,
   0x31435206d100a84a74801ac2a000d6154069da0689c35409861201a504002ae3,
@@ -6601,8 +5460,6 @@ private def g128_1 : CertifiedGroup := ⟨[
   0xea4a9b200204f18c4a9a270085340042528003004,
   0x5486210d00393069538701a252098351842500005804], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g128_2 : CertifiedGroup := ⟨[
   0x50d0254825445004f9364e5935200524005a5000a3003,
   0xf9394d90349124881144d2049100693e635004d9396a1ad7200534021b5250a2003,
@@ -6613,8 +5470,6 @@ private def g128_2 : CertifiedGroup := ⟨[
   0x34401114b13a50000412118000027021,
   0x254f93661f2002a681224c1bc6e9915401565115a500025020], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g128_3 : CertifiedGroup := ⟨[
   0x6898a268ea5aa1a000b4b54370198404061d001d346c53a4b5436f113481a27609d6132585250808a4,
   0xc51d4f9b44e50750d2d5409c612210125080880,
@@ -6624,8 +5479,6 @@ private def g128_3 : CertifiedGroup := ⟨[
   0x3a4e98a268ea7e8062c12748007580759849dc06e1a2720187021085250a0286,
   0x3144d2c4fd3947507500187021000250a0280], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g128_4 : CertifiedGroup := ⟨[
   0x12a228d2709f20611a4b524401a4953e6d939701c3415095609474130b5050212a0,
   0x958946911403a189224e98a268ea72c05491134c50015256251a4453a62d3850d3e7608c70300b0240a1aa5,
@@ -6634,20 +5487,14 @@ private def g128_4 : CertifiedGroup := ⟨[
   0x9d9d5018b50d05520984020080250a1aa0,
   0xc5a06031675074b5366fd0c540980432021250a1284], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g128_5 : CertifiedGroup := ⟨[
   0x1369100d9894693e6452d4e9435608c6403015050a0287], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part128 : PLift (P 0x9f753b5b52d0e7ae7 13) :=
   ⟨verify_root (certifiedGroups_sound [g128_0, g128_1, g128_2, g128_3, g128_4, g128_5]) 0x9f753b5b52d0e7ae7 13
     0x12c0124011c011448d13010c7c404116100fc0247300f400ec48c626095100e400dc00d470c8a74d2278403300311231a402f002d002b1fb00a48043a26cd9009c0094008c86c0210d90ee025e401f001d001b0019219005c7058b26d3a0c4015001300111b330c00f1e100347c400b17924400900070005000316b48c00103186de9
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g129_0 : CertifiedGroup := ⟨[
   0x812440d0091a0412a0c962012a0c8ba58d7318cb3002c6190f4b99230000000503129ccb0cc,
   0x5cc00619d695834e000000503129c80088,
@@ -6657,8 +5504,6 @@ private def g129_0 : CertifiedGroup := ⟨[
   0xa11a48d3a5090350040602012d04002008,
   0x54b900b9a3495314e54272040602452800008ae1], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g129_1 : CertifiedGroup := ⟨[
   0x74cd35c82e40d0f402545d2e619316e542661265404060241650d80a2c9,
   0x174619d69504a8ea095003d2e6811b659b46e000010402929c8f001,
@@ -6669,8 +5514,6 @@ private def g129_1 : CertifiedGroup := ⟨[
   0xe9a543111689265200060001650dc29000,
   0xd198481364e92654000650014105025804], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g129_2 : CertifiedGroup := ⟨[
   0x1d1a6759149504a8723a88a0b9006d2e6950e4c596615237200000245282ccad4a1,
   0xf45d1d4c5964a90a50000002450024cad400,
@@ -6680,8 +5523,6 @@ private def g129_2 : CertifiedGroup := ⟨[
   0xb9b1659264d905c801e97362c2e400f4b9b16d1366991640d39509a058040653454d004af8a9,
   0x3098b74d7131ee941d62688981c34b007a0316392e45ca36990256000402415d25cae025], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g129_3 : CertifiedGroup := ⟨[
   0x18b269d30690040005d986c59d68da654000402014d25cae021,
   0x61316391d48d00613165d1d40284b98f41724080f400f4b9a06c5966a9a670000002454925caf0a0,
@@ -6689,15 +5530,11 @@ private def g129_3 : CertifiedGroup := ⟨[
   0x2e6593163100b98f4000b9a06c5966a93472000013650125caf000,
   0xd1a441d13416a68800a9b061d246613160d20560000536551050a70ac], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part129 : PLift (P 0x4065375fd2dcefeed 13) :=
   ⟨verify_root (certifiedGroups_sound [g129_0, g129_1, g129_2, g129_3]) 0x4065375fd2dcefeed 13
     0x3500330031002f18306a13149cb00b400ac60c5900a436402700252134a40230021001f21372d8258401d001b0019001711360d73124015001300111b3849cb4c98a0c400f000d000b000913330d8324400700050003000115360dcb62939
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g130_0 : CertifiedGroup := ⟨[
   0x2900d189491ae403461d0a4009401242534679ae6f5ba720024104018404e8ea7,
   0x3d2e40500490943d1e4b9b4700000104018400686a7,
@@ -6707,8 +5544,6 @@ private def g130_0 : CertifiedGroup := ⟨[
   0x413469d964b900b99148d0188b25c800191664d3164123509b9639257604161240a8404bdae3,
   0x1a4453a603144d3a4f18a491855000140200b8240b0423], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g130_1 : CertifiedGroup := ⟨[
   0x3c491054b90019256006495974b98b4c59650001002403020c90a66,
   0xe93c629114792e4e001400402044c30420,
@@ -6718,8 +5553,6 @@ private def g130_1 : CertifiedGroup := ⟨[
   0x18a14882041004131691276d1964b91752000012409864c10666,
   0xb91e60164191347531641a54d13954000612402064cb44c3], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g130_2 : CertifiedGroup := ⟨[
   0x349d2848074cda001b63d39709814792e603a4f18a445133404360040104c4e8687,
   0x91276016419255099d4e5906c50c5404170200b0284314c5,
@@ -6729,20 +5562,14 @@ private def g130_2 : CertifiedGroup := ⟨[
   0x18b4a8ea8480940114252567984a8824e9890191047925508964b9177204000240b064c306c7,
   0x3169da46592e700000024090404306c7], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g130_3 : CertifiedGroup := ⟨[
   0x62d3b48c104794225d2e52041002409064810646], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part130 : PLift (P 0xc771345b86ccfdee7 13) :=
   ⟨verify_root (certifiedGroups_sound [g130_0, g130_1, g130_2, g130_3]) 0xc771345b86ccfdee7 13
     0x2b002900271cb18c025091008c3640211d1007c26401d141006c0064005c0054004c00440251b003c4e400d0391cdc386c00b0d90024001c86c910014000c000478e1b505f3
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g131_0 : CertifiedGroup := ⟨[
   0x366bd424e50169127896a868010d80b5367093960d2f69996720c1241a45408400cad,
   0x740166293c70d2d500c1240200008400ca5,
@@ -6752,8 +5579,6 @@ private def g131_0 : CertifiedGroup := ⟨[
   0x167019e425204993c54011400404d4046a221,
   0x1d1162939401a1a8521e802425000d0d63d3d6893c681af5200720080050542a6ae], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g131_1 : CertifiedGroup := ⟨[
   0x1d0d689001d0d689204f1bd5000700000050502268e,
   0x94893c4f501a8521e809400d63d3d6893c701a05401360040050542a68e,
@@ -6763,8 +5588,6 @@ private def g131_1 : CertifiedGroup := ⟨[
   0x394d91a425344790152003650000844008222,
   0xb2028f2000543d9268d406e53654010650c0084046a0a3], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g131_2 : CertifiedGroup := ⟨[
   0x1d368c9210100c14063d1e4a98a50998520d1411e404410484a0,
   0x6dc26b906c912868006daa5099e4b9b4720c10516404490604a0,
@@ -6773,20 +5596,14 @@ private def g131_2 : CertifiedGroup := ⟨[
   0x248c272818403c4f5a26b54360426592a46caf5010f520d3651a40409448400,
   0x7ad6a86c3c40184d9396b5436bd406792654093651a44049060000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g131_3 : CertifiedGroup := ⟨[
   0x124991e4c13d401e4998079266b53663d395018346142560d264160404106a4ab], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part131 : PLift (P 0xd7651e45d4d4eaeaf 13) :=
   ⟨verify_root (certifiedGroups_sound [g131_0, g131_1, g131_2, g131_3]) 0xd7651e45d4d4eaeaf 13
     0x290027002500230021203007c74401d1e902c1b40c01b0019001716b86df10054004c86d32044011000f000d2035aa1b48400b0009000720386c590014000c000440e0322899
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g132_0 : CertifiedGroup := ⟨[
   0x26e032c912039404250001370186459a2699a05401040240cd404ee261,
   0x165010002e6e9854c5a3720104024088404ce260,
@@ -6796,8 +5613,6 @@ private def g132_0 : CertifiedGroup := ⟨[
   0xb9b1699a040722692a01a34a972002e68134699316a5b6740000534669400e70a2,
   0x725c98201734c800b9a64a9b06c5a0520000134641000e70a2], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g132_1 : CertifiedGroup := ⟨[
   0x3447929495364052e54001050422040065022,
   0x327cc724a803c8724ac00191e639256f9c0641364e542560552434260400be06a,
@@ -6808,14 +5623,10 @@ private def g132_1 : CertifiedGroup := ⟨[
   0x2030c81e402e4c5b4619105098c4e53654050252c280400b5262,
   0x3640234d9a54054060d424e5105605525384ad0001202a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part132 : PLift (P 0x55653c6ed404ffaeb 13) :=
   ⟨verify_root (certifiedGroups_sound [g132_0, g132_1]) 0x55653c6ed404ffaeb 13
-    0x74006c0064005c0054004c84c8306d030044464b3003c0034002c84c1b74400900072130040050003000118378c59 (by decide +kernel)⟩
+    0x74006c0064005c0054004c84c8306d030044464b3003c0034002c84c1b74400900072130040050003000118378c59⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g133_0 : CertifiedGroup := ⟨[
   0x954049900c93a409121e82545d0649900192545d27689316b9a96d9435609244342ed4480a261,
   0x69255012f4e536479040952608204d900bd366951e5018644139709a6560d26538469440122c0,
@@ -6823,22 +5634,16 @@ private def g133_0 : CertifiedGroup := ⟨[
   0x4a8ba4c804a8ba3c93380c2350101411a8081e402e4c5a04d1a663db670010053c4694080a0a2,
   0x46a0207900b931681346998f4e010012c0494080a022], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g133_1 : CertifiedGroup := ⟨[
   0x5d25605005d25602545d2e6c5b46e53650012252c2210080a0a2,
   0x1321e9ea8082645d005d266bd406d94372092051c4600080a0a2,
   0x8082f4d1394d94363d174792654092251c6e540808000,
   0x10190435020a0210100b93141934641a763d296f54356092412c2884001aae3], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part133 : PLift (P 0xd7653c6ed4581aaeb 13) :=
   ⟨verify_root (certifiedGroups_sound [g133_0, g133_1]) 0xd7653c6ed4581aaeb 13
-    0x44003c0034002c0024001c72e1320c0051d106c0030010004164c3 (by decide +kernel)⟩
+    0x44003c0034002c0024001c72e1320c0051d106c0030010004164c3⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g134_0 : CertifiedGroup := ⟨[
   0x4d384f10248d2d40ea469c21c800793c6450e48d386092d701a6560175422069650a6244,
   0x4698a013a7cc1d401d49dbe70186459176e10e5401454240cc61c84260,
@@ -6847,20 +5652,14 @@ private def g134_0 : CertifiedGroup := ⟨[
   0x6a40c7a0e10039136813c659a24e007100000521c8e200,
   0x13a7cdc2788234990089276f18f4f5865000710000dd01c0c040], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g134_1 : CertifiedGroup := ⟨[
   0xc2409125a81848122403a635003d176591d4f9236b5b172014402608d21c8e200,
   0x1d401d491be6092d501174e10e54014540607c60804224], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part134 : PLift (P 0x9754362fd65cae265 13) :=
   ⟨verify_root (certifiedGroups_sound [g134_0, g134_1]) 0x9754362fd65cae265 13 0x3c0034002c0024001c5ae03001474413000c4a54b00040061a
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g135_0 : CertifiedGroup := ⟨[
   0x3090272c1218803090272c12001a4e13d6092d70daf72083341a42105025044,
   0x12a349c2069384f5024b54370083140242105021004,
@@ -6869,22 +5668,16 @@ private def g135_0 : CertifiedGroup := ⟨[
   0x5e9b30c8823086200366bd8c402f4d98c49505a800d9af6319a6619d72000041a429650b7440,
   0x950c4a9104611d50000040242121093440], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g135_1 : CertifiedGroup := ⟨[
   0x810d40c2348ea0610079a06bdc06292d52010012a009650a6440,
   0x798c40184691e6392350d2d6090a540800132428450a5404,
   0x46a036c9ca268ea0203268ea04523501008d40645134f1b86292d74013752a028240b6400,
   0xbd4064113495364753952010652a020240b4400], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part135 : PLift (P 0xd7753a469650b76c4 13) :=
   ⟨verify_root (certifiedGroups_sound [g135_0, g135_1]) 0xd7753a469650b76c4 13
-    0x4c004486c00f000d000b000920384dcb001c7840051e9000c000480cf212533 (by decide +kernel)⟩
+    0x4c004486c00f000d000b000920384dcb001c7840051e9000c000480cf212533⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g136_0 : CertifiedGroup := ⟨[
   0x689320694a8696a014a5a9a34081a091204003481244d1a94b5436f18a4f5b1580c7053265d050804ac,
   0xf98540500c5a340d184a58528c204507403161d0348122615ad74004002626d450a02aa,
@@ -6893,8 +5686,6 @@ private def g136_0 : CertifiedGroup := ⟨[
   0xf90a4150e44d2440054f9a34293141f21480a40314293e691b46f5a972006012025c400a46ae,
   0x5201d01489246d1bd50002010005c400046ae], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g136_1 : CertifiedGroup := ⟨[
   0xf98540500c5a340d184a58e52004012024c4502422a,
   0xc5244f10340c2349120611a401846925689a66b98e540010024074450a468e,
@@ -6904,8 +5695,6 @@ private def g136_1 : CertifiedGroup := ⟨[
   0xd900d91049daf6e543500c0240a29800010464,
   0x234c1426298344139520c4241a49c00010428], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g136_2 : CertifiedGroup := ⟨[
   0x1124893b01124893b1e9eb00d2240034892d69993459294bd4374082001a6d4004984ec,
   0x3e44127675006912001a4496b4cc03489000d224b5a66813c6f58f5200704020d52149844c,
@@ -6916,8 +5705,6 @@ private def g136_2 : CertifiedGroup := ⟨[
   0x391a4c139400c4393069d1040276c1009d80891a4b5af50dbd6e1a4720c2301a4b504015420,
   0x39434b5a24913850080101a41d00005420], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g136_3 : CertifiedGroup := ⟨[
   0x39434b5914910039434d9a540721496a08d0e402343936695c2645b9720c0341a4bc00035420,
   0x274a90c44d24421a10d2440426a90c4e5906611d740c334024b521091400,
@@ -6927,8 +5714,6 @@ private def g136_3 : CertifiedGroup := ⟨[
   0x153e6b50a4a50e459385200410022400043446c,
   0xf99640064f9964950e4e19045d2954007340026001c1c46c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g136_4 : CertifiedGroup := ⟨[
   0x1849910401846980611a67926701834950e45d3956012202406065cbc46a,
   0x709eb1496a868084d2a188084c620d93940224f58f50dad6bda6700c2341a4740000d420,
@@ -6937,8 +5722,6 @@ private def g136_4 : CertifiedGroup := ⟨[
   0x1e4d900151d4292470d8e4b539520c0340a03060005626,
   0x129ea309527080a4991850d0848622292a6c825402540d426312a661266e59e740c634004744102960e], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g136_5 : CertifiedGroup := ⟨[
   0x1e5018649903c805c98b68c1e402e4c5b46193e6d98c50014053c4406000506a,
   0x7900b9316d1a64a9034e014013c4406000002a,
@@ -6949,8 +5732,6 @@ private def g136_5 : CertifiedGroup := ⟨[
   0xf9174952744103c9322281e401d441276f997495af72004002e0e1608b024a,
   0xf24c88a07900751049dbe65d257000400020e1608b024a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g136_6 : CertifiedGroup := ⟨[
   0x1d40d00759749527612a4e81d40d007597495276bdb472010012e0e12088424a,
   0x1f2149223a80a401d4293e691af501a95201401282546002460e,
@@ -6959,8 +5740,6 @@ private def g136_6 : CertifiedGroup := ⟨[
   0x4e91208900451d489a66958099834450a2e00000000f46003064e,
   0x12b1293b0112008b3c9334ac114991e428aa7000400006f44003064e], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g136_7 : CertifiedGroup := ⟨[
   0x16a149f348d4a089004522699844932002d4293e691a96bdc072014013a6d40003444c,
   0x1220688202911409a009b4ed2307926418af70000002c0d0400b064e,
@@ -6970,23 +5749,17 @@ private def g136_7 : CertifiedGroup := ⟨[
   0x2522401a148f24cd6b0251e499062c00000020d44001064e,
   0x3e44127408200d22491276813c6e00504000d50081044c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g136_8 : CertifiedGroup := ⟨[
   0x410069124893b0750349101291200ea44c124cd6b0752240926418af6e000002e0d46001064e,
   0x224b59d40d244c00000020942001060a,
   0x89002910509a66003ad124893b00834c8f10291e49910508c07005000240d46001064e], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part136 : PLift (P 0xd7753e6fd65cbf6ee 14) :=
   ⟨verify_root (certifiedGroups_sound [g136_0, g136_1, g136_2, g136_3, g136_4, g136_5, g136_6, g136_7, g136_8]) 0xd7753e6fd65cbf6ee
     14
     0x1cc01c401bc68e1a52c7a2e806d006b00690bb5ed4a688067006500631a354c061005f005d005b17b80c059189015c5a4bb70c055005300511a372db118c04f004d2031ca1a0a404b00490047004512b20cbb72a112cc0430041003f003d003b0eb06cc380cba3440390037003500330031002f1333ccbb80e1b46402d002b0029002700251b1008c464c302e03068390084007c007452e1b006c0064005c0054004c7acc31eceb80c690044003c0034002c002478d6b86c00715170c005000321b1c9b100041a5d1
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root68 : P (rootMask 68) 14 := by
   change P 0xdf753fffdfdeffeef 14
   exact (P_step' 0xdf753fffdfdeffeef 43 13 part125.down (P_step' 0xdf753f7fdfdeffeef 31 13 part126.down (P_step' 0xdf753f7fd7deffeef
@@ -6995,8 +5768,6 @@ lemma root68 : P (rootMask 68) 14 := by
     part132.down (P_step' 0xd7753e6fd65cffeef 18 13 part133.down (P_step' 0xd7753e6fd65cbfeef 11 13 part134.down (P_step'
     0xd7753e6fd65cbf6ef 0 13 part135.down part136.down)))))))))))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g137_0 : CertifiedGroup := ⟨[
   0x25002d136552b501a84e050400490000684a82,
   0x3d1649d01e8b203d16441426c5a94e04040203800045ca02,
@@ -7005,8 +5776,6 @@ private def g137_0 : CertifiedGroup := ⟨[
   0x7262c9a7483a4492e4001e9732cd3a62c13455284e91122d9b500404026180086eea80,
   0xd4412746d29405a1a8aa508050a130e800412969d8d44d9b6adbe5204c0002b80886fa882], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g137_1 : CertifiedGroup := ⟨[
   0x5a2a9d22680b4a5002d296e93d6f13e635245204f40002118068ec80,
   0x2449d00910b49dbf63d2e4e04900040900809cc00,
@@ -7016,8 +5785,6 @@ private def g137_1 : CertifiedGroup := ⟨[
   0x104492e4f502093a2c92200244f58f441276b9bc700434004090884dec00,
   0x2449d00910b49dbf63d2e4e049000409008098c00], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g137_2 : CertifiedGroup := ⟨[
   0xb9ba69102a93a00824e87a5cd227ade30490f4b91f401f61d3a4fdc23004b4004090882d8c80,
   0x208927a800913d63d1049dbc6e0434000090884d8c00,
@@ -7027,8 +5794,6 @@ private def g137_2 : CertifiedGroup := ⟨[
   0x3c40125099f4f59043d3350043408009088458c02,
   0x249d2509ea0412743d01494202900292863d96691bc6052c5204340013908847ce02], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g137_3 : CertifiedGroup := ⟨[
   0x5a2a89a6a8084c002d13655b04d5c066d325205c0a5280108680b82,
   0x18280805a9f374a23101304c90609aa0b500b53e711ba61d8a6e1144a5300100600780,
@@ -7038,8 +5803,6 @@ private def g137_3 : CertifiedGroup := ⟨[
   0xe9134810d41ba0dd1f4b10e4e9356cdc2521404ac11118048e080,
   0x5a1a8922a9420d5124dd0b40722683a000f4dd9662d276cdbb70140ca80180006cea80], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g137_4 : CertifiedGroup := ⟨[
   0x1aa249ba16813439003d164dd8b49db36e0400a80180006cca80,
   0xa13a40284d5b24dd8942d2c501004ac11800020ea80,
@@ -7049,8 +5812,6 @@ private def g137_4 : CertifiedGroup := ⟨[
   0xa10d44d2b4029600b435954a13d6913c700438000b1000286e82,
   0xad4261d0d47d284f53e520470200b1080282c82], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g137_5 : CertifiedGroup := ⟨[
   0x7a007226c834ea2203d1049d01a87a03d003913641a7711a04c1a45210408d03910809ee02,
   0x32400f4ddb24c1336411b5000408d03010809e002,
@@ -7060,8 +5821,6 @@ private def g137_5 : CertifiedGroup := ⟨[
   0x5a749aa668722a80b455334d50169922a80b4550041296f94469dc06352b7211442d1b8100216980,
   0x284f9b241d0d4ad405001402d0b0100016180], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g137_6 : CertifiedGroup := ⟨[
   0x669ba6a810400d441c468127501ab501144a808810001ab02,
   0x669ba1e9920350f4c105683743d304cdb2701a75011408d18810000a182,
@@ -7070,8 +5829,6 @@ private def g137_6 : CertifiedGroup := ⟨[
   0x14a569aa03d104c1325018569f288a020b13e41d003d3e60304d537701b26a181701144ad1b000001a182,
   0x6a0e801686b2a9430cd0b4dd0005a1acab509ab0dd0f4cd42440b06e0440a909800021aa82], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g137_7 : CertifiedGroup := ⟨[
   0x334033509b56ad374c0400a808800001aa02,
   0x66caa6a98202544400b42515511a04c1a7501bc541154ad128180210a82,
@@ -7082,21 +5839,15 @@ private def g137_7 : CertifiedGroup := ⟨[
   0x24602d4f5bc4f980f13d6492b41fa7681f403c4f5ab6b5a84d5b27000fc2e2990880c0000,
   0x91274f13d4c53e4e00780a209088040000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g137_8 : CertifiedGroup := ⟨[
   0x24401f491bf63d274c9335000b42c019088448000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part137 : PLift (P 0x15fcef7b918a6fefb2 13) :=
   ⟨verify_root (certifiedGroups_sound [g137_0, g137_1, g137_2, g137_3, g137_4, g137_5, g137_6, g137_7, g137_8]) 0x15fcef7b918a6fefb2
     13
     0x1bc01b401ac2ac0690b11ac06717101946c4063089108061005f005d19380805b00590057143015420405314978deb24c051004f1e3368990134012c7ade2488510124011c011478e032c40430041003f003d2237ce035a403b00390037003510336c03305160df900c400bc00b400ac02d2378c0291d950889009c0094008c00841ec01f089589836ed710074006c00642c563005c0054004c004484400f0b158d8300345a62362400b00090007000500031710004224db7ce236c42b
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g138_0 : CertifiedGroup := ⟨[
   0x12a2e93a5298b24800951749d294c594449b47200041203a08ed68800,
   0x4a93a528274a500a50f4b5af6ed9d52000812a2a0a4568800,
@@ -7108,8 +5859,6 @@ private def g138_0 : CertifiedGroup := ⟨[
   0x5c9d20551b4e90288aa009a2ccda4ec6a62ccb0016635274c59d3000040261a02e7ea000,
   0x2d6350002d6759365580b596475172e00000021a02ceea000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g138_1 : CertifiedGroup := ⟨[
   0x3e6953840284f18091284fdaa4ddba7200d59005300ec00800,
   0x4e98a329a20dd3349d0f4652a4fd925200d49a05a002448800,
@@ -7121,8 +5870,6 @@ private def g138_1 : CertifiedGroup := ⟨[
   0x1f4b100592a6b13349d316e00001e348484500800,
   0x6693a013b002a69d336fdb27000c00c868484520800], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g138_2 : CertifiedGroup := ⟨[
   0xa9324ed3f63d144cd275200a80c96a484108800,
   0x2b4b5994a13c603f6ed054805696b5e9e332943002d6bd9d4e0b270009d04bd342a000800,
@@ -7133,8 +5880,6 @@ private def g138_2 : CertifiedGroup := ⟨[
   0x3f6492a4c9285000a804951480040000,
   0x268b3369527e82d455354510268da2a82b40144552b6b5be6bda87000c028ad80887c8000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g138_3 : CertifiedGroup := ⟨[
   0x2d455007da74cd3f6e00c028288080688000,
   0x2a649274fd33500080288c8088540800,
@@ -7146,8 +5891,6 @@ private def g138_3 : CertifiedGroup := ⟨[
   0x1626299a7ec344bc955000c01e9e0400200800,
   0x8900a9924b13f65533520081081e04883c0800], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g138_4 : CertifiedGroup := ⟨[
   0xa5124ad3a402b4c980a5314e9a44b5be6f5145200e42e2b9000348000,
   0x1227ad522a8004d2b66d87a8aa05500553d691aa6a1af6e002402af90086c8000,
@@ -7158,8 +5901,6 @@ private def g138_4 : CertifiedGroup := ⟨[
   0x75274c50288fa3a81447d1d4c9356cdbd455245400743e0490a0780800,
   0xaa569d30fd3a41fa015a5ed3b28c274fd2e458a5689345400cc10eaa40ef20000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g138_5 : CertifiedGroup := ⟨[
   0xada549d37415a7c804ed5a002765daa4dda56c9af5400c0a4aea40ef20000,
   0x354553a4890348aa002965db44f9af4e1a45400d5348a1406f20000,
@@ -7168,15 +5909,11 @@ private def g138_5 : CertifiedGroup := ⟨[
   0x489e300256fd914e9a25000950090b40e120000,
   0x913c659274b93452001510c0b00ad00000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part138 : PLift (P 0xfdfeffb4aefebb00 13) :=
   ⟨verify_root (certifiedGroups_sound [g138_0, g138_1, g138_2, g138_3, g138_4, g138_5]) 0xfdfeffb4aefebb00 13
     0x184017c01746ed53016c564059169015c7640551b1014c0144013c0134012c012468d1378c0470f932c6b0114010c01043ad3b4a403f003d003b13b66db900e400dc00d400cc32c6b64dd900c400bc00b46acab288d100ac00a4009c6ac9a2ac890094008c0084007c70d233acb90074006c0064005c7ad23005436401308958d710044003c00342e5a3002c0024001c52c0050d11ac0030b900045c5f36c443
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g139_0 : CertifiedGroup := ⟨[
   0x1a74a1236942688074c621c92a8480b43925400b4a1a046d3a625224fdc47614c41001250ec05b2a,
   0x329a310a120611a40da4084a8880111a060d34689bf6e9125614c41000058f548b2a,
@@ -7185,8 +5922,6 @@ private def g139_0 : CertifiedGroup := ⟨[
   0xda069a20f9124034603466d3e711a57010401000218b145128,
   0x24902449a20591b4d12240124d180310e459be65d25711a75210441000a58bd4d020], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g139_1 : CertifiedGroup := ⟨[
   0x2d1262522711184e9255414041000248194db28,
   0x2d154691d40ea0e81d4010475a969d8e495802d0d6552d469282e04000023a024256a82,
@@ -7196,8 +5931,6 @@ private def g139_1 : CertifiedGroup := ⟨[
   0x3b41d00a5104ad3b7098d4211252040c022b800025a382,
   0x174392562d1d405a2a9d20a13a400d4a13a4558b6b59a7110554140c0221a024b4eaa0], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g139_2 : CertifiedGroup := ⟨[
   0xd4492b41d004d1663501a801a89b56d4a5ed3b0fd3a41d134a1112e0084028b80004eb082,
   0x124a1af4052b4c008400898000061002,
@@ -7207,8 +5940,6 @@ private def g139_2 : CertifiedGroup := ⟨[
   0x12401d431256ad984bd345000081288212184b102,
   0x3a80308eb56d2a0351b4810268da00c23ac624ad5b0750c4612545caf6e000000882129ccf022], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g139_3 : CertifiedGroup := ⟨[
   0x4087a03513401743125675966c000000002129ccb000,
   0x1b401246d2b695af4e000000882028cca022,
@@ -7220,8 +5951,6 @@ private def g139_3 : CertifiedGroup := ⟨[
   0x2a308ea001d61518501a970018000820025500b2a,
   0x4918495274a58140d2f52008000a2a02546920a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g139_4 : CertifiedGroup := ⟨[
   0xa12d61d1546900750c495a7406a2480035286b59a61d156ad2f6613456008c10aba12524b38a,
   0x2d6812860d0d400d6b518400b4359646d2049d296154074018010a3812d442a2a,
@@ -7230,8 +5959,6 @@ private def g139_4 : CertifiedGroup := ⟨[
   0x923081b40184b5a8681854c00000021a10d064020,
   0x308eb4a81346d00611d631256bda74e000000a0a1290c7022], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g139_5 : CertifiedGroup := ⟨[
   0x94491546101406a0e8aa5080940518400d46187455286b5a07000000023210d2e328a,
   0x16b22800a19b481b460d135200001021a1280a7a28,
@@ -7240,22 +5967,16 @@ private def g139_5 : CertifiedGroup := ⟨[
   0x1d4b5b440ea2c92a00176b51d459b4711a954100410222028dcf1a0,
   0xad01400d4a1074adad6211a4bd3454000c10ab202484b182], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g139_6 : CertifiedGroup := ⟨[
   0x691d61d2b64525414a5a82544500750c4452d669874ad80a5164b58145caf72000000ab202ccef0a2,
   0x4d1b44500451a4b5a861d2b500000002b200c0e3082,
   0x14a5a800451a4b5a861d2b60164b58145caf52000000ab202ccea0a2], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part139 : PLift (P 0x15cc12eba5affffbaa 13) :=
   ⟨verify_root (certifiedGroups_sound [g139_0, g139_1, g139_2, g139_3, g139_4, g139_5, g139_6]) 0x15cc12eba5affffbaa 13
     0x570055005320388c0510a1013c62404d004b01b0a80490047004500430041003f17b0ecab80d5b00f41e62300ec2840390037003512b76cb900cc00c400bc00b40ad3b88dfa6251300ac00a4009c80e2300942841a52a122040230021001f001d001b01b36d1340da23240190017001500130011000f15b80e230adf33e400d000b0009000700050834ed8b52c003141000422571
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g140_0 : CertifiedGroup := ⟨[
   0x2ec733a82a888194513a403845d1d6510a4a5884f53e7410e500020023b0eda0,
   0xe93c44d444222409e2003c511a063d3d63580f518511b8475172e103500000123d8b100,
@@ -7265,8 +5986,6 @@ private def g140_0 : CertifiedGroup := ⟨[
   0x17475164e14440ba3a8b2708194f100e117475944f5886d1a952103510020022d8f1a0,
   0x393f62d24475274e00a50000b020046880], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g140_1 : CertifiedGroup := ⟨[
   0x5d0f4f51047505c9fa05d005d386413d6752469d85c922002561d426fdba3004a50040b02085ec80,
   0x41274910f40125098f441174b9bd5004250040b02085ac00,
@@ -7275,8 +5994,6 @@ private def g140_1 : CertifiedGroup := ⟨[
   0x91274024489276fd80913d6f1044922051004d1b709bf6e9876e04b4000094085d8480,
   0x2449d16412244822491144e9bf6c049400009408510400], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g140_2 : CertifiedGroup := ⟨[
   0x9284ca27a88201eb7882440036e137edd30ec2449d3c4410f4b9163004b4004090087d8480,
   0xf10049426513d6b90f42110520434004090085db500,
@@ -7285,8 +6002,6 @@ private def g140_2 : CertifiedGroup := ⟨[
   0x1c27a9a20310e44d38400c43913491386f1c4701031100030281c5120,
   0x4493a0892745d2e6f5244e00240040b420811480], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g140_3 : CertifiedGroup := ⟨[
   0x812e60204b98a5098f402e4313a48185c80f400f4b9a0691a7489bf7004a40040b52085b480,
   0x494263d3d4212e45d105204250040b02085b500,
@@ -7296,8 +6011,6 @@ private def g140_3 : CertifiedGroup := ⟨[
   0xb90e4593f40204b98f41721c80f400f4b9a06fd96691a25000b100503529c8e000,
   0xe100b90e4e1bc691964e003100403028c8e000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g140_4 : CertifiedGroup := ⟨[
   0x2e8c33a93a00174619d69d224fd8c50048500408429c91080,
   0x309fb1a83a4081644d0c41721e80d400f4b9986fda0600f4fd984b917289277000b500408521c9b480,
@@ -7307,23 +6020,17 @@ private def g140_4 : CertifiedGroup := ⟨[
   0x3d46100f5184b9a0600409731e838400f4b9a04f196691a77004310040b129c8b400,
   0xf5a04913c6e003100403109083000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g140_5 : CertifiedGroup := ⟨[
   0x5c9e34893a70cb200b22ecea002e4f196431244e1a76d1905404351040b028c9d4a0,
   0xe12e4f5bc40ba1e8b23a82e4f10f4038402e4e1bc6919669d907004350040b428cda400,
   0x109ba635134e04040000b4280c2400,
   0x1fa2c80091164fd976b9a75000b50040b028cc8000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part140 : PLift (P 0x14f51976b5abfdfda8 13) :=
   ⟨verify_root (certifiedGroups_sound [g140_0, g140_1, g140_2, g140_3, g140_4, g140_5]) 0x14f51976b5abfdfda8 13
     0x124011c011452c1b0a80430041003f08300f400ec784039003712300d44a55360c1b00cc00c460d3a0a85900bc00b400ac4ed732462300a4009c0094704c206953688a1008c0084007c66d130e93a2a401d001b0019001706b0690354da232401500130011000f000d0a9309830ad9b3e400b000900070005000314b68c1b44c0010f948969
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g141_0 : CertifiedGroup := ⟨[
   0x709ea0292201c2489eb0012495bf62d3369d80490f4f580490f4f5904cdc22e04a10800b00405ce02,
   0x12509814f51a4c04a000001004040e02,
@@ -7332,8 +6039,6 @@ private def g141_0 : CertifiedGroup := ⟨[
   0x412745d3841d2508d20291a401049d974e1a46f5814b1055404250013b00485ce22,
   0x3a45100592463d274898249d2509ea0e92848901e8b2003a4f5a8689a46f1817004b408019408579402], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g141_1 : CertifiedGroup := ⟨[
   0x3c4910a4a107a8520092289eb84c3c4012509944f5904cd8f7004b408019008578402,
   0x124e9284213d40824e87a0292840274410843d96691bc6b10154043400139008579702,
@@ -7343,8 +6048,6 @@ private def g141_1 : CertifiedGroup := ⟨[
   0xb24a80a4450041276593c691386e04150000b00cc30600,
   0x3a4a11a40384e99a429246f5345004251001b004858400], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g141_2 : CertifiedGroup := ⟨[
   0x21302d244453f61ea3081a0910061246fd8b42522681855204b00014150d060e2a,
   0x12509834053d4692a5004a00014140404040a,
@@ -7354,8 +6057,6 @@ private def g141_2 : CertifiedGroup := ⟨[
   0x2243d274f183449055004140000a400458828,
   0x3d2a65920489274c13c5200140116a50044d020], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g141_3 : CertifiedGroup := ⟨[
   0x12495bf65d184c100e1244f597403d46100613f63d20691b069d33689055600b50912b505c4c320,
   0x89274a9304f500893a6f50541124e8b2089274590c4a9b06e1a45200250106950045d520,
@@ -7364,8 +6065,6 @@ private def g141_3 : CertifiedGroup := ⟨[
   0x2549d3864129415175004810006b400818420,
   0x112489c20e100494263d3d6a9974c1185204250104340194d520], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g141_4 : CertifiedGroup := ⟨[
   0x4e9527a807ac0c4391649d3c69138605305400b50104b004d4d022,
   0x5900612765d224e18c4e04050000840dc71000,
@@ -7375,15 +6074,11 @@ private def g141_4 : CertifiedGroup := ⟨[
   0x204a18f4613d4c002400010105818000,
   0x4e80749e3229227086301d3369e250400e9bc6913d2e00350001b00cc69000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part141 : PLift (P 0x14f59917b58fd7df2a 13) :=
   ⟨verify_root (certifiedGroups_sound [g141_0, g141_1, g141_2, g141_3, g141_4]) 0x14f59917b58fd7df2a 13
     0x10400fc00f400ec44d2300e436403712906c0a54803500330031002f002d18330c02b1e166c1b00a41640270025002318366cd900840a87260889007c0074006c60dd3505bb0064005c0054004c36401114168e23029627c400f000d000b01a40d526ecc90024001c0014000c00042ed820ad636ecf9
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g142_0 : CertifiedGroup := ⟨[
   0x19280d820c100b1306e992509b54e050425181001048700,
   0xc135416a016a7ce2374c0249836a805696b04900ad2d6f9c46e9c26e154425381001240500,
@@ -7394,8 +6089,6 @@ private def g142_0 : CertifiedGroup := ⟨[
   0x5a48dba075002d15475a5639356e0400a0003020a4ce80,
   0xf45d1d40124dd17495bb62d3250000884103021a4e880], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g142_1 : CertifiedGroup := ⟨[
   0xed4261d354351d4c91a52040c24001024a0ac80,
   0x244e1984dd0055244e18740501684a708aa01d00293760538491b06619a720401893a1005242f82,
@@ -7405,8 +6098,6 @@ private def g142_1 : CertifiedGroup := ⟨[
   0xb4758e4552b40ea0e8002d1d65538691bd5119a521429200a1024a0ea82,
   0x2d15400b455a7511a44753d50142828009024258880], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g142_2 : CertifiedGroup := ⟨[
   0x490f45d1a419a6a833441174dd8e4953b701028a800202485c082,
   0x413d4913840124953b61c2489e900924a9db0e1244f4904cdb76e10298800302005ca02,
@@ -7416,23 +6107,17 @@ private def g142_2 : CertifiedGroup := ⟨[
   0x1684a2a95a7680168eb2a95a07507405a3a817400b45d9d6e1a46f5ad70042900283020a4ee82,
   0x15a4a9da00254edab41d9d6e00290008302084e082], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g142_3 : CertifiedGroup := ⟨[
   0xba7ccd20282744117405a2a817401045da76f99d6e1246f532540461ac00b024a58c82,
   0x12509b34412c402b5098d4212508244012509a86b1814f987700440a839900025a482,
   0xcd374492b4d5424e0440a8281000042402,
   0x424d5074353344932500400ac21800024a080], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part142 : PLift (P 0x15edad3bb027b5efa2 13) :=
   ⟨verify_root (certifiedGroups_sound [g142_0, g142_1, g142_2, g142_3]) 0x15edad3bb027b5efa2 13
     0x330031002f1937ac4200b400ac00a434c0270025002300210bb4ec01f21100741a583006c5a401905130e03005c0054004c6adeb744011000f000d000b0c334d837e400900070005000303b00046e40b7acd25042b
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g143_0 : CertifiedGroup := ⟨[
   0x1b509bf44d074d528500490a0011008680482,
   0x9284ca27a88201eb7882440036e137edab0ec2449d3c4410f4dd163004b0a00090087d8480,
@@ -7443,8 +6128,6 @@ private def g143_0 : CertifiedGroup := ⟨[
   0xad354ddb24211b4e0040a42c0108400188,
   0x4d034013455a2491a04a935520400b0241508280788], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g143_1 : CertifiedGroup := ⟨[
   0x2b4122549427ac154913d40923681540154f5a46a9a76d1a0500020b02f9108649000,
   0x6d00912d4f5a86e002000299008649000,
@@ -7454,8 +6137,6 @@ private def g143_1 : CertifiedGroup := ⟨[
   0x16a5682b402b4b5bd6f180f13d65507a800913d6f1956a9b26e0438042c14083c0408,
   0x14401346dc260d2a4c0400002414083c0408], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g143_2 : CertifiedGroup := ⟨[
   0x3c4ad00ad426512d4f5ba4e043400a810083c0400,
   0x1346d3b4fd954892a5000b8040c14083c0008,
@@ -7465,15 +6146,11 @@ private def g143_2 : CertifiedGroup := ⟨[
   0x42402449d3c641346022459244f18369da56800ad1b4f1a7641b76a581520418b02e9408590482,
   0x14a6e8374a52b46d224f1b5500410a00e1408180480], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part143 : PLift (P 0x4fcbcbf95087fb78a 13) :=
   ⟨verify_root (certifiedGroups_sound [g143_0, g143_1, g143_2]) 0x4fcbcbf95087fb78a 13
     0x2b002917b009c7e41a0094008c0084007c0074006c5edab50c0190810ec0170b11ac430054004c004444de35e80a12400f000d000b1e30297b508890024001c0014000c66c00108910d9354961
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g144_0 : CertifiedGroup := ⟨[
   0x6ea132499a0cd1045d0f4dd00dd0a4d500553561d1d4cdb8691bd7204a1a801b024a58482,
   0x1a4953740538500081a000b004a00002,
@@ -7484,8 +6161,6 @@ private def g144_0 : CertifiedGroup := ⟨[
   0x2a952005a6ec2a609ab0c1014d500e89a01d004d854f9c4655bc7210d0b1040004280fa2,
   0x446a93f44d075010c0b10400000801a2], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g144_1 : CertifiedGroup := ⟨[
   0x1f388800f9c461d426051a521450b1040004200ba2,
   0xdd0128134213e6913c615115404d0810410080a0f22,
@@ -7496,8 +6171,6 @@ private def g144_1 : CertifiedGroup := ⟨[
   0x25154f13e4e005001000004200e82,
   0x3a61d3c6054450101400008024a10782], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g144_2 : CertifiedGroup := ⟨[
   0x128aa748d2488034cea00034ceb84d2b7ec1341d15491384e93c3004950000302ce80682,
   0xf196491384e001100003028c80082,
@@ -7508,15 +6181,11 @@ private def g144_2 : CertifiedGroup := ⟨[
   0x5925402761d0001669d93675a44e1855404110000b02ceb0ca2,
   0x7e83a02d13495002d136f1244e1956150e4c1115604d10104300c2a5ea2], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part144 : PLift (P 0x14f5bd05b02cffdfa2 13) :=
   ⟨verify_root (certifiedGroups_sound [g144_0, g144_1, g144_2]) 0x14f5bd05b02cffdfa2 13
     0x2f002d002b002900270d1489c300948442a1c98364c023002108b54862889a1007c0074006c64c2b489c27a4019001700150db4ac91004c0044003c003448c8b74d41002c0024001c6ec2a64c790014000c000410d93548a1
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g145_0 : CertifiedGroup := ⟨[
   0xf5184753849144401849d8e49138412a7087200924a9db0e1244f49849d894ddb07210298922b02546c200,
   0x384390045384912d669895000290020b02446c200,
@@ -7525,8 +6194,6 @@ private def g145_0 : CertifiedGroup := ⟨[
   0x2a43d3d66130501905001a00106000151d120,
   0x1a50983461375010208a24e9a200d284c1a30832421002518489a7651376a9af72154095868405110328], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g145_1 : CertifiedGroup := ⟨[
   0x5296b068c27a852025224b50129120b500292d6f9a96598c491387204610026b405439608,
   0x22402249daa60d384913d5004610026b404018408,
@@ -7536,23 +6203,17 @@ private def g145_1 : CertifiedGroup := ⟨[
   0x184698349501291209d0041276c996691386e04090400b405430608,
   0x3d403d4913869d9040d185004290000b401419608], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g145_2 : CertifiedGroup := ⟨[
   0x184a58061296312f625224e1245204210082140542d628,
   0x84c1a549ba0c90a402249d834a9376e1244f5af54046984a6b404018408,
   0x276310e4c185487a68818469009d809d8c4a9b0711a47210081124b00552d120,
   0x2a6c1985119a5010001124000552d120], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part145 : PLift (P 0x15e99da6b42557df2a 13) :=
   ⟨verify_root (certifiedGroups_sound [g145_0, g145_1, g145_2]) 0x15e99da6b42557df2a 13
     0x21001f11306801d001b00190017001515360dbb004c004488df180c00f000d2235e9a1002c7a87a2440b0024001c4ec1a6e9990014000c000444e030a859
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g146_0 : CertifiedGroup := ⟨[
   0x29605274e12b40154692d61d24415a848d209129402b509874692d6758d6213d740421002bb02425b782,
   0x124950035284b59a5098841d2b5204000029a02425b382,
@@ -7560,8 +6221,6 @@ private def g146_0 : CertifiedGroup := ⟨[
   0x1fa6682b403f6cdb76ed05483a348334fd2a40294ad014bdb76d53b7098c54048cb88e8424051082,
   0x12509874e90d4012509ba4d5076912089244313a4d5b76cdaa52040cb825940004b480], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g146_1 : CertifiedGroup := ⟨[
   0x49426a9284028509924112488244012509a86a98f6d181500400b02f940005a482,
   0x49426a907435354e0400a00e1400042480,
@@ -7572,14 +6231,10 @@ private def g146_1 : CertifiedGroup := ⟨[
   0xd54261d014492b500400a00c8024250082,
   0xd5009535509924edaa520408a004b02024a480], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part146 : PLift (P 0x4edbcafb52525b78a 13) :=
   ⟨verify_root (certifiedGroups_sound [g146_0, g146_1]) 0x4edbcafb52525b78a 13
-    0x19001700151eb5ec0130011000f000d000b17b7ac0091f940c00712900147041b30c00300011a35e9f1 (by decide +kernel)⟩
+    0x19001700151eb5ec0130011000f000d000b17b7ac0091f940c00712900147041b30c00300011a35e9f1⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g147_0 : CertifiedGroup := ⟨[
   0x2a4c10f44920401d4e18749100351248180753861d244a9af71198521011898e112104a0a2,
   0x1526087a03d00a52b6bd8d511bc46d20521018898e210900a0a2,
@@ -7589,22 +6244,16 @@ private def g147_0 : CertifiedGroup := ⟨[
   0x3692a028134f1004d3c6913861d446e101980003129480082,
   0x164c19b4f11348133501018090a1129480080], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g147_1 : CertifiedGroup := ⟨[
   0xea7692a5683a268078c6a009a188da4a9db0493c4f4ab41daf720039008830284cf0a2,
   0x1521e9eb30982006a1e9ea30c1841d00350f4f5186a9b0711a05210208986012148f0a2,
   0xf58d4bd9d5000200080002048f0a2,
   0x493d6f1a7403d6351d400f403841d3d691bc69daa60d2f560471008eb0284ca48a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part147 : PLift (P 0x15799d8eb1294cf5aa 13) :=
   ⟨verify_root (certifiedGroups_sound [g147_0, g147_1]) 0x15799d8eb1294cf5aa 13
-    0x54004c004406c00f000d000b0009000719b1cc6300141e400309100047a41b4ee03 (by decide +kernel)⟩
+    0x54004c004406c00f000d000b0009000719b1cc6300141e400309100047a41b4ee03⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g148_0 : CertifiedGroup := ⟨[
   0x16b016b1aa1350c0b49d294f101694a7880035a94f1a44b5bd7118556143804a3902c442e22,
   0x3c6910a4b5bd6352f54043000a3902c442402,
@@ -7614,20 +6263,14 @@ private def g148_0 : CertifiedGroup := ⟨[
   0x3c4012509984f583481285004300001950d440c08,
   0x2d0d6f120489244f54452143800001521402e0a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g148_1 : CertifiedGroup := ⟨[
   0x3d40d22511244350109bd41ea00244f5bc68983481b7405287414388401952d44260a,
   0xb53240066cb300336598b4c9bb6150d5604088c25942c442c28], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part148 : PLift (P 0x15f89da7952d442f2a 13) :=
   ⟨verify_root (certifiedGroups_sound [g148_0, g148_1]) 0x15f89da7952d442f2a 13
-    0x44003c0034002c00246ec0070e960c2b80c0051a1000c000480df1 (by decide +kernel)⟩
+    0x44003c0034002c00246ec0070e960c2b80c0051a1000c000480df1⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g149_0 : CertifiedGroup := ⟨[
   0x80e230292a02d054254049d32403a1a807400d61540711a84f19574151c1483a000202ba2,
   0xe86a01d003585501c46552852150414810000202ba2,
@@ -7635,8 +6278,6 @@ private def g149_0 : CertifiedGroup := ⟨[
   0xe180e1954adaf41d1a52041100891024202ca2,
   0xf1874e1114bd07088a0e89a7880c439114e107400c439294e1934593c701c46912d58151514a310244a71a2], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g149_1 : CertifiedGroup := ⟨[
   0xb41509469404c900f1af41d02683a7886202d002d136f18543940711b872111d14810024085ba2,
   0x2f5010101c463100bd4040407118c61d1370110c14800000085ba2,
@@ -7647,8 +6288,6 @@ private def g149_1 : CertifiedGroup := ⟨[
   0x6a5096a7a81346d01a801a9eb5ad43409e30f5184692d4e11d2e00310021812d0e3002,
   0x789ea4e81d40134f1a763138600d4f5bc481282c0031000181250a3002], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g149_2 : CertifiedGroup := ⟨[
   0xe1244f18c44d274e00110020b128083002,
   0x709e2013a70cc27ac384b53d4005a9eb50d0278c1846938431252ad81500031002db10d061002,
@@ -7658,8 +6297,6 @@ private def g149_2 : CertifiedGroup := ⟨[
   0xdd802d0d455a04a1984e00008801210d202a88,
   0x25376050169ba000b435956a1a06612b500000890b210d202a8a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g149_3 : CertifiedGroup := ⟨[
   0x94dd8025376f13d605204a1405201388001210d20238a,
   0x1526682840336a9307018746d3b5401a8898d200c0021a2,
@@ -7669,8 +6306,6 @@ private def g149_3 : CertifiedGroup := ⟨[
   0x812841d0d4b58540d185200008ca301250020aa,
   0x1520e8aa60c03400b47585455306e19849122540011018e1521202aaa], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g149_4 : CertifiedGroup := ⟨[
   0xd4ad074b5034a10168aa5a81541d002d294ddb36e1a24913c61535560411a82f1404202caa,
   0x5a0a8c21c99a005a0a84a1cc0b41533400b4cd854393766da070000088a02129087a2a,
@@ -7680,8 +6315,6 @@ private def g149_4 : CertifiedGroup := ⟨[
   0x2f64d2d4033439376613568103541000a8a0012148702a,
   0x6e8da56800ddb86ad224f18341535560411a8283408082c2a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g149_5 : CertifiedGroup := ⟨[
   0xd4a9a0400d4a9a04f14064d3050019501040121087120,
   0x3f415204a100310e501b840720e10540284bda0501bc64d91700195008101250a7122,
@@ -7691,8 +6324,6 @@ private def g149_5 : CertifiedGroup := ⟨[
   0x310e400d4a9874559849120500000800431092878a8,
   0x1b4f13a62d1544d0552001d800020282828a8], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g149_6 : CertifiedGroup := ⟨[
   0x75254ed87092278403a92a76c384913c2312a60d135013054019981043128087928,
   0x168b30a8722688a00c24ecaa0e86202d15400b4599349d8543930695b854000101acb0056a78a8,
@@ -7702,8 +6333,6 @@ private def g149_6 : CertifiedGroup := ⟨[
   0xa93060d244f14044d2052019001a41108080828,
   0xa12a691204c1ba4e000c01253108005120], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g149_7 : CertifiedGroup := ⟨[
   0x5696a0a942788054983188da012260c24402b4b5af6a1a04f1c070011d01ad3108005120,
   0x5696a0a9c2015260c6209500a12f6b52b6edc06e010d01ad3000005120,
@@ -7712,23 +6341,17 @@ private def g149_7 : CertifiedGroup := ⟨[
   0xa13c6ad054c0011000d300c000020,
   0x9a0694204d03400b44d854a1b0681244f14054019101a53108085a2a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g149_8 : CertifiedGroup := ⟨[
   0xc18949500a93062515495385118c40540561189818c3100205aaa,
   0xd23ac8a1892b01425ed6a2282f40621c80c439114b59d64dab70000009ad202c0a7022,
   0xcd9d615134e00000825202c0a2020], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part149 : PLift (P 0x15fdbdafb52d6e7faa 14) :=
   ⟨verify_root (certifiedGroups_sound [g149_0, g149_1, g149_2, g149_3, g149_4, g149_5, g149_6, g149_7, g149_8]) 0x15fdbdafb52d6e7faa
     14
     0x1c401bc80c3a6a9da01b401ac01a4019c80c0a0194018c0184017c7e49b0ecab6ac8b0174016c6ad421a40590057005522380ce9014c0144013c013480d836ad9944c04b0049004716b01146643a6ac1a48851010c010400fc00f400ec00e476dab56d1380d4900dc00d400cc00c400bc3091348dab80de900b400ac00a4009c0094008c56dd30ad136ac910084007c0074006c0064005c00544a55b0ec1b44d7b889a1004c0044003c0034002c5ac8b2ad5b002414400700052235a9e9000c000436d5a245f1
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root69 : P (rootMask 69) 14 := by
   change P 0x15fdffffb5bfffffba 14
   exact (P_step' 0x15fdffffb5bfffffba 28 13 part137.down (P_step' 0x15fdffffb5afffffba 4 13 part138.down (P_step'
@@ -7738,8 +6361,6 @@ lemma root69 : P (rootMask 69) 14 := by
     part146.down (P_step' 0x15fdbdafb52d6fffaa 16 13 part147.down (P_step' 0x15fdbdafb52d6effaa 15 13 part148.down
     part149.down))))))))))))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g150_0 : CertifiedGroup := ⟨[
   0x306a1094492a402863d124a902c84a0035625286a99b4c1b7740002a105000b57ca49,
   0xb4459b6593c4dd3052081681000009430e4c,
@@ -7749,8 +6370,6 @@ private def g150_0 : CertifiedGroup := ⟨[
   0x304f100c13c6493d6252a4a13a5200340105000b164e04,
   0x142128b2608da00124e99b425286b9304dd3c74083ea141000a47c600], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g150_1 : CertifiedGroup := ⟨[
   0x2a40d13405a268aa04d1540094dd266a9a26d5b04fd1b540082a104441a680aab,
   0x6d1c401b499a24dd894d530500800a1405418280225,
@@ -7760,8 +6379,6 @@ private def g150_1 : CertifiedGroup := ⟨[
   0x1c40224a9b34d58d44d15500002280584102c6029,
   0xe44d336d50b47115500002280540102c6a40], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g150_2 : CertifiedGroup := ⟨[
   0xd5124a9264dd06e8925481a0190b43500192a60064a98f4dd9669db3700000a805c0006cea68,
   0x4d96619274e0000000180006ce260,
@@ -7771,8 +6388,6 @@ private def g150_2 : CertifiedGroup := ⟨[
   0x2d15401541d2a6898d4c0000000444102028a9,
   0x2d1547100552261d05491806d22698934e000080005418280cad], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g150_3 : CertifiedGroup := ⟨[
   0x24933169ba448264352a41526e80e40074a98d455a4689b370000088055400246ead,
   0x990d404a6e8001d0d655a4689a84f52a5200a08805540024268f,
@@ -7780,8 +6395,6 @@ private def g150_3 : CertifiedGroup := ⟨[
   0x36933449726e81c4012499984892e4ddba70000480405419648025,
   0x12499a24b9376e90249d22a8001524655276898d4c5337200048a41d41024a265], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g150_4 : CertifiedGroup := ⟨[
   0xda7ec927480289fb04812401346dbf4e586699995000b60000400b3d04c4,
   0x1493374802a9d3000a499ba6f5bc6e00b4000040092d04c4,
@@ -7791,8 +6404,6 @@ private def g150_4 : CertifiedGroup := ⟨[
   0x448b201d000d1668927691994e00040000d4026104cc,
   0xd1640b2001a2cd234ed520552449d00016691a76a9b07000001104d01a6004ec], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g150_5 : CertifiedGroup := ⟨[
   0x15244e9a24cd0449220a93a00e2071104152469db36593c7200940800d41941066e,
   0x24671276593f5000800000d01941046c,
@@ -7803,8 +6414,6 @@ private def g150_5 : CertifiedGroup := ⟨[
   0x35194d12a4490035bc4007435bc4653450da44f5a25408b01104141b1422a6,
   0x1933441274c1374092208ca4e80549104882a019124413369db04ddbd7208208b01900a450666], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g150_6 : CertifiedGroup := ⟨[
   0x24402469d31659305000000301900a440664,
   0x3144100c53f6593960d244e00b20201500051000e,
@@ -7814,21 +6423,15 @@ private def g150_6 : CertifiedGroup := ⟨[
   0x2640048d3b62c264cd03404a248244003491b369da26dd3d7000a28a01d40005064e,
   0x4100a1bc4f58140d245200320201940145060a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g150_7 : CertifiedGroup := ⟨[
   0xe91248900893a6913c4f58789ea4881b401b4fda264927665347000b61900940b150400,
   0xe9a44f13d4e003600009401050400], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part150 : PLift (P 0x8bebb45d45b7feeef 13) :=
   ⟨verify_root (certifiedGroups_sound [g150_0, g150_1, g150_2, g150_3, g150_4, g150_5, g150_6, g150_7]) 0x8bebb45d45b7feeef 13
     0x18c018454c1a62805f005d005b0059005713b0154145a332d53014c014478ce11e973013c0134012c012444c6a62d3b2a4047004500431bb5cd821c4041003f003d19b78c6a6289900ec00e400dc00d468d531a98b0040330031002f19b7ed8216402d002b0029002700251eb50de360dd26a40230021001f001d113006c004019039369837edd9005c0054004c32c011059749e3003c7654222400d000b0009000700051bb54c0030715cc0011d94ccf1
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g151_0 : CertifiedGroup := ⟨[
   0xa900a980a9a84d5b764930520002a105280094ca09,
   0x1a286c1a248012893288124009449aa6c13763d3d600b495a34c1374e10e3008239104280014ce0c,
@@ -7839,8 +6442,6 @@ private def g151_0 : CertifiedGroup := ⟨[
   0xa19963d9247d2152020020052286858252,
   0x45c16599b4712152020020050298478252], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g151_1 : CertifiedGroup := ⟨[
   0x3060306493566d1c5000002100029c468812,
   0x1830c8b2368034cba3e8007d976000699f65da1705a57202002100229cc7c852,
@@ -7849,8 +6450,6 @@ private def g151_1 : CertifiedGroup := ⟨[
   0x4168d254092608082c0049b068d9c66d80959247d21450b254020005056a9e174240,
   0x2d38400b46d9c4f1914dd3a5000158400209c020c07], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g151_2 : CertifiedGroup := ⟨[
   0xb445964713c4012228522c8024291140fa3480b400b4699f695976e1c37008178000209cc30c46,
   0x411f4001692b3edc302d3c4711b2e00130000209c030c44,
@@ -7861,8 +6460,6 @@ private def g151_2 : CertifiedGroup := ⟨[
   0x124e9a861100493a6a100894201100111170596685a36713752020491050a12478a52,
   0x34505914051650020011040a00470242], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g151_3 : CertifiedGroup := ⟨[
   0x691f40d22e8fa00d23ecba70a0b045164f11c4a08388fa07d1a4e1416e8826112352023501012894c68254,
   0x2234c044004445966d1974e14150020710000884d70052,
@@ -7872,8 +6469,6 @@ private def g151_3 : CertifiedGroup := ⟨[
   0x194d1904050a4c000010010812810446,
   0x90a46980090a469944d1974e001010000884d10456], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g151_4 : CertifiedGroup := ⟨[
   0x485232942788024291a40044498002224d4332c7b289eb0011659974e12530003500012006d78456,
   0x124e9284f50789ea0a10749c20e9284493d669816a9b752003780052094c68046,
@@ -7883,8 +6478,6 @@ private def g151_4 : CertifiedGroup := ⟨[
   0x214711f402a6850a4452870020001050a96020640,
   0x46c22389e20183469c2015308800c1a3671286f1bd72023101050a96020e50], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g151_5 : CertifiedGroup := ⟨[
   0x3c665214f50650003201040a92100040,
   0xb2329ca045164014469974e5c1601a4a18f4513d21e23281446938505ba2c023700010006d38000,
@@ -7893,15 +6486,11 @@ private def g151_5 : CertifiedGroup := ⟨[
   0x2080749e31488a70a0b01d3369e250400e9bc6293d2e02350001200cc78400,
   0x3a4f18a445384dd235000178000280cc30400], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part151 : PLift (P 0xa3fb5556a9fd7ce5f 13) :=
   ⟨verify_root (certifiedGroups_sound [g151_0, g151_1, g151_2, g151_3, g151_4, g151_5]) 0xa3fb5556a9fd7ce5f 13
     0x530051004f004d004b05386da342d720124011c01147240430a104c0410d900fc4a403d003b0039003700351eb1ec0331d100c422402f12986d0b00b46e85900ac00a478cd95cc027002500231eb50c0211296e9d26a401f001d173006c6a51a8287158c019001700150013001114146c00f0c90034285936edd9002c0024001c0014000c2ed730004764d34ccc1
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g152_0 : CertifiedGroup := ⟨[
   0xaa00224a995669284d58d5000022805ac84202029,
   0x5484a4a82648d0b435284693570000228056884202a40,
@@ -7912,8 +6501,6 @@ private def g152_0 : CertifiedGroup := ⟨[
   0x151245d2549d395200028004a88084c0a8,
   0x224a9824dd02485a4694202d224009449224a9a86ddbf7000a180052c00046e0d], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g152_1 : CertifiedGroup := ⟨[
   0x11200fa46dbb0a872002347d0b4dd856493f70008180040c80244aab,
   0x1d0d65524405a4686a005a6ec002d0d655a46159f6022491854350740ca850000180051c80242eaf,
@@ -7923,8 +6510,6 @@ private def g152_1 : CertifiedGroup := ⟨[
   0x24933129125c826435012972000743595691a26d1437008009044548024268f,
   0x25226b937605244e00008040148024268a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g152_2 : CertifiedGroup := ⟨[
   0x492643d0001a1e93314c6b54804c9531e81f41d01e8003d9f68d8a635b07200001144588034a6ad,
   0x68e1b24822491144022491854c13763d3d6023495b04dd384150e30082391043c0014c420,
@@ -7934,8 +6519,6 @@ private def g152_2 : CertifiedGroup := ⟨[
   0x2668d00992a60d104e13d6e00a10004588001c02c,
   0x384913d615000d2a69100c85a091000d246a98f6fda26e00a10004348005c86c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g152_3 : CertifiedGroup := ⟨[
   0x12495bf62d064c00a10000200005c84c,
   0xa92203d004925699bf62d224e00a10004748004c824,
@@ -7946,8 +6529,6 @@ private def g152_3 : CertifiedGroup := ⟨[
   0x990648d008927619174b9824e00040040dca0800065,
   0x66dea1a8344a90d4e5010d808d304cda54e1906191d7408a719042820156444], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g152_4 : CertifiedGroup := ⟨[
   0x4a8727080095bf6e9b34c1235208a709002820156400,
   0x17270c1a449ea28800a9a46292e402460d054000998a48d8e6b9bf6c1337608a119447c801464ac,
@@ -7956,22 +6537,16 @@ private def g152_4 : CertifiedGroup := ⟨[
   0x1c91a000e495a767d905000000000f88011c46c,
   0x344a900a9304cda24f58349d245208a219049c80110428], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g152_5 : CertifiedGroup := ⟨[
   0xc93a54800a9a76c180c93a2880640064a9a76c1336413d63d175408a21904ec80918068,
   0x25615304fd00fdb042d0689527e800d1436e13d609a6689975408a71104748094c824,
   0x30695007d436f5024e1ba5208a711042080144804], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part152 : PLift (P 0x8afbb45fca4b5eeef 13) :=
   ⟨verify_root (certifiedGroups_sound [g152_0, g152_1, g152_2, g152_3, g152_4, g152_5]) 0x8afbb45fca4b5eeef 13
     0x4d004b1730124011c0114010c66c0411a12eceb00fc74403d003b13300403900371fb6099a164035003300311233a93b2a58b00bc00b400ac4ec02905166cba609726e402700250023002101b34cba5cc09007c0074006c28c019059005c465d27acd250401500131eb00444a400f13134982749a90034002c0024001c6ec0050a9000c00400103924dfb609d9
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g153_0 : CertifiedGroup := ⟨[
   0xcd14401f4cda3505884c9045002000c044884560158,
   0x849d33611224a9125002000c04c484040358,
@@ -7982,8 +6557,6 @@ private def g153_0 : CertifiedGroup := ⟨[
   0x214c9b7611b54e0002a4004600200399,
   0x1ab0880841d002135611336551d69532520002ac00a2262003d1], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g153_1 : CertifiedGroup := ⟨[
   0x194a906085a3899309d194a9054803293b38993088330c90b49d30414b37000000d05ce12000b78,
   0x150842d234a1324e000005010a00000b30,
@@ -7993,8 +6566,6 @@ private def g153_1 : CertifiedGroup := ⟨[
   0xe505804552542d35500202a1012000244831,
   0xe5050b49500394142d256453566d37520200a105200e464850], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g153_2 : CertifiedGroup := ⟨[
   0x3760376193060064398b50500c85a00064398b705934559c700200810420126c69f0,
   0x190e62d41495154e0200010020002069f0,
@@ -8004,8 +6575,6 @@ private def g153_2 : CertifiedGroup := ⟨[
   0x95b068d8050020001002a32246001,
   0x541d3268d0469321680b41500150b4c9a36d5b3695415202022d006c106208e9], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g153_3 : CertifiedGroup := ⟨[
   0xb242993328254590085236011c4c9c1611335202020d046e12602811,
   0x652a41d00e84202100153062da3671326004485194a9a62e000005044e122009b9,
@@ -8015,15 +6584,11 @@ private def g153_3 : CertifiedGroup := ⟨[
   0x648aa0e8054210b400840054398b6c9a3705914953554020225046e002269b9,
   0xfa00fb4aa0b10803ed2a0a81c46d032800959467d92621a76c9395602028504aa9ad4c1a8], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part153 : PLift (P 0x282ad05eebeffebfb 13) :=
   ⟨verify_root (certifiedGroups_sound [g153_0, g153_1, g153_2, g153_3]) 0x282ad05eebeffebfb 13
     0x39003700350033002f0031002f06b66dab00b40c402b07126cdb00a4009c009466dab648f9008c0084007c36d93669390074006c006436d931240170015001300110db6ec931e400f000d000b0cb249532840090007000505b000c2840011096ed2a2e5fb
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g154_0 : CertifiedGroup := ⟨[
   0x4495084b1b44c00001010680000051e,
   0xd10849501402a1085a0d101400542d0e625a46b180390b42522495a62e000010107c00004f3e,
@@ -8034,8 +6599,6 @@ private def g154_0 : CertifiedGroup := ⟨[
   0x191049504a82a00324ac5a58d3b0b10544123428964e00000010fc80410c6c,
   0x911f4b10002569dac659317000000210f88440066c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g154_1 : CertifiedGroup := ⟨[
   0x255050445906402a108244005491b063d9f49d2c7002000110fc80448174,
   0xb12440900152447d2c63d306e020001107480048034,
@@ -8046,8 +6609,6 @@ private def g154_1 : CertifiedGroup := ⟨[
   0x910243d3f6dd2a4e008380043000008046,
   0x2544900490f4f5c36513441106520aa191042004548054], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g154_2 : CertifiedGroup := ⟨[
   0x709ea01ca82d8a86c82020b72802487a7ac0095416e5b150d9068d9f520aa38a00b884458402,
   0x9516505386025505164fdb34dda7500aa18a00b004448002,
@@ -8057,8 +6618,6 @@ private def g154_2 : CertifiedGroup := ⟨[
   0xd201124ed230687a7a80095416e58709ea0025505b96859a60d3450d88540a239014b684058508,
   0xe5416b108441214e02230010520001810c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g154_3 : CertifiedGroup := ⟨[
   0x384f50105254e59061900e1244f5884122709ea0025505b9621106b1a77002230010f60005815c,
   0x212469d02490a02100212469dac6e58f4e00020010f60004855c,
@@ -8067,23 +6626,17 @@ private def g154_3 : CertifiedGroup := ⟨[
   0x256b1b1412a2080108824ad63095104008441256b1b150db870521540a838a10620001855e,
   0x489ca0950021216293968d416693f52028301043a04404d34], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g154_4 : CertifiedGroup := ⟨[
   0x4100a85a4893b0390544101c85a021002114641a569d802110495a3484c16e02200100ba00114d74,
   0x95104c1a76c00000100b200010554,
   0x91274c182413a488005127611066099f6e000001049a80500d74,
   0x2a488084008451a47058a47d3f50028001043a8010c524], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part154 : PLift (P 0xaa39f54fea457cf7e 13) :=
   ⟨verify_root (certifiedGroups_sound [g154_0, g154_1, g154_2, g154_3, g154_4]) 0xaa39f54fea457cf7e 13
     0x10400fc00f400ec3edc366c039089588037003500330031002f002d05186da362c02b00928c0290027002519b6ed81008c008458c420a401f001d001b0a300640a53a58c49005c0054004c004466dfb6ec59003c0034002c00242ce1b70e0a1c400700050003000110970a1b82cd222573
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g155_0 : CertifiedGroup := ⟨[
   0xb28281644d41402e43d12451996e580b90f449196513d2e0233004020225ca001,
   0x2ca0a1052e402e505964f1996c02330040002258a000,
@@ -8094,16 +6647,12 @@ private def g155_0 : CertifiedGroup := ⟨[
   0x788ca5c82e45900592e66539705884e023300400022588180,
   0x843d2e64999485395000120040a2024c81c1], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g155_1 : CertifiedGroup := ⟨[
   0x9539505c34c500c5434e580c5436b919417262a1a001d4c9b36e1c162988720a238e4020220485c3,
   0x3150dae46505c98a8680075326cdb870588500a238e400022008182,
   0x4a8ea3e90a46a0a01eb429e200da389e3268006d1c4f193439b068db361d31560a330f042aba0c44c0,
   0x4685210a1b2c8214212342907412a4e80e41500212168d257059644db34e1b1560a230f04ba8048c5e0], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g155_2 : CertifiedGroup := ⟨[
   0x12200276659c62103284202100193069d926710f4c93772000187449a120485e0,
   0x12402449d9963d1c4b90850000100409a120485a0,
@@ -8113,23 +6662,17 @@ private def g155_2 : CertifiedGroup := ⟨[
   0x912761503284202100211969d9b705964e020001009a0a44c560,
   0x1949188429414592e50020000409a0244c5a0], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g155_3 : CertifiedGroup := ⟨[
   0x13a488720e80a0a803293b1080065246210a705ae4c543720a0007409a0204c5e2,
   0x423e972010b3e808402167d376c9b368d41540a008f408a804841e2,
   0x7ad3a78804893b09d0091276f5bc6652a4d180e51d429436852330083218049a2a540420,
   0x244d18a50d04e9223280091276652a6cdbc6e081218049a2a000420], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part155 : PLift (P 0xa339f54faba5ce5eb 13) :=
   ⟨verify_root (certifiedGroups_sound [g155_0, g155_1, g155_2, g155_3]) 0xa339f54faba5ce5eb 13
     0xb400ac1ec42628029002700250023002119366de338c01f001d1e354401b001919b789e9005c3a4015001004c004442cfa28400f000d000b10b86d8a685630024001c0014000c00040ce1b68d0b62931
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g156_0 : CertifiedGroup := ⟨[
   0xa47500959d44d164c5bf5208800240202c4a044d,
   0x1bb66dd278c05c98a6681340134d5b36e9bc6090b720814aa4020244a0c4d,
@@ -8140,8 +6683,6 @@ private def g156_0 : CertifiedGroup := ⟨[
   0x94552749143400a491b7405248824400a491b76d5ba6453c700816a4409888620680,
   0x324dd02a800b9c36e99f6e0804a4408880620280], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g156_1 : CertifiedGroup := ⟨[
   0xd53a61524402a3e91a0151f40054919649db26cd9c5000042c40b898420264,
   0xd53a691009127459326cd824e00042c409800420264,
@@ -8150,8 +6691,6 @@ private def g156_1 : CertifiedGroup := ⟨[
   0x274e516402a0e91a6480640054e9a362d314cd936953f5400960e40a8106a0ae1,
   0x152449d1f4551c403a655074827459244b9824f1b850d8b5408970440b090620865], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g156_2 : CertifiedGroup := ⟨[
   0x2548d3a62d0059276190b402a469d200244e9956090b6f1937000140040b8a0680ce5,
   0x9d82413a488009dae6099f6e0000004098806804e5,
@@ -8159,15 +6698,11 @@ private def g156_2 : CertifiedGroup := ⟨[
   0x5200b30a92301d00151662923675394fd9352009300003830680ca5,
   0xb93140134d5ba6cd2540062a1b5c813402e50d81445ba6f1a44e185540895aa40b02c4a00a2], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part156 : PLift (P 0xa97af50fcbc6a0eef 13) :=
   ⟨verify_root (certifiedGroups_sound [g156_0, g156_1, g156_2]) 0xa97af50fcbc6a0eef 13
     0x2500230021001f001d1c386d8b006c1240190d9005c00547ed926a401300111fb169b9003c003438c2a02400b00091c33e8d158c007000500031c300047251b4c60a
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g157_0 : CertifiedGroup := ⟨[
   0x124651c43d036a0a04900591b6a98f465bf603c42d41609382e02b10004209a548804,
   0x12401247dbf63d1c6c02b100002098448004,
@@ -8177,8 +6712,6 @@ private def g157_0 : CertifiedGroup := ⟨[
   0x328e24e9720711940144759549d82505ac5002000050a23234a805,
   0x9d2e401649d935059946d2c5002000050820a6ca805], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g157_1 : CertifiedGroup := ⟨[
   0x4ed63268009d2c6b90f61124c86a00274b1ae43d9266d997000000050e62a7ca005,
   0x59274b19346d254e00000050e428680005,
@@ -8187,19 +6720,13 @@ private def g157_1 : CertifiedGroup := ⟨[
   0x2c6b9944e00000050c600300001,
   0xda389fa0651c412a0651c4091f505bf603c6f5024e09569d2c5402b10014a09a748805], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g157_2 : CertifiedGroup := ⟨[
   0x5502a92a369534e96200b2048eb548007da56172002e66d256a9a76b1b17400000654e8b86ca205], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part157 : PLift (P 0xab39f54eeba7caa15 13) :=
   ⟨verify_root (certifiedGroups_sound [g157_0, g157_1, g157_2]) 0xab39f54eeba7caa15 13
-    0x6c7e801900170015013004c0044003c54c00d0e1002c3e40091197ec0071c166d8b0014000c00044ed635c99a6e423 (by decide +kernel)⟩
+    0x6c7e801900170015013004c0044003c54c00d0e1002c3e40091197ec0071c166d8b0014000c00044ed635c99a6e423⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g158_0 : CertifiedGroup := ⟨[
   0x3a98b2886a148134590a4350368b200b236c7a5ccca50c006d2e6c5a520da15200000241222e5ea60d,
   0x4d1d42900013475b1659837200000241202c4ea40d,
@@ -8208,8 +6735,6 @@ private def g158_0 : CertifiedGroup := ⟨[
   0x6689a44800c5b450da1505b8540a813b040e045a0000,
   0x124f52840124a13d6511a601b4953f645004900491b6fd994a1aa6dd844b922560ab1b145240e160815], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g158_1 : CertifiedGroup := ⟨[
   0x5c9ea00416c5994f180a13d4031505934653c60980411a1540231024126061e241d,
   0xc538505934093c60104520231024120040e2015,
@@ -8217,8 +6742,6 @@ private def g158_1 : CertifiedGroup := ⟨[
   0xdd824290248220086a0093049044010d4d5b3665a14f52a5602a1ba45060604241d,
   0x6ad9b0890a085004d35685234cd8440938740001ba400e0a0a0c1d], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g158_2 : CertifiedGroup := ⟨[
   0x927ac220086a00126f5806d80493d61100435b56a199520021ba41000a0e241d,
   0x7a99a00334f5b76d583500021aa4100080e200c,
@@ -8226,14 +6749,10 @@ private def g158_2 : CertifiedGroup := ⟨[
   0x1488a4295201830491a002a6c182445376d5a8540200b1450e00062c1d,
   0x1b685194a9844822048ca000946d226652a6dda86b93c5608909b450e0a002e1c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part158 : PLift (P 0xab7bb452e2e5eae1d 13) :=
   ⟨verify_root (certifiedGroups_sound [g158_0, g158_1, g158_2]) 0xab7bb452e2e5eae1d 13
-    0x7c0074006c0064005c42d530054825e3004c2840111fa4a400f000d1a386400b04974c0090007000502304ce9000c0004549a37e9c9 (by decide +kernel)⟩
+    0x7c0074006c0064005c42d530054825e3004c2840111fa4a400f000d1a386400b04974c0090007000502304ce9000c0004549a37e9c9⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g159_0 : CertifiedGroup := ⟨[
   0x60d23149cb3e808459274912a40522c82a40034a9b06592249d246cdb17400021f049e84500d3c,
   0x11144d1a249d246213152000012009e84100d3c,
@@ -8242,8 +6761,6 @@ private def g159_0 : CertifiedGroup := ⟨[
   0x8451274c50d455244025621074b102c93a4884200254552761d086b1934c5b97400020210b6047a259d,
   0x334f5aa403a4e98a668a202d13405a0150b44d274c5c370588720a202b0480041a09b4], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g159_1 : CertifiedGroup := ⟨[
   0x105084cd274c513500a000b0480000a0120,
   0x2c952059000d166a9b064d274c5335200002b0480047809bc,
@@ -8254,19 +6771,13 @@ private def g159_1 : CertifiedGroup := ⟨[
   0x150b48d25621008d8440001d14655276958867dc15202200000ba80780db5,
   0x2c85248c8a2681f469234292140a23e8d208523402148d9a47da561d08705b25402000704ba847a05a5], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g159_2 : CertifiedGroup := ⟨[
   0x91b1402a64d00a9934c5396fd874210a5608a22b049a045805a0], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part159 : PLift (P 0xaa33f14be847aadbd 13) :=
   ⟨verify_root (certifiedGroups_sound [g159_0, g159_1, g159_2]) 0xaa33f14be847aadbd 13
-    0x74006c0064005c0054004c00443ed9b6ad9370d63003c0034002c2adc3489110024001c001482e1b68400300011fb1a879 (by decide +kernel)⟩
+    0x74006c0064005c0054004c00443ed9b6ad9370d63003c0034002c2adc3489110024001c001482e1b68400300011fb1a879⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g160_0 : CertifiedGroup := ⟨[
   0x4d214952a409a6683a608aa010a46c2226807400b4c1a364d114a19c6d5bf5402903b052a122e0a90,
   0x19403144d3c6e1416019403144d3c6e14162987700231020120061e0494,
@@ -8276,22 +6787,16 @@ private def g160_0 : CertifiedGroup := ⟨[
   0x328e278a0a0511f4690328e206900651c67dbf6a1896e02b1080500961a0a00,
   0x1f419a2681f4cd1c4fdc16c02b1080100940a0000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g160_1 : CertifiedGroup := ⟨[
   0x3d40134fd9c4a1a34e00b1080508940a0000,
   0x1e3002367da16a13d5000b009050a96300000,
   0x46c22388fa01d0a485134f104a8fa01d0a4f113485236e1c172023100002a923c0c94,
   0x1b4452348507402a46930655004d1b4a983e8004d1b6a999685876a1bf54028001052a9e3e0684], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part160 : PLift (P 0xab73f152a9e3e2e94 13) :=
   ⟨verify_root (certifiedGroups_sound [g160_0, g160_1]) 0xab73f152a9e3e2e94 13
-    0x1500130011000f000d000b0ab08c1300244a5ab001c0014000c42e1b6840010d974d62 (by decide +kernel)⟩
+    0x1500130011000f000d000b0ab08c1300244a5ab001c0014000c42e1b6840010d974d62⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g161_0 : CertifiedGroup := ⟨[
   0x1644d1b445214210009a2ccdb00134599b61530671287202000101229c4e85a4,
   0x1f601f6153063d1c50020001002298448524,
@@ -8301,8 +6806,6 @@ private def g161_0 : CertifiedGroup := ⟨[
   0xaa48c3a26802c87a5cc05cc00b994691a76c5aa500200024592087e8480,
   0xaa4889a00134599b485a86e0200000192086e8480], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g161_1 : CertifiedGroup := ⟨[
   0x45164a12a40e22a8fa00166a9a86c9a450020014459090728000,
   0x1234e87a05500590a44d11691a84c99c520000064190986e8680,
@@ -8310,14 +6813,10 @@ private def g161_1 : CertifiedGroup := ⟨[
   0x68cd24281c47d000ca38cfb48c521e9430711f403466524505a73002001001ba96568420,
   0x1c67d00651c47d27691416e02001001b096160020], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part161 : PLift (P 0xa801755ba9e7ea7ae 13) :=
   ⟨verify_root (certifiedGroups_sound [g161_0, g161_1]) 0xa801755ba9e7ea7ae 13
-    0x17001517310962004c0044003c0034002c68c0090f910ccb001c344005129000c000464d1958dfb (by decide +kernel)⟩
+    0x17001517310962004c0044003c0034002c68c0090f910ccb001c344005129000c000464d1958dfb⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g162_0 : CertifiedGroup := ⟨[
   0x1630e8a2349d30892e46d3140214b980b1214b99246d316e9bf7400850250860c7e009a,
   0x892460d014b90248da4296201227ac0a006a7ac0d400d4f5a46898361dba700024005016086ea49a,
@@ -8326,8 +6825,6 @@ private def g162_0 : CertifiedGroup := ⟨[
   0x552c61d01491144f53a5200240050160032049a,
   0x7a83a40144e9bf665286b12e411245400b500519406728010], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g162_1 : CertifiedGroup := ⟨[
   0x44511a4b988400108535cc08400742113655914f1a4700010024032043a0796,
   0xc5134f187491084e0010024030041a0182,
@@ -8339,8 +6836,6 @@ private def g162_1 : CertifiedGroup := ⟨[
   0xd5374853a6111b4cd3f520084ae40820c300092,
   0x1f469007d1a4d5b26fd0b41537540085a444808c660822], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g162_2 : CertifiedGroup := ⟨[
   0xdd9b4cd3a4fd06e99a021b70d72009a6ad9a002e50d81469116e1ba61541740a85aa44800c5e00a2,
   0xaa58c3a6a9d3011224b931402c60074550d489b56e9809d0f4ddac4c8b3700004ae51840020a49a,
@@ -8349,8 +6844,6 @@ private def g162_2 : CertifiedGroup := ⟨[
   0x22509626e82c4cd00112c4dda84d5ba66508520004ae51000600a19a,
   0x4262822488ca5c81a4a1014910840524880442100210a6919a4a1ae6e9ac5400050251920624a796], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g162_3 : CertifiedGroup := ⟨[
   0xe8aa3e96200523e9630b100291f4b1b76d5ba6213346524560004ae50968620079c,
   0x1aa7ad427881f5053541aa5081f401f4d5c16fd9c62d845002b121058096428810,
@@ -8360,8 +6853,6 @@ private def g162_3 : CertifiedGroup := ⟨[
   0x442d1f469244e001000001084020836,
   0x44659c47d0011196713c445416913a54023500019096060836], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g162_4 : CertifiedGroup := ⟨[
   0xa98a41d022922002a168923e91b6ed63002a6dd914912230000080141e80262cb8,
   0xa90055246151f4b1874e000080141e802404a8,
@@ -8372,8 +6863,6 @@ private def g162_4 : CertifiedGroup := ⟨[
   0x1d194a9801d194a9a44f5b34e00200805100a0c08b0,
   0x74659c4b14144d24500221001014120c28b0], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g162_5 : CertifiedGroup := ⟨[
   0x19671001d196714144d246b1335202210814101a0c28b2,
   0xc9376cd16408a6e813402e50d81445ba62985500804ae4080004a0cb2,
@@ -8385,8 +6874,6 @@ private def g162_5 : CertifiedGroup := ⟨[
   0x244f58542d0f4712c5002200014101a448830,
   0xb1c1459194912e520220005014124480a8], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g162_6 : CertifiedGroup := ⟨[
   0x314e9124b907499a82806a9d30c900d53a705b36dd9b615234b11c560a24ae511c184ea030,
   0x6d2e417201d1346d416e9b34e0a24084000084c8490,
@@ -8396,8 +6883,6 @@ private def g162_6 : CertifiedGroup := ⟨[
   0x134d53a61926e800b9436e9bd6052860134e94170d312e0a24ae4100004a8082,
   0x284dd00a1354ddba6c0004ae410000008082], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g162_7 : CertifiedGroup := ⟨[
   0xe8cb2a922029002919691832922029002919691b76d5ba6e0004a6409a02200cb0,
   0x1949d844c9374c000086408a02000830,
@@ -8405,15 +6890,11 @@ private def g162_7 : CertifiedGroup := ⟨[
   0x1aa7488a509ba0f53740354dd3a4f5b34e1bc7000b5ae4100044a8000,
   0x9d314cd0059274c5336fdaa5200b42a058004688800], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part162 : PLift (P 0xab5bf55be9e7eafbe 14) :=
   ⟨verify_root (certifiedGroups_sound [g162_0, g162_1, g162_2, g162_3, g162_4, g162_5, g162_6, g162_7]) 0xab5bf55be9e7eafbe 14
     0x1c401bc01b416d6348806b006920b5899a3880670065053588e2018c0184017c0174624e258d0b32c05b0590164015c0154014c48d8b66d390144013c0134012c48d6382dc10124011c0114010c58dab74ca978c041003f003d003b00391fb50dab74cd110c0370035003314300c400bc00b404d2364dbb5884900ac00a4009c0094008c008410ccb48d537aca1007c10801d001b0019001700151d3004c2c5c382c4358d290044003c003458dd370800b000900070005000314378ccb00044a44354da1
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root70 : P (rootMask 70) 14 := by
   change P 0xabfbf55ffffffefff 14
   exact (P_step' 0xabfbf55ffffffefff 32 13 part150.down (P_step' 0xabfbf55feffffefff 30 13 part151.down (P_step' 0xabfbf55febfffefff
@@ -8422,8 +6903,6 @@ lemma root70 : P (rootMask 70) 14 := by
     part157.down (P_step' 0xab7bf55febe7eafbf 38 13 part158.down (P_step' 0xab7bf55bebe7eafbf 29 13 part159.down (P_step'
     0xab7bf55be9e7eafbf 0 13 part160.down (P_step' 0xab7bf55be9e7eafbe 57 13 part161.down part162.down))))))))))))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g163_0 : CertifiedGroup := ⟨[
   0x9a56c6a529f2039134c501e8b20350039136adc06a5a05119b5211c8024a01886ce210,
   0x6a249f22a992007226df2049003913711a04a59b4f1c05211788c0201882c6210,
@@ -8432,8 +6911,6 @@ private def g163_0 : CertifiedGroup := ⟨[
   0x404c100b13e6c5446a11400f120100000000,
   0x2c4c908080d50120511b06c11400f100100002210], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g163_1 : CertifiedGroup := ⟨[
   0x7c94a8880589830b100b13e711b16b98669ba0cd374c1406c88f4e11408f52010020a210,
   0x2e40324ddb3639024b1305010008f50000024e214,
@@ -8444,8 +6921,6 @@ private def g163_1 : CertifiedGroup := ⟨[
   0x4087a03513401743125675966c000000002129ccb000,
   0x6d005d1d6590c495af4e000000882028ccba00], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g163_2 : CertifiedGroup := ⟨[
   0x2b5014442d254202169da1283b4111440405118942d1763d927011080248202294ea10,
   0x6d00490b46da560c23a92a888030a233a8006d4464920635b46c5a2521008120025ab1c7a10,
@@ -8455,8 +6930,6 @@ private def g163_2 : CertifiedGroup := ⟨[
   0x1b49509409a78818475254e1c46c101980002129080200,
   0x4d9b6f1af4e0031008020280c3200], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g163_3 : CertifiedGroup := ⟨[
   0x1ea088920753840386f5c45010b70112900002022146a10,
   0x4900e1bd601346d00511d631256ed803512465944f4af6e0039008020aa1c3a00,
@@ -8468,8 +6941,6 @@ private def g163_3 : CertifiedGroup := ⟨[
   0x324cd30501bd4091d5011e80f000021040014,
   0x669ba6482c4b900b12e4c5be6f58f449045200e88e52000024a214], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g163_4 : CertifiedGroup := ⟨[
   0xed334fd8d4591b4e00981a800008603004,
   0x5c98b68de2002e4c5b4606a68800dd3b6cdbf66d926e00b89ac00008542204,
@@ -8480,8 +6951,6 @@ private def g163_4 : CertifiedGroup := ⟨[
   0x124dd17495aa4c000080042020a4b000,
   0x12a2e9ba095003d376811b6598b4e000080002129ccf800], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g163_5 : CertifiedGroup := ⟨[
   0x124951740b23681246117495c06a93750010080062109f49010,
   0x622e92b5e803acb24a8007596431256bdc072010000802028fcfa10,
@@ -8491,8 +6960,6 @@ private def g163_5 : CertifiedGroup := ⟨[
   0xb9316e100b9316090f4f5974113452002112c0202084b214,
   0x49154a9304c502a80268b336d5200927ac7a055004d1666daa4c1c06f1a05201b0138601296c8804], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g163_6 : CertifiedGroup := ⟨[
   0x134590240124f58f4a53c62d315000b0020600286c8804,
   0x1666daf4f140520130008000286c8814,
@@ -8501,8 +6968,6 @@ private def g163_6 : CertifiedGroup := ⟨[
   0x4a9c200384553d6f18962d2c52003100902028ec9a04,
   0x1d4953f6a931401b4813c6a9000ea4adfb001d495bf6a9346c5c4631165411911b862128605814], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g163_7 : CertifiedGroup := ⟨[
   0x7080708622cde30490f4f502a801e8b336d0278c174613843125301446252a54113190062129e49214,
   0x6203d2a4fd96415260830402a4d1bd6e1985118245d315411a11b062001e0d814,
@@ -8511,23 +6976,17 @@ private def g163_7 : CertifiedGroup := ⟨[
   0x7080249eb1e9e305900950c4593f65daa6e00b100062008c49804,
   0x3840124f58f4f18b4c003100002008c49804], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g163_8 : CertifiedGroup := ⟨[
   0x621c9c206d00493d6a9a04f1895113052103109042109045a04,
   0x1ba2c8121883745917401b4dd96431256fd80f1b84093d2e00b180002028ec9004,
   0xdd02401b4dda54fd964c009180002028e80004], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part163 : PLift (P 0x31f9dfde25bbfcfa54 13) :=
   ⟨verify_root (certifiedGroups_sound [g163_0, g163_1, g163_2, g163_3, g163_4, g163_5, g163_6, g163_7, g163_8]) 0x31f9dfde25bbfcfa54
     13
     0x7700751536099a01cc01c401ac60c06f006d006b18388d8b5cc0690e9019c5e406509944c0630061005f14b88df10174016c016488d131a40570055005300511a33091354ca1013c0134012c0124011c60dfb66d1376404500430041003f07b00f42651354c2232403b00390037003500331eb04c0311d92ec5b3e402f002d0237c802b00290027002505b80c0230a100843251352d59007c0074006c0064005c80e23005428401317100443251352db1003c0034002c0024001c1ecb336de3001476400315900046c45a38432
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g164_0 : CertifiedGroup := ⟨[
   0x8a26d4204d0045136a1c05118042d2b52310c020900020e6a51,
   0x268b20c86a4681345906435003d2e6590648d44709a952340400420a024ce851,
@@ -8537,21 +6996,15 @@ private def g164_0 : CertifiedGroup := ⟨[
   0x491e68d0042d2b4e2400000808400e2a01,
   0x165092343d1e40080a1346cf20040509a3679124adbb70150800480a424caa10], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g164_1 : CertifiedGroup := ⟨[
   0x11a3c803c91b009431684248d1e50108085a0040509a3679804a1bb70350c00030a42206a11,
   0x111c5635294e340000020a02002810,
   0xe44d315110b455004513459426a1050972001144da86553a62d447159b54340c0261000a6eea41], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part164 : PLift (P 0x35cc026b0bca6eea51 12) :=
   ⟨verify_root (certifiedGroups_sound [g164_0, g164_1]) 0x35cc026b0bca6eea51 12
-    0x130011000f15b0034002c002476c00717150c005071000c6240010a936df3 (by decide +kernel)⟩
+    0x130011000f15b0034002c002476c00717150c005071000c6240010a936df3⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g165_0 : CertifiedGroup := ⟨[
   0x1f6fdac40725898200927ac6a0f502401346dac6f9bc7118042d3a5630f40930018a0c6855,
   0x212149d226a22005a88d1a049e2109002d446092367d3a4f5a94f98d5634f400020b8248ec15,
@@ -8559,8 +7012,6 @@ private def g165_0 : CertifiedGroup := ⟨[
   0xfd4266d2040da40a1206d00f5a0509994a5ba7204b40102018a4c8c10,
   0x92001666dbf619000fb84dd203d124f500493d63d064113c6a5a17204b4010202884c8c55], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g165_1 : CertifiedGroup := ⟨[
   0x7ac525281240166191b4fdc27004b4000200084c8445,
   0xc10b4490648d807dc2401247d80491f62d30619236fd8f5224b401000a8a448c54,
@@ -8568,8 +7019,6 @@ private def g165_1 : CertifiedGroup := ⟨[
   0x6d0b4451648d0848da4699a02d1f4cd03681f4cd42715ba6fdb0522494090008c8420e44,
   0x248da1281246d007dc26c18085236113c4092088124012509b068d9f4f59e7024b001000aca060e14], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g165_2 : CertifiedGroup := ⟨[
   0x1698346c1208d00c10b4254566dbf6e249001000a4a000e14,
   0xc10b44900491f601247d8b4c1bf68d0f5004b001000a8a448814,
@@ -8579,8 +7028,6 @@ private def g165_2 : CertifiedGroup := ⟨[
   0x3544900493566d2c4f19e4e0098201800c8468004,
   0x9a00fa5ac6a76c02079004ad2d40b20496a00114599b4b19e6f1be7000d8203800c84ea005], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g165_3 : CertifiedGroup := ⟨[
   0x3547d3d67902289a008003d1f4f59e6f9ad6e00e0a03000c04aa001,
   0x12401247dbf63d0769fa003c4f5924ad80635845004b8801800884ca015,
@@ -8589,8 +7036,6 @@ private def g165_3 : CertifiedGroup := ⟨[
   0x1aa3e9eb809920d500d5b24b13f715b05221a4251009c2428000,
   0x1f246a03008444f9404f51f41ea1e9f20c91f40204e9356fd997158d7231e4240009c24aa001], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g165_4 : CertifiedGroup := ⟨[
   0x269fb0083a47d004d004e9bf711a35030a4240008c04a8001,
   0xdd1f48d2c4e9354fd30522184a5100980480001,
@@ -8601,8 +7046,6 @@ private def g165_4 : CertifiedGroup := ⟨[
   0x15a36800492b66d9e619444e1020002800484ce044,
   0xf24683740334ddc56d5ab502040a828084004e240], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g165_5 : CertifiedGroup := ⟨[
   0x374f500cd374493d715ab4d53c522070a82808c80c2204,
   0x451e68d024a104699a0452840114a19e48db766d30702040892108480ae244,
@@ -8613,8 +7056,6 @@ private def g165_5 : CertifiedGroup := ⟨[
   0x1f403c4f5c0649304dd235001b881100888042014,
   0x3545449284c13d4f1405221b001210048042244], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g165_6 : CertifiedGroup := ⟨[
   0x60a021a8926480249836a805696b04900ad2d6f9c46e9894a1bc5211542d390180042254,
   0x391346d304f10268da7686a06d13439004d1b4f18d501b06c9b552019c251801880c6054,
@@ -8623,8 +7064,6 @@ private def g165_6 : CertifiedGroup := ⟨[
   0x1344500451366d2b6e93c4e0114003800880e2204,
   0x7d2b4f94040fa6081b4c1204f140711895011d805180188080204], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g165_7 : CertifiedGroup := ⟨[
   0xa12d7012b4c9058805696b7ad4200927ad42002d4f5a86ad40711bc70113c04390088064054,
   0x493d6f1a8501324e013c04110088064004,
@@ -8635,15 +7074,11 @@ private def g165_7 : CertifiedGroup := ⟨[
   0x354fd00ad334d5456ddbb50208ca80b004000a041,
   0xa12b4d53b5150d5220cc240b0100002001], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part165 : PLift (P 0x35fcaf7b0bca6eee55 13) :=
   ⟨verify_root (certifiedGroups_sound [g165_0, g165_1, g165_2, g165_3, g165_4, g165_5, g165_6, g165_7]) 0x35fcaf7b0bca6eee55 13
     0x69006700650fb24c0630b1018422405f005d005b1f30164015c0154014c64dab50c051199013c7a4ab00c04d004b004914364c79011c0114010c010464e0378cb100fc00f400ec00e440de380d4916c0370035003320346c031002f002d16b00ac6e54300a452613144027002500230021001f1b900747a42350d9346909006c0064005c0054004c74d4300441c5636ed71003c0034002c002446c0072291ac00507166c00316900042a589
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g166_0 : CertifiedGroup := ⟨[
   0x5d254a5924790308ba0c8724a812401845d064c58e495bf699c25404c4020360cdc6c840,
   0x923698b4ac12401747d124a5a56793e7200c4020360ccc68040,
@@ -8651,22 +7086,16 @@ private def g166_0 : CertifiedGroup := ⟨[
   0x1110b495174f929403a6510440284e98b511184693f715925430c40003204794c850,
   0x284e99240284e992461446c100400012001969010], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g166_1 : CertifiedGroup := ⟨[
   0x12495044190009274d4300124e9a86814466d80e92848192511182e10040001210bd69050,
   0x6d00e98c495a9603a66d194a0845010040003200ed69010,
   0x1d322800611a65dbf48926695445230c40002654dc20040,
   0x492040b23681246117495c46d10689d27c8344e90688620493446d3a6953e711c57230441000618bd4d040], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part166 : PLift (P 0x34c412036fcfd6da50 12) :=
   ⟨verify_root (certifiedGroups_sound [g166_0, g166_1]) 0x34c412036fcfd6da50 12
-    0x1114a003c0034002c0024345fa4493368c0070f912c005109000c000488d19 (by decide +kernel)⟩
+    0x1114a003c0034002c0024345fa4493368c0070f912c005109000c000488d19⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g167_0 : CertifiedGroup := ⟨[
   0xd25ac6a0082b40184791a4012b6b5c07001840028004d4ea001,
   0x36802001b479804adc06950e5001840028206cc84001,
@@ -8676,8 +7105,6 @@ private def g167_0 : CertifiedGroup := ⟨[
   0xb5a940923c94a001e4a1ad669004adc0700104022b206484e041,
   0x1d4352940fa2480348fa248f34ac1e47d1a4a12d2012b60254191247d2967917300000002b20eccea041], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g167_1 : CertifiedGroup := ⟨[
   0x4d1d40b2001a6b5a863580b596475172e00000021202ccea041,
   0x2d635294e0000002220880c2001,
@@ -8688,8 +7115,6 @@ private def g167_1 : CertifiedGroup := ⟨[
   0x248f25282d401a4a192479804ad94500000002b206694a041,
   0x59064c5a54311d4e000002202024569040], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g167_2 : CertifiedGroup := ⟨[
   0x368ca6286a0510c4953140a20b51340144b58d4c5996e9807000040221202e5eb041,
   0x1150d4045455286252b4ed844491454240c022b004034a251,
@@ -8698,8 +7123,6 @@ private def g167_2 : CertifiedGroup := ⟨[
   0x8a808ad4a09500a12d6011a6adbb72200c022b206484a041,
   0xea62a22168aa4a82840ba3a96a1ea130e909400d4a13a455ad62d446694574340c02212024b4ea41], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g167_3 : CertifiedGroup := ⟨[
   0x80a235e94a0c8c20040711830a220610061406edaf6a5066311d72118812820025565a50,
   0xa518401841929701446312f50110810820005565040,
@@ -8709,8 +7132,6 @@ private def g167_3 : CertifiedGroup := ⟨[
   0x5906431004d164191b635196e00040020202a5cb040,
   0x9a3682d40184b5c4635206e9225010040020252b1c3010], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g167_4 : CertifiedGroup := ⟨[
   0xea4a8b20b5204e915515934894452300400206529680041,
   0x752d63505a9d203513459004d254e99b711b4509c55434041020202a5cf850,
@@ -8720,8 +7141,6 @@ private def g167_4 : CertifiedGroup := ⟨[
   0x1646d064a52049902c8da4094a0b500a51d4b5be7158d509af5424c000a3456d442240,
   0x1144d1540c25281846915515a26950308d28a82941900a54564d3e709a54312f72244000a264052a7841], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g167_5 : CertifiedGroup := ⟨[
   0x52845469154f9a54312f50204000a26404203041,
   0x308d28a82941900a54564d3e709a54312f52244000a264052a3041,
@@ -8731,8 +7150,6 @@ private def g167_5 : CertifiedGroup := ⟨[
   0xb580a12d715154f9894e204000216440243201,
   0x3ca13529321091e49901a91207942401266a1ad6814052250000236540343241], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g167_6 : CertifiedGroup := ⟨[
   0x8a88a014a8ac9a84c62008a26d4244802483252c1e4012479a860142699a0702440000365402e3241,
   0x35136192960920c84a04d0045136a180455be6e2040000344402e3241,
@@ -8741,21 +7158,15 @@ private def g167_6 : CertifiedGroup := ⟨[
   0x5ac0228623692b7cc124611e40da3c81e4018479ad6a1a0699427004400021614d2e3240,
   0x9a3688a0350035186b5a04a1954e00000021210d2e3200], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g167_7 : CertifiedGroup := ⟨[
   0x8ac4a248da00f24cc4a4081151515400d461a240184251e60126681ad6a1c45430400023654d2e2211,
   0x50cda40c0e445022800a1996819b6ed93489265634081021652a0a7a50], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part167 : PLift (P 0x35cc12ab6feffefa51 13) :=
   ⟨verify_root (certifiedGroups_sound [g167_0, g167_1, g167_2, g167_3, g167_4, g167_5, g167_6, g167_7]) 0x35cc12ab6feffefa51 13
     0x630061005f005d003016c5240590057005520336c0530c10144013c80cd176d7b0134012c4ac6280a221c40490047004520376ce956c0430041003f003d14b5eddb1e403b00390037003500332134cda37ed8900c400bc00b400ac44d2b4ccb900a4009c0094008c88c5b0084325f33e401f001d0b968801b0019001700150b95eda37ce124240130011000d1db7cc00f000d1f3002c0024001c80c0051d1000c2240011414ce2384d19
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g168_0 : CertifiedGroup := ⟨[
   0x5a86a1e83a4312e4a93f602d6350f41722482e4310a4e9aa4fdc2665345404a41866040304b445,
   0x2a4c100a9346f13d6890f4190d5204b41146040900a841,
@@ -8764,8 +7175,6 @@ private def g168_0 : CertifiedGroup := ⟨[
   0xf4b9964192a4c13f5000841146000048f041,
   0x149d30486a007a5cc322c8003d2e6598646d426fdaa5204b4004604084cb445], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g168_1 : CertifiedGroup := ⟨[
   0x68a23548921a81b4c144401b401b511b46492a635bf6893a5410b41924040b1c7800,
   0x65344034511a54a93f6312c401135410d0191424020c7811,
@@ -8774,8 +7183,6 @@ private def g168_1 : CertifiedGroup := ⟨[
   0x2e689008523602148d8f4b9844cd9650100018400e024cf810,
   0xb20590c4d1c440214d10c60344850443d964b9bc72141010402a024cd811], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g168_2 : CertifiedGroup := ⟨[
   0x345113e40ca68862588254a901a9520310e495306cda24fd957214d019162402207810,
   0xcd044f1068834511255092a4fdac7014d019162402000810,
@@ -8785,8 +7192,6 @@ private def g168_2 : CertifiedGroup := ⟨[
   0x2e4a93f61625c95203500a50d4b5be6f5944e9a15220e40076420058b001,
   0x8489258972428084d0a00426852e6b1ba6f5145424a40052020034a455], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g168_3 : CertifiedGroup := ⟨[
   0xb1a54c18b4e1445210d109302481081800,
   0x3c6f500950c4d1ac4e184521031103020801c3810,
@@ -8794,8 +7199,6 @@ private def g168_3 : CertifiedGroup := ⟨[
   0x68c00c1c466180f5c44000d13e7118c44d3c6b1b87210f119340081187810,
   0xfa3098366c0c44d0e41527a801887226d8366c4444d0c4f9342b138601025410e119142481187815], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g168_4 : CertifiedGroup := ⟨[
   0x264a9424030509a34212308184021509a36a5a66cd81094468d1f4b13e2191752345019164e81900850,
   0x4468d00f10061426a9b3699ba52145419044a81100850,
@@ -8804,8 +7207,6 @@ private def g168_4 : CertifiedGroup := ⟨[
   0x1a202d234394464d004e102010400a00085c11,
   0x6882343944615218912002148d844a5b3699ae50104019564e00085810], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g168_5 : CertifiedGroup := ⟨[
   0x11104291a08800d1c46b5a96993d52106019264e00400c50,
   0x7a2ecb27ed520a9304fd1640184c1aa41ea3080c40144f5986a5b865db37010a119060001d8f810,
@@ -8814,8 +7215,6 @@ private def g168_5 : CertifiedGroup := ⟨[
   0x5d003d186352661923402561918412a188ba2c8005d1863125619266a9c272240000146881c8bc45,
   0x2d234990245d1850200000144881800c45], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g168_6 : CertifiedGroup := ⟨[
   0x174e13d4002e9c32c94b4cc2643d005d2c4e1be47d3d60384f99644cc4609065410e108326081c8a055,
   0x2d4a5344f99445d0529ea1e8ba3080f45d164fd003d176593e4a52d6d144629427614e118362081d8b410,
@@ -8823,23 +7222,17 @@ private def g168_6 : CertifiedGroup := ⟨[
   0xf529401645d8c4b1386c002100120000d8b001,
   0xbb2cda208d1f4f5008d1f4f5974e1a94f9825204e110024880d8b005], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g168_7 : CertifiedGroup := ⟨[
   0x5a94a2e9ea05d0a4b50f4017431256192a4fdc26d1265404a11026688080b445,
   0x60c52888264a900c1a3400085a36a5a66cd8111a347d2c4f8bd72106019164e81105c10,
   0x3e7110e41a20034711984898c70104019160481105810,
   0x22a189520b101158e461306cda552300019146a81105400], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part168 : PLift (P 0x34f519766fabfcfc55 13) :=
   ⟨verify_root (certifiedGroups_sound [g168_0, g168_1, g168_2, g168_3, g168_4, g168_5, g168_6, g168_7]) 0x34f519766fabfcfc55 13
     0x164015c015404dc3014c0144013c013466c120883342c04b229012446859011c01147ee2260404300411c38887100fc048324c9113ac03d003b0039003713374dc3049e100d400cc00c41e9737ac9100bc00b400ac00a47c40270718add32a402500230021001f001d01378c2368cc9006c006426c01700150013001119b7ed33003c2a43336400d000b0009000700051e304c00309188c0010a14cd01
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g169_0 : CertifiedGroup := ⟨[
   0x509533684a06d09489006d09489a84a9bf6c13a5204940105044a405e04,
   0x36832128b20e91840184e9c26cd3f6313052049409020449401e44,
@@ -8848,8 +7241,6 @@ private def g169_0 : CertifiedGroup := ⟨[
   0x124f58643d334893c50003408000449448244,
   0x224f10946d1640da12803684a44dfb009236c4a0f10049426613d679ba6a1aa5204b400070449469644], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g169_1 : CertifiedGroup := ⟨[
   0x748622883a407a2c83236e130493a4a13d40da2c81b40124f5ba6a1844f19e7004b408010048569454,
   0x3a44900493a66d3f6a1044e00b400010008569010,
@@ -8858,8 +7249,6 @@ private def g169_1 : CertifiedGroup := ⟨[
   0x493a4a13d40da2c81b40124f5ba6a1844f1a14792c54243400130248569654,
   0xa10944902492a014384d8308d0b4e1304092088124012509b068da84f59e7024a101012a40144e14], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g169_2 : CertifiedGroup := ⟨[
   0x248220490049426c1a36793d4e24a001000a40140e14,
   0x182168120951240124958b4c1bf68d175004a101002a0094c814,
@@ -8869,8 +7258,6 @@ private def g169_2 : CertifiedGroup := ⟨[
   0x3091204818489008542649256fd974e04a100002601849014,
   0x1d2014274c9200286e9c26fd9a5004a508012004849610], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g169_3 : CertifiedGroup := ⟨[
   0x384e90049426012509a84e9bd669214792c54242500132244849654,
   0x109ba403c603c6253463d3d7004341001280c808a40,
@@ -8879,8 +7266,6 @@ private def g169_3 : CertifiedGroup := ⟨[
   0x3201d278c12229c218c074cda78941003a6f1824f4b45000351001280cc69044,
   0xf5bc4792a40124611a4f59e4092308d21280049426611a4f59e6a9b07204b001040e4d060e14], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g169_4 : CertifiedGroup := ⟨[
   0x2a6c182400089aa6c1bf70049001040e48000e14,
   0x1526099a2e8234393044500a93d6c107a823439114c1bc6e99e4e1825404b509060a45c2d004,
@@ -8888,8 +7273,6 @@ private def g169_4 : CertifiedGroup := ⟨[
   0x152608c200c21691a52d9b08d0b4793040234cd8b4a5044f1ba6e10254001509060e45848a54,
   0x1b43d3c659064cd04a8622c8ba0c806403a4f182445384319e6a9845400950806284cc69054], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g169_5 : CertifiedGroup := ⟨[
   0x621c88a2c8120018469976950348c22e800611a65d8c495aa6fd895200950804200dc6da44,
   0x78c32001846997609384398b5000150000200dc6c844,
@@ -8899,21 +7282,15 @@ private def g169_5 : CertifiedGroup := ⟨[
   0x6d3a625114fd254e00950800200cc20200,
   0xe9284f5184690348c20693d400308d32ec6270c13003a6a1bc46c897004350001200dc69644], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g169_6 : CertifiedGroup := ⟨[
   0x2c81a46100611a6312565d8049286611a4e8894e00040001200dc69244,
   0x1427488a349fa00da00da74c622292b7ec284491a4f4897004b50001200cc69600], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part169 : PLift (P 0x34f599176fcfd6de54 13) :=
   ⟨verify_root (certifiedGroups_sound [g169_0, g169_1, g169_2, g169_3, g169_4, g169_5, g169_6]) 0x34f599176fcfd6de54 13
     0x134012c01243cd33548047004500431e954d82010400fc00f444d8300ec4240391e900dc84403505100cc00c474d414cdbb00bc00b400ac7a402909188cf2589f1009c0094008c008434d33549bb28401f001d001b001900171d334d636ecf90054004c0044003c003442d6354dbb32400b00090007000518354c0030710004225bb4c901
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g170_0 : CertifiedGroup := ⟨[
   0xe90c4fd2a4dd0249527a9d26a83f4ed12402b4a53d6e9356ddc27204aca00e040004b445,
   0x9284cf25494200f284d5a24803ca131e80f402b50980479ad6a1b4700400b02f044004a645,
@@ -8923,8 +7300,6 @@ private def g170_0 : CertifiedGroup := ⟨[
   0xdd164893040164c19346d424ed86500418a10a0409480045,
   0x8a60c122ca22788294b52b4d505295a368294590059306191b711bc6251e721418a12a04494a0245], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g170_1 : CertifiedGroup := ⟨[
   0x1b4cd4240da44842429184cdb76c135501400a92004090a0605,
   0xf13d7010b449224a53552053c2002040b0c0841,
@@ -8934,8 +7309,6 @@ private def g170_1 : CertifiedGroup := ⟨[
   0x791640b2007a7acf350d6a0f5284a91e40f22c816400f4f59e6a1ad511c0701120b02700424ab001,
   0x793d601284d52a4e1020a00500400a3001], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g170_2 : CertifiedGroup := ⟨[
   0x35284d5304a93a501004b125000000b001,
   0x1144d1b5113a41ba6a9d2009b00124d5894ddbb66da270140ca00004094ea205,
@@ -8946,8 +7319,6 @@ private def g170_2 : CertifiedGroup := ⟨[
   0x3d0640114a1aa4c1894791b50040001870448029a40,
   0x1a89b04d0035136a5ad609224f12f52041000a704480ab244], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g170_3 : CertifiedGroup := ⟨[
   0xa100a5ab4b5ba4142014b5696b06d284028600d4192966d2b6bdc0711a254110431af040a023845,
   0x45284012d4ad2f4d54052010021af000a023041,
@@ -8957,8 +7328,6 @@ private def g170_3 : CertifiedGroup := ⟨[
   0xb53d601284ad354e1020a02b0008060005,
   0x284bd2b4d500a930602a4c1a84d5924ddc0500100a1af0000049841], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g170_4 : CertifiedGroup := ⟨[
   0x1830183509ab80892016b509d2016b5082840294b5af6090f501c46f13d74113c31af000b048844,
   0xd4b5284ad01a9425a80d4a1124a93f6ed995000ac08ad0003043200,
@@ -8968,15 +7337,11 @@ private def g170_4 : CertifiedGroup := ⟨[
   0x1144da8619a2680045136a1aa6c19b4e0000092d000a0e7a00,
   0x1a8925480d400d4f5ad6ad3c6a13a5000b400ad00090e3200], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part170 : PLift (P 0x35bcb9af444b7efe45 13) :=
   ⟨verify_root (certifiedGroups_sound [g170_0, g170_1, g170_2, g170_3, g170_4]) 0x35bcb9af444b7efe45 13
     0x11c0114010c010480ddb00fc7a403d0a16ad1200ec00e400dc00d400cc80d7b00c4605e3128f300bc00b478c9900ac00a4009c88e032c402500230021001f14360d537e401d001b001917b78c121440170015001318300445646b66400f000d000b19900241460318871001c0014000c7ad7b0004664ca28533
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g171_0 : CertifiedGroup := ⟨[
   0x2c4dd9248502490a3c96200aa8ac4a07921401e485804adad6f9a8702040a839024024a245,
   0xcd456dd124ad354e2040a8280240042204,
@@ -8987,8 +7352,6 @@ private def g171_0 : CertifiedGroup := ⟨[
   0x493766d224993c4e93552203ca00046081c3040,
   0x6e8f242cda06d2147937410a6e8f20037515896451b6d5a8702020a00102486e9245], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g171_1 : CertifiedGroup := ⟨[
   0x124f580493d67921601284e2020000102482e1205,
   0x8a892508aa049284d500a135515b76c989502004b4010200249245,
@@ -8998,8 +7361,6 @@ private def g171_1 : CertifiedGroup := ⟨[
   0x2b46d00ad2d601286a0000002f0008400045,
   0xb501e801e94b5ac122cc284a90f4f5122c0020002f0008469044], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g171_2 : CertifiedGroup := ⟨[
   0x268da03500353d6b5a86ad004e0020002900080e3245,
   0x10a00f242deb00f242c21401e485bd6b5ab60128502020002d02482e3205,
@@ -9009,22 +7370,16 @@ private def g171_2 : CertifiedGroup := ⟨[
   0x1e4b53e4a100dd2c479286d53a6f5145200e4ac33004010a001,
   0x1ba0dd0c451264e9356fd2a5200a4a416400058b001], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g171_3 : CertifiedGroup := ⟨[
   0x354dd144006adbb7ec3d4793a408a26802000f4513d679af6d1a67000a4b49040405aa001,
   0x3d144f59e6bd344e0024148000405aa001,
   0x1e4f9344b52f500044b0a04040580000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part171 : PLift (P 0x24fcbcbf46c87eb655 13) :=
   ⟨verify_root (certifiedGroups_sound [g171_0, g171_1, g171_2, g171_3]) 0x24fcbcbf46c87eb655 13
     0x31002f002d15350c02b19900a43e50a009c0094008c56c021001f001d001b00190f342d33005c8a5a300546e5e35ec0130011000f19378d5258400d000b000900070db7ed53664005000300011937aca23e423
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g172_0 : CertifiedGroup := ⟨[
   0xa12a40264a12a6252f4f1965424d000974440442240,
   0x1e40136893c699064ad2f542454008864404c3240,
@@ -9034,8 +7389,6 @@ private def g172_0 : CertifiedGroup := ⟨[
   0x7488a1889a58952079000b33cd435e81e4a100414a001e6a1804adaf6f9bc7400d4009f60404eb041,
   0x2e8ea188114890c4e107088a00114313864da26f182700411000124608ab644], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g172_1 : CertifiedGroup := ⟨[
   0x44862708004d22631386f1824e04110000046088b604,
   0x2943113400f45da9475426292d500411002320208ab600,
@@ -9046,8 +7399,6 @@ private def g172_1 : CertifiedGroup := ⟨[
   0xad154f9bc6b53a5224d400ac4400200405,
   0x3c4e911431384062229520452b431384011431386a9024f1af699805400d500bf6020023045], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g172_2 : CertifiedGroup := ⟨[
   0x124a1804b1044253a50200400112421043215,
   0x2eceb04c3a43528414274800a18f68982601d5098c494987004040001262184b615,
@@ -9058,8 +7409,6 @@ private def g172_2 : CertifiedGroup := ⟨[
   0x7538661225152b4e204100090421002215,
   0x1e802e9c33cc12079284010148f20890035226a18f609986e04010009066180a615], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g172_3 : CertifiedGroup := ⟨[
   0x174290f5099d6c04010009002080a610,
   0x6a309120610085426798f499a84e240000014641a0a211,
@@ -9068,15 +7417,11 @@ private def g172_3 : CertifiedGroup := ⟨[
   0xba048f27c81747502e81205500adc5675be7119a4b538543451002c4664a00615,
   0x4a862229c30e10049426a13d65121679004693e56347100052244361615], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part172 : PLift (P 0x34f500bf666dfeb655 13) :=
   ⟨verify_root (certifiedGroups_sound [g172_0, g172_1, g172_2, g172_3]) 0x34f500bf666dfeb655 13
     0xe400dc00d400cc00c400bc00b44cc02b0a95acd328deb00a4009c56dc2189295ec02500230021133007c2a4a3349527e401d001b001900171c318e2326401500130011000f000d1534cd7b88cb1002c0024001c00143c553000c52400107988cd9
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g173_0 : CertifiedGroup := ⟨[
   0x101016a0208d2c411326f19e52151804920a40002a10,
   0x54c223c9920c140411a00426c1bf6cd81099e4a92f2993b7205980d964e40000a10,
@@ -9086,8 +7431,6 @@ private def g173_0 : CertifiedGroup := ⟨[
   0x2f679000136bda26f1c050051000802c400c7a00,
   0x952f417a00136bdbc7014472151c008020000c7a10], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g173_1 : CertifiedGroup := ⟨[
   0xfdb54011341f20c8f256816419134a900ad354dd914792f631a57200c0a88d28404e3041,
   0x8a3c9420453540284d59e4ddaa700040a80508404e1041,
@@ -9096,8 +7439,6 @@ private def g173_1 : CertifiedGroup := ⟨[
   0x3c91a001e68da842d3c6012b542410001928402e7a01,
   0x42479374312549900452542537608a4aa1204525401149537709c56c9b5722400a40164406e3241], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g173_2 : CertifiedGroup := ⟨[
   0x8916499004da2401345922699a8702000000144406e3241,
   0x8ad53669aa022b549926680469330990055326d5b362d3c7019356359c2c054c006c0841,
@@ -9107,20 +7448,14 @@ private def g173_2 : CertifiedGroup := ⟨[
   0x451643904687208d0e44535709b24dd3b521408a4044800465a41,
   0x45625b5402369900045625b26d5c062d11543104a4144c406e0a01], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g173_3 : CertifiedGroup := ⟨[
   0x249ba0550022b6ec9364c02289b448124dd00491e60123699a84e93c62d3556201cac016c402e3a41], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part173 : PLift (P 0x35dcad9f6e406efa51 13) :=
   ⟨verify_root (certifiedGroups_sound [g173_0, g173_1, g173_2, g173_3]) 0x35dcad9f6e406efa51 13
     0x290027002500230021001f09b1cdfb4ac01d06960c01b00191db54a025e401700151937c40130011000f1db64c2242400d000b00091ab4cd5a524007000500031bb00047c4332c879
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g174_0 : CertifiedGroup := ⟨[
   0x455090a511406a52d52350804a20a00000c54,
   0x15280a137684050944403068940411a00426c1bf6cd3b619a67435880da64e00000c54,
@@ -9131,8 +7466,6 @@ private def g174_0 : CertifiedGroup := ⟨[
   0xa9b0679024f14052059001a40840080e04,
   0x114250c4952a4ddbb4030625374190549820c81140294b5af675446090c4e1c074118989a6202002da54], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g174_1 : CertifiedGroup := ⟨[
   0x2342d2563930412a189520c80f41923412a0950c4a945709b06b13f72258901142a0000dc54,
   0x76c424ed25439406192350050900002a0000dc54,
@@ -9142,8 +7475,6 @@ private def g174_1 : CertifiedGroup := ⟨[
   0x84a2b1c88a02d024042431255158e445ac4c1377424088134282002de54,
   0x3923412a0950c4a9c2675305204000124282002de44], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g174_2 : CertifiedGroup := ⟨[
   0x3043900a9306314261925402f62904685a1c80a431002d2363930645824e1c472140981a6280002de44,
   0x2131c9da000b48d824e18e4452d70040900a0280002de44,
@@ -9152,15 +7483,11 @@ private def g174_2 : CertifiedGroup := ⟨[
   0x5a9927cd7a00294b5a24992f511c06032669524299258411489444992a501303011400db64600024450,
   0x4530699447010e4e11400d324000024050], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part174 : PLift (P 0x35d98db76e608afe54 13) :=
   ⟨verify_root (certifiedGroups_sound [g174_0, g174_1, g174_2]) 0x35d98db76e608afe54 13
     0xa4009c18c1270802500230021001f1333ce030074006c64df90064005c00543cd9342401300111936e999003c4c9112ec00d000b000921164c007111229410014000c00047c4eb26869
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g175_0 : CertifiedGroup := ⟨[
   0x2a400b48d8e4c182412a1895208d008d426958e4c19d4fd9152049109052a20225c14,
   0x23611254753850041100002a20205814,
@@ -9171,8 +7498,6 @@ private def g175_0 : CertifiedGroup := ⟨[
   0x4a8aa70cea1888a1093b4311d4ad00ad154e19d431114b5be720459202d2020223444,
   0xe10c4450029114e10c475aa700411002d2020023444], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g175_1 : CertifiedGroup := ⟨[
   0x951d4e10c44505a862045254311d4edab4f9b2520059242d6020023044,
   0x2d234f1404b501090a4fda14b523403c70107880109bf685a34b5b26d5915615dc252c4a00222c14,
@@ -9181,20 +7506,14 @@ private def g175_1 : CertifiedGroup := ⟨[
   0x235098e501a54ed2b50050900082a00207814,
   0x3068d00953062d23439114e1c0520581012c2800027c44], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g175_2 : CertifiedGroup := ⟨[
   0x1691b1c96a000a485a34b5a64d58244538541041292c4a00227c14,
   0x80cea76c5a0e93c4ad2d41526092a3a82d4f100a9306951d501b8631916d51556119d29ad2020227810], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part175 : PLift (P 0x35dd2dbf6e20227c55 13) :=
   ⟨verify_root (certifiedGroups_sound [g175_0, g175_1, g175_2]) 0x35dd2dbf6e20227c55 13
-    0x7c0074006c0064005c005466dab64ceb004c504011000f000d19380d7900c00b0009000713356d490014000c00046ad9300961 (by decide +kernel)⟩
+    0x7c0074006c0064005c005466dab64ceb004c504011000f000d19380d7900c00b0009000713356d490014000c00046ad9300961⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g176_0 : CertifiedGroup := ⟨[
   0x7495a2494a4c80529ba4c9aa74c3e4c907c9620a52d499354e9b86099e720045ac3b404004a045,
   0x386093747932500001a401404004a045,
@@ -9205,8 +7524,6 @@ private def g176_0 : CertifiedGroup := ⟨[
   0x4693252c225685a0c1024b106082342d00a9b0609266ddb8722001811e4c00242c15,
   0x11515402a601024e1b0502001810c0800242c05], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g176_1 : CertifiedGroup := ⟨[
   0x374293040304032715b7701b8522105851a4400200405,
   0x22302232aa2b1285a7a82a425002d2363930511804790244538763061a1050840265e15,
@@ -9216,22 +7533,16 @@ private def g176_1 : CertifiedGroup := ⟨[
   0xb48d82479004b5018812609ba128454550942d002d236dd1e409306c9b5723040a5284c40201e05,
   0xb479264ad4450104080084c40001a04], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g176_2 : CertifiedGroup := ⟨[
   0xa502a80115be711ad6ad09523040a42a4440200645,
   0x17b04802002f609004f9c46b53d54306025a84c00200c05,
   0x1120493200f24cd5a5ac4a70823479264a5008d26602249929625386b5ab42d3d742021802f4c40263a05], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part176 : PLift (P 0x3165adbf4e4026fe55 13) :=
   ⟨verify_root (certifiedGroups_sound [g176_0, g176_1, g176_2]) 0x3165adbf4e4026fe55 13
     0x231aa0084007c0074006c22c7370c019091005c546030054004c74d610044003c003474deb6a999002c0024001c04e037a8790014000c000446deb08909
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g177_0 : CertifiedGroup := ⟨[
   0x6085a3e812009250d520a911400c43911695b06fd80425355420e1210520a0165a15,
   0x2d23609374025509a3404243125515b76fd914d5305424c1a10028e0821e05,
@@ -9242,22 +7553,16 @@ private def g177_0 : CertifiedGroup := ⟨[
   0x3042d09515b744935502400a1000a20940a11,
   0xc1824dd0109a140424c1456a1376fdb5522481a1012260800615], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g177_1 : CertifiedGroup := ⟨[
   0x3042d2347d3745d02ea12428a23a800c1426493745d2367da572040081042aa0b4d815,
   0x2148d804111d47d0250000081040aa0b00815,
   0x234f50a405a46801691b1c88b049c31092347d284f5122e042100052880065e04,
   0xa911400c43911695894c000000052080065a04], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part177 : PLift (P 0x34e5ad052ae4b6de55 13) :=
   ⟨verify_root (certifiedGroups_sound [g177_0, g177_1]) 0x34e5ad052ae4b6de55 13
-    0x5c00543cc02608d2004c00447ec00f000d000b000900071bb3cdeb3ec005061000c1c40010a934d93 (by decide +kernel)⟩
+    0x5c00543cc02608d2004c00447ec00f000d000b000900071bb3cdeb3ec005061000c1c40010a934d93⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g178_0 : CertifiedGroup := ⟨[
   0x6a248fa649aa0b52f4c900ad2d602b4b5a64e9804d59e4f59a5400eca4ac40c404a005,
   0x62669524c9aa0d50d47d1d40124dd17495864a9336c93b74000cac2460a484b045,
@@ -9266,20 +7571,14 @@ private def g178_0 : CertifiedGroup := ⟨[
   0x2495a00386091d6f586500029a008202084a045,
   0x1aa5a9ea00924a9db0490f4f49741937479af520029a8a8206084b044], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g178_1 : CertifiedGroup := ⟨[
   0x3a499334a935403769906e8f2549426a8354a11e401e4a18f4f92d6bd32669bd7400e4aca740e480b001,
   0x70cf25a99210900ad42679284e9ad401264d59a5604cda4296064800415], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part178 : PLift (P 0x4edacaf68e496b455 13) :=
   ⟨verify_root (certifiedGroups_sound [g178_0, g178_1]) 0x4edacaf68e496b455 13 0xf000d000b0009000717b64c0051d1000c7e400114108ca3
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g179_0 : CertifiedGroup := ⟨[
   0x54d83008f20bd0c5151d4b503a86203900a99e4ddb06d5b2723040a5a54860805001,
   0x2a699374c135503000a1254800005001,
@@ -9290,8 +7589,6 @@ private def g179_0 : CertifiedGroup := ⟨[
   0x449320032515b76d5a54c3000a4006440a00005,
   0x89374990089264dda54adb54e2040a02c6440200005], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g179_1 : CertifiedGroup := ⟨[
   0x324dd456a93049535502000a5246400a04011,
   0x154ad404b50609ba449327e832515154b50115154c9ad4ad406edb57231cca5284440200015,
@@ -9302,8 +7599,6 @@ private def g179_1 : CertifiedGroup := ⟨[
   0x7500792863d2347d3d7012d52212000a108e090f001,
   0x1e8ea7aa02003a6dd944f51f51598542124a00048a190f000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g179_2 : CertifiedGroup := ⟨[
   0x5d44679184991a4192009826a8174c100dd304d5b26691e67d23721040ada648e5800001,
   0x3c8d25a81e4a52d40374791a4c1b566126701040ad224065800001,
@@ -9312,8 +7607,6 @@ private def g179_2 : CertifiedGroup := ⟨[
   0x12515154ad08a95a2a81e40454552b6e1896b53d70202900292060a4a205,
   0x8d1e4e10079236a12d4f58042d2b52242100292840246a05], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g179_3 : CertifiedGroup := ⟨[
   0x15a007a2e84a3cdeb0792b4e101e81243d17479bd62d23511407415290008286094ea14,
   0x22a2a95b1296a34992708084c023492a5681e4ad00552b6692d62538511c0763509042a2064b00255,
@@ -9322,8 +7615,6 @@ private def g179_3 : CertifiedGroup := ⟨[
   0x2123c93202d00a942679266c1924e2400018c4cc0040a04,
   0x224dd0949906e8424037509c567d924adb5502400a02c44c0242205], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g179_4 : CertifiedGroup := ⟨[
   0x15244a2a09901151547d8b635b044935522400a1244c8034aa01,
   0x2d124c11a40d2014a5ad7b04805ea1324809402a509924c19a679a670240001a64ce4040a44,
@@ -9333,8 +7624,6 @@ private def g179_4 : CertifiedGroup := ⟨[
   0x75224e1007522409386f5aa4e042100242460041204,
   0x92848f25692a075224ad3840ea449c20038689ab6f5c470142980082460843204], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g179_5 : CertifiedGroup := ⟨[
   0x1d4b500351d4b5bb6ad3546922521029202c2424043200,
   0x8ac5a0132468020485b60c234992b40454551f62d0099234010242db0669c4723400292e4c84200845,
@@ -9343,8 +7632,6 @@ private def g179_5 : CertifiedGroup := ⟨[
   0x7d154250b4393a40454551f625384f50189320082640454551f62d9d6ed0e501ab7425ad00084ce0305a05,
   0x79236990242d0e4e1405225a100004ce0005a04], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g179_6 : CertifiedGroup := ⟨[
   0x6e9aa60803ca230c817419005d446691e6c1b85018b4392656158da90a40e4844841,
   0xe10c401f509b3515b54dd0449320c84a16842431007d426cd456d5374ed8e501ab56350da80844e0945a40,
@@ -9354,8 +7641,6 @@ private def g179_6 : CertifiedGroup := ⟨[
   0xa980492a689375158946935523400a8044484245a01,
   0x1124c9bb1884a022b00456dd89449bb6693554240da80044e4241241], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g179_7 : CertifiedGroup := ⟨[
   0x89374992a469094d50069446750041aa349ba05d0640175119a479a36998b4c140741104a9064ce4b00a41,
   0xea70caa009ea00284b5bb62503a96a000d4a1ad6ed95515ab702029802d2060243205,
@@ -9364,15 +7649,11 @@ private def g179_7 : CertifiedGroup := ⟨[
   0x374251447d45405a3e82f451094491e4ddbd7220a880a408e0140a04,
   0x2a8ea4a9da7e8a2095174fd3b41fa003d6ad80675a342d1f7400a9800c28a0b4b805], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part179 : PLift (P 0x35edadaf6ce5b6fe55 14) :=
   ⟨verify_root (certifiedGroups_sound [g179_0, g179_1, g179_2, g179_3, g179_4, g179_5, g179_6, g179_7]) 0x35edadaf6ce5b6fe55 14
     0x6b006900670065006317b28dab34c0611c2017c0174016c0164015c6addb80d8301545240531194ac051004f1ab349690134012c01243aa037ac69011c0114010c01046acd34ce025e403f003d003b2237aa032e87900e400dc00d400cc00c424e2380deb3494130c02f002d002b0029002720364cd33edf10094008c00847ae03007c0074006c0064005c1c53330cd384c510054004c0044003c0034002c5ee0370c6312c00900072038440050003000120384c5134889
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root71 : P (rootMask 71) 14 := by
   change P 0x35fdffffeffffefe55 14
   exact (P_step' 0x35fdffffeffffefe55 39 13 part163.down (P_step' 0x35fdffff6ffffefe55 28 13 (P_step' 0x35fcef7b0bca6eee55 54 12
@@ -9383,8 +7664,6 @@ lemma root71 : P (rootMask 71) 14 := by
     part175.down (P_step' 0x35fdadbf6ee5b6fe55 60 13 part176.down (P_step' 0x35edadbf6ee5b6fe55 44 13 part177.down (P_step'
     0x35edadaf6ee5b6fe55 33 13 part178.down part179.down))))))))))))))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g180_0 : CertifiedGroup := ⟨[
   0x352862d2d46905e83a1a96a005a1ac2a035001d0d6bd9249da0689ab52000200a985a4046ae3,
   0x409125ac1a0a800a8fa46cd20bd0348100151f48d9a4a192635ab52000200a98da405602b,
@@ -9395,8 +7674,6 @@ private def g180_0 : CertifiedGroup := ⟨[
   0x94bd81479174c0000008048c080222a,
   0x7d0548d3965d1a4e000200824c84802828], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g180_1 : CertifiedGroup := ⟨[
   0x8d264112408234020489a662dad600b425204898549ca95000000022cde4010a6a,
   0x1e485234e503a91a001e485a3605396f98002f6999d6889a5052d54034200a04e64404b3a,
@@ -9405,8 +7682,6 @@ private def g180_1 : CertifiedGroup := ⟨[
   0x7510401d4212d68585a8f2808490210b48d0208a20010501a36191e6499f70010000a08ae0550b52,
   0x124511e4852f4e010000a00a60550000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g180_2 : CertifiedGroup := ⟨[
   0xf923405a00ea169f346d6b001d6f98549c965000400020cce0410a6a,
   0x5e81d4152347d3e60f22897a42800792168d8147d3e705ad52034000a04ae014c32a,
@@ -9416,8 +7691,6 @@ private def g180_2 : CertifiedGroup := ⟨[
   0x284a2a80440074211d685c16c030000010260200393,
   0x7541445007541651084bd874e0300008100201261a2], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g180_3 : CertifiedGroup := ⟨[
   0x3c8a24297a001e501a36051f4f9a850014000814ae010232a,
   0x4084a3c81e400d489a0619296c000000030740012259,
@@ -9428,8 +7701,6 @@ private def g180_3 : CertifiedGroup := ⟨[
   0x1167903c85a04d2242d064a5ab68140520302000a0d404b0a49,
   0x4a3c902079004013489a06ada84e020200090740480219], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g180_4 : CertifiedGroup := ⟨[
   0x3ca0b4288207900352268182090a079003522681926ada96e0202000a07404da211,
   0x134ada2435204c0002000807404ca000,
@@ -9440,8 +7711,6 @@ private def g180_4 : CertifiedGroup := ⟨[
   0x4d20501004d07481994bd954e010000800102280bba,
   0xa58540074bd884551150593500300008200002a69b8], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g180_5 : CertifiedGroup := ⟨[
   0x1a90280800190d681994bd9b49d2952010000a3812a002b7a,
   0x3ca0346c0a01910501080808400650190635a760064799048d212a59650010200038a42452b72,
@@ -9450,8 +7719,6 @@ private def g180_5 : CertifiedGroup := ⟨[
   0x840055018b620202100154062d8d649954e0100000008022e2bb3,
   0x7202100150e62d93655414e030000000802284bb3], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g180_6 : CertifiedGroup := ⟨[
   0x4d0039137018540104658842020210019406418d64980411361541438a96e0300000200022d6bf2,
   0xe5058b419134c0300000000000d68d0,
@@ -9460,21 +7727,15 @@ private def g180_6 : CertifiedGroup := ⟨[
   0x39416150b402a1684a101010800aa0316c6b50cab02d0011196a5416251e2e030000030842206bb3,
   0x1e501a3605284c010000010a42002322], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g180_7 : CertifiedGroup := ⟨[
   0x9d00591049db9616a1090a021001d084452d685ab70593520302002a82006ba1d1,
   0x3913615274410268b22093a009a2cc6a00114051e659a86bdb966d4054010200ab804a4fe0a2], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part180 : PLift (P 0xb4a00abcfffffebfb 13) :=
   ⟨verify_root (certifiedGroups_sound [g180_0, g180_1, g180_2, g180_3, g180_4, g180_5, g180_6, g180_7]) 0xb4a00abcfffffebfb 13
     0x194018c0184017c01744255b016c0164015c4ec055089014c5040510f1013c4255b01341e4db38df3012c0124011c0114010c52d3b36d5b444041003f003d003b03300e4224ca5ec03707136d3100d400cc00c400bc3c402d13124d5b3297a28402b00290027002500231093edf300844c55b5a8d1007c0074006c00647cc01711100540a47b52c0130892e4011000f000d000b00090bb52c00714124c7b001400400303900042a602305da
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g181_0 : CertifiedGroup := ⟨[
   0x1a91a50c1e5010140421a80d4006479c068d906e59650010200018a42452b72,
   0x454161d02083201d001d1170593601a34e0200000108420f21d3,
@@ -9484,8 +7745,6 @@ private def g181_0 : CertifiedGroup := ⟨[
   0x3a32c9a1080840055018b620202100154062d8d649a86e0300000180020e2bb3,
   0x13400e44dc0615074c0300000000000c61e3], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g181_1 : CertifiedGroup := ⟨[
   0x13415234450328f20280844d026800c8f342d1b20e0b02100194069d9044d0d2e030000018a420b6362,
   0x2f4990011264792f6d5994e00002880485201015a,
@@ -9494,8 +7753,6 @@ private def g181_1 : CertifiedGroup := ⟨[
   0x3348d016803885a66d1b6ac0089b3615272e00002800cc50010a6a,
   0x19264792f641194e00000880485201015a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g181_2 : CertifiedGroup := ⟨[
   0xc882809025e806501204cd066800192f625c0481a269d800266cd90501a33001000880cd52010b7a,
   0x824e80b489002d226152768140601c48d3562d04201c4213568d212ad335201002888cf12410978,
@@ -9505,8 +7762,6 @@ private def g181_2 : CertifiedGroup := ⟨[
   0x2c802ca0b3cc320d5124dd0108b202100213564d8d6cd846e0202a80100404da151,
   0x6e87a2c81247900451e659396a1aa4e0202a80500404fa000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g181_3 : CertifiedGroup := ⟨[
   0x105804c900491e4dd80e84200044dd88649b26a135700200a40140400f21db,
   0x3750596621334c0200880000006ca340,
@@ -9516,8 +7771,6 @@ private def g181_3 : CertifiedGroup := ⟨[
   0x6484a229ab328002d116713268d0e4594672400024884812434a4a,
   0x124d5a84250228b21281643d004935625286a9a66e00002005401047ca4a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g181_4 : CertifiedGroup := ⟨[
   0x5a5080b400b4a18f6599c4c00002001001047c842,
   0x25284d592499204e00002401410007024a,
@@ -9528,8 +7781,6 @@ private def g181_4 : CertifiedGroup := ⟨[
   0x992862501a8064351049db96812a5000028405c50001224a,
   0x49264d528625224e00002001c40047024a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g181_5 : CertifiedGroup := ⟨[
   0x32209321a80003a4ec831ac930016499936a1112e00000001c0006f22cb,
   0x4513401144d87455a84c0000000140002e228a,
@@ -9540,8 +7791,6 @@ private def g181_5 : CertifiedGroup := ⟨[
   0xcda24dd96700002a80004004b0249,
   0x4ecaa72c0642d2743900a8925080540054a1926e5956c19c520202a1058012664863], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g181_6 : CertifiedGroup := ⟨[
   0xb41528405a0a80642d0e49d966c137500000a1058002664862,
   0xe44d1662d3049d06e8822c93a03913400e44d1669d8b4c19c4c9b35402028d048d126d6801,
@@ -9550,8 +7799,6 @@ private def g181_6 : CertifiedGroup := ⟨[
   0x722699a001144da861d356c0000a80180004e6082,
   0x722699a02d13405a005a6ec9350dab04d0045136a1874e49c4e0002a80100104f6882], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g181_7 : CertifiedGroup := ⟨[
   0xd504e8b26ec0b4cd13419a2681140104cdb7659a367132700002ac008c106b088a,
   0x2699a008a26c3a509ab0143028134350045136a139655076c988520002ac0185006f218a,
@@ -9560,15 +7807,11 @@ private def g181_7 : CertifiedGroup := ⟨[
   0x3913455224cd0b4e0000880004102c6a00,
   0x391340133405a2680b400b4dd926a1854d59c500000a80100100f68e3], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part181 : PLift (P 0x435aad8fcf526febfb 13) :=
   ⟨verify_root (certifiedGroups_sound [g181_0, g181_1, g181_2, g181_3, g181_4, g181_5, g181_6, g181_7]) 0x435aad8fcf526febfb 13
     0x1b401ac01a46ac06708140c06500630061005f005d0e340d830ac05b00101640c405700551931240530051004f153409834c6330134012c0124011c72c0451b940d5332979010c010400fc6ee332c87900f400ec00e400dc00d440d8380c0332096ecf100c400bc00b400ac4e45a389938cc2100a4009c0094008c024021039007c224e264e33329090074006c00644240170015001311900444249356dbb52400f000d000b0009031001c1c4ab00143c400310956c001079389927c5da
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g182_0 : CertifiedGroup := ⟨[
   0x59274a9b263502c93a001649db26e18e42d024f1b354001b0c04cd30616805,
   0x41166150e40b20a8164003459aa6898d481bc4913354001b0c0415306168ac,
@@ -9578,8 +7821,6 @@ private def g182_0 : CertifiedGroup := ⟨[
   0x1523402a41d154c9b56e0000240448006108a9,
   0x598a47101492200164998a6a9a0700008040459106004ad], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g182_1 : CertifiedGroup := ⟨[
   0x1930a9231480169934680541d0a47100150b4551c491a06f1b572001a24005930600cad,
   0x495312942489e2014254cd20150b43938402a1680542d0e4e1894f1a46c9b554001b24051534004aa7,
@@ -9588,8 +7829,6 @@ private def g182_1 : CertifiedGroup := ⟨[
   0x1d4e19a661224c00110c010525002200,
   0xa93c6c987435284e00100c050195002a80], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g182_2 : CertifiedGroup := ⟨[
   0x3a9923ec224813c2090b435335000110c0405b1042a04,
   0x648fb6685a019b30800cd9c6c91f615357200002c0085b5000ae3,
@@ -9600,8 +7839,6 @@ private def g182_2 : CertifiedGroup := ⟨[
   0x326291a48d1750000804005804c0042c,
   0x76d323c9020192128f26ec01291200d0a479266dda04f1b572001aa400554440068f], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g182_3 : CertifiedGroup := ⟨[
   0x3247d1d4cd0648fa0c91f47533629356913d5200302c009ca501440a,
   0x11248c1a3080649e300ea648fb071204f08a491b36e00100c011db5040408,
@@ -9613,8 +7850,6 @@ private def g182_3 : CertifiedGroup := ⟨[
   0xb4d5024cd3d6353247d2354002a2c044885016c44,
   0x1923e91b00326f1bd6490652003a04044991044440], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g182_4 : CertifiedGroup := ⟨[
   0x992a625124ed0789024c80389923ec264813c2250b6093d4a13574003a24054995044e44,
   0xb4d5a340234c99240234c98a409356f1bd52003824044991050c44,
@@ -9624,8 +7859,6 @@ private def g182_4 : CertifiedGroup := ⟨[
   0xa91049d02080542d2449d8e4e1975000090004980081ec64,
   0xa9a46290f45d185200080404588180e42c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g182_5 : CertifiedGroup := ⟨[
   0xcd2742d00c85a041002d28679a364980091e4a1a34288f4e000028019840058e66,
   0x820150b491276cd80291068d1e2c000008009840010e66,
@@ -9635,8 +7868,6 @@ private def g182_5 : CertifiedGroup := ⟨[
   0x921e9eb2e83d4610240124f13d63d206998b50003904044181c4c804,
   0x5a44c2a2e8c21e80209930a9c2788054c000d2a689974618f4f5a472003904041581c5c82c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g182_6 : CertifiedGroup := ⟨[
   0x102448c21e8324e13c403c4812263d3d6918550003904041581c4c020,
   0x66c2a2e91a01aa70c2a168d20490f44117400b449802d126a1356691e68dbd7200292801184485ce26,
@@ -9644,8 +7875,6 @@ private def g182_6 : CertifiedGroup := ⟨[
   0x1845d0a4e100493c4f5a043d2a6e003900040901c4c400,
   0x2d2363d174152449320252240094a99e4999a4a18f449187400002c054d45c4ca2a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g182_7 : CertifiedGroup := ⟨[
   0xa402a4293269180499e4122129120252240094499e499aa681a87000010c055d40040e2e,
   0x4a448920490025126a99e49980092a62522490a84e000100055c40040e2e,
@@ -9654,15 +7883,11 @@ private def g182_7 : CertifiedGroup := ⟨[
   0x6441124ed984812a5000080005090545044c,
   0x1c4c9a442900592061500c8e20192a46120649274ed90603b4151f48d984a11a3200080405999545046c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part182 : PLift (P 0x413bac05ddf5efeeef 13) :=
   ⟨verify_root (certifiedGroups_sound [g182_0, g182_1, g182_2, g182_3, g182_4, g182_5, g182_6, g182_7]) 0x413bac05ddf5efeeef 13
     0x6d006b1311e80690067006500631e36adeb018476405f005d19b06881016c648f90164015c66d390154014c01444ed9b0c404f004d004b1eb78d92385bb0124011c0114010c010470deb30d9b3a403f003d003b0813cc0390e900dc7040100d400cc00c400bc00b46adeb1ac02b1c10ac3900a4009c0094008c6adbb008400401f0391cc890074006c0064005c00540ad236adeb004c7240110892a400f000d000b00091e366c6b001c704005111000c4e400103126632
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g183_0 : CertifiedGroup := ⟨[
   0x322c80a409002910659a16c00002000070041045d,
   0x3a149aa648324210740b2108164003459a0689a76918059276c904409062e0000240097006105dd,
@@ -9671,8 +7896,6 @@ private def g183_0 : CertifiedGroup := ⟨[
   0x693261d0d4a100e8421a800e8c300074619d6e19a6007435994a120289247000010c011527042397,
   0x65206090d489334e00010c000523042214], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g183_1 : CertifiedGroup := ⟨[
   0xd41d286008435074a1994c992500000040181270423c3,
   0x909481a2491194a13552000124011502000397,
@@ -9685,8 +7908,6 @@ private def g183_1 : CertifiedGroup := ⟨[
   0x264a18243d0049223480249330490049266a1a063d986e00012001d107848056,
   0x354e19a609044c000120010006848056], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g183_2 : CertifiedGroup := ⟨[
   0x329bb048221e8044851d40c244812065006520689924dd8f699b35200018c00c76385a015,
   0x1d4cd8a4352140f2508007938669a162902499b55200012c014367052494,
@@ -9695,8 +7916,6 @@ private def g183_2 : CertifiedGroup := ⟨[
   0x11248c1a1080840d03080068c348d1301112421214c8b766935520000a400560704a59e,
   0x244022491b560d194210d50000124009623052508], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g183_3 : CertifiedGroup := ⟨[
   0x210049084c9a1613a44812402449d9864103602449d904213223d177000012400d60385851c,
   0x82148000d18689a74918f4e00002400d60101851c,
@@ -9707,8 +7926,6 @@ private def g183_3 : CertifiedGroup := ⟨[
   0x274c984409334c00000c00c740010014,
   0x10a4cc1a14824401a001264cf242c5350c000d20689b3491272e00000c01d74001051e], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g183_4 : CertifiedGroup := ⟨[
   0xb2209db4edca001649d906000e8aa449236a94309d22409062f1a072001a2401d5206104cd,
   0x3261d246d53c5000102400542060048d,
@@ -9717,8 +7934,6 @@ private def g183_4 : CertifiedGroup := ⟨[
   0x74493b6811850000804001121042286,
   0x1421a9eb349ab013a72c6a408c20a10a4038601d4e19a489356613d6918374003b2401952507240b], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g183_5 : CertifiedGroup := ⟨[
   0x354293d6610148c27a8126a83b4611240124f13d625354a1a0679a654003b24014165072644,
   0x448c2489ea3480a4692440276091841da2093a00104eda6661b963d9774002b2400d405c3a44c,
@@ -9727,21 +7942,15 @@ private def g183_5 : CertifiedGroup := ⟨[
   0xa13c40354e19a4613d60204a18f4610509e200354e19a6613d6299e70003920011545c78400,
   0x3c4f50348124d500d5124f5bc6a19e6e003920019044c68000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g183_6 : CertifiedGroup := ⟨[
   0xa13c40354e19a4613d6291e50003120010545c28600,
   0x1235080019104493b699984818f5200080401d10545844c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part183 : PLift (P 0x413bac81d767ffa7df 13) :=
   ⟨verify_root (certifiedGroups_sound [g183_0, g183_1, g183_2, g183_3, g183_4, g183_5, g183_6]) 0x413bac81d767ffa7df 13
     0x15c0154014c0144013c4e41b02c04d0316ec04b0e901240040470390114010c6ac0410312a403f003d06b26403b003903100dc1247a329ba00d400cc1ec9200c400bc00b46ec02b03966c029141009c3c4025101008c004021031007c007444dba125eb28c01b001900171ab6ec015001004c0e401110122400f000d000b00091ab7aca32a4007000500030001131669e31a8cb26633
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g184_0 : CertifiedGroup := ⟨[
   0xd16400342916679af4c000000880440480e0d,
   0x5902425000d0a459af6c000000880010400e0f,
@@ -9750,8 +7959,6 @@ private def g184_0 : CertifiedGroup := ⟨[
   0x1d156718148044c0a48c0268b20013659a26918089824592630dbc72081aa000545068068f,
   0xcb8cc1a48819401154018501af40d0a4912d6a1c354490800a190133d0429], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g184_1 : CertifiedGroup := ⟨[
   0x910011348d430b505a9422a95b0b5034015489286492b6bdc070410000a99412250429,
   0x2d40d0055224a1924adaf4e400000a99400250409,
@@ -9761,8 +7968,6 @@ private def g184_1 : CertifiedGroup := ⟨[
   0x5a789ea24800d580d5994f1bd7198d544138200800031d6c44,
   0xb502501184028425124adaf40094a180a1094492b6bd406f1bd72413200a90003154e44], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g184_2 : CertifiedGroup := ⟨[
   0x290029284b5af501bc50411200a90002010c44,
   0x3c81e461406bd284b52b52410000a900431c6a00,
@@ -9773,8 +7978,6 @@ private def g184_2 : CertifiedGroup := ⟨[
   0x1971983435245041000080101354202a,
   0xb50a47124701165241000020d01041046c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g184_3 : CertifiedGroup := ⟨[
   0x1aa0a84a56824402b69d4364d3c62d4054491828289001080a66,
   0x2d40324e89256d7a01234e82d4a12b416a019274492b6bdc06f18952411000a99003142a66,
@@ -9784,8 +7987,6 @@ private def g184_3 : CertifiedGroup := ⟨[
   0x2b4250025124ada64bdbd4e002000884010044e0e,
   0x1900192f689a7400b4cda2403266800192f625a269db76ad3d520820a888c41001aa6a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g184_4 : CertifiedGroup := ⟨[
   0xf4590242d1c403d6350039136590242d2270da75208208888c41049ea04,
   0x2d226150f49d00391367105400e44d85402a1680d4003435af63da26b5c370080088a0841009ee2e,
@@ -9795,22 +7996,16 @@ private def g184_4 : CertifiedGroup := ⟨[
   0x192644900686a035000d0d691a768980792660d2d4288f4e00000028d44005a64e,
   0x2240094492b679266c00000008544004060e], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g184_5 : CertifiedGroup := ⟨[
   0x44801a89244d330892440e20280d400d689a4600d44922698996f1bd52003000005453542e2e,
   0x26661226251250000000004453540a2a,
   0x19689a44f10d52001800005412002c2c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part184 : PLift (P 0x493aa8abd4537feeef 13) :=
   ⟨verify_root (certifiedGroups_sound [g184_0, g184_1, g184_2, g184_3, g184_4, g184_5]) 0x493aa8abd4537feeef 13
     0x12c0124011c86c7b0114010c86d7a7a8041003f003d003b0b348c03903100dc244035003321b3c5e380d4b00c400bc00b486deb00ac1c5122a402900270025143008c0c47b00842a61a72401f001d001b00190f386c0171994cc010054004c0044003c003478e1b7ac00b1c91ac390024001c0014000c3c400113178a1b5aa0350889
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g185_0 : CertifiedGroup := ⟨[
   0x7500e1bd50dab42d2752082b08088020046a05,
   0xb400b435a86152b40ea0e82a48800a95b1681d42d002d1d6152b6e1bd70dad52082b20291020046aa7,
@@ -9821,8 +8016,6 @@ private def g185_0 : CertifiedGroup := ⟨[
   0xf5436351d4b51a52082b20290024052400,
   0xb50a40284090a4b51a679c350080800210064056444], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g185_1 : CertifiedGroup := ⟨[
   0x5a9aa168ea5680b4e11d401e4e19a4b50079386b51a42d2b70dbd72082928290064056c44,
   0x2b4f5436a12d4691e50082b20290044040044,
@@ -9831,8 +8024,6 @@ private def g185_1 : CertifiedGroup := ⟨[
   0x264005ed3356dc20491048d02483200322089300d0a4b4af6998f45d43720801a0a84880858e4e,
   0x340034bda46b54347503e82a2091a00d000d2f6919d4b54365d38720801a8a058a081a02e], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g185_2 : CertifiedGroup := ⟨[
   0x46d5a7080025226912763d1750d85520801a0a89c80858228,
   0x7d0b48d334ad044805e9124cd5b09922401f48d2b62d336ddb872000188a85ca0042a2c,
@@ -9841,8 +8032,6 @@ private def g185_2 : CertifiedGroup := ⟨[
   0x190b43d17489274e00000088c480808860,
   0x32208920411f400b48985491a763d175000010008dc8085886c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g185_3 : CertifiedGroup := ⟨[
   0x24291f406a005a1ad130a92300f246c5a0493102522400d48982499af23d2d50000000a85cc004ae2e,
   0x4c8f202d09411a004a5ed333cc9256c00bd89489a42e000000885cc0040e2e,
@@ -9850,8 +8039,6 @@ private def g185_3 : CertifiedGroup := ⟨[
   0x248024d33508d20490f45d1a40ba02900498f4a19a699c3720801a001408485864f,
   0x248823e93a2e8070c00e1824759f49dc37208018800c4a0a5a205], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g185_4 : CertifiedGroup := ⟨[
   0x154e11d400d449286551a50d9f520801280140a4252684,
   0x5203500359570d9a4e0800a000000420a686,
@@ -9860,15 +8047,11 @@ private def g185_4 : CertifiedGroup := ⟨[
   0x354343d2846922500800a801040481a208,
   0xd23c87a000d41d15669286001acab4e41a4251e43d1727d925200000001c0e4a5a2cb], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part185 : PLift (P 0x492ba8abdce4b5eeef 13) :=
   ⟨verify_root (certifiedGroups_sound [g185_0, g185_1, g185_2, g185_3, g185_4]) 0x492ba8abdce4b5eeef 13
     0xf400ec00e400dc00d4504fb48c03300100c40c402f0f17ac02d002b002921b009c0094008c008470ceb86c01f1a9007402401b05100643c54b7ac01700150bb1ea1a7240130011000f1c946d3200400d000b00091c90682b0e4007000500030d300040c4fb2a603
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g186_0 : CertifiedGroup := ⟨[
   0xe23e9db1680d4651c4490328e23e80328e2128fb82ddb003c6bdc14e084700339008000b21c6a10,
   0x7500710947dc16e0300008000b2186200,
@@ -9877,16 +8060,12 @@ private def g186_0 : CertifiedGroup := ⟨[
   0x150e62d9c491414e0201000010120069b5,
   0x7100710d4f59f6150b500039000000b00c68a1], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g186_1 : CertifiedGroup := ⟨[
   0x3aa0b0e842003a108eb01d0840074211d6e1bd6ad8075386f504491022692f52022b008910a6002397,
   0x1a8fb0e842003a1086b01d0840074210d6f5bc6ad80353d6f104491022712852023a008910900a2397,
   0x1c40384f1ab6450388fa5081f46900f13d671286adc06150752033b008910940243a0,
   0x388fa169421a95a00ea70cd23e85a02d1f46900bd3c61d0d4a1804adc0720111008910b4002bb5], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g186_2 : CertifiedGroup := ⟨[
   0xe4005439ab62d00212f61d01c85a02100150e62dab6e19d6e001b008810300049b5,
   0xe40054ad8e42d386c000b00881000004835,
@@ -9897,8 +8076,6 @@ private def g186_2 : CertifiedGroup := ⟨[
   0x1d0840074211d6e19a4f51f500221000100a6002396,
   0x54398b47d1a50538500221000000840a69b4], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g186_3 : CertifiedGroup := ⟨[
   0x5a26c2a22800e8cb1080d40074210d665bd6a19c500221000100120a6bb6,
   0x542d094e100150842d0d6a13d6e022100010000006bb6,
@@ -9909,21 +8086,15 @@ private def g186_3 : CertifiedGroup := ⟨[
   0x788ca0511a4e14161101a9427a801a9eb508ca78c14469414e11d21d08700231000100261a2396,
   0x348ea229c20f100e19a4f5c06e0331000100240a2300], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g186_4 : CertifiedGroup := ⟨[
   0x196f188404200054398b44dbc6e14170023100000022186bb6,
   0x7a8225e801058942d386f1a752033100808022186a10], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part186 : PLift (P 0x4b7b2ca994b61e6bf7 13) :=
   ⟨verify_root (certifiedGroups_sound [g186_0, g186_1, g186_2, g186_3, g186_4]) 0x4b7b2ca994b61e6bf7 13
     0x37003500330031002f2015ec02d0715ad2300ac244029002700251e3008c3a40210a148c01f0910074006c0064005c005426e0b22c0131e9004402400f0c900342856b7cc00b000900070fb8cdaa6640050003000115b7cd3a0c593
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g187_0 : CertifiedGroup := ⟨[
   0x4d3c6e1414450288ca76813401a475bb64541601d4e19a4513d2212f700339008100261a6122,
   0x213c4f50d4e013800000002102120,
@@ -9933,8 +8104,6 @@ private def g187_0 : CertifiedGroup := ⟨[
   0x1347500651c4051f621416e0300008000b2186122,
   0x194710d47d00511d67d07881447d1d4e1c169188500239000010b21c6120], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g187_1 : CertifiedGroup := ⟨[
   0x154068d1c47d0388fa46800712367d88485a84f9ab52415028890a96110121,
   0x212140055019c48d9f4a13e50414000810a96110121,
@@ -9944,8 +8113,6 @@ private def g187_1 : CertifiedGroup := ⟨[
   0x13401a475b96450268722281f46900351f671286e58075386691f4f4c06e0333000100b40a6102,
   0x388fa7280709e32688a82c384751a47d3d2c0233000100b40a2000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g187_2 : CertifiedGroup := ⟨[
   0x4144500754144539669884e0333000100240a2102,
   0x35284f51f406a509ea006a7ad42389e307d1a50538474856e0231000100b61a2022,
@@ -9956,8 +8123,6 @@ private def g187_2 : CertifiedGroup := ⟨[
   0x3a91a0021675237059f50030000000ab2186121,
   0x9d194bd904f18d4ad3d52403200898a06112022], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g187_3 : CertifiedGroup := ⟨[
   0x828827283940134f1914e14160384413c6f4856e0233000100261b2022,
   0xe5004d3c6453850580e1104f1bd2c0233000100240b2002,
@@ -9965,15 +8130,11 @@ private def g187_3 : CertifiedGroup := ⟨[
   0x19403c6e1416bd1050023100800022192022,
   0x2b48d114b500ad234452d64d3c6e105520013002898240b0422], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part187 : PLift (P 0x4b7b2ca99eb61f652b 13) :=
   ⟨verify_root (certifiedGroups_sound [g187_0, g187_1, g187_2, g187_3]) 0x4b7b2ca99eb61f652b 13
     0x3500330031002f002d1238cc5300ac2444300a4009c00942856a7cc0230021001f12310c01d001b001902b46c0170c900542856a7cc01319914c011000f1eb1a8910034002c002456df32093964c00700050003000116b56dab06911
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g188_0 : CertifiedGroup := ⟨[
   0x49044f50d47d2141c27881226a0a0e14140900491c4353d67d84485a372023900000ab21c6c14,
   0x92768fa10500710d4f59f68da150023900000ab21c6000,
@@ -9983,8 +8144,6 @@ private def g188_0 : CertifiedGroup := ⟨[
   0x1e401e4f5bc6291c48528500232008102d00a2610,
   0x1e401c479b964503c8722281f46900791f671286e58079386691f4f4c06e0333000102f40a6000], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g188_1 : CertifiedGroup := ⟨[
   0x3c9427a803c9eb508e278c1f469414e11d2c0231000100f40a2000,
   0x38505914691e4e033300010044020010,
@@ -9994,8 +8153,6 @@ private def g188_1 : CertifiedGroup := ⟨[
   0x7d1a40900493c4f59c4a19e4e0239000100d4060004,
   0x1e4f1914e10248d41500211000008f40a0004], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g188_2 : CertifiedGroup := ⟨[
   0x85044a12f4010485194bd864f19e4ad3d54413200890a46112a50,
   0x1e4f18b48d3850511500313000008640a0e00,
@@ -10004,15 +8161,11 @@ private def g188_2 : CertifiedGroup := ⟨[
   0x78d0a08821401e485234f1844e1c170023300000a62186a10,
   0x7a90a5e801059e48d386f18652033100800a62186040], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part188 : PLift (P 0x4b7b2ca94af61f6e54 13) :=
   ⟨verify_root (certifiedGroups_sound [g188_0, g188_1, g188_2]) 0x4b7b2ca94af61f6e54 13
     0x2700250023002117b007c1c56b04c01d091006c0064005c42c230054004c0044003c003414d1b002c3240090a104d6b001c245f30014000c00046ae3366593
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g189_0 : CertifiedGroup := ⟨[
   0x1a65d00a183451215199e52410000810a46912248,
   0x4067110404068d000236859e6a1807188441272059f52010000818ad6912362,
@@ -10023,8 +8176,6 @@ private def g189_0 : CertifiedGroup := ⟨[
   0x2479a3471005d1d62105e84202100212f6759369180652f60921478c16e030000811a72884126,
   0x84005501a4671284c010000811a32000124], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g189_1 : CertifiedGroup := ⟨[
   0xaa031e80048f307500091e685c165da34e030000011a6080e126,
   0x348ba3aa0a22803c9431e8414011479a8465966852f70030000810a66dae000,
@@ -10033,23 +8184,17 @@ private def g189_1 : CertifiedGroup := ⟨[
   0x27416a1090a82c414410105803941615114b5a36719652030000a18a32436160,
   0x1f40fa0750547d1a4b5a365d41520300002088f4c30262], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g189_2 : CertifiedGroup := ⟨[
   0x275019c44100794068d03891a0710071236859e6a180651c6211049c816e010000018a56912362,
   0x214211748d1a4c010000000a04902120,
   0x4121416a00ea2093b80cbb03508485194b5282e010000218262812342,
   0x194bd9e485814592d50000000a00a76c00322], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part189 : PLift (P 0x4b4804a1daf6dfe76e 13) :=
   ⟨verify_root (certifiedGroups_sound [g189_0, g189_1, g189_2]) 0x4b4804a1daf6dfe76e 13
     0x8c0084007c007424cfb1ec01b0710064265f2005c0054004c0044003c003422cb3002c285f35ac530024001c7cc120c400500031f300044c47a2461b
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g190_0 : CertifiedGroup := ⟨[
   0x274713e62d05e9c209d009d2f6e1be61141609295243410082ce12016814,
   0x2a168e27cc2f42138408210800150e62db86f9c16a5245243410082141201693c,
@@ -10058,8 +8203,6 @@ private def g190_0 : CertifiedGroup := ⟨[
   0x89244652f40ca5e80a400b501a46713e609802d1c4f9a4501052e014000805e12000d3c,
   0x21499a34e1035050a50020100005a12006528], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g190_1 : CertifiedGroup := ⟨[
   0x720a88200054398b69127600a441a34849c5054652430100009a12016d74,
   0x44800712161188603242d23602640054210b4c9a36e1c1645ad5403010ca34e12026938,
@@ -10068,14 +8211,10 @@ private def g190_1 : CertifiedGroup := ⟨[
   0xe62d00021641b268db35000000c00ce00034978,
   0x8900d5a3499b3601049dbe2a52b5200402caacc00410868], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part190 : PLift (P 0x4b592cabde32436d7c 13) :=
   ⟨verify_root (certifiedGroups_sound [g190_0, g190_1]) 0x4b592cabde32436d7c 13
-    0x1700150013001114b56e0b003c0034002c0024001c001482d4b5ac00313900040c61b2cde3 (by decide +kernel)⟩
+    0x1700150013001114b56e0b003c0034002c0024001c001482d4b5ac00313900040c61b2cde3⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g191_0 : CertifiedGroup := ⟨[
   0x24290e40ca02800a85a1cc4b48c024291e48d21259434f13e54085824081a42404f36,
   0x1e4002479be6292f4c00400080486000051e,
@@ -10085,8 +8224,6 @@ private def g191_0 : CertifiedGroup := ⟨[
   0x5a1c800a8423a85a56d1b000a475a46bc8075084adaf4849a50001000881a64004f36,
   0xc99e485b54ad2f5200402488464040031a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g191_1 : CertifiedGroup := ⟨[
   0xc90b400242900a85a1292364c0342923479262398009326291e48d212e000004005e40004f3e,
   0x242900210a691b24c000004001240000716,
@@ -10095,14 +8232,10 @@ private def g191_1 : CertifiedGroup := ⟨[
   0x168056cf246ce200121480542d094919c4f980bd82479262594372084024885c50400e2e,
   0x2500bd094c99e6d52b50004024884c40000a2a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part191 : PLift (P 0x4b59a4a95e76c04f3e 13) :=
   ⟨verify_root (certifiedGroups_sound [g191_0, g191_1]) 0x4b59a4a95e76c04f3e 13
-    0x64005c78d6a0054004c0044003c70de36ac00d000b000900071090014000c424ba34e1b70c0010e15ae0b (by decide +kernel)⟩
+    0x64005c78d6a0054004c0044003c70de36ac00d000b000900071090014000c424ba34e1b70c0010e15ae0b⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g192_0 : CertifiedGroup := ⟨[
   0x1d49dc3411a4c83240274c9b36ddc6659174090b5448508c0acce0c10a04,
   0x1d47d1749105402a168fa2e8024291e40024798a45d1f68dad6a543540810042a98e4c10e26,
@@ -10112,20 +8245,14 @@ private def g192_0 : CertifiedGroup := ⟨[
   0x4482347926601a148ea005a3ac2a4492300d0a48d264789645da9520010000a5ce4c00e2e,
   0x2d00750b4ada36691f500010000818e4000e26], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g192_1 : CertifiedGroup := ⟨[
   0x2901684a48d930292347926200242900a85a129233e99302923479262693572001024005cc4c00e2e,
   0x3c91a02d00cd0b4d5a36ddab47d32544040ac2a88c0410a62], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part192 : PLift (P 0x4b59ac2adcf4c10e6e 13) :=
   ⟨verify_root (certifiedGroups_sound [g192_0, g192_1]) 0x4b59ac2adcf4c10e6e 13
-    0x11000f000d000b21b5ac009199001c204005139000c7c400103170e0a (by decide +kernel)⟩
+    0x11000f000d000b21b5ac009199001c204005139000c7c400103170e0a⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g193_0 : CertifiedGroup := ⟨[
   0x234592660234592665d4160b25e81f40164bda76f9c14e11740943740a690888ce80d0a804,
   0x2148d1649982c97a1281f40164bda16793e70d9740941540a708888cec0d00a04,
@@ -10134,22 +8261,16 @@ private def g193_0 : CertifiedGroup := ⟨[
   0x276710002f67997499b77000408880ce52802a00,
   0x46ce23c9f30cd00851e4992f651196dd3b7208588880ced2100a00], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g193_1 : CertifiedGroup := ⟨[
   0x7c803a93266d1b1e8078c7a2491a0792347d07081e48d1c4493c6adbe50dbd7408798888c8f0c4a000,
   0x1c28281200921e9eb2e8fb0651c50502401c60194719243d3d67da770023900008a92d48804,
   0x1947141409007180651c6490f4f59f6e023900000092d48804,
   0x1449d824f51f43d3350002808008a80508804], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part193 : PLift (P 0x4b798c8acef2d5aa14 13) :=
   ⟨verify_root (certifiedGroups_sound [g193_0, g193_1]) 0x4b798c8acef2d5aa14 13
-    0x130011000f19b6ec220034002c0024001c001486c927ac7b000c7040010e908d4b (by decide +kernel)⟩
+    0x130011000f19b6ec220034002c0024001c001486c927ac7b000c7040010e908d4b⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g194_0 : CertifiedGroup := ⟨[
   0x7d214d5884652b405201131093a48c1f4212144900022691276218f665bd7402292008d68285851c,
   0x4291a7081a1088278808441234e10020346c1a004060d234e1b56f1bd74033120005a92c1812c,
@@ -10158,8 +8279,6 @@ private def g194_0 : CertifiedGroup := ⟨[
   0x150b471236f13d4492b52023800081e92040838,
   0x196711f6ed002d1748981680065a26f1a44f58f72023800081492c58838], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g194_1 : CertifiedGroup := ⟨[
   0x5689207d00adc16ed9050023800080090c58018,
   0xad3c4f59040d2352003920080c00c58808,
@@ -10170,14 +8289,10 @@ private def g194_1 : CertifiedGroup := ⟨[
   0x104010451a74918843d1f50000020009a80118d34,
   0x4493a0a80085a34c9885198f5241000402ce00018938], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part194 : PLift (P 0x4339a40adeb2d5ad3c 13) :=
   ⟨verify_root (certifiedGroups_sound [g194_0, g194_1]) 0x4339a40adeb2d5ad3c 13
-    0x6c0064005c52deb0054004c00447acfb10800f000d000b13b00246a40071c110c005011000c1440010a152dbb (by decide +kernel)⟩
+    0x6c0064005c52deb0054004c00447acfb10800f000d000b13b00246a40071c110c005011000c1440010a152dbb⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g195_0 : CertifiedGroup := ⟨[
   0x41084359940055018b420200055018b6759760104210d6711927d8f500111008000b291ab36,
   0x1a882108ca1010041196210d6713c6e011000800092112b32,
@@ -10186,8 +8301,6 @@ private def g195_0 : CertifiedGroup := ⟨[
   0xbd974898840423e808405000d084512f6899763d1274030000880492d58b3a,
   0x11096000884b32ce33e800884b2c9e200044259467d174e1c172023100000092d18b36], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g195_1 : CertifiedGroup := ⟨[
   0x410041196718843d1f50000000000092918b32,
   0x518847d3d4910f52002800001080518934,
@@ -10197,8 +8310,6 @@ private def g195_1 : CertifiedGroup := ⟨[
   0x99ab4bd001335ed5a529e300d084912f40034bd88491164f1a94b543764810a0aa5004d00b3a,
   0x25266a52b4bd144d537544000a0aa400050031a], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g195_2 : CertifiedGroup := ⟨[
   0x221a8424887a28803421244e100886a108ca0990099406e1ab6f1a9720111000b500690a31a,
   0x3c6250f49140500111000b100480a300,
@@ -10209,8 +8320,6 @@ private def g195_2 : CertifiedGroup := ⟨[
   0x2900292f6918845d384e000100801a00800d34,
   0x3845d0a4f5144852f50032100880a00d0a400], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g195_3 : CertifiedGroup := ⟨[
   0x2648500210b47da36352b52030000884a80102938,
   0x542d234ad0840421480840055018b69181085202100154062da465d386f59f52032900881a8090ad34,
@@ -10219,8 +8328,6 @@ private def g195_3 : CertifiedGroup := ⟨[
   0x2f65d2943d000935ec7a002b6bdb84a5354f1bd740039208b0804c48e0c,
   0x889256daa7a8a202916505008a0a569aa0290011124adb54f5bc665a9720239200b0006d4841c], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g195_4 : CertifiedGroup := ⟨[
   0x20b06852001260126a1356f59a70023920010004c4841c,
   0x1ea789aa020b04800e1824f59a71984524239200b0004c48014,
@@ -10230,8 +8337,6 @@ private def g195_4 : CertifiedGroup := ⟨[
   0xed14465214e023900000202140000,
   0x124719f4f5a350003900880890c48400], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g195_5 : CertifiedGroup := ⟨[
   0x1640070deb78c420f13d42902ca0a148414ad00ad124f5bc6659e485af72033900881a42d48520,
   0x2b4491947921604068d03c90a001e501a36718a43d9f70011100881ad2948520,
@@ -10240,8 +8345,6 @@ private def g195_5 : CertifiedGroup := ⟨[
   0x386693d7190a50423120030004c08400,
   0xa52b4d53c6f5af520039208b0804c48400], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g195_6 : CertifiedGroup := ⟨[
   0x4897b109c27894a01e38081e4851440f24281e485194f1a96bd8f4f58a540331008b1a46d08520,
   0x121480542d094919f469004852005a1ac2a48c02429002d0d615246713c63d28720011008918d480ae26,
@@ -10249,8 +8352,6 @@ private def g195_6 : CertifiedGroup := ⟨[
   0x16801689256cf246c0b400b4492b679236713c6a13d540039008918d4040e26,
   0xd23c90a6a80b400a4792168d8148a2010a46c22048f302908491052691f4d5c674401020881ac4d00f36], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g195_7 : CertifiedGroup := ⟨[
   0x148014d235ec0849105205228804291b088123cc0a421244149747d1a72001000881ac4d00f36,
   0x880088933c90b0291940222480088934291b3cc0b44923421052719f50001000001ad6140f36,
@@ -10259,8 +8360,6 @@ private def g195_7 : CertifiedGroup := ⟨[
   0x242900210a435a460421486a00024798a485a36004465a44249c6e000000001a56102f36,
   0x90a40084290d691994c000000001242002716], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def g195_8 : CertifiedGroup := ⟨[
   0x2a1686a1091b0021621236dd466710f54404080a00a5200ab32,
   0x288008d844ed9e61da468420a41440046c2276cf30ed23421052dd4667d1a56404880a01ac4500f36,
@@ -10269,16 +8368,12 @@ private def g195_8 : CertifiedGroup := ⟨[
   0x5684a3c80242900210a435a463d196e01010008124200a716,
   0x4852004214d2307904401214801085348d7b02908491052e1bc50001100801a52800f36], by decide +kernel⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 private def part195 : PLift (P 0x4b79a4abdef6d5af3e 14) :=
   ⟨verify_root (certifiedGroups_sound [g195_0, g195_1, g195_2, g195_3, g195_4, g195_5, g195_6, g195_7, g195_8]) 0x4b79a4abdef6d5af3e
     14
     0x1c401bc01b401ac1ecfb7ad6a7c80690067006500630fb5a8061005f005d2336edab7ad43016c01646ee0a704057005500531eb5a9f3805930144013c0134012c42c436ec0a06404900471eb52804500430041003f23310d936ec0a20403d003b1eb00e400dc00d45ed0b00cc8040310816ecf24c402f002d1f200ac00a4009c00947adf386d4b5ace9008c0084007c0074006c5ed6b86deb0064005c70e090054044013001121b5296a3a511003c0034002c48dbb0024001c0014000c000448deb7ce1b52d39
-    (by decide +kernel)⟩
+    ⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma root72 : P (rootMask 72) 14 := by
   change P 0x4b7bedafdfffffefff 14
   exact (P_step' 0x4b7bedafdfffffefff 54 13 part180.down (P_step' 0x4b7badafdfffffefff 27 13 part181.down (P_step'
@@ -10289,8 +8384,6 @@ lemma root72 : P (rootMask 72) 14 := by
     0x4b79acabdef6d5ef7e 14 13 part192.down (P_step' 0x4b79acabdef6d5af7e 6 13 part193.down (P_step' 0x4b79acabdef6d5af3e 51 13
     part194.down part195.down)))))))))))))))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 12000 in
 lemma roots_checked (a : Fin 73) : P (rootMask a.val) 14 := by
   obtain ⟨a,ha⟩ := a
   interval_cases a

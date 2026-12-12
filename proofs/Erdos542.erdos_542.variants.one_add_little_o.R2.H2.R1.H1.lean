@@ -1,40 +1,12 @@
 import OMAReductions.R_Erdos542_erdos_542_variants_one_add_little_o_R2_H2_R1
+set_option maxHeartbeats 2000000 in
+section
+open OMA.R_Erdos542_erdos_542_variants_one_add_little_o_R2_H2_R1 (inv_le_log_sub tail_le_log log_succ_sub_le_inv)
 
--- Credit: @trnrhx
 /-! Erdős 542, cutoff K = 7: weighted multiples j*a (j at most 6) with weights indexed by 5n/m give a sum of reciprocals at most 0.9991 for n at least 10^6. -/
 open Finset
 
 namespace OMA.K7
-
-lemma inv_le_log_sub {c : ℕ} (hc : 2 ≤ c) :
-    (1 : ℝ) / c ≤ Real.log c - Real.log ((c : ℝ) - 1) := by
-  have hc1 : (2 : ℝ) ≤ c := by exact_mod_cast hc
-  have hpos : (0 : ℝ) < (c : ℝ) - 1 := by linarith
-  have hcpos : (0 : ℝ) < c := by linarith
-  have h := Real.log_le_sub_one_of_pos (show (0 : ℝ) < ((c : ℝ) - 1) / c by positivity)
-  rw [Real.log_div hpos.ne' hcpos.ne'] at h
-  have e : ((c : ℝ) - 1) / c - 1 = -(1 / c) := by field_simp; ring
-  linarith
-
-lemma tail_le_log (m : ℕ) (_hm : 1 ≤ m) (n : ℕ) (hmn : m ≤ n) :
-    ∑ c ∈ Ioc m n, (1 : ℝ) / c ≤ Real.log n - Real.log m := by
-  induction n, hmn using Nat.le_induction with
-  | base => simp
-  | succ n hmn ih =>
-    rw [Finset.sum_Ioc_succ_top hmn]
-    have h := inv_le_log_sub (c := n + 1) (by omega)
-    push_cast at h ⊢
-    have e : ((n : ℝ) + 1 - 1) = n := by ring
-    rw [e] at h
-    linarith
-
-lemma log_succ_sub_le_inv {k : ℕ} (hk : 1 ≤ k) :
-    Real.log ((k : ℝ) + 1) - Real.log k ≤ 1 / k := by
-  have hkpos : (0 : ℝ) < k := by exact_mod_cast hk
-  have h := Real.log_le_sub_one_of_pos (show (0 : ℝ) < ((k : ℝ) + 1) / k by positivity)
-  rw [Real.log_div (by linarith) hkpos.ne'] at h
-  have e : ((k : ℝ) + 1) / k - 1 = 1 / k := by field_simp; ring
-  linarith
 
 lemma log_div_bound (x y : ℕ) (c : ℝ) (hx : 1 ≤ x) (hy : 1 ≤ y) (hc : 0 < c)
     (hxy : (x : ℝ) ≤ c * ((y : ℝ) + 1)) :
@@ -46,7 +18,7 @@ lemma log_div_bound (x y : ℕ) (c : ℝ) (hx : 1 ≤ x) (hy : 1 ≤ y) (hc : 0 
   have h2 := log_succ_sub_le_inv hy
   linarith
 
-lemma piece (N p q : ℕ) (hp : 0 < p) (hpq : p < q) (hq : q ≤ N) :
+lemma piece (N p q : ℕ) (hp : 0 < p := by norm_num) (hpq : p < q := by norm_num) (hq : q ≤ N := by omega) :
     Real.log ((N / p : ℕ) : ℝ) - Real.log ((N / q : ℕ) : ℝ) ≤
       Real.log ((q : ℝ) / p) + 1 / ((N / q : ℕ) : ℝ) := by
   have hy : 1 ≤ N / q := (Nat.le_div_iff_mul_le (by omega)).mpr (by omega)
@@ -98,7 +70,7 @@ noncomputable def cw (k : ℕ) : ℝ :=
   else if k < 18 then 1 / 6 else if k < 21 then 0 else if k < 25 then 1 / 6
   else if k < 30 then 0 else if k < 35 then 1 / 30 else 0
 
-lemma cw_zero_of_ge (k : ℕ) (hk : 35 ≤ k) : cw k = 0 := by
+lemma cw_zero_of_ge (k : ℕ) (hk : 35 ≤ k := by omega) : cw k = 0 := by
   unfold cw; simp only [show ¬ k < 35 by omega, show ¬ k < 30 by omega, show ¬ k < 25 by omega,
     show ¬ k < 21 by omega, show ¬ k < 18 by omega, show ¬ k < 15 by omega, show ¬ k < 14 by omega,
     show ¬ k < 12 by omega, show ¬ k < 10 by omega, show ¬ k < 7 by omega, show ¬ k < 6 by omega,
@@ -107,7 +79,7 @@ lemma cw_zero_of_ge (k : ℕ) (hk : 35 ≤ k) : cw k = 0 := by
 lemma cw_nonneg (k : ℕ) : 0 ≤ cw k := by
   by_cases hk : k < 35
   · interval_cases k <;> norm_num [cw]
-  · rw [cw_zero_of_ge k (by omega)]
+  · rw [cw_zero_of_ge k]
 
 lemma cw_zero_of_lt (k : ℕ) (hk : k < 5) : cw k = 0 := by
   unfold cw; rw [if_pos hk]
@@ -117,7 +89,6 @@ lemma cover_k (k : ℕ) (h5 : 5 ≤ k) (h35 : k < 35) :
   rw [show (Icc 1 6 : Finset ℕ) = {1, 2, 3, 4, 5, 6} from rfl]
   interval_cases k <;> norm_num [cw]
 
-set_option maxHeartbeats 2000000 in
 lemma cutoff_seven_le_one (n : ℕ) (hn : 1000000 ≤ n) (A : Finset ℕ)
     (hA : Erdos542.IsLcmFree n A) (h7 : ∀ a ∈ A, n < 7 * a) : ∑ a ∈ A, (1 : ℝ) / a ≤ 1 := by
   obtain ⟨hAsub, hpair⟩ := hA
@@ -223,7 +194,7 @@ lemma cutoff_seven_le_one (n : ℕ) (hn : 1000000 ≤ n) (A : Finset ℕ)
     · have hc0 : cw k = 0 := by
         rcases not_and_or.mp hk with h | h
         · exact cw_zero_of_lt k (by omega)
-        · exact cw_zero_of_ge k (by omega)
+        · exact cw_zero_of_ge k
       rw [hc0, zero_mul]
       apply le_of_eq
       apply Finset.sum_eq_zero
@@ -242,7 +213,7 @@ lemma cutoff_seven_le_one (n : ℕ) (hn : 1000000 ≤ n) (A : Finset ℕ)
       have h0 : cw k = 0 := by
         by_cases h : k < 5
         · exact cw_zero_of_lt k h
-        · exact cw_zero_of_ge k (by omega)
+        · exact cw_zero_of_ge k
       rw [h0, zero_mul]
   have hexp : ∑ k ∈ Ico 5 35, cw k * (L k - L (k + 1)) =
       (L 5 - L 6) + 3 / 2 * (L 6 - L 7) + (L 7 - L 10) + 1 / 2 * (L 10 - L 12)
@@ -253,23 +224,23 @@ lemma cutoff_seven_le_one (n : ℕ) (hn : 1000000 ≤ n) (A : Finset ℕ)
     norm_num [cw]
     ring
   have p1 : L 5 - L 6 ≤ Real.log (((6 : ℕ) : ℝ) / ((5 : ℕ) : ℝ)) + 1 / ((N / 6 : ℕ) : ℝ) :=
-    piece N 5 6 (by norm_num) (by norm_num) (by omega)
+    piece N 5 6
   have p2 : L 6 - L 7 ≤ Real.log (((7 : ℕ) : ℝ) / ((6 : ℕ) : ℝ)) + 1 / ((N / 7 : ℕ) : ℝ) :=
-    piece N 6 7 (by norm_num) (by norm_num) (by omega)
+    piece N 6 7
   have p3 : L 7 - L 10 ≤ Real.log (((10 : ℕ) : ℝ) / ((7 : ℕ) : ℝ)) + 1 / ((N / 10 : ℕ) : ℝ) :=
-    piece N 7 10 (by norm_num) (by norm_num) (by omega)
+    piece N 7 10
   have p4 : L 10 - L 12 ≤ Real.log (((12 : ℕ) : ℝ) / ((10 : ℕ) : ℝ)) + 1 / ((N / 12 : ℕ) : ℝ) :=
-    piece N 10 12 (by norm_num) (by norm_num) (by omega)
+    piece N 10 12
   have p5 : L 12 - L 14 ≤ Real.log (((14 : ℕ) : ℝ) / ((12 : ℕ) : ℝ)) + 1 / ((N / 14 : ℕ) : ℝ) :=
-    piece N 12 14 (by norm_num) (by norm_num) (by omega)
+    piece N 12 14
   have p6 : L 14 - L 15 ≤ Real.log (((15 : ℕ) : ℝ) / ((14 : ℕ) : ℝ)) + 1 / ((N / 15 : ℕ) : ℝ) :=
-    piece N 14 15 (by norm_num) (by norm_num) (by omega)
+    piece N 14 15
   have p7 : L 15 - L 18 ≤ Real.log (((18 : ℕ) : ℝ) / ((15 : ℕ) : ℝ)) + 1 / ((N / 18 : ℕ) : ℝ) :=
-    piece N 15 18 (by norm_num) (by norm_num) (by omega)
+    piece N 15 18
   have p8 : L 21 - L 25 ≤ Real.log (((25 : ℕ) : ℝ) / ((21 : ℕ) : ℝ)) + 1 / ((N / 25 : ℕ) : ℝ) :=
-    piece N 21 25 (by norm_num) (by norm_num) (by omega)
+    piece N 21 25
   have p9 : L 30 - L 35 ≤ Real.log (((35 : ℕ) : ℝ) / ((30 : ℕ) : ℝ)) + 1 / ((N / 35 : ℕ) : ℝ) :=
-    piece N 30 35 (by norm_num) (by norm_num) (by omega)
+    piece N 30 35
   have e6 : 1 / ((N / 6 : ℕ) : ℝ) ≤ 1 / 100000 := one_div_le_one_div_of_le (by norm_num)
     (by exact_mod_cast ((Nat.le_div_iff_mul_le (by norm_num)).mpr (by omega) : 100000 ≤ N / 6))
   have e7 : 1 / ((N / 7 : ℕ) : ℝ) ≤ 1 / 100000 := one_div_le_one_div_of_le (by norm_num)
@@ -309,7 +280,6 @@ lemma cutoff_seven_le_one (n : ℕ) (hn : 1000000 ≤ n) (A : Finset ℕ)
   have hle := Finset.sum_le_sum hfiber
   rw [← hfib, hrange, hexp] at hle
   linarith
-
 
 end OMA.K7
 
