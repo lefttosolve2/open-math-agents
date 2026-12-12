@@ -100,7 +100,7 @@ global maximum `3.66775292474875867e-06` -- keeps the generic `1e-7` schedule, w
 cell takes the smallest `K` with `(h/K)^2/8 sup|T''| <= worst/2` (the rest of the room covers its
 sampled residual) and doubles `K` only if its measured bound would reach `worst`.  The last cell,
 `s = 0.9999`, where the `cosh^2(vmax)` factor of the `T''` pair identity gives
-`sup|T''| <= ~5e7`, first measures its own (tiny, `~4e-9`) residual and stops at `K = 4096`.  The
+`sup|T''| <= ~5e7`, first measures its own (tiny, `~4e-9`) residual and stops at `K = 8192`.  The
 bound formula holds for any `K`, so this is rigorous, and the global maximum -- hence the printed
 interval -- is bit-for-bit unchanged.  The auxiliary computations (the candidate solve, `s_ext(theta_c)`, the
 771 point bounds, the transition constant `corner_transition.py`, the allowance

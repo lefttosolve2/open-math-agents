@@ -63,7 +63,7 @@ Python 3.12, stdlib + NumPy + mpmath; no network.  Runtime ~1 min on one core (1
 cell 0 (whose bound IS the global maximum 3.66775292474875867e-06) keeps the generic 1e-7
 interpolation schedule, every other cell takes the smallest K with (h/K)^2/8 sup|T''| <= worst/2
 and doubles K only if its measured bound would reach `worst`; the last cell (s = 0.9999, where
-sup|T''| <= ~5e7 from cosh^2(vmax)) measures its residual first and stops at K = 4096.  The
+sup|T''| <= ~5e7 from cosh^2(vmax)) measures its residual first and stops at K = 8192.  The
 printed max_cell -- hence the interval -- is bit-for-bit the same as with the uniform fine schedule.
 """
 import json
