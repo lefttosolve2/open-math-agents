@@ -1,0 +1,19 @@
+{
+  "id": "paperfolding-dragon-cycle-entry-conjecture",
+  "title": "Paperfolding Dragon Cycle-Entry Conjecture",
+  "statement": "Write each positive integer as $n=mq+r$, with $0\\le r\\lt m$. For $m=16$ define $T(mq+r)=a_r q+b_r$ using zero-based arrays $a=(1, 17, 17, 1, 17, 17, 1, 1, 17, 17, 17, 1, 1, 17, 1, 1)$ and $b=(0, 2, 3, 8, 5, 6, 8, 8, 9, 10, 11, 8, 8, 14, 8, 8)$. The designated cycle is $8\\to 9\\to 10\\to 11\\to 8$. Does every positive starting value have a finite iterate in the designated cycle?",
+  "why_open": "The specified cycle has least period 4. The December 2026 exact-integer audit in GitHub Codespaces checked every start from 1 through 1,000,000 and excluded competing positive cycles of least period at most 700. Universal entry is open. The finite evidence leaves open longer cycles and divergent trajectories.",
+  "references": [
+    "https://sci-layer.vercel.app/articles/fifty-nine-fractal-cycle-entry-conjectures",
+    "https://sci-layer.vercel.app/papers/fifty-nine-fractal-cycle-entry-conjectures/maps.json"
+  ],
+  "fields": [
+    "Number Theory",
+    "Dynamical Systems"
+  ],
+  "authors": [
+    "Ilakkuvaselvi Manoharan"
+  ],
+  "year": 2026,
+  "proposer": "ilakkmanoharan"
+}
