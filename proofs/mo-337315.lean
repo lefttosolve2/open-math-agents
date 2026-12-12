@@ -219,18 +219,20 @@ section
 
 abbrev ok (d k : ℤ) : Prop := valid witnesses 100 (9501*256^2) d k
 
-theorem cell0 : ok 64 (-64) := by apply leaf <;> decide +kernel
-theorem cell1 : ok 64 (-63) := by apply leaf <;> decide +kernel
-theorem cell2 : ok 64 (-62) := by apply leaf <;> decide +kernel
-theorem cell3 : ok 64 (-61) := by apply leaf <;> decide +kernel
-theorem cell4 : ok 64 (-60) := by apply leaf <;> decide +kernel
-theorem cell5 : ok 64 (-59) := by apply leaf <;> decide +kernel
-theorem cell6 : ok 64 (-58) := by apply leaf <;> decide +kernel
-theorem cell7 : ok 64 (-57) := by apply leaf <;> decide +kernel
-theorem cell8 : ok 64 (-56) := by apply leaf <;> decide +kernel
-theorem cell9 : ok 64 (-55) := by apply leaf <;> decide +kernel
-theorem cell10 : ok 64 (-54) := by apply leaf <;> decide +kernel
-theorem cell11 : ok 64 (-53) := by apply leaf <;> decide +kernel
+theorem cellAt (a b : ℤ) (h : ok a b := by apply leaf <;> decide +kernel) : ok a b := h
+
+def cell0 := cellAt 64 (-64)
+def cell1 := cellAt 64 (-63)
+def cell2 := cellAt 64 (-62)
+def cell3 := cellAt 64 (-61)
+def cell4 := cellAt 64 (-60)
+def cell5 := cellAt 64 (-59)
+def cell6 := cellAt 64 (-58)
+def cell7 := cellAt 64 (-57)
+def cell8 := cellAt 64 (-56)
+def cell9 := cellAt 64 (-55)
+def cell10 := cellAt 64 (-54)
+def cell11 := cellAt 64 (-53)
 end
 
 end
@@ -243,18 +245,18 @@ section
 set_option maxHeartbeats 0 in
 section
 
-theorem cell12 : ok 64 (-52) := by apply leaf <;> decide +kernel
-theorem cell13 : ok 64 (-51) := by apply leaf <;> decide +kernel
-theorem cell14 : ok 128 (-100) := by apply leaf <;> decide +kernel
-theorem cell15 : ok 128 (-99) := by apply leaf <;> decide +kernel
-theorem cell16 : ok 128 (-98) := by apply leaf <;> decide +kernel
-theorem cell17 : ok 128 (-97) := by apply leaf <;> decide +kernel
-theorem cell18 : ok 64 (-48) := by apply leaf <;> decide +kernel
-theorem cell19 : ok 128 (-94) := by apply leaf <;> decide +kernel
-theorem cell20 : ok 128 (-93) := by apply leaf <;> decide +kernel
-theorem cell21 : ok 128 (-92) := by apply leaf <;> decide +kernel
-theorem cell22 : ok 128 (-91) := by apply leaf <;> decide +kernel
-theorem cell23 : ok 128 (-90) := by apply leaf <;> decide +kernel
+def cell12 := cellAt 64 (-52)
+def cell13 := cellAt 64 (-51)
+def cell14 := cellAt 128 (-100)
+def cell15 := cellAt 128 (-99)
+def cell16 := cellAt 128 (-98)
+def cell17 := cellAt 128 (-97)
+def cell18 := cellAt 64 (-48)
+def cell19 := cellAt 128 (-94)
+def cell20 := cellAt 128 (-93)
+def cell21 := cellAt 128 (-92)
+def cell22 := cellAt 128 (-91)
+def cell23 := cellAt 128 (-90)
 end
 
 end
@@ -267,18 +269,18 @@ section
 set_option maxHeartbeats 0 in
 section
 
-theorem cell24 : ok 128 (-89) := by apply leaf <;> decide +kernel
-theorem cell25 : ok 128 (-88) := by apply leaf <;> decide +kernel
-theorem cell26 : ok 256 (-174) := by apply leaf <;> decide +kernel
-theorem cell27 : ok 256 (-173) := by apply leaf <;> decide +kernel
-theorem cell28 : ok 256 (-172) := by apply leaf <;> decide +kernel
-theorem cell29 : ok 256 (-171) := by apply leaf <;> decide +kernel
-theorem cell30 : ok 256 (-170) := by apply leaf <;> decide +kernel
-theorem cell31 : ok 256 (-169) := by apply leaf <;> decide +kernel
-theorem cell32 : ok 256 (-168) := by apply leaf <;> decide +kernel
-theorem cell33 : ok 256 (-167) := by apply leaf <;> decide +kernel
-theorem cell34 : ok 256 (-166) := by apply leaf <;> decide +kernel
-theorem cell35 : ok 256 (-165) := by apply leaf <;> decide +kernel
+def cell24 := cellAt 128 (-89)
+def cell25 := cellAt 128 (-88)
+def cell26 := cellAt 256 (-174)
+def cell27 := cellAt 256 (-173)
+def cell28 := cellAt 256 (-172)
+def cell29 := cellAt 256 (-171)
+def cell30 := cellAt 256 (-170)
+def cell31 := cellAt 256 (-169)
+def cell32 := cellAt 256 (-168)
+def cell33 := cellAt 256 (-167)
+def cell34 := cellAt 256 (-166)
+def cell35 := cellAt 256 (-165)
 end
 
 end
@@ -291,18 +293,18 @@ section
 set_option maxHeartbeats 0 in
 section
 
-theorem cell36 : ok 128 (-82) := by apply leaf <;> decide +kernel
-theorem cell37 : ok 128 (-81) := by apply leaf <;> decide +kernel
-theorem cell38 : ok 256 (-160) := by apply leaf <;> decide +kernel
-theorem cell39 : ok 256 (-159) := by apply leaf <;> decide +kernel
-theorem cell40 : ok 128 (-79) := by apply leaf <;> decide +kernel
-theorem cell41 : ok 128 (-78) := by apply leaf <;> decide +kernel
-theorem cell42 : ok 128 (-77) := by apply leaf <;> decide +kernel
-theorem cell43 : ok 128 (-76) := by apply leaf <;> decide +kernel
-theorem cell44 : ok 128 (-75) := by apply leaf <;> decide +kernel
-theorem cell45 : ok 128 (-74) := by apply leaf <;> decide +kernel
-theorem cell46 : ok 128 (-73) := by apply leaf <;> decide +kernel
-theorem cell47 : ok 128 (-72) := by apply leaf <;> decide +kernel
+def cell36 := cellAt 128 (-82)
+def cell37 := cellAt 128 (-81)
+def cell38 := cellAt 256 (-160)
+def cell39 := cellAt 256 (-159)
+def cell40 := cellAt 128 (-79)
+def cell41 := cellAt 128 (-78)
+def cell42 := cellAt 128 (-77)
+def cell43 := cellAt 128 (-76)
+def cell44 := cellAt 128 (-75)
+def cell45 := cellAt 128 (-74)
+def cell46 := cellAt 128 (-73)
+def cell47 := cellAt 128 (-72)
 end
 
 end
@@ -315,18 +317,18 @@ section
 set_option maxHeartbeats 0 in
 section
 
-theorem cell48 : ok 128 (-71) := by apply leaf <;> decide +kernel
-theorem cell49 : ok 128 (-70) := by apply leaf <;> decide +kernel
-theorem cell50 : ok 128 (-69) := by apply leaf <;> decide +kernel
-theorem cell51 : ok 128 (-68) := by apply leaf <;> decide +kernel
-theorem cell52 : ok 128 (-67) := by apply leaf <;> decide +kernel
-theorem cell53 : ok 128 (-66) := by apply leaf <;> decide +kernel
-theorem cell54 : ok 128 (-65) := by apply leaf <;> decide +kernel
-theorem cell55 : ok 128 (-64) := by apply leaf <;> decide +kernel
-theorem cell56 : ok 128 (-63) := by apply leaf <;> decide +kernel
-theorem cell57 : ok 128 (-62) := by apply leaf <;> decide +kernel
-theorem cell58 : ok 128 (-61) := by apply leaf <;> decide +kernel
-theorem cell59 : ok 128 (-60) := by apply leaf <;> decide +kernel
+def cell48 := cellAt 128 (-71)
+def cell49 := cellAt 128 (-70)
+def cell50 := cellAt 128 (-69)
+def cell51 := cellAt 128 (-68)
+def cell52 := cellAt 128 (-67)
+def cell53 := cellAt 128 (-66)
+def cell54 := cellAt 128 (-65)
+def cell55 := cellAt 128 (-64)
+def cell56 := cellAt 128 (-63)
+def cell57 := cellAt 128 (-62)
+def cell58 := cellAt 128 (-61)
+def cell59 := cellAt 128 (-60)
 end
 
 end
@@ -339,18 +341,18 @@ section
 set_option maxHeartbeats 0 in
 section
 
-theorem cell60 : ok 128 (-59) := by apply leaf <;> decide +kernel
-theorem cell61 : ok 128 (-58) := by apply leaf <;> decide +kernel
-theorem cell62 : ok 128 (-57) := by apply leaf <;> decide +kernel
-theorem cell63 : ok 128 (-56) := by apply leaf <;> decide +kernel
-theorem cell64 : ok 128 (-55) := by apply leaf <;> decide +kernel
-theorem cell65 : ok 128 (-54) := by apply leaf <;> decide +kernel
-theorem cell66 : ok 128 (-53) := by apply leaf <;> decide +kernel
-theorem cell67 : ok 128 (-52) := by apply leaf <;> decide +kernel
-theorem cell68 : ok 128 (-51) := by apply leaf <;> decide +kernel
-theorem cell69 : ok 128 (-50) := by apply leaf <;> decide +kernel
-theorem cell70 : ok 128 (-49) := by apply leaf <;> decide +kernel
-theorem cell71 : ok 128 (-48) := by apply leaf <;> decide +kernel
+def cell60 := cellAt 128 (-59)
+def cell61 := cellAt 128 (-58)
+def cell62 := cellAt 128 (-57)
+def cell63 := cellAt 128 (-56)
+def cell64 := cellAt 128 (-55)
+def cell65 := cellAt 128 (-54)
+def cell66 := cellAt 128 (-53)
+def cell67 := cellAt 128 (-52)
+def cell68 := cellAt 128 (-51)
+def cell69 := cellAt 128 (-50)
+def cell70 := cellAt 128 (-49)
+def cell71 := cellAt 128 (-48)
 end
 
 end
@@ -363,18 +365,18 @@ section
 set_option maxHeartbeats 0 in
 section
 
-theorem cell72 : ok 128 (-47) := by apply leaf <;> decide +kernel
-theorem cell73 : ok 128 (-46) := by apply leaf <;> decide +kernel
-theorem cell74 : ok 128 (-45) := by apply leaf <;> decide +kernel
-theorem cell75 : ok 128 (-44) := by apply leaf <;> decide +kernel
-theorem cell76 : ok 128 (-43) := by apply leaf <;> decide +kernel
-theorem cell77 : ok 256 (-84) := by apply leaf <;> decide +kernel
-theorem cell78 : ok 256 (-83) := by apply leaf <;> decide +kernel
-theorem cell79 : ok 256 (-82) := by apply leaf <;> decide +kernel
-theorem cell80 : ok 256 (-81) := by apply leaf <;> decide +kernel
-theorem cell81 : ok 256 (-80) := by apply leaf <;> decide +kernel
-theorem cell82 : ok 256 (-79) := by apply leaf <;> decide +kernel
-theorem cell83 : ok 256 (-78) := by apply leaf <;> decide +kernel
+def cell72 := cellAt 128 (-47)
+def cell73 := cellAt 128 (-46)
+def cell74 := cellAt 128 (-45)
+def cell75 := cellAt 128 (-44)
+def cell76 := cellAt 128 (-43)
+def cell77 := cellAt 256 (-84)
+def cell78 := cellAt 256 (-83)
+def cell79 := cellAt 256 (-82)
+def cell80 := cellAt 256 (-81)
+def cell81 := cellAt 256 (-80)
+def cell82 := cellAt 256 (-79)
+def cell83 := cellAt 256 (-78)
 end
 
 end
@@ -387,18 +389,18 @@ section
 set_option maxHeartbeats 0 in
 section
 
-theorem cell84 : ok 256 (-77) := by apply leaf <;> decide +kernel
-theorem cell85 : ok 256 (-76) := by apply leaf <;> decide +kernel
-theorem cell86 : ok 256 (-75) := by apply leaf <;> decide +kernel
-theorem cell87 : ok 256 (-74) := by apply leaf <;> decide +kernel
-theorem cell88 : ok 256 (-73) := by apply leaf <;> decide +kernel
-theorem cell89 : ok 256 (-72) := by apply leaf <;> decide +kernel
-theorem cell90 : ok 256 (-71) := by apply leaf <;> decide +kernel
-theorem cell91 : ok 256 (-70) := by apply leaf <;> decide +kernel
-theorem cell92 : ok 256 (-69) := by apply leaf <;> decide +kernel
-theorem cell93 : ok 128 (-34) := by apply leaf <;> decide +kernel
-theorem cell94 : ok 128 (-33) := by apply leaf <;> decide +kernel
-theorem cell95 : ok 128 (-32) := by apply leaf <;> decide +kernel
+def cell84 := cellAt 256 (-77)
+def cell85 := cellAt 256 (-76)
+def cell86 := cellAt 256 (-75)
+def cell87 := cellAt 256 (-74)
+def cell88 := cellAt 256 (-73)
+def cell89 := cellAt 256 (-72)
+def cell90 := cellAt 256 (-71)
+def cell91 := cellAt 256 (-70)
+def cell92 := cellAt 256 (-69)
+def cell93 := cellAt 128 (-34)
+def cell94 := cellAt 128 (-33)
+def cell95 := cellAt 128 (-32)
 end
 
 end
@@ -411,18 +413,18 @@ section
 set_option maxHeartbeats 0 in
 section
 
-theorem cell96 : ok 128 (-31) := by apply leaf <;> decide +kernel
-theorem cell97 : ok 64 (-15) := by apply leaf <;> decide +kernel
-theorem cell98 : ok 64 (-14) := by apply leaf <;> decide +kernel
-theorem cell99 : ok 64 (-13) := by apply leaf <;> decide +kernel
-theorem cell100 : ok 32 (-6) := by apply leaf <;> decide +kernel
-theorem cell101 : ok 32 (-5) := by apply leaf <;> decide +kernel
-theorem cell102 : ok 32 (-4) := by apply leaf <;> decide +kernel
-theorem cell103 : ok 32 (-3) := by apply leaf <;> decide +kernel
-theorem cell104 : ok 32 (-2) := by apply leaf <;> decide +kernel
-theorem cell105 : ok 32 (-1) := by apply leaf <;> decide +kernel
-theorem cell106 : ok 64 (0) := by apply leaf <;> decide +kernel
-theorem cell107 : ok 64 (1) := by apply leaf <;> decide +kernel
+def cell96 := cellAt 128 (-31)
+def cell97 := cellAt 64 (-15)
+def cell98 := cellAt 64 (-14)
+def cell99 := cellAt 64 (-13)
+def cell100 := cellAt 32 (-6)
+def cell101 := cellAt 32 (-5)
+def cell102 := cellAt 32 (-4)
+def cell103 := cellAt 32 (-3)
+def cell104 := cellAt 32 (-2)
+def cell105 := cellAt 32 (-1)
+def cell106 := cellAt 64 (0)
+def cell107 := cellAt 64 (1)
 end
 
 end
@@ -435,18 +437,18 @@ section
 set_option maxHeartbeats 0 in
 section
 
-theorem cell108 : ok 64 (2) := by apply leaf <;> decide +kernel
-theorem cell109 : ok 64 (3) := by apply leaf <;> decide +kernel
-theorem cell110 : ok 64 (4) := by apply leaf <;> decide +kernel
-theorem cell111 : ok 128 (10) := by apply leaf <;> decide +kernel
-theorem cell112 : ok 128 (11) := by apply leaf <;> decide +kernel
-theorem cell113 : ok 256 (24) := by apply leaf <;> decide +kernel
-theorem cell114 : ok 256 (25) := by apply leaf <;> decide +kernel
-theorem cell115 : ok 256 (26) := by apply leaf <;> decide +kernel
-theorem cell116 : ok 256 (27) := by apply leaf <;> decide +kernel
-theorem cell117 : ok 128 (14) := by apply leaf <;> decide +kernel
-theorem cell118 : ok 128 (15) := by apply leaf <;> decide +kernel
-theorem cell119 : ok 64 (8) := by apply leaf <;> decide +kernel
+def cell108 := cellAt 64 (2)
+def cell109 := cellAt 64 (3)
+def cell110 := cellAt 64 (4)
+def cell111 := cellAt 128 (10)
+def cell112 := cellAt 128 (11)
+def cell113 := cellAt 256 (24)
+def cell114 := cellAt 256 (25)
+def cell115 := cellAt 256 (26)
+def cell116 := cellAt 256 (27)
+def cell117 := cellAt 128 (14)
+def cell118 := cellAt 128 (15)
+def cell119 := cellAt 64 (8)
 end
 
 end
@@ -459,18 +461,18 @@ section
 set_option maxHeartbeats 0 in
 section
 
-theorem cell120 : ok 64 (9) := by apply leaf <;> decide +kernel
-theorem cell121 : ok 32 (5) := by apply leaf <;> decide +kernel
-theorem cell122 : ok 64 (12) := by apply leaf <;> decide +kernel
-theorem cell123 : ok 64 (13) := by apply leaf <;> decide +kernel
-theorem cell124 : ok 32 (7) := by apply leaf <;> decide +kernel
-theorem cell125 : ok 32 (8) := by apply leaf <;> decide +kernel
-theorem cell126 : ok 32 (9) := by apply leaf <;> decide +kernel
-theorem cell127 : ok 32 (10) := by apply leaf <;> decide +kernel
-theorem cell128 : ok 32 (11) := by apply leaf <;> decide +kernel
-theorem cell129 : ok 32 (12) := by apply leaf <;> decide +kernel
-theorem cell130 : ok 32 (13) := by apply leaf <;> decide +kernel
-theorem cell131 : ok 32 (14) := by apply leaf <;> decide +kernel
+def cell120 := cellAt 64 (9)
+def cell121 := cellAt 32 (5)
+def cell122 := cellAt 64 (12)
+def cell123 := cellAt 64 (13)
+def cell124 := cellAt 32 (7)
+def cell125 := cellAt 32 (8)
+def cell126 := cellAt 32 (9)
+def cell127 := cellAt 32 (10)
+def cell128 := cellAt 32 (11)
+def cell129 := cellAt 32 (12)
+def cell130 := cellAt 32 (13)
+def cell131 := cellAt 32 (14)
 end
 
 end
@@ -483,18 +485,18 @@ section
 set_option maxHeartbeats 0 in
 section
 
-theorem cell132 : ok 32 (15) := by apply leaf <;> decide +kernel
-theorem cell133 : ok 64 (32) := by apply leaf <;> decide +kernel
-theorem cell134 : ok 64 (33) := by apply leaf <;> decide +kernel
-theorem cell135 : ok 64 (34) := by apply leaf <;> decide +kernel
-theorem cell136 : ok 64 (35) := by apply leaf <;> decide +kernel
-theorem cell137 : ok 64 (36) := by apply leaf <;> decide +kernel
-theorem cell138 : ok 64 (37) := by apply leaf <;> decide +kernel
-theorem cell139 : ok 128 (76) := by apply leaf <;> decide +kernel
-theorem cell140 : ok 128 (77) := by apply leaf <;> decide +kernel
-theorem cell141 : ok 128 (78) := by apply leaf <;> decide +kernel
-theorem cell142 : ok 128 (79) := by apply leaf <;> decide +kernel
-theorem cell143 : ok 128 (80) := by apply leaf <;> decide +kernel
+def cell132 := cellAt 32 (15)
+def cell133 := cellAt 64 (32)
+def cell134 := cellAt 64 (33)
+def cell135 := cellAt 64 (34)
+def cell136 := cellAt 64 (35)
+def cell137 := cellAt 64 (36)
+def cell138 := cellAt 64 (37)
+def cell139 := cellAt 128 (76)
+def cell140 := cellAt 128 (77)
+def cell141 := cellAt 128 (78)
+def cell142 := cellAt 128 (79)
+def cell143 := cellAt 128 (80)
 end
 
 end
@@ -507,18 +509,18 @@ section
 set_option maxHeartbeats 0 in
 section
 
-theorem cell144 : ok 128 (81) := by apply leaf <;> decide +kernel
-theorem cell145 : ok 64 (41) := by apply leaf <;> decide +kernel
-theorem cell146 : ok 64 (42) := by apply leaf <;> decide +kernel
-theorem cell147 : ok 64 (43) := by apply leaf <;> decide +kernel
-theorem cell148 : ok 64 (44) := by apply leaf <;> decide +kernel
-theorem cell149 : ok 64 (45) := by apply leaf <;> decide +kernel
-theorem cell150 : ok 32 (23) := by apply leaf <;> decide +kernel
-theorem cell151 : ok 64 (48) := by apply leaf <;> decide +kernel
-theorem cell152 : ok 64 (49) := by apply leaf <;> decide +kernel
-theorem cell153 : ok 64 (50) := by apply leaf <;> decide +kernel
-theorem cell154 : ok 64 (51) := by apply leaf <;> decide +kernel
-theorem cell155 : ok 32 (26) := by apply leaf <;> decide +kernel
+def cell144 := cellAt 128 (81)
+def cell145 := cellAt 64 (41)
+def cell146 := cellAt 64 (42)
+def cell147 := cellAt 64 (43)
+def cell148 := cellAt 64 (44)
+def cell149 := cellAt 64 (45)
+def cell150 := cellAt 32 (23)
+def cell151 := cellAt 64 (48)
+def cell152 := cellAt 64 (49)
+def cell153 := cellAt 64 (50)
+def cell154 := cellAt 64 (51)
+def cell155 := cellAt 32 (26)
 end
 
 end
@@ -531,12 +533,12 @@ section
 set_option maxHeartbeats 0 in
 section
 
-theorem cell156 : ok 32 (27) := by apply leaf <;> decide +kernel
-theorem cell157 : ok 32 (28) := by apply leaf <;> decide +kernel
-theorem cell158 : ok 32 (29) := by apply leaf <;> decide +kernel
-theorem cell159 : ok 32 (30) := by apply leaf <;> decide +kernel
-theorem cell160 : ok 64 (62) := by apply leaf <;> decide +kernel
-theorem cell161 : ok 64 (63) := by apply leaf <;> decide +kernel
+def cell156 := cellAt 32 (27)
+def cell157 := cellAt 32 (28)
+def cell158 := cellAt 32 (29)
+def cell159 := cellAt 32 (30)
+def cell160 := cellAt 64 (62)
+def cell161 := cellAt 64 (63)
 end
 
 end
