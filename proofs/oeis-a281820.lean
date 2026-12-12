@@ -27,8 +27,7 @@ private lemma one_add_le_choose {k : ℕ} (hk : 1 ≤ k) : ∀ i : ℕ, i + 1 �
     · have : k = 0 := by omega
       subst this
       simp
-    · rw [← Nat.add_assoc i k 1, Nat.choose_succ_succ']
-      exact le_trans (ih (by omega) i) (Nat.le_add_right _ _)
+    · grind
 
 private lemma choose_step_left (k i : ℕ) :
     (((i + k + 1).choose k : ℕ) : ℝ) =
@@ -83,23 +82,20 @@ private lemma choose_pred_right {k : ℕ} (hk : 1 ≤ k) (i : ℕ) :
 
 private lemma boundary_eq {k : ℕ} (hk : 1 ≤ k) :
     T (k - 1) 0 + G k 0 = Sterm k := by
-  have hck : k.choose (k - 1) = k := by
-    have := Nat.choose_succ_self_right (k - 1)
-    rwa [show k - 1 + 1 = k by omega] at this
+  have hck : k.choose (k - 1) = k := by simp_all
   have h2k : 2 * ((2 * k - 1).choose (k - 1)) = (2 * k).choose k := by
     have h := Nat.add_one_mul_choose_eq (2 * k - 1) (k - 1)
     rw [show 2 * k - 1 + 1 = 2 * k by omega, show k - 1 + 1 = k by omega] at h
     have hmul : k * (2 * ((2 * k - 1).choose (k - 1))) = k * ((2 * k).choose k) := by
       linarith
-    exact Nat.eq_of_mul_eq_mul_left (by omega) hmul
-  have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast (by omega : 0 < k)
+    aesop
+  have hk_pos : (0 : ℝ) < (k : ℝ) := by positivity
   have h2k1_pos : (0 : ℝ) < 2 * (k : ℝ) - 1 := by
     have : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
     linarith
   have hc2k_pos : (0 : ℝ) < (((2 * k).choose k : ℕ) : ℝ) := by
     exact_mod_cast Nat.choose_pos (by omega : k ≤ 2 * k)
-  have hck1 : (((0 + (k - 1) + 1).choose (k - 1) : ℕ) : ℝ) = (k : ℝ) := by
-    rw [show 0 + (k - 1) + 1 = k by omega, hck]
+  have hck1 : (((0 + (k - 1) + 1).choose (k - 1) : ℕ) : ℝ) = (k : ℝ) := by grind
   have hck2 : (((0 + 2 * (k - 1) + 1).choose (k - 1) : ℕ) : ℝ) =
       (((2 * k).choose k : ℕ) : ℝ) / 2 := by
     rw [show 0 + 2 * (k - 1) + 1 = 2 * k - 1 by omega]
@@ -124,7 +120,7 @@ private lemma boundary_eq {k : ℕ} (hk : 1 ≤ k) :
 
 private lemma telescope_eq {k : ℕ} (hk : 1 ≤ k) (i : ℕ) :
     T (k - 1) (i + 1) - T k i = G k i - G k (i + 1) := by
-  have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast (by omega : 0 < k)
+  have hk_pos : (0 : ℝ) < (k : ℝ) := by positivity
   have h2k1_pos : (0 : ℝ) < 2 * (k : ℝ) - 1 := by
     have : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
     linarith
@@ -132,10 +128,7 @@ private lemma telescope_eq {k : ℕ} (hk : 1 ≤ k) (i : ℕ) :
     exact_mod_cast Nat.choose_pos (by omega : k ≤ i + k)
   have hC2_pos : (0 : ℝ) < (((i + 2 * k).choose k : ℕ) : ℝ) := by
     exact_mod_cast Nat.choose_pos (by omega : k ≤ i + 2 * k)
-  have hhi1 : (((i + 1 + (k - 1) + 1 : ℕ) : ℝ)) = (i : ℝ) + (k : ℝ) + 1 := by
-    rw [show i + 1 + (k - 1) + 1 = i + k + 1 by omega]
-    push_cast
-    ring
+  have hhi1 : (((i + 1 + (k - 1) + 1 : ℕ) : ℝ)) = (i : ℝ) + (k : ℝ) + 1 := by simp_all
   have hhc1 : (((i + 1 + (k - 1) + 1).choose (k - 1) : ℕ) : ℝ) =
       (((i + k + 1).choose (k - 1) : ℕ) : ℝ) := by
     rw [show i + 1 + (k - 1) + 1 = i + k + 1 by omega]
@@ -144,8 +137,7 @@ private lemma telescope_eq {k : ℕ} (hk : 1 ≤ k) (i : ℕ) :
     rw [show i + 1 + 2 * (k - 1) + 1 = i + 2 * k by omega]
   have hhg1 : (((i + 1 + k).choose k : ℕ) : ℝ) = (((i + k + 1).choose k : ℕ) : ℝ) := by
     rw [show i + 1 + k = i + k + 1 by omega]
-  have hhg2 : (((i + 1 + 2 * k).choose k : ℕ) : ℝ) = (((i + 2 * k + 1).choose k : ℕ) : ℝ) := by
-    rw [show i + 1 + 2 * k = i + 2 * k + 1 by omega]
+  have hhg2 : (((i + 1 + 2 * k).choose k : ℕ) : ℝ) = (((i + 2 * k + 1).choose k : ℕ) : ℝ) := by grind
   unfold T G
   rw [hhi1, hhc1, hhc2, hhg1, hhg2]
   rw [choose_pred_left hk i, choose_pred_right hk i,
@@ -180,7 +172,7 @@ private lemma partial_sum_rel {k : ℕ} (hk : 1 ≤ k) : ∀ N : ℕ,
 
 private lemma G_tendsto_zero {k : ℕ} (hk : 1 ≤ k) :
     Filter.Tendsto (G k) Filter.atTop (nhds 0) := by
-  have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast (by omega : 0 < k)
+  have hk_pos : (0 : ℝ) < (k : ℝ) := by positivity
   have h2k1_pos : (0 : ℝ) < 2 * (k : ℝ) - 1 := by
     have : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
     linarith
@@ -208,10 +200,8 @@ private lemma G_tendsto_zero {k : ℕ} (hk : 1 ≤ k) :
       nlinarith
     have hdenom_pos : 0 < 4 * (2 * (k : ℝ) - 1) * (k : ℝ) ^ 4 *
         (((i + k).choose k : ℕ) : ℝ) ^ 2 * (((i + 2 * k).choose k : ℕ) : ℝ) ^ 2 := by
-      have hC1_pos : (0 : ℝ) < (((i + k).choose k : ℕ) : ℝ) := by
-        exact_mod_cast Nat.choose_pos (by omega : k ≤ i + k)
-      have hC2_pos : (0 : ℝ) < (((i + 2 * k).choose k : ℕ) : ℝ) := by
-        exact_mod_cast Nat.choose_pos (by omega : k ≤ i + 2 * k)
+      have hC1_pos : (0 : ℝ) < (((i + k).choose k : ℕ) : ℝ) := by grind
+      have hC2_pos : (0 : ℝ) < (((i + 2 * k).choose k : ℕ) : ℝ) := by grind
       positivity
     have hnum_le :
         |((2 * ((i + k : ℤ) * (i + k + 1 : ℤ)) - (k : ℤ) * (4 * (k : ℤ) - 3) : ℤ) : ℝ)| ≤
@@ -255,13 +245,13 @@ private lemma G_tendsto_zero {k : ℕ} (hk : 1 ≤ k) :
           have hsq1 : (1 : ℝ) ≤ (i : ℝ) + 1 := by linarith
           dsimp [C]
           field_simp
-          nlinarith [mul_pos hD_pos (pow_pos hi1_pos 3)]
+          simp
   have hlim0 : Filter.Tendsto (fun i : ℕ => C * (1 / ((i : ℝ) + 1))) Filter.atTop (nhds 0) := by
     have h1 : Filter.Tendsto (fun i : ℕ => (1 : ℝ) / (((i + 1 : ℕ) : ℝ))) Filter.atTop (nhds 0) :=
       tendsto_one_div_atTop_nhds_zero_nat.comp (Filter.tendsto_add_atTop_nat 1)
     have h2 : Filter.Tendsto (fun i : ℕ => C * (1 / (((i + 1 : ℕ) : ℝ)))) Filter.atTop (nhds (C * 0)) :=
       tendsto_const_nhds.mul h1
-    simpa [Nat.cast_add, Nat.cast_one] using h2
+    grind
   exact squeeze_zero_norm hbound hlim0
 
 private lemma hasSum_T_zero :
@@ -281,10 +271,7 @@ private lemma hasSum_T_zero :
   unfold T
   simp only [LSeries.term, Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte,
     Pi.one_apply, Nat.add_zero, Nat.choose_zero_right, Nat.cast_one, one_pow, mul_one]
-  have hc : ((i + 1 : ℕ) : ℂ) ^ (3 : ℂ) = (((i + 1 : ℕ) : ℝ) ^ 3 : ℝ) := by
-    rw [show (3 : ℂ) = ((3 : ℕ) : ℂ) by norm_num, Complex.cpow_natCast]
-    push_cast
-    rfl
+  have hc : ((i + 1 : ℕ) : ℂ) ^ (3 : ℂ) = (((i + 1 : ℕ) : ℝ) ^ 3 : ℝ) := by simp
   rw [hc, ← Complex.ofReal_one, ← Complex.ofReal_div, Complex.ofReal_re]
   ring
 

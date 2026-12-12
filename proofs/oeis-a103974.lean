@@ -121,7 +121,7 @@ private theorem p_iff (a : ℕ) : P a ↔ ∃ n, A n = a := by
     have hak : (a : ℤ) = 2 * k - 1 := by dsimp [k]; omega
     have haq : (a : ℚ) = 2 * (k : ℚ) - 1 := by exact_mod_cast hak
     rw [haq, heron_odd] at hm
-    have hkq : (k : ℚ) ≠ 0 := by exact_mod_cast (show k ≠ 0 by omega)
+    have hkq : (k : ℚ) ≠ 0 := by grind
     have hsq : IsSquare (↑((3*k - 1) * (k - 1)) : ℚ) := by
       refine ⟨(m : ℚ) / (k : ℚ), ?_⟩
       push_cast
@@ -130,16 +130,7 @@ private theorem p_iff (a : ℕ) : P a ↔ ∃ n, A n = a := by
     obtain ⟨z, hz⟩ := Rat.isSquare_intCast_iff.mp hsq
     let y : ℤ := (z.natAbs : ℤ)
     have hy : 0 ≤ y := by positivity
-    have hy2 : y^2 = (3*k - 1) * (k - 1) := by
-      rcases le_total 0 z with hz0 | hz0
-      · dsimp [y]
-        rw [Int.natAbs_of_nonneg hz0]
-        nlinarith only [hz]
-      · have hneg : (z.natAbs : ℤ) = -z := by
-          simpa only [Int.natAbs_neg] using Int.natAbs_of_nonneg (show 0 ≤ -z by omega)
-        dsimp [y]
-        rw [hneg]
-        nlinarith only [hz]
+    have hy2 : y^2 = (3*k - 1) * (k - 1) := by grind
     let B : Pell.Solution₁ 3 := Pell.Solution₁.mk (3*k - 2) y (by
       linear_combination -3 * hy2)
     have hx : 0 < B.x := by change 0 < 3*k - 2; omega
@@ -175,7 +166,7 @@ private theorem p_iff (a : ℕ) : P a ↔ ∃ n, A n = a := by
     have hmq : (m : ℚ) = (k : ℚ) * (y : ℚ) := by exact_mod_cast hm
     have hyq : (y : ℚ)^2 = (3 * (k : ℚ) - 1) * ((k : ℚ) - 1) := by exact_mod_cast hy2
     refine ⟨by omega, m, ?_⟩
-    rw [heron, haq, heron_odd, hmq, mul_pow, hyq]
+    grind
 
 private theorem a_mono : StrictMono A := by
   apply strictMono_nat_of_lt_succ
@@ -221,27 +212,23 @@ private theorem ratio_limit :
   let s : ℝ := 7 - 4*t
   have ht : t^2 = 3 := Real.sq_sqrt (by norm_num)
   have ht0 : 0 ≤ t := Real.sqrt_nonneg _
-  have htlo : (3 : ℝ)/2 < t := by
-    by_contra! h
-    nlinarith [mul_nonneg (sub_nonneg.mpr h) (show 0 ≤ 3/2 + t by linarith)]
-  have hthi : t < (7 : ℝ)/4 := by
-    by_contra! h
-    nlinarith [mul_nonneg (sub_nonneg.mpr h) (show 0 ≤ t + 7/4 by linarith)]
+  have htlo : (3 : ℝ)/2 < t := by nlinarith
+  have hthi : t < (7 : ℝ)/4 := by nlinarith
   have hs0 : 0 < s := by dsimp [s]; linarith
   have hs1 : s < 1 := by dsimp [s]; linarith
-  have hrs : r*s = 1 := by dsimp [r, s]; nlinarith only [ht]
-  have htneg : (-t)^2 = 3 := by simpa only [neg_sq] using ht
+  have hrs : r*s = 1 := by grind
+  have htneg : (-t)^2 = 3 := by grind
   have hA (n : ℕ) : 3 * (A n : ℝ) = r^n + s^n + 1 := by
     have ha : 3 * (A n : ℝ) = 2 * ((W n).x : ℝ) + 1 := by exact_mod_cast a_relation n
     have hp : ((W n).x : ℝ) + ((W n).y : ℝ)*t = r^n := power_formula t ht n
     have hm : ((W n).x : ℝ) + ((W n).y : ℝ)*(-t) = s^n := by
       simpa only [mul_neg, ← sub_eq_add_neg, s] using power_formula (-t) htneg n
-    linear_combination ha + hp + hm
+    grind
   let B (n : ℕ) : ℝ := (A n : ℝ) * s^n
   have hB (n : ℕ) : B n = (1 + s^n * s^n + s^n)/3 := by
     have hn : r^n * s^n = 1 := by rw [← mul_pow, hrs, one_pow]
     dsimp [B]
-    linear_combination (s^n * hA n + hn) / 3
+    grind
   have hs_lim : Tendsto (fun n : ℕ => s^n) atTop (𝓝 0) :=
     tendsto_pow_atTop_nhds_zero_of_lt_one hs0.le hs1
   have hB_lim : Tendsto B atTop (𝓝 (1/3 : ℝ)) := by
@@ -259,12 +246,7 @@ private theorem ratio_limit :
   change Tendsto (fun n : ℕ => (A (n + 1) : ℝ) / A n) atTop (𝓝 r)
   apply hlim.congr
   intro n
-  have he : r * B (n + 1) = (A (n + 1) : ℝ) * s^n := by
-    dsimp [B]
-    rw [pow_succ]
-    calc
-      r * ((A (n + 1) : ℝ) * (s^n * s)) = (A (n + 1) : ℝ) * s^n * (r*s) := by ring
-      _ = _ := by rw [hrs, mul_one]
+  have he : r * B (n + 1) = (A (n + 1) : ℝ) * s^n := by grind
   rw [he]
   exact mul_div_mul_right _ _ (pow_ne_zero _ hs0.ne')
 

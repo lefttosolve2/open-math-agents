@@ -21,7 +21,7 @@ lemma info_set {N : ℕ} (V : Submodule (ZMod 2) (Fin N → ZMod 2)) :
   let _ : Fintype κ := Fintype.ofFinite κ
   have hc : Fintype.card κ ≤ finrank (ZMod 2) V := by
     have := hli.fintype_card_le_finrank
-    rwa [Subspace.dual_finrank_eq] at this
+    simp_all
   let eq := Fintype.equivFin κ
   refine ⟨Fintype.card κ, fun j => a (eq.symm j), hc, ?_⟩
   intro v hv h0
@@ -33,8 +33,7 @@ lemma info_set {N : ℕ} (V : Submodule (ZMod 2) (Fin N → ZMod 2)) :
     simp only [Equiv.symm_apply_apply] at h1
     simp [φ, h1]
   funext i
-  have hi : φ i ∈ Submodule.span (ZMod 2) (Set.range (φ ∘ a)) := by
-    rw [hspan]; exact Submodule.subset_span ⟨i, rfl⟩
+  have hi : φ i ∈ Submodule.span (ZMod 2) (Set.range (φ ∘ a)) := by aesop
   have h2 := hle hi
   simpa [φ] using h2
 
@@ -56,11 +55,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_466107.main := by
     obtain ⟨a, b, hab, rfl⟩ := Finset.card_eq_two.mp hT2
     refine ⟨(a, b), ?_, rfl⟩
     rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_product]
-    exact ⟨⟨hTS (by simp), hTS (by simp)⟩, hab, hdisj a (by simp) b (by simp) hab⟩
+    aesop
   have h2 : P.card ≤ 3 ^ k := by
     have h3 : P.card ≤ (Finset.univ : Finset (Fin k → Fin 3)).card := by
       apply Finset.card_le_card_of_injOn (fun p => fun j => code (p.1 (e j)) (p.2 (e j)))
-      · intro p _; exact Finset.mem_coe.mpr (Finset.mem_univ _)
+      · simp
       · intro p hp q hq hpq
         rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_product] at hp hq
         have hj : ∀ j, p.1 (e j) = q.1 (e j) ∧ p.2 (e j) = q.2 (e j) := fun j =>
@@ -70,7 +69,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_466107.main := by
           (fun j => by simp [(hj j).1])
         have e2 := hinj (p.2 - q.2) (V.sub_mem (hmem _ hp.1.2) (hmem _ hq.1.2))
           (fun j => by simp [(hj j).2])
-        exact Prod.ext (sub_eq_zero.mp e1) (sub_eq_zero.mp e2)
+        grind
     simpa using h3
   have hdn : d ≤ 3 * n := by
     have := Submodule.finrank_le V

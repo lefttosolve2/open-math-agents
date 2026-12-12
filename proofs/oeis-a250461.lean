@@ -34,10 +34,7 @@ theorem sum_cons {n : ℕ} (F : (Fin (n + 1) → Fin 2 → Fin 2) → ℕ) :
 
 theorem sumR (g : (Fin 2 → Fin 2) → ℕ) :
     ∑ s, g s = g ![0, 0] + g ![0, 1] + g ![1, 0] + g ![1, 1] := by
-  have e : ∀ a b : Fin 2, (piFinTwoEquiv fun _ => Fin 2).symm (a, b) = ![a, b] := by
-    intro a b
-    funext i
-    fin_cases i <;> rfl
+  have e : ∀ a b : Fin 2, (piFinTwoEquiv fun _ => Fin 2).symm (a, b) = ![a, b] := by simp
   rw [← (piFinTwoEquiv fun _ => Fin 2).symm.sum_comp, Fintype.sum_prod_type]
   simp only [Fin.sum_univ_two, e]
   ring
@@ -81,7 +78,7 @@ theorem S0 : S 0 = 4 := by simp [S, H0]
 
 theorem S1 : S 1 = 11 := by
   obtain ⟨e1, e2, e3, e4⟩ := Hs 0
-  simp only [S, e1, e2, e3, e4, H0]
+  rfl
 
 theorem Srec (m : ℕ) : S (m + 2) = 2 * S (m + 1) + 2 * S m + 1 := by
   obtain ⟨e1, e2, e3, e4⟩ := Hs (m + 1)
@@ -122,8 +119,7 @@ noncomputable def F (n : ℕ) : ℝ :=
 theorem frec (k : ℕ) : F (k + 3) = 3 * F (k + 2) - 2 * F k := by
   have hs : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   unfold F
-  linear_combination (((13 - 7 * Real.sqrt 3) * (1 - Real.sqrt 3) ^ k * (-Real.sqrt 3) +
-    (1 + Real.sqrt 3) ^ k * (13 + 7 * Real.sqrt 3) * Real.sqrt 3) / 6) * hs
+  grind
 
 theorem freal (n : ℕ) (hn : 1 ≤ n) : (a n : ℝ) = F n := by
   have hs : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
@@ -133,13 +129,13 @@ theorem freal (n : ℕ) (hn : 1 ≤ n) : (a n : ℝ) = F n := by
     · subst h; rw [av1]; unfold F; push_cast; linear_combination (-(7 / 3 : ℝ)) * hs
     · subst h; rw [av2]; unfold F; push_cast; linear_combination (-9 : ℝ) * hs
     · subst h; rw [av3]; unfold F; push_cast
-      linear_combination (-(27 + 7 / 3 * Real.sqrt 3 ^ 2) : ℝ) * hs
+      grind
     · obtain ⟨k, rfl⟩ : ∃ k, n = k + 4 := ⟨n - 4, by omega⟩
       have h := rec3 k
       have h' : ((a (k + 4) : ℤ) : ℝ) = ((3 * a (k + 3) - 2 * a (k + 1) : ℤ) : ℝ) := by rw [h]
       push_cast at h'
       have hf : F (k + 4) = 3 * F (k + 3) - 2 * F (k + 1) := frec (k + 1)
-      rw [h', ih (k + 3) (by omega) (by omega), ih (k + 1) (by omega) (by omega), hf]
+      grind
 
 end P250461
 
@@ -158,7 +154,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a250461.main := by
     simp only [map_sub, map_add, map_neg, coeff_mul_X_pow', coeff_C_mul, coeff_mk,
       coeff_C_mul_X_pow, coeff_X_pow, coeff_one, coeff_C]
     rcases n with _ | _ | _ | _ | n
-    · norm_num [P250461.av0, P250461.av1, P250461.av2, P250461.av3]
+    · aesop
     · norm_num [P250461.av0, P250461.av1, P250461.av2, P250461.av3]
     · norm_num [P250461.av0, P250461.av1, P250461.av2, P250461.av3]
     · norm_num [P250461.av0, P250461.av1, P250461.av2, P250461.av3]

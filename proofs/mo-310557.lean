@@ -31,7 +31,7 @@ lemma summable_inv_pow_sub_one {a : ℕ → ℕ} (ha : StrictMono a) (ha0 : 2 �
         _ ≤ (a i : ℝ) ^ 2 := by gcongr
         _ ≤ (a i : ℝ) ^ k := pow_le_pow_right₀ (by linarith) hk
     have hden_pos : (0 : ℝ) < (a i : ℝ) ^ k - 1 := by linarith
-    exact div_nonneg zero_le_one (le_of_lt hden_pos)
+    positivity
   · have hai : i + 2 ≤ a i := by
       have h1 := strictMono_add_le ha i
       omega
@@ -92,7 +92,7 @@ lemma upper_bound_f {b : ℕ → ℕ} (hb : StrictMono b) {N k : ℕ}
         _ ≤ (b i : ℝ) ^ 2 := by gcongr
         _ ≤ (b i : ℝ) ^ k := pow_le_pow_right₀ (by linarith) hk2
     have hden_pos : (0 : ℝ) < (b i : ℝ) ^ k - 1 := by linarith
-    exact div_nonneg zero_le_one (le_of_lt hden_pos)
+    positivity
   have hu_sum : Summable u := summable_inv_pow_sub_one hb hb0 hk2
   have hu_le : ∀ i : ℕ, u i ≤ (2 / (N : ℝ) ^ (k - 2)) * (1 / (i + 1 : ℝ) ^ 2) := by
     intro i
@@ -124,15 +124,11 @@ lemma upper_bound_f {b : ℕ → ℕ} (hb : StrictMono b) {N k : ℕ}
     calc
       u i = 1 / ((b i : ℝ) ^ k - 1) := rfl
       _ ≤ 1 / (((N : ℝ) ^ (k - 2) * (i + 1 : ℝ) ^ 2) / 2) := hstep
-      _ = (2 / (N : ℝ) ^ (k - 2)) * (1 / (i + 1 : ℝ) ^ 2) := by
-        have hN0 : (N : ℝ) ^ (k - 2) ≠ 0 := by positivity
-        have hi0 : (i + 1 : ℝ) ^ 2 ≠ 0 := by positivity
-        field_simp [hN0, hi0]
+      _ = (2 / (N : ℝ) ^ (k - 2)) * (1 / (i + 1 : ℝ) ^ 2) := by grind
   have htsum_le : ∑' i : ℕ, u i ≤ (2 * (∑' i : ℕ, (1 : ℝ) / (i + 1 : ℝ) ^ 2)) / (N : ℝ) ^ (k - 2) := by
     have h1 := hu_sum.tsum_le_tsum hu_le (summable_inv_sq_succ.mul_left (2 / (N : ℝ) ^ (k - 2)))
     rw [tsum_mul_left] at h1
-    linarith [show (2 / (N : ℝ) ^ (k - 2)) * (∑' i : ℕ, (1 : ℝ) / (i + 1 : ℝ) ^ 2) =
-      (2 * (∑' i : ℕ, (1 : ℝ) / (i + 1 : ℝ) ^ 2)) / (N : ℝ) ^ (k - 2) by ring]
+    grind
   have hfkb_eq : OMA.S_mo_310557.f k b = ∏' i : ℕ, (1 + u i) := by
     unfold OMA.S_mo_310557.f
     congr 1
@@ -165,11 +161,11 @@ lemma contradiction_of_lt {a b : ℕ → ℕ} (ha : StrictMono a) (hb : StrictMo
   have hb0N : N ≤ b 0 := by omega
   obtain ⟨C, hC_eq⟩ : ∃ C : ℝ, ∑' i : ℕ, (1 : ℝ) / (i + 1 : ℝ) ^ 2 = C := ⟨_, rfl⟩
   have hC0 : 0 ≤ C := by rw [← hC_eq]; exact tsum_nonneg (fun _ => by positivity)
-  have hMpos : (0 : ℝ) < (M : ℝ) := by exact_mod_cast (by omega : 0 < M)
+  have hMpos : (0 : ℝ) < (M : ℝ) := by positivity
   have hratio : 1 < (N : ℝ) / (M : ℝ) := by
     rw [one_lt_div hMpos]
-    exact_mod_cast (by omega : M < N)
-  have hN1 : (1 : ℝ) < (N : ℝ) := by exact_mod_cast (by omega : 1 < N)
+    aesop
+  have hN1 : (1 : ℝ) < (N : ℝ) := by aesop
   have ht1 : Tendsto (fun k : ℕ => ((N : ℝ) / (M : ℝ)) ^ k) atTop atTop :=
     tendsto_pow_atTop_atTop_of_one_lt hratio
   have ht2 : Tendsto (fun k : ℕ => (N : ℝ) ^ (k - 2)) atTop atTop :=
@@ -194,14 +190,9 @@ lemma contradiction_of_lt {a b : ℕ → ℕ} (ha : StrictMono a) (hb : StrictMo
     have hk_eq : k = (k - 2) + 2 := by omega
     rw [div_pow]
     congr 1
-    calc
-      (N : ℝ) ^ k = (N : ℝ) ^ ((k - 2) + 2) := by rw [← hk_eq]
-      _ = (N : ℝ) ^ (k - 2) * (N : ℝ) ^ 2 := pow_add _ _ _
+    grind
   rw [hpow_eq, lt_div_iff₀ (by positivity)] at hk_lt
-  have hmain : 4 * C * (M : ℝ) ^ k < (N : ℝ) ^ (k - 2) := by
-    have hN2pos : (0 : ℝ) < (N : ℝ) ^ 2 := by positivity
-    have hmul : (4 * C * (M : ℝ) ^ k) * (N : ℝ) ^ 2 < (N : ℝ) ^ (k - 2) * (N : ℝ) ^ 2 := by linarith
-    exact lt_of_mul_lt_mul_right hmul (le_of_lt hN2pos)
+  have hmain : 4 * C * (M : ℝ) ^ k < (N : ℝ) ^ (k - 2) := by nlinarith
   have hMkpos : (0 : ℝ) < (M : ℝ) ^ k := by positivity
   have h2x_lt : 2 * ((2 * C) / (N : ℝ) ^ (k - 2)) < 1 / (M : ℝ) ^ k := by
     calc
@@ -214,10 +205,7 @@ lemma contradiction_of_lt {a b : ℕ → ℕ} (ha : StrictMono a) (hb : StrictMo
 
 lemma exists_first_ne {a b : ℕ → ℕ} (hne : a ≠ b) :
     ∃ n : ℕ, (∀ i < n, a i = b i) ∧ a n ≠ b n := by
-  have hex : ∃ i, a i ≠ b i := by
-    by_contra hall
-    push Not at hall
-    exact hne (funext hall)
+  have hex : ∃ i, a i ≠ b i := by grind
   classical
   refine ⟨Nat.find hex, fun i hi => ?_, Nat.find_spec hex⟩
   by_contra hne_i

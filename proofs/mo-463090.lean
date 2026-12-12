@@ -28,7 +28,7 @@ theorem weight_le (X : Type) [TopologicalSpace X] [T2Space X] (hP : PointCountab
     by_cases h : x = y
     · exact ⟨univ, univ, isOpen_univ, isOpen_univ, fun h1 => absurd h h1⟩
     · obtain ⟨u, v, hu, hv, hxu, hyv, huv⟩ := t2_separation h
-      exact ⟨u, v, hu, hv, fun _ => ⟨hxu, hyv, huv⟩⟩
+      grind
   choose U V hU hV hUV using key
   choose K hKc hxK W hW hWb using hP
   refine ⟨Set.range (fun q : Finset X × X × ℕ => W q.2.1 q.2.2 ∩ ⋂ y ∈ q.1, U q.2.1 y),
@@ -45,30 +45,20 @@ theorem weight_le (X : Type) [TopologicalSpace X] [T2Space X] (hP : PointCountab
         (fun y hy => (hV a y).mem_nhds ((hUV a y (hne y hy)).2.1))
       have hopen : IsOpen (O ∪ ⋃ y ∈ t, V a y) :=
         hO.union (isOpen_biUnion fun y _ => hV a y)
-      have hsub : K a ⊆ O ∪ ⋃ y ∈ t, V a y := by
-        intro z hz
-        by_cases hzO : z ∈ O
-        · exact Or.inl hzO
-        · exact Or.inr (hcover ⟨hz, hzO⟩)
+      have hsub : K a ⊆ O ∪ ⋃ y ∈ t, V a y := by grind
       obtain ⟨n, hn⟩ := hWb a _ hopen hsub
       refine ⟨_, ⟨(t, a, n), rfl⟩, ⟨(hW a n).2 (hxK a), ?_⟩, ?_⟩
       · simp only [mem_iInter]
         intro y hy
-        exact (hUV a y (hne y (htC y hy))).1
+        grind
       · rintro z ⟨hzW, hzU⟩
         rcases hn hzW with hzO | hzV
         · exact hzO
         · obtain ⟨y, hy, hzV⟩ := mem_iUnion₂.mp hzV
-          have hzU' : z ∈ U a y := by
-            simp only [mem_iInter] at hzU
-            exact hzU y hy
-          exact absurd ⟨hzU', hzV⟩ (Set.disjoint_iff.mp (hUV a y (hne y (htC y hy))).2.2 ·)
+          have hzU' : z ∈ U a y := by simp_all
+          grind
   · calc Cardinal.mk _ ≤ Cardinal.mk (Finset X × X × ℕ) := Cardinal.mk_range_le
-      _ = Cardinal.mk X := by
-        rw [Cardinal.mk_prod, Cardinal.mk_prod, Cardinal.lift_id, Cardinal.lift_id,
-          Cardinal.lift_id, Cardinal.lift_id, Cardinal.mk_finset_of_infinite, Cardinal.mk_nat,
-          Cardinal.mul_aleph0_eq (Cardinal.aleph0_le_mk X),
-          Cardinal.mul_eq_self (Cardinal.aleph0_le_mk X)]
+      _ = Cardinal.mk X := by simp
 
 theorem metric_pct (X : Type) [MetricSpace X] : PointCountableType X := by
   intro x
@@ -90,7 +80,7 @@ theorem locallyCompact_pct (X : Type) [TopologicalSpace X] [T2Space X]
   have hpos : ∀ n : ℕ, (0 : ℝ) ≤ 1 - 1 / ((n : ℝ) + 1) := by
     intro n
     rw [sub_nonneg, div_le_one (by positivity)]
-    linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]
+    simp
   have hlt : ∀ n : ℕ, 1 - 1 / ((n : ℝ) + 1) < 1 := by
     intro n
     have : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
@@ -114,10 +104,7 @@ theorem locallyCompact_pct (X : Type) [TopologicalSpace X] [T2Space X]
     rw [hDe] at this
     exact this
   · obtain ⟨w, hwD, hwmax⟩ := hD.exists_isMaxOn hDn f.continuous.continuousOn
-    have hfw : f w < 1 := by
-      rcases lt_or_eq_of_le (hf01 w).2 with h | h
-      · exact h
-      · exact absurd (hKO (by rw [mem_preimage, h]; rfl)) hwD.2
+    have hfw : f w < 1 := by grind
     obtain ⟨n, hn⟩ := exists_nat_one_div_lt (sub_pos.mpr hfw)
     refine ⟨n, fun z hz => ?_⟩
     rw [mem_preimage, mem_Ioi] at hz

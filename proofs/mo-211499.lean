@@ -10,17 +10,6 @@ private lemma periodic_neg_cos_two :
   have h : 2 * (t + 2 * Real.pi) = 2 * t + (2 : ℕ) * (2 * Real.pi) := by push_cast; ring
   rw [h, Real.cos_add_nat_mul_two_pi]
 
-private lemma iteratedDeriv_two_cos (t : ℝ) :
-    iteratedDeriv 2 Real.cos t = -Real.cos t := by
-  rw [iteratedDeriv_succ, iteratedDeriv_one]
-  have h1 : deriv Real.cos = fun x => -Real.sin x := by
-    ext x
-    exact Real.deriv_cos
-  rw [h1]
-  have h2 : HasDerivAt (fun x => -Real.sin x) (-Real.cos t) t :=
-    (Real.hasDerivAt_sin t).neg
-  exact h2.deriv
-
 private lemma iteratedDeriv_two_neg_cos_two (t : ℝ) :
     iteratedDeriv 2 (fun s : ℝ => -Real.cos (2 * s)) t = 4 * Real.cos (2 * t) := by
   rw [iteratedDeriv_succ, iteratedDeriv_one]
@@ -41,22 +30,19 @@ private lemma iteratedDeriv_two_neg_cos_two (t : ℝ) :
     (Real.hasDerivAt_sin (2 * t)).comp t hmul
   have h2 : HasDerivAt (fun s : ℝ => 2 * Real.sin (2 * s)) (4 * Real.cos (2 * t)) t := by
     have hcm := hsin.const_mul (2 : ℝ)
-    rwa [show 2 * (Real.cos (2 * t) * 2) = 4 * Real.cos (2 * t) by ring] at hcm
+    grind
   exact h2.deriv
 
 private lemma laplacian_cos_coord {n : ℕ} (i0 : Fin n) (x : Fin n → ℝ) :
     laplacian (fun y : Fin n → ℝ => Real.cos (y i0)) x = -(1 : ℝ) * Real.cos (x i0) := by
   unfold laplacian
   rw [Finset.sum_eq_single i0]
-  · simp [Function.update_self, iteratedDeriv_two_cos]
+  · simp
   · intro i _ hi
-    have hconst : (fun t : ℝ => Real.cos (Function.update x i t i0)) = fun _ => Real.cos (x i0) := by
-      ext t
-      rw [Function.update_of_ne hi.symm]
+    have hconst : (fun t : ℝ => Real.cos (Function.update x i t i0)) = fun _ => Real.cos (x i0) := by grind
     rw [hconst, iteratedDeriv_succ, iteratedDeriv_one]
     simp [deriv_const]
-  · intro h
-    exact (h (Finset.mem_univ i0)).elim
+  · simp
 
 private lemma laplacian_neg_cos_two_coord {n : ℕ} (i0 : Fin n) (x : Fin n → ℝ) :
     laplacian (fun y : Fin n → ℝ => -Real.cos (2 * y i0)) x =
@@ -73,8 +59,7 @@ private lemma laplacian_neg_cos_two_coord {n : ℕ} (i0 : Fin n) (x : Fin n → 
       rw [Function.update_of_ne hi.symm]
     rw [hconst, iteratedDeriv_succ, iteratedDeriv_one]
     simp [deriv_const]
-  · intro h
-    exact (h (Finset.mem_univ i0)).elim
+  · simp
 
 private lemma hasFDerivAt_sum_cos {n : ℕ} (i0 : Fin n) (x : Fin n → ℝ) :
     HasFDerivAt
@@ -102,9 +87,7 @@ private lemma singularSet_eq_slice {n : ℕ} (i0 : Fin n) :
       {p : Torus n | p i0 = 0} := by
   set f : Torus n → ℝ := fun p =>
     Real.cos_periodic.lift (p i0) + periodic_neg_cos_two.lift (p i0)
-  have hcomp : f ∘ proj n = fun y : Fin n → ℝ => Real.cos (y i0) + -Real.cos (2 * y i0) := by
-    ext y
-    simp [f, proj, Function.Periodic.lift_coe]
+  have hcomp : f ∘ proj n = fun y : Fin n → ℝ => Real.cos (y i0) + -Real.cos (2 * y i0) := by rfl
   ext p
   change (f p = 0 ∧ ∀ x : Fin n → ℝ, proj n x = p → fderiv ℝ (f ∘ proj n) x = 0) ↔ p i0 = 0
   constructor
@@ -113,8 +96,7 @@ private lemma singularSet_eq_slice {n : ℕ} (i0 : Fin n) :
       choose x hx using fun i => Quotient.exists_rep (p i)
       exact ⟨x, funext hx⟩
     obtain ⟨x, rfl⟩ := hex
-    have hfx : Real.cos (x i0) + -Real.cos (2 * x i0) = 0 := by
-      simpa [f, proj, Function.Periodic.lift_coe] using hf0
+    have hfx : Real.cos (x i0) + -Real.cos (2 * x i0) = 0 := by tauto
     have hfd : fderiv ℝ (f ∘ proj n) x = 0 := hdf0 x rfl
     have hderiv0 : -Real.sin (x i0) + 2 * Real.sin (2 * x i0) = 0 := by
       have hfeq : fderiv ℝ (f ∘ proj n) x =
@@ -134,14 +116,14 @@ private lemma singularSet_eq_slice {n : ℕ} (i0 : Fin n) :
       rcases mul_eq_zero.mp hpoly with h1 | h2
       · linarith
       · have hc : Real.cos (x i0) = -(1 / 2 : ℝ) := by linarith
-        have hs0 : Real.sin (x i0) = 0 := by nlinarith [hderiv0, h2s, hc]
+        have hs0 : Real.sin (x i0) = 0 := by grind
         have hpyth := Real.sin_sq_add_cos_sq (x i0)
         nlinarith [hc, hs0, hpyth]
     rw [Real.cos_eq_one_iff] at hcos_eq
     obtain ⟨k, hk⟩ := hcos_eq
     simp only [proj]
     rw [AddCircle.coe_eq_zero_iff]
-    exact ⟨k, by simpa [zsmul_eq_mul] using hk⟩
+    grind
   · intro hp0
     constructor
     · have h0 : Real.cos_periodic.lift (0 : AddCircle (2 * Real.pi)) = 1 := by
@@ -157,8 +139,7 @@ private lemma singularSet_eq_slice {n : ℕ} (i0 : Fin n) :
         simpa [proj, hp0] using this
       rw [AddCircle.coe_eq_zero_iff] at hx0
       obtain ⟨k, hk⟩ := hx0
-      have hxk : x i0 = (k : ℝ) * (2 * Real.pi) := by
-        simpa [zsmul_eq_mul] using hk.symm
+      have hxk : x i0 = (k : ℝ) * (2 * Real.pi) := by grind
       have hsin1 : Real.sin (x i0) = 0 := by
         have h1k : x i0 = ((2 * k : ℤ) : ℝ) * Real.pi := by
           rw [hxk]; push_cast; ring
@@ -208,7 +189,7 @@ private lemma dimH_slice_eq {n : ℕ} (hn : 1 ≤ n) :
         simp [embedR, hi0, hp0]
       · simp only [embedR, hi, ↓reduceDIte]
         have heq : (⟨i.val - 1 + 1, by omega⟩ : Fin n) = i := Fin.ext (by dsimp; omega)
-        simpa [heq] using hy ⟨i.val - 1, by omega⟩
+        grind
     calc
       dimH S ≤ dimH (Set.range (embedR hn)) := dimH_mono hsub
       _ ≤ dimH (Set.univ : Set (Fin (n - 1) → ℝ)) := (embedR_lipschitz hn).dimH_range_le
@@ -242,8 +223,7 @@ private lemma dimH_slice_eq {n : ℕ} (hn : 1 ≤ n) :
         have hj : |y.1 j - z.1 j| ≤ dist y.1 z.1 := by
           simpa [Real.dist_eq] using dist_le_pi_dist y.1 z.1 j
         have hpi : (2 : ℝ) < Real.pi := by linarith [Real.pi_gt_three]
-        have habs : |2 * Real.pi| / 2 = Real.pi := by
-          rw [abs_of_pos (by positivity)]; ring
+        have habs : |2 * Real.pi| / 2 = Real.pi := by grind
         linarith
       apply le_antisymm
       · change dist (g y) (g z) ≤ dist y.1 z.1
@@ -255,9 +235,7 @@ private lemma dimH_slice_eq {n : ℕ} (hn : 1 ≤ n) :
         have hle := dist_le_pi_dist (g y) (g z) ⟨j.val + 1, by omega⟩
         have hne : (⟨j.val + 1, by omega⟩ : Fin n).val ≠ 0 := by simp
         simpa [g, embedR, hne, hcoord j] using hle
-    have hrange : Set.range g = embedR hn '' B := by
-      ext p
-      simp [g, Set.mem_range, Set.mem_image]
+    have hrange : Set.range g = embedR hn '' B := by aesop
     have hdim_img : dimH (embedR hn '' B) = dimH B := by
       rw [← hrange, ← Set.image_univ, hg_iso.dimH_image]
       have hsub_iso : Isometry (Subtype.val : B → (Fin (n - 1) → ℝ)) := isometry_subtype_coe
@@ -284,8 +262,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_211499.main := by
       rw [Function.Periodic.lift_coe]
       norm_num
     · intro x
-      have hcomp : φ₁ ∘ proj n = fun y : Fin n → ℝ => Real.cos (y i0) := by
-        ext y; simp [φ₁, proj, Function.Periodic.lift_coe]
+      have hcomp : φ₁ ∘ proj n = fun y : Fin n → ℝ => Real.cos (y i0) := by rfl
       rw [hcomp]
       exact laplacian_cos_coord i0 x
   · refine ⟨?_, ?_, ?_⟩
@@ -298,8 +275,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_211499.main := by
       rw [Function.Periodic.lift_coe]
       norm_num
     · intro x
-      have hcomp : φ₂ ∘ proj n = fun y : Fin n → ℝ => -Real.cos (2 * y i0) := by
-        ext y; simp [φ₂, proj, Function.Periodic.lift_coe]
+      have hcomp : φ₂ ∘ proj n = fun y : Fin n → ℝ => -Real.cos (2 * y i0) := by rfl
       rw [hcomp]
       exact laplacian_neg_cos_two_coord i0 x
   · refine ⟨proj n (fun _ => Real.pi / 2), ?_⟩
