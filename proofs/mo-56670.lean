@@ -21,13 +21,8 @@ def AgreeLeft (H₁ H₂ : SimpleGraph (Fin 6)) : Prop :=
 lemma lc_adj {v : ℕ} (u : Fin v) (G : SimpleGraph (Fin v)) (x y : Fin v) :
     (lc u G).Adj x y ↔ x ≠ y ∧ Xor (G.Adj x y) (G.Adj u x ∧ G.Adj u y) := by
   simp only [lc, SimpleGraph.fromRel_adj]
-  constructor
-  · rintro ⟨hne, h | h⟩
-    · exact ⟨hne, h⟩
-    · refine ⟨hne, ?_⟩
-      rwa [G.adj_comm, and_comm] at h
-  · rintro ⟨hne, h⟩
-    exact ⟨hne, Or.inl h⟩
+  rw [G.adj_comm y x, and_comm (a := G.Adj u y)]
+  simp
 
 lemma split_g : Split g := by
   intro x y h
@@ -48,10 +43,6 @@ lemma split_word (l : List (Fin 6)) {H : SimpleGraph (Fin 6)} (hH : Split H) :
   | nil => exact hH
   | cons u t ih => exact split_lc ih u
 
-lemma split_orbit (H : Orbit g) : Split H.1 := by
-  rcases H with ⟨G, l, rfl⟩
-  exact split_word l split_g
-
 lemma agreeLeft_lc {H₁ H₂ : SimpleGraph (Fin 6)}
     (h₁ : Split H₁) (h₂ : Split H₂) (hA : AgreeLeft H₁ H₂) (u : Fin 6) :
     AgreeLeft (lc u H₁) (lc u H₂) := by
@@ -69,14 +60,6 @@ lemma agreeLeft_word (l : List (Fin 6)) {H₁ H₂ : SimpleGraph (Fin 6)}
   induction l with
   | nil => exact hA
   | cons u t ih => exact agreeLeft_lc (split_word t h₁) (split_word t h₂) ih u
-
-lemma agreeLeft_lc_right {H : SimpleGraph (Fin 6)} (hH : Split H) {u : Fin 6} (hu : ¬ u.val < 3) :
-    AgreeLeft H (lc u H) := by
-  intro x y hx _
-  rw [lc_adj]
-  have hux : ¬ H.Adj u x := fun h => hu ((hH u x h).2 hx)
-  simp only [hux, false_and, Xor, not_false_eq_true, and_true, or_false]
-  exact ⟨fun h => ⟨H.ne_of_adj h, h⟩, fun h => h.2⟩
 
 def A : Orbit g := ⟨g, [], rfl⟩
 def B : Orbit g := ⟨lc 1 g, [1], rfl⟩
@@ -99,6 +82,10 @@ lemma hCA : C ≠ A := fun h => not_A_35 (h ▸ C_35)
 lemma hCB : C ≠ B := fun h => not_B_35 (h ▸ C_35)
 lemma hCD : C ≠ D := fun h => not_C_02 (h ▸ D_02)
 
+lemma hAC : AgreeLeft A.1 C.1 := by
+  intro x y hx hy
+  fin_cases x <;> fin_cases y <;> simp_all [A, C, g, lc_adj, Xor]
+
 open Classical in
 lemma not_main : ¬ (type_of% @OMA.S_mo_56670.main) := by
   intro hmain
@@ -111,9 +98,8 @@ lemma not_main : ¬ (type_of% @OMA.S_mo_56670.main) := by
   have hπC : π C = C := by
     simp [π, Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hCD hCB,
       Equiv.swap_apply_of_ne_of_ne hCA hCD]
-  have hAC : AgreeLeft A.1 C.1 := agreeLeft_lc_right split_g (by decide)
   have hword : AgreeLeft (word l A.1) (word l C.1) :=
-    agreeLeft_word l (split_orbit A) (split_orbit C) hAC
+    agreeLeft_word l split_g (split_lc split_g 4) hAC
   rw [hl A, hl C, hπA, hπC] at hword
   exact not_C_02 ((hword 0 2 (by decide) (by decide)).1 D_02)
 
