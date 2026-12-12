@@ -151,7 +151,7 @@ private def check (n b m : ℕ) : Bool :=
   let t := tower b n
   decide (m*D < t.1 ∧ t.2 < (m+1)*D)
 
-private theorem cell (n b m : ℕ) (h : check n b m = true) :
+private theorem cell (n b m : ℕ) (h : check n b m = true := by decide +kernel) :
     ¬ ∃ z : ℤ, f (n+1) (-(b:ℝ)) = (z:ℝ) := by
   have hh : m*D < (tower b n).1 ∧ (tower b n).2 < (m+1)*D := of_decide_eq_true h
   have hd : 0 < (D:ℝ) := by exact_mod_cast dpos
@@ -169,7 +169,6 @@ private theorem cell (n b m : ℕ) (h : check n b m = true) :
 
 end DyadicTowers
 
-
 open DyadicTowers OMA.S_mo_140261 in
 theorem OMA.solution : OMA.R_mo_140261_R1.H1 := by
   intro n a h3 h5 ha hs
@@ -180,45 +179,45 @@ theorem OMA.solution : OMA.R_mo_140261_R1.H1 := by
         linarith
       exact_mod_cast hh
     interval_cases a
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 3 2 4 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 3 1 6 (by decide +kernel)
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 3 2 4
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 3 1 6
   · have hl : (-7:ℤ) < a := by
       have hh : (-7:ℝ) < (a:ℝ) := by
         norm_num [Finset.sum_range_succ, f, Real.rpow_ofNat] at hs
         linarith
       exact_mod_cast hh
     interval_cases a
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 4 6 16 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 4 5 16 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 4 4 18 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 4 3 20 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 4 2 28 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 4 1 81 (by decide +kernel)
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 4 6 16
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 4 5 16
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 4 4 18
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 4 3 20
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 4 2 28
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 4 1 81
   · have hl : (-23:ℤ) < a := by
       have hh : (-23:ℝ) < (a:ℝ) := by
         norm_num [Finset.sum_range_succ, f, Real.rpow_ofNat] at hs
         linarith
       exact_mod_cast hh
     interval_cases a
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 22 65536 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 21 65536 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 20 65537 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 19 65538 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 18 65541 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 17 65546 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 16 65556 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 15 65576 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 14 65617 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 13 65700 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 12 65864 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 11 66195 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 10 66862 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 9 68220 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 8 71035 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 7 77087 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 6 91109 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 5 129211 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 4 277752 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 3 1773845 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 2 534785473 (by decide +kernel)
-    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 1 2723630486928070916267999 (by decide +kernel)
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 22 65536
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 21 65536
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 20 65537
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 19 65538
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 18 65541
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 17 65546
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 16 65556
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 15 65576
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 14 65617
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 13 65700
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 12 65864
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 11 66195
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 10 66862
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 9 68220
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 8 71035
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 7 77087
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 6 91109
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 5 129211
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 4 277752
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 3 1773845
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 2 534785473
+    · simpa only [Int.cast_neg,Int.cast_ofNat,Int.cast_one,Nat.cast_ofNat,Nat.cast_one] using cell 5 1 2723630486928070916267999

@@ -2,7 +2,6 @@ import OMAReductions.R_oeis_a360278_R1
 
 /-!
 # Proof of oeis-a360278.R1.H2
-Reduction oeis-a360278.R1 by @eltociear.
 The Hankel part f(j+k) is a rank-2 product U * V (addition formula), so
 det (1 + U V) = det (1 + V U) is a 2 x 2 determinant of sums of Fibonacci-type products,
 whose closed forms follow by induction from Cassini's identity.
@@ -86,37 +85,7 @@ lemma D_eq (u : ℕ → ℤ) (hu : ∀ n, u (n + 2) = u (n + 1) + u n) (n : ℕ)
     Fin.sum_univ_eq_sum_range (fun i => F (i + 1) * u (i + 1)) n,
     Fin.sum_univ_eq_sum_range (fun i => F (i + 2) * u i) n]
 
-
 /-! Closed forms of the four sums for `u = F`. -/
-
-lemma sFA (n : ℕ) : ∑ i ∈ range n, F (i + 1) * F i = F n ^ 2 - e n := by
-  induction n with
-  | zero => simp [F_zero, e_zero]
-  | succ n ih =>
-    rw [sum_range_succ, ih, e_succ]
-    linear_combination -cassini n
-
-lemma sFB (n : ℕ) : ∑ i ∈ range n, F (i + 1) * F (i + 1) = F n * F (n + 1) := by
-  induction n with
-  | zero => simp [F_zero]
-  | succ n ih =>
-    rw [sum_range_succ, ih, show n + 1 + 1 = n + 2 by ring, F_add_two]
-    ring
-
-lemma sFC (n : ℕ) : ∑ i ∈ range n, F (i + 2) * F i = F n * F (n + 1) - e n := by
-  induction n with
-  | zero => simp [F_zero, e_zero]
-  | succ n ih =>
-    rw [sum_range_succ, ih, e_succ, show n + 1 + 1 = n + 2 by ring, F_add_two]
-    linear_combination -cassini n
-
-lemma sFD (n : ℕ) :
-    ∑ i ∈ range n, F (i + 2) * F (i + 1) = F n ^ 2 + F n * F (n + 1) - e n := by
-  induction n with
-  | zero => simp [F_zero, e_zero]
-  | succ n ih =>
-    rw [sum_range_succ, ih, e_succ, show n + 1 + 1 = n + 2 by ring, F_add_two]
-    linear_combination -cassini n
 
 end OMA.R_oeis_a360278_R1.ProofHX
 

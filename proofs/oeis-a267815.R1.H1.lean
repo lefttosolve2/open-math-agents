@@ -38,7 +38,7 @@ lemma state_eq_ne_neg_one : ∀ t : ℕ, 1 ≤ t → ∀ i : ℤ, state t i = de
             have hc : i + 1 ≠ -1 := by omega
             simp [ha, h1, hc, eca]; decide
 
-lemma nine_mul_a {n : ℕ} (hn : 1 ≤ n) :
+lemma nine_mul_a {n : ℕ} (hn : 1 ≤ n := by omega) :
     9 * (a n : ℤ) = 10 ^ (2 * n + 1) - 9 * 10 ^ (n + 1) - 1 := by
   have hsum : (a n : ℤ) + 10 ^ (n + 1) = ∑ k ∈ Finset.range (2 * n + 1), (10 : ℤ) ^ (2 * n - k) := by
     unfold a
@@ -78,17 +78,12 @@ lemma nine_mul_a {n : ℕ} (hn : 1 ≤ n) :
     linarith
   linarith
 
-lemma a_zero : (a 0 : ℤ) = 1 := by decide
-lemma a_one : (a 1 : ℤ) = 11 := by decide
-lemma a_two : (a 2 : ℤ) = 10111 := by decide
-lemma a_three : (a 3 : ℤ) = 1101111 := by decide
-
 lemma recurrence {n : ℕ} (hn : 3 < n) :
     (a n : ℤ) = 111 * a (n - 1) - 1110 * a (n - 2) + 1000 * a (n - 3) := by
-  have h0 := nine_mul_a (n := n) (by omega)
-  have h1 := nine_mul_a (n := n - 1) (by omega)
-  have h2 := nine_mul_a (n := n - 2) (by omega)
-  have h3 := nine_mul_a (n := n - 3) (by omega)
+  have h0 := nine_mul_a (n := n)
+  have h1 := nine_mul_a (n := n - 1)
+  have h2 := nine_mul_a (n := n - 2)
+  have h3 := nine_mul_a (n := n - 3)
   set P : ℤ := (10 : ℤ) ^ (2 * (n - 3) + 1)
   set Q : ℤ := (10 : ℤ) ^ ((n - 3) + 1)
   have hp0 : (10 : ℤ) ^ (2 * n + 1) = P * 1000000 := by

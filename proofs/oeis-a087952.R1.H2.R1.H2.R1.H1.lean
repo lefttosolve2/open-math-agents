@@ -1,4 +1,8 @@
 import OMAReductions.R_oeis_a087952_R1_H2_R1_H2_R1
+set_option maxHeartbeats 4000000 in
+section
+set_option maxRecDepth 8192 in
+section
 
 /-!
 For each `n` from 321 through 2000, the table gives an offset `d` for the
@@ -22,68 +26,36 @@ private def validDivisor (d : ℕ) : Bool :=
 private abbrev multipleBlock (b : ℕ) : Prop :=
   (List.range 128).all (fun j => validDivisor (128 * b + j)) = true
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedMultiple00 : PLift (multipleBlock 0) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedMultiple01 : PLift (multipleBlock 1) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedMultiple02 : PLift (multipleBlock 2) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedMultiple03 : PLift (multipleBlock 3) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedMultiple04 : PLift (multipleBlock 4) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedMultiple05 : PLift (multipleBlock 5) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedMultiple06 : PLift (multipleBlock 6) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedMultiple07 : PLift (multipleBlock 7) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedMultiple08 : PLift (multipleBlock 8) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedMultiple09 : PLift (multipleBlock 9) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedMultiple10 : PLift (multipleBlock 10) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedMultiple11 : PLift (multipleBlock 11) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedMultiple12 : PLift (multipleBlock 12) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedMultiple13 : PLift (multipleBlock 13) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedMultiple14 : PLift (multipleBlock 14) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedMultiple15 : PLift (multipleBlock 15) := ⟨by decide +kernel⟩
 
 private theorem checkedMultiple (b : Fin 16) : multipleBlock b.val := by
@@ -241,60 +213,32 @@ private abbrev candidateBlock (b : ℕ) : Prop := (List.range 128).all (fun j =>
     let i := 128 * b + j
     if i < 1680 then validCandidate i else true) = true
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedCandidates00 : PLift (candidateBlock 0) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedCandidates01 : PLift (candidateBlock 1) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedCandidates02 : PLift (candidateBlock 2) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedCandidates03 : PLift (candidateBlock 3) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedCandidates04 : PLift (candidateBlock 4) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedCandidates05 : PLift (candidateBlock 5) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedCandidates06 : PLift (candidateBlock 6) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedCandidates07 : PLift (candidateBlock 7) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedCandidates08 : PLift (candidateBlock 8) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedCandidates09 : PLift (candidateBlock 9) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedCandidates10 : PLift (candidateBlock 10) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedCandidates11 : PLift (candidateBlock 11) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedCandidates12 : PLift (candidateBlock 12) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private def checkedCandidates13 : PLift (candidateBlock 13) := ⟨by decide +kernel⟩
 
 private theorem checkedCandidates (b : Fin 14) : candidateBlock b.val := by

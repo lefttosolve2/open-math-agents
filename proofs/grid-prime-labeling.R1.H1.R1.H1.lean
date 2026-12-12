@@ -1,8 +1,11 @@
 import OMAReductions.R_grid_prime_labeling_R1_H1_R1
 import Mathlib
+set_option maxHeartbeats 4000000 in
+section
+set_option maxRecDepth 100000 in
+section
 
 -- Step grid-prime-labeling.R1.H1.R1.H1
--- Credit: @YevhenDiachenko0
 -- Proof: a finite check. For every n in 1..4096 some t < n has t = 0 or 2t+1 prime, and
 -- 2n+2t+1 prime (so its least factor is itself). A Boolean trial-division search, proved sound,
 -- is evaluated by decide on 16 blocks of 256 values.
@@ -84,68 +87,36 @@ lemma rangeOK_sound (a : ℕ) : ∀ len, rangeOK a len = true → ∀ i < len, w
     · exact ih h.2 i hi'
     · exact h.1
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem r0 : rangeOK (1 + 256 * 0) 256 = true := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem r1 : rangeOK (1 + 256 * 1) 256 = true := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem r2 : rangeOK (1 + 256 * 2) 256 = true := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem r3 : rangeOK (1 + 256 * 3) 256 = true := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem r4 : rangeOK (1 + 256 * 4) 256 = true := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem r5 : rangeOK (1 + 256 * 5) 256 = true := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem r6 : rangeOK (1 + 256 * 6) 256 = true := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem r7 : rangeOK (1 + 256 * 7) 256 = true := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem r8 : rangeOK (1 + 256 * 8) 256 = true := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem r9 : rangeOK (1 + 256 * 9) 256 = true := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem r10 : rangeOK (1 + 256 * 10) 256 = true := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem r11 : rangeOK (1 + 256 * 11) 256 = true := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem r12 : rangeOK (1 + 256 * 12) 256 = true := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem r13 : rangeOK (1 + 256 * 13) 256 = true := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem r14 : rangeOK (1 + 256 * 14) 256 = true := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem r15 : rangeOK (1 + 256 * 15) 256 = true := by decide
 
 theorem chunks : ∀ j < 16, rangeOK (1 + 256 * j) 256 = true := by
