@@ -1780,26 +1780,25 @@ theorem sC {a a₀ c : ℤ} (ha : ¬ IsSquare a) (h₀ : Squarefree a₀) (h0 : 
         simp only [b, t]; norm_num; omega : (∏ p ∈ a₀.natAbs.primeFactors, χ₄ (p : ZMod 4) * (p : ℤ)) = a₀)
 
 def lv (Q : Finset Primes) := ∏ q ∈ Q, q.1
-abbrev p2 : Primes := ⟨2, prime_two⟩
 def w (m : ℕ) (q : Primes) : ℝ := if q.1 ∣ m then 1 / (q.1 - 1 : ℝ) else 1 / ((q.1 : ℝ) * (q.1 - 1 : ℝ))
-lemma cp {q r : Primes} (h : q ≠ r) : q.1.Coprime r.1 := (Nat.coprime_primes q.2 r.2).2 (fun e ↦ h (Subtype.ext e))
+lemma cp {q r : Primes} (h : q ≠ r := by rintro rfl; exact hn hr) : q.1.Coprime r.1 := (Nat.coprime_primes q.2 r.2).2 (fun e ↦ h (Subtype.ext e))
 
 lemma sL (Q : Finset Primes) : Squarefree (lv Q) := by
   induction Q using Finset.induction_on with
   | empty => simp [lv]
   | @insert q Q hn ih =>
     rw [lv, prod_insert hn]
-    exact squarefree_mul_iff.2 ⟨Nat.coprime_iff_isRelPrime.mp (Nat.Coprime.prod_right fun r hr ↦ cp (by rintro rfl; exact hn hr)),
+    exact squarefree_mul_iff.2 ⟨Nat.coprime_iff_isRelPrime.mp (Nat.Coprime.prod_right fun r hr ↦ cp),
       (Nat.prime_iff.mp q.2).squarefree, ih⟩
 
 lemma dP (Q : Finset Primes) : lv Q * (lv Q).totient = ∏ q ∈ Q, (q.1 * (q.1 - 1)) := by
   induction Q using Finset.induction_on with
   | empty => simp [lv]
   | @insert q Q hn ih =>
-    have a : q.1.Coprime (lv Q) := Nat.Coprime.prod_right fun r hr ↦ cp (by rintro rfl; exact hn hr)
+    have a : q.1.Coprime (lv Q) := Nat.Coprime.prod_right fun r hr ↦ cp
     rw [show lv (insert q Q) = q.1 * lv Q by simp [lv, hn], Nat.totient_mul a, Nat.totient_prime q.2, prod_insert hn, ← ih]; ring
 
-lemma jn (a : ℤ) (h1 : a ≠ 0) (Q : Finset Primes) :
+lemma jn (a : ℤ) (Q : Finset Primes) (h1 : a ≠ 0 := by exact_mod_cast pow_ne_zero m o) :
     {p : ℕ | (p.Prime ∧ (a : ZMod p) ≠ 0) ∧ ∀ q ∈ Q, q.1 ∣ p - 1 ∧ (a : ZMod p) ^ ((p - 1) / q.1) = 1}.HasDensity
       (1 / (kD a (lv Q) : ℝ)) {p | p.Prime} := by
   let k := lv Q; have b : k ≠ 0 := (sL Q).ne_zero; let f : ℤ[X] := X ^ k - C a
@@ -1907,57 +1906,6 @@ lemma fL (Q : Finset Primes) : (lv Q).primeFactors = Q.image pV := by
   rw [show lv Q = ∏ p ∈ Q.image pV, p by rw [prod_image (g := pV) (fun _ _ _ _ h ↦ Subtype.ext h)]; rfl, Nat.primeFactors_prod]
   intro p hp; obtain ⟨q, _, rfl⟩ := mem_image.mp hp; exact q.2
 
-lemma dW {b m : ℕ} (h : ∀ u v : ℕ, 1 < u → b ≠ v ^ u) (hm : Odd m) (Q : Finset Primes) :
-    1 / (kD (b ^ m : ℕ) (lv Q) : ℝ) = (if b.squarefreePart ≡ 1 [MOD 4] ∧ b.squarefreePart ∣ lv Q ∧ p2 ∈ Q then 2 else 1) * ∏ q ∈ Q, w m q := by
-  let D := b.squarefreePart; have o : b ≠ 0 := by simpa using h 2 0 (by decide)
-  have z : ¬ 2 ∣ m := by obtain ⟨t, rfl⟩ := hm; omega
-  have l {q : ℕ} (hq : q.Prime) : (∃ c : ℤ, c ^ q = (b ^ m : ℕ)) ↔ q ∣ m :=
-    ⟨fun ⟨c, j⟩ ↦ by
-      have j' : c.natAbs ^ q = b ^ m := by simpa using congrArg Int.natAbs j
-      by_contra hn
-      have y (p : ℕ) : q ∣ b.factorization p := (hq.dvd_mul.mp ((by
-        simpa [Nat.factorization_pow] using congrArg (fun n : ℕ ↦ n.factorization p) j' : q * c.natAbs.factorization p = m * b.factorization p) ▸
-        dvd_mul_right q _)).resolve_left hn
-      exact h q (∏ p ∈ b.primeFactors, p ^ (b.factorization p / q)) hq.one_lt
-        (by rw [← prod_pow]; exact (Nat.prod_primeFactors_pow_factorization o).trans (prod_congr rfl fun p _ ↦ by rw [← pow_mul, Nat.div_mul_cancel (y p)])),
-     fun ⟨t, f⟩ ↦ ⟨(b : ℤ) ^ t, by subst f; push_cast; rw [← pow_mul, mul_comm]⟩⟩
-  have h1 : (∃ β : CyclotomicField (lv Q) ℚ, β ^ 2 = ((b ^ m : ℕ) : ℤ)) ↔ D ≡ 1 [MOD 4] ∧ D ∣ lv Q := by
-    let s := ∏ p ∈ b.primeFactors, p ^ (b.factorization p / 2)
-    have hb : b = D * s ^ 2 := by
-      dsimp only [D]; rw [Nat.squarefreePart, Nat.prod_factorization_eq_prod_primeFactors, show s ^ 2 = _ from (prod_pow ..).symm, ← prod_mul_distrib]
-      exact (Nat.prod_primeFactors_pow_factorization o).trans (prod_congr rfl fun p _ ↦ by rw [← pow_mul, ← pow_add]; congr 1; omega)
-    obtain ⟨t, f⟩ := hm
-    have ha : b ^ m = D * (s * b ^ t) ^ 2 := by rw [f, pow_succ, mul_pow, ← pow_mul, mul_comm t 2, ← mul_assoc, ← hb, mul_comm]
-    rw [sC (fun ⟨c, j⟩ ↦ z ((l prime_two).1 ⟨c, by rw [sq, ← j]⟩)) (Int.squarefree_natCast.mpr b.squarefree_squarefreePart)
-      (by exact_mod_cast ha : ((b ^ m : ℕ) : ℤ) = (D : ℤ) * ((s * b ^ t : ℕ) : ℤ) ^ 2) (sL Q)]
-    change ((D : ℤ) % 4 = 1 ∧ D ∣ lv Q) ↔ D % 4 = 1 % 4 ∧ D ∣ lv Q; norm_cast
-  let k := lv Q; let a : ℤ := (b ^ m : ℕ); let ex := D ≡ 1 [MOD 4] ∧ D ∣ k; let e : ℕ := if ex ∧ p2 ∈ Q then 2 else 1
-  have h3 : kM a k = e * ∏ q ∈ Q, (if q.1 ∣ m then q.1 else 1) := by
-    rw [kM, prod_filter, fL, prod_image (g := pV) (fun _ _ _ _ h ↦ Subtype.ext h)]; dsimp only [pV]
-    have f (q : Primes) : (if (if q.1 = 2 then ∃ β : CyclotomicField k ℚ, β ^ 2 = a else ∃ c : ℤ, c ^ q.1 = a) then q.1 else 1) =
-        (if q = p2 then (if ex then 2 else 1) else 1) * (if q.1 ∣ m then q.1 else 1) := by
-      by_cases h2 : q = p2
-      · subst q; change (if (if (2 : ℕ) = 2 then _ else _) then 2 else 1) = (if p2 = p2 then (if ex then 2 else 1) else 1) * (if 2 ∣ m then 2 else 1)
-        simp only [↓reduceIte, if_neg z, mul_one]; exact if_congr h1 rfl rfl
-      · simp only [if_neg (fun e ↦ h2 (Subtype.ext e)), if_neg h2, one_mul]; exact if_congr (l q.2) rfl rfl
-    calc _ = ∏ q ∈ Q, (if q = p2 then (if ex then 2 else 1) else 1) * (if q.1 ∣ m then q.1 else 1) := prod_congr rfl fun q _ ↦ f q
-      _ = _ := by rw [prod_mul_distrib, prod_ite_eq']; by_cases hx : ex <;> by_cases h2 : p2 ∈ Q <;> simp [e, hx, h2]
-  have hdeg := dM (a := a) (by dsimp [a]; exact_mod_cast pow_ne_zero m o) (sL Q)
-  rw [h3, dP] at hdeg; have hreal := congrArg (fun n : ℕ ↦ (n : ℝ)) hdeg
-  have d (q : Primes) : ((q.1 - 1 : ℕ) : ℝ) = (q.1 : ℝ) - 1 := by rw [Nat.cast_sub q.2.one_le, Nat.cast_one]
-  simp only [cast_prod, Nat.cast_mul, d] at hreal
-  have h4 : (0 : ℝ) < ∏ q ∈ Q, ((q.1 : ℝ) * ((q.1 : ℝ) - 1)) := prod_pos fun q _ ↦ by
-    have : (1 : ℝ) < q.1 := by exact_mod_cast q.2.one_lt
-    exact mul_pos (by linarith) (by linarith)
-  have h5 : (kD a k : ℝ) ≠ 0 := fun hz ↦ by rw [hz, zero_mul] at hreal; linarith
-  have r (q : Primes) : w m q = ((if q.1 ∣ m then q.1 else 1 : ℕ) : ℝ) / ((q.1 : ℝ) * ((q.1 : ℝ) - 1)) := by
-    have : (1 : ℝ) < q.1 := by exact_mod_cast q.2.one_lt
-    unfold w; split_ifs <;> push_cast <;> field_simp
-  rw [prod_congr rfl fun q _ ↦ r q, prod_div_distrib,
-    show (if D ≡ 1 [MOD 4] ∧ D ∣ lv Q ∧ p2 ∈ Q then 2 else 1 : ℝ) = e by simp [e, ex, k, and_assoc],
-    ← mul_div_assoc, div_eq_div_iff h5 h4.ne']
-  simpa [mul_comm, mul_left_comm, mul_assoc] using hreal.symm
-
 lemma eD {a a₀ b : ℤ} (e : a = a₀ * b ^ 2) (f : ∀ n m, m ≠ 1 → a ≠ n ^ m)
     (g : Squarefree a₀) (h : ¬ a₀ ≡ 1 [ZMOD 4]) {k : ℕ} (j : Squarefree k) : kD a k = k * k.totient := by
   have o : a ≠ 0 := by simpa using f 0 2 (by decide)
@@ -1990,7 +1938,7 @@ theorem parts_ii_h1_h1 :
       {p : ℕ | (p.Prime ∧ (a : ZMod p) ≠ 0) ∧ ∀ q ∈ P, (q.val ∣ p - 1 ∧ (a : ZMod p) ^ ((p - 1) / q.val) = 1)}.HasDensity
         (∏ q ∈ P, (1 / ((q.val : ℝ) * (q.val - 1 : ℝ)))) {p | p.Prime} := by
   intro a a₀ b ha hn hs hd P
-  have hj := jn a (by simpa using hn 0 2 (by decide)) P
+  have hj := jn a P (by simpa using hn 0 2 (by decide))
   rw [eD ha hn hs hd (sL P), dP P,
     show ((∏ q ∈ P, q.1 * (q.1 - 1) : ℕ) : ℝ) = ∏ q ∈ P, ((q.1 : ℝ) * (q.1 - 1 : ℝ)) by
       rw [cast_prod]; exact prod_congr rfl fun q _ ↦ by rw [Nat.cast_mul, Nat.cast_sub q.2.one_le, Nat.cast_one]] at hj
@@ -2005,87 +1953,6 @@ theorem parts_ii_h1 :
   intro a a₀ b ha hn hs hd P
   simpa only [one_mul, zero_mul, add_zero] using aS a (fun q ↦ 1 / ((q.1 : ℝ) * (q.1 - 1 : ℝ))) (fun _ ↦ 1) P 1 0
     (fun Q _ ↦ by simpa using parts_ii_h1_h1 a a₀ b ha hn hs hd Q)
-
-theorem power_modeq_one_h1 :
-    ∀ a m b : ℕ, a = b ^ m → (∀ u v, 1 < u → b ≠ v ^ u) →
-      1 < m → Odd m → b.squarefreePart ≡ 1 [MOD 4] → ∀ P : Finset Primes,
-      (∀ q : Primes, q.val ∣ 2 * b.squarefreePart → q ∈ P) →
-      {p : ℕ | p.Prime ∧ (a : ZMod p) ≠ 0 ∧
-        ∀ q ∈ P, q.val ∣ p - 1 → (a : ZMod p) ^ ((p - 1) / q.val) ≠ 1}.HasDensity
-        ((∏ q ∈ P, if q.val ∣ m then 1 - 1 / (q.val - 1 : ℝ) else 1 - 1 / ((q.val : ℝ) * (q.val - 1 : ℝ))) *
-          ArtinPrimitiveRootsConjecture.entanglementFactor b m)
-        {p | p.Prime} := by
-  intro a m b ha hb _ hm hd P hP; subst a
-  have o : b ≠ 0 := by simpa using hb 2 0 (by decide)
-  have z : ¬ 2 ∣ m := by obtain ⟨t, rfl⟩ := hm; omega
-  let D := b.squarefreePart
-  have f (Q : Finset Primes) : (∀ q : Primes, q.1 ∣ 2 * D → q ∈ Q) ↔ D ∣ lv Q ∧ p2 ∈ Q := by
-    have c (q : Primes) : q.1 ∣ lv Q ↔ q ∈ Q := by
-      rw [← show q.1 ∈ (lv Q).primeFactors ↔ q.1 ∣ lv Q by simp [mem_primeFactors, q.2, (sL Q).ne_zero], fL]
-      exact ⟨fun h ↦ by obtain ⟨r, hr, he⟩ := mem_image.mp h; exact (ext he : r = q) ▸ hr, fun h ↦ mem_image.mpr ⟨q, h, rfl⟩⟩
-    refine ⟨fun h ↦ ⟨?_, h p2 (dvd_mul_right ..)⟩, fun ⟨hD, h2⟩ q hq ↦ (q.2.dvd_mul.mp hq).elim
-      (fun h ↦ (ext ((Nat.prime_dvd_prime_iff_eq q.2 prime_two).1 h) : q = p2) ▸ h2) (fun h ↦ (c q).1 (h.trans hD))⟩
-    dsimp only [D]; rw [← prod_primeFactors_of_squarefree b.squarefree_squarefreePart]
-    exact prod_dvd_of_isRelPrime (fun p hp r hr hne ↦ Nat.coprime_iff_isRelPrime.mp
-      ((Nat.coprime_primes (prime_of_mem_primeFactors hp) (prime_of_mem_primeFactors hr)).2 hne))
-      fun p hp ↦ (c ⟨p, prime_of_mem_primeFactors hp⟩).2 (h _ (dvd_mul_of_dvd_right (dvd_of_mem_primeFactors hp) _))
-  have hs := aS (b ^ m : ℕ) (w m) (fun q ↦ if q.1 ∣ 2 * D then 0 else 1) P 1 1 (fun Q hQ ↦ by
-    have h := jn (b ^ m : ℕ) (by exact_mod_cast pow_ne_zero m o) Q
-    rw [dW hb hm Q] at h; simp only [hd, true_and] at h
-    have n : (∏ q ∈ P, (if q ∈ Q then w m q else if q.1 ∣ 2 * D then 0 else 1)) = if D ∣ lv Q ∧ p2 ∈ Q then ∏ q ∈ Q, w m q else 0 := by
-      by_cases H : ∀ q : Primes, q.1 ∣ 2 * D → q ∈ Q
-      · rw [if_pos ((f Q).mp H)]
-        calc _ = ∏ q ∈ P, (if q ∈ Q then w m q else 1) := prod_congr rfl fun q _ ↦ by
-              by_cases hq : q ∈ Q
-              · simp [hq]
-              · simp [hq, show ¬ q.1 ∣ 2 * D from fun d ↦ hq (H q d)]
-          _ = _ := by rw [← prod_filter]; congr 1; ext r; exact ⟨fun h ↦ (mem_filter.mp h).2, fun h ↦ mem_filter.mpr ⟨hQ h, h⟩⟩
-      · rw [if_neg (fun hc ↦ H ((f Q).mpr hc))]; push Not at H; obtain ⟨q, hqd, hq⟩ := H
-        exact prod_eq_zero (hP q hqd) (by simp [hq, hqd])
-    rw [n]; by_cases hc : D ∣ lv Q ∧ p2 ∈ Q <;> simpa [D, hc, two_mul] using h)
-  have l : (∏ q ∈ P, (1 - w m q)) + (∏ q ∈ P, ((if q.1 ∣ 2 * D then 0 else 1) - w m q)) =
-      (∏ q ∈ P, (1 - w m q)) * ArtinPrimitiveRootsConjecture.entanglementFactor b m := by
-    let r (p : ℕ) : ℝ := if p ∣ m then 1 / (2 - p : ℝ) else 1 / (1 + p - p ^ 2 : ℝ)
-    have k : ¬ 2 ∣ D := by change b.squarefreePart % 4 = 1 % 4 at hd; dsimp [D]; omega
-    have pt (q : Primes) : ((if q.1 ∣ 2 * D then 0 else 1) - w m q) =
-        (1 - w m q) * (if q = p2 then (-1 : ℝ) else 1) * (if q.1 ∣ D then r q.1 else 1) := by
-      by_cases h2 : q = p2
-      · subst q; norm_num [w, z, k]
-      · have hn2 := (Nat.prime_dvd_prime_iff_eq q.2 prime_two).not.mpr (fun e ↦ h2 (ext e))
-        have y : (2 : ℝ) < q.1 := by exact_mod_cast (show 2 < q.1 by have := q.2.two_le; have : q.1 ≠ 2 := fun e ↦ h2 (ext e); omega)
-        by_cases hqD : q.1 ∣ D
-        · simp only [q.2.dvd_mul, hn2, false_or, hqD, h2, if_false, if_true, zero_sub, mul_one]; unfold w r
-          split_ifs <;> field_simp [show (q.1 : ℝ) ≠ 0 by linarith, show (q.1 : ℝ) - 1 ≠ 0 by linarith,
-            show 2 - (q.1 : ℝ) ≠ 0 by linarith, show 1 + (q.1 : ℝ) - (q.1 : ℝ) ^ 2 ≠ 0 by nlinarith [sq_nonneg ((q.1 : ℝ) - 2)]] <;> ring
-        · simp [q.2.dvd_mul, hn2, hqD, h2]
-    rw [prod_congr rfl fun q _ ↦ pt q, prod_mul_distrib, prod_mul_distrib, prod_ite_eq', if_pos (hP p2 (dvd_mul_right ..)),
-      show (∏ q ∈ P, if q.1 ∣ D then r q.1 else 1) = ∏ p ∈ D.primeFactors, r p by
-        rw [← prod_filter, ← show (P.filter (fun q ↦ q.1 ∣ D)).image pV = D.primeFactors by
-          ext p; exact ⟨fun hp ↦ by obtain ⟨q, hq, rfl⟩ := mem_image.mp hp; exact mem_primeFactors.mpr ⟨q.2, (mem_filter.mp hq).2, b.squarefreePart_ne_zero⟩,
-            fun hp ↦ by obtain ⟨hp', hd', _⟩ := mem_primeFactors.mp hp; exact mem_image.mpr ⟨⟨p, hp'⟩, mem_filter.mpr ⟨hP _ (dvd_mul_of_dvd_right hd' _), hd'⟩, rfl⟩⟩,
-          prod_image (g := pV) (fun _ _ _ _ h ↦ ext h)]; rfl]
-    have j : m ≠ 0 := fun hz ↦ z (hz ▸ dvd_zero 2)
-    have hD0 := b.squarefreePart_ne_zero; have s : D.gcd m ≠ 0 := Nat.gcd_ne_zero_right j
-    unfold r ArtinPrimitiveRootsConjecture.entanglementFactor
-    rw [prod_ite, show D.primeFactors.filter (· ∣ m) = (D.gcd m).primeFactors by ext p; simp only [mem_filter, mem_primeFactors, Nat.dvd_gcd_iff]; tauto,
-      show D.primeFactors.filter (fun p ↦ ¬ p ∣ m) = D.primeFactors \ m.primeFactors by ext p; simp only [mem_filter, Finset.mem_sdiff, mem_primeFactors]; tauto]
-    dsimp only [D]; ring
-  simp only [one_mul, l] at hs
-  simpa only [w, apply_ite (fun x : ℝ ↦ 1 - x), Int.cast_natCast] using hs
-
-theorem power_not_modeq_one_h1 :
-    ∀ a m b : ℕ, a = b ^ m → (∀ u v, 1 < u → b ≠ v ^ u) →
-      1 < m → Odd m → (¬ b.squarefreePart ≡ 1 [MOD 4]) → ∀ P : Finset Primes,
-      {p : ℕ | p.Prime ∧ (a : ZMod p) ≠ 0 ∧
-        ∀ q ∈ P, q.val ∣ p - 1 → (a : ZMod p) ^ ((p - 1) / q.val) ≠ 1}.HasDensity
-        (∏ q ∈ P, if q.val ∣ m then 1 - 1 / (q.val - 1 : ℝ) else 1 - 1 / ((q.val : ℝ) * (q.val - 1 : ℝ)))
-        {p | p.Prime} := by
-  intro a m b ha hb _ hm hd P; subst a
-  have o : b ≠ 0 := by simpa using hb 2 0 (by decide)
-  simpa only [one_mul, zero_mul, add_zero, w, apply_ite (fun x : ℝ ↦ 1 - x), Int.cast_natCast] using
-    aS (b ^ m : ℕ) (w m) (fun _ ↦ 1) P 1 0 (fun Q _ ↦ by
-      have h := jn (b ^ m : ℕ) (by exact_mod_cast pow_ne_zero m o) Q
-      rw [dW hb hm Q, if_neg (fun hh ↦ hd hh.1), one_mul] at h; simpa using h)
 
 end
 

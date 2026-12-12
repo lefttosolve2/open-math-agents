@@ -1,5 +1,7 @@
 import OMAReductions.R_Erdos114_erdos_114_R1_H2_R1_H1_R2_H1_R1_H1_R1_H1_R1_H1_R1_H1_R1
 import Mathlib
+set_option maxHeartbeats 1000000 in
+section
 /-!
 # First exterior energy of a centered quartic
 Proof of step `H3` of `R1.H2.R1.H4.R2.H2.R1.H2.R1`: for a centered monic quartic `p` whose
@@ -1295,8 +1297,8 @@ theorem map_ofReal_restrict (S : Set ℝ) :
   · rintro ⟨hzA, r, hrS, rfl⟩
     exact ⟨r, ⟨hzA, hrS⟩, rfl⟩
 /-- Arclength substitution on a circular arc shorter than one full turn. -/
-theorem lintegral_circleArc (a b : ℝ) (hwidth : b - a < 2 * Real.pi)
-    (g : ℂ → ℝ≥0∞) (hg : Measurable g) :
+theorem lintegral_circleArc (a b : ℝ)
+    (g : ℂ → ℝ≥0∞) (hg : Measurable g) (hwidth : b - a < 2 * Real.pi := by linarith [Real.pi_pos]) :
     ∫⁻ w in ((fun t : ℝ => Complex.exp (t * Complex.I)) '' Set.Icc a b),
       g w ∂(μH[1] : Measure ℂ) =
         ∫⁻ t in Set.Icc a b, g (Complex.exp (t * Complex.I)) := by
@@ -1380,8 +1382,8 @@ theorem lintegral_unitCircle (g : ℂ → ℝ≥0∞) (hg : Measurable g) :
     measure_mono_null semicircles_inter_subset (Set.toFinite ({1, -1} : Set ℂ) |>.measure_zero _)
   rw [← hfull, hsplit, Measure.restrict_union₀ hdis
     (isCompact_Icc.image hc).measurableSet.nullMeasurableSet, lintegral_add_measure]
-  rw [lintegral_circleArc _ _ (by linarith [Real.pi_pos]) g hg,
-    lintegral_circleArc _ _ (by linarith [Real.pi_pos]) g hg]
+  rw [lintegral_circleArc _ _ g hg,
+    lintegral_circleArc _ _ g hg]
   have hdisR : AEDisjoint (volume : Measure ℝ)
       (Set.Icc (-Real.pi) 0) (Set.Icc 0 Real.pi) := by
     apply measure_mono_null (t := {0})
@@ -1460,9 +1462,6 @@ end
 -- ===== EHP.Normalization =====
 section
 open Polynomial
-namespace EHP
-def IsCentered (p : ℂ[X]) : Prop := p.coeff (p.natDegree - 1) = 0
-end EHP
 end
 -- ===== EHP.ExteriorSheets =====
 section
@@ -1887,17 +1886,6 @@ This module proves only the algebraic assertions. Existence and continuation
 of the parameter-dependent polynomial and source flows are separate obligations.
 -/
 open Polynomial
-namespace EHP
-def deformationQuotient (p : ℂ[X]) : ℂ[X] := p ^ 2 / p.derivative
-def deformationRemainder (p : ℂ[X]) : ℂ[X] := p ^ 2 % p.derivative
-theorem deformation_division (p : ℂ[X]) :
-    p ^ 2 = p.derivative * deformationQuotient p + deformationRemainder p := by
-  exact (EuclideanDomain.div_add_mod (p ^ 2) p.derivative).symm
-theorem deformationRemainder_natDegree_lt (p : ℂ[X]) (hn : 2 ≤ p.natDegree) :
-    (deformationRemainder p).natDegree < p.natDegree - 1 := by
-  have hd : p.derivative.natDegree ≠ 0 := by rw [natDegree_derivative]; omega
-  simpa [deformationRemainder, natDegree_derivative] using natDegree_mod_lt (p ^ 2) hd
-end EHP
 end
 -- ===== EHP.BivariatePolynomial =====
 section
@@ -2092,7 +2080,7 @@ theorem scaleRoots_derivative_eval_mul (p : ℂ[X]) (t y : ℂ) :
 theorem homogenizedPolynomial_partial_ne_zero (p : ℂ[X]) (hp : p.Monic)
     (hn : 0 < p.natDegree)
     (hcv : ∀ ζ, IsCriticalPoint p ζ → ‖p.eval ζ‖ ≤ 1)
-    (t y : ℂ) (ht : ‖t‖ < 1) (hy : bivariateEval (homogenizedPolynomial p) t y = 1) :
+    (t y : ℂ) (hy : bivariateEval (homogenizedPolynomial p) t y = 1) (ht : ‖t‖ < 1 := by simpa only [mem_ball, dist_zero_right] using hz) :
     bivariateEval (MvPolynomial.pderiv 1 (homogenizedPolynomial p)) t y ≠ 0 := by
   rw [homogenizedPolynomial_partial_y]
   by_cases ht0 : t = 0
@@ -2158,7 +2146,7 @@ theorem homogenized_implicit_bounds (p : ℂ[X]) (hp : p.Monic) (hn : 0 < p.natD
             homogenized_root_norm_le p hp hn x.1 x.2 (hx.1.trans hR1.le) hx.2⟩)
   have hne (x : ℂ × ℂ) (hx : x ∈ S) :
       bivariateEval (MvPolynomial.pderiv 1 (homogenizedPolynomial p)) x.1 x.2 ≠ 0 :=
-    homogenizedPolynomial_partial_ne_zero p hp hn hcv x.1 x.2 (hx.1.trans_lt hR1) hx.2
+    homogenizedPolynomial_partial_ne_zero p hp hn hcv x.1 x.2 hx.2 (hx.1.trans_lt hR1)
   have hc : ContinuousOn (fun x : ℂ × ℂ =>
       (bivariateEval (MvPolynomial.pderiv 1 (homogenizedPolynomial p)) x.1 x.2)⁻¹) S :=
     (bivariateEval_continuous _).continuousOn.inv₀ hne
@@ -2989,7 +2977,7 @@ theorem exists_exterior_multiplier_on_unitDisk (p : ℂ[X]) (hp : p.Monic)
   have hinit : bivariateEval (homogenizedPolynomial p) 0 1 = 1 := by
     rw [homogenizedPolynomial_eval_zero p hp, one_pow]
   have hpartial := homogenizedPolynomial_partial_ne_zero p hp hn hcv 0 1
-    (by norm_num) hinit
+    hinit (by norm_num)
   obtain ⟨g, hg0, hga, hg⟩ := exists_polynomial_implicit_function_on_disk
     (homogenizedPolynomial p) 1 hpartial (by
       intro R hR hR1
@@ -3039,9 +3027,9 @@ theorem exterior_multiplier_rotated_branch_eq (p : ℂ[X]) (hp : p.Monic)
   have H := polynomial_implicit_root_unique (homogenizedPolynomial p) g h 1
     (ball (0 : ℂ) 1) isOpen_ball (convex_ball (0 : ℂ) 1).isPreconnected hga hha hg hh
     (fun z hz => homogenizedPolynomial_partial_ne_zero p hp hn hcv z (g z)
-      (by simpa only [mem_ball, dist_zero_right] using hz) (hg z hz))
+      (hg z hz))
     (fun z hz => homogenizedPolynomial_partial_ne_zero p hp hn hcv z (h z)
-      (by simpa only [mem_ball, dist_zero_right] using hz) (hh z hz))
+      (hh z hz))
     t (by simpa only [mem_ball, dist_zero_right] using ht) he
   have H0 := H (mem_ball_self zero_lt_one : (0 : ℂ) ∈ ball 0 1)
   simpa only [h, hg0, zero_div, mul_one] using H0.symm
@@ -4649,16 +4637,6 @@ end
 -- ===== EHP.QuarticPolynomial =====
 section
 open Polynomial
-namespace EHP
-theorem monic_quartic_expansion (p : ℂ[X]) (hp : p.Monic) (hn : p.natDegree = 4) :
-    p = X ^ 4 + C (p.coeff 3) * X ^ 3 + C (p.coeff 2) * X ^ 2 +
-      C (p.coeff 1) * X + C (p.coeff 0) := by
-  have h4 : p.coeff 4 = 1 := by simpa only [hn] using hp.coeff_natDegree
-  conv_lhs => rw [p.as_sum_range_C_mul_X_pow' (show p.natDegree < 5 by omega)]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, pow_zero, mul_one,
-    pow_one, h4, C_1, one_mul]
-  ring
-end EHP
 end
 -- ===== EHP.PolynomialScaleLength =====
 section
@@ -5395,205 +5373,16 @@ end
 section
 open Polynomial MeasureTheory
 open scoped ENNReal
-namespace EHP
-theorem deformationQuotient_natDegree (p : ℂ[X]) (hn : 0 < p.natDegree) :
-    (deformationQuotient p).natDegree = p.natDegree + 1 := by
-  have hpd : p.derivative ≠ 0 := derivative_ne_zero.mpr hn.ne'
-  have hl : p.derivative.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hpd
-  rw [deformationQuotient, div_def, natDegree_C_mul (inv_ne_zero hl),
-    natDegree_divByMonic _ (monic_mul_leadingCoeff_inv hpd),
-    natDegree_mul_C (inv_ne_zero hl), natDegree_pow, natDegree_derivative]
-  omega
-theorem deformationQuotient_leadingCoeff (p : ℂ[X]) (hp : p.Monic)
-    (hn : 0 < p.natDegree) :
-    (deformationQuotient p).leadingCoeff = (p.natDegree : ℂ)⁻¹ := by
-  have hd : p.derivative.degree ≤ (p ^ 2).degree := by
-    apply (degree_lt_degree ?_).le
-    rw [natDegree_derivative, natDegree_pow]
-    omega
-  rw [deformationQuotient, leadingCoeff_div hd, leadingCoeff_pow, hp.leadingCoeff,
-    leadingCoeff_derivative, hp.leadingCoeff, one_pow, one_mul, one_div]
-theorem deformation_first_coefficient_leadingCoeff (p : ℂ[X]) (hp : p.Monic)
-    (hn : 0 < p.natDegree) :
-    (C (1 / 2 : ℂ) * (deformationQuotient p).derivative).leadingCoeff =
-      ((p.natDegree : ℂ) + 1) / (2 * p.natDegree) := by
-  rw [leadingCoeff_mul, leadingCoeff_C, leadingCoeff_derivative,
-    deformationQuotient_leadingCoeff p hp hn, deformationQuotient_natDegree p hn]
-  push_cast
-  ring
-end EHP
 end
 -- ===== EHP.AnalyticCoefficientTools =====
 section
 open Complex Filter
 open scoped Topology BigOperators
-namespace EHP
-theorem continuousAt_eventuallyEq_of_punctured (f g : ℂ → ℂ)
-    (hf : ContinuousAt f 0) (hg : ContinuousAt g 0)
-    (he : f =ᶠ[𝓝[≠] (0 : ℂ)] g) : f =ᶠ[𝓝 (0 : ℂ)] g := by
-  have h0 : f 0 = g 0 := tendsto_nhds_unique
-    (hf.tendsto.mono_left nhdsWithin_le_nhds)
-    ((hg.tendsto.mono_left nhdsWithin_le_nhds).congr' he.symm)
-  change ∀ᶠ t in 𝓝[≠] (0 : ℂ), f t = g t at he
-  rw [eventually_nhdsWithin_iff] at he
-  filter_upwards [he] with t ht
-  by_cases ht0 : t = 0
-  · simpa only [ht0] using h0
-  · exact ht (by simpa using ht0)
-theorem iteratedDeriv_power_mul_zero (n m : ℕ) (hnm : n < m)
-    (f : ℂ → ℂ) (hf : AnalyticAt ℂ f 0) :
-    iteratedDeriv n (fun t : ℂ => t ^ m * f t) 0 = 0 := by
-  rw [iteratedDeriv_fun_mul (by fun_prop) hf.contDiffAt]
-  apply Finset.sum_eq_zero
-  intro i hi
-  have him : i ≠ m := by have := Finset.mem_range.mp hi; omega
-  simp only [iteratedDeriv_fun_pow_zero, if_neg him, Nat.cast_zero, mul_zero, zero_mul]
-theorem iteratedDeriv_id_mul_deriv_zero (n : ℕ)
-    (f : ℂ → ℂ) (hf : AnalyticAt ℂ f 0) :
-    iteratedDeriv n (fun t : ℂ => t * deriv f t) 0 =
-      (n : ℂ) * iteratedDeriv n f 0 := by
-  by_cases hn : n = 0
-  · subst n; simp
-  rw [iteratedDeriv_fun_mul (by fun_prop) hf.deriv.contDiffAt]
-  rw [Finset.sum_eq_single 1]
-  · simp only [iteratedDeriv_fun_id_zero, ite_true, mul_one, Nat.choose_one_right]
-    rw [← iteratedDeriv_succ', Nat.sub_add_cancel (by omega : 1 ≤ n)]
-  · intro i hi hi1
-    simp only [iteratedDeriv_fun_id_zero, if_neg hi1, mul_zero, zero_mul]
-  · intro hnot
-    exact False.elim (hnot (Finset.mem_range.mpr (by omega)))
-theorem coefficient_of_analytic_power_remainder
-    (n m : ℕ) (hnm : n < m) (f g R : ℂ → ℂ)
-    (hg : AnalyticAt ℂ g 0) (hR : AnalyticAt ℂ R 0)
-    (he : f =ᶠ[𝓝 (0 : ℂ)] (fun t => g t + t ^ m * R t)) :
-    iteratedDeriv n f 0 = iteratedDeriv n g 0 := by
-  have hRa : AnalyticAt ℂ (fun t : ℂ => t ^ m * R t) 0 :=
-    (analyticAt_id.pow m).mul hR
-  rw [he.iteratedDeriv_eq n, iteratedDeriv_fun_add hg.contDiffAt hRa.contDiffAt,
-    iteratedDeriv_power_mul_zero n m hnm R hR, add_zero]
-end EHP
 end
 -- ===== EHP.ExteriorQuotientIdentity =====
 section
 open Polynomial Complex Filter Metric Set
 open scoped Topology
-namespace EHP
-theorem exterior_polynomial_derivative_identity
-    (p : ℂ[X]) (g : ℂ → ℂ)
-    (hga : AnalyticOnNhd ℂ g (ball (0 : ℂ) 1))
-    (hg : ∀ t ∈ ball (0 : ℂ) 1,
-      bivariateEval (homogenizedPolynomial p) t (g t) = 1)
-    (t : ℂ) (ht : t ∈ ball (0 : ℂ) 1) (ht0 : t ≠ 0) :
-    t ^ (p.natDegree - 1) * p.derivative.eval (g t / t) * exteriorJacobian g t =
-      (p.natDegree : ℂ) := by
-  have htn : 0 < ‖t‖ := norm_pos_iff.mpr ht0
-  have htn1 : ‖t‖ < 1 := by simpa only [mem_ball, dist_zero_right] using ht
-  have hw : 1 < ‖t⁻¹‖ := by
-    rw [norm_inv]
-    exact (one_lt_inv₀ htn).mpr htn1
-  have hcomp := (p.hasDerivAt (inverseFromMultiplier g t⁻¹)).comp t⁻¹
-    (inverseFromMultiplier_hasDerivAt g hga t⁻¹ hw)
-  have he : (fun w => p.eval (inverseFromMultiplier g w)) =ᶠ[𝓝 t⁻¹]
-      (fun w : ℂ => w ^ p.natDegree) := by
-    filter_upwards [(isOpen_lt continuous_const continuous_norm).mem_nhds hw] with w hw
-    exact inverseFromMultiplier_power p g hg w hw
-  have hd := hcomp.unique (((hasDerivAt_id t⁻¹).pow p.natDegree).congr_of_eventuallyEq he)
-  simp only [Function.comp_def, inv_inv, mul_one, id_eq] at hd
-  have heval : inverseFromMultiplier g t⁻¹ = g t / t := by
-    simp only [inverseFromMultiplier, inv_inv, div_eq_mul_inv]
-    ring
-  rw [heval] at hd
-  calc
-    t ^ (p.natDegree - 1) * p.derivative.eval (g t / t) * exteriorJacobian g t =
-        t ^ (p.natDegree - 1) * (p.derivative.eval (g t / t) * exteriorJacobian g t) := by ring
-    _ = t ^ (p.natDegree - 1) * ((p.natDegree : ℂ) * t⁻¹ ^ (p.natDegree - 1)) := by rw [hd]
-    _ = (p.natDegree : ℂ) * (t * t⁻¹) ^ (p.natDegree - 1) := by rw [mul_pow]; ring
-    _ = (p.natDegree : ℂ) := by rw [mul_inv_cancel₀ ht0, one_pow, mul_one]
-/-- The polynomial quotient in reciprocal exterior coordinates differs
-from the exterior Jacobian divided by the degree only in orders above n+1. -/
-theorem exterior_quotient_remainder
-    (p : ℂ[X]) (hn : 2 ≤ p.natDegree) (g : ℂ → ℂ)
-    (hga : AnalyticOnNhd ℂ g (ball (0 : ℂ) 1))
-    (hg : ∀ t ∈ ball (0 : ℂ) 1,
-      bivariateEval (homogenizedPolynomial p) t (g t) = 1) :
-    ∃ V : ℂ → ℂ, AnalyticAt ℂ V 0 ∧
-      (fun t => bivariateEval (homogenizedPolynomial (deformationQuotient p)) t (g t))
-        =ᶠ[𝓝 (0 : ℂ)]
-      (fun t => exteriorJacobian g t / (p.natDegree : ℂ) - t ^ (p.natDegree + 2) * V t) := by
-  let n := p.natDegree
-  let R := deformationRemainder p
-  let r := R.natDegree
-  have hr : r ≤ n - 2 := by
-    have H := deformationRemainder_natDegree_lt p hn
-    dsimp only [r, R, n]
-    omega
-  let V : ℂ → ℂ := fun t => t ^ (n - 2 - r) *
-    bivariateEval (homogenizedPolynomial R) t (g t) * exteriorJacobian g t / (n : ℂ)
-  have h0 : (0 : ℂ) ∈ ball 0 1 := mem_ball_self zero_lt_one
-  have hVa : AnalyticOnNhd ℂ V (ball (0 : ℂ) 1) := by
-    intro t ht
-    exact (((analyticAt_id.pow _).mul
-      (bivariateEval_analyticAt (homogenizedPolynomial R) id g t analyticAt_id (hga t ht))).mul
-        (exteriorJacobian_analytic g hga t ht)).div_const
-  refine ⟨V, hVa 0 h0, ?_⟩
-  have hna : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by dsimp [n]; omega)
-  have hA : AnalyticOnNhd ℂ
-      (fun t => bivariateEval (homogenizedPolynomial (deformationQuotient p)) t (g t))
-      (ball (0 : ℂ) 1) := by
-    intro t ht
-    exact bivariateEval_analyticAt _ id g t analyticAt_id (hga t ht)
-  have hid (t : ℂ) (ht : t ∈ ball (0 : ℂ) 1) (ht0 : t ≠ 0) :
-      bivariateEval (homogenizedPolynomial (deformationQuotient p)) t (g t) =
-      exteriorJacobian g t / (n : ℂ) - t ^ (n + 2) * V t := by
-    have hpval := hg t ht
-    rw [homogenizedPolynomial_eval_nonzero p t (g t) ht0] at hpval
-    have hpder := exterior_polynomial_derivative_identity p g hga hg t ht ht0
-    have hdiv := congrArg (fun q : ℂ[X] => q.eval (g t / t)) (deformation_division p)
-    simp only [eval_pow, eval_add, eval_mul] at hdiv
-    have he : n + 2 + (n - 2 - r) + r = 2 * n := by omega
-    have he' : n - 1 + (n + 1) = 2 * n := by omega
-    have H : (n : ℂ) * (t ^ (n + 1) * (deformationQuotient p).eval (g t / t)) +
-        t ^ (2 * n) * R.eval (g t / t) * exteriorJacobian g t = exteriorJacobian g t := by
-      calc
-        _ = (t ^ (n - 1) * p.derivative.eval (g t / t) * exteriorJacobian g t) *
-              (t ^ (n + 1) * (deformationQuotient p).eval (g t / t)) +
-              t ^ (2 * n) * R.eval (g t / t) * exteriorJacobian g t := by rw [hpder]
-        _ = t ^ (2 * n) *
-            (p.derivative.eval (g t / t) * (deformationQuotient p).eval (g t / t) +
-              R.eval (g t / t)) * exteriorJacobian g t := by
-          rw [← he', pow_add]
-          ring
-        _ = (t ^ n * p.eval (g t / t)) ^ 2 * exteriorJacobian g t := by
-          rw [← hdiv]
-          rw [show 2 * n = n * 2 by omega, pow_mul]
-          ring
-        _ = exteriorJacobian g t := by rw [hpval]; ring
-    rw [homogenizedPolynomial_eval_nonzero _ t (g t) ht0,
-      deformationQuotient_natDegree p (by omega)]
-    dsimp only [V]
-    rw [homogenizedPolynomial_eval_nonzero R t (g t) ht0]
-    change t ^ (n + 1) * _ = _
-    have htprod : t ^ (n + 2) * t ^ (n - 2 - r) * t ^ r = t ^ (2 * n) := by
-      rw [← pow_add, ← pow_add, he]
-    rw [← mul_div_assoc, ← sub_div]
-    apply (eq_div_iff hna).mpr
-    linear_combination H + R.eval (g t / t) * exteriorJacobian g t * htprod
-  have hpunc : (fun t => bivariateEval (homogenizedPolynomial (deformationQuotient p)) t (g t))
-      =ᶠ[𝓝[≠] (0 : ℂ)] (fun t => exteriorJacobian g t / (n : ℂ) - t ^ (n + 2) * V t) := by
-    filter_upwards [self_mem_nhdsWithin,
-      nhdsWithin_le_nhds (isOpen_ball.mem_nhds h0)] with t ht0 ht
-    exact hid t ht (by simpa using ht0)
-  have hright : AnalyticAt ℂ (fun t => exteriorJacobian g t / (n : ℂ) - t ^ (n + 2) * V t) 0 :=
-    ((exteriorJacobian_analytic g hga 0 h0).div_const).sub
-      ((analyticAt_id.pow _).mul (hVa 0 h0))
-  have he0 := tendsto_nhds_unique
-    ((hA 0 h0).continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
-    ((hright.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).congr' hpunc.symm)
-  filter_upwards [isOpen_ball.mem_nhds h0] with t ht
-  by_cases ht0 : t = 0
-  · simpa only [ht0] using he0
-  · exact hid t ht ht0
-end EHP
 end
 -- ===== EHP.AnalyticTaylorSeries =====
 section
@@ -5607,10 +5396,6 @@ def analyticTaylorSeries (f : ℂ → ℂ) : PowerSeries ℂ :=
 @[simp] theorem analyticTaylorSeries_coeff (f : ℂ → ℂ) (n : ℕ) :
     PowerSeries.coeff n (analyticTaylorSeries f) = iteratedDeriv n f 0 / (n.factorial : ℂ) :=
   PowerSeries.coeff_mk n _
-theorem analyticTaylorSeries_congr (f g : ℂ → ℂ) (he : f =ᶠ[𝓝 (0 : ℂ)] g) :
-    analyticTaylorSeries f = analyticTaylorSeries g := by
-  ext n
-  simp only [analyticTaylorSeries_coeff, he.iteratedDeriv_eq n]
 @[simp] theorem analyticTaylorSeries_const (c : ℂ) :
     analyticTaylorSeries (fun _ => c) = PowerSeries.C c := by
   ext n
@@ -5624,219 +5409,26 @@ theorem analyticTaylorSeries_congr (f g : ℂ → ℂ) (he : f =ᶠ[𝓝 (0 : �
   by_cases hn : n = 1
   · subst n; norm_num
   · simp [hn]
-theorem analyticTaylorSeries_add (f g : ℂ → ℂ) (hf : AnalyticAt ℂ f 0) (hg : AnalyticAt ℂ g 0) :
-    analyticTaylorSeries (fun t => f t + g t) = analyticTaylorSeries f + analyticTaylorSeries g := by
-  ext n
-  simp only [analyticTaylorSeries_coeff, map_add,
-    iteratedDeriv_fun_add hf.contDiffAt hg.contDiffAt, add_div]
-theorem analyticTaylorSeries_sub (f g : ℂ → ℂ) (hf : AnalyticAt ℂ f 0) (hg : AnalyticAt ℂ g 0) :
-    analyticTaylorSeries (fun t => f t - g t) = analyticTaylorSeries f - analyticTaylorSeries g := by
-  ext n
-  simp only [analyticTaylorSeries_coeff, map_sub,
-    iteratedDeriv_fun_sub hf.contDiffAt hg.contDiffAt, sub_div]
-theorem analyticTaylorSeries_mul (f g : ℂ → ℂ) (hf : AnalyticAt ℂ f 0) (hg : AnalyticAt ℂ g 0) :
-    analyticTaylorSeries (fun t => f t * g t) = analyticTaylorSeries f * analyticTaylorSeries g := by
-  ext n
-  rw [analyticTaylorSeries_coeff, iteratedDeriv_fun_mul hf.contDiffAt hg.contDiffAt,
-    Finset.sum_div, PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  apply Finset.sum_congr rfl
-  intro i hi
-  simp only [analyticTaylorSeries_coeff]
-  rw [Nat.cast_choose ℂ (by have := Finset.mem_range.mp hi; omega)]
-  have hn0 : (n.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
-  field_simp [hn0]
-theorem analyticTaylorSeries_pow (f : ℂ → ℂ) (hf : AnalyticAt ℂ f 0) (k : ℕ) :
-    analyticTaylorSeries (fun t => f t ^ k) = analyticTaylorSeries f ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    simp only [pow_succ]
-    have hk : AnalyticAt ℂ (fun t => f t ^ k) 0 := hf.pow k
-    rw [analyticTaylorSeries_mul (fun t => f t ^ k) f hk hf, ih]
-theorem analyticTaylorSeries_id_mul_deriv (f : ℂ → ℂ) (hf : AnalyticAt ℂ f 0) (n : ℕ) :
-    PowerSeries.coeff n (analyticTaylorSeries (fun t => t * deriv f t)) =
-      (n : ℂ) * PowerSeries.coeff n (analyticTaylorSeries f) := by
-  simp only [analyticTaylorSeries_coeff, iteratedDeriv_id_mul_deriv_zero n f hf]
-  ring
 end EHP
 end
 -- ===== EHP.QuarticInverseCoefficients =====
 section
 open Polynomial Complex Filter Metric Set
 open scoped Topology BigOperators
-namespace EHP
-set_option maxHeartbeats 1000000 in
-/-- The first inverse coefficients of a centered quartic are determined
-by its actual inverse equation, with no choice of a formal branch. -/
-theorem quartic_formal_inverse_coefficients
-    (G : PowerSeries ℂ) (A B C : ℂ)
-    (h0 : PowerSeries.coeff 0 G = 1)
-    (he : G ^ 4 + PowerSeries.C A * PowerSeries.X ^ 2 * G ^ 2 +
-      PowerSeries.C B * PowerSeries.X ^ 3 * G +
-      PowerSeries.C C * PowerSeries.X ^ 4 = 1) :
-    PowerSeries.coeff 1 G = 0 ∧
-    PowerSeries.coeff 2 G = -A / 4 ∧
-    PowerSeries.coeff 3 G = -B / 4 ∧
-    PowerSeries.coeff 4 G = A ^ 2 / 32 - C / 4 := by
-  have e1 := congrArg (PowerSeries.coeff 1) he
-  have e2 := congrArg (PowerSeries.coeff 2) he
-  have e3 := congrArg (PowerSeries.coeff 3) he
-  have e4 := congrArg (PowerSeries.coeff 4) he
-  norm_num [pow_succ, PowerSeries.coeff_mul,
-    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, Finset.sum_range_succ,
-    PowerSeries.coeff_C, PowerSeries.coeff_X, h0] at e1 e2 e3 e4
-  have h1 : PowerSeries.coeff 1 G = 0 := by linear_combination e1 / 4
-  have h2 : PowerSeries.coeff 2 G = -A / 4 := by
-    rw [h1] at e2
-    linear_combination e2 / 4
-  have h3 : PowerSeries.coeff 3 G = -B / 4 := by
-    rw [h1, h2] at e3
-    linear_combination e3 / 4
-  have h4 : PowerSeries.coeff 4 G = A ^ 2 / 32 - C / 4 := by
-    rw [h1, h2, h3] at e4
-    linear_combination e4 / 4
-  exact ⟨h1, h2, h3, h4⟩
-theorem quartic_formal_square_root_coefficient
-    (G H : PowerSeries ℂ) (A B C : ℂ)
-    (hG : PowerSeries.coeff 1 G = 0 ∧
-      PowerSeries.coeff 2 G = -A / 4 ∧
-      PowerSeries.coeff 3 G = -B / 4 ∧
-      PowerSeries.coeff 4 G = A ^ 2 / 32 - C / 4)
-    (h0 : PowerSeries.coeff 0 H = 1)
-    (he : ∀ k, PowerSeries.coeff k (H ^ 2) = (1 - (k : ℂ)) * PowerSeries.coeff k G) :
-    PowerSeries.coeff 4 H = 3 * C / 8 - 7 * A ^ 2 / 128 := by
-  obtain ⟨g1, g2, g3, g4⟩ := hG
-  have e1 := he 1
-  have e2 := he 2
-  have e3 := he 3
-  have e4 := he 4
-  norm_num [pow_succ, PowerSeries.coeff_mul,
-    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, Finset.sum_range_succ,
-    h0, g1, g2, g3, g4] at e1 e2 e3 e4
-  have h1 : PowerSeries.coeff 1 H = 0 := e1
-  have h2 : PowerSeries.coeff 2 H = A / 8 := by
-    rw [h1] at e2
-    linear_combination e2 / 2
-  have h3 : PowerSeries.coeff 3 H = B / 4 := by
-    rw [h1, h2] at e3
-    linear_combination e3 / 2
-  rw [h1, h2, h3] at e4
-  linear_combination e4 / 2
-theorem quartic_analytic_inverse_coefficient
-    (g H : ℂ → ℂ) (A B C : ℂ)
-    (hga : AnalyticAt ℂ g 0) (hHa : AnalyticAt ℂ H 0)
-    (hg0 : g 0 = 1) (hH0 : H 0 = 1)
-    (hg : (fun t => g t ^ 4 + A * t ^ 2 * g t ^ 2 + B * t ^ 3 * g t + C * t ^ 4)
-      =ᶠ[𝓝 (0 : ℂ)] (fun _ => 1))
-    (hH : (fun t => H t ^ 2) =ᶠ[𝓝 (0 : ℂ)] exteriorJacobian g) :
-    iteratedDeriv 4 H 0 / ((4 : ℕ).factorial : ℂ) = 3 * C / 8 - 7 * A ^ 2 / 128 := by
-  have eg := analyticTaylorSeries_congr _ _ hg
-  have hga2 : AnalyticAt ℂ (fun t => A * t ^ 2 * g t ^ 2) 0 :=
-    (analyticAt_const.mul (analyticAt_id.pow 2)).mul (hga.pow 2)
-  have hga3 : AnalyticAt ℂ (fun t => B * t ^ 3 * g t) 0 :=
-    (analyticAt_const.mul (analyticAt_id.pow 3)).mul hga
-  have hga4 : AnalyticAt ℂ (fun t : ℂ => C * t ^ 4) 0 :=
-    analyticAt_const.mul (analyticAt_id.pow 4)
-  rw [analyticTaylorSeries_add
-      (fun t => g t ^ 4 + A * t ^ 2 * g t ^ 2 + B * t ^ 3 * g t)
-      (fun t => C * t ^ 4) (((hga.pow 4).add hga2).add hga3) hga4,
-    analyticTaylorSeries_add (fun t => g t ^ 4 + A * t ^ 2 * g t ^ 2)
-      (fun t => B * t ^ 3 * g t) ((hga.pow 4).add hga2) hga3,
-    analyticTaylorSeries_add (fun t => g t ^ 4) (fun t => A * t ^ 2 * g t ^ 2)
-      (hga.pow 4) hga2,
-    analyticTaylorSeries_mul (fun t => A * t ^ 2) (fun t => g t ^ 2)
-      (analyticAt_const.mul (analyticAt_id.pow 2)) (hga.pow 2),
-    analyticTaylorSeries_mul (fun t => B * t ^ 3) g
-      (analyticAt_const.mul (analyticAt_id.pow 3)) hga,
-    analyticTaylorSeries_mul (fun _ => C) (fun t => t ^ 4)
-      analyticAt_const (analyticAt_id.pow 4),
-    analyticTaylorSeries_mul (fun _ => A) (fun t => t ^ 2)
-      analyticAt_const (analyticAt_id.pow 2),
-    analyticTaylorSeries_mul (fun _ => B) (fun t => t ^ 3)
-      analyticAt_const (analyticAt_id.pow 3),
-    analyticTaylorSeries_pow g hga 4, analyticTaylorSeries_pow g hga 2] at eg
-  simp only [analyticTaylorSeries_pow (fun t : ℂ => t) analyticAt_id, analyticTaylorSeries_id,
-    analyticTaylorSeries_const, map_one] at eg
-  have gcoeff := quartic_formal_inverse_coefficients (analyticTaylorSeries g) A B C
-    (by simpa using hg0) eg
-  have eh := analyticTaylorSeries_congr _ _ hH
-  rw [analyticTaylorSeries_pow H hHa 2] at eh
-  have hc (k : ℕ) : PowerSeries.coeff k (analyticTaylorSeries H ^ 2) =
-      (1 - (k : ℂ)) * PowerSeries.coeff k (analyticTaylorSeries g) := by
-    rw [eh]
-    change PowerSeries.coeff k (analyticTaylorSeries (fun t => g t - t * deriv g t)) = _
-    rw [analyticTaylorSeries_sub g (fun t => t * deriv g t) hga (analyticAt_id.mul hga.deriv), map_sub,
-      analyticTaylorSeries_id_mul_deriv g hga]
-    ring
-  simpa only [analyticTaylorSeries_coeff] using
-    quartic_formal_square_root_coefficient _ _ A B C gcoeff (by simpa using hH0) hc
-theorem centered_quartic_homogenized_eval (p : ℂ[X]) (hp : p.Monic)
-    (hd : p.natDegree = 4) (hc : IsCentered p) (t y : ℂ) :
-    bivariateEval (homogenizedPolynomial p) t y =
-      y ^ 4 + p.coeff 2 * t ^ 2 * y ^ 2 + p.coeff 1 * t ^ 3 * y + p.coeff 0 * t ^ 4 := by
-  have hc3 : p.coeff 3 = 0 := by simpa only [IsCentered, hd, Nat.reduceSub] using hc
-  have hpoly := monic_quartic_expansion p hp hd
-  rw [hc3, C_0, zero_mul, add_zero] at hpoly
-  by_cases ht : t = 0
-  · subst t
-    simp [homogenizedPolynomial_eval_zero p hp, hd]
-  · rw [homogenizedPolynomial_eval_nonzero p t y ht, hd]
-    conv_lhs => rw [hpoly]
-    simp only [eval_add, eval_mul, eval_pow, eval_C, eval_X]
-    field_simp
-/-- The fourth coefficient of the analytic square root of the exterior
-inverse derivative, for an arbitrary centered monic quartic. -/
-theorem quartic_exterior_sqrt_coefficient (p : ℂ[X]) (hp : p.Monic)
-    (hd : p.natDegree = 4) (hc : IsCentered p)
-    (g H : ℂ → ℂ) (hg0 : g 0 = 1)
-    (hga : AnalyticOnNhd ℂ g (ball (0 : ℂ) 1))
-    (hg : ∀ t ∈ ball (0 : ℂ) 1, bivariateEval (homogenizedPolynomial p) t (g t) = 1)
-    (hH0 : H 0 = 1) (hHa : AnalyticOnNhd ℂ H (ball (0 : ℂ) 1))
-    (hH : ∀ t ∈ ball (0 : ℂ) 1, H t ^ 2 = exteriorJacobian g t) :
-    iteratedDeriv 4 H 0 / ((4 : ℕ).factorial : ℂ) =
-      3 * p.coeff 0 / 8 - 7 * (p.coeff 2) ^ 2 / 128 := by
-  have h0 : (0 : ℂ) ∈ ball 0 1 := mem_ball_self zero_lt_one
-  apply quartic_analytic_inverse_coefficient g H _ _ _ (hga 0 h0) (hHa 0 h0) hg0 hH0
-  · filter_upwards [isOpen_ball.mem_nhds h0] with t ht
-    rw [← centered_quartic_homogenized_eval p hp hd hc t (g t)]
-    exact hg t ht
-  · filter_upwards [isOpen_ball.mem_nhds h0] with t ht
-    exact hH t ht
-end EHP
 end
 -- ===== EHP.PolynomialFamilyDerivative =====
 section
 open Polynomial Set Filter
 open scoped Topology
-namespace EHP
-/-- Differentiate the coefficients of a polynomial family of bounded degree. -/
-def polynomialFamilyDeriv (N : ℕ) (P : ℂ → ℂ[X]) (t : ℂ) : ℂ[X] :=
-  ∑ j ∈ Finset.range (N + 1), monomial j (deriv (fun u => (P u).coeff j) t)
-end EHP
 end
 -- ===== EHP.Deformation.SqrtJetAlgebra =====
 section
 open Polynomial Set
-namespace EHP
-def sourceSqrtTransport (Q P : ℂ[X]) : ℂ[X] :=
-  Q * P.derivative + C (1 / 2 : ℂ) * Q.derivative * P
-/-- Unnormalized parameter derivatives of the square root of the source Jacobian. -/
-def sourceSqrtJet (n : ℕ) (Q : ℂ → ℂ[X]) : ℕ → ℂ → ℂ[X]
-  | 0, _ => 1
-  | k + 1, t => polynomialFamilyDeriv (n * k) (sourceSqrtJet n Q k) t +
-      sourceSqrtTransport (Q t) (sourceSqrtJet n Q k t)
-end EHP
 end
 -- ===== EHP.Deformation.SqrtJetEvaluation =====
 section
 open Polynomial Set Filter
 open scoped Topology
-namespace EHP
-def sourceSqrtCoefficient (n : ℕ) (Q : ℂ → ℂ[X]) (k : ℕ) : ℂ[X] :=
-  C ((k.factorial : ℂ)⁻¹) * sourceSqrtJet n Q k 0
-def modelSourceCoefficient (n k : ℕ) : ℝ :=
-  (ascPochhammer ℝ k).eval (((n : ℝ) + 1) / (2 * n)) / (k.factorial : ℝ)
-end EHP
 end
 -- ===== EHP.PolynomialWeightFiniteness =====
 section
@@ -5860,258 +5452,27 @@ end
 section
 open Polynomial Metric Set MeasureTheory
 open scoped ENNReal
-namespace EHP
-def sourceCoefficientExcess (p : ℂ[X]) (n : ℕ) (Q : ℂ → ℂ[X]) (k : ℕ) : ℝ :=
-  (∫⁻ z in lemniscate p, ENNReal.ofReal
-    (‖(sourceSqrtCoefficient n Q k).eval z‖ ^ 2) ∂(μH[1] : Measure ℂ)).toReal -
-      2 * Real.pi * modelSourceCoefficient n k ^ 2
-end EHP
 end
 -- ===== EHP.HomogenizedDerivative =====
 section
 open Polynomial Complex Filter Metric Set
 open scoped Topology
-namespace EHP
-theorem homogenizedAlong_derivative
-    (Q : ℂ[X]) (hQ : 0 < Q.natDegree) (g : ℂ → ℂ)
-    (hga : AnalyticOnNhd ℂ g (ball (0 : ℂ) 1))
-    (t : ℂ) (ht : t ∈ ball (0 : ℂ) 1) (ht0 : t ≠ 0) :
-    t * deriv (fun s => bivariateEval (homogenizedPolynomial Q) s (g s)) t =
-      (Q.natDegree : ℂ) * bivariateEval (homogenizedPolynomial Q) t (g t) -
-        bivariateEval (homogenizedPolynomial Q.derivative) t (g t) * exteriorJacobian g t := by
-  have he : (fun s => bivariateEval (homogenizedPolynomial Q) s (g s)) =ᶠ[𝓝 t]
-      (fun s => s ^ Q.natDegree * Q.eval (g s / s)) := by
-    filter_upwards [eventually_ne_nhds ht0] with s hs
-    exact homogenizedPolynomial_eval_nonzero Q s (g s) hs
-  have hf : HasDerivAt (fun s : ℂ => g s / s) ((deriv g t * t - g t) / t ^ 2) t := by
-    simpa only [Pi.div_apply, id_eq, mul_one] using!
-      ((hga t ht).differentiableAt.hasDerivAt.div (hasDerivAt_id t) ht0)
-  have hd := ((hasDerivAt_id t).pow Q.natDegree).mul
-    ((Q.hasDerivAt (g t / t)).comp (h := fun s : ℂ => g s / s) t hf)
-  have hder := (hd.congr_of_eventuallyEq he).deriv
-  rw [hder, homogenizedPolynomial_eval_nonzero Q t (g t) ht0,
-    homogenizedPolynomial_eval_nonzero Q.derivative t (g t) ht0, natDegree_derivative]
-  simp only [Function.comp_def, Pi.pow_apply, id_eq, mul_one, exteriorJacobian]
-  have htp : t ^ Q.natDegree = t ^ (Q.natDegree - 1) * t := by
-    conv_lhs => rw [← Nat.sub_add_cancel hQ, pow_succ]
-  rw [htp]
-  field_simp [ht0]
-  ring
-theorem homogenized_C_mul (Q : ℂ[X]) (c t y : ℂ) :
-    bivariateEval (homogenizedPolynomial (C c * Q)) t y =
-      c * bivariateEval (homogenizedPolynomial Q) t y := by
-  simp only [homogenizedPolynomial_eval, mul_scaleRoots_of_noZeroDivisors,
-    scaleRoots_C, eval_mul, eval_C]
-theorem weighted_first_coefficient_eq (p : ℂ[X]) (g H : ℂ → ℂ) (t : ℂ) :
-    weightedExteriorFunction (C (1 / 2 : ℂ) * (deformationQuotient p).derivative) g H t =
-      bivariateEval (homogenizedPolynomial (deformationQuotient p).derivative) t (g t) * H t / 2 := by
-  rw [weightedExteriorFunction, homogenized_C_mul]
-  ring
-end EHP
 end
 -- ===== EHP.Deformation.FirstExcess =====
 section
 open Polynomial Metric Set MeasureTheory
 open scoped Topology ENNReal
-namespace EHP
-theorem sourceSqrtCoefficient_one (n : ℕ) (Q : ℂ → ℂ[X]) :
-    sourceSqrtCoefficient n Q 1 = C (1 / 2 : ℂ) * (Q 0).derivative := by
-  simp [sourceSqrtCoefficient, sourceSqrtJet, polynomialFamilyDeriv, sourceSqrtTransport]
-theorem modelSourceCoefficient_one (n : ℕ) :
-    modelSourceCoefficient n 1 = ((n : ℝ) + 1) / (2 * n) := by
-  simp [modelSourceCoefficient, ascPochhammer_succ_eval]
-theorem sourceCoefficientExcess_one_eq (p : ℂ[X]) (n : ℕ) (Q : ℂ → ℂ[X]) :
-    sourceCoefficientExcess p n Q 1 =
-      (∫⁻ z in lemniscate p, ENNReal.ofReal
-        (‖(C (1 / 2 : ℂ) * (Q 0).derivative).eval z‖ ^ 2) ∂(μH[1] : Measure ℂ)).toReal -
-        2 * Real.pi * (((n : ℝ) + 1) / (2 * n)) ^ 2 := by
-  rw [sourceCoefficientExcess, sourceSqrtCoefficient_one, modelSourceCoefficient_one]
-end EHP
 end
 -- ===== EHP.ExteriorFirstCoefficient =====
 section
 open Polynomial Complex Filter Metric Set
 open scoped Topology
-namespace EHP
-/-- The first polynomial weight has a two-term expression modulo
-analytic terms of order strictly greater than the polynomial degree. -/
-theorem exterior_first_weight_remainder
-    (p : ℂ[X]) (hn : 2 ≤ p.natDegree) (g H : ℂ → ℂ)
-    (hga : AnalyticOnNhd ℂ g (ball (0 : ℂ) 1))
-    (hg : ∀ t ∈ ball (0 : ℂ) 1,
-      bivariateEval (homogenizedPolynomial p) t (g t) = 1)
-    (hH0 : H 0 = 1) (hHa : AnalyticOnNhd ℂ H (ball (0 : ℂ) 1))
-    (hH : ∀ t ∈ ball (0 : ℂ) 1, H t ^ 2 = exteriorJacobian g t) :
-    ∃ K : ℂ → ℂ, AnalyticAt ℂ K 0 ∧
-      weightedExteriorFunction (C (1 / 2 : ℂ) * (deformationQuotient p).derivative) g H
-        =ᶠ[𝓝 (0 : ℂ)]
-      (fun t => (((p.natDegree : ℂ) + 1) / (2 * p.natDegree)) * H t -
-        t * deriv H t / (p.natDegree : ℂ) + t ^ (p.natDegree + 2) * K t) := by
-  let n := p.natDegree
-  let Q := deformationQuotient p
-  let A : ℂ → ℂ := fun t => bivariateEval (homogenizedPolynomial Q) t (g t)
-  let W := weightedExteriorFunction (C (1 / 2 : ℂ) * Q.derivative) g H
-  have h0 : (0 : ℂ) ∈ ball 0 1 := mem_ball_self zero_lt_one
-  have hnc : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by dsimp [n]; omega)
-  obtain ⟨V, hVa, hAV⟩ := exterior_quotient_remainder p hn g hga hg
-  let K : ℂ → ℂ := fun t => (V t + t * deriv V t) / (2 * H t)
-  have hKa : AnalyticAt ℂ K 0 := by
-    exact (hVa.add (analyticAt_id.mul hVa.deriv)).div
-      (analyticAt_const.mul (hHa 0 h0)) (by simp [hH0])
-  refine ⟨K, hKa, ?_⟩
-  have he : A =ᶠ[𝓝 (0 : ℂ)] (fun t => H t ^ 2 / (n : ℂ) - t ^ (n + 2) * V t) := by
-    filter_upwards [hAV, isOpen_ball.mem_nhds h0] with t hAt ht
-    simpa only [A, Q, n, hH t ht] using hAt
-  have hWcont : ContinuousAt W 0 :=
-    (weightedExteriorFunction_analytic _ g H hga hHa 0 h0).continuousAt
-  have hright : AnalyticAt ℂ (fun t => (((n : ℂ) + 1) / (2 * n)) * H t -
-      t * deriv H t / (n : ℂ) + t ^ (n + 2) * K t) 0 :=
-    ((analyticAt_const.mul (hHa 0 h0)).sub
-      (analyticAt_id.mul (hHa 0 h0).deriv).div_const).add
-      ((analyticAt_id.pow _).mul hKa)
-  apply continuousAt_eventuallyEq_of_punctured W _ hWcont hright.continuousAt
-  filter_upwards [self_mem_nhdsWithin,
-    nhdsWithin_le_nhds (isOpen_ball.mem_nhds h0),
-    he.filter_mono nhdsWithin_le_nhds, he.deriv.filter_mono nhdsWithin_le_nhds,
-    hVa.eventually_analyticAt.filter_mono nhdsWithin_le_nhds,
-    ((hHa 0 h0).continuousAt.eventually_ne (by simp [hH0] : H 0 ≠ 0)).filter_mono nhdsWithin_le_nhds]
-      with t ht0 ht hAt hAd hVat hHt
-  have htne : t ≠ 0 := by simpa using ht0
-  have hQd : Q.natDegree = n + 1 := deformationQuotient_natDegree p (by omega)
-  have Hrel := homogenizedAlong_derivative Q (by rw [hQd]; omega) g hga t ht htne
-  change t * deriv A t = _ at Hrel
-  rw [hQd] at Hrel
-  have hdiff := (((hHa t ht).differentiableAt.hasDerivAt.pow 2).div_const (n : ℂ)).sub
-    (((hasDerivAt_id t).pow (n + 2)).mul hVat.differentiableAt.hasDerivAt)
-  have hdeval : deriv (fun s => H s ^ 2 / (n : ℂ) - s ^ (n + 2) * V s) t =
-      2 * H t * deriv H t / (n : ℂ) -
-        (((n : ℂ) + 2) * t ^ (n + 1) * V t + t ^ (n + 2) * deriv V t) := by
-    simpa only [Pi.pow_apply, Pi.sub_apply, Pi.mul_apply, id_eq, Nat.cast_add, Nat.cast_ofNat,
-      Nat.reduceSub, pow_one, mul_one, show n + 2 - 1 = n + 1 by omega] using! hdiff.deriv
-  rw [hdeval] at hAd
-  simp only [Nat.cast_add, Nat.cast_ofNat, Nat.cast_one, pow_one, id_eq, mul_one,
-    Nat.add_sub_cancel] at hAd Hrel
-  have hmul : 2 * W t * H t =
-      bivariateEval (homogenizedPolynomial Q.derivative) t (g t) * exteriorJacobian g t := by
-    dsimp only [W]
-    rw [weighted_first_coefficient_eq, ← hH t ht]
-    ring
-  rw [← hmul] at Hrel
-  change t * deriv A t = ((n : ℂ) + 1) * A t - 2 * W t * H t at Hrel
-  rw [hAt, hAd] at Hrel
-  change W t = _
-  dsimp only [K]
-  field_simp [hnc, hHt] at Hrel ⊢
-  push_cast at Hrel
-  rw [pow_succ (t : ℂ) (n + 1), pow_succ (t : ℂ) n] at Hrel ⊢
-  linear_combination Hrel
-/-- The retained Laurent coefficient is -b times the n-th exterior
-square-root coefficient, where b=(1-1/n)/2. -/
-theorem exterior_first_weight_coefficient
-    (p : ℂ[X]) (hn : 2 ≤ p.natDegree) (g H : ℂ → ℂ)
-    (hga : AnalyticOnNhd ℂ g (ball (0 : ℂ) 1))
-    (hg : ∀ t ∈ ball (0 : ℂ) 1,
-      bivariateEval (homogenizedPolynomial p) t (g t) = 1)
-    (hH0 : H 0 = 1) (hHa : AnalyticOnNhd ℂ H (ball (0 : ℂ) 1))
-    (hH : ∀ t ∈ ball (0 : ℂ) 1, H t ^ 2 = exteriorJacobian g t) :
-    iteratedDeriv p.natDegree
-      (weightedExteriorFunction (C (1 / 2 : ℂ) * (deformationQuotient p).derivative) g H) 0 /
-        (p.natDegree.factorial : ℂ) =
-      -((1 - (p.natDegree : ℂ)⁻¹) / 2) *
-        (iteratedDeriv p.natDegree H 0 / (p.natDegree.factorial : ℂ)) := by
-  obtain ⟨K, hKa, he⟩ := exterior_first_weight_remainder p hn g H hga hg hH0 hHa hH
-  have h0 : (0 : ℂ) ∈ ball 0 1 := mem_ball_self zero_lt_one
-  have hHanalytic := hHa 0 h0
-  have hmain : AnalyticAt ℂ (fun t => (((p.natDegree : ℂ) + 1) / (2 * p.natDegree)) * H t -
-      t * deriv H t / (p.natDegree : ℂ)) 0 :=
-    (analyticAt_const.mul hHanalytic).sub (analyticAt_id.mul hHanalytic.deriv).div_const
-  have hid := coefficient_of_analytic_power_remainder p.natDegree (p.natDegree + 2)
-    (by omega) _ _ K hmain hKa he
-  rw [hid]
-  have ha : AnalyticAt ℂ (fun t => (((p.natDegree : ℂ) + 1) / (2 * p.natDegree)) * H t) 0 :=
-    analyticAt_const.mul hHanalytic
-  rw [iteratedDeriv_fun_sub ha.contDiffAt
-    (show AnalyticAt ℂ (fun t => t * deriv H t / (p.natDegree : ℂ)) 0 from
-      (analyticAt_id.mul hHanalytic.deriv).div_const).contDiffAt,
-    iteratedDeriv_const_mul_field, iteratedDeriv_div_const,
-    iteratedDeriv_id_mul_deriv_zero _ H hHanalytic]
-  have hn0 : (p.natDegree : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  field_simp [hn0]
-  ring
-end EHP
 end
 -- ===== EHP.FirstExteriorEnergy =====
 section
 open Polynomial Complex Filter Metric Set MeasureTheory
 open scoped Topology ENNReal BigOperators
-namespace EHP
-/-- Keeping the leading and the degree-n Taylor terms in the weighted
-Parseval identity gives the first exterior coefficient improvement. -/
-theorem first_exterior_coefficient_energy
-    (p : ℂ[X]) (hp : p.Monic) (hn : 2 ≤ p.natDegree)
-    (hcv : ∀ ζ, IsCriticalPoint p ζ → ‖p.eval ζ‖ ≤ 1)
-    (g H : ℂ → ℂ) (hg0 : g 0 = 1)
-    (hga : AnalyticOnNhd ℂ g (ball (0 : ℂ) 1))
-    (hg : ∀ t ∈ ball (0 : ℂ) 1,
-      bivariateEval (homogenizedPolynomial p) t (g t) = 1)
-    (hH0 : H 0 = 1) (hHa : AnalyticOnNhd ℂ H (ball (0 : ℂ) 1))
-    (hH : ∀ t ∈ ball (0 : ℂ) 1, H t ^ 2 = exteriorJacobian g t) :
-    2 * Real.pi * ((1 - (p.natDegree : ℝ)⁻¹) / 2) ^ 2 *
-        ‖iteratedDeriv p.natDegree H 0 / (p.natDegree.factorial : ℂ)‖ ^ 2 ≤
-      sourceCoefficientExcess p p.natDegree (fun _ => deformationQuotient p) 1 := by
-  let B : ℂ[X] := C (1 / 2 : ℂ) * (deformationQuotient p).derivative
-  let W := weightedExteriorFunction B g H
-  let a : ℝ := ((p.natDegree : ℝ) + 1) / (2 * p.natDegree)
-  let b : ℝ := (1 - (p.natDegree : ℝ)⁻¹) / 2
-  have hnp : 0 < p.natDegree := by omega
-  have hsum := weighted_exterior_parseval p B hp hnp hcv g hg0 hga hg H hHa hH
-  have hzero : ‖iteratedDeriv 0 W 0 / ((0 : ℕ).factorial : ℂ)‖ ^ 2 = a ^ 2 := by
-    simp only [iteratedDeriv_zero, Nat.factorial_zero, Nat.cast_one, div_one]
-    dsimp only [W, B]
-    rw [weightedExteriorFunction_zero _ g H hg0 hH0,
-      deformation_first_coefficient_leadingCoeff p hp hnp]
-    have he : ((p.natDegree : ℂ) + 1) / (2 * p.natDegree) = (a : ℂ) := by
-      dsimp only [a]; push_cast; rfl
-    rw [he, Complex.norm_real, Real.norm_eq_abs, sq_abs]
-  have hncoef : ‖iteratedDeriv p.natDegree W 0 / (p.natDegree.factorial : ℂ)‖ ^ 2 =
-      b ^ 2 * ‖iteratedDeriv p.natDegree H 0 / (p.natDegree.factorial : ℂ)‖ ^ 2 := by
-    dsimp only [W, B]
-    rw [exterior_first_weight_coefficient p hn g H hga hg hH0 hHa hH]
-    have he : (1 - (p.natDegree : ℂ)⁻¹) / 2 = (b : ℂ) := by
-      dsimp only [b]; push_cast; rfl
-    rw [he, norm_mul, norm_neg, Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs]
-  have Hsum := ENNReal.sum_le_tsum (f := fun k : ℕ => ENNReal.ofReal
-    (2 * Real.pi * ‖iteratedDeriv k W 0 / (k.factorial : ℂ)‖ ^ 2)) ({0, p.natDegree} : Finset ℕ)
-  simp only [Finset.sum_insert (show (0 : ℕ) ∉ ({p.natDegree} : Finset ℕ) by simp; omega),
-    Finset.sum_singleton, hzero, hncoef] at Hsum
-  rw [← hsum] at Hsum
-  have Hreal := ENNReal.toReal_mono (polynomial_weighted_length_lt_top p B hnp).ne Hsum
-  rw [ENNReal.toReal_add ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top,
-    ENNReal.toReal_ofReal (by positivity), ENNReal.toReal_ofReal (by positivity)] at Hreal
-  rw [sourceCoefficientExcess_one_eq]
-  change 2 * Real.pi * b ^ 2 * _ ≤ _ - 2 * Real.pi * a ^ 2
-  dsimp only [B] at Hreal
-  nlinarith
-end EHP
 end
-namespace EHP
-open Polynomial Complex Metric Set MeasureTheory
-theorem quartic_first_exterior_energy (p : ℂ[X]) (hp : p.Monic)
-    (hd : p.natDegree = 4) (hc : IsCentered p)
-    (hcv : ∀ ζ, IsCriticalPoint p ζ → ‖p.eval ζ‖ ≤ 1) :
-    (9 * Real.pi / 32) * ‖3 * p.coeff 0 / 8 - 7 * (p.coeff 2) ^ 2 / 128‖ ^ 2 ≤
-      sourceCoefficientExcess p 4 (fun _ => deformationQuotient p) 1 := by
-  have hn : 0 < p.natDegree := by omega
-  obtain ⟨g, hg0, hga, hg⟩ := exists_exterior_multiplier_on_unitDisk p hp hn hcv
-  have hge (t : ℂ) (ht : t ∈ ball (0 : ℂ) 1) := (hg t ht).1
-  obtain ⟨H, hH0, _hH1, hHa, hH⟩ := exists_exterior_jacobian_square_root p hn g hg0 hga hge
-  have hHe (t : ℂ) (ht : t ∈ ball (0 : ℂ) 1) := (hH t ht).1
-  have Henergy := first_exterior_coefficient_energy p hp (by omega) hcv
-    g H hg0 hga hge hH0 hHa hHe
-  rw [hd, quartic_exterior_sqrt_coefficient p hp hd hc g H hg0 hga hge hH0 hHa hHe] at Henergy
-  norm_num only [Nat.cast_ofNat] at Henergy
-  convert! Henergy using 2 <;> ring
-end EHP
 
 open Polynomial Complex Metric Set MeasureTheory Filter
 open scoped ENNReal

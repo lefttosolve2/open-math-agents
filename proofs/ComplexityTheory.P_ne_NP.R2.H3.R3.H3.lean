@@ -12,7 +12,6 @@ state by exactly that length.
 
 The FinTM2 combinator library (everything before the namespace OMA.R3ClampedFold) is
 copied unchanged from the merged Left to Solve proof of ComplexityTheory.P_ne_NP.R2.H3.R1.H1,
-credit @NotoriousPyro, which reuses the Apache-2.0 Left to Solve proofs of
 ComplexityTheory.P_eq_BPP.R1 and ComplexityTheory.P_eq_BPP.R1.H2.
 -/
 -- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/ComplexityTheory.P_ne_NP.R2.H3.R1.H1.lean
@@ -339,7 +338,6 @@ lemma comp_fst {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
 
 end OMA.R_ComplexityTheory_P_eq_BPP_R1
 
-
 namespace OMA.PolyTimeLib
 
 open ComplexityTheory BitstringEncoding Turing Computability StateTransition
@@ -449,7 +447,6 @@ lemma output_length_le (tm : FinTM2) {s : List (tm.Γ tm.k₀)} {out : List (tm.
   have h3 : maxPushes tm * n ≤ maxPushes tm * T := Nat.mul_le_mul_left _ hle
   omega
 
-
 /- ### The composed machine -/
 
 section Comp
@@ -533,7 +530,6 @@ def mkStk (S1 : ∀ k, List (M1.Γ k)) (S2 : ∀ k, List (M2.Γ k)) (a : List Bo
   | .inr (.inr _) => a
 
 end Comp
-
 
 section CompLemmas
 
@@ -685,7 +681,6 @@ lemma run_lift2 (n : ℕ) (o : Option (TM2.Cfg M2.Γ M2.Λ M2.σ)) :
 
 end CompLemmas
 
-
 section CompCopy
 
 variable (M1 M2 : FinTM2) (e1 : M1.Γ M1.k₁ → Bool) (e2 : Bool → M2.Γ M2.k₀)
@@ -828,7 +823,6 @@ lemma haltList_comp (out : List (M2.Γ M2.k₁)) :
 
 end CompCopy
 
-
 /-- Composition of polynomial-time machines whose intermediate alphabet is `Bool`. -/
 theorem tm2_comp {α β γ αΓ γΓ : Type} {ea : α → List αΓ} {eb : β → List Bool}
     {ec : γ → List γΓ} {f : α → β} {g : β → γ} (h1 : TM2ComputableInPolyTime ea eb f)
@@ -905,7 +899,6 @@ theorem isPolyTime_comp {α β γ : Type} [BitstringEncoding α] [BitstringEncod
   obtain ⟨M1⟩ := hf
   obtain ⟨M2⟩ := hg
   exact tm2_comp M1 M2
-
 
 /- ### Running a machine on the second component -/
 
@@ -1020,7 +1013,6 @@ lemma pmrStk_update_2 (i st b b' : List Bool) (S : ∀ k, List (M.Γ k)) :
 
 end PMR
 
-
 section PMRLemmas
 
 variable (M : FinTM2) (ei : Bool → M.Γ M.k₀) (eo : Bool → M.Γ M.k₁)
@@ -1057,7 +1049,6 @@ lemma step_liftP (st : List Bool) (l : M.Λ) (v : M.σ) (S : ∀ k, List (M.Γ k
       some (liftCfgP M st (TM2.stepAux (M.m l) v S)) := by
   show some (TM2.stepAux (liftP M (M.m l)) (v, none) (pmrStk M [] st [] S)) = _
   rw [stepAux_liftP]
-
 
 lemma run_liftP (st : List Bool) (n : ℕ) : ∀ (c d : TM2.Cfg M.Γ M.Λ M.σ),
     (flip bind M.step)^[n] (some c) = some d →
@@ -1142,7 +1133,6 @@ lemma step4_nil (o : Option Bool) (S : ∀ k, List (M.Γ k)) :
   rfl
 
 end PMRLemmas
-
 
 section PMRRuns
 
@@ -1323,7 +1313,6 @@ theorem isPolyTime_prodMap_right {α β γ : Type} [BitstringEncoding α] [Bitst
       exact ⟨⟨⟨n, he⟩, hle⟩⟩)
   exact key _ hin
 
-
 /- ### Counted iteration -/
 
 section IT
@@ -1498,7 +1487,6 @@ lemma it4_nil (o : Option Bool) (out : List Bool) (S : ∀ k, List (M.Γ k)) :
   rfl
 
 end IT
-
 
 section ITRuns
 
@@ -2575,90 +2563,6 @@ open ComplexityTheory BitstringEncoding
 
 variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
 
-private def isPolyTime_natDouble_bits : List Bool → List Bool
-  | [] => []
-  | c :: rest => false :: c :: rest
-
-open Turing OMA.R_ComplexityTheory_P_eq_BPP_R1 in
-theorem isPolyTime_natDouble : IsPolyTime (fun n : ℕ => 2 * n) := by
-  let prog : Unit → TM2.Stmt (fun _ : Unit => Bool) Unit (Option Bool) := fun _ =>
-    .peek () (fun _ o => o) <|
-      .branch (fun v => v.isSome)
-        (.push () (fun _ => false) <| .load (fun _ => none) .halt)
-        (.load (fun _ => none) .halt)
-  let N : FinTM2 :=
-    { K := Unit
-      k₀ := ()
-      k₁ := ()
-      Γ := fun _ => Bool
-      Λ := Unit
-      main := ()
-      σ := Option Bool
-      initialState := none
-      m := prog }
-  let cfg (l : Option Unit) (s : List Bool) : N.Cfg := ⟨l, none, fun _ => s⟩
-  have step_nil : N.step (cfg (some ()) []) = some (cfg none []) := by
-    show some (TM2.stepAux (prog ()) none (fun _ => [])) = _
-    simp [prog, TM2.stepAux, cfg]; rfl
-  have step_cons (c : Bool) (rest : List Bool) :
-      N.step (cfg (some ()) (c :: rest)) = some (cfg none (false :: c :: rest)) := by
-    show some (TM2.stepAux (prog ()) none (fun _ => c :: rest)) = _
-    simp [prog, TM2.stepAux, cfg]; rfl
-  have init_eq (l : List Bool) : initList N l = cfg (some ()) l := by
-    simp only [initList, cfg, N]; rfl
-  have halt_eq (l : List Bool) : haltList N l = cfg none l := by
-    simp only [haltList, cfg, N]; rfl
-  have encodeNat_double (n : ℕ) :
-      Computability.encodeNat (2 * n) =
-        isPolyTime_natDouble_bits (Computability.encodeNat n) := by
-    unfold Computability.encodeNat
-    cases h : (n : Num) with
-    | zero =>
-      have hn : n = 0 := by
-        have := congrArg ((↑) : Num → ℕ) h
-        simpa using this
-      subst hn
-      rfl
-    | pos p =>
-      have hn : (n : ℕ) = (p : ℕ) := by
-        have := congrArg ((↑) : Num → ℕ) h
-        simpa using this
-      have h2 : ((2 * n : ℕ) : Num) = Num.pos (PosNum.bit0 p) := by
-        apply Num.to_nat_inj.1
-        simp only [Num.to_of_nat, Num.cast_pos, PosNum.cast_bit0, hn]
-        omega
-      rw [h2]
-      simp only [Computability.encodeNum]
-      cases hp : Computability.encodePosNum p with
-      | nil => exact absurd hp (Computability.encodePosNum_nonempty p)
-      | cons c rest =>
-        simp only [Computability.encodePosNum, hp, isPolyTime_natDouble_bits]
-  have run_bits (s : List Bool) :
-      ∃ m ≤ 1, (flip bind N.step)^[m] (some (cfg (some ()) s)) =
-        some (cfg none (isPolyTime_natDouble_bits s)) := by
-    cases s with
-    | nil => exact rIn_single step_nil
-    | cons c rest => exact rIn_single (step_cons c rest)
-  refine ⟨{ tm := N
-            inputAlphabet := Equiv.refl Bool
-            outputAlphabet := Equiv.refl Bool
-            time := 1
-            outputsFun := fun n => ?_ }⟩
-  set s := Computability.encodeNat n
-  have hin : List.map (Equiv.refl Bool).invFun ((toEncoding (α := ℕ)).encode n) = s := by
-    change List.map id s = s; simp
-  have hout : List.map (Equiv.refl Bool).invFun
-      ((toEncoding (α := ℕ)).encode (2 * n)) = isPolyTime_natDouble_bits s := by
-    change List.map id (Computability.encodeNat (2 * n)) = _
-    rw [List.map_id, encodeNat_double n]
-  have hb : 1 ≤ (1 : Polynomial ℕ).eval ((toEncoding (α := ℕ)).encode n).length := by
-    simp
-  rw [hin, hout]
-  exact Classical.choice (by
-    obtain ⟨m, hle, he⟩ := rIn_mono (run_bits s) hb
-    rw [← init_eq, ← halt_eq] at he
-    exact ⟨⟨⟨m, he⟩, hle⟩⟩)
-
 end OMA.PolyTimeLib
 
 /- Proof of `isPolyTime_unaryLen` for the polynomial-time closure library. -/
@@ -3499,9 +3403,7 @@ theorem isPolyTime_natLt : IsPolyTime (fun p : ℕ × ℕ => decide (p.1 < p.2))
       | pos q =>
         have hnq : n = (q : ℕ) := by have := congrArg ((↑) : Num → ℕ) hn; simpa using this
         simp only [Computability.encodeNum, cmp_pos p q false, hmp, hnq]
-        by_cases hlt : (p : ℕ) < (q : ℕ)
-        · simp [hlt]
-        · simp [hlt]
+        by_cases hlt : (p : ℕ) < (q : ℕ) <;> simp [hlt]
   let cmpStmt (acc : Bool) :
       TM2.Stmt (fun _ : Fin 3 => Bool) (Fin 6) (Option Bool × Option Bool) :=
     .pop 2 (fun _ o => (o, none)) <|
@@ -3799,18 +3701,9 @@ lemma length_encodeNat_succ (n : ℕ) :
 
 end OMA.PolyTimeLib
 
-
 namespace BoundedWitness
 
 open ComplexityTheory BitstringEncoding OMA.PolyTimeLib Turing
-
-theorem isPolyTime_not : IsPolyTime Bool.not := by
-  obtain ⟨M⟩ := isPolyTime_id (α := Bool)
-  refine ⟨{ M with
-    outputAlphabet := M.outputAlphabet.trans Equiv.boolNot
-    outputsFun := fun a => ?_ }⟩
-  convert M.outputsFun a using 1
-  cases a <;> simp [Equiv.boolNot, BitstringEncoding.toEncoding]
 
 private theorem iterate_succ_zero (n : ℕ) : Nat.succ^[n] 0 = n := by
   induction n with
@@ -3827,7 +3720,6 @@ theorem time_length : IsPolyTime (List.length : List Bool → ℕ) := by
   simpa only [iterate_succ_zero] using length
 
 end BoundedWitness
-
 
 /- A linear-time machine for appending two lists in the pinned encoding. -/
 
@@ -4017,9 +3909,7 @@ theorem isPolyTime_append :
     simp [encode_length]
     omega
 
-
 end PnpBitLists
-
 
 /- A linear-time parser for a triple-framed bit-list field and its raw suffix. -/
 
@@ -4122,34 +4012,6 @@ private theorem update_one (input buffer next : List Bool) :
 private def cfg (label : Option Mark) (input buffer : List Bool) : fieldMachine.Cfg :=
   ⟨label, none, stateLists input buffer⟩
 
-private theorem parse_next (b : Bool) (rest buffer : List Bool) :
-    fieldMachine.step (cfg (some 0) (bitEncode (true :: b :: rest)) buffer) =
-      some (cfg (some 0) (bitEncode rest.tail) (b :: buffer)) := by
-  change some (TM2.stepAux (fieldProg 0) none (stateLists (bitEncode (true :: b :: rest)) buffer)) = _
-  cases b <;> cases rest <;>
-    simp [encode_cons, fieldProg, separator, skipTwo, TM2.stepAux,
-      stateLists, update_zero, update_one, cfg]
-  all_goals rfl
-
-private theorem parse_empty (buffer : List Bool) :
-    fieldMachine.step (cfg (some 0) [] buffer) = some (cfg (some 1) [false] buffer) := by
-  change some (TM2.stepAux (fieldProg 0) none (stateLists [] buffer)) = _
-  simp [fieldProg, separator, TM2.stepAux, stateLists, update_zero, cfg]
-  rfl
-
-private theorem parse_short (buffer : List Bool) :
-    fieldMachine.step (cfg (some 0) (bitEncode [true]) buffer) = some (cfg (some 1) [false] buffer) := by
-  change some (TM2.stepAux (fieldProg 0) none (stateLists (bitEncode [true]) buffer)) = _
-  simp [encode_cons, fieldProg, separator, TM2.stepAux, stateLists, update_zero, cfg]
-  rfl
-
-private theorem parse_separator (rest buffer : List Bool) :
-    fieldMachine.step (cfg (some 0) (bitEncode (false :: rest)) buffer) =
-      some (cfg (some 1) (false :: bitEncode rest) buffer) := by
-  change some (TM2.stepAux (fieldProg 0) none (stateLists (bitEncode (false :: rest)) buffer)) = _
-  simp [encode_cons, fieldProg, separator, TM2.stepAux, stateLists, update_zero, cfg]
-  rfl
-
 private theorem return_next (b : Bool) (output buffer : List Bool) :
     fieldMachine.step (cfg (some 1) output (b :: buffer)) =
       some (cfg (some 1) (true :: true :: true :: b :: true :: false :: output) buffer) := by
@@ -4162,26 +4024,6 @@ private theorem return_done (output : List Bool) :
   change some (TM2.stepAux (fieldProg 1) none (stateLists output [])) = _
   simp [fieldProg, TM2.stepAux, stateLists, update_one, cfg]
   rfl
-
-private theorem run_parse (raw buffer : List Bool) :
-    ∃ n ≤ raw.length+1, (flip bind fieldMachine.step)^[n]
-      (some (cfg (some 0) (bitEncode raw) buffer)) =
-      some (cfg (some 1) (false :: bitEncode (splitField raw).2)
-        ((splitField raw).1.reverse ++ buffer)) := by
-  match raw with
-  | [] => exact rIn_single (parse_empty buffer)
-  | false :: rest =>
-    exact rIn_mono (rIn_single (parse_separator rest buffer)) (by simp)
-  | [true] =>
-    exact rIn_mono (rIn_single (parse_short buffer)) (by simp)
-  | [true, b] =>
-    have run := rIn_trans (rIn_single (parse_next b [] buffer)) (rIn_single (parse_empty (b :: buffer)))
-    exact rIn_mono run (by simp)
-  | true :: b :: c :: rest =>
-    have run := rIn_trans (rIn_single (parse_next b (c :: rest) buffer)) (run_parse rest (b :: buffer))
-    simp only [splitField, List.reverse_cons, List.append_assoc, List.singleton_append]
-    exact rIn_mono run (by simp; omega)
-termination_by raw.length
 
 private theorem run_return (buffer suffix out : List Bool) :
     ∃ n ≤ buffer.length+1, (flip bind fieldMachine.step)^[n]
@@ -4197,51 +4039,7 @@ private theorem run_return (buffer suffix out : List Bool) :
     simp only [List.reverse_cons, List.append_assoc, List.singleton_append]
     exact rIn_mono run (by simp; omega)
 
-private theorem size_encode (raw : List Bool) : (bitEncode raw).length = 3 * raw.length := by
-  induction raw with
-  | nil => rfl
-  | cons b raw ih => simp [encode_cons, ih]; omega
-
-private theorem size_left (raw : List Bool) : (splitField raw).1.length ≤ raw.length := by
-  fun_induction splitField raw <;> simp_all
-  all_goals omega
-
-/-- The parser consumes canonical frames until the first separator at a frame boundary.
-    Its behavior on every malformed payload is specified by the total `splitField`. -/
-theorem isPolyTime_splitField : IsPolyTime splitField := by
-  refine ⟨{ tm := fieldMachine, inputAlphabet := Equiv.refl Bool, outputAlphabet := Equiv.refl Bool
-            time := Polynomial.X + 2, outputsFun := fun raw => ?_ }⟩
-  have run := rIn_trans (run_parse raw [])
-    (show ∃ n ≤ ((splitField raw).1.reverse ++ []).length + 1,
-      (flip bind fieldMachine.step)^[n]
-        (some (cfg (some 1) (false :: bitEncode (splitField raw).2)
-          ((splitField raw).1.reverse ++ []))) = _ from
-          run_return ((splitField raw).1.reverse ++ []) (bitEncode (splitField raw).2) [])
-  let n := Classical.choose run
-  have hn : n ≤ raw.length + 1 + (((splitField raw).1.reverse ++ []).length + 1) :=
-    (Classical.choose_spec run).1
-  have path := (Classical.choose_spec run).2
-  refine { steps := n, evals_in_steps := ?_, steps_le_m := ?_ }
-  · have init_eq (l : List Bool) : initList fieldMachine l = cfg (some 0) l [] := by
-      simp only [initList, cfg, fieldMachine]
-      rfl
-    have halt_eq (l : List Bool) : haltList fieldMachine l = cfg none l [] := by
-      simp only [haltList, cfg, fieldMachine]
-      rfl
-    change (flip bind fieldMachine.step)^[n] (some (initList fieldMachine (List.map id (bitEncode raw)))) =
-      some (haltList fieldMachine (List.map id (delimit (bitEncode (splitField raw).1) ++ bitEncode (splitField raw).2)))
-    rw [List.map_id, List.map_id, init_eq, halt_eq]
-    dsimp only [n]
-    simpa only [List.append_nil, List.reverse_reverse] using path
-  · change n ≤ (Polynomial.X + 2 : Polynomial ℕ).eval (bitEncode raw).length
-    simp only [List.append_nil, List.length_reverse] at hn
-    simp [size_encode]
-    have := size_left raw
-    omega
-
-
 end PnpFrames
-
 
 /- Canonical bit-list operations used by bounded witness search. -/
 
@@ -4404,96 +4202,13 @@ theorem isPolyTime_reverse_bitEncode :
       rfl
   simpa only [h] using isPolyTime_block true
 
-
 end WitnessMachinePrimitives
-
 
 /- Binary addressing in the lexicographic truth-table stream. -/
 
 namespace StreamingAddresses
 
-def index (addr : List Bool) : ℕ :=
-  addr.foldl (fun j b => 2*j + cond b 1 0) 0
-
-private theorem fold_index (addr : List Bool) (a : ℕ) :
-    addr.foldl (fun j b => 2*j + cond b 1 0) a = 2^addr.length * a + index addr := by
-  induction addr generalizing a with
-  | nil => simp [index]
-  | cons b addr ih =>
-    simp only [List.foldl_cons, List.length_cons, index, Nat.mul_zero, Nat.zero_add]
-    rw [ih, ih, pow_succ]
-    ring
-
-theorem index_cons (b : Bool) (addr : List Bool) :
-    index (b::addr) = 2^addr.length * cond b 1 0 + index addr := by
-  simpa only [index, List.foldl_cons, Nat.mul_zero, Nat.zero_add] using
-    fold_index addr (cond b 1 0)
-
-theorem address_bound (addr : List Bool) : index addr < 2^addr.length := by
-  induction addr with
-  | nil => decide
-  | cons b addr ih =>
-    cases b <;> simp [index_cons, pow_succ] <;> omega
-
-theorem address_exists_unique (n i : ℕ) (hi : i < 2^n) :
-    ∃! addr : List Bool, addr.length = n ∧ index addr = i := by
-  induction n generalizing i with
-  | zero =>
-    have he : i = 0 := by simpa using hi
-    subst i
-    exact ⟨[], ⟨rfl, rfl⟩, fun _ h => List.length_eq_zero_iff.mp h.1⟩
-  | succ n ih =>
-    let bound := 2^n
-    have htop : i < bound + bound := by simpa [bound, pow_succ, Nat.mul_two] using hi
-    let b : Bool := decide (bound ≤ i)
-    let j := i - bound * cond b 1 0
-    have hj : j < bound := by
-      by_cases high : bound ≤ i
-      · simp [j,b,high]; omega
-      · simp [j,b,high]; omega
-    have hsum : i = bound * cond b 1 0 + j := by
-      by_cases high : bound ≤ i
-      · simp [j,b,high]
-      · simp [j,b,high]
-    obtain ⟨addr, ⟨hlen,hidx⟩, unique⟩ := ih _ hj
-    refine ⟨b::addr, ⟨by simp [hlen], by rw [index_cons, hlen, hidx, ← hsum]⟩, ?_⟩
-    intro other h
-    cases other with
-    | nil => simp at h
-    | cons first tail =>
-      have hlen' : tail.length = n := by simpa using h.1
-      have hidx' := h.2
-      rw [index_cons, hlen'] at hidx'
-      have htail := address_bound tail
-      rw [hlen'] at htail
-      have hb : first = b := by
-        cases first <;> simp [b, bound] at * <;> omega
-      subst first
-      apply congrArg (List.cons b)
-      apply unique
-      exact ⟨hlen', Nat.add_left_cancel (hidx'.trans hsum)⟩
-
-
-/-- The address form of the merge query checks exactly the already-read positions.
-    The lookup need only agree with its evaluator on the unique in-range addresses. -/
-theorem earlier_disagreement_iff
-    (n k : ℕ) (hk : k ≤ 2^n)
-    (oldCode newCode : List Bool → Bool) (oldBit newBit : ℕ → Bool)
-    (old_at : ∀ a : List Bool, a.length = n → oldBit (index a) = oldCode a)
-    (new_at : ∀ a : List Bool, a.length = n → newBit (index a) = newCode a) :
-    (∃ i < k, oldBit i ≠ newBit i) ↔
-      ∃ a : List Bool, a.length = n ∧ index a < k ∧ oldCode a ≠ newCode a := by
-  constructor
-  · rintro ⟨i, hi, diff⟩
-    obtain ⟨a, ⟨ha, index_a⟩, _⟩ := address_exists_unique n i (lt_of_lt_of_le hi hk)
-    refine ⟨a, ha, index_a.symm ▸ hi, ?_⟩
-    rw [← old_at a ha, ← new_at a ha, index_a]
-    exact diff
-  · rintro ⟨a, ha, before, diff⟩
-    exact ⟨index a, before, by simpa only [old_at a ha, new_at a ha]⟩
-
 end StreamingAddresses
-
 
 /- A linear-time TM2 for the numeric value of a big-endian Boolean address. -/
 
@@ -4513,34 +4228,6 @@ private theorem encode_digit (n : ℕ) (b : Bool) :
   cases h : Num.ofNat' n with
   | zero => cases b <;> rfl
   | pos p => cases p <;> cases b <;> rfl
-
-private theorem encode_fold_bound (input : List Bool) (n : ℕ) :
-    (encodeNat (input.foldl digit n)).length ≤ input.length + (encodeNat n).length := by
-  induction input generalizing n with
-  | nil => simp
-  | cons b rest ih =>
-    simp only [List.foldl_cons, List.length_cons]
-    refine (ih (digit n b)).trans ?_
-    rw [encode_digit]
-    split <;> simp <;> omega
-
-/-- The binary encoding needs at most one bit per input address bit. -/
-theorem index_encodedLength_le (input : List Bool) :
-    (encodeNat (StreamingAddresses.index input)).length ≤ input.length := by
-  change (encodeNat (input.foldl digit 0)).length ≤ input.length
-  have hz : (encodeNat 0).length = 0 := rfl
-  simpa only [hz, Nat.add_zero] using encode_fold_bound input 0
-
-/-- An inclusive counter needs room for the endpoint `2^n`, which has `n + 1` bits. -/
-theorem counter_encodedLength_le (n k : ℕ) (h : k ≤ 2 ^ n) :
-    (encodeNat k).length ≤ n + 1 := by
-  have hk : k < 2 ^ (n + 1) := by
-    have hPositive : 0 < (2 : ℕ) ^ n := pow_pos (by decide) n
-    rw [pow_succ]
-    omega
-  obtain ⟨addr, ⟨hLen, hIndex⟩, _⟩ := StreamingAddresses.address_exists_unique (n + 1) k hk
-  rw [← hIndex, ← hLen]
-  exact index_encodedLength_le addr
 
 private abbrev machine : FinTM2 where
   K := Bool
@@ -4610,48 +4297,7 @@ private theorem run (input : List Bool) (n : ℕ) (state : Option Bool × Bool) 
     rw [stepDigit]
     exact ih (digit n bit) _
 
-/-- Canonical output is the ordinary little-endian numeral, with zero encoded by `[]`. -/
-theorem isPolyTime_index : IsPolyTime StreamingAddresses.index := by
-  refine ⟨{
-    tm := machine
-    inputAlphabet := Equiv.refl Bool
-    outputAlphabet := Equiv.refl Bool
-    time := Polynomial.X + 1
-    outputsFun := ?_ }⟩
-  intro input
-  change TM2OutputsInTime machine (List.map id (bitEncode input))
-    (some (List.map id (encodeNat (input.foldl digit 0)))) _
-  simp only [List.map_id]
-  refine ⟨⟨input.length + 1, ?_⟩, ?_⟩
-  · have hInit : initList machine (bitEncode input) =
-        cfg (some ()) machine.initialState (bitEncode input) (encodeNat 0) := by
-      apply cfg_ext
-      · rfl
-      · rfl
-      · intro stack
-        cases stack <;> rfl
-    have hHalt (output : List Bool) : haltList machine output =
-        cfg none machine.initialState [] output := rfl
-    change (flip bind machine.step)^[input.length + 1]
-      (some (initList machine (bitEncode input))) =
-      some (haltList machine (encodeNat (input.foldl digit 0)))
-    rw [hInit, hHalt]
-    exact run input 0 machine.initialState
-  · change input.length + 1 ≤ (Polynomial.X + 1 : Polynomial ℕ).eval (bitEncode input).length
-    simp only [Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-    have hSize (xs : List Bool) : (bitEncode xs).length = 3 * xs.length := by
-      induction xs with
-      | nil => rfl
-      | cons bit tail ih =>
-        change (true :: bit :: false :: bitEncode tail).length = 3 * (bit :: tail).length
-        simp only [List.length_cons, ih]
-        omega
-    rw [hSize]
-    omega
-
-
 end AddressMachine
-
 
 /- A linear-time transducer from canonical naturals to big-endian bit lists. -/
 
@@ -4731,78 +4377,6 @@ private theorem run (input output : List Bool) (state : Option Bool) :
     rw [step_bit, ih, List.reverse_cons, encode_snoc, List.append_assoc]
     rfl
 
-/-- Convert a canonical natural to its minimal big-endian bit list. -/
-theorem isPolyTime_reverse_bitEncode_nat :
-    IsPolyTime (fun k : ℕ => (bitEncode k).reverse) := by
-  refine ⟨{
-    tm := machine
-    inputAlphabet := Equiv.refl Bool
-    outputAlphabet := Equiv.refl Bool
-    time := Polynomial.X + 1
-    outputsFun := ?_ }⟩
-  intro input
-  change TM2OutputsInTime machine (List.map id (bitEncode input))
-    (some (List.map id (bitEncode (bitEncode input).reverse))) _
-  simp only [List.map_id]
-  refine ⟨⟨(bitEncode input).length + 1, ?_⟩, ?_⟩
-  · have hInit : initList machine (bitEncode input) =
-        cfg (some ()) none (bitEncode input) [] := by
-      apply cfg_ext
-      · rfl
-      · rfl
-      · intro stack
-        cases stack <;> rfl
-    have hHalt (output : List Bool) : haltList machine output =
-        cfg none none [] output := rfl
-    change (flip bind machine.step)^[(bitEncode input).length + 1]
-      (some (initList machine (bitEncode input))) =
-      some (haltList machine (bitEncode (bitEncode input).reverse))
-    rw [hInit, hHalt]
-    simpa only [List.append_nil] using run (bitEncode input) [] none
-  · change (bitEncode input).length + 1 ≤ (Polynomial.X + 1 : Polynomial ℕ).eval (bitEncode input).length
-    simp only [Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one, le_refl]
-
-private theorem index_snoc (xs : List Bool) (b : Bool) :
-    StreamingAddresses.index (xs ++ [b]) = 2 * StreamingAddresses.index xs + cond b 1 0 := by
-  simp [StreamingAddresses.index, List.foldl_append]
-
-private theorem index_pos (p : PosNum) :
-    StreamingAddresses.index (encodePosNum p).reverse = (p : ℕ) := by
-  induction p with
-  | one => rfl
-  | bit0 p ih =>
-    simp only [encodePosNum, List.reverse_cons, index_snoc, ih, cond_false, Nat.add_zero,
-      PosNum.cast_bit0, two_mul]
-  | bit1 p ih =>
-    simp only [encodePosNum, List.reverse_cons, index_snoc, ih, cond_true, PosNum.cast_bit1,
-      two_mul]
-
-/-- The big-endian interpretation recovers the input counter exactly. -/
-theorem index_reverse_bitEncode_nat (k : ℕ) :
-    StreamingAddresses.index (bitEncode k).reverse = k := by
-  change StreamingAddresses.index (encodeNum (k : Num)).reverse = k
-  calc
-    _ = ((k : Num) : ℕ) := by
-      cases (k : Num) with
-      | zero => rfl
-      | pos p => exact index_pos p
-    _ = k := Num.to_of_nat k
-
-/-- Padding the minimal address with zeros preserves its index and fills its width. -/
-theorem leftPad_reverse_bitEncode_nat (k width : ℕ) (h : (bitEncode k).length ≤ width) :
-    let addr := List.replicate (width - (bitEncode k).length) false ++ (bitEncode k).reverse
-    addr.length = width ∧ StreamingAddresses.index addr = k := by
-  have hPad (n : ℕ) (xs : List Bool) :
-      StreamingAddresses.index (List.replicate n false ++ xs) = StreamingAddresses.index xs := by
-    induction n with
-    | zero => rfl
-    | succ n ih => simp [List.replicate_succ, StreamingAddresses.index_cons, ih]
-  dsimp only
-  constructor
-  · simp only [List.length_append, List.length_replicate, List.length_reverse]
-    omega
-  · rw [hPad, index_reverse_bitEncode_nat]
-
 private abbrev tailMachine : FinTM2 where
   K := Unit
   k₀ := ()
@@ -4835,9 +4409,7 @@ theorem isPolyTime_tail : IsPolyTime (List.tail : List Bool → List Bool) := by
   simp only [List.map_id, Polynomial.eval_one]
   refine ⟨⟨1, tail_step input⟩, Nat.le_refl 1⟩
 
-
 end CounterMachine
-
 
 /- A total, polynomial-time codec for three raw bit-list fields. -/
 
@@ -4901,17 +4473,6 @@ theorem isPolyTime_encode : IsPolyTime encode := by
     bitEncode q.2.1 ++ [false] ++ bitEncode q.2.2)
   simpa only [encode, List.append_assoc] using h
 
-theorem isPolyTime_decode : IsPolyTime decode := by
-  have rest : IsPolyTime (fun q : List Bool => (splitField q).2) :=
-    isPolyTime_comp' isPolyTime_snd isPolyTime_splitField
-  have second : IsPolyTime (fun q : List Bool => splitField (splitField q).2) :=
-    isPolyTime_comp' isPolyTime_splitField rest
-  have third : IsPolyTime (fun q : List Bool => splitField (splitField (splitField q).2).2) :=
-    isPolyTime_comp' isPolyTime_splitField (isPolyTime_comp' isPolyTime_snd second)
-  exact isPolyTime_pair (isPolyTime_comp' isPolyTime_fst isPolyTime_splitField)
-    (isPolyTime_pair (isPolyTime_comp' isPolyTime_fst second)
-      (isPolyTime_comp' isPolyTime_fst third))
-
 theorem isPolyTime_nonempty : IsPolyTime (fun l : List Bool => !l.isEmpty) := by
   have h := isPolyTime_comp' isPolyTime_natLt
     (isPolyTime_pair (isPolyTime_const (0 : ℕ)) BoundedWitness.time_length)
@@ -4919,9 +4480,7 @@ theorem isPolyTime_nonempty : IsPolyTime (fun l : List Bool => !l.isEmpty) := by
   funext l
   cases l <;> simp
 
-
 end StreamingPayload
-
 
 /- Polynomial-time numerical and Boolean wrappers for streaming witness search. -/
 
@@ -4931,45 +4490,13 @@ open ComplexityTheory BitstringEncoding OMA.PolyTimeLib StreamingAddresses
 
 theorem time_length : IsPolyTime (List.length : List Bool → ℕ) := BoundedWitness.time_length
 
-theorem time_not : IsPolyTime Bool.not := BoundedWitness.isPolyTime_not
-
-theorem time_and : IsPolyTime (fun p : Bool × Bool => p.1 && p.2) := by
-  have time := isPolyTime_ite (isPolyTime_fst : IsPolyTime (Prod.fst : Bool × Bool → Bool))
-    isPolyTime_snd (isPolyTime_const false)
-  convert time using 1
-  funext p
-  rcases p with ⟨a, b⟩
-  cases a <;> rfl
-
-theorem time_bool_eq : IsPolyTime (fun p : Bool × Bool => p.1 == p.2) := by
-  have time := isPolyTime_ite (isPolyTime_fst : IsPolyTime (Prod.fst : Bool × Bool → Bool))
-    isPolyTime_snd (isPolyTime_comp' time_not isPolyTime_snd)
-  convert time using 1
-  funext p
-  rcases p with ⟨a, b⟩
-  cases a <;> cases b <;> rfl
-
-theorem time_nat_eq : IsPolyTime (fun p : ℕ × ℕ => decide (p.1 = p.2)) := by
-  have notLess : IsPolyTime (fun p : ℕ × ℕ => !decide (p.1 < p.2)) :=
-    isPolyTime_comp' time_not isPolyTime_natLt
-  have notGreater : IsPolyTime (fun p : ℕ × ℕ => !decide (p.2 < p.1)) :=
-    isPolyTime_comp' (f := Prod.swap) (g := fun p : ℕ × ℕ => !decide (p.1 < p.2))
-      notLess isPolyTime_swap
-  have both := isPolyTime_comp' time_and (isPolyTime_pair notLess notGreater)
-  convert both using 1
-  funext p
-  rcases p with ⟨a, b⟩
-  rcases lt_trichotomy a b with left | equal | right
-  · simp [left, left.ne]
-  · subst b
-    simp
-  · simp [right, right.ne.symm]
-
 end StreamingNumbers
 
 /- Strict parsing of a `BitstringEncoding.delimit` field. -/
 
 namespace R1CanonicalSplitMachine
+open PnpFrames (Tape)
+open PnpBitLists (encode_cons)
 open ComplexityTheory BitstringEncoding Turing StateTransition
 open OMA.R_ComplexityTheory_P_eq_BPP_R1 (rIn_single rIn_trans rIn_mono)
 
@@ -4983,20 +4510,8 @@ theorem split_delimit (payload rest : List Bool) :
     split (delimit payload ++ rest) = (true :: payload,rest) := by
   simp [split]
 
-theorem split_success (raw payload rest : List Bool) :
-    split raw = (true :: payload,rest) ↔ undelimit raw = some (payload,rest) := by
-  cases h : undelimit raw with
-  | none => simp [split,h]
-  | some p => rcases p with ⟨a,b⟩; simp [split,h]
-
-theorem split_failure (raw : List Bool) : split raw = ([],[]) ↔ undelimit raw = none := by
-  cases h : undelimit raw with
-  | none => simp [split,h]
-  | some p => rcases p with ⟨a,b⟩; simp [split,h]
-
 private abbrev State := Option Bool
 private abbrev Mark := Fin 3
-private abbrev Tape := Fin 2
 private abbrev Cmd := TM2.Stmt (fun _ : Tape => Bool) Mark State
 private def error : Cmd := .load (fun _ => none) <| .goto (fun _ => 2)
 private def separator : Cmd :=
@@ -5048,9 +4563,6 @@ private theorem update_one (input buffer next : List Bool) :
   funext k; fin_cases k <;> rfl
 private def cfg (label : Option Mark) (input buffer : List Bool) : machine.Cfg :=
   ⟨label, none, stackLists input buffer⟩
-private theorem encode_cons (b : Bool) (xs : List Bool) :
-    bitEncode (b::xs) = true :: b :: false :: bitEncode xs := rfl
-
 private theorem step_next (b : Bool) (rest buffer : List Bool) :
     machine.step (cfg (some 0) (bitEncode (true :: b :: rest)) buffer) =
       some (cfg (some 0) (bitEncode rest) (b :: buffer)) := by
@@ -5186,7 +4698,6 @@ theorem isPolyTime_split : IsPolyTime split := by
       simp only [List.length_nil, Nat.add_zero] at ht
       have hsize := size raw
       omega)
-
 
 end R1CanonicalSplitMachine
 
@@ -6041,9 +5552,6 @@ theorem isPolyTime_writeUnary : IsPolyTime writeUnary := by
   funext p
   exact (congrArg Prod.snd (fill_run p.1 p.2.length)).symm
 
-theorem writeUnary_exact (i : ℕ) (budget : List Bool) (covers : i ≤ budget.length) :
-    writeUnary (i,budget) = List.replicate i true := by simp [writeUnary, min_eq_left covers]
-
 end OMA.R1BoundedUnary
 
 /- Polynomial-time typed list lookup, with numerical indices clipped to the input. -/
@@ -6177,45 +5685,6 @@ end OMA.R1ListMapWithTime
 
 /- Polynomial-time construction of the full occurrence label table. -/
 
-namespace OMA.R1OccurrenceTableTime
-
-open ComplexityTheory BitstringEncoding OMA.PolyTimeLib OMA.R1TypedLists OMA.R1ListMapTime
-
-variable {α : Type} [BitstringEncoding α]
-
-private theorem encode_flatten_bound (xs : List (List α)) :
-    (bitEncode xs.flatten).length ≤ (bitEncode xs).length := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih =>
-    simp only [List.flatten_cons, code_append, code_cons, List.length_append, length_delimit]
-    omega
-
-private theorem keep_append (a : List α) (xs : List (List α)) :
-    xs.foldl (fun base part => base ++ part) a = a ++ xs.flatten := by
-  induction xs generalizing a with
-  | nil => simp
-  | cons p ps ih => rw [List.foldl_cons, ih, List.flatten_cons, List.append_assoc]
-
-theorem isPolyTime_flatten : IsPolyTime (List.flatten : List (List α) → List α) := by
-  have f := foldl_bound_from_prefix (fun q : List α × List α => q.1 ++ q.2)
-    (isPolyTime_append (α := α)) ([] : List α) Polynomial.X (by
-      intro p i
-      rw [keep_append, code_append, List.length_append]
-      have hs := code_append (p.2.take i) (p.2.drop i)
-      rw [List.take_append_drop] at hs
-      have ht := encode_flatten_bound (p.2.take i)
-      change _ ≤ Polynomial.X.eval (delimit (bitEncode p.1) ++ bitEncode p.2).length
-      simp only [Polynomial.eval_X, List.length_append, length_delimit]
-      simp only [hs, List.length_append] at ht ⊢
-      omega)
-  have done := isPolyTime_comp' f (isPolyTime_pair (isPolyTime_const []) isPolyTime_id)
-  convert done using 1
-  funext xs
-  simpa using (keep_append [] xs).symm
-
-end OMA.R1OccurrenceTableTime
-
 /- A prefix bounded by the input list, even when the requested length is binary. -/
 
 namespace OMA.GapListTakeTime
@@ -6270,7 +5739,6 @@ theorem isPolyTime_take {α : Type} [BitstringEncoding α] (default : α) :
   exact take_as_lookup default p.2 p.1
 
 end OMA.GapListTakeTime
-
 
 /- Clamped simulation of a bounded one-pass machine (step H3 of ComplexityTheory.P_ne_NP.R2.H3.R3). -/
 

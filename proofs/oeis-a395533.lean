@@ -1,4 +1,6 @@
 import OMAStatements.S_oeis_a395533
+set_option maxHeartbeats 100000000 in
+section
 
 /-!
 A counterexample at the transition from exact runs of length 13 to length 14.
@@ -19,7 +21,7 @@ theorem rowLen_criterion {n d : ℕ} :
   rw [he, Nat.le_sqrt]
   constructor <;> intro h1 <;> nlinarith
 
-theorem rowLen_pair {n d r : ℕ} (hd : 0 < d) (he : d*r = 2*n) :
+theorem rowLen_pair {n d r : ℕ} (hd : 0 < d) (he : d*r = 2*n := by rw [he]; ring) :
     d ≤ rowLen n ↔ d < r := by
   rw [rowLen_criterion, ← he]
   constructor
@@ -140,11 +142,11 @@ theorem t_ne_iff {n : ℕ} (hn : 0 < n) :
     obtain ⟨hvv, hvo, -⟩ := Finset.mem_filter.mp hv
     have hov := Nat.odd_iff.mpr hvo
     have ha : v < 2 * 2^k * u :=
-      (rowLen_pair hov.pos (r := 2 * 2^k * u) (n := n) (by rw [he]; ring)).mp
+      (rowLen_pair hov.pos (r := 2 * 2^k * u) (n := n)).mp
         (Finset.mem_Icc.mp hvv).2
     have hp : 0 < 2 * 2^k * v := Nat.mul_pos (Nat.mul_pos (by decide) (Nat.two_pow_pos _)) hov.pos
     have hb : ¬ 2 * 2^k * v < u := fun hl => Nat.not_le_of_gt hr
-      ((rowLen_pair hp (r := u) (n := n) (by rw [he]; ring)).mpr hl)
+      ((rowLen_pair hp (r := u) (n := n)).mpr hl)
     have hc : u < 2 * 2^k * v := by
       have ho := Nat.odd_iff.mp hu
       rw [Nat.mul_assoc] at hb ⊢
@@ -158,12 +160,12 @@ theorem t_ne_iff {n : ℕ} (hn : 0 < n) :
     have hl : v < 2 * 2^k * u := by
       have hi := Nat.mul_le_mul_left (2 * 2^k) hvu
       omega
-    have hrow := (rowLen_pair hv.pos (r := 2 * 2^k * u) (n := n) (by rw [he]; ring)).mpr hl
+    have hrow := (rowLen_pair hv.pos (r := 2 * 2^k * u) (n := n)).mpr hl
     refine ⟨v, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hv.pos, hrow⟩,
       Nat.odd_iff.mp hv, ⟨2^k*u, by rw [he, Nat.mul_comm v]⟩⟩, ?_⟩
     have hp : 0 < 2 * 2^k * v := Nat.mul_pos (Nat.mul_pos (by decide) (Nat.two_pow_pos _)) hv.pos
     exact lt_of_not_ge fun h =>
-      (Nat.not_lt_of_ge huv.le) ((rowLen_pair hp (r := u) (n := n) (by rw [he]; ring)).mp h)
+      (Nat.not_lt_of_ge huv.le) ((rowLen_pair hp (r := u) (n := n)).mp h)
 
 theorem t_ne_iff_odd {n : ℕ} (hn : Odd n) :
     T n (rowLen n) ≠ 0 ↔ ∃ d k : ℕ, n = d*k ∧ d ≤ k ∧ k < 2*d := by
@@ -182,7 +184,6 @@ theorem t_ne_iff_odd {n : ℕ} (hn : Odd n) :
     obtain ⟨hd,ho⟩ := Nat.odd_mul.mp hn
     exact ⟨0,k,d,ho,hd,by rw [he]; ring,hdk,by simpa using hk⟩
 end SRS
-
 
 namespace SRS
 open OMA.S_oeis_a395533
@@ -221,10 +222,6 @@ theorem odd_parts {n : ℕ} (_hn : 0 < n) :
     omega
   · omega
 
-theorem even_parts {n : ℕ} (hn : 0 < n) :
-    Even (parts n) ↔ T n (rowLen n) = 0 := by
-  rw [← Nat.not_odd_iff_even, odd_parts hn, not_ne_iff]
-
 /-- Strict increase forces the length-13 run to exist even under the
 empty-set convention for the infimum. It must precede every length-14 start. -/
 theorem refute {g : ℕ} (no13 : ∀ k : ℕ, 1 ≤ k → k < g → ¬ IsStart 13 k)
@@ -235,7 +232,6 @@ theorem refute {g : ℕ} (no13 : ∀ k : ℕ, 1 ≤ k → k < g → ¬ IsStart 1
     Nat.sInf_mem (Nat.nonempty_of_pos_sInf (s := {k : ℕ | IsStart 13 k}) hp)
   have h14 : a 14 ≤ g := Nat.sInf_le (s := {k : ℕ | IsStart 14 k}) yes14
   exact no13 (a 13) hp (lt_of_lt_of_le (inc 13 (by decide)) h14) h13
-
 
 /-- For odd inputs the two central factors have an integral midpoint
 and half-difference. The factor ratio bounds the search for that midpoint. -/
@@ -268,14 +264,13 @@ theorem squareDiff {n : ℕ} (hn : Odd n)
 
 end SRS
 
-
 namespace SRS
 open OMA.S_oeis_a395533
 
 /-- A central pair has larger odd factor strictly below the square root
 of twice the input. Thus a larger odd prime divisor rules it out. -/
-theorem even_of_large_prime {n p : ℕ} (hn : 0 < n) (hp : p.Prime) (h2 : 2 < p)
-    (hd : p ∣ n) (hb : 2*n ≤ p*p) : Even (parts n) := by
+theorem even_of_large_prime {n p : ℕ} (hn : 0 < n := by decide) (hp : p.Prime := by norm_num) (h2 : 2 < p := by decide)
+    (hd : p ∣ n := by decide) (hb : 2*n ≤ p*p := by decide) : Even (parts n) := by
   apply Nat.not_odd_iff_even.mp
   intro h
   obtain ⟨k,u,v,hu,hv,e,lo,hi⟩ := (t_ne_iff hn).mp ((odd_parts hn).mp h)
@@ -325,8 +320,8 @@ theorem left14 : Even (parts 5591723859) := by
   · exact left14_factor ⟨k,eq⟩ lower (lt_of_le_of_lt le upper) hd
   · exact left14_factor ⟨d, by rw [Nat.mul_comm, ← eq]⟩ (lt_of_lt_of_le lower le) upper hk
 
-theorem odd_at {n : ℕ} (k u v : ℕ) (hn : 0 < n)
-    (h : u % 2 = 1 ∧ v % 2 = 1 ∧ n = 2^k * u * v ∧ v ≤ u ∧ u < 2 * 2^k * v) :
+theorem odd_at {n : ℕ} (k u v : ℕ) (hn : 0 < n := by decide)
+    (h : u % 2 = 1 ∧ v % 2 = 1 ∧ n = 2^k * u * v ∧ v ≤ u ∧ u < 2 * 2^k * v := by decide) :
     Odd (parts n) :=
   (odd_parts hn).mpr ((t_ne_iff hn).mpr
     ⟨k,u,v,Nat.odd_iff.mpr h.1,Nat.odd_iff.mpr h.2.1,h.2.2⟩)
@@ -336,49 +331,24 @@ theorem confirmed14 : IsStart 14 5591723860 := by
   refine ⟨by decide, ?_, Or.inr ?_, ?_⟩
   · intro i hi
     interval_cases i
-    · exact odd_at 2 50465 27701 (by decide) (by decide)
-    · exact odd_at 0 103003 54287 (by decide) (by decide)
-    · exact odd_at 1 57853 48327 (by decide) (by decide)
-    · exact odd_at 0 92107 60709 (by decide) (by decide)
-    · exact odd_at 3 45473 15371 (by decide) (by decide)
-    · exact odd_at 0 93813 59605 (by decide) (by decide)
-    · exact odd_at 1 71303 39211 (by decide) (by decide)
-    · exact odd_at 0 95603 58489 (by decide) (by decide)
-    · exact odd_at 2 39313 35559 (by decide) (by decide)
-    · exact odd_at 0 78433 71293 (by decide) (by decide)
-    · exact odd_at 1 85097 32855 (by decide) (by decide)
-    · exact odd_at 0 81043 68997 (by decide) (by decide)
-    · exact odd_at 5 55597 3143 (by decide) (by decide)
-    · exact odd_at 0 93169 60017 (by decide) (by decide)
+    · exact odd_at 2 50465 27701
+    · exact odd_at 0 103003 54287
+    · exact odd_at 1 57853 48327
+    · exact odd_at 0 92107 60709
+    · exact odd_at 3 45473 15371
+    · exact odd_at 0 93813 59605
+    · exact odd_at 1 71303 39211
+    · exact odd_at 0 95603 58489
+    · exact odd_at 2 39313 35559
+    · exact odd_at 0 78433 71293
+    · exact odd_at 1 85097 32855
+    · exact odd_at 0 81043 68997
+    · exact odd_at 5 55597 3143
+    · exact odd_at 0 93169 60017
   · exact left14
-  · exact even_of_large_prime (p := 7702099) (by decide) (by norm_num)
-      (by decide) (by decide) (by decide)
-
-/-- An exact run of length 13 with both neighbors checked. -/
-theorem confirmed13 : IsStart 13 11890646440 := by
-  refine ⟨by decide, ?_, Or.inr ?_, ?_⟩
-  · intro i hi
-    interval_cases i
-    · exact odd_at 3 104915 14167 (by decide) (by decide)
-    · exact odd_at 0 151649 78409 (by decide) (by decide)
-    · exact odd_at 1 100917 58913 (by decide) (by decide)
-    · exact odd_at 0 141557 83999 (by decide) (by decide)
-    · exact odd_at 2 118249 25139 (by decide) (by decide)
-    · exact odd_at 0 147065 80853 (by decide) (by decide)
-    · exact odd_at 1 147787 40229 (by decide) (by decide)
-    · exact odd_at 0 131897 90151 (by decide) (by decide)
-    · exact odd_at 4 96981 7663 (by decide) (by decide)
-    · exact odd_at 0 151591 78439 (by decide) (by decide)
-    · exact odd_at 1 114941 51725 (by decide) (by decide)
-    · exact odd_at 0 129951 91501 (by decide) (by decide)
-    · exact odd_at 2 143489 20717 (by decide) (by decide)
-  · exact even_of_large_prime (p := 19524871) (by decide) (by norm_num)
-      (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 11249429) (by decide) (by norm_num)
-      (by decide) (by decide) (by decide)
+  · exact even_of_large_prime (p := 7702099)
 
 end SRS
-
 
 open Finset
 namespace SRSPack
@@ -543,7 +513,6 @@ theorem hit (s : Finset α) (f : α → ℕ) (p r : ℕ)
 
 end SRSPack
 
-
 namespace SRSPack
 open Finset
 
@@ -696,13 +665,12 @@ theorem Y_eq (c a b l hi : ℕ) (hc : c < 4) (hlen : b ≤ a + 2^l)
 
 end SRSPack
 
-
 namespace SRSPack
 open Finset
 
 theorem sq_bounds (c a b i xmin xmax : ℕ) (hc : c < 4)
     (hl : a = 0 ∨ idx c (a-1)^2 < xmin) (hu : xmax < idx c b ^2)
-    (hi : xmin ≤ idx c i ^2) (hi' : idx c i ^2 ≤ xmax) :
+    (hi : xmin ≤ idx c i ^2) (hi' : idx c i ^2 ≤ xmax := by omega) :
     a ≤ i ∧ i < b := by
   constructor
   · rcases hl with rfl | hl
@@ -740,7 +708,6 @@ theorem product_hit (c d a b t s w r i j z : ℕ) (hc : c < 4) (hd : d < 4)
   · rwa [card_product, Nat.card_Ico, Nat.card_Ico, Nat.sub_zero]
 
 end SRSPack
-
 
 namespace SRSPack
 
@@ -912,7 +879,6 @@ theorem coverOK_sound {M pos : ℕ → ℕ} {L W first count r i : ℕ}
 
 end SRSPack
 
-
 namespace SRSPack
 
 def Hit (n : ℕ) : Prop :=
@@ -954,7 +920,6 @@ theorem span_ok (M pos : ℕ → ℕ) (N L H first count : ℕ)
 
 end SRSPack
 
-
 namespace SRS.Cert
 open OMA.S_oeis_a395533
 
@@ -978,7 +943,6 @@ theorem tree_dvd {m : ℕ} (d j : ℕ) (lo : j * 2^d ≤ m) (hi : m < (j+1) * 2^
     · exact Nat.dvd_trans (ih (j*2) (by nlinarith) h) (Nat.dvd_mul_right _ _)
     · exact Nat.dvd_trans (ih (j*2+1) (by omega) (by nlinarith)) (Nat.dvd_mul_left _ _)
 
-set_option maxHeartbeats 20000000 in
 noncomputable def factData : { v : ℕ // v = tree 16 0 } := by
   have h : tree 16 0 = tree 16 0 := rfl
   conv at h => lhs; whnf
@@ -1040,9 +1004,9 @@ theorem noQuotient_sound {n p q L s : ℕ}
     simp [not_le_of_gt hi, not_le_of_gt lo, Nat.odd_iff.mp ho,
       Nat.dvd_iff_mod_eq_zero.mp hd] at h1
 
-theorem even_short (n p r L : ℕ) (hn : 0 < n) (hp : p.Prime) (hp2 : 2 < p)
-    (hd : p ∣ n) (hr : ¬ (2^(r+1)) ∣ n) (hL : 2*n ≤ (p*(L+1))^2)
-    (hs : noQuotient n p (2^r) L = true) : Even (parts n) := by
+theorem even_short (n p r L : ℕ) (hn : 0 < n := by decide) (hp : p.Prime := by norm_num) (hp2 : 2 < p := by decide)
+    (hd : p ∣ n := by decide) (hr : ¬ (2^(r+1)) ∣ n := by decide) (hL : 2*n ≤ (p*(L+1))^2 := by decide)
+    (hs : noQuotient n p (2^r) L = true := by decide +kernel) : Even (parts n) := by
   apply Nat.not_odd_iff_even.mp
   intro ho
   obtain ⟨k, u, v, hu, hv, e, lo, hi⟩ := (t_ne_iff hn).mp ((odd_parts hn).mp ho)
@@ -1081,7 +1045,6 @@ theorem even_short (n p r L : ℕ) (hn : 0 < n) (hp : p.Prime) (hp2 : 2 < p)
     · exact (not_lt_of_ge (Nat.le_of_dvd (by decide) (hp.dvd_of_dvd_pow hk'))) hp2
     · exact rule hu lo le_rfl ⟨2^k * v, by rw [e]; ring⟩ hpu
   · exact rule hv le_rfl lo ⟨2^k * u, by rw [e, mul_comm v]⟩ hpv
-
 
 /-- Every word starts with the 32-bit half-index of its first position. The
 following 30-bit records contain a half-index difference and a four-bit
@@ -1361,89 +1324,83 @@ noncomputable def check : ℕ → ℕ → Bool
   | 0, i => Nat.ble total i || acceptable i
   | d+1, i => check d (Nat.mul i 2) && check d (Nat.succ (Nat.mul i 2))
 
-set_option maxHeartbeats 20000000 in
 theorem checked_0 : check 13 0 = true := by decide +kernel
-set_option maxHeartbeats 20000000 in
 theorem checked_1 : check 13 1 = true := by decide +kernel
 theorem checked_14_0 : check 14 0 = true := by
   rw [check, Bool.and_eq_true]
   exact ⟨checked_0, checked_1⟩
 theorem checked : check 14 0 = true := checked_14_0
 
-set_option maxHeartbeats 1200000 in
 theorem short_ok0 {n : ℕ} (h : small0 n = true) : Even (parts n) := by
   simp only [small0, Bool.or_eq_true, decide_eq_true_eq] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact even_of_large_prime (p := 11) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 13) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 17) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 19) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 23) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 29) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 31) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 55817) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 85193) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 113143) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 12619) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 16901) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 119747) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 120833) (by decide) (by norm_num) (by decide) (by decide) (by decide)
+  · exact even_of_large_prime (p := 11)
+  · exact even_of_large_prime (p := 13)
+  · exact even_of_large_prime (p := 17)
+  · exact even_of_large_prime (p := 19)
+  · exact even_of_large_prime (p := 23)
+  · exact even_of_large_prime (p := 29)
+  · exact even_of_large_prime (p := 31)
+  · exact even_of_large_prime (p := 55817)
+  · exact even_of_large_prime (p := 85193)
+  · exact even_of_large_prime (p := 113143)
+  · exact even_of_large_prime (p := 12619)
+  · exact even_of_large_prime (p := 16901)
+  · exact even_of_large_prime (p := 119747)
+  · exact even_of_large_prime (p := 120833)
 
-set_option maxHeartbeats 1200000 in
 theorem short_ok1 {n : ℕ} (h : small1 n = true) : Even (parts n) := by
   simp only [small1, Bool.or_eq_true, decide_eq_true_eq] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact even_of_large_prime (p := 14489) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 30763) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 22409) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 102983) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 125339) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 121501) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 97463) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 91097) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 103349) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 56963) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 85751) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 64301) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 121883) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 82039) (by decide) (by norm_num) (by decide) (by decide) (by decide)
+  · exact even_of_large_prime (p := 14489)
+  · exact even_of_large_prime (p := 30763)
+  · exact even_of_large_prime (p := 22409)
+  · exact even_of_large_prime (p := 102983)
+  · exact even_of_large_prime (p := 125339)
+  · exact even_of_large_prime (p := 121501)
+  · exact even_of_large_prime (p := 97463)
+  · exact even_of_large_prime (p := 91097)
+  · exact even_of_large_prime (p := 103349)
+  · exact even_of_large_prime (p := 56963)
+  · exact even_of_large_prime (p := 85751)
+  · exact even_of_large_prime (p := 64301)
+  · exact even_of_large_prime (p := 121883)
+  · exact even_of_large_prime (p := 82039)
 
-set_option maxHeartbeats 1200000 in
 theorem short_ok2 {n : ℕ} (h : small2 n = true) : Even (parts n) := by
   simp only [small2, Bool.or_eq_true, decide_eq_true_eq] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact even_of_large_prime (p := 62297) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 64109) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_short 699169354 6691 1 5 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide +kernel)
-  · exact even_of_large_prime (p := 81371) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 91771) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_short 931475234 4007 1 10 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide +kernel)
-  · exact even_of_large_prime (p := 128549) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 123601) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 131059) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 82171) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 90523) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 96797) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 81157) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 129293) (by decide) (by norm_num) (by decide) (by decide) (by decide)
+  · exact even_of_large_prime (p := 62297)
+  · exact even_of_large_prime (p := 64109)
+  · exact even_short 699169354 6691 1 5
+  · exact even_of_large_prime (p := 81371)
+  · exact even_of_large_prime (p := 91771)
+  · exact even_short 931475234 4007 1 10
+  · exact even_of_large_prime (p := 128549)
+  · exact even_of_large_prime (p := 123601)
+  · exact even_of_large_prime (p := 131059)
+  · exact even_of_large_prime (p := 82171)
+  · exact even_of_large_prime (p := 90523)
+  · exact even_of_large_prime (p := 96797)
+  · exact even_of_large_prime (p := 81157)
+  · exact even_of_large_prime (p := 129293)
 
-set_option maxHeartbeats 1200000 in
 theorem short_ok3 {n : ℕ} (h : small3 n = true) : Even (parts n) := by
   simp only [small3, Bool.or_eq_true, decide_eq_true_eq] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact even_of_large_prime (p := 64747) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_short 1834035576 1237 3 48 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide +kernel)
-  · exact even_of_large_prime (p := 107839) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 89917) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_short 2312226890 2281 1 29 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide +kernel)
-  · exact even_of_large_prime (p := 69151) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_short 3072580346 8573 1 9 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide +kernel)
-  · exact even_of_large_prime (p := 120503) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_short 3410619289 11981 0 6 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide +kernel)
-  · exact even_of_large_prime (p := 88069) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_short 3851237086 17707 1 4 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide +kernel)
-  · exact even_of_large_prime (p := 87833) (by decide) (by norm_num) (by decide) (by decide) (by decide)
-  · exact even_of_large_prime (p := 102019) (by decide) (by norm_num) (by decide) (by decide) (by decide)
+  · exact even_of_large_prime (p := 64747)
+  · exact even_short 1834035576 1237 3 48
+  · exact even_of_large_prime (p := 107839)
+  · exact even_of_large_prime (p := 89917)
+  · exact even_short 2312226890 2281 1 29
+  · exact even_of_large_prime (p := 69151)
+  · exact even_short 3072580346 8573 1 9
+  · exact even_of_large_prime (p := 120503)
+  · exact even_short 3410619289 11981 0 6
+  · exact even_of_large_prime (p := 88069)
+  · exact even_short 3851237086 17707 1 4
+  · exact even_of_large_prime (p := 87833)
+  · exact even_of_large_prime (p := 102019)
 
 theorem short_ok {n : ℕ} (h : listed n = true) : Even (parts n) := by
   simp only [listed, Bool.or_eq_true] at h
@@ -1499,35 +1456,7 @@ theorem excludes_at (i k : ℕ) (hi : i < total)
   · rw [Bool.and_eq_true, Nat.ble_eq] at h
     exact run_not_even hs (by omega) (by omega) (blocked_even h.2)
 
-/-- Search records by increasing j. Only soundness of a successful lookup
-is needed. The coverage computation is separate. -/
-def lookup (j : ℕ) : ℕ → ℕ → ℕ → Bool
-  | 0, _, _ => false
-  | d+1, l, r =>
-    let i := (l+r)/2
-    if i < total ∧ pos i = j then true
-    else if j < pos i then lookup j d l i else lookup j d (i+1) r
-
-def contains (j : ℕ) : Bool := lookup j 15 0 total
-
-theorem lookup_sound {j d l r : ℕ} (h : lookup j d l r = true) :
-    ∃ i, i < total ∧ pos i = j := by
-  induction d generalizing l r with
-  | zero => simp [lookup] at h
-  | succ d ih =>
-    simp only [lookup] at h
-    split at h
-    · rename_i ht
-      exact ⟨_,ht⟩
-    · split at h <;> exact ih h
-
-theorem excludes (j k : ℕ) (h : contains j = true)
-    (hk : k = j - 1 ∨ k = j) : ¬ IsStart 13 k := by
-  obtain ⟨i, hi, he⟩ := lookup_sound h
-  exact excludes_at i k hi (by rw [he]; exact hk)
-
 end SRS.Cert
-
 
 namespace SRSPack
 
@@ -1575,8 +1504,8 @@ def lane (L H r c d a b t s w off R : ℕ) : ℕ :=
   then strip P off (H-L) else every5 (H-L+1)
 
 theorem lane_ok {L H r c d a b t s w off R m i : ℕ}
-    (hm : m = lane L H r c d a b t s w off R) (hr : r < 8) (hi : i ≤ H-L)
-    (hp : Hit (16*(L+i)+2*r+1)) : m.testBit (5*i) = true := by
+    (hm : m = lane L H r c d a b t s w off R) (hi : i ≤ H-L)
+    (hp : Hit (16*(L+i)+2*r+1)) (hr : r < 8 := by decide) : m.testBit (5*i) = true := by
   rw [hm]
   unfold lane
   dsimp only
@@ -1584,8 +1513,8 @@ theorem lane_ok {L H r c d a b t s w off R m i : ℕ}
   · rename_i hg
     obtain ⟨hLH,hc,hd,hcd,hl,hu,hv,hb,ht,hs,hw,ho,hcount⟩ := hg
     obtain ⟨x,y,he,hx⟩ := hit_indices hc hd hr hcd hp
-    obtain ⟨hxa,hxb⟩ := sq_bounds c a b x _ _ hc hl hu (by omega) (by omega)
-    have hyt := (sq_bounds d 0 t y 0 _ hd (Or.inl rfl) hv (Nat.zero_le _) (by omega)).2
+    obtain ⟨hxa,hxb⟩ := sq_bounds c a b x _ _ hc hl hu (by omega)
+    have hyt := (sq_bounds d 0 t y 0 _ hd (Or.inl rfl) hv (Nat.zero_le _)).2
     apply strip_hit hi
     apply product_hit c d a b t s w R x y (off+i) hc hd hb ht hs hw hcount hxa hxb hyt
     rw [idx_square hc, idx_square hd] at he
@@ -1593,7 +1522,6 @@ theorem lane_ok {L H r c d a b t s w off R m i : ℕ}
   · exact every5_hit (Nat.lt_succ_of_le hi)
 
 end SRSPack
-
 
 namespace SRSPack
 open OMA.S_oeis_a395533
@@ -1630,28 +1558,20 @@ end SRSPack
 namespace SRSPack
 open SRS.Cert
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v34_0 : {m : ℕ // m = lane 270849125 349482741 0 1 0 16457 19829 6610 270857535 43678881 43670471 33196169} :=
   ⟨eval% strip (X 1 16457 19829 16 270857535 * Y 0 0 6610 16 43678881) 43670471 78633616, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v34_1 : {m : ℕ // m = lane 270849125 349482741 1 2 1 16457 19828 6609 270849306 43668968 43668787 33189884} :=
   ⟨eval% strip (X 2 16457 19828 16 270849306 * Y 1 0 6609 16 43668968) 43668787 78633616, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v34_2 : {m : ℕ // m = lane 270849125 349482741 2 3 2 16458 19828 6609 270890451 43672272 43630946 33180333} :=
   ⟨eval% strip (X 3 16458 19828 16 270890451 * Y 2 0 6609 16 43672272) 43630946 78633616, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v34_3 : {m : ℕ // m = lane 270849125 349482741 3 0 3 16458 19829 6610 270865764 43682185 43665547 33193202} :=
   ⟨eval% strip (X 0 16458 19829 16 270865764 * Y 3 0 6610 16 43682185) 43665547 78633616, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v34_4 : {m : ℕ // m = lane 270849125 349482741 4 3 0 16458 19828 6610 270890451 43678881 43637555 33181655} :=
   ⟨eval% strip (X 3 16458 19828 16 270890451 * Y 0 0 6610 16 43678881) 43637555 78633616, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v34_5 : {m : ℕ // m = lane 270849125 349482741 5 2 3 16457 19828 6610 270849306 43682185 43682005 33192528} :=
   ⟨eval% strip (X 2 16457 19828 16 270849306 * Y 3 0 6610 16 43682185) 43682005 78633616, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v34_6 : {m : ℕ // m = lane 270849125 349482741 6 1 2 16457 19829 6609 270857535 43672272 43663863 33194848} :=
   ⟨eval% strip (X 1 16457 19829 16 270857535 * Y 2 0 6609 16 43672272) 43663863 78633616, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v34_7 : {m : ℕ // m = lane 270849125 349482741 7 0 1 16458 19829 6609 270865764 43668968 43652330 33190558} :=
   ⟨eval% strip (X 0 16458 19829 16 270865764 * Y 1 0 6609 16 43668968) 43652330 78633616, by decide +kernel⟩
 noncomputable def mat34 : ℕ → ℕ
@@ -1665,47 +1585,38 @@ noncomputable def mat34 : ℕ → ℕ
   | 7 => v34_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone34 : Span pos total 270849125 349482741 := by
   apply span_ok mat34 pos total 270849125 349482741 9533 2631
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v34_0.property (by decide) hi hp
-    · exact lane_ok v34_1.property (by decide) hi hp
-    · exact lane_ok v34_2.property (by decide) hi hp
-    · exact lane_ok v34_3.property (by decide) hi hp
-    · exact lane_ok v34_4.property (by decide) hi hp
-    · exact lane_ok v34_5.property (by decide) hi hp
-    · exact lane_ok v34_6.property (by decide) hi hp
-    · exact lane_ok v34_7.property (by decide) hi hp
+    · exact lane_ok v34_0.property hi hp
+    · exact lane_ok v34_1.property hi hp
+    · exact lane_ok v34_2.property hi hp
+    · exact lane_ok v34_3.property hi hp
+    · exact lane_ok v34_4.property hi hp
+    · exact lane_ok v34_5.property hi hp
+    · exact lane_ok v34_6.property hi hp
+    · exact lane_ok v34_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v33_0 : {m : ℕ // m = lane 209908071 270849125 0 1 0 14488 17456 5819 209909388 33849124 33847807 25728589} :=
   ⟨eval% strip (X 1 14488 17456 16 209909388 * Y 0 0 5819 16 33849124) 33847807 60941054, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v33_1 : {m : ℕ // m = lane 209908071 270849125 1 2 1 14488 17456 5819 209916632 33852033 33843472 25725977} :=
   ⟨eval% strip (X 2 14488 17456 16 209916632 * Y 1 0 5819 16 33852033) 33843472 60941054, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v33_2 : {m : ℕ // m = lane 209908071 270849125 2 3 2 14488 17456 5819 209923876 33854942 33839137 25723364} :=
   ⟨eval% strip (X 3 14488 17456 16 209923876 * Y 2 0 5819 16 33854942) 33839137 60941054, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v33_3 : {m : ℕ // m = lane 209908071 270849125 3 0 3 14489 17456 5818 209931121 33840397 33817348 25717261} :=
   ⟨eval% strip (X 0 14489 17456 16 209931121 * Y 3 0 5818 16 33840397) 33817348 60941054, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v33_4 : {m : ℕ // m = lane 209908071 270849125 4 3 0 14488 17456 5819 209923876 33849124 33833319 25722201} :=
   ⟨eval% strip (X 3 14488 17456 16 209923876 * Y 0 0 5819 16 33849124) 33833319 60941054, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v33_5 : {m : ℕ // m = lane 209908071 270849125 5 2 3 14488 17456 5818 209916632 33840397 33831837 25723650} :=
   ⟨eval% strip (X 2 14488 17456 16 209916632 * Y 3 0 5818 16 33840397) 33831837 60941054, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v33_6 : {m : ℕ // m = lane 209908071 270849125 6 1 2 14488 17456 5819 209909388 33854942 33853626 25729753} :=
   ⟨eval% strip (X 1 14488 17456 16 209909388 * Y 2 0 5819 16 33854942) 33853626 60941054, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v33_7 : {m : ℕ // m = lane 209908071 270849125 7 0 1 14489 17456 5819 209931121 33852033 33828984 25719588} :=
   ⟨eval% strip (X 0 14489 17456 16 209931121 * Y 1 0 5819 16 33852033) 33828984 60941054, by decide +kernel⟩
 noncomputable def mat33 : ℕ → ℕ
@@ -1719,47 +1630,38 @@ noncomputable def mat33 : ℕ → ℕ
   | 7 => v33_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone33 : Span pos total 209908071 270849125 := by
   apply span_ok mat33 pos total 209908071 270849125 7444 2089
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v33_0.property (by decide) hi hp
-    · exact lane_ok v33_1.property (by decide) hi hp
-    · exact lane_ok v33_2.property (by decide) hi hp
-    · exact lane_ok v33_3.property (by decide) hi hp
-    · exact lane_ok v33_4.property (by decide) hi hp
-    · exact lane_ok v33_5.property (by decide) hi hp
-    · exact lane_ok v33_6.property (by decide) hi hp
-    · exact lane_ok v33_7.property (by decide) hi hp
+    · exact lane_ok v33_0.property hi hp
+    · exact lane_ok v33_1.property hi hp
+    · exact lane_ok v33_2.property hi hp
+    · exact lane_ok v33_3.property hi hp
+    · exact lane_ok v33_4.property hi hp
+    · exact lane_ok v33_5.property hi hp
+    · exact lane_ok v33_6.property hi hp
+    · exact lane_ok v33_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v32_0 : {m : ℕ // m = lane 162678755 209908071 0 1 0 12755 15367 5123 162709158 26234884 26204481 19929474} :=
   ⟨eval% strip (X 1 12755 15367 16 162709158 * Y 0 0 5123 16 26234884) 26204481 47229316, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v32_1 : {m : ℕ // m = lane 162678755 209908071 1 2 1 12755 15367 5123 162702780 26237445 26213420 19932798} :=
   ⟨eval% strip (X 2 12755 15367 16 162702780 * Y 1 0 5123 16 26237445) 26213420 47229316, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v32_2 : {m : ℕ // m = lane 162678755 209908071 2 3 2 12754 15367 5122 162683647 26229762 26224870 19936625} :=
   ⟨eval% strip (X 3 12754 15367 16 162683647 * Y 2 0 5122 16 26229762) 26224870 47229316, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v32_3 : {m : ℕ // m = lane 162678755 209908071 3 0 3 12755 15368 5122 162690025 26227201 26215932 19936374} :=
   ⟨eval% strip (X 0 12755 15368 16 162690025 * Y 3 0 5122 16 26227201) 26215932 47229316, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v32_4 : {m : ℕ // m = lane 162678755 209908071 4 3 0 12754 15367 5123 162683647 26234884 26229992 19937649} :=
   ⟨eval% strip (X 3 12754 15367 16 162683647 * Y 0 0 5123 16 26234884) 26229992 47229316, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v32_5 : {m : ℕ // m = lane 162678755 209908071 5 2 3 12755 15367 5122 162702780 26227201 26203177 19930749} :=
   ⟨eval% strip (X 2 12755 15367 16 162702780 * Y 3 0 5122 16 26227201) 26203177 47229316, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v32_6 : {m : ℕ // m = lane 162678755 209908071 6 1 2 12755 15367 5122 162709158 26229762 26199360 19928449} :=
   ⟨eval% strip (X 1 12755 15367 16 162709158 * Y 2 0 5122 16 26229762) 26199360 47229316, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v32_7 : {m : ℕ // m = lane 162678755 209908071 7 0 1 12755 15368 5123 162690025 26237445 26226176 19938422} :=
   ⟨eval% strip (X 0 12755 15368 16 162690025 * Y 1 0 5123 16 26237445) 26226176 47229316, by decide +kernel⟩
 noncomputable def mat32 : ℕ → ℕ
@@ -1773,47 +1675,38 @@ noncomputable def mat32 : ℕ → ℕ
   | 7 => v32_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone32 : Span pos total 162678755 209908071 := by
   apply span_ok mat32 pos total 162678755 209908071 5744 1700
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v32_0.property (by decide) hi hp
-    · exact lane_ok v32_1.property (by decide) hi hp
-    · exact lane_ok v32_2.property (by decide) hi hp
-    · exact lane_ok v32_3.property (by decide) hi hp
-    · exact lane_ok v32_4.property (by decide) hi hp
-    · exact lane_ok v32_5.property (by decide) hi hp
-    · exact lane_ok v32_6.property (by decide) hi hp
-    · exact lane_ok v32_7.property (by decide) hi hp
+    · exact lane_ok v32_0.property hi hp
+    · exact lane_ok v32_1.property hi hp
+    · exact lane_ok v32_2.property hi hp
+    · exact lane_ok v32_3.property hi hp
+    · exact lane_ok v32_4.property hi hp
+    · exact lane_ok v32_5.property hi hp
+    · exact lane_ok v32_6.property hi hp
+    · exact lane_ok v32_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v31_0 : {m : ℕ // m = lane 126076035 162678755 0 1 0 11229 13529 4510 126107285 20331081 20299831 15447469} :=
   ⟨eval% strip (X 1 11229 13529 16 126107285 * Y 0 0 4510 16 20331081) 20299831 36602720, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v31_1 : {m : ℕ // m = lane 126076035 162678755 1 2 1 11228 13528 4509 126079212 20324318 20321141 15447673} :=
   ⟨eval% strip (X 2 11228 13528 16 126079212 * Y 1 0 4509 16 20324318) 20321141 36602720, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v31_2 : {m : ℕ // m = lane 126076035 162678755 2 3 2 11228 13528 4509 126084826 20326572 20317781 15445648} :=
   ⟨eval% strip (X 3 11228 13528 16 126084826 * Y 2 0 4509 16 20326572) 20317781 36602720, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v31_3 : {m : ℕ // m = lane 126076035 162678755 3 0 3 11229 13529 4510 126090441 20333335 20318930 15449936} :=
   ⟨eval% strip (X 0 11229 13529 16 126090441 * Y 3 0 4510 16 20333335) 20318930 36602720, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v31_4 : {m : ℕ // m = lane 126076035 162678755 4 3 0 11228 13528 4510 126084826 20331081 20322290 15446550} :=
   ⟨eval% strip (X 3 11228 13528 16 126084826 * Y 0 0 4510 16 20331081) 20322290 36602720, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v31_5 : {m : ℕ // m = lane 126076035 162678755 5 2 3 11228 13528 4510 126079212 20333335 20330159 15449476} :=
   ⟨eval% strip (X 2 11228 13528 16 126079212 * Y 3 0 4510 16 20333335) 20330159 36602720, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v31_6 : {m : ℕ // m = lane 126076035 162678755 6 1 2 11229 13529 4509 126107285 20326572 20295323 15446568} :=
   ⟨eval% strip (X 1 11229 13529 16 126107285 * Y 2 0 4509 16 20326572) 20295323 36602720, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v31_7 : {m : ℕ // m = lane 126076035 162678755 7 0 1 11229 13529 4509 126090441 20324318 20309913 15448133} :=
   ⟨eval% strip (X 0 11229 13529 16 126090441 * Y 1 0 4509 16 20324318) 20309913 36602720, by decide +kernel⟩
 noncomputable def mat31 : ℕ → ℕ
@@ -1827,47 +1720,38 @@ noncomputable def mat31 : ℕ → ℕ
   | 7 => v31_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone31 : Span pos total 126076035 162678755 := by
   apply span_ok mat31 pos total 126076035 162678755 4504 1240
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v31_0.property (by decide) hi hp
-    · exact lane_ok v31_1.property (by decide) hi hp
-    · exact lane_ok v31_2.property (by decide) hi hp
-    · exact lane_ok v31_3.property (by decide) hi hp
-    · exact lane_ok v31_4.property (by decide) hi hp
-    · exact lane_ok v31_5.property (by decide) hi hp
-    · exact lane_ok v31_6.property (by decide) hi hp
-    · exact lane_ok v31_7.property (by decide) hi hp
+    · exact lane_ok v31_0.property hi hp
+    · exact lane_ok v31_1.property hi hp
+    · exact lane_ok v31_2.property hi hp
+    · exact lane_ok v31_3.property hi hp
+    · exact lane_ok v31_4.property hi hp
+    · exact lane_ok v31_5.property hi hp
+    · exact lane_ok v31_6.property hi hp
+    · exact lane_ok v31_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v30_0 : {m : ℕ // m = lane 97708927 126076035 0 1 0 9885 11909 3970 97728053 15752961 15733835 11966266} :=
   ⟨eval% strip (X 1 9885 11909 16 97728053 * Y 0 0 3970 16 15752961) 15733835 28367108, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v30_1 : {m : ℕ // m = lane 97708927 126076035 1 2 1 9885 11909 3970 97723110 15758915 15744732 11969636} :=
   ⟨eval% strip (X 2 9885 11909 16 97723110 * Y 1 0 3970 16 15758915) 15744732 28367108, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v30_2 : {m : ℕ // m = lane 97708927 126076035 2 3 2 9885 11910 3970 97718167 15756930 15747690 11973800} :=
   ⟨eval% strip (X 3 9885 11910 16 97718167 * Y 2 0 3970 16 15756930) 15747690 28367108, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v30_3 : {m : ℕ // m = lane 97708927 126076035 3 0 3 9885 11910 3970 97713225 15754945 15750648 11973201} :=
   ⟨eval% strip (X 0 9885 11910 16 97713225 * Y 3 0 3970 16 15754945) 15750648 28367108, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v30_4 : {m : ℕ // m = lane 97708927 126076035 4 3 0 9885 11910 3970 97718167 15752961 15743721 11973006} :=
   ⟨eval% strip (X 3 9885 11910 16 97718167 * Y 0 0 3970 16 15752961) 15743721 28367108, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v30_5 : {m : ℕ // m = lane 97708927 126076035 5 2 3 9885 11909 3970 97723110 15754945 15740763 11968842} :=
   ⟨eval% strip (X 2 9885 11909 16 97723110 * Y 3 0 3970 16 15754945) 15740763 28367108, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v30_6 : {m : ℕ // m = lane 97708927 126076035 6 1 2 9885 11909 3970 97728053 15756930 15737805 11967060} :=
   ⟨eval% strip (X 1 9885 11909 16 97728053 * Y 2 0 3970 16 15756930) 15737805 28367108, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v30_7 : {m : ℕ // m = lane 97708927 126076035 7 0 1 9885 11910 3970 97713225 15758915 15754618 11973995} :=
   ⟨eval% strip (X 0 9885 11910 16 97713225 * Y 1 0 3970 16 15758915) 15754618 28367108, by decide +kernel⟩
 noncomputable def mat30 : ℕ → ℕ
@@ -1881,47 +1765,38 @@ noncomputable def mat30 : ℕ → ℕ
   | 7 => v30_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone30 : Span pos total 97708927 126076035 := by
   apply span_ok mat30 pos total 97708927 126076035 3480 1024
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v30_0.property (by decide) hi hp
-    · exact lane_ok v30_1.property (by decide) hi hp
-    · exact lane_ok v30_2.property (by decide) hi hp
-    · exact lane_ok v30_3.property (by decide) hi hp
-    · exact lane_ok v30_4.property (by decide) hi hp
-    · exact lane_ok v30_5.property (by decide) hi hp
-    · exact lane_ok v30_6.property (by decide) hi hp
-    · exact lane_ok v30_7.property (by decide) hi hp
+    · exact lane_ok v30_0.property hi hp
+    · exact lane_ok v30_1.property hi hp
+    · exact lane_ok v30_2.property hi hp
+    · exact lane_ok v30_3.property hi hp
+    · exact lane_ok v30_4.property hi hp
+    · exact lane_ok v30_5.property hi hp
+    · exact lane_ok v30_6.property hi hp
+    · exact lane_ok v30_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v29_0 : {m : ℕ // m = lane 75724418 97708927 0 1 0 8702 10485 3495 75729155 12208036 12203299 9279676} :=
   ⟨eval% strip (X 1 8702 10485 16 75729155 * Y 0 0 3495 16 12208036) 12203299 21984509, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v29_1 : {m : ℕ // m = lane 75724418 97708927 1 2 1 8702 10484 3495 75733506 12209783 12200695 9276010} :=
   ⟨eval% strip (X 2 8702 10484 16 75733506 * Y 1 0 3495 16 12209783) 12200695 21984509, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v29_2 : {m : ℕ // m = lane 75724418 97708927 2 3 2 8702 10484 3495 75737857 12211530 12198091 9274441} :=
   ⟨eval% strip (X 3 8702 10484 16 75737857 * Y 2 0 3495 16 12211530) 12198091 21984509, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v29_3 : {m : ℕ // m = lane 75724418 97708927 3 0 3 8702 10485 3495 75724804 12213277 12212892 9280546} :=
   ⟨eval% strip (X 0 8702 10485 16 75724804 * Y 3 0 3495 16 12213277) 12212892 21984509, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v29_4 : {m : ℕ // m = lane 75724418 97708927 4 3 0 8702 10484 3495 75737857 12208036 12194597 9273742} :=
   ⟨eval% strip (X 3 8702 10484 16 75737857 * Y 0 0 3495 16 12208036) 12194597 21984509, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v29_5 : {m : ℕ // m = lane 75724418 97708927 5 2 3 8702 10484 3495 75733506 12213277 12204190 9276709} :=
   ⟨eval% strip (X 2 8702 10484 16 75733506 * Y 3 0 3495 16 12213277) 12204190 21984509, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v29_6 : {m : ℕ // m = lane 75724418 97708927 6 1 2 8702 10485 3495 75729155 12211530 12206794 9280375} :=
   ⟨eval% strip (X 1 8702 10485 16 75729155 * Y 2 0 3495 16 12211530) 12206794 21984509, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v29_7 : {m : ℕ // m = lane 75724418 97708927 7 0 1 8702 10485 3495 75724804 12209783 12209398 9279848} :=
   ⟨eval% strip (X 0 8702 10485 16 75724804 * Y 1 0 3495 16 12209783) 12209398 21984509, by decide +kernel⟩
 noncomputable def mat29 : ℕ → ℕ
@@ -1935,47 +1810,38 @@ noncomputable def mat29 : ℕ → ℕ
   | 7 => v29_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone29 : Span pos total 75724418 97708927 := by
   apply span_ok mat29 pos total 75724418 97708927 2741 739
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v29_0.property (by decide) hi hp
-    · exact lane_ok v29_1.property (by decide) hi hp
-    · exact lane_ok v29_2.property (by decide) hi hp
-    · exact lane_ok v29_3.property (by decide) hi hp
-    · exact lane_ok v29_4.property (by decide) hi hp
-    · exact lane_ok v29_5.property (by decide) hi hp
-    · exact lane_ok v29_6.property (by decide) hi hp
-    · exact lane_ok v29_7.property (by decide) hi hp
+    · exact lane_ok v29_0.property hi hp
+    · exact lane_ok v29_1.property hi hp
+    · exact lane_ok v29_2.property hi hp
+    · exact lane_ok v29_3.property hi hp
+    · exact lane_ok v29_4.property hi hp
+    · exact lane_ok v29_5.property hi hp
+    · exact lane_ok v29_6.property hi hp
+    · exact lane_ok v29_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v28_0 : {m : ℕ // m = lane 58686423 75724418 0 1 0 7661 9230 3077 58702413 9461776 9445786 7189530} :=
   ⟨eval% strip (X 1 7661 9230 16 58702413 * Y 0 0 3077 16 9461776) 9445786 17037995, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v28_1 : {m : ℕ // m = lane 58686423 75724418 1 2 1 7661 9230 3077 58698582 9463314 9451155 7189681} :=
   ⟨eval% strip (X 2 7661 9230 16 58698582 * Y 1 0 3077 16 9463314) 9451155 17037995, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v28_2 : {m : ℕ // m = lane 58686423 75724418 2 3 2 7660 9230 3077 58687090 9464852 9464185 7191364} :=
   ⟨eval% strip (X 3 7660 9230 16 58687090 * Y 2 0 3077 16 9464852) 9464185 17037995, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v28_3 : {m : ℕ // m = lane 58686423 75724418 3 0 3 7661 9230 3076 58690921 9457162 9452665 7188137} :=
   ⟨eval% strip (X 0 7661 9230 16 58690921 * Y 3 0 3076 16 9457162) 9452665 17037995, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v28_4 : {m : ℕ // m = lane 58686423 75724418 4 3 0 7660 9230 3077 58687090 9461776 9461109 7190749} :=
   ⟨eval% strip (X 3 7660 9230 16 58687090 * Y 0 0 3077 16 9461776) 9461109 17037995, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v28_5 : {m : ℕ // m = lane 58686423 75724418 5 2 3 7661 9230 3076 58698582 9457162 9445004 7188451} :=
   ⟨eval% strip (X 2 7661 9230 16 58698582 * Y 3 0 3076 16 9457162) 9445004 17037995, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v28_6 : {m : ℕ // m = lane 58686423 75724418 6 1 2 7661 9230 3077 58702413 9464852 9448863 7190145} :=
   ⟨eval% strip (X 1 7661 9230 16 58702413 * Y 2 0 3077 16 9464852) 9448863 17037995, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v28_7 : {m : ℕ // m = lane 58686423 75724418 7 0 1 7661 9230 3077 58690921 9463314 9458817 7189367} :=
   ⟨eval% strip (X 0 7661 9230 16 58690921 * Y 1 0 3077 16 9463314) 9458817 17037995, by decide +kernel⟩
 noncomputable def mat28 : ℕ → ℕ
@@ -1989,47 +1855,38 @@ noncomputable def mat28 : ℕ → ℕ
   | 7 => v28_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone28 : Span pos total 58686423 75724418 := by
   apply span_ok mat28 pos total 58686423 75724418 2185 556
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v28_0.property (by decide) hi hp
-    · exact lane_ok v28_1.property (by decide) hi hp
-    · exact lane_ok v28_2.property (by decide) hi hp
-    · exact lane_ok v28_3.property (by decide) hi hp
-    · exact lane_ok v28_4.property (by decide) hi hp
-    · exact lane_ok v28_5.property (by decide) hi hp
-    · exact lane_ok v28_6.property (by decide) hi hp
-    · exact lane_ok v28_7.property (by decide) hi hp
+    · exact lane_ok v28_0.property hi hp
+    · exact lane_ok v28_1.property hi hp
+    · exact lane_ok v28_2.property hi hp
+    · exact lane_ok v28_3.property hi hp
+    · exact lane_ok v28_4.property hi hp
+    · exact lane_ok v28_5.property hi hp
+    · exact lane_ok v28_6.property hi hp
+    · exact lane_ok v28_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v27_0 : {m : ℕ // m = lane 45481977 58686423 0 1 0 6744 8125 2709 45484908 7333264 7330333 5570359} :=
   ⟨eval% strip (X 1 6744 8125 16 45484908 * Y 0 0 2709 16 7333264) 7330333 13204446, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v27_1 : {m : ℕ // m = lane 45481977 58686423 1 2 1 6744 8125 2709 45488280 7334618 7328315 5570768} :=
   ⟨eval% strip (X 2 6744 8125 16 45488280 * Y 1 0 2709 16 7334618) 7328315 13204446, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v27_2 : {m : ℕ // m = lane 45481977 58686423 2 3 2 6744 8126 2708 45491652 7330556 7320881 5571719} :=
   ⟨eval% strip (X 3 6744 8126 16 45491652 * Y 2 0 2708 16 7330556) 7320881 13204446, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v27_3 : {m : ℕ // m = lane 45481977 58686423 3 0 3 6745 8126 2708 45495025 7329202 7316155 5569961} :=
   ⟨eval% strip (X 0 6745 8126 16 45495025 * Y 3 0 2708 16 7329202) 7316155 13204446, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v27_4 : {m : ℕ // m = lane 45481977 58686423 4 3 0 6744 8126 2709 45491652 7333264 7323589 5572260} :=
   ⟨eval% strip (X 3 6744 8126 16 45491652 * Y 0 0 2709 16 7333264) 7323589 13204446, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v27_5 : {m : ℕ // m = lane 45481977 58686423 5 2 3 6744 8125 2708 45488280 7329202 7322900 5569685} :=
   ⟨eval% strip (X 2 6744 8125 16 45488280 * Y 3 0 2708 16 7329202) 7322900 13204446, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v27_6 : {m : ℕ // m = lane 45481977 58686423 6 1 2 6744 8125 2708 45484908 7330556 7327626 5569818} :=
   ⟨eval% strip (X 1 6744 8125 16 45484908 * Y 2 0 2708 16 7330556) 7327626 13204446, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v27_7 : {m : ℕ // m = lane 45481977 58686423 7 0 1 6745 8126 2709 45495025 7334618 7321571 5571044} :=
   ⟨eval% strip (X 0 6745 8126 16 45495025 * Y 1 0 2709 16 7334618) 7321571 13204446, by decide +kernel⟩
 noncomputable def mat27 : ℕ → ℕ
@@ -2043,47 +1900,38 @@ noncomputable def mat27 : ℕ → ℕ
   | 7 => v27_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone27 : Span pos total 45481977 58686423 := by
   apply span_ok mat27 pos total 45481977 58686423 1710 475
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v27_0.property (by decide) hi hp
-    · exact lane_ok v27_1.property (by decide) hi hp
-    · exact lane_ok v27_2.property (by decide) hi hp
-    · exact lane_ok v27_3.property (by decide) hi hp
-    · exact lane_ok v27_4.property (by decide) hi hp
-    · exact lane_ok v27_5.property (by decide) hi hp
-    · exact lane_ok v27_6.property (by decide) hi hp
-    · exact lane_ok v27_7.property (by decide) hi hp
+    · exact lane_ok v27_0.property hi hp
+    · exact lane_ok v27_1.property hi hp
+    · exact lane_ok v27_2.property hi hp
+    · exact lane_ok v27_3.property hi hp
+    · exact lane_ok v27_4.property hi hp
+    · exact lane_ok v27_5.property hi hp
+    · exact lane_ok v27_6.property hi hp
+    · exact lane_ok v27_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v26_0 : {m : ℕ // m = lane 35248532 45481977 0 1 0 5937 7153 2385 35256875 5683456 5675113 4316253} :=
   ⟨eval% strip (X 1 5937 7153 16 35256875 * Y 0 0 2385 16 5683456) 5675113 10233445, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v26_1 : {m : ℕ // m = lane 35248532 45481977 1 2 1 5937 7153 2385 35253906 5684648 5679274 4317800} :=
   ⟨eval% strip (X 2 5937 7153 16 35253906 * Y 1 0 2385 16 5684648) 5679274 10233445, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v26_2 : {m : ℕ // m = lane 35248532 45481977 2 3 2 5937 7153 2384 35250937 5681072 5678667 4318394} :=
   ⟨eval% strip (X 3 5937 7153 16 35250937 * Y 2 0 2384 16 5681072) 5678667 10233445, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v26_3 : {m : ℕ // m = lane 35248532 45481977 3 0 3 5938 7154 2384 35259844 5679880 5668569 4317090} :=
   ⟨eval% strip (X 0 5938 7154 16 35259844 * Y 3 0 2384 16 5679880) 5668569 10233445, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v26_4 : {m : ℕ // m = lane 35248532 45481977 4 3 0 5937 7153 2385 35250937 5683456 5681051 4318871} :=
   ⟨eval% strip (X 3 5937 7153 16 35250937 * Y 0 0 2385 16 5683456) 5681051 10233445, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v26_5 : {m : ℕ // m = lane 35248532 45481977 5 2 3 5937 7153 2384 35253906 5679880 5674507 4316847} :=
   ⟨eval% strip (X 2 5937 7153 16 35253906 * Y 3 0 2384 16 5679880) 5674507 10233445, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v26_6 : {m : ℕ // m = lane 35248532 45481977 6 1 2 5937 7153 2384 35256875 5681072 5672730 4315776} :=
   ⟨eval% strip (X 1 5937 7153 16 35256875 * Y 2 0 2384 16 5681072) 5672730 10233445, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v26_7 : {m : ℕ // m = lane 35248532 45481977 7 0 1 5938 7154 2385 35259844 5684648 5673337 4318043} :=
   ⟨eval% strip (X 0 5938 7154 16 35259844 * Y 1 0 2385 16 5684648) 5673337 10233445, by decide +kernel⟩
 noncomputable def mat26 : ℕ → ℕ
@@ -2097,47 +1945,38 @@ noncomputable def mat26 : ℕ → ℕ
   | 7 => v26_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone26 : Span pos total 35248532 45481977 := by
   apply span_ok mat26 pos total 35248532 45481977 1379 331
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v26_0.property (by decide) hi hp
-    · exact lane_ok v26_1.property (by decide) hi hp
-    · exact lane_ok v26_2.property (by decide) hi hp
-    · exact lane_ok v26_3.property (by decide) hi hp
-    · exact lane_ok v26_4.property (by decide) hi hp
-    · exact lane_ok v26_5.property (by decide) hi hp
-    · exact lane_ok v26_6.property (by decide) hi hp
-    · exact lane_ok v26_7.property (by decide) hi hp
+    · exact lane_ok v26_0.property hi hp
+    · exact lane_ok v26_1.property hi hp
+    · exact lane_ok v26_2.property hi hp
+    · exact lane_ok v26_3.property hi hp
+    · exact lane_ok v26_4.property hi hp
+    · exact lane_ok v26_5.property hi hp
+    · exact lane_ok v26_6.property hi hp
+    · exact lane_ok v26_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v25_0 : {m : ℕ // m = lane 27317612 35248532 0 1 0 5227 6297 2100 27329370 4405801 4394043 3343840} :=
   ⟨eval% strip (X 1 5227 6297 16 27329370 * Y 0 0 2100 16 4405801) 4394043 7930920, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v25_1 : {m : ℕ // m = lane 27317612 35248532 1 2 1 5227 6297 2099 27326756 4402653 4393509 3344362} :=
   ⟨eval% strip (X 2 5227 6297 16 27326756 * Y 1 0 2099 16 4402653) 4393509 7930920, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v25_2 : {m : ℕ // m = lane 27317612 35248532 2 3 2 5226 6297 2099 27318915 4403702 4402399 3346770} :=
   ⟨eval% strip (X 3 5226 6297 16 27318915 * Y 2 0 2099 16 4403702) 4402399 7930920, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v25_3 : {m : ℕ // m = lane 27317612 35248532 3 0 3 5227 6298 2099 27321529 4404751 4400835 3347087} :=
   ⟨eval% strip (X 0 5227 6298 16 27321529 * Y 3 0 2099 16 4404751) 4400835 7930920, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v25_4 : {m : ℕ // m = lane 27317612 35248532 4 3 0 5226 6297 2100 27318915 4405801 4404498 3347190} :=
   ⟨eval% strip (X 3 5226 6297 16 27318915 * Y 0 0 2100 16 4405801) 4404498 7930920, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v25_5 : {m : ℕ // m = lane 27317612 35248532 5 2 3 5227 6297 2099 27326756 4404751 4395608 3344782} :=
   ⟨eval% strip (X 2 5227 6297 16 27326756 * Y 3 0 2099 16 4404751) 4395608 7930920, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v25_6 : {m : ℕ // m = lane 27317612 35248532 6 1 2 5227 6297 2099 27329370 4403702 4391945 3343420} :=
   ⟨eval% strip (X 1 5227 6297 16 27329370 * Y 2 0 2099 16 4403702) 4391945 7930920, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v25_7 : {m : ℕ // m = lane 27317612 35248532 7 0 1 5227 6298 2099 27321529 4402653 4398737 3346667} :=
   ⟨eval% strip (X 0 5227 6298 16 27321529 * Y 1 0 2099 16 4402653) 4398737 7930920, by decide +kernel⟩
 noncomputable def mat25 : ℕ → ℕ
@@ -2151,47 +1990,38 @@ noncomputable def mat25 : ℕ → ℕ
   | 7 => v25_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone25 : Span pos total 27317612 35248532 := by
   apply span_ok mat25 pos total 27317612 35248532 1077 302
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v25_0.property (by decide) hi hp
-    · exact lane_ok v25_1.property (by decide) hi hp
-    · exact lane_ok v25_2.property (by decide) hi hp
-    · exact lane_ok v25_3.property (by decide) hi hp
-    · exact lane_ok v25_4.property (by decide) hi hp
-    · exact lane_ok v25_5.property (by decide) hi hp
-    · exact lane_ok v25_6.property (by decide) hi hp
-    · exact lane_ok v25_7.property (by decide) hi hp
+    · exact lane_ok v25_0.property hi hp
+    · exact lane_ok v25_1.property hi hp
+    · exact lane_ok v25_2.property hi hp
+    · exact lane_ok v25_3.property hi hp
+    · exact lane_ok v25_4.property hi hp
+    · exact lane_ok v25_5.property hi hp
+    · exact lane_ok v25_6.property hi hp
+    · exact lane_ok v25_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v24_0 : {m : ℕ // m = lane 21171149 27317612 0 1 0 4601 5543 1848 21176103 3411409 3406455 2590369} :=
   ⟨eval% strip (X 1 4601 5543 16 21176103 * Y 0 0 1848 16 3411409) 3406455 6146463, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v24_1 : {m : ℕ // m = lane 21171149 27317612 1 2 1 4601 5544 1848 21173802 3414180 3411527 2594155} :=
   ⟨eval% strip (X 2 4601 5544 16 21173802 * Y 1 0 1848 16 3414180) 3411527 6146463, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v24_2 : {m : ℕ // m = lane 21171149 27317612 2 3 2 4601 5544 1848 21171501 3413256 3412904 2593876} :=
   ⟨eval% strip (X 3 4601 5544 16 21171501 * Y 2 0 1848 16 3413256) 3412904 6146463, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v24_3 : {m : ℕ // m = lane 21171149 27317612 3 0 3 4602 5544 1848 21178404 3412332 3405078 2591756} :=
   ⟨eval% strip (X 0 4602 5544 16 21178404 * Y 3 0 1848 16 3412332) 3405078 6146463, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v24_4 : {m : ℕ // m = lane 21171149 27317612 4 3 0 4601 5544 1848 21171501 3411409 3411057 2593506} :=
   ⟨eval% strip (X 3 4601 5544 16 21171501 * Y 0 0 1848 16 3411409) 3411057 6146463, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v24_5 : {m : ℕ // m = lane 21171149 27317612 5 2 3 4601 5544 1848 21173802 3412332 3409680 2593785} :=
   ⟨eval% strip (X 2 4601 5544 16 21173802 * Y 3 0 1848 16 3412332) 3409680 6146463, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v24_6 : {m : ℕ // m = lane 21171149 27317612 6 1 2 4601 5543 1848 21176103 3413256 3408303 2590738} :=
   ⟨eval% strip (X 1 4601 5543 16 21176103 * Y 2 0 1848 16 3413256) 3408303 6146463, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v24_7 : {m : ℕ // m = lane 21171149 27317612 7 0 1 4602 5544 1848 21178404 3414180 3406926 2592126} :=
   ⟨eval% strip (X 0 4602 5544 16 21178404 * Y 1 0 1848 16 3414180) 3406926 6146463, by decide +kernel⟩
 noncomputable def mat24 : ℕ → ℕ
@@ -2205,47 +2035,38 @@ noncomputable def mat24 : ℕ → ℕ
   | 7 => v24_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone24 : Span pos total 21171149 27317612 := by
   apply span_ok mat24 pos total 21171149 27317612 849 228
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v24_0.property (by decide) hi hp
-    · exact lane_ok v24_1.property (by decide) hi hp
-    · exact lane_ok v24_2.property (by decide) hi hp
-    · exact lane_ok v24_3.property (by decide) hi hp
-    · exact lane_ok v24_4.property (by decide) hi hp
-    · exact lane_ok v24_5.property (by decide) hi hp
-    · exact lane_ok v24_6.property (by decide) hi hp
-    · exact lane_ok v24_7.property (by decide) hi hp
+    · exact lane_ok v24_0.property hi hp
+    · exact lane_ok v24_1.property hi hp
+    · exact lane_ok v24_2.property hi hp
+    · exact lane_ok v24_3.property hi hp
+    · exact lane_ok v24_4.property hi hp
+    · exact lane_ok v24_5.property hi hp
+    · exact lane_ok v24_6.property hi hp
+    · exact lane_ok v24_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v23_0 : {m : ℕ // m = lane 16407640 21171149 0 1 0 4051 4881 1627 16416678 2643876 2634838 2008808} :=
   ⟨eval% strip (X 1 4051 4881 16 16416678 * Y 0 0 1627 16 2643876) 2634838 4763509, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v23_1 : {m : ℕ // m = lane 16407640 21171149 1 2 1 4051 4880 1627 16414652 2644689 2637677 2007912} :=
   ⟨eval% strip (X 2 4051 4880 16 16414652 * Y 1 0 1627 16 2644689) 2637677 4763509, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v23_2 : {m : ℕ // m = lane 16407640 21171149 2 3 2 4050 4880 1627 16408575 2645502 2644567 2008802} :=
   ⟨eval% strip (X 3 4050 4880 16 16408575 * Y 2 0 1627 16 2645502) 2644567 4763509, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v23_3 : {m : ℕ // m = lane 16407640 21171149 3 0 3 4051 4881 1627 16410601 2646315 2643355 2010023} :=
   ⟨eval% strip (X 0 4051 4881 16 16410601 * Y 3 0 1627 16 2646315) 2643355 4763509, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v23_4 : {m : ℕ // m = lane 16407640 21171149 4 3 0 4050 4880 1627 16408575 2643876 2642941 2008477} :=
   ⟨eval% strip (X 3 4050 4880 16 16408575 * Y 0 0 1627 16 2643876) 2642941 4763509, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v23_5 : {m : ℕ // m = lane 16407640 21171149 5 2 3 4051 4880 1627 16414652 2646315 2639304 2008237} :=
   ⟨eval% strip (X 2 4051 4880 16 16414652 * Y 3 0 1627 16 2646315) 2639304 4763509, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v23_6 : {m : ℕ // m = lane 16407640 21171149 6 1 2 4051 4881 1627 16416678 2645502 2636465 2009133} :=
   ⟨eval% strip (X 1 4051 4881 16 16416678 * Y 2 0 1627 16 2645502) 2636465 4763509, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v23_7 : {m : ℕ // m = lane 16407640 21171149 7 0 1 4051 4881 1627 16410601 2644689 2641729 2009698} :=
   ⟨eval% strip (X 0 4051 4881 16 16410601 * Y 1 0 1627 16 2644689) 2641729 4763509, by decide +kernel⟩
 noncomputable def mat23 : ℕ → ℕ
@@ -2259,47 +2080,38 @@ noncomputable def mat23 : ℕ → ℕ
   | 7 => v23_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone23 : Span pos total 16407640 21171149 := by
   apply span_ok mat23 pos total 16407640 21171149 688 161
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v23_0.property (by decide) hi hp
-    · exact lane_ok v23_1.property (by decide) hi hp
-    · exact lane_ok v23_2.property (by decide) hi hp
-    · exact lane_ok v23_3.property (by decide) hi hp
-    · exact lane_ok v23_4.property (by decide) hi hp
-    · exact lane_ok v23_5.property (by decide) hi hp
-    · exact lane_ok v23_6.property (by decide) hi hp
-    · exact lane_ok v23_7.property (by decide) hi hp
+    · exact lane_ok v23_0.property hi hp
+    · exact lane_ok v23_1.property hi hp
+    · exact lane_ok v23_2.property hi hp
+    · exact lane_ok v23_3.property hi hp
+    · exact lane_ok v23_4.property hi hp
+    · exact lane_ok v23_5.property hi hp
+    · exact lane_ok v23_6.property hi hp
+    · exact lane_ok v23_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v22_0 : {m : ℕ // m = lane 12715921 16407640 0 1 0 3566 4297 1433 12718139 2050624 2048406 1558050} :=
   ⟨eval% strip (X 1 3566 4297 16 12718139 * Y 0 0 1433 16 2050624) 2048406 3691719, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v22_1 : {m : ℕ // m = lane 12715921 16407640 1 2 1 3566 4296 1432 12719922 2049908 2045907 1556262} :=
   ⟨eval% strip (X 2 3566 4296 16 12719922 * Y 1 0 1432 16 2049908) 2045907 3691719, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v22_2 : {m : ℕ // m = lane 12715921 16407640 2 3 2 3566 4296 1432 12721705 2049192 2043408 1555332} :=
   ⟨eval% strip (X 3 3566 4296 16 12721705 * Y 2 0 1432 16 2049192) 2043408 3691719, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v22_3 : {m : ℕ // m = lane 12715921 16407640 3 0 3 3566 4297 1432 12716356 2048476 2048042 1557548} :=
   ⟨eval% strip (X 0 3566 4297 16 12716356 * Y 3 0 1432 16 2048476) 2048042 3691719, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v22_4 : {m : ℕ // m = lane 12715921 16407640 4 3 0 3566 4296 1433 12721705 2050624 2044840 1555619} :=
   ⟨eval% strip (X 3 3566 4296 16 12721705 * Y 0 0 1433 16 2050624) 2044840 3691719, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v22_5 : {m : ℕ // m = lane 12715921 16407640 5 2 3 3566 4296 1432 12719922 2048476 2044476 1555975} :=
   ⟨eval% strip (X 2 3566 4296 16 12719922 * Y 3 0 1432 16 2048476) 2044476 3691719, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v22_6 : {m : ℕ // m = lane 12715921 16407640 6 1 2 3566 4297 1432 12718139 2049192 2046975 1557764} :=
   ⟨eval% strip (X 1 3566 4297 16 12718139 * Y 2 0 1432 16 2049192) 2046975 3691719, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v22_7 : {m : ℕ // m = lane 12715921 16407640 7 0 1 3566 4297 1432 12716356 2049908 2049474 1557834} :=
   ⟨eval% strip (X 0 3566 4297 16 12716356 * Y 1 0 1432 16 2049908) 2049474 3691719, by decide +kernel⟩
 noncomputable def mat22 : ℕ → ℕ
@@ -2313,47 +2125,38 @@ noncomputable def mat22 : ℕ → ℕ
   | 7 => v22_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone22 : Span pos total 12715921 16407640 := by
   apply span_ok mat22 pos total 12715921 16407640 527 161
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v22_0.property (by decide) hi hp
-    · exact lane_ok v22_1.property (by decide) hi hp
-    · exact lane_ok v22_2.property (by decide) hi hp
-    · exact lane_ok v22_3.property (by decide) hi hp
-    · exact lane_ok v22_4.property (by decide) hi hp
-    · exact lane_ok v22_5.property (by decide) hi hp
-    · exact lane_ok v22_6.property (by decide) hi hp
-    · exact lane_ok v22_7.property (by decide) hi hp
+    · exact lane_ok v22_0.property hi hp
+    · exact lane_ok v22_1.property hi hp
+    · exact lane_ok v22_2.property hi hp
+    · exact lane_ok v22_3.property hi hp
+    · exact lane_ok v22_4.property hi hp
+    · exact lane_ok v22_5.property hi hp
+    · exact lane_ok v22_6.property hi hp
+    · exact lane_ok v22_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v21_0 : {m : ℕ // m = lane 9854838 12715921 0 1 0 3139 3782 1261 9858030 1587600 1584408 1206241} :=
   ⟨eval% strip (X 1 3139 3782 16 9858030 * Y 0 0 1261 16 1587600) 1584408 2861083, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v21_1 : {m : ℕ // m = lane 9854838 12715921 1 2 1 3139 3782 1261 9856460 1588230 1586608 1206303} :=
   ⟨eval% strip (X 2 3139 3782 16 9856460 * Y 1 0 1261 16 1588230) 1586608 2861083, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v21_2 : {m : ℕ // m = lane 9854838 12715921 2 3 2 3139 3782 1261 9854890 1588860 1588808 1206365} :=
   ⟨eval% strip (X 3 3139 3782 16 9854890 * Y 2 0 1261 16 1588860) 1588808 2861083, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v21_3 : {m : ℕ // m = lane 9854838 12715921 3 0 3 3140 3783 1260 9859600 1585710 1580949 1205927} :=
   ⟨eval% strip (X 0 3140 3783 16 9859600 * Y 3 0 1260 16 1585710) 1580949 2861083, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v21_4 : {m : ℕ // m = lane 9854838 12715921 4 3 0 3139 3782 1261 9854890 1587600 1587548 1206113} :=
   ⟨eval% strip (X 3 3139 3782 16 9854890 * Y 0 0 1261 16 1587600) 1587548 2861083, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v21_5 : {m : ℕ // m = lane 9854838 12715921 5 2 3 3139 3782 1260 9856460 1585710 1584089 1205799} :=
   ⟨eval% strip (X 2 3139 3782 16 9856460 * Y 3 0 1260 16 1585710) 1584089 2861083, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v21_6 : {m : ℕ // m = lane 9854838 12715921 6 1 2 3139 3782 1261 9858030 1588860 1585669 1206493} :=
   ⟨eval% strip (X 1 3139 3782 16 9858030 * Y 2 0 1261 16 1588860) 1585669 2861083, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v21_7 : {m : ℕ // m = lane 9854838 12715921 7 0 1 3140 3783 1261 9859600 1588230 1583469 1206431} :=
   ⟨eval% strip (X 0 3140 3783 16 9859600 * Y 1 0 1261 16 1588230) 1583469 2861083, by decide +kernel⟩
 noncomputable def mat21 : ℕ → ℕ
@@ -2367,47 +2170,38 @@ noncomputable def mat21 : ℕ → ℕ
   | 7 => v21_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone21 : Span pos total 9854838 12715921 := by
   apply span_ok mat21 pos total 9854838 12715921 417 110
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v21_0.property (by decide) hi hp
-    · exact lane_ok v21_1.property (by decide) hi hp
-    · exact lane_ok v21_2.property (by decide) hi hp
-    · exact lane_ok v21_3.property (by decide) hi hp
-    · exact lane_ok v21_4.property (by decide) hi hp
-    · exact lane_ok v21_5.property (by decide) hi hp
-    · exact lane_ok v21_6.property (by decide) hi hp
-    · exact lane_ok v21_7.property (by decide) hi hp
+    · exact lane_ok v21_0.property hi hp
+    · exact lane_ok v21_1.property hi hp
+    · exact lane_ok v21_2.property hi hp
+    · exact lane_ok v21_3.property hi hp
+    · exact lane_ok v21_4.property hi hp
+    · exact lane_ok v21_5.property hi hp
+    · exact lane_ok v21_6.property hi hp
+    · exact lane_ok v21_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v20_0 : {m : ℕ // m = lane 7637499 9854838 0 1 0 2763 3329 1110 7638314 1229881 1229066 933764} :=
   ⟨eval% strip (X 1 2763 3329 16 7638314 * Y 0 0 1110 16 1229881) 1229066 2217339, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v20_1 : {m : ℕ // m = lane 7637499 9854838 1 2 1 2764 3330 1110 7642460 1231545 1226584 934932} :=
   ⟨eval% strip (X 2 2764 3330 16 7642460 * Y 1 0 1110 16 1231545) 1226584 2217339, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v20_2 : {m : ℕ // m = lane 7637499 9854838 2 3 2 2764 3330 1110 7643842 1230990 1224647 934211} :=
   ⟨eval% strip (X 3 2764 3330 16 7643842 * Y 2 0 1110 16 1230990) 1224647 2217339, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v20_3 : {m : ℕ // m = lane 7637499 9854838 3 0 3 2764 3330 1110 7639696 1230435 1228239 934597} :=
   ⟨eval% strip (X 0 2764 3330 16 7639696 * Y 3 0 1110 16 1230435) 1228239 2217339, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v20_4 : {m : ℕ // m = lane 7637499 9854838 4 3 0 2764 3330 1110 7643842 1229881 1223538 933989} :=
   ⟨eval% strip (X 3 2764 3330 16 7643842 * Y 0 0 1110 16 1229881) 1223538 2217339, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v20_5 : {m : ℕ // m = lane 7637499 9854838 5 2 3 2764 3330 1110 7642460 1230435 1225475 934710} :=
   ⟨eval% strip (X 2 2764 3330 16 7642460 * Y 3 0 1110 16 1230435) 1225475 2217339, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v20_6 : {m : ℕ // m = lane 7637499 9854838 6 1 2 2763 3329 1110 7638314 1230990 1230176 933985} :=
   ⟨eval% strip (X 1 2763 3329 16 7638314 * Y 2 0 1110 16 1230990) 1230176 2217339, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v20_7 : {m : ℕ // m = lane 7637499 9854838 7 0 1 2764 3330 1110 7639696 1231545 1229349 934819} :=
   ⟨eval% strip (X 0 2764 3330 16 7639696 * Y 1 0 1110 16 1231545) 1229349 2217339, by decide +kernel⟩
 noncomputable def mat20 : ℕ → ℕ
@@ -2421,47 +2215,38 @@ noncomputable def mat20 : ℕ → ℕ
   | 7 => v20_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone20 : Span pos total 7637499 9854838 := by
   apply span_ok mat20 pos total 7637499 9854838 339 78
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v20_0.property (by decide) hi hp
-    · exact lane_ok v20_1.property (by decide) hi hp
-    · exact lane_ok v20_2.property (by decide) hi hp
-    · exact lane_ok v20_3.property (by decide) hi hp
-    · exact lane_ok v20_4.property (by decide) hi hp
-    · exact lane_ok v20_5.property (by decide) hi hp
-    · exact lane_ok v20_6.property (by decide) hi hp
-    · exact lane_ok v20_7.property (by decide) hi hp
+    · exact lane_ok v20_0.property hi hp
+    · exact lane_ok v20_1.property hi hp
+    · exact lane_ok v20_2.property hi hp
+    · exact lane_ok v20_3.property hi hp
+    · exact lane_ok v20_4.property hi hp
+    · exact lane_ok v20_5.property hi hp
+    · exact lane_ok v20_6.property hi hp
+    · exact lane_ok v20_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v19_0 : {m : ℕ // m = lane 5919061 7637499 0 1 0 2433 2931 978 5923139 954529 950451 723552} :=
   ⟨eval% strip (X 1 2433 2931 16 5923139 * Y 0 0 978 16 954529) 950451 1718438, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v19_1 : {m : ℕ // m = lane 5919061 7637499 1 2 1 2433 2931 977 5921922 953064 950203 723795} :=
   ⟨eval% strip (X 2 2433 2931 16 5921922 * Y 1 0 977 16 953064) 950203 1718438, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v19_2 : {m : ℕ // m = lane 5919061 7637499 2 3 2 2433 2931 977 5920705 953552 951908 724429} :=
   ⟨eval% strip (X 3 2433 2931 16 5920705 * Y 2 0 977 16 953552) 951908 1718438, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v19_3 : {m : ℕ // m = lane 5919061 7637499 3 0 3 2433 2932 977 5919489 954040 953613 725063} :=
   ⟨eval% strip (X 0 2433 2932 16 5919489 * Y 3 0 977 16 954040) 953613 1718438, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v19_4 : {m : ℕ // m = lane 5919061 7637499 4 3 0 2433 2931 978 5920705 954529 952885 724624} :=
   ⟨eval% strip (X 3 2433 2931 16 5920705 * Y 0 0 978 16 954529) 952885 1718438, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v19_5 : {m : ℕ // m = lane 5919061 7637499 5 2 3 2433 2931 977 5921922 954040 951180 723990} :=
   ⟨eval% strip (X 2 2433 2931 16 5921922 * Y 3 0 977 16 954040) 951180 1718438, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v19_6 : {m : ℕ // m = lane 5919061 7637499 6 1 2 2433 2931 977 5923139 953552 949475 723356} :=
   ⟨eval% strip (X 1 2433 2931 16 5923139 * Y 2 0 977 16 953552) 949475 1718438, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v19_7 : {m : ℕ // m = lane 5919061 7637499 7 0 1 2433 2932 977 5919489 953064 952637 724868} :=
   ⟨eval% strip (X 0 2433 2932 16 5919489 * Y 1 0 977 16 953064) 952637 1718438, by decide +kernel⟩
 noncomputable def mat19 : ℕ → ℕ
@@ -2475,47 +2260,38 @@ noncomputable def mat19 : ℕ → ℕ
   | 7 => v19_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone19 : Span pos total 5919061 7637499 := by
   apply span_ok mat19 pos total 5919061 7637499 264 75
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v19_0.property (by decide) hi hp
-    · exact lane_ok v19_1.property (by decide) hi hp
-    · exact lane_ok v19_2.property (by decide) hi hp
-    · exact lane_ok v19_3.property (by decide) hi hp
-    · exact lane_ok v19_4.property (by decide) hi hp
-    · exact lane_ok v19_5.property (by decide) hi hp
-    · exact lane_ok v19_6.property (by decide) hi hp
-    · exact lane_ok v19_7.property (by decide) hi hp
+    · exact lane_ok v19_0.property hi hp
+    · exact lane_ok v19_1.property hi hp
+    · exact lane_ok v19_2.property hi hp
+    · exact lane_ok v19_3.property hi hp
+    · exact lane_ok v19_4.property hi hp
+    · exact lane_ok v19_5.property hi hp
+    · exact lane_ok v19_6.property hi hp
+    · exact lane_ok v19_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v18_0 : {m : ℕ // m = lane 4587272 5919061 0 1 0 2142 2581 861 4589235 739600 737637 561612} :=
   ⟨eval% strip (X 1 2142 2581 16 4589235 * Y 0 0 861 16 739600) 737637 1331789, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v18_1 : {m : ℕ // m = lane 4587272 5919061 1 2 1 2142 2580 860 4590306 739170 736136 560537} :=
   ⟨eval% strip (X 2 2142 2580 16 4590306 * Y 1 0 860 16 739170) 736136 1331789, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v18_2 : {m : ℕ // m = lane 4587272 5919061 2 3 2 2142 2580 860 4591377 738740 734635 559979} :=
   ⟨eval% strip (X 3 2142 2580 16 4591377 * Y 2 0 860 16 738740) 734635 1331789, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v18_3 : {m : ℕ // m = lane 4587272 5919061 3 0 3 2142 2581 860 4588164 738310 737419 561310} :=
   ⟨eval% strip (X 0 2142 2581 16 4588164 * Y 3 0 860 16 738310) 737419 1331789, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v18_4 : {m : ℕ // m = lane 4587272 5919061 4 3 0 2142 2580 861 4591377 739600 735495 560151} :=
   ⟨eval% strip (X 3 2142 2580 16 4591377 * Y 0 0 861 16 739600) 735495 1331789, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v18_5 : {m : ℕ // m = lane 4587272 5919061 5 2 3 2142 2580 860 4590306 738310 735277 560365} :=
   ⟨eval% strip (X 2 2142 2580 16 4590306 * Y 3 0 860 16 738310) 735277 1331789, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v18_6 : {m : ℕ // m = lane 4587272 5919061 6 1 2 2142 2581 860 4589235 738740 736778 561440} :=
   ⟨eval% strip (X 1 2142 2581 16 4589235 * Y 2 0 860 16 738740) 736778 1331789, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v18_7 : {m : ℕ // m = lane 4587272 5919061 7 0 1 2142 2581 860 4588164 739170 738279 561482} :=
   ⟨eval% strip (X 0 2142 2581 16 4588164 * Y 1 0 860 16 739170) 738279 1331789, by decide +kernel⟩
 noncomputable def mat18 : ℕ → ℕ
@@ -2529,47 +2305,38 @@ noncomputable def mat18 : ℕ → ℕ
   | 7 => v18_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone18 : Span pos total 4587272 5919061 := by
   apply span_ok mat18 pos total 4587272 5919061 207 57
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v18_0.property (by decide) hi hp
-    · exact lane_ok v18_1.property (by decide) hi hp
-    · exact lane_ok v18_2.property (by decide) hi hp
-    · exact lane_ok v18_3.property (by decide) hi hp
-    · exact lane_ok v18_4.property (by decide) hi hp
-    · exact lane_ok v18_5.property (by decide) hi hp
-    · exact lane_ok v18_6.property (by decide) hi hp
-    · exact lane_ok v18_7.property (by decide) hi hp
+    · exact lane_ok v18_0.property hi hp
+    · exact lane_ok v18_1.property hi hp
+    · exact lane_ok v18_2.property hi hp
+    · exact lane_ok v18_3.property hi hp
+    · exact lane_ok v18_4.property hi hp
+    · exact lane_ok v18_5.property hi hp
+    · exact lane_ok v18_6.property hi hp
+    · exact lane_ok v18_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v17_0 : {m : ℕ // m = lane 3555135 4587272 0 1 0 1885 2271 758 3556053 573049 572131 434207} :=
   ⟨eval% strip (X 1 1885 2271 16 3556053 * Y 0 0 758 16 573049) 572131 1032137, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v17_1 : {m : ℕ // m = lane 3555135 4587272 1 2 1 1886 2272 757 3558882 571914 568167 434549} :=
   ⟨eval% strip (X 2 1886 2272 16 3558882 * Y 1 0 757 16 571914) 568167 1032137, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v17_2 : {m : ℕ // m = lane 3555135 4587272 2 3 2 1886 2272 757 3559825 572292 567602 434209} :=
   ⟨eval% strip (X 3 1886 2272 16 3559825 * Y 2 0 757 16 572292) 567602 1032137, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v17_3 : {m : ℕ // m = lane 3555135 4587272 3 0 3 1886 2272 757 3556996 572670 570810 434624} :=
   ⟨eval% strip (X 0 1886 2272 16 3556996 * Y 3 0 757 16 572670) 570810 1032137, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v17_4 : {m : ℕ // m = lane 3555135 4587272 4 3 0 1886 2272 758 3559825 573049 568359 434361} :=
   ⟨eval% strip (X 3 1886 2272 16 3559825 * Y 0 0 758 16 573049) 568359 1032137, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v17_5 : {m : ℕ // m = lane 3555135 4587272 5 2 3 1886 2272 757 3558882 572670 568924 434701} :=
   ⟨eval% strip (X 2 1886 2272 16 3558882 * Y 3 0 757 16 572670) 568924 1032137, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v17_6 : {m : ℕ // m = lane 3555135 4587272 6 1 2 1885 2271 757 3556053 572292 571375 434055} :=
   ⟨eval% strip (X 1 1885 2271 16 3556053 * Y 2 0 757 16 572292) 571375 1032137, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v17_7 : {m : ℕ // m = lane 3555135 4587272 7 0 1 1886 2272 757 3556996 571914 570054 434472} :=
   ⟨eval% strip (X 0 1886 2272 16 3556996 * Y 1 0 757 16 571914) 570054 1032137, by decide +kernel⟩
 noncomputable def mat17 : ℕ → ℕ
@@ -2583,47 +2350,38 @@ noncomputable def mat17 : ℕ → ℕ
   | 7 => v17_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone17 : Span pos total 3555135 4587272 := by
   apply span_ok mat17 pos total 3555135 4587272 171 36
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v17_0.property (by decide) hi hp
-    · exact lane_ok v17_1.property (by decide) hi hp
-    · exact lane_ok v17_2.property (by decide) hi hp
-    · exact lane_ok v17_3.property (by decide) hi hp
-    · exact lane_ok v17_4.property (by decide) hi hp
-    · exact lane_ok v17_5.property (by decide) hi hp
-    · exact lane_ok v17_6.property (by decide) hi hp
-    · exact lane_ok v17_7.property (by decide) hi hp
+    · exact lane_ok v17_0.property hi hp
+    · exact lane_ok v17_1.property hi hp
+    · exact lane_ok v17_2.property hi hp
+    · exact lane_ok v17_3.property hi hp
+    · exact lane_ok v17_4.property hi hp
+    · exact lane_ok v17_5.property hi hp
+    · exact lane_ok v17_6.property hi hp
+    · exact lane_ok v17_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v16_0 : {m : ℕ // m = lane 2755229 3555135 0 1 0 1660 2000 667 2756430 443556 442355 337226} :=
   ⟨eval% strip (X 1 1660 2000 16 2756430 * Y 0 0 667 16 443556) 442355 799906, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v16_1 : {m : ℕ // m = lane 2755229 3555135 1 2 1 1660 2000 667 2757260 443889 441858 336926} :=
   ⟨eval% strip (X 2 1660 2000 16 2757260 * Y 1 0 667 16 443889) 441858 799906, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v16_2 : {m : ℕ // m = lane 2755229 3555135 2 3 2 1660 2000 667 2758090 444222 441361 336627} :=
   ⟨eval% strip (X 3 1660 2000 16 2758090 * Y 2 0 667 16 444222) 441361 799906, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v16_3 : {m : ℕ // m = lane 2755229 3555135 3 0 3 1660 2000 666 2755600 442557 442187 336592} :=
   ⟨eval% strip (X 0 1660 2000 16 2755600 * Y 3 0 666 16 442557) 442187 799906, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v16_4 : {m : ℕ // m = lane 2755229 3555135 4 3 0 1660 2000 667 2758090 443556 440695 336494} :=
   ⟨eval% strip (X 3 1660 2000 16 2758090 * Y 0 0 667 16 443556) 440695 799906, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v16_5 : {m : ℕ // m = lane 2755229 3555135 5 2 3 1660 2000 666 2757260 442557 440527 336660} :=
   ⟨eval% strip (X 2 1660 2000 16 2757260 * Y 3 0 666 16 442557) 440527 799906, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v16_6 : {m : ℕ // m = lane 2755229 3555135 6 1 2 1660 2000 667 2756430 444222 443022 337359} :=
   ⟨eval% strip (X 1 1660 2000 16 2756430 * Y 2 0 667 16 444222) 443022 799906, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v16_7 : {m : ℕ // m = lane 2755229 3555135 7 0 1 1660 2000 667 2755600 443889 443519 336859} :=
   ⟨eval% strip (X 0 1660 2000 16 2755600 * Y 1 0 667 16 443889) 443519 799906, by decide +kernel⟩
 noncomputable def mat16 : ℕ → ℕ
@@ -2637,47 +2395,38 @@ noncomputable def mat16 : ℕ → ℕ
   | 7 => v16_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone16 : Span pos total 2755229 3555135 := by
   apply span_ok mat16 pos total 2755229 3555135 136 35
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v16_0.property (by decide) hi hp
-    · exact lane_ok v16_1.property (by decide) hi hp
-    · exact lane_ok v16_2.property (by decide) hi hp
-    · exact lane_ok v16_3.property (by decide) hi hp
-    · exact lane_ok v16_4.property (by decide) hi hp
-    · exact lane_ok v16_5.property (by decide) hi hp
-    · exact lane_ok v16_6.property (by decide) hi hp
-    · exact lane_ok v16_7.property (by decide) hi hp
+    · exact lane_ok v16_0.property hi hp
+    · exact lane_ok v16_1.property hi hp
+    · exact lane_ok v16_2.property hi hp
+    · exact lane_ok v16_3.property hi hp
+    · exact lane_ok v16_4.property hi hp
+    · exact lane_ok v16_5.property hi hp
+    · exact lane_ok v16_6.property hi hp
+    · exact lane_ok v16_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v15_0 : {m : ℕ // m = lane 2135302 2755229 0 1 0 1461 1761 587 2136713 343396 341985 261033} :=
   ⟨eval% strip (X 1 1461 1761 16 2136713 * Y 0 0 587 16 343396) 341985 619927, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v15_1 : {m : ℕ // m = lane 2135302 2755229 1 2 1 1461 1761 587 2135982 343689 343009 261414} :=
   ⟨eval% strip (X 2 1461 1761 16 2135982 * Y 1 0 587 16 343689) 343009 619927, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v15_2 : {m : ℕ // m = lane 2135302 2755229 2 3 2 1462 1760 587 2139637 343982 339647 259862} :=
   ⟨eval% strip (X 3 1462 1760 16 2139637 * Y 2 0 587 16 343982) 339647 619927, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v15_3 : {m : ℕ // m = lane 2135302 2755229 3 0 3 1462 1761 587 2137444 344275 342134 260887} :=
   ⟨eval% strip (X 0 1462 1761 16 2137444 * Y 3 0 587 16 344275) 342134 619927, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v15_4 : {m : ℕ // m = lane 2135302 2755229 4 3 0 1462 1760 587 2139637 343396 339061 259744} :=
   ⟨eval% strip (X 3 1462 1760 16 2139637 * Y 0 0 587 16 343396) 339061 619927, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v15_5 : {m : ℕ // m = lane 2135302 2755229 5 2 3 1461 1761 587 2135982 344275 343596 261531} :=
   ⟨eval% strip (X 2 1461 1761 16 2135982 * Y 3 0 587 16 344275) 343596 619927, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v15_6 : {m : ℕ // m = lane 2135302 2755229 6 1 2 1461 1761 587 2136713 343982 342572 261150} :=
   ⟨eval% strip (X 1 1461 1761 16 2136713 * Y 2 0 587 16 343982) 342572 619927, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v15_7 : {m : ℕ // m = lane 2135302 2755229 7 0 1 1462 1761 587 2137444 343689 341548 260770} :=
   ⟨eval% strip (X 0 1462 1761 16 2137444 * Y 1 0 587 16 343689) 341548 619927, by decide +kernel⟩
 noncomputable def mat15 : ℕ → ℕ
@@ -2691,47 +2440,38 @@ noncomputable def mat15 : ℕ → ℕ
   | 7 => v15_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone15 : Span pos total 2135302 2755229 := by
   apply span_ok mat15 pos total 2135302 2755229 121 15
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v15_0.property (by decide) hi hp
-    · exact lane_ok v15_1.property (by decide) hi hp
-    · exact lane_ok v15_2.property (by decide) hi hp
-    · exact lane_ok v15_3.property (by decide) hi hp
-    · exact lane_ok v15_4.property (by decide) hi hp
-    · exact lane_ok v15_5.property (by decide) hi hp
-    · exact lane_ok v15_6.property (by decide) hi hp
-    · exact lane_ok v15_7.property (by decide) hi hp
+    · exact lane_ok v15_0.property hi hp
+    · exact lane_ok v15_1.property hi hp
+    · exact lane_ok v15_2.property hi hp
+    · exact lane_ok v15_3.property hi hp
+    · exact lane_ok v15_4.property hi hp
+    · exact lane_ok v15_5.property hi hp
+    · exact lane_ok v15_6.property hi hp
+    · exact lane_ok v15_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v14_0 : {m : ℕ // m = lane 1654859 2135302 0 1 0 1287 1550 517 1658300 266256 262815 201937} :=
   ⟨eval% strip (X 1 1287 1550 16 1658300 * Y 0 0 517 16 266256) 262815 480443, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v14_1 : {m : ℕ // m = lane 1654859 2135302 1 2 1 1286 1550 517 1655082 266514 266291 202477} :=
   ⟨eval% strip (X 2 1286 1550 16 1655082 * Y 1 0 517 16 266514) 266291 480443, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v14_2 : {m : ℕ // m = lane 1654859 2135302 2 3 2 1286 1550 517 1655725 266772 265906 202245} :=
   ⟨eval% strip (X 3 1286 1550 16 1655725 * Y 2 0 517 16 266772) 265906 480443, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v14_3 : {m : ℕ // m = lane 1654859 2135302 3 0 3 1287 1550 516 1656369 265482 263973 201703} :=
   ⟨eval% strip (X 0 1287 1550 16 1656369 * Y 3 0 516 16 265482) 263973 480443, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v14_4 : {m : ℕ // m = lane 1654859 2135302 4 3 0 1286 1550 517 1655725 266256 265390 202142} :=
   ⟨eval% strip (X 3 1286 1550 16 1655725 * Y 0 0 517 16 266256) 265390 480443, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v14_5 : {m : ℕ // m = lane 1654859 2135302 5 2 3 1286 1550 516 1655082 265482 265260 202271} :=
   ⟨eval% strip (X 2 1286 1550 16 1655082 * Y 3 0 516 16 265482) 265260 480443, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v14_6 : {m : ℕ // m = lane 1654859 2135302 6 1 2 1287 1550 517 1658300 266772 263332 202040} :=
   ⟨eval% strip (X 1 1287 1550 16 1658300 * Y 2 0 517 16 266772) 263332 480443, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v14_7 : {m : ℕ // m = lane 1654859 2135302 7 0 1 1287 1550 517 1656369 266514 265005 201910} :=
   ⟨eval% strip (X 0 1287 1550 16 1656369 * Y 1 0 517 16 266514) 265005 480443, by decide +kernel⟩
 noncomputable def mat14 : ℕ → ℕ
@@ -2745,47 +2485,38 @@ noncomputable def mat14 : ℕ → ℕ
   | 7 => v14_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone14 : Span pos total 1654859 2135302 := by
   apply span_ok mat14 pos total 1654859 2135302 98 23
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v14_0.property (by decide) hi hp
-    · exact lane_ok v14_1.property (by decide) hi hp
-    · exact lane_ok v14_2.property (by decide) hi hp
-    · exact lane_ok v14_3.property (by decide) hi hp
-    · exact lane_ok v14_4.property (by decide) hi hp
-    · exact lane_ok v14_5.property (by decide) hi hp
-    · exact lane_ok v14_6.property (by decide) hi hp
-    · exact lane_ok v14_7.property (by decide) hi hp
+    · exact lane_ok v14_0.property hi hp
+    · exact lane_ok v14_1.property hi hp
+    · exact lane_ok v14_2.property hi hp
+    · exact lane_ok v14_3.property hi hp
+    · exact lane_ok v14_4.property hi hp
+    · exact lane_ok v14_5.property hi hp
+    · exact lane_ok v14_6.property hi hp
+    · exact lane_ok v14_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v13_0 : {m : ℕ // m = lane 1282515 1654859 0 1 0 1133 1365 455 1285389 206116 203242 156382} :=
   ⟨eval% strip (X 1 1133 1365 16 1285389 * Y 0 0 455 16 206116) 203242 372344, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v13_1 : {m : ℕ // m = lane 1282515 1654859 1 2 1 1132 1364 455 1282556 206343 206302 156584} :=
   ⟨eval% strip (X 2 1132 1364 16 1282556 * Y 1 0 455 16 206343) 206302 372344, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v13_2 : {m : ℕ // m = lane 1282515 1654859 2 3 2 1132 1364 455 1283122 206570 205963 156380} :=
   ⟨eval% strip (X 3 1132 1364 16 1283122 * Y 2 0 455 16 206570) 205963 372344, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v13_3 : {m : ℕ // m = lane 1282515 1654859 3 0 3 1133 1365 455 1283689 206797 205624 156721} :=
   ⟨eval% strip (X 0 1133 1365 16 1283689 * Y 3 0 455 16 206797) 205624 372344, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v13_4 : {m : ℕ // m = lane 1282515 1654859 4 3 0 1132 1364 455 1283122 206116 205509 156289} :=
   ⟨eval% strip (X 3 1132 1364 16 1283122 * Y 0 0 455 16 206116) 205509 372344, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v13_5 : {m : ℕ // m = lane 1282515 1654859 5 2 3 1132 1364 455 1282556 206797 206757 156675} :=
   ⟨eval% strip (X 2 1132 1364 16 1282556 * Y 3 0 455 16 206797) 206757 372344, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v13_6 : {m : ℕ // m = lane 1282515 1654859 6 1 2 1133 1365 455 1285389 206570 203697 156472} :=
   ⟨eval% strip (X 1 1133 1365 16 1285389 * Y 2 0 455 16 206570) 203697 372344, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v13_7 : {m : ℕ // m = lane 1282515 1654859 7 0 1 1133 1365 455 1283689 206343 205170 156631} :=
   ⟨eval% strip (X 0 1133 1365 16 1283689 * Y 1 0 455 16 206343) 205170 372344, by decide +kernel⟩
 noncomputable def mat13 : ℕ → ℕ
@@ -2799,47 +2530,38 @@ noncomputable def mat13 : ℕ → ℕ
   | 7 => v13_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone13 : Span pos total 1282515 1654859 := by
   apply span_ok mat13 pos total 1282515 1654859 78 20
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v13_0.property (by decide) hi hp
-    · exact lane_ok v13_1.property (by decide) hi hp
-    · exact lane_ok v13_2.property (by decide) hi hp
-    · exact lane_ok v13_3.property (by decide) hi hp
-    · exact lane_ok v13_4.property (by decide) hi hp
-    · exact lane_ok v13_5.property (by decide) hi hp
-    · exact lane_ok v13_6.property (by decide) hi hp
-    · exact lane_ok v13_7.property (by decide) hi hp
+    · exact lane_ok v13_0.property hi hp
+    · exact lane_ok v13_1.property hi hp
+    · exact lane_ok v13_2.property hi hp
+    · exact lane_ok v13_3.property hi hp
+    · exact lane_ok v13_4.property hi hp
+    · exact lane_ok v13_5.property hi hp
+    · exact lane_ok v13_6.property hi hp
+    · exact lane_ok v13_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v12_0 : {m : ℕ // m = lane 993949 1282515 0 1 0 997 1201 401 995505 160000 158444 121020} :=
   ⟨eval% strip (X 1 997 1201 16 995505 * Y 0 0 401 16 160000) 158444 288566, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v12_1 : {m : ℕ // m = lane 993949 1282515 1 2 1 997 1201 401 995006 160200 159143 121279} :=
   ⟨eval% strip (X 2 997 1201 16 995006 * Y 1 0 401 16 160200) 159143 288566, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v12_2 : {m : ℕ // m = lane 993949 1282515 2 3 2 997 1201 400 994507 159600 159042 121379} :=
   ⟨eval% strip (X 3 997 1201 16 994507 * Y 2 0 400 16 159600) 159042 288566, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v12_3 : {m : ℕ // m = lane 993949 1282515 3 0 3 997 1202 400 994009 159400 159341 121559} :=
   ⟨eval% strip (X 0 997 1202 16 994009 * Y 3 0 400 16 159400) 159341 288566, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v12_4 : {m : ℕ // m = lane 993949 1282515 4 3 0 997 1201 401 994507 160000 159442 121459} :=
   ⟨eval% strip (X 3 997 1201 16 994507 * Y 0 0 401 16 160000) 159442 288566, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v12_5 : {m : ℕ // m = lane 993949 1282515 5 2 3 997 1201 400 995006 159400 158344 121119} :=
   ⟨eval% strip (X 2 997 1201 16 995006 * Y 3 0 400 16 159400) 158344 288566, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v12_6 : {m : ℕ // m = lane 993949 1282515 6 1 2 997 1201 400 995505 159600 158045 120940} :=
   ⟨eval% strip (X 1 997 1201 16 995505 * Y 2 0 400 16 159600) 158045 288566, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v12_7 : {m : ℕ // m = lane 993949 1282515 7 0 1 997 1202 401 994009 160200 160141 121719} :=
   ⟨eval% strip (X 0 997 1202 16 994009 * Y 1 0 401 16 160200) 160141 288566, by decide +kernel⟩
 noncomputable def mat12 : ℕ → ℕ
@@ -2853,47 +2575,38 @@ noncomputable def mat12 : ℕ → ℕ
   | 7 => v12_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone12 : Span pos total 993949 1282515 := by
   apply span_ok mat12 pos total 993949 1282515 71 7
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v12_0.property (by decide) hi hp
-    · exact lane_ok v12_1.property (by decide) hi hp
-    · exact lane_ok v12_2.property (by decide) hi hp
-    · exact lane_ok v12_3.property (by decide) hi hp
-    · exact lane_ok v12_4.property (by decide) hi hp
-    · exact lane_ok v12_5.property (by decide) hi hp
-    · exact lane_ok v12_6.property (by decide) hi hp
-    · exact lane_ok v12_7.property (by decide) hi hp
+    · exact lane_ok v12_0.property hi hp
+    · exact lane_ok v12_1.property hi hp
+    · exact lane_ok v12_2.property hi hp
+    · exact lane_ok v12_3.property hi hp
+    · exact lane_ok v12_4.property hi hp
+    · exact lane_ok v12_5.property hi hp
+    · exact lane_ok v12_6.property hi hp
+    · exact lane_ok v12_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v11_0 : {m : ℕ // m = lane 662632 993949 0 1 0 814 1057 353 663003 123904 123533 115314} :=
   ⟨eval% strip (X 1 814 1057 16 663003 * Y 0 0 353 16 123904) 123533 331317, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v11_1 : {m : ℕ // m = lane 662632 993949 1 2 1 814 1057 353 663410 124080 123302 115373} :=
   ⟨eval% strip (X 2 814 1057 16 663410 * Y 1 0 353 16 124080) 123302 331317, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v11_2 : {m : ℕ // m = lane 662632 993949 2 3 2 814 1058 352 663817 123552 122367 115503} :=
   ⟨eval% strip (X 3 814 1058 16 663817 * Y 2 0 352 16 123552) 122367 331317, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v11_3 : {m : ℕ // m = lane 662632 993949 3 0 3 815 1058 352 664225 123376 121784 115281} :=
   ⟨eval% strip (X 0 815 1058 16 664225 * Y 3 0 352 16 123376) 121784 331317, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v11_4 : {m : ℕ // m = lane 662632 993949 4 3 0 814 1058 353 663817 123904 122719 115573} :=
   ⟨eval% strip (X 3 814 1058 16 663817 * Y 0 0 353 16 123904) 122719 331317, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v11_5 : {m : ℕ // m = lane 662632 993949 5 2 3 814 1057 352 663410 123376 122599 115232} :=
   ⟨eval% strip (X 2 814 1057 16 663410 * Y 3 0 352 16 123376) 122599 331317, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v11_6 : {m : ℕ // m = lane 662632 993949 6 1 2 814 1057 352 663003 123552 123182 115243} :=
   ⟨eval% strip (X 1 814 1057 16 663003 * Y 2 0 352 16 123552) 123182 331317, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v11_7 : {m : ℕ // m = lane 662632 993949 7 0 1 815 1058 353 664225 124080 122488 115421} :=
   ⟨eval% strip (X 0 815 1058 16 664225 * Y 1 0 353 16 124080) 122488 331317, by decide +kernel⟩
 noncomputable def mat11 : ℕ → ℕ
@@ -2907,47 +2620,38 @@ noncomputable def mat11 : ℕ → ℕ
   | 7 => v11_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone11 : Span pos total 662632 993949 := by
   apply span_ok mat11 pos total 662632 993949 53 18
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v11_0.property (by decide) hi hp
-    · exact lane_ok v11_1.property (by decide) hi hp
-    · exact lane_ok v11_2.property (by decide) hi hp
-    · exact lane_ok v11_3.property (by decide) hi hp
-    · exact lane_ok v11_4.property (by decide) hi hp
-    · exact lane_ok v11_5.property (by decide) hi hp
-    · exact lane_ok v11_6.property (by decide) hi hp
-    · exact lane_ok v11_7.property (by decide) hi hp
+    · exact lane_ok v11_0.property hi hp
+    · exact lane_ok v11_1.property hi hp
+    · exact lane_ok v11_2.property hi hp
+    · exact lane_ok v11_3.property hi hp
+    · exact lane_ok v11_4.property hi hp
+    · exact lane_ok v11_5.property hi hp
+    · exact lane_ok v11_6.property hi hp
+    · exact lane_ok v11_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v10_0 : {m : ℕ // m = lane 441754 662632 0 1 0 665 863 288 443223 82369 80900 76525} :=
   ⟨eval% strip (X 1 665 863 16 443223 * Y 0 0 288 16 82369) 80900 220878, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v10_1 : {m : ℕ // m = lane 441754 662632 1 2 1 665 863 288 442890 82800 81664 76764} :=
   ⟨eval% strip (X 2 665 863 16 442890 * Y 1 0 288 16 82800) 81664 220878, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v10_2 : {m : ℕ // m = lane 441754 662632 2 3 2 664 864 288 441892 82656 82518 77193} :=
   ⟨eval% strip (X 3 664 864 16 441892 * Y 2 0 288 16 82656) 82518 220878, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v10_3 : {m : ℕ // m = lane 441754 662632 3 0 3 665 864 288 442225 82512 82042 77012} :=
   ⟨eval% strip (X 0 665 864 16 442225 * Y 3 0 288 16 82512) 82042 220878, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v10_4 : {m : ℕ // m = lane 441754 662632 4 3 0 664 864 288 441892 82369 82231 77136} :=
   ⟨eval% strip (X 3 664 864 16 441892 * Y 0 0 288 16 82369) 82231 220878, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v10_5 : {m : ℕ // m = lane 441754 662632 5 2 3 665 863 288 442890 82512 81377 76706} :=
   ⟨eval% strip (X 2 665 863 16 442890 * Y 3 0 288 16 82512) 81377 220878, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v10_6 : {m : ℕ // m = lane 441754 662632 6 1 2 665 863 288 443223 82656 81188 76582} :=
   ⟨eval% strip (X 1 665 863 16 443223 * Y 2 0 288 16 82656) 81188 220878, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v10_7 : {m : ℕ // m = lane 441754 662632 7 0 1 665 864 288 442225 82800 82330 77069} :=
   ⟨eval% strip (X 0 665 864 16 442225 * Y 1 0 288 16 82800) 82330 220878, by decide +kernel⟩
 noncomputable def mat10 : ℕ → ℕ
@@ -2961,47 +2665,38 @@ noncomputable def mat10 : ℕ → ℕ
   | 7 => v10_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone10 : Span pos total 441754 662632 := by
   apply span_ok mat10 pos total 441754 662632 42 11
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v10_0.property (by decide) hi hp
-    · exact lane_ok v10_1.property (by decide) hi hp
-    · exact lane_ok v10_2.property (by decide) hi hp
-    · exact lane_ok v10_3.property (by decide) hi hp
-    · exact lane_ok v10_4.property (by decide) hi hp
-    · exact lane_ok v10_5.property (by decide) hi hp
-    · exact lane_ok v10_6.property (by decide) hi hp
-    · exact lane_ok v10_7.property (by decide) hi hp
+    · exact lane_ok v10_0.property hi hp
+    · exact lane_ok v10_1.property hi hp
+    · exact lane_ok v10_2.property hi hp
+    · exact lane_ok v10_3.property hi hp
+    · exact lane_ok v10_4.property hi hp
+    · exact lane_ok v10_5.property hi hp
+    · exact lane_ok v10_6.property hi hp
+    · exact lane_ok v10_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v9_0 : {m : ℕ // m = lane 294502 441754 0 1 0 543 705 235 295664 54756 53594 51013} :=
   ⟨eval% strip (X 1 543 705 16 295664 * Y 0 0 235 16 54756) 53594 147252, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v9_1 : {m : ℕ // m = lane 294502 441754 1 2 1 543 705 235 295392 54873 53983 51161} :=
   ⟨eval% strip (X 2 543 705 16 295392 * Y 1 0 235 16 54873) 53983 147252, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v9_2 : {m : ℕ // m = lane 294502 441754 2 3 2 542 705 235 294577 54990 54915 51418} :=
   ⟨eval% strip (X 3 542 705 16 294577 * Y 2 0 235 16 54990) 54915 147252, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v9_3 : {m : ℕ // m = lane 294502 441754 3 0 3 543 705 235 294849 55107 54761 51175} :=
   ⟨eval% strip (X 0 543 705 16 294849 * Y 3 0 235 16 55107) 54761 147252, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v9_4 : {m : ℕ // m = lane 294502 441754 4 3 0 542 705 235 294577 54756 54681 51371} :=
   ⟨eval% strip (X 3 542 705 16 294577 * Y 0 0 235 16 54756) 54681 147252, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v9_5 : {m : ℕ // m = lane 294502 441754 5 2 3 543 705 235 295392 55107 54218 51208} :=
   ⟨eval% strip (X 2 543 705 16 295392 * Y 3 0 235 16 55107) 54218 147252, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v9_6 : {m : ℕ // m = lane 294502 441754 6 1 2 543 705 235 295664 54990 53829 51059} :=
   ⟨eval% strip (X 1 543 705 16 295664 * Y 2 0 235 16 54990) 53829 147252, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v9_7 : {m : ℕ // m = lane 294502 441754 7 0 1 543 705 235 294849 54873 54527 51129} :=
   ⟨eval% strip (X 0 543 705 16 294849 * Y 1 0 235 16 54873) 54527 147252, by decide +kernel⟩
 noncomputable def mat9 : ℕ → ℕ
@@ -3015,47 +2710,38 @@ noncomputable def mat9 : ℕ → ℕ
   | 7 => v9_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone9 : Span pos total 294502 441754 := by
   apply span_ok mat9 pos total 294502 441754 30 12
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v9_0.property (by decide) hi hp
-    · exact lane_ok v9_1.property (by decide) hi hp
-    · exact lane_ok v9_2.property (by decide) hi hp
-    · exact lane_ok v9_3.property (by decide) hi hp
-    · exact lane_ok v9_4.property (by decide) hi hp
-    · exact lane_ok v9_5.property (by decide) hi hp
-    · exact lane_ok v9_6.property (by decide) hi hp
-    · exact lane_ok v9_7.property (by decide) hi hp
+    · exact lane_ok v9_0.property hi hp
+    · exact lane_ok v9_1.property hi hp
+    · exact lane_ok v9_2.property hi hp
+    · exact lane_ok v9_3.property hi hp
+    · exact lane_ok v9_4.property hi hp
+    · exact lane_ok v9_5.property hi hp
+    · exact lane_ok v9_6.property hi hp
+    · exact lane_ok v9_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v8_0 : {m : ℕ // m = lane 196334 294502 0 1 0 443 575 192 196914 36481 35901 33867} :=
   ⟨eval% strip (X 1 443 575 16 196914 * Y 0 0 192 16 36481) 35901 98168, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v8_1 : {m : ℕ // m = lane 196334 294502 1 2 1 443 576 192 196692 36768 36410 34256} :=
   ⟨eval% strip (X 2 443 576 16 196692 * Y 1 0 192 16 36768) 36410 98168, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v8_2 : {m : ℕ // m = lane 196334 294502 2 3 2 443 576 192 196470 36672 36536 34223} :=
   ⟨eval% strip (X 3 443 576 16 196470 * Y 2 0 192 16 36672) 36536 98168, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v8_3 : {m : ℕ // m = lane 196334 294502 3 0 3 444 576 192 197136 36576 35775 34014} :=
   ⟨eval% strip (X 0 444 576 16 197136 * Y 3 0 192 16 36576) 35775 98168, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v8_4 : {m : ℕ // m = lane 196334 294502 4 3 0 443 576 192 196470 36481 36345 34185} :=
   ⟨eval% strip (X 3 443 576 16 196470 * Y 0 0 192 16 36481) 36345 98168, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v8_5 : {m : ℕ // m = lane 196334 294502 5 2 3 443 576 192 196692 36576 36219 34217} :=
   ⟨eval% strip (X 2 443 576 16 196692 * Y 3 0 192 16 36576) 36219 98168, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v8_6 : {m : ℕ // m = lane 196334 294502 6 1 2 443 575 192 196914 36672 36093 33905} :=
   ⟨eval% strip (X 1 443 575 16 196914 * Y 2 0 192 16 36672) 36093 98168, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v8_7 : {m : ℕ // m = lane 196334 294502 7 0 1 444 576 192 197136 36768 35967 34052} :=
   ⟨eval% strip (X 0 444 576 16 197136 * Y 1 0 192 16 36768) 35967 98168, by decide +kernel⟩
 noncomputable def mat8 : ℕ → ℕ
@@ -3069,47 +2755,38 @@ noncomputable def mat8 : ℕ → ℕ
   | 7 => v8_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone8 : Span pos total 196334 294502 := by
   apply span_ok mat8 pos total 196334 294502 29 1
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v8_0.property (by decide) hi hp
-    · exact lane_ok v8_1.property (by decide) hi hp
-    · exact lane_ok v8_2.property (by decide) hi hp
-    · exact lane_ok v8_3.property (by decide) hi hp
-    · exact lane_ok v8_4.property (by decide) hi hp
-    · exact lane_ok v8_5.property (by decide) hi hp
-    · exact lane_ok v8_6.property (by decide) hi hp
-    · exact lane_ok v8_7.property (by decide) hi hp
+    · exact lane_ok v8_0.property hi hp
+    · exact lane_ok v8_1.property hi hp
+    · exact lane_ok v8_2.property hi hp
+    · exact lane_ok v8_3.property hi hp
+    · exact lane_ok v8_4.property hi hp
+    · exact lane_ok v8_5.property hi hp
+    · exact lane_ok v8_6.property hi hp
+    · exact lane_ok v8_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v7_0 : {m : ℕ // m = lane 98167 196334 0 1 0 313 470 157 98439 24336 24064 29313} :=
   ⟨eval% strip (X 1 313 470 16 98439 * Y 0 0 157 16 24336) 24064 98167, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v7_1 : {m : ℕ // m = lane 98167 196334 1 2 1 313 470 157 98282 24414 24299 29313} :=
   ⟨eval% strip (X 2 313 470 16 98282 * Y 1 0 157 16 24414) 24299 98167, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v7_2 : {m : ℕ // m = lane 98167 196334 2 3 2 314 470 157 99067 24492 23592 29125} :=
   ⟨eval% strip (X 3 314 470 16 99067 * Y 2 0 157 16 24492) 23592 98167, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v7_3 : {m : ℕ // m = lane 98167 196334 3 0 3 314 470 156 98596 24102 23674 29094} :=
   ⟨eval% strip (X 0 314 470 16 98596 * Y 3 0 156 16 24102) 23674 98167, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v7_4 : {m : ℕ // m = lane 98167 196334 4 3 0 314 470 157 99067 24336 23436 29093} :=
   ⟨eval% strip (X 3 314 470 16 99067 * Y 0 0 157 16 24336) 23436 98167, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v7_5 : {m : ℕ // m = lane 98167 196334 5 2 3 313 470 156 98282 24102 23988 29251} :=
   ⟨eval% strip (X 2 313 470 16 98282 * Y 3 0 156 16 24102) 23988 98167, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v7_6 : {m : ℕ // m = lane 98167 196334 6 1 2 313 470 157 98439 24492 24221 29344} :=
   ⟨eval% strip (X 1 313 470 16 98439 * Y 2 0 157 16 24492) 24221 98167, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v7_7 : {m : ℕ // m = lane 98167 196334 7 0 1 314 470 157 98596 24414 23986 29156} :=
   ⟨eval% strip (X 0 314 470 16 98596 * Y 1 0 157 16 24414) 23986 98167, by decide +kernel⟩
 noncomputable def mat7 : ℕ → ℕ
@@ -3123,47 +2800,38 @@ noncomputable def mat7 : ℕ → ℕ
   | 7 => v7_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone7 : Span pos total 98167 196334 := by
   apply span_ok mat7 pos total 98167 196334 19 10
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v7_0.property (by decide) hi hp
-    · exact lane_ok v7_1.property (by decide) hi hp
-    · exact lane_ok v7_2.property (by decide) hi hp
-    · exact lane_ok v7_3.property (by decide) hi hp
-    · exact lane_ok v7_4.property (by decide) hi hp
-    · exact lane_ok v7_5.property (by decide) hi hp
-    · exact lane_ok v7_6.property (by decide) hi hp
-    · exact lane_ok v7_7.property (by decide) hi hp
+    · exact lane_ok v7_0.property hi hp
+    · exact lane_ok v7_1.property hi hp
+    · exact lane_ok v7_2.property hi hp
+    · exact lane_ok v7_3.property hi hp
+    · exact lane_ok v7_4.property hi hp
+    · exact lane_ok v7_5.property hi hp
+    · exact lane_ok v7_6.property hi hp
+    · exact lane_ok v7_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v6_0 : {m : ℕ // m = lane 49083 98167 0 1 0 221 333 111 49173 12100 12010 14664} :=
   ⟨eval% strip (X 1 221 333 16 49173 * Y 0 0 111 16 12100) 12010 49084, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v6_1 : {m : ℕ // m = lane 49083 98167 1 2 1 222 332 111 49506 12155 11732 14509} :=
   ⟨eval% strip (X 2 222 332 16 49506 * Y 1 0 111 16 12155) 11732 49084, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v6_2 : {m : ℕ // m = lane 49083 98167 2 3 2 222 332 111 49617 12210 11676 14464} :=
   ⟨eval% strip (X 3 222 332 16 49617 * Y 2 0 111 16 12210) 11676 49084, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v6_3 : {m : ℕ // m = lane 49083 98167 3 0 3 222 333 111 49284 12265 12065 14642} :=
   ⟨eval% strip (X 0 222 333 16 49284 * Y 3 0 111 16 12265) 12065 49084, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v6_4 : {m : ℕ // m = lane 49083 98167 4 3 0 222 332 111 49617 12100 11566 14442} :=
   ⟨eval% strip (X 3 222 332 16 49617 * Y 0 0 111 16 12100) 11566 49084, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v6_5 : {m : ℕ // m = lane 49083 98167 5 2 3 222 332 111 49506 12265 11843 14531} :=
   ⟨eval% strip (X 2 222 332 16 49506 * Y 3 0 111 16 12265) 11843 49084, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v6_6 : {m : ℕ // m = lane 49083 98167 6 1 2 221 333 111 49173 12210 12121 14686} :=
   ⟨eval% strip (X 1 221 333 16 49173 * Y 2 0 111 16 12210) 12121 49084, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v6_7 : {m : ℕ // m = lane 49083 98167 7 0 1 222 333 111 49284 12155 11955 14620} :=
   ⟨eval% strip (X 0 222 333 16 49284 * Y 1 0 111 16 12155) 11955 49084, by decide +kernel⟩
 noncomputable def mat6 : ℕ → ℕ
@@ -3177,47 +2845,38 @@ noncomputable def mat6 : ℕ → ℕ
   | 7 => v6_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone6 : Span pos total 49083 98167 := by
   apply span_ok mat6 pos total 49083 98167 15 4
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v6_0.property (by decide) hi hp
-    · exact lane_ok v6_1.property (by decide) hi hp
-    · exact lane_ok v6_2.property (by decide) hi hp
-    · exact lane_ok v6_3.property (by decide) hi hp
-    · exact lane_ok v6_4.property (by decide) hi hp
-    · exact lane_ok v6_5.property (by decide) hi hp
-    · exact lane_ok v6_6.property (by decide) hi hp
-    · exact lane_ok v6_7.property (by decide) hi hp
+    · exact lane_ok v6_0.property hi hp
+    · exact lane_ok v6_1.property hi hp
+    · exact lane_ok v6_2.property hi hp
+    · exact lane_ok v6_3.property hi hp
+    · exact lane_ok v6_4.property hi hp
+    · exact lane_ok v6_5.property hi hp
+    · exact lane_ok v6_6.property hi hp
+    · exact lane_ok v6_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v5_0 : {m : ℕ // m = lane 25000 49083 0 1 0 158 235 79 25043 6084 6041 7183} :=
   ⟨eval% strip (X 1 158 235 16 25043 * Y 0 0 79 16 6084) 6041 24083, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v5_1 : {m : ℕ // m = lane 25000 49083 1 2 1 158 235 79 25122 6123 6001 7199} :=
   ⟨eval% strip (X 2 158 235 16 25122 * Y 1 0 79 16 6123) 6001 24083, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v5_2 : {m : ℕ // m = lane 25000 49083 2 3 2 158 235 78 25201 6006 5805 7183} :=
   ⟨eval% strip (X 3 158 235 16 25201 * Y 2 0 78 16 6006) 5805 24083, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v5_3 : {m : ℕ // m = lane 25000 49083 3 0 3 159 235 78 25281 5967 5687 7089} :=
   ⟨eval% strip (X 0 159 235 16 25281 * Y 3 0 78 16 5967) 5687 24083, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v5_4 : {m : ℕ // m = lane 25000 49083 4 3 0 158 235 79 25201 6084 5883 7199} :=
   ⟨eval% strip (X 3 158 235 16 25201 * Y 0 0 79 16 6084) 5883 24083, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v5_5 : {m : ℕ // m = lane 25000 49083 5 2 3 158 235 78 25122 5967 5846 7168} :=
   ⟨eval% strip (X 2 158 235 16 25122 * Y 3 0 78 16 5967) 5846 24083, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v5_6 : {m : ℕ // m = lane 25000 49083 6 1 2 158 235 78 25043 6006 5964 7168} :=
   ⟨eval% strip (X 1 158 235 16 25043 * Y 2 0 78 16 6006) 5964 24083, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v5_7 : {m : ℕ // m = lane 25000 49083 7 0 1 159 235 79 25281 6123 5843 7120} :=
   ⟨eval% strip (X 0 159 235 16 25281 * Y 1 0 79 16 6123) 5843 24083, by decide +kernel⟩
 noncomputable def mat5 : ℕ → ℕ
@@ -3231,47 +2890,38 @@ noncomputable def mat5 : ℕ → ℕ
   | 7 => v5_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone5 : Span pos total 25000 49083 := by
   apply span_ok mat5 pos total 25000 49083 15 0
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v5_0.property (by decide) hi hp
-    · exact lane_ok v5_1.property (by decide) hi hp
-    · exact lane_ok v5_2.property (by decide) hi hp
-    · exact lane_ok v5_3.property (by decide) hi hp
-    · exact lane_ok v5_4.property (by decide) hi hp
-    · exact lane_ok v5_5.property (by decide) hi hp
-    · exact lane_ok v5_6.property (by decide) hi hp
-    · exact lane_ok v5_7.property (by decide) hi hp
+    · exact lane_ok v5_0.property hi hp
+    · exact lane_ok v5_1.property hi hp
+    · exact lane_ok v5_2.property hi hp
+    · exact lane_ok v5_3.property hi hp
+    · exact lane_ok v5_4.property hi hp
+    · exact lane_ok v5_5.property hi hp
+    · exact lane_ok v5_6.property hi hp
+    · exact lane_ok v5_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v4_0 : {m : ℕ // m = lane 10000 25000 0 1 0 100 167 56 10050 3025 2975 4123} :=
   ⟨eval% strip (X 1 100 167 16 10050 * Y 0 0 56 16 3025) 2975 15000, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v4_1 : {m : ℕ // m = lane 10000 25000 1 2 1 100 168 56 10100 3108 3008 4213} :=
   ⟨eval% strip (X 2 100 168 16 10100 * Y 1 0 56 16 3108) 3008 15000, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v4_2 : {m : ℕ // m = lane 10000 25000 2 3 2 100 168 56 10150 3080 2930 4181} :=
   ⟨eval% strip (X 3 100 168 16 10150 * Y 2 0 56 16 3080) 2930 15000, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v4_3 : {m : ℕ // m = lane 10000 25000 3 0 3 100 168 56 10000 3052 3053 4189} :=
   ⟨eval% strip (X 0 100 168 16 10000 * Y 3 0 56 16 3052) 3053 15000, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v4_4 : {m : ℕ // m = lane 10000 25000 4 3 0 100 168 56 10150 3025 2875 4170} :=
   ⟨eval% strip (X 3 100 168 16 10150 * Y 0 0 56 16 3025) 2875 15000, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v4_5 : {m : ℕ // m = lane 10000 25000 5 2 3 100 168 56 10100 3052 2953 4202} :=
   ⟨eval% strip (X 2 100 168 16 10100 * Y 3 0 56 16 3052) 2953 15000, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v4_6 : {m : ℕ // m = lane 10000 25000 6 1 2 100 167 56 10050 3080 3031 4134} :=
   ⟨eval% strip (X 1 100 167 16 10050 * Y 2 0 56 16 3080) 3031 15000, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v4_7 : {m : ℕ // m = lane 10000 25000 7 0 1 100 168 56 10000 3108 3109 4200} :=
   ⟨eval% strip (X 0 100 168 16 10000 * Y 1 0 56 16 3108) 3109 15000, by decide +kernel⟩
 noncomputable def mat4 : ℕ → ℕ
@@ -3285,47 +2935,38 @@ noncomputable def mat4 : ℕ → ℕ
   | 7 => v4_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone4 : Span pos total 10000 25000 := by
   apply span_ok mat4 pos total 10000 25000 14 1
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v4_0.property (by decide) hi hp
-    · exact lane_ok v4_1.property (by decide) hi hp
-    · exact lane_ok v4_2.property (by decide) hi hp
-    · exact lane_ok v4_3.property (by decide) hi hp
-    · exact lane_ok v4_4.property (by decide) hi hp
-    · exact lane_ok v4_5.property (by decide) hi hp
-    · exact lane_ok v4_6.property (by decide) hi hp
-    · exact lane_ok v4_7.property (by decide) hi hp
+    · exact lane_ok v4_0.property hi hp
+    · exact lane_ok v4_1.property hi hp
+    · exact lane_ok v4_2.property hi hp
+    · exact lane_ok v4_3.property hi hp
+    · exact lane_ok v4_4.property hi hp
+    · exact lane_ok v4_5.property hi hp
+    · exact lane_ok v4_6.property hi hp
+    · exact lane_ok v4_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v3_0 : {m : ℕ // m = lane 2500 10000 0 1 0 50 106 36 2525 1225 1200 1977} :=
   ⟨eval% strip (X 1 50 106 16 2525 * Y 0 0 36 16 1225) 1200 7500, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v3_1 : {m : ℕ // m = lane 2500 10000 1 2 1 50 106 35 2550 1173 1123 1951} :=
   ⟨eval% strip (X 2 50 106 16 2550 * Y 1 0 35 16 1173) 1123 7500, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v3_2 : {m : ℕ // m = lane 2500 10000 2 3 2 50 106 35 2575 1190 1115 1939} :=
   ⟨eval% strip (X 3 50 106 16 2575 * Y 2 0 35 16 1190) 1115 7500, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v3_3 : {m : ℕ // m = lane 2500 10000 3 0 3 50 107 36 2500 1242 1243 1996} :=
   ⟨eval% strip (X 0 50 107 16 2500 * Y 3 0 36 16 1242) 1243 7500, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v3_4 : {m : ℕ // m = lane 2500 10000 4 3 0 50 106 36 2575 1225 1150 1946} :=
   ⟨eval% strip (X 3 50 106 16 2575 * Y 0 0 36 16 1225) 1150 7500, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v3_5 : {m : ℕ // m = lane 2500 10000 5 2 3 50 106 36 2550 1242 1193 1965} :=
   ⟨eval% strip (X 2 50 106 16 2550 * Y 3 0 36 16 1242) 1193 7500, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v3_6 : {m : ℕ // m = lane 2500 10000 6 1 2 50 106 35 2525 1190 1166 1970} :=
   ⟨eval% strip (X 1 50 106 16 2525 * Y 2 0 35 16 1190) 1166 7500, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v3_7 : {m : ℕ // m = lane 2500 10000 7 0 1 50 107 35 2500 1173 1174 1982} :=
   ⟨eval% strip (X 0 50 107 16 2500 * Y 1 0 35 16 1173) 1174 7500, by decide +kernel⟩
 noncomputable def mat3 : ℕ → ℕ
@@ -3339,47 +2980,38 @@ noncomputable def mat3 : ℕ → ℕ
   | 7 => v3_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone3 : Span pos total 2500 10000 := by
   apply span_ok mat3 pos total 2500 10000 13 1
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v3_0.property (by decide) hi hp
-    · exact lane_ok v3_1.property (by decide) hi hp
-    · exact lane_ok v3_2.property (by decide) hi hp
-    · exact lane_ok v3_3.property (by decide) hi hp
-    · exact lane_ok v3_4.property (by decide) hi hp
-    · exact lane_ok v3_5.property (by decide) hi hp
-    · exact lane_ok v3_6.property (by decide) hi hp
-    · exact lane_ok v3_7.property (by decide) hi hp
+    · exact lane_ok v3_0.property hi hp
+    · exact lane_ok v3_1.property hi hp
+    · exact lane_ok v3_2.property hi hp
+    · exact lane_ok v3_3.property hi hp
+    · exact lane_ok v3_4.property hi hp
+    · exact lane_ok v3_5.property hi hp
+    · exact lane_ok v3_6.property hi hp
+    · exact lane_ok v3_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v2_0 : {m : ℕ // m = lane 600 2500 0 1 0 25 53 18 663 289 226 472} :=
   ⟨eval% strip (X 1 25 53 16 663 * Y 0 0 18 16 289) 226 1900, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v2_1 : {m : ℕ // m = lane 600 2500 1 2 1 24 53 17 600 264 264 485} :=
   ⟨eval% strip (X 2 24 53 16 600 * Y 1 0 17 16 264) 264 1900, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v2_2 : {m : ℕ // m = lane 600 2500 2 3 2 24 53 18 612 306 294 496} :=
   ⟨eval% strip (X 3 24 53 16 612 * Y 2 0 18 16 306) 294 1900, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v2_3 : {m : ℕ // m = lane 600 2500 3 0 3 25 54 18 625 297 273 497} :=
   ⟨eval% strip (X 0 25 54 16 625 * Y 3 0 18 16 297) 273 1900, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v2_4 : {m : ℕ // m = lane 600 2500 4 3 0 24 53 18 612 289 277 492} :=
   ⟨eval% strip (X 3 24 53 16 612 * Y 0 0 18 16 289) 277 1900, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v2_5 : {m : ℕ // m = lane 600 2500 5 2 3 24 53 18 600 297 298 491} :=
   ⟨eval% strip (X 2 24 53 16 600 * Y 3 0 18 16 297) 298 1900, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v2_6 : {m : ℕ // m = lane 600 2500 6 1 2 25 53 18 663 306 244 475} :=
   ⟨eval% strip (X 1 25 53 16 663 * Y 2 0 18 16 306) 244 1900, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v2_7 : {m : ℕ // m = lane 600 2500 7 0 1 25 54 17 625 264 240 490} :=
   ⟨eval% strip (X 0 25 54 16 625 * Y 1 0 17 16 264) 240 1900, by decide +kernel⟩
 noncomputable def mat2 : ℕ → ℕ
@@ -3393,47 +3025,38 @@ noncomputable def mat2 : ℕ → ℕ
   | 7 => v2_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone2 : Span pos total 600 2500 := by
   apply span_ok mat2 pos total 600 2500 13 0
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v2_0.property (by decide) hi hp
-    · exact lane_ok v2_1.property (by decide) hi hp
-    · exact lane_ok v2_2.property (by decide) hi hp
-    · exact lane_ok v2_3.property (by decide) hi hp
-    · exact lane_ok v2_4.property (by decide) hi hp
-    · exact lane_ok v2_5.property (by decide) hi hp
-    · exact lane_ok v2_6.property (by decide) hi hp
-    · exact lane_ok v2_7.property (by decide) hi hp
+    · exact lane_ok v2_0.property hi hp
+    · exact lane_ok v2_1.property hi hp
+    · exact lane_ok v2_2.property hi hp
+    · exact lane_ok v2_3.property hi hp
+    · exact lane_ok v2_4.property hi hp
+    · exact lane_ok v2_5.property hi hp
+    · exact lane_ok v2_6.property hi hp
+    · exact lane_ok v2_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v1_0 : {m : ℕ // m = lane 120 600 0 1 0 11 26 9 138 64 46 118} :=
   ⟨eval% strip (X 1 11 26 16 138 * Y 0 0 9 16 64) 46 480, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v1_1 : {m : ℕ // m = lane 120 600 1 2 1 11 26 9 132 68 56 118} :=
   ⟨eval% strip (X 2 11 26 16 132 * Y 1 0 9 16 68) 56 480, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v1_2 : {m : ℕ // m = lane 120 600 2 3 2 11 26 9 126 72 66 117} :=
   ⟨eval% strip (X 3 11 26 16 126 * Y 2 0 9 16 72) 66 480, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v1_3 : {m : ℕ // m = lane 120 600 3 0 3 11 27 8 121 52 52 122} :=
   ⟨eval% strip (X 0 11 27 16 121 * Y 3 0 8 16 52) 52 480, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v1_4 : {m : ℕ // m = lane 120 600 4 3 0 11 26 9 126 64 58 116} :=
   ⟨eval% strip (X 3 11 26 16 126 * Y 0 0 9 16 64) 58 480, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v1_5 : {m : ℕ // m = lane 120 600 5 2 3 11 26 8 132 52 41 115} :=
   ⟨eval% strip (X 2 11 26 16 132 * Y 3 0 8 16 52) 41 480, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v1_6 : {m : ℕ // m = lane 120 600 6 1 2 11 26 9 138 72 55 120} :=
   ⟨eval% strip (X 1 11 26 16 138 * Y 2 0 9 16 72) 55 480, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v1_7 : {m : ℕ // m = lane 120 600 7 0 1 11 27 9 121 68 68 125} :=
   ⟨eval% strip (X 0 11 27 16 121 * Y 1 0 9 16 68) 68 480, by decide +kernel⟩
 noncomputable def mat1 : ℕ → ℕ
@@ -3447,47 +3070,38 @@ noncomputable def mat1 : ℕ → ℕ
   | 7 => v1_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone1 : Span pos total 120 600 := by
   apply span_ok mat1 pos total 120 600 13 0
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v1_0.property (by decide) hi hp
-    · exact lane_ok v1_1.property (by decide) hi hp
-    · exact lane_ok v1_2.property (by decide) hi hp
-    · exact lane_ok v1_3.property (by decide) hi hp
-    · exact lane_ok v1_4.property (by decide) hi hp
-    · exact lane_ok v1_5.property (by decide) hi hp
-    · exact lane_ok v1_6.property (by decide) hi hp
-    · exact lane_ok v1_7.property (by decide) hi hp
+    · exact lane_ok v1_0.property hi hp
+    · exact lane_ok v1_1.property hi hp
+    · exact lane_ok v1_2.property hi hp
+    · exact lane_ok v1_3.property hi hp
+    · exact lane_ok v1_4.property hi hp
+    · exact lane_ok v1_5.property hi hp
+    · exact lane_ok v1_6.property hi hp
+    · exact lane_ok v1_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr
     have h := List.mem_range.mp hr
     interval_cases r <;> decide +kernel
 
-set_option maxHeartbeats 100000000 in
 noncomputable def v0_0 : {m : ℕ // m = lane 0 120 0 1 0 0 11 4 0 9 9 23} :=
   ⟨eval% strip (X 1 0 11 16 0 * Y 0 0 4 16 9) 9 120, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v0_1 : {m : ℕ // m = lane 0 120 1 2 1 0 12 4 0 14 14 30} :=
   ⟨eval% strip (X 2 0 12 16 0 * Y 1 0 4 16 14) 14 120, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v0_2 : {m : ℕ // m = lane 0 120 2 3 2 0 12 4 0 12 12 28} :=
   ⟨eval% strip (X 3 0 12 16 0 * Y 2 0 4 16 12) 12 120, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v0_3 : {m : ℕ // m = lane 0 120 3 0 3 0 12 4 0 10 11 27} :=
   ⟨eval% strip (X 0 0 12 16 0 * Y 3 0 4 16 10) 11 120, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v0_4 : {m : ℕ // m = lane 0 120 4 3 0 0 12 4 0 9 9 28} :=
   ⟨eval% strip (X 3 0 12 16 0 * Y 0 0 4 16 9) 9 120, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v0_5 : {m : ℕ // m = lane 0 120 5 2 3 0 12 4 0 10 11 29} :=
   ⟨eval% strip (X 2 0 12 16 0 * Y 3 0 4 16 10) 11 120, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v0_6 : {m : ℕ // m = lane 0 120 6 1 2 0 11 4 0 12 13 24} :=
   ⟨eval% strip (X 1 0 11 16 0 * Y 2 0 4 16 12) 13 120, by decide +kernel⟩
-set_option maxHeartbeats 100000000 in
 noncomputable def v0_7 : {m : ℕ // m = lane 0 120 7 0 1 0 12 4 0 14 15 28} :=
   ⟨eval% strip (X 0 0 12 16 0 * Y 1 0 4 16 14) 15 120, by decide +kernel⟩
 noncomputable def mat0 : ℕ → ℕ
@@ -3501,19 +3115,18 @@ noncomputable def mat0 : ℕ → ℕ
   | 7 => v0_7.val
   | _ => 0
 
-set_option maxHeartbeats 100000000 in
 theorem zone0 : Span pos total 0 120 := by
   apply span_ok mat0 pos total 0 120 0 13
   · intro r i hr hi hp
     interval_cases r
-    · exact lane_ok v0_0.property (by decide) hi hp
-    · exact lane_ok v0_1.property (by decide) hi hp
-    · exact lane_ok v0_2.property (by decide) hi hp
-    · exact lane_ok v0_3.property (by decide) hi hp
-    · exact lane_ok v0_4.property (by decide) hi hp
-    · exact lane_ok v0_5.property (by decide) hi hp
-    · exact lane_ok v0_6.property (by decide) hi hp
-    · exact lane_ok v0_7.property (by decide) hi hp
+    · exact lane_ok v0_0.property hi hp
+    · exact lane_ok v0_1.property hi hp
+    · exact lane_ok v0_2.property hi hp
+    · exact lane_ok v0_3.property hi hp
+    · exact lane_ok v0_4.property hi hp
+    · exact lane_ok v0_5.property hi hp
+    · exact lane_ok v0_6.property hi hp
+    · exact lane_ok v0_7.property hi hp
   · decide
   · apply List.all_eq_true.mpr
     intro r hr

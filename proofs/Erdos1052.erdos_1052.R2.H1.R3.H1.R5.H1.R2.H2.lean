@@ -45,14 +45,14 @@ def f (a k : ℕ) : ℕ := (3 ^ k * ∏ i ∈ range k, (a + 3 * i)) / k.factoria
 lemma f_mul (a k : ℕ) : f a k * k.factorial = 3 ^ k * ∏ i ∈ range k, (a + 3 * i) :=
   Nat.div_mul_cancel (fact_dvd a k)
 
-lemma f_pos (a k : ℕ) (ha : 0 < a) : 0 < f a k := by
+lemma f_pos (a k : ℕ) (ha : 0 < a := by norm_num) : 0 < f a k := by
   have h := f_mul a k
   have : 0 < 3 ^ k * ∏ i ∈ range k, (a + 3 * i) :=
     Nat.mul_pos (by positivity) (prod_pos fun i _ => by omega)
   rw [← h] at this
   exact Nat.pos_of_mul_pos_right this
 
-lemma f_le (a b k : ℕ) (h : a ≤ 3 * (b + 1)) : f a k ≤ 9 ^ k * 2 ^ (b + k) := by
+lemma f_le (a b k : ℕ) (h : a ≤ 3 * (b + 1) := by omega) : f a k ≤ 9 ^ k * 2 ^ (b + k) := by
   apply Nat.le_of_mul_le_mul_right _ (Nat.factorial_pos k)
   rw [f_mul]
   calc 3 ^ k * ∏ i ∈ range k, (a + 3 * i) ≤ 3 ^ k * ∏ i ∈ range k, (3 * ((b + 1) + i)) := by
@@ -73,8 +73,8 @@ lemma f_le (a b k : ℕ) (h : a ≤ 3 * (b + 1)) : f a k ≤ 9 ^ k * 2 ^ (b + k)
 def W (j m : ℕ) : ℕ := f (3 * j + 2) m * f (3 * m + 4) j
 
 lemma W_le (j m : ℕ) : W j m ≤ 8 * 36 ^ (j + m) := by
-  have h1 := f_le (3 * j + 2) j m (by omega)
-  have h2 := f_le (3 * m + 4) (m + 1) j (by omega)
+  have h1 := f_le (3 * j + 2) j m
+  have h2 := f_le (3 * m + 4) (m + 1) j
   calc W j m ≤ (9 ^ m * 2 ^ (j + m)) * (9 ^ j * 2 ^ (m + 1 + j)) := Nat.mul_le_mul h1 h2
     _ = 2 * 36 ^ (j + m) := by
       rw [show (36:ℕ) = 9 * (2 * 2) by norm_num, mul_pow, mul_pow]
@@ -324,9 +324,7 @@ lemma cc_zero (r k : ℕ) (hk : k ≤ 2 * r) : cc r k = 0 := by
     unfold cc
     push_cast
     rw [sub_eq_zero]
-    convert this using 2 with j _ j _
-    · rw [← hPe]; push_cast; rfl
-    · rw [← hPe]; push_cast; rfl
+    convert this using 2 with j _ j _ <;> (rw [← hPe]; push_cast; rfl)
   exact_mod_cast h1
 
 lemma two_bound (r : ℕ) : r + 1 ≤ 2 ^ r := Nat.lt_two_pow_self
@@ -368,7 +366,7 @@ noncomputable def A (r : ℕ) : ℂ[X] := ∑ j ∈ range (r + 1), C (W j (r - j
 noncomputable def B (r : ℕ) : ℂ[X] := ∑ j ∈ range (r + 1), C (W (r - j) j : ℂ) * X ^ j
 noncomputable def F (r : ℕ) : ℂ[X] := (A r).comp (X ^ 3) - X * (B r).comp (X ^ 3)
 
-lemma X_expand (n N : ℕ) (h : n < N) : (X ^ n : ℂ[X]) = ∑ k ∈ range N, C ((n.choose k : ℕ) : ℂ) * (X - 1) ^ k := by
+lemma X_expand (n N : ℕ) (h : n < N := by omega) : (X ^ n : ℂ[X]) = ∑ k ∈ range N, C ((n.choose k : ℕ) : ℂ) * (X - 1) ^ k := by
   have h1 : (X ^ n : ℂ[X]) = ((X - 1) + 1) ^ n := by rw [sub_add_cancel]
   rw [h1, add_pow]
   have : range (n + 1) ⊆ range N := range_subset_range.2 h
@@ -389,7 +387,7 @@ lemma F_eq (r : ℕ) : F r = ∑ k ∈ range (3 * r + 2), C ((cc r k : ℤ) : �
     apply sum_congr rfl
     intro j hj
     have := mem_range.1 hj
-    rw [← X_expand (3 * j) (3 * r + 2) (by omega)]
+    rw [← X_expand (3 * j) (3 * r + 2)]
     simp [pow_mul]
   have e2 : X * (B r).comp (X ^ 3) = ∑ j ∈ range (r + 1), C (W (r - j) j : ℂ) *
       ∑ k ∈ range (3 * r + 2), C (((3 * j + 1).choose k : ℕ) : ℂ) * (X - 1) ^ k := by
@@ -398,7 +396,7 @@ lemma F_eq (r : ℕ) : F r = ∑ k ∈ range (3 * r + 2), C ((cc r k : ℤ) : �
     apply sum_congr rfl
     intro j hj
     have := mem_range.1 hj
-    rw [← X_expand (3 * j + 1) (3 * r + 2) (by omega)]
+    rw [← X_expand (3 * j + 1) (3 * r + 2)]
     simp [pow_mul, pow_succ]
     ring
   unfold F
@@ -480,8 +478,8 @@ lemma Dt_zero (r : ℕ) : (Dt r).eval 0 ≠ 0 := by
   have h' : f 2 r * f 4 (r + 1) = f 2 (r + 1) * f 4 r := by exact_mod_cast h
   have h2 := f_succ 2 r
   have h4 := f_succ 4 r
-  have p2 := f_pos 2 r (by norm_num)
-  have p4 := f_pos 4 r (by norm_num)
+  have p2 := f_pos 2 r
+  have p4 := f_pos 4 r
   have hpp : 0 < f 2 r * f 4 r := Nat.mul_pos p2 p4
   have : f 2 r * (f 4 (r + 1) * (r + 1)) = (f 2 (r + 1) * (r + 1)) * f 4 r := by
     calc _ = f 2 r * f 4 (r + 1) * (r + 1) := by ring
@@ -574,25 +572,11 @@ lemma F_norm (r : ℕ) (t : ℂ) (e : ℝ) (he : ‖t - 1‖ ≤ e) (he1 : e ≤
   calc ((3 * r + 2 : ℕ) : ℝ) * (32 * 576 ^ r * e ^ (2 * r + 1)) ≤ (2 * 4 ^ r) * (32 * 576 ^ r * e ^ (2 * r + 1)) := by gcongr
     _ = _ := by rw [show (2304 : ℝ) = 4 * 576 by norm_num, mul_pow]; ring
 
-
 end OMA.Smooth
 
 namespace OMA.Smooth
 
 open NumberField UniqueFactorizationMonoid
-
-lemma inf_fiber {α : Type*} {C : Type*} (Q : Set α) (hQ : Q.Infinite) (g : α → C) (h : (g '' Q).Finite) :
-    ∃ Q' ⊆ Q, Q'.Infinite ∧ ∀ x ∈ Q', ∀ y ∈ Q', g x = g y := by
-  by_contra hcon
-  apply hQ
-  apply Set.Finite.of_finite_fibers g h
-  intro c _
-  by_contra hinf
-  apply hcon
-  refine ⟨Q ∩ g ⁻¹' {c}, Set.inter_subset_left, hinf, ?_⟩
-  rintro x ⟨_, hx⟩ y ⟨_, hy⟩
-  rw [Set.mem_preimage, Set.mem_singleton_iff] at hx hy
-  rw [hx, hy]
 
 lemma units_cubes {K : Type*} [Field K] [NumberField K] :
     Finite ((𝓞 K)ˣ ⧸ (powMonoidHom 3 : (𝓞 K)ˣ →* (𝓞 K)ˣ).range) := by
@@ -619,94 +603,6 @@ lemma ideal_prod {K : Type*} [Field K] [NumberField K] (T : Finset (Ideal (𝓞 
   · intro p _ hp
     rw [Multiset.mem_toFinset] at hp
     rw [Multiset.count_eq_zero_of_notMem hp, pow_zero]
-
-lemma cube_class {K : Type*} [Field K] [NumberField K] (Q : Set ℕ) (hQ : Q.Infinite) (u : ℕ → 𝓞 K)
-    (hu : ∀ q ∈ Q, u q ≠ 0) (N : 𝓞 K) (hN : N ≠ 0)
-    (hp : ∀ q ∈ Q, ∀ p : Ideal (𝓞 K), p.IsPrime → u q ∈ p → N ∈ p) :
-    ∃ Q' ⊆ Q, Q'.Infinite ∧ ∀ q1 ∈ Q', ∀ q2 ∈ Q', ∃ x y : 𝓞 K, x ≠ 0 ∧ y ≠ 0 ∧ u q1 * x ^ 3 = u q2 * y ^ 3 := by
-  classical
-  set T : Finset (Ideal (𝓞 K)) := (normalizedFactors (Ideal.span {N})).toFinset with hT
-  have hNs : Ideal.span {N} ≠ 0 := by
-    rw [Ne, Ideal.zero_eq_bot, Ideal.span_singleton_eq_bot]; exact hN
-  have hTne : ∀ p ∈ T, p ≠ 0 := by
-    intro p hpT
-    exact (prime_of_normalized_factor p (Multiset.mem_toFinset.1 hpT)).ne_zero
-  let I : ℕ → Ideal (𝓞 K) := fun q => Ideal.span {u q}
-  have hI : ∀ q ∈ Q, I q ≠ 0 := by
-    intro q hq
-    rw [Ne, Ideal.zero_eq_bot, Ideal.span_singleton_eq_bot]; exact hu q hq
-  have hIT : ∀ q ∈ Q, ∀ p ∈ normalizedFactors (I q), p ∈ T := by
-    intro q hq p hpm
-    have hpr := prime_of_normalized_factor p hpm
-    have hdv := dvd_of_mem_normalizedFactors hpm
-    have hmem : u q ∈ p := Ideal.dvd_span_singleton.1 hdv
-    have hNm := hp q hq p (Ideal.isPrime_of_prime hpr) hmem
-    rw [hT, Multiset.mem_toFinset, mem_normalizedFactors_iff hNs]
-    exact ⟨hpr, Ideal.dvd_span_singleton.2 hNm⟩
-  let J : ℕ → Ideal (𝓞 K) := fun q => ∏ p ∈ T, p ^ ((normalizedFactors (I q)).count p / 3)
-  have hJ : ∀ q, J q ≠ 0 := by
-    intro q
-    exact Finset.prod_ne_zero_iff.2 fun p hpT => pow_ne_zero _ (hTne p hpT)
-  let A : (T → Fin 3) → Ideal (𝓞 K) := fun c => ∏ p : T, (p : Ideal (𝓞 K)) ^ (c p : ℕ)
-  let col : ℕ → (T → Fin 3) := fun q p => ⟨(normalizedFactors (I q)).count (p : Ideal (𝓞 K)) % 3, Nat.mod_lt _ (by norm_num)⟩
-  have hdec : ∀ q ∈ Q, I q = A (col q) * J q ^ 3 := by
-    intro q hq
-    conv_lhs => rw [ideal_prod T (I q) (hI q hq) (hIT q hq)]
-    have : A (col q) = ∏ p ∈ T, p ^ ((normalizedFactors (I q)).count p % 3) := by
-      rw [← Finset.prod_coe_sort]
-    rw [this, ← Finset.prod_pow, ← Finset.prod_mul_distrib]
-    apply Finset.prod_congr rfl
-    intro p _
-    rw [← pow_mul, ← pow_add]
-    congr 1
-    omega
-  let cl : ℕ → ClassGroup (𝓞 K) := fun q => ClassGroup.mk0 ⟨J q, mem_nonZeroDivisors_iff_ne_zero.2 (hJ q)⟩
-  obtain ⟨Q1, hQ1, hQ1i, hQ1c⟩ := inf_fiber Q hQ (fun q => (col q, cl q)) (Set.toFinite _)
-  have hunit : ∀ q1 ∈ Q1, ∀ q2 ∈ Q1, ∃ (ε : (𝓞 K)ˣ) (x y : 𝓞 K), x ≠ 0 ∧ y ≠ 0 ∧ u q1 * x ^ 3 = ε * (u q2 * y ^ 3) := by
-    intro q1 h1 q2 h2
-    have hc := hQ1c q1 h1 q2 h2
-    simp only [Prod.mk.injEq] at hc
-    obtain ⟨hc1, hc2⟩ := hc
-    obtain ⟨x, y, hx, hy, hxy⟩ := ClassGroup.mk0_eq_mk0_iff.1 hc2
-    simp only at hxy
-    refine ?_
-    have e : Ideal.span {u q1 * x ^ 3} = Ideal.span {u q2 * y ^ 3} := by
-      rw [← Ideal.span_singleton_mul_span_singleton, ← Ideal.span_singleton_mul_span_singleton,
-        ← Ideal.span_singleton_pow, ← Ideal.span_singleton_pow]
-      have d1 := hdec q1 (hQ1 h1)
-      have d2 := hdec q2 (hQ1 h2)
-      change I q1 * _ = I q2 * _
-      rw [d1, d2, hc1]
-      calc A (col q2) * J q1 ^ 3 * Ideal.span {x} ^ 3 = A (col q2) * (Ideal.span {x} * J q1) ^ 3 := by ring
-        _ = A (col q2) * (Ideal.span {y} * J q2) ^ 3 := by rw [hxy]
-        _ = _ := by ring
-    rw [Ideal.span_singleton_eq_span_singleton] at e
-    obtain ⟨ε, hε⟩ := e.symm
-    exact ⟨ε, x, y, hx, hy, by rw [← hε]; ring⟩
-  obtain ⟨q0, hq0⟩ := hQ1i.nonempty
-  have hunit0 : ∀ q : ℕ, ∃ ε : (𝓞 K)ˣ, q ∈ Q1 → ∃ x y : 𝓞 K, x ≠ 0 ∧ y ≠ 0 ∧ u q * x ^ 3 = ε * (u q0 * y ^ 3) := by
-    intro q
-    by_cases hq : q ∈ Q1
-    · obtain ⟨ε, h⟩ := hunit q hq q0 hq0
-      exact ⟨ε, fun _ => h⟩
-    · exact ⟨1, fun h => absurd h hq⟩
-  choose ε hε using hunit0
-  haveI := units_cubes (K := K)
-  obtain ⟨Q2, hQ2, hQ2i, hQ2c⟩ := inf_fiber Q1 hQ1i
-    (fun q => (QuotientGroup.mk (ε q) : (𝓞 K)ˣ ⧸ (powMonoidHom 3 : (𝓞 K)ˣ →* (𝓞 K)ˣ).range)) (Set.toFinite _)
-  refine ⟨Q2, hQ2.trans hQ1, hQ2i, fun q1 h1 q2 h2 => ?_⟩
-  have hc := hQ2c q1 h1 q2 h2
-  rw [QuotientGroup.eq] at hc
-  obtain ⟨η, hη⟩ := hc
-  have hη' : ε q2 = ε q1 * η ^ 3 := by
-    have : η ^ 3 = (ε q1)⁻¹ * ε q2 := hη
-    rw [this]; group
-  obtain ⟨x1, y1, hx1, hy1, e1⟩ := hε q1 (hQ2 h1)
-  obtain ⟨x2, y2, hx2, hy2, e2⟩ := hε q2 (hQ2 h2)
-  refine ⟨x1 * (η : 𝓞 K) * y2, x2 * y1, mul_ne_zero (mul_ne_zero hx1 η.ne_zero) hy2, mul_ne_zero hx2 hy1, ?_⟩
-  rw [hη'] at e2
-  push_cast at e2
-  linear_combination ((η : 𝓞 K) * y2) ^ 3 * e1 - y1 ^ 3 * e2
 
 lemma exists_big {K : Type*} [Field K] [NumberField K] (x : K) (hx : IsIntegral ℤ x) (h0 : x ≠ 0) :
     ∃ σ : K →+* ℂ, 1 ≤ ‖σ x‖ := by
@@ -754,7 +650,7 @@ lemma map_Bh {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (r : ℕ) (
     f (Bh r a c) = Bh r (f a) (f c) := by
   unfold Bh; simp
 
-lemma hom_aux (a c : ℂ) (hc : c ≠ 0) (j r : ℕ) (hj : j ≤ r) : a ^ j * c ^ (r - j) = c ^ r * (a / c) ^ j := by
+lemma hom_aux (a c : ℂ) (hc : c ≠ 0) (j r : ℕ) (hj : j ≤ r := by have := mem_range.1 hj; omega) : a ^ j * c ^ (r - j) = c ^ r * (a / c) ^ j := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hj
   rw [show j + m - j = m by omega, div_pow, pow_add]
   field_simp
@@ -764,7 +660,7 @@ lemma Ah_eq (r : ℕ) (a c : ℂ) (h : c ≠ 0) : Ah r a c = c ^ r * (A r).eval 
   rw [eval_finsetSum, mul_sum]
   apply sum_congr rfl
   intro j hj
-  rw [hom_aux _ _ h j r (by have := mem_range.1 hj; omega)]
+  rw [hom_aux _ _ h j r]
   simp only [eval_mul, eval_C, eval_pow, eval_X]; ring
 
 lemma Bh_eq (r : ℕ) (a c : ℂ) (h : c ≠ 0) : Bh r a c = c ^ r * (B r).eval (a / c) := by
@@ -772,7 +668,7 @@ lemma Bh_eq (r : ℕ) (a c : ℂ) (h : c ≠ 0) : Bh r a c = c ^ r * (B r).eval 
   rw [eval_finsetSum, mul_sum]
   apply sum_congr rfl
   intro j hj
-  rw [hom_aux _ _ h j r (by have := mem_range.1 hj; omega)]
+  rw [hom_aux _ _ h j r]
   simp only [eval_mul, eval_C, eval_pow, eval_X]; ring
 
 lemma det_ne (r : ℕ) (a c : ℂ) (h0 : c ≠ 0) (h : a ≠ c) :
@@ -885,7 +781,7 @@ lemma cube_root_near (w : ℂ) : ∃ t : ℂ, t ^ 3 = w ∧ ‖t - 1‖ ≤ 2 * 
       · rw [a2]; exact h23.trans h12
       · rw [a3]; exact h23
 
-lemma root_size (q : ℝ) (hq : 2 ≤ q) (a b : ℂ) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) :
+lemma root_size (q : ℝ) (a b : ℂ) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) (hq : 2 ≤ q := by linarith) :
     (q + b ≠ 0) ∧ ‖(q : ℂ) + a‖ ≤ 2 * q ∧ q / 2 ≤ ‖(q : ℂ) + a‖ ∧ ‖((q : ℂ) + a) / (q + b) - 1‖ ≤ 4 / q := by
   have hqn : ‖(q : ℂ)‖ = q := by rw [Complex.norm_real, Real.norm_of_nonneg (by linarith)]
   have up : ∀ c : ℂ, ‖c‖ = 1 → ‖(q : ℂ) + c‖ ≤ 2 * q := by
@@ -941,10 +837,10 @@ lemma delta_small (q0 q1 K : ℝ) (hq0 : 8 ≤ q0) (hq1 : 8 ≤ q1) (hK : 2 ^ 19
     (hr1 : K ^ (3 * r + 6) * q1 * (q0 ^ 2) ^ 3 ≤ (q0 ^ (r + 1)) ^ 3)
     (hr2 : K ^ (3 * r + 6) * q1 * (q0 ^ (r + 2)) ^ 3 ≤ q1 ^ 3) :
     ‖((q0 : ℂ) + a) * (q0 + b) * (g * Ah r ((q0 : ℂ) + a) (q0 + b) - g' * Bh r ((q0 : ℂ) + a) (q0 + b))‖ < 1 := by
-  obtain ⟨hne, u0, l0, w0⟩ := root_size q0 (by linarith) a b ha hb
-  obtain ⟨-, u0', l0', -⟩ := root_size q0 (by linarith) b a hb ha
-  obtain ⟨hne1, -, -, w1⟩ := root_size q1 (by linarith) a b ha hb
-  obtain ⟨-, u1', -, -⟩ := root_size q1 (by linarith) b a hb ha
+  obtain ⟨hne, u0, l0, w0⟩ := root_size q0 a b ha hb
+  obtain ⟨-, u0', l0', -⟩ := root_size q0 b a hb ha
+  obtain ⟨hne1, -, -, w1⟩ := root_size q1 a b ha hb
+  obtain ⟨-, u1', -, -⟩ := root_size q1 b a hb ha
   have q0p : 0 < q0 := by linarith
   have q1p : 0 < q1 := by linarith
   set x : ℂ := (q0 : ℂ) + a with hx
@@ -1048,7 +944,6 @@ lemma prime_in_ideal {R : Type*} [CommRing R] (p : Ideal R) (hp : p.IsPrime) :
       · exact ⟨_, hpr, Nat.minFac_dvd M, h⟩
       · obtain ⟨r, a, b, c⟩ := ih k hlt hk0 h
         exact ⟨r, a, b.trans ⟨M.minFac, by rw [mul_comm]; exact hk⟩, c⟩
-
 
 lemma natInt {K : Type*} [Field K] (n : ℕ) : IsIntegral ℤ (n : K) := by
   have := isIntegral_algebraMap (R := ℤ) (A := K) (x := (n : ℤ))
@@ -1160,7 +1055,6 @@ lemma far {K : Type*} [Field K] [NumberField K] (z z' : 𝓞 K) (hzzK : (z : K) 
   have : G * (Ah (m / 2) (u q0) (u' q0) * Bh (m / 2 + 1) (u q0) (u' q0) - Ah (m / 2 + 1) (u q0) (u' q0) * Bh (m / 2) (u q0) (u' q0)) = 0 := by
     linear_combination Bh (m / 2 + 1) (u q0) (u' q0) * e1 - Bh (m / 2) (u q0) (u' q0) * e2
   exact (mul_eq_zero.1 this).resolve_left hGne
-
 
 end OMA.Smooth
 
@@ -1450,10 +1344,10 @@ lemma gapK {K : Type*} [Field K] [NumberField K] (z z' : 𝓞 K) (hzz : z ≠ z'
     simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe] at hg hz1 hz2 T T1 hc
     set tx := t x (σ : K →+* ℂ)
     set ty := t y (σ : K →+* ℂ)
-    obtain ⟨nx, ux, lx, wx⟩ := root_size (x : ℝ) (by linarith) (σ z) (σ z') hz1 hz2
-    obtain ⟨_, ux', lx', _⟩ := root_size (x : ℝ) (by linarith) (σ z') (σ z) hz2 hz1
-    obtain ⟨_, _, _, wy⟩ := root_size (y : ℝ) (by linarith) (σ z) (σ z') hz1 hz2
-    obtain ⟨_, uy', _, _⟩ := root_size (y : ℝ) (by linarith) (σ z') (σ z) hz2 hz1
+    obtain ⟨nx, ux, lx, wx⟩ := root_size (x : ℝ) (σ z) (σ z') hz1 hz2
+    obtain ⟨_, ux', lx', _⟩ := root_size (x : ℝ) (σ z') (σ z) hz2 hz1
+    obtain ⟨_, _, _, wy⟩ := root_size (y : ℝ) (σ z) (σ z') hz1 hz2
+    obtain ⟨_, uy', _, _⟩ := root_size (y : ℝ) (σ z') (σ z) hz2 hz1
     simp only [Complex.ofReal_natCast] at nx ux lx wx ux' lx' wy uy'
     have Tx : ‖tx - 1‖ ≤ 8 / x := by
       have : (8 : ℝ) / x = 2 * (4 / x) := by ring
@@ -1515,7 +1409,7 @@ lemma gapK {K : Type*} [Field K] [NumberField K] (z z' : 𝓞 K) (hzz : z ≠ z'
     · intro σ _
       have h1 := hc (σ : K →+* ℂ)
       simp only [RingHom.coe_coe] at h1
-      obtain ⟨_, h, _⟩ := root_size (x : ℝ) (by linarith) (σ c) (σ c) h1 h1
+      obtain ⟨_, h, _⟩ := root_size (x : ℝ) (σ c) (σ c) h1 h1
       simpa using h
   have NA : ((Algebra.norm ℤ a).natAbs : ℝ) ^ 3 ≤ D * (2 * x) ^ n := by
     have h1 : ((Algebra.norm ℤ a).natAbs : ℝ) ^ 3 ≤ D * ((Algebra.norm ℤ ((x : 𝓞 K) + z)).natAbs : ℝ) := by exact_mod_cast na
@@ -1587,7 +1481,7 @@ lemma field_count {K : Type*} [Field K] [NumberField K] (z z' : 𝓞 K) (hzz : z
     obtain ⟨σ⟩ : Nonempty (K →+* ℂ) := inferInstance
     have h1 := congrArg (fun k : 𝓞 K => σ (k : K)) h
     have hx' : (2 : ℝ) ≤ x := by exact_mod_cast hx
-    obtain ⟨h2, _⟩ := root_size (x : ℝ) hx' (σ c) (σ c) (hc σ) (hc σ)
+    obtain ⟨h2, _⟩ := root_size (x : ℝ) (σ c) (σ c) (hc σ) (hc σ) hx'
     apply h2
     simpa using h1
   apply hst (fun x => (x : 𝓞 K) + z) T V hT (fun x hx => hne z hna x (hV2 x hx)) hp
@@ -1603,8 +1497,8 @@ lemma field_count {K : Type*} [Field K] [NumberField K] (z z' : 𝓞 K) (hzz : z
     intro x hx σ h
     have h1 := ht x σ
     have hx' : (2 : ℝ) ≤ x := by exact_mod_cast hV2 x (hV1 (hV12 hx))
-    obtain ⟨n1, _⟩ := root_size (x : ℝ) hx' (σ z) (σ z') (hna σ) (hnb σ)
-    obtain ⟨n2, _⟩ := root_size (x : ℝ) hx' (σ z') (σ z) (hnb σ) (hna σ)
+    obtain ⟨n1, _⟩ := root_size (x : ℝ) (σ z) (σ z') (hna σ) (hnb σ) hx'
+    obtain ⟨n2, _⟩ := root_size (x : ℝ) (σ z') (σ z) (hnb σ) (hna σ) hx'
     simp only [Complex.ofReal_natCast] at n1 n2
     rw [h] at h1
     apply div_ne_zero n2 n1
@@ -1618,7 +1512,7 @@ lemma field_count {K : Type*} [Field K] [NumberField K] (z z' : 𝓞 K) (hzz : z
   have uneσ : ∀ c : 𝓞 K, (∀ σ : K →+* ℂ, ‖σ c‖ = 1) → ∀ x : ℕ, 2 ≤ x → ∀ σ : K →+* ℂ, (x : ℂ) + σ c ≠ 0 := by
     intro c hc x hx σ
     have hx' : (2 : ℝ) ≤ x := by exact_mod_cast hx
-    obtain ⟨n1, _⟩ := root_size (x : ℝ) hx' (σ c) (σ c) (hc σ) (hc σ)
+    obtain ⟨n1, _⟩ := root_size (x : ℝ) (σ c) (σ c) (hc σ) (hc σ) hx'
     simpa using n1
   have hmaps : ∀ x ∈ V2, w x ∈ Fintype.piFinset (fun σ => (nthRoots 3 (cst σ)).toFinset) := by
     intro x hx
