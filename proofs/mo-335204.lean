@@ -1,24 +1,23 @@
 import OMAStatements.S_mo_335204
-
 open Finset MeasureTheory Set OMA.S_mo_335204
 
 namespace OMA_Helpers
 
-private theorem density_formula (t : ℝ) :
+private theorem q0 (t : ℝ) :
     density t = (1 / Real.sqrt (2 * Real.pi)) * Real.exp (-(t ^ 2) / 2) := by
   simp [density, ProbabilityTheory.gaussianPDFReal_def]
 
-private theorem density_even (t : ℝ) : density (-t) = density t := by
-  simp only [density_formula, neg_sq]
+private theorem q1 (t : ℝ) : density (-t) = density t := by
+  simp only [q0, neg_sq]
 
-private theorem density_positive (t : ℝ) : 0 < density t :=
+private theorem q2 (t : ℝ) : 0 < density t :=
   ProbabilityTheory.gaussianPDFReal_pos 0 1 t one_ne_zero
 
-private theorem density_integrable : Integrable density :=
+private theorem q3 : Integrable density :=
   ProbabilityTheory.integrable_gaussianPDFReal 0 1
 
-private theorem density_derivative (t : ℝ) : HasDerivAt density (-t * density t) t := by
-  rw [show density = _ from funext density_formula]
+private theorem q4 (t : ℝ) : HasDerivAt density (-t * density t) t := by
+  rw [show density = _ from funext q0]
   have h := ((((hasDerivAt_id t).pow 2).neg.div_const 2).exp).const_mul
     (1 / Real.sqrt (2 * Real.pi))
   refine h.congr_deriv ?_
@@ -27,42 +26,42 @@ private theorem density_derivative (t : ℝ) : HasDerivAt density (-t * density 
   norm_num
   ring
 
-private theorem cdf_complement (t : ℝ) : cdf (-t) = 1 - cdf t := by
+private theorem q5 (t : ℝ) : cdf (-t) = 1 - cdf t := by
   have href : cdf (-t) = ∫ z in Ioi t, density z := by
-    simpa only [cdf, density_even, neg_neg] using integral_comp_neg_Iic (-t) density
+    simpa only [cdf, q1, neg_neg] using integral_comp_neg_Iic (-t) density
   have htotal := intervalIntegral.integral_Iic_add_Ioi (b := t)
-    density_integrable.integrableOn density_integrable.integrableOn
+    q3.integrableOn q3.integrableOn
   have hnorm : (∫ z, density z) = 1 := ProbabilityTheory.integral_gaussianPDFReal_eq_one 0 one_ne_zero
   rw [href]
   change cdf t + (∫ z in Ioi t, density z) = (∫ z, density z) at htotal
   linarith
 
-private theorem cdf_positive (t : ℝ) : 0 < cdf t := by
+private theorem q6 (t : ℝ) : 0 < cdf t := by
   unfold cdf
-  apply (integral_pos_iff_support_of_nonneg (fun z => (density_positive z).le)
-    density_integrable.integrableOn).2
+  apply (integral_pos_iff_support_of_nonneg (fun z => (q2 z).le)
+    q3.integrableOn).2
   have hs : Function.support density = univ := by
     ext z
-    simp [Function.mem_support, (density_positive z).ne']
+    simp [Function.mem_support, (q2 z).ne']
   rw [hs, Measure.restrict_apply_univ, Real.volume_Iic]
   exact ENNReal.zero_lt_top
 
-private theorem cdf_derivative (t : ℝ) : HasDerivAt cdf (density t) t := by
+private theorem q7 (t : ℝ) : HasDerivAt cdf (density t) t := by
   have hc : Continuous density := by
-    rw [show density = _ from funext density_formula]
+    rw [show density = _ from funext q0]
     fun_prop
   have h := intervalIntegral.integral_hasDerivAt_right
-    (density_integrable.intervalIntegrable (a := 0) (b := t))
-    density_integrable.aestronglyMeasurable.stronglyMeasurableAtFilter hc.continuousAt
+    (q3.intervalIntegrable (a := 0) (b := t))
+    q3.aestronglyMeasurable.stronglyMeasurableAtFilter hc.continuousAt
   have he : cdf = fun y => (∫ z in (0 : ℝ)..y, density z) + cdf 0 := by
     funext y
     exact (sub_eq_iff_eq_add).mp
       (intervalIntegral.integral_Iic_sub_Iic (a := 0) (b := y)
-        density_integrable.integrableOn density_integrable.integrableOn)
+        q3.integrableOn q3.integrableOn)
   rw [he]
   exact h.add_const _
 
-private theorem sum_max (f : ℕ → ℝ) (m : ℕ) :
+private theorem q8 (f : ℕ → ℝ) (m : ℕ) :
     (∑ i ∈ range m, ∑ j ∈ range m, f (max i j)) =
       ∑ j ∈ range m, (2 * (j : ℝ) + 1) * f j := by
   induction m with
@@ -86,7 +85,7 @@ private theorem sum_max (f : ℕ → ℝ) (m : ℕ) :
     simp [nsmul_eq_mul]
     ring
 
-private theorem pair_formula (m : ℕ) (x : ℝ) :
+private theorem q9 (m : ℕ) (x : ℝ) :
     pairSum m x = ((m : ℝ) / 2) ^ 2 +
       2 * ∑ j ∈ range m, offset m j * cdf (-(offset m j * x)) := by
   let q : ℕ → ℝ := fun j => cdf (-(offset m j * x))
@@ -104,7 +103,7 @@ private theorem pair_formula (m : ℕ) (x : ℝ) :
           ring
         dsimp [q]
         rw [ho, neg_mul, neg_neg]
-        linarith [cdf_complement (offset m j * x)]
+        linarith [q5 (offset m j * x)]
   have hq : (∑ j ∈ range m, q j) = (m : ℝ) / 2 := by
     rw [sum_sub_distrib] at href
     simp at href
@@ -114,7 +113,7 @@ private theorem pair_formula (m : ℕ) (x : ℝ) :
         q (max i j) - q i * q j := by
     have hc : cdf (offset m (min i j) * x) = 1 - q (min i j) := by
       dsimp [q]
-      linarith [cdf_complement (offset m (min i j) * x)]
+      linarith [q5 (offset m (min i j) * x)]
     rw [hc]
     change q (max i j) * (1 - q (min i j)) = _
     rcases le_total i j with hij | hji
@@ -133,26 +132,26 @@ private theorem pair_formula (m : ℕ) (x : ℝ) :
   change pairSum m x = ((m : ℝ) / 2) ^ 2 + 2 * ∑ j ∈ range m, offset m j * q j
   unfold pairSum
   simp_rw [hp, sum_sub_distrib]
-  rw [sum_max, ← sum_mul_sum, hw, hq]
+  rw [q8, ← sum_mul_sum, hw, hq]
   ring
 
-private noncomputable def moment (m : ℕ) (x : ℝ) : ℝ :=
+private noncomputable def qa (m : ℕ) (x : ℝ) : ℝ :=
   ∑ j ∈ range m, offset m j ^ 2 * density (offset m j * x)
 
-private theorem densitySum_positive (m : ℕ) (hm : 2 ≤ m) (x : ℝ) :
+private theorem qb (m : ℕ) (hm : 2 ≤ m) (x : ℝ) :
     0 < densitySum m x := by
-  apply sum_pos (fun j _ => density_positive _)
+  apply sum_pos (fun j _ => q2 _)
   exact ⟨0, mem_range.mpr (by omega)⟩
 
-private theorem pairSum_positive (m : ℕ) (hm : 2 ≤ m) (x : ℝ) :
+private theorem qc (m : ℕ) (hm : 2 ≤ m) (x : ℝ) :
     0 < pairSum m x := by
   have hn : (range m).Nonempty := ⟨0, mem_range.mpr (by omega)⟩
   apply sum_pos _ hn
   intro i _
-  exact sum_pos (fun j _ => mul_pos (cdf_positive _) (cdf_positive _)) hn
+  exact sum_pos (fun j _ => mul_pos (q6 _) (q6 _)) hn
 
-private theorem moment_positive (m : ℕ) (hm : 2 ≤ m) (x : ℝ) :
-    0 < moment m x := by
+private theorem qd (m : ℕ) (hm : 2 ≤ m) (x : ℝ) :
+    0 < qa m x := by
   have hc : (1 : ℝ) < (m : ℝ) := by exact_mod_cast (show 1 < m by omega)
   have ho : offset m 0 < 0 := by
     unfold offset
@@ -160,98 +159,98 @@ private theorem moment_positive (m : ℕ) (hm : 2 ≤ m) (x : ℝ) :
     linarith
   apply sum_pos'
   · intro j _
-    exact mul_nonneg (sq_nonneg _) (density_positive _).le
+    exact mul_nonneg (sq_nonneg _) (q2 _).le
   · exact ⟨0, mem_range.mpr (by omega),
-      mul_pos (sq_pos_of_ne_zero ho.ne) (density_positive _)⟩
+      mul_pos (sq_pos_of_ne_zero ho.ne) (q2 _)⟩
 
-private theorem linear_derivative (a x : ℝ) :
+private theorem qe (a x : ℝ) :
     HasDerivAt (fun y : ℝ => a * y) a x := by
   simpa using (hasDerivAt_id x).const_mul a
 
-private theorem densitySum_derivative (m : ℕ) (x : ℝ) :
-    HasDerivAt (densitySum m) (-x * moment m x) x := by
-  unfold moment
+private theorem qf (m : ℕ) (x : ℝ) :
+    HasDerivAt (densitySum m) (-x * qa m x) x := by
+  unfold qa
   rw [mul_sum]
   apply HasDerivAt.fun_sum
   intro j _
-  apply ((density_derivative _).comp x (linear_derivative (offset m j) x)).congr_deriv
+  apply ((q4 _).comp x (qe (offset m j) x)).congr_deriv
   ring
 
-private theorem pairSum_derivative (m : ℕ) (x : ℝ) :
-    HasDerivAt (pairSum m) (-2 * moment m x) x := by
+private theorem qg (m : ℕ) (x : ℝ) :
+    HasDerivAt (pairSum m) (-2 * qa m x) x := by
   have hs : HasDerivAt (fun y => ∑ j ∈ range m, offset m j * cdf (-(offset m j * y)))
-      (-moment m x) x := by
-    unfold moment
+      (-qa m x) x := by
+    unfold qa
     rw [← neg_one_mul, mul_sum]
     apply HasDerivAt.fun_sum
     intro j _
-    apply (((cdf_derivative _).comp x (linear_derivative (offset m j) x).neg).const_mul
+    apply (((q7 _).comp x (qe (offset m j) x).neg).const_mul
       (offset m j)).congr_deriv
     change offset m j * (density (-(offset m j * x)) * (-offset m j)) = _
-    rw [density_even]
+    rw [q1]
     ring
-  rw [show pairSum m = _ from funext (pair_formula m)]
+  rw [show pairSum m = _ from funext (q9 m)]
   exact ((hs.const_mul 2).const_add _).congr_deriv (by ring)
 
-private theorem ratio_derivative (m : ℕ) (hm : 2 ≤ m) (x : ℝ) :
+private theorem qh (m : ℕ) (hm : 2 ≤ m) (x : ℝ) :
     HasDerivAt (ratio m)
-      (2 * densitySum m x * moment m x * (densitySum m x - x * pairSum m x) /
+      (2 * densitySum m x * qa m x * (densitySum m x - x * pairSum m x) /
         (pairSum m x) ^ 2) x := by
-  exact (((densitySum_derivative m x).pow 2).div (pairSum_derivative m x)
-    (pairSum_positive m hm x).ne').congr_deriv (by
+  exact (((qf m x).pow 2).div (qg m x)
+    (qc m hm x).ne').congr_deriv (by
       simp only [Pi.pow_apply]
       ring)
 
 private theorem stationary (m : ℕ) (hm : 2 ≤ m) (x : ℝ) :
     deriv (ratio m) x = 0 ↔ densitySum m x = x * pairSum m x := by
-  rw [(ratio_derivative m hm x).deriv, div_eq_zero_iff]
-  simp [(densitySum_positive m hm x).ne', (pairSum_positive m hm x).ne',
-    (moment_positive m hm x).ne', sub_eq_zero]
+  rw [(qh m hm x).deriv, div_eq_zero_iff]
+  simp [(qb m hm x).ne', (qc m hm x).ne',
+    (qd m hm x).ne', sub_eq_zero]
 
-private theorem distortion_derivative (m : ℕ) (g x : ℝ) :
-    HasDerivAt (distortion m g) (2 * g * (x - g) * moment m x) x := by
-  exact ((((densitySum_derivative m x).const_mul (2 * g)).const_sub 1).add
-    ((pairSum_derivative m x).const_mul (g ^ 2))).congr_deriv (by ring)
+private theorem qi (m : ℕ) (g x : ℝ) :
+    HasDerivAt (distortion m g) (2 * g * (x - g) * qa m x) x := by
+  exact ((((qf m x).const_mul (2 * g)).const_sub 1).add
+    ((qg m x).const_mul (g ^ 2))).congr_deriv (by ring)
 
-private theorem fixed_gain_minimum (m : ℕ) (hm : 2 ≤ m) (g x : ℝ) (hg : 0 < g) :
+private theorem qj (m : ℕ) (hm : 2 ≤ m) (g x : ℝ) (hg : 0 < g) :
     distortion m g g ≤ distortion m g x := by
   have hc : Continuous (distortion m g) :=
-    continuous_iff_continuousAt.mpr fun y => (distortion_derivative m g y).continuousAt
+    continuous_iff_continuousAt.mpr fun y => (qi m g y).continuousAt
   rcases lt_trichotomy x g with h | rfl | h
   · obtain ⟨t, ht, he⟩ := exists_hasDerivAt_eq_slope (distortion m g)
-      (fun y => 2 * g * (y - g) * moment m y) h hc.continuousOn
-      (fun y _ => distortion_derivative m g y)
-    have hsign : 2 * g * (t - g) * moment m t ≤ 0 := by
+      (fun y => 2 * g * (y - g) * qa m y) h hc.continuousOn
+      (fun y _ => qi m g y)
+    have hsign : 2 * g * (t - g) * qa m t ≤ 0 := by
       exact mul_nonpos_of_nonpos_of_nonneg
         (mul_nonpos_of_nonneg_of_nonpos (by positivity) (sub_nonpos.mpr ht.2.le))
-        (moment_positive m hm t).le
+        (qd m hm t).le
     rw [eq_div_iff (sub_ne_zero.mpr h.ne')] at he
     have hsub := mul_nonpos_of_nonpos_of_nonneg hsign (sub_nonneg.mpr h.le)
     linarith
   · exact le_rfl
   · obtain ⟨t, ht, he⟩ := exists_hasDerivAt_eq_slope (distortion m g)
-      (fun y => 2 * g * (y - g) * moment m y) h hc.continuousOn
-      (fun y _ => distortion_derivative m g y)
-    have hsign : 0 ≤ 2 * g * (t - g) * moment m t := by
+      (fun y => 2 * g * (y - g) * qa m y) h hc.continuousOn
+      (fun y _ => qi m g y)
+    have hsign : 0 ≤ 2 * g * (t - g) * qa m t := by
       exact mul_nonneg (mul_nonneg (by positivity) (sub_nonneg.mpr ht.1.le))
-        (moment_positive m hm t).le
+        (qd m hm t).le
     rw [eq_div_iff (sub_ne_zero.mpr h.ne')] at he
     have hsub := mul_nonneg hsign (sub_nonneg.mpr h.le)
     linarith
 
-private theorem complete_square (m : ℕ) (hm : 2 ≤ m) (g x : ℝ) :
+private theorem qk (m : ℕ) (hm : 2 ≤ m) (g x : ℝ) :
     distortion m g x = 1 - ratio m x +
       pairSum m x * (g - densitySum m x / pairSum m x) ^ 2 := by
   unfold distortion ratio
-  field_simp [(pairSum_positive m hm x).ne']
+  field_simp [(qc m hm x).ne']
   ring
 
-private theorem distortion_lower_bound (m : ℕ) (hm : 2 ≤ m) (g x : ℝ) :
+private theorem ql (m : ℕ) (hm : 2 ≤ m) (g x : ℝ) :
     1 - ratio m x ≤ distortion m g x := by
-  rw [complete_square m hm]
-  exact le_add_of_nonneg_right (mul_nonneg (pairSum_positive m hm x).le (sq_nonneg _))
+  rw [qk m hm]
+  exact le_add_of_nonneg_right (mul_nonneg (qc m hm x).le (sq_nonneg _))
 
-private theorem max_ratio_value (m : ℕ) (hm : 2 ≤ m) (x : ℝ) (hx : 0 < x)
+private theorem qm (m : ℕ) (hm : 2 ≤ m) (x : ℝ) (hx : 0 < x)
     (h : ∀ y : ℝ, 0 < y → ratio m y ≤ ratio m x) :
     distortion m x x = 1 - ratio m x := by
   have hmax : IsMaxOn (ratio m) (Ioi 0) x := by
@@ -259,8 +258,8 @@ private theorem max_ratio_value (m : ℕ) (hm : 2 ≤ m) (x : ℝ) (hx : 0 < x)
     exact h y hy
   have hs := (stationary m hm x).mp (hmax.isLocalMax (isOpen_Ioi.mem_nhds hx)).deriv_eq_zero
   have he : x = densitySum m x / pairSum m x :=
-    (eq_div_iff (pairSum_positive m hm x).ne').mpr hs.symm
-  rw [complete_square m hm, show x - densitySum m x / pairSum m x = 0 from sub_eq_zero.mpr he]
+    (eq_div_iff (qc m hm x).ne').mpr hs.symm
+  rw [qk m hm, show x - densitySum m x / pairSum m x = 0 from sub_eq_zero.mpr he]
   ring
 
 end OMA_Helpers
@@ -269,18 +268,18 @@ open OMA_Helpers
 
 theorem OMA.solution : type_of% @OMA.S_mo_335204.main := by
   intro m hm x hx
-  refine ⟨pair_formula m x, stationary m hm x, fun g hg => fixed_gain_minimum m hm g x hg,
-    ?_, max_ratio_value m hm x hx⟩
+  refine ⟨q9 m x, stationary m hm x, fun g hg => qj m hm g x hg,
+    ?_, qm m hm x hx⟩
   constructor
   · intro h y hy
-    rw [max_ratio_value m hm x hx h]
-    exact (sub_le_sub_left (h y hy) 1).trans (distortion_lower_bound m hm y y)
+    rw [qm m hm x hx h]
+    exact (sub_le_sub_left (h y hy) 1).trans (ql m hm y y)
   · intro h y hy
     let g := densitySum m y / pairSum m y
-    have hg : 0 < g := div_pos (densitySum_positive m hm y) (pairSum_positive m hm y)
+    have hg : 0 < g := div_pos (qb m hm y) (qc m hm y)
     have he : distortion m g y = 1 - ratio m y := by
-      rw [complete_square m hm]
+      rw [qk m hm]
       simp [g]
-    have hle := (distortion_lower_bound m hm x x).trans
-      ((h g hg).trans ((fixed_gain_minimum m hm g y hg).trans_eq he))
+    have hle := (ql m hm x x).trans
+      ((h g hg).trans ((qj m hm g y hg).trans_eq he))
     linarith
