@@ -269,7 +269,12 @@ export function reductionHypotheses(src: string, namespace: string): string[] {
       }
       // Only comments and whitespace are blank in the mask. Preserve literals,
       // leading notes and comments between tokens, excluding later commentary.
-      const length = code.slice(start, next?.index).trimEnd().length;
+      // An inline attribute belongs to the following declaration. Only peel
+      // it at a known boundary: let rec and where can also carry attributes.
+      const body = code.slice(start, next?.index).trimEnd();
+      const length = next && /^(?:def|theorem|lemma|abbrev|instance|example|public|private|protected|noncomputable)$/.test(next[0].trim())
+        ? body.replace(/@\[\s*(?:local\s+)?simp\s*\]$/, "").trimEnd().length
+        : body.length;
       out[k] = src.slice(start, start + length).trimStart();
     }
   }
