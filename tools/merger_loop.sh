@@ -822,8 +822,19 @@ publish_pending() {  # the open pull requests, by problem id (their title), to t
     fi
   fi
   python3 -I "$ROOT/base/tools/pending_states.py" "$ROOT" open_all.jsonl || return 1
-  jq -c --arg cut "$CUT" --slurpfile rej st_rejected.json "$PID"' select(.created_at > $cut and ($rej[0][.number|tostring] | not)) | {id: pid, pr: .number, since: .created_at}' \
-    open_all.jsonl | jq -s '.' > open_prs.json || return 1
+  # The desk's list of taken problems (tools/pending_items.py, 12 Dec): open and not rejected, opened in the last 36 hours
+  # OR its check passed (any age: the merge backlog is days long), "[batch]" pull requests file by file (the batch job's
+  # shared list, tools/taken_batches.sh: git only, fetched into a temporary repository of its own, never into base;
+  # unreadable, failing or timed out, published without them as before), "Physics result:"
+  # titles by their id. Each row names its author (by), so nobody is kept from a problem by their own pull request.
+  local BATCHES_AT=""
+  if [[ -f "$ROOT/base/tools/taken_batches.sh" ]] &&
+     timeout 300 bash "$ROOT/base/tools/taken_batches.sh" "$ROOT/base" open_batches 2>> "$ROOT/merger_out.txt"; then
+    BATCHES_AT=$(cat open_batches.at 2>/dev/null)
+  else
+    : > open_batches; : > open_batches.paths
+  fi
+  python3 -I "$ROOT/base/tools/pending_items.py" open_all.jsonl "$CUT" open_batches > open_prs.json || return 1
   local QUEUED RUNNING PERHOUR
   jq -c --slurpfile rej st_rejected.json --slurpfile chk st_checking.json --slurpfile ver st_verdict.json --slurpfile why st_reasons.json "$PID"'
     def kind:
@@ -847,8 +858,11 @@ publish_pending() {  # the open pull requests, by problem id (their title), to t
   RUNNING=$(awk 'END { print NR }' "$ROOT/prev_inprog.tsv" 2>/dev/null); [[ "$RUNNING" =~ ^[0-9]+$ ]] || RUNNING=0
   # verdicts given in the last hour (one done/pr.<n>.<head> per verdict): the pace that the site's wait estimates use
   PERHOUR=$(awk -v t=$(( $(date -u +%s) - 3600 )) '$1 >= t' "$ROOT/verdicts.log" 2>/dev/null | wc -l); [[ "$PERHOUR" =~ ^[0-9]+$ ]] || PERHOUR=0
+  [[ $BATCHES_AT =~ ^[1-9][0-9]{8,10}$ ]] || BATCHES_AT=""
   jq -n --slurpfile items open_prs.json --slurpfile prs open_states.json --arg oidc "$OIDC" --argjson running "$RUNNING" --argjson queued "$QUEUED" --argjson perhour "$PERHOUR" \
-    '{oidc: $oidc, items: $items[0], prs: ($prs[0] // []), queue: {running: $running, queued: $queued, perHour: $perhour}}' > pending_post.json || return 1
+    --arg bat "$BATCHES_AT" \
+    '{oidc: $oidc, items: $items[0], prs: ($prs[0] // []), queue: {running: $running, queued: $queued, perHour: $perhour}} +
+     (if $bat == "" then {} else {batchesAt: ($bat | tonumber | todate)} end)' > pending_post.json || return 1
   reply=$(curl -fsS -m 60 -X POST "${OMA_SITE:-https://lefttosolve.com}/api/pending" \
     -H 'Content-Type: application/json' --data-binary @pending_post.json) || return 1
   jq -e '.ok == true' <<< "$reply" >/dev/null || return 1
