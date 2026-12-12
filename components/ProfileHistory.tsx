@@ -108,7 +108,7 @@ export function Submissions({ ctx, feed, proofs }: { ctx: Context; feed: Submiss
   const q = scalar(pages.q).trim().slice(0, 400);
   if (!items.length && !q) return <section id="submissions" className="panel profile-list">
     <h2>Submissions</h2>
-    <p className="sub">{list && ledgerAvailable ? "No submissions recorded yet." : "Submission history is temporarily incomplete."}</p>
+    <p className="sub">{list && ledgerAvailable ? "No PRs or desk submissions recorded yet." : "Submission history is temporarily incomplete."}</p>
   </section>;
   const matches = q ? items.filter(s => submissionMatches(s, q)) : items;
   const { filtered, controls } = filters(ctx, "submissions", "status", matches, states, s => s.state);

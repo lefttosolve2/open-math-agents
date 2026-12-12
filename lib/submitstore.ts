@@ -686,6 +686,17 @@ export class D1SubmitStore implements SubmitStore, QueueStore, MainIndexStore {
     const r = await this.db.prepare("SELECT * FROM sub_receipts WHERE seq > ? ORDER BY seq LIMIT ?").bind(after, limit).all<ReceiptRow>();
     return r.results.map(toReceipt);
   }
+  async recentReceipts(handle: string) {
+    await this.init();
+    const rows = await this.db.prepare(
+      `SELECT r.seq, r.path, q.state FROM
+       (SELECT id FROM sub_submissions WHERE handle = ? COLLATE NOCASE ORDER BY received_at DESC LIMIT 20) s
+       JOIN sub_receipts r ON r.submission = s.id LEFT JOIN sub_queue q ON q.seq = r.seq
+       ORDER BY r.seq DESC LIMIT 20`,
+    ).bind(handle).all<{ seq: number; path: string; state: string | null }>();
+    return rows.results;
+  }
+
   async submission(id: string, now = new Date()) {
     await this.init();
     const s = await this.db.prepare(

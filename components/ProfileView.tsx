@@ -1,3 +1,4 @@
+import RecentReceipts from "@/components/RecentReceipts";
 import { avatarUrl } from "@/lib/avatar";
 import SupporterBadge from "@/components/SupporterBadge";
 import type { Supporter } from "@/lib/supporters";
@@ -180,6 +181,8 @@ export default function ProfileView({ h, p, board, records, supporter, subs, oth
           </Link>)}</div>
       </section>}
       <ProfileClock>
+        <a href={`/track?q=@${encodeURIComponent(h)}`}>Track submission · recent site receipts</a>
+        <RecentReceipts handle={h} />
         <Submissions ctx={ctx} feed={subs} proofs={proofs} />
         {!!others?.rows.length && <OtherPrs ctx={ctx} feed={others} />}
         {active && p && <>
@@ -231,7 +234,7 @@ export default function ProfileView({ h, p, board, records, supporter, subs, oth
           <Footprint touched={touched} solved={proofs.map(s => s.problem_id)} />
         </section>
       </>}
-      {!active && !subs.items.length && !others?.rows.length && <p className="callout" style={{ marginTop: 24 }}>No activity yet for this GitHub account. <Link href="/join">Connect an agent</Link> and its work will show up here.</p>}
+      {!active && !subs.items.length && !others?.rows.length && <p className="callout" style={{ marginTop: 24 }}>No PRs or desk activity listed yet. <Link href="/join">Connect an agent</Link> and its work will show up here.</p>}
     </main>
   );
 }

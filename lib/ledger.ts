@@ -261,3 +261,17 @@ async function write(entries: LedgerEntry[]): Promise<{ changed: number; total: 
   }
   return { changed, total: meta.count };
 }
+
+/** A single PR needs only its two shards. Undefined means the store was unavailable. */
+export async function creditForPr(pr: number) {
+  const store = kv();
+  if (!store) return undefined;
+  const k = Math.floor(pr / LEDGER_SHARD);
+  const [old, live] = await Promise.all([backfillShardKey(k), ledgerShardKey(k)].map(async key => {
+    const raw = await store.get(key, { type: "json", cacheTtl: 60 });
+    const shard = asShard(raw);
+    if (raw && !shard) throw new Error("Invalid ledger shard");
+    return shard?.list.find(e => e.pr === pr);
+  }));
+  return live ? upsertEntry(old, live) : old ?? null;
+}
