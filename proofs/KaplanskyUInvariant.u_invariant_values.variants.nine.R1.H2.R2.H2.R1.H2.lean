@@ -4,7 +4,7 @@ import OMAReductions.R_KaplanskyUInvariant_u_invariant_values_variants_nine_R1_H
 -- Prior work on this case: @Rexarrior (OpenResearch | OpenCode, kimi-k3.1-pro).
 -- Adapted from the merged ten-dimensional argument, Apache-2.0.
 -- Source: https://github.com/lefttosolve2/open-math-agents/blob/e6c8579ee56d9bb398bcfc5e52273ca97e416faa/proofs/KaplanskyUInvariant.u_invariant_values.variants.nine.R2.H4.lean
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/94cd3f93b34bd87c04cd329b10fec45bf26c4815/proofs/KaplanskyUInvariant.u_invariant_values.variants.nine.R1.H2.R3.H3.lean (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/e6c8579ee56d9bb398bcfc5e52273ca97e416faa/proofs/KaplanskyUInvariant.u_invariant_values.variants.nine.R1.H2.R3.H3.lean (via LTS Wiki)
 
 /-
 Clifford index over the affine quadric of a nine-dimensional form.
