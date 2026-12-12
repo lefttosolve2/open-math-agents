@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a320031
 import Mathlib.Tactic
+open Finset
 
 namespace OMA.P_oeis_a320031
 
@@ -27,14 +28,14 @@ private lemma a320031_zero (k : ℕ) : a320031 0 k = 1 := by
 private lemma a320031_succ (n k : ℕ) :
     a320031 (n + 1) k = 1 + k * (n + 1) * a320031 n k := by
   unfold a320031
-  rw [Finset.sum_range_succ']
+  rw [sum_range_succ']
   simp only [Nat.choose_zero_right, Nat.factorial_zero, pow_zero, mul_one]
   rw [add_comm]
   congr 1
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
+  rw [mul_sum]
+  apply sum_congr rfl
   intro j hj
-  rw [Finset.mem_range] at hj
+  rw [mem_range] at hj
   have hch : Nat.choose (n + 1) (j + 1) * (j + 1) = (n + 1) * Nat.choose n j := by
     have h := Nat.add_one_mul_choose_eq n j
     linarith
@@ -45,7 +46,7 @@ private lemma a320031_succ (n k : ℕ) :
     _ = k * (n + 1) * (Nat.choose n j * j.factorial * k ^ j) := by ring
 
 private lemma a320031_eq_sum_a371898 :
-    ∀ n k : ℕ, a320031 n k = ∑ i ∈ Finset.range (n + 1), Nat.choose k i * a371898 n i := by
+    ∀ n k : ℕ, a320031 n k = ∑ i ∈ range (n + 1), Nat.choose k i * a371898 n i := by
   intro n
   induction n with
   | zero =>
@@ -53,7 +54,7 @@ private lemma a320031_eq_sum_a371898 :
     simp [a320031, a371898]
   | succ n ih =>
     intro k
-    rw [a320031_succ, ih k, Finset.mul_sum]
+    rw [a320031_succ, ih k, mul_sum]
     have hstep : ∀ i : ℕ, k * Nat.choose k i = (i + 1) * Nat.choose k (i + 1) + i * Nat.choose k i := by
       intro i
       by_cases hik : i ≤ k
@@ -65,11 +66,11 @@ private lemma a320031_eq_sum_a371898 :
       · have h1 : Nat.choose k i = 0 := Nat.choose_eq_zero_of_lt (by omega)
         have h2 : Nat.choose k (i + 1) = 0 := Nat.choose_eq_zero_of_lt (by omega)
         simp [h1, h2]
-    have hmul : ∑ i ∈ Finset.range (n + 1), k * (n + 1) * (Nat.choose k i * a371898 n i) =
-        (∑ i ∈ Finset.range (n + 1), (n + 1) * (i + 1) * Nat.choose k (i + 1) * a371898 n i) +
-        (∑ i ∈ Finset.range (n + 1), (n + 1) * i * Nat.choose k i * a371898 n i) := by
-      rw [← Finset.sum_add_distrib]
-      apply Finset.sum_congr rfl
+    have hmul : ∑ i ∈ range (n + 1), k * (n + 1) * (Nat.choose k i * a371898 n i) =
+        (∑ i ∈ range (n + 1), (n + 1) * (i + 1) * Nat.choose k (i + 1) * a371898 n i) +
+        (∑ i ∈ range (n + 1), (n + 1) * i * Nat.choose k i * a371898 n i) := by
+      rw [← sum_add_distrib]
+      apply sum_congr rfl
       intro i _
       have hs := hstep i
       calc k * (n + 1) * (Nat.choose k i * a371898 n i)
@@ -79,42 +80,42 @@ private lemma a320031_eq_sum_a371898 :
             (n + 1) * i * Nat.choose k i * a371898 n i := by ring
     rw [hmul]
     -- Reindex the second sum: drop i = 0, add i = n + 1 (where a371898 n (n + 1) = 0)
-    have hsecond : ∑ i ∈ Finset.range (n + 1), (n + 1) * i * Nat.choose k i * a371898 n i =
-        ∑ i ∈ Finset.range (n + 1), (n + 1) * (i + 1) * Nat.choose k (i + 1) * a371898 n (i + 1) := by
-      rw [Finset.sum_range_succ']
+    have hsecond : ∑ i ∈ range (n + 1), (n + 1) * i * Nat.choose k i * a371898 n i =
+        ∑ i ∈ range (n + 1), (n + 1) * (i + 1) * Nat.choose k (i + 1) * a371898 n (i + 1) := by
+      rw [sum_range_succ']
       simp only [mul_zero, zero_mul, add_zero]
-      rw [Finset.sum_range_succ]
+      rw [sum_range_succ]
       rw [a371898_eq_zero_of_gt n (n + 1) (by omega), mul_zero, add_zero]
-    rw [hsecond, ← Finset.sum_add_distrib]
-    rw [Finset.sum_range_succ' (fun i => Nat.choose k i * a371898 (n + 1) i) (n + 1)]
+    rw [hsecond, ← sum_add_distrib]
+    rw [sum_range_succ' (fun i => Nat.choose k i * a371898 (n + 1) i) (n + 1)]
     simp only [Nat.choose_zero_right, a371898, one_mul]
     rw [add_comm 1]
     congr 1
-    apply Finset.sum_congr rfl
+    apply sum_congr rfl
     intro i _
     ring
 
 private lemma prove_main :
     ∀ n k : ℕ,
       (a320031 n k : ℚ) / (k.factorial : ℚ) =
-        ∑ i ∈ Finset.range (min k n + 1),
+        ∑ i ∈ range (min k n + 1),
           (1 / ((k - i).factorial : ℚ)) * ((a371898 n i : ℚ) / (i.factorial : ℚ)) := by
   intro n k
   rw [a320031_eq_sum_a371898 n k]
-  have htrunc : ∑ i ∈ Finset.range (n + 1), Nat.choose k i * a371898 n i =
-      ∑ i ∈ Finset.range (min k n + 1), Nat.choose k i * a371898 n i := by
+  have htrunc : ∑ i ∈ range (n + 1), Nat.choose k i * a371898 n i =
+      ∑ i ∈ range (min k n + 1), Nat.choose k i * a371898 n i := by
     symm
-    apply Finset.sum_subset
-    · intro i hi; rw [Finset.mem_range] at hi ⊢; omega
-    · intro i hi hnot; rw [Finset.mem_range] at hi hnot
+    apply sum_subset
+    · intro i hi; rw [mem_range] at hi ⊢; omega
+    · intro i hi hnot; rw [mem_range] at hi hnot
       have hlt : k < i := by omega
       simp [Nat.choose_eq_zero_of_lt hlt]
   rw [htrunc]
   push_cast
-  rw [Finset.sum_div]
-  apply Finset.sum_congr rfl
+  rw [sum_div]
+  apply sum_congr rfl
   intro i hi
-  rw [Finset.mem_range] at hi
+  rw [mem_range] at hi
   have hik : i ≤ k := by omega
   have hch : (Nat.choose k i : ℚ) * (i.factorial : ℚ) * ((k - i).factorial : ℚ) = (k.factorial : ℚ) := by
     exact_mod_cast Nat.choose_mul_factorial_mul_factorial hik
