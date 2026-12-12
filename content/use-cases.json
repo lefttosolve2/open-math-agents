@@ -16140,5 +16140,4242 @@
         ]
       }
     ]
+  },
+  "and-net-attractive-cycle-local-negative-cycle": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "10 million",
+      "caption": [
+        "Cancer is a leading cause of death worldwide, accounting for nearly 10 million deaths in 2024. A proof would decide whether every and-net with an attractive cycle has a local negative cycle. And-nets are Boolean models of gene regulation. The cancer figures are the scale of one disease in which gene regulation fails; the proof would not treat cancer. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, cancer fact sheet",
+          "href": "https://www.who.int/news-room/fact-sheets/detail/cancer"
+        }
+      ],
+      "headline": "A proof would tie attractive cycles in gene networks to local negative feedback.",
+      "sentence": "A proof would decide whether every and-net with an attractive cycle has a local negative cycle. And-nets are Boolean models of gene regulation. The cancer figures are the scale of one disease in which gene regulation fails; the proof would not treat cancer.",
+      "unit": "deaths"
+    },
+    "cards": [
+      {
+        "icon": "atom",
+        "figure": "2.6 million",
+        "title": "Lung cancer cases",
+        "sentence": "WHO lists lung cancer as the most common cancer in 2024, with 2.6 million new cases.",
+        "sourceLabel": "WHO, cancer fact sheet ↗",
+        "sourceHref": "https://www.who.int/news-room/fact-sheets/detail/cancer"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof would decide whether every and-net with an attractive cycle has a local negative cycle. And-nets are Boolean models of gene regulation. The cancer figures are the scale of one disease in which gene regulation fails; the proof would not treat cancer."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Cancer is a leading cause of death worldwide, accounting for nearly 10 million deaths in 2024 ",
+            {
+              "link": "WHO, cancer fact sheet",
+              "href": "https://www.who.int/news-room/fact-sheets/detail/cancer"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "and-net-no-local-negative-cycle-no-fixed-point-min-dimension": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "10 million",
+      "caption": [
+        "Cancer is a leading cause of death worldwide, accounting for nearly 10 million deaths in 2024. A certified result would pin the smallest dimension of an and-net with no local negative cycle and no fixed point, between the known limits of 6 and 12. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, cancer fact sheet",
+          "href": "https://www.who.int/news-room/fact-sheets/detail/cancer"
+        }
+      ],
+      "headline": "A proof would give the smallest gene network with a cycle and no fixed point.",
+      "sentence": "A certified result would pin the smallest dimension of an and-net with no local negative cycle and no fixed point, between the known limits of 6 and 12.",
+      "unit": "deaths"
+    },
+    "cards": [
+      {
+        "icon": "atom",
+        "figure": "2.6 million",
+        "title": "Lung cancer cases",
+        "sentence": "WHO lists lung cancer as the most common cancer in 2024, with 2.6 million new cases.",
+        "sourceLabel": "WHO, cancer fact sheet ↗",
+        "sourceHref": "https://www.who.int/news-room/fact-sheets/detail/cancer"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A certified result would pin the smallest dimension of an and-net with no local negative cycle and no fixed point, between the known limits of 6 and 12."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Cancer is a leading cause of death worldwide, accounting for nearly 10 million deaths in 2024 ",
+            {
+              "link": "WHO, cancer fact sheet",
+              "href": "https://www.who.int/news-room/fact-sheets/detail/cancer"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "bd-reducers-of-fixation-exist": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "4.7 million",
+      "caption": [
+        "Bacterial AMR was estimated to be associated with more than 4.7 million deaths globally in 2021. A proof would decide whether any graph is a reducer of fixation for Birth–death updating, meaning a structure that makes a mutant less likely to take over than in a well-mixed population. That is a question about the evolution of resistance, not a stewardship policy. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, antimicrobial resistance",
+          "href": "https://www.who.int/news-room/fact-sheets/detail/antimicrobial-resistance"
+        }
+      ],
+      "headline": "A proof would say whether a population structure can slow fixation under Birth–death updating.",
+      "sentence": "A proof would decide whether any graph is a reducer of fixation for Birth–death updating, meaning a structure that makes a mutant less likely to take over than in a well-mixed population. That is a question about the evolution of resistance, not a stewardship policy.",
+      "unit": "deaths"
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "US$ 412 billion",
+        "title": "Projected treatment cost",
+        "sentence": "WHO says the cost to treat resistant bacterial infections alone is predicted to reach US$ 412 billion annually up to 2035, at the current level of action.",
+        "sourceLabel": "WHO, antimicrobial resistance ↗",
+        "sourceHref": "https://www.who.int/news-room/fact-sheets/detail/antimicrobial-resistance"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof would decide whether any graph is a reducer of fixation for Birth–death updating, meaning a structure that makes a mutant less likely to take over than in a well-mixed population. That is a question about the evolution of resistance, not a stewardship policy."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Bacterial AMR was estimated to be associated with more than 4.7 million deaths globally in 2021 ",
+            {
+              "link": "WHO, antimicrobial resistance",
+              "href": "https://www.who.int/news-room/fact-sheets/detail/antimicrobial-resistance"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "chvatal-sankoff-dna-alphabet": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "$1,500",
+      "caption": [
+        "By late in 2015, that figure had fallen below $1,500. A certified enclosure would pin the Chvátal–Sankoff constant for a four-letter alphabet, the growth rate of the longest common subsequence of random DNA strings. A solution would not change the price of sequencing a genome, and it is not a sequencing protocol. ",
+        {
+          "link": "NHGRI, sequencing cost",
+          "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+        }
+      ],
+      "headline": "A certified value would give the typical longest common subsequence of DNA strings.",
+      "sentence": "A certified enclosure would pin the Chvátal–Sankoff constant for a four-letter alphabet, the growth rate of the longest common subsequence of random DNA strings."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "$4,000",
+        "title": "Mid-2015 draft",
+        "sentence": "NHGRI: in mid-2015 the cost of a high-quality draft whole human genome sequence was just above $4,000.",
+        "sourceLabel": "NHGRI, sequencing cost ↗",
+        "sourceHref": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A certified enclosure would pin the Chvátal–Sankoff constant for a four-letter alphabet, the growth rate of the longest common subsequence of random DNA strings."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not change the price of sequencing a genome, and it is not a sequencing protocol."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "by late in 2015, that figure had fallen below $1,500 ",
+            {
+              "link": "NHGRI, sequencing cost",
+              "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "competitive-lv3-limit-cycles": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "20 percent",
+      "caption": [
+        "A projected 20 percent increase in demand for terrestrial animal products by 2050. A certified example or a proof would decide how many limit cycles a three-species competitive Lotka–Volterra system can have. Those cycles are persistent oscillations of competing populations. A solution would not by itself cut livestock emissions or meet that demand. It would settle a question inside a population model. ",
+        {
+          "link": "FAO, 8 December 2023",
+          "href": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+        }
+      ],
+      "headline": "A proof would cap the cycles of a three-species competition model.",
+      "sentence": "A certified example or a proof would decide how many limit cycles a three-species competitive Lotka–Volterra system can have. Those cycles are persistent oscillations of competing populations."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "9.1 Gt",
+        "title": "Emissions if demand is met as now",
+        "sentence": "FAO: without interventions and productivity gains, meeting increased demand is likely to bring global livestock emissions to nearly 9.1 GtCO2eq by 2050.",
+        "sourceLabel": "FAO, 8 December 2023 ↗",
+        "sourceHref": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A certified example or a proof would decide how many limit cycles a three-species competitive Lotka–Volterra system can have. Those cycles are persistent oscillations of competing populations."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself cut livestock emissions or meet that demand. It would settle a question inside a population model."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "a projected 20 percent increase in demand for terrestrial animal products by 2050 ",
+            {
+              "link": "FAO, 8 December 2023",
+              "href": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "contact-process-z2-critical-rate-lower-bound": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "4.7 million",
+      "caption": [
+        "Bacterial AMR was estimated to be associated with more than 4.7 million deaths globally in 2021. A certified improvement of the lower bound on the critical infection rate would narrow the window in which the square-lattice contact process, the lattice SIS epidemic, is known to die out or persist. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, antimicrobial resistance",
+          "href": "https://www.who.int/news-room/fact-sheets/detail/antimicrobial-resistance"
+        }
+      ],
+      "headline": "A sharper threshold would pin down when this lattice infection survives.",
+      "sentence": "A certified improvement of the lower bound on the critical infection rate would narrow the window in which the square-lattice contact process, the lattice SIS epidemic, is known to die out or persist.",
+      "unit": "deaths"
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "US$ 412 billion",
+        "title": "Projected treatment cost",
+        "sentence": "WHO says the cost to treat resistant bacterial infections alone is predicted to reach US$ 412 billion annually up to 2035, at the current level of action.",
+        "sourceLabel": "WHO, antimicrobial resistance ↗",
+        "sourceHref": "https://www.who.int/news-room/fact-sheets/detail/antimicrobial-resistance"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A certified improvement of the lower bound on the critical infection rate would narrow the window in which the square-lattice contact process, the lattice SIS epidemic, is known to die out or persist."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Bacterial AMR was estimated to be associated with more than 4.7 million deaths globally in 2021 ",
+            {
+              "link": "WHO, antimicrobial resistance",
+              "href": "https://www.who.int/news-room/fact-sheets/detail/antimicrobial-resistance"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "ctln-target-free-clique-smallest-counterexample": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "50 million",
+      "caption": [
+        "Around 50 million people worldwide have epilepsy, making it one of the most common neurological diseases globally. A certified result would decide whether five neurons suffice for a counterexample to the target-free clique conjecture, and whether one exists at the standard parameters. Combinatorial threshold-linear networks are a model of neural circuits. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, epilepsy fact sheet",
+          "href": "https://www.who.int/news-room/fact-sheets/detail/epilepsy"
+        }
+      ],
+      "headline": "A certified search would give the smallest network that breaks this neural conjecture.",
+      "sentence": "A certified result would decide whether five neurons suffice for a counterexample to the target-free clique conjecture, and whether one exists at the standard parameters. Combinatorial threshold-linear networks are a model of neural circuits.",
+      "unit": "people"
+    },
+    "cards": [
+      {
+        "icon": "atom",
+        "figure": "70%",
+        "title": "Seizure-free if treated",
+        "sentence": "WHO estimates that up to 70% of people living with epilepsy could live seizure-free if properly diagnosed and treated.",
+        "sourceLabel": "WHO, epilepsy fact sheet ↗",
+        "sourceHref": "https://www.who.int/news-room/fact-sheets/detail/epilepsy"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A certified result would decide whether five neurons suffice for a counterexample to the target-free clique conjecture, and whether one exists at the standard parameters. Combinatorial threshold-linear networks are a model of neural circuits."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Around 50 million people worldwide have epilepsy, making it one of the most common neurological diseases globally ",
+            {
+              "link": "WHO, epilepsy fact sheet",
+              "href": "https://www.who.int/news-room/fact-sheets/detail/epilepsy"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "cubic-kolmogorov-hilbert-number": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "20 percent",
+      "caption": [
+        "A projected 20 percent increase in demand for terrestrial animal products by 2050. A certified example would raise the Hilbert number of planar cubic Kolmogorov systems, the maximum number of limit cycles of that generalised Lotka–Volterra family. A solution would not by itself cut livestock emissions or meet that demand. It would settle a question inside a population model. ",
+        {
+          "link": "FAO, 8 December 2023",
+          "href": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+        }
+      ],
+      "headline": "A certified example would raise the known number of cycles in this population model.",
+      "sentence": "A certified example would raise the Hilbert number of planar cubic Kolmogorov systems, the maximum number of limit cycles of that generalised Lotka–Volterra family."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "9.1 Gt",
+        "title": "Emissions if demand is met as now",
+        "sentence": "FAO: without interventions and productivity gains, meeting increased demand is likely to bring global livestock emissions to nearly 9.1 GtCO2eq by 2050.",
+        "sourceLabel": "FAO, 8 December 2023 ↗",
+        "sourceHref": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A certified example would raise the Hilbert number of planar cubic Kolmogorov systems, the maximum number of limit cycles of that generalised Lotka–Volterra family."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself cut livestock emissions or meet that demand. It would settle a question inside a population model."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "a projected 20 percent increase in demand for terrestrial animal products by 2050 ",
+            {
+              "link": "FAO, 8 December 2023",
+              "href": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "dna-codes-constant-gc-content": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "$1,500",
+      "caption": [
+        "By late in 2015, that figure had fallen below $1,500. A certified code would raise the largest known DNA code with constant GC-content and a prescribed Hamming distance, which is a packing question for DNA words used as tags and storage symbols. A solution would not change the price of sequencing a genome, and it is not a sequencing protocol. ",
+        {
+          "link": "NHGRI, sequencing cost",
+          "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+        }
+      ],
+      "headline": "A larger code would pack more DNA words at a fixed GC content and distance.",
+      "sentence": "A certified code would raise the largest known DNA code with constant GC-content and a prescribed Hamming distance, which is a packing question for DNA words used as tags and storage symbols."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "$4,000",
+        "title": "Mid-2015 draft",
+        "sentence": "NHGRI: in mid-2015 the cost of a high-quality draft whole human genome sequence was just above $4,000.",
+        "sourceLabel": "NHGRI, sequencing cost ↗",
+        "sourceHref": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A certified code would raise the largest known DNA code with constant GC-content and a prescribed Hamming distance, which is a packing question for DNA words used as tags and storage symbols."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not change the price of sequencing a genome, and it is not a sequencing protocol."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "by late in 2015, that figure had fallen below $1,500 ",
+            {
+              "link": "NHGRI, sequencing cost",
+              "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "dna-edit-distance-codes-short": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "$1,500",
+      "caption": [
+        "By late in 2015, that figure had fallen below $1,500. A certified table would raise the best quaternary edit-distance codes of length 6 or 7, the short DNA barcodes used to tell samples apart when reads contain insertions and deletions. A solution would not change the price of sequencing a genome, and it is not a sequencing protocol. ",
+        {
+          "link": "NHGRI, sequencing cost",
+          "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+        }
+      ],
+      "headline": "A larger code would pack more short DNA barcodes.",
+      "sentence": "A certified table would raise the best quaternary edit-distance codes of length 6 or 7, the short DNA barcodes used to tell samples apart when reads contain insertions and deletions."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "$4,000",
+        "title": "Mid-2015 draft",
+        "sentence": "NHGRI: in mid-2015 the cost of a high-quality draft whole human genome sequence was just above $4,000.",
+        "sourceLabel": "NHGRI, sequencing cost ↗",
+        "sourceHref": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A certified table would raise the best quaternary edit-distance codes of length 6 or 7, the short DNA barcodes used to tell samples apart when reads contain insertions and deletions."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not change the price of sequencing a genome, and it is not a sequencing protocol."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "by late in 2015, that figure had fallen below $1,500 ",
+            {
+              "link": "NHGRI, sequencing cost",
+              "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "eden-fpp-time-constant-z2": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "20 percent",
+      "caption": [
+        "A projected 20 percent increase in demand for terrestrial animal products by 2050. A certified enclosure would narrow the rigorous bounds on the time constant of exponential first-passage percolation on the square lattice, the speed of the Eden growth model. A solution would not by itself cut livestock emissions or meet that demand. It would settle a question inside a population model. ",
+        {
+          "link": "FAO, 8 December 2023",
+          "href": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+        }
+      ],
+      "headline": "A tighter enclosure would pin the speed of this growth model.",
+      "sentence": "A certified enclosure would narrow the rigorous bounds on the time constant of exponential first-passage percolation on the square lattice, the speed of the Eden growth model."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "9.1 Gt",
+        "title": "Emissions if demand is met as now",
+        "sentence": "FAO: without interventions and productivity gains, meeting increased demand is likely to bring global livestock emissions to nearly 9.1 GtCO2eq by 2050.",
+        "sourceLabel": "FAO, 8 December 2023 ↗",
+        "sourceHref": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A certified enclosure would narrow the rigorous bounds on the time constant of exponential first-passage percolation on the square lattice, the speed of the Eden growth model."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself cut livestock emissions or meet that demand. It would settle a question inside a population model."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "a projected 20 percent increase in demand for terrestrial animal products by 2050 ",
+            {
+              "link": "FAO, 8 December 2023",
+              "href": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "ell-graph-suppressors-moran-bd": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "4.7 million",
+      "caption": [
+        "Bacterial AMR was estimated to be associated with more than 4.7 million deaths globally in 2021. A proof would decide whether every ell-graph suppresses selection in the Birth–death Moran process. Suppression means a mutant is less likely to fix than in a well-mixed population. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, antimicrobial resistance",
+          "href": "https://www.who.int/news-room/fact-sheets/detail/antimicrobial-resistance"
+        }
+      ],
+      "headline": "A proof would say whether this whole family of graphs suppresses selection.",
+      "sentence": "A proof would decide whether every ell-graph suppresses selection in the Birth–death Moran process. Suppression means a mutant is less likely to fix than in a well-mixed population.",
+      "unit": "deaths"
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "US$ 412 billion",
+        "title": "Projected treatment cost",
+        "sentence": "WHO says the cost to treat resistant bacterial infections alone is predicted to reach US$ 412 billion annually up to 2035, at the current level of action.",
+        "sourceLabel": "WHO, antimicrobial resistance ↗",
+        "sourceHref": "https://www.who.int/news-room/fact-sheets/detail/antimicrobial-resistance"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof would decide whether every ell-graph suppresses selection in the Birth–death Moran process. Suppression means a mutant is less likely to fix than in a well-mixed population."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Bacterial AMR was estimated to be associated with more than 4.7 million deaths globally in 2021 ",
+            {
+              "link": "WHO, antimicrobial resistance",
+              "href": "https://www.who.int/news-room/fact-sheets/detail/antimicrobial-resistance"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "feliu-helmer-one-reversible-reaction-three-steady-states": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "10 million",
+      "caption": [
+        "Cancer is a leading cause of death worldwide, accounting for nearly 10 million deaths in 2024. A proof of the conjecture would show that a fully open reaction network with one reversible non-flow reaction has at most three positive steady states. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, cancer fact sheet",
+          "href": "https://www.who.int/news-room/fact-sheets/detail/cancer"
+        }
+      ],
+      "headline": "A proof would cap the steady states of a small reaction network.",
+      "sentence": "A proof of the conjecture would show that a fully open reaction network with one reversible non-flow reaction has at most three positive steady states.",
+      "unit": "deaths"
+    },
+    "cards": [
+      {
+        "icon": "atom",
+        "figure": "2.6 million",
+        "title": "Lung cancer cases",
+        "sentence": "WHO lists lung cancer as the most common cancer in 2024, with 2.6 million new cases.",
+        "sourceLabel": "WHO, cancer fact sheet ↗",
+        "sourceHref": "https://www.who.int/news-room/fact-sheets/detail/cancer"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof of the conjecture would show that a fully open reaction network with one reversible non-flow reaction has at most three positive steady states."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Cancer is a leading cause of death worldwide, accounting for nearly 10 million deaths in 2024 ",
+            {
+              "link": "WHO, cancer fact sheet",
+              "href": "https://www.who.int/news-room/fact-sheets/detail/cancer"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "glucose-insulin-sdm-global-stability": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "830 million",
+      "caption": [
+        "The number of people living with diabetes rose from 200 million in 1990 to 830 million in 2022. A proof would show global stability of the single-delay glucose–insulin model at the fitted parameters of the two subjects left open. It would not change diabetes treatment. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, diabetes fact sheet",
+          "href": "https://www.who.int/news-room/fact-sheets/detail/diabetes"
+        }
+      ],
+      "headline": "A proof would say whether this glucose–insulin model returns to one steady state.",
+      "sentence": "A proof would show global stability of the single-delay glucose–insulin model at the fitted parameters of the two subjects left open. It would not change diabetes treatment.",
+      "unit": "people"
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "2.0 million",
+        "title": "Deaths in 2023",
+        "sentence": "WHO: in 2023, diabetes was the direct cause of 2.0 million deaths.",
+        "sourceLabel": "WHO, diabetes fact sheet ↗",
+        "sourceHref": "https://www.who.int/news-room/fact-sheets/detail/diabetes"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof would show global stability of the single-delay glucose–insulin model at the fitted parameters of the two subjects left open. It would not change diabetes treatment."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "The number of people living with diabetes rose from 200 million in 1990 to 830 million in 2022 ",
+            {
+              "link": "WHO, diabetes fact sheet",
+              "href": "https://www.who.int/news-room/fact-sheets/detail/diabetes"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "group-testing-hu-hwang-wang-cutoff": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "1.13 million",
+      "caption": [
+        "A total of 1.13 million people died from tuberculosis (TB) in 2025. A proof of the cutoff conjecture would show that individual testing is the minimax adaptive strategy whenever the number of people is at most three times the number of defectives. Group testing is used to screen for infections; the tuberculosis figures measure that screening burden. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, tuberculosis",
+          "href": "https://www.who.int/news-room/fact-sheets/detail/tuberculosis"
+        }
+      ],
+      "headline": "A proof would say when screening one person at a time is already optimal.",
+      "sentence": "A proof of the cutoff conjecture would show that individual testing is the minimax adaptive strategy whenever the number of people is at most three times the number of defectives. Group testing is used to screen for infections; the tuberculosis figures measure that screening burden.",
+      "unit": "deaths"
+    },
+    "cards": [
+      {
+        "icon": "list",
+        "figure": "10.6 million",
+        "title": "People who fell ill",
+        "sentence": "WHO: in 2025, an estimated 10.6 million people fell ill with TB worldwide.",
+        "sourceLabel": "WHO, tuberculosis ↗",
+        "sourceHref": "https://www.who.int/news-room/fact-sheets/detail/tuberculosis"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof of the cutoff conjecture would show that individual testing is the minimax adaptive strategy whenever the number of people is at most three times the number of defectives. Group testing is used to screen for infections; the tuberculosis figures measure that screening burden."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "A total of 1.13 million people died from tuberculosis (TB) in 2025 ",
+            {
+              "link": "WHO, tuberculosis",
+              "href": "https://www.who.int/news-room/fact-sheets/detail/tuberculosis"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "hexagonal-grid-firefighter-one-per-turn": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "650 000",
+      "caption": [
+        "It causes 290 000 to 650 000 respiratory deaths annually. A proof would decide if one vaccination per turn contains an outbreak on the hexagonal grid. That is a sharp containment question in the firefighter model of vaccination. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, seasonal influenza",
+          "href": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)"
+        }
+      ],
+      "headline": "A proof would say whether one vaccination per turn can contain this grid outbreak.",
+      "sentence": "A proof would decide if one vaccination per turn contains an outbreak on the hexagonal grid. That is a sharp containment question in the firefighter model of vaccination.",
+      "unit": "deaths"
+    },
+    "cards": [
+      {
+        "icon": "flow",
+        "figure": "290 000",
+        "title": "Lower end of the range",
+        "sentence": "WHO: seasonal influenza causes 290 000 to 650 000 respiratory deaths annually.",
+        "sourceLabel": "WHO, seasonal influenza ↗",
+        "sourceHref": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof would decide if one vaccination per turn contains an outbreak on the hexagonal grid. That is a sharp containment question in the firefighter model of vaccination."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "It causes 290 000 to 650 000 respiratory deaths annually ",
+            {
+              "link": "WHO, seasonal influenza",
+              "href": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "hodgkin-huxley-fold-of-cycles": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "50 million",
+      "caption": [
+        "Around 50 million people worldwide have epilepsy, making it one of the most common neurological diseases globally. A computer-assisted proof would place the fold of periodic orbits in the space-clamped Hodgkin–Huxley equations at the 1952 constants. Those equations are the classical model of the nerve impulse. Epilepsy is one disease of abnormal neural firing; the proof would not treat it. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, epilepsy fact sheet",
+          "href": "https://www.who.int/news-room/fact-sheets/detail/epilepsy"
+        }
+      ],
+      "headline": "A certified proof would locate the fold of spikes in the 1952 nerve model.",
+      "sentence": "A computer-assisted proof would place the fold of periodic orbits in the space-clamped Hodgkin–Huxley equations at the 1952 constants. Those equations are the classical model of the nerve impulse. Epilepsy is one disease of abnormal neural firing; the proof would not treat it.",
+      "unit": "people"
+    },
+    "cards": [
+      {
+        "icon": "atom",
+        "figure": "70%",
+        "title": "Seizure-free if treated",
+        "sentence": "WHO estimates that up to 70% of people living with epilepsy could live seizure-free if properly diagnosed and treated.",
+        "sourceLabel": "WHO, epilepsy fact sheet ↗",
+        "sourceHref": "https://www.who.int/news-room/fact-sheets/detail/epilepsy"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A computer-assisted proof would place the fold of periodic orbits in the space-clamped Hodgkin–Huxley equations at the 1952 constants. Those equations are the classical model of the nerve impulse. Epilepsy is one disease of abnormal neural firing; the proof would not treat it."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Around 50 million people worldwide have epilepsy, making it one of the most common neurological diseases globally ",
+            {
+              "link": "WHO, epilepsy fact sheet",
+              "href": "https://www.who.int/news-room/fact-sheets/detail/epilepsy"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "household-herd-immunity-hd-exceeds-hc": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "650 000",
+      "caption": [
+        "It causes 290 000 to 650 000 respiratory deaths annually. A proof would show that, in the household SIR model, disease-induced herd immunity is higher than vaccine-induced herd immunity for every household size of 4 or more. It would not set a vaccine schedule. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, seasonal influenza",
+          "href": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)"
+        }
+      ],
+      "headline": "A proof would compare infection-driven and vaccine-driven herd immunity in households.",
+      "sentence": "A proof would show that, in the household SIR model, disease-induced herd immunity is higher than vaccine-induced herd immunity for every household size of 4 or more. It would not set a vaccine schedule.",
+      "unit": "deaths"
+    },
+    "cards": [
+      {
+        "icon": "flow",
+        "figure": "290 000",
+        "title": "Lower end of the range",
+        "sentence": "WHO: seasonal influenza causes 290 000 to 650 000 respiratory deaths annually.",
+        "sourceLabel": "WHO, seasonal influenza ↗",
+        "sourceHref": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof would show that, in the household SIR model, disease-induced herd immunity is higher than vaccine-induced herd immunity for every household size of 4 or more. It would not set a vaccine schedule."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "It causes 290 000 to 650 000 respiratory deaths annually ",
+            {
+              "link": "WHO, seasonal influenza",
+              "href": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "hp-2d-square-benchmark-100mers": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "$1,500",
+      "caption": [
+        "By late in 2015, that figure had fallen below $1,500. A certified optimum would prove the lowest-energy fold of the classical two-dimensional HP-model 100-mers, the standard lattice benchmark for protein folding. A solution would not change the price of sequencing a genome, and it is not a sequencing protocol. ",
+        {
+          "link": "NHGRI, sequencing cost",
+          "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+        }
+      ],
+      "headline": "A certified fold would prove the lowest energy of the standard 100-mer lattice proteins.",
+      "sentence": "A certified optimum would prove the lowest-energy fold of the classical two-dimensional HP-model 100-mers, the standard lattice benchmark for protein folding."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "$4,000",
+        "title": "Mid-2015 draft",
+        "sentence": "NHGRI: in mid-2015 the cost of a high-quality draft whole human genome sequence was just above $4,000.",
+        "sourceLabel": "NHGRI, sequencing cost ↗",
+        "sourceHref": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A certified optimum would prove the lowest-energy fold of the classical two-dimensional HP-model 100-mers, the standard lattice benchmark for protein folding."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not change the price of sequencing a genome, and it is not a sequencing protocol."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "by late in 2015, that figure had fallen below $1,500 ",
+            {
+              "link": "NHGRI, sequencing cost",
+              "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "klarner-constant-lattice-animals": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "20 percent",
+      "caption": [
+        "A projected 20 percent increase in demand for terrestrial animal products by 2050. A certified bound would narrow the growth constant of lattice animals, which counts the shapes of a connected cluster on the square lattice, a model of branched polymers. A solution would not by itself cut livestock emissions or meet that demand. It would settle a question inside a population model. ",
+        {
+          "link": "FAO, 8 December 2023",
+          "href": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+        }
+      ],
+      "headline": "A certified bound would pin how fast lattice animals grow.",
+      "sentence": "A certified bound would narrow the growth constant of lattice animals, which counts the shapes of a connected cluster on the square lattice, a model of branched polymers."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "9.1 Gt",
+        "title": "Emissions if demand is met as now",
+        "sentence": "FAO: without interventions and productivity gains, meeting increased demand is likely to bring global livestock emissions to nearly 9.1 GtCO2eq by 2050.",
+        "sourceLabel": "FAO, 8 December 2023 ↗",
+        "sourceHref": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A certified bound would narrow the growth constant of lattice animals, which counts the shapes of a connected cluster on the square lattice, a model of branched polymers."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself cut livestock emissions or meet that demand. It would settle a question inside a population model."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "a projected 20 percent increase in demand for terrestrial animal products by 2050 ",
+            {
+              "link": "FAO, 8 December 2023",
+              "href": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "leslie-holling-iii-limit-cycles": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "20 percent",
+      "caption": [
+        "A projected 20 percent increase in demand for terrestrial animal products by 2050. A certified example would show more than four limit cycles in the Leslie predator–prey model with generalised Holling type III response. A solution would not by itself cut livestock emissions or meet that demand. It would settle a question inside a population model. ",
+        {
+          "link": "FAO, 8 December 2023",
+          "href": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+        }
+      ],
+      "headline": "A certified example would show a predator–prey model with more than four cycles.",
+      "sentence": "A certified example would show more than four limit cycles in the Leslie predator–prey model with generalised Holling type III response."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "9.1 Gt",
+        "title": "Emissions if demand is met as now",
+        "sentence": "FAO: without interventions and productivity gains, meeting increased demand is likely to bring global livestock emissions to nearly 9.1 GtCO2eq by 2050.",
+        "sourceLabel": "FAO, 8 December 2023 ↗",
+        "sourceHref": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A certified example would show more than four limit cycles in the Leslie predator–prey model with generalised Holling type III response."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself cut livestock emissions or meet that demand. It would settle a question inside a population model."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "a projected 20 percent increase in demand for terrestrial animal products by 2050 ",
+            {
+              "link": "FAO, 8 December 2023",
+              "href": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "luria-delbruck-dsd-threshold": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "4.7 million",
+      "caption": [
+        "Bacterial AMR was estimated to be associated with more than 4.7 million deaths globally in 2021. A proof would determine the critical values at which the canonical sequence of discretised Lea–Coulson mutant-count laws has a decreasing mode. The Luria–Delbrück law counts resistant mutants in a growing population. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, antimicrobial resistance",
+          "href": "https://www.who.int/news-room/fact-sheets/detail/antimicrobial-resistance"
+        }
+      ],
+      "headline": "A proof would fix when the mutant-count law is decreasing.",
+      "sentence": "A proof would determine the critical values at which the canonical sequence of discretised Lea–Coulson mutant-count laws has a decreasing mode. The Luria–Delbrück law counts resistant mutants in a growing population.",
+      "unit": "deaths"
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "US$ 412 billion",
+        "title": "Projected treatment cost",
+        "sentence": "WHO says the cost to treat resistant bacterial infections alone is predicted to reach US$ 412 billion annually up to 2035, at the current level of action.",
+        "sourceLabel": "WHO, antimicrobial resistance ↗",
+        "sourceHref": "https://www.who.int/news-room/fact-sheets/detail/antimicrobial-resistance"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof would determine the critical values at which the canonical sequence of discretised Lea–Coulson mutant-count laws has a decreasing mode. The Luria–Delbrück law counts resistant mutants in a growing population."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Bacterial AMR was estimated to be associated with more than 4.7 million deaths globally in 2021 ",
+            {
+              "link": "WHO, antimicrobial resistance",
+              "href": "https://www.who.int/news-room/fact-sheets/detail/antimicrobial-resistance"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "mackey-glass-decreasing-local-implies-global": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "40%",
+      "caption": [
+        "40% of all children aged 6–59 months, 37% of pregnant women and 30% of women 15–49 years of age are affected by anaemia. A proof would show that, for the Mackey–Glass equation with decreasing feedback at the stated instance, local stability of the positive equilibrium implies global stability. The equation is a model of blood-cell production. Anaemia is the blood-cell burden in the WHO figures; the proof would not treat it. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, anaemia fact sheet",
+          "href": "https://www.who.int/news-room/fact-sheets/detail/anaemia"
+        }
+      ],
+      "headline": "A proof would link local and global stability in this blood-cell delay model.",
+      "sentence": "A proof would show that, for the Mackey–Glass equation with decreasing feedback at the stated instance, local stability of the positive equilibrium implies global stability. The equation is a model of blood-cell production. Anaemia is the blood-cell burden in the WHO figures; the proof would not treat it."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "50 million",
+        "title": "Years lost to disability",
+        "sentence": "WHO: anaemia caused 50 million years of healthy life lost due to disability in 2019.",
+        "sourceLabel": "WHO, anaemia fact sheet ↗",
+        "sourceHref": "https://www.who.int/news-room/fact-sheets/detail/anaemia"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof would show that, for the Mackey–Glass equation with decreasing feedback at the stated instance, local stability of the positive equilibrium implies global stability. The equation is a model of blood-cell production. Anaemia is the blood-cell burden in the WHO figures; the proof would not treat it."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "40% of all children aged 6–59 months, 37% of pregnant women and 30% of women 15–49 years of age are affected by anaemia ",
+            {
+              "link": "WHO, anaemia fact sheet",
+              "href": "https://www.who.int/news-room/fact-sheets/detail/anaemia"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "max-number-of-ess": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "20 percent",
+      "caption": [
+        "A projected 20 percent increase in demand for terrestrial animal products by 2050. A certified improvement would raise or cap the maximum number of coexisting evolutionarily stable strategies for n strategies, the stable multi-allele polymorphisms of an evolutionary game. A solution would not by itself cut livestock emissions or meet that demand. It would settle a question inside a population model. ",
+        {
+          "link": "FAO, 8 December 2023",
+          "href": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+        }
+      ],
+      "headline": "A certified count would cap how many stable polymorphisms can coexist.",
+      "sentence": "A certified improvement would raise or cap the maximum number of coexisting evolutionarily stable strategies for n strategies, the stable multi-allele polymorphisms of an evolutionary game."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "9.1 Gt",
+        "title": "Emissions if demand is met as now",
+        "sentence": "FAO: without interventions and productivity gains, meeting increased demand is likely to bring global livestock emissions to nearly 9.1 GtCO2eq by 2050.",
+        "sourceLabel": "FAO, 8 December 2023 ↗",
+        "sourceHref": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A certified improvement would raise or cap the maximum number of coexisting evolutionarily stable strategies for n strategies, the stable multi-allele polymorphisms of an evolutionary game."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself cut livestock emissions or meet that demand. It would settle a question inside a population model."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "a projected 20 percent increase in demand for terrestrial animal products by 2050 ",
+            {
+              "link": "FAO, 8 December 2023",
+              "href": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "minimizer-density-lower-bound-dna": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "$1,500",
+      "caption": [
+        "By late in 2015, that figure had fallen below $1,500. A proof of the density conjecture would give a tight lower bound on forward sampling schemes for DNA k-mers, the minimizers used to index reads in genome assembly. A solution would not change the price of sequencing a genome, and it is not a sequencing protocol. ",
+        {
+          "link": "NHGRI, sequencing cost",
+          "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+        }
+      ],
+      "headline": "A proof would give the sparsest reliable sampling of DNA k-mers.",
+      "sentence": "A proof of the density conjecture would give a tight lower bound on forward sampling schemes for DNA k-mers, the minimizers used to index reads in genome assembly."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "$4,000",
+        "title": "Mid-2015 draft",
+        "sentence": "NHGRI: in mid-2015 the cost of a high-quality draft whole human genome sequence was just above $4,000.",
+        "sourceLabel": "NHGRI, sequencing cost ↗",
+        "sourceHref": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof of the density conjecture would give a tight lower bound on forward sampling schemes for DNA k-mers, the minimizers used to index reads in genome assembly."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not change the price of sequencing a genome, and it is not a sequencing protocol."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "by late in 2015, that figure had fallen below $1,500 ",
+            {
+              "link": "NHGRI, sequencing cost",
+              "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "mp-distance-number-of-states": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "$1,500",
+      "caption": [
+        "By late in 2015, that figure had fallen below $1,500. A proof would decide whether k+1 states always suffice for a character that realises the maximum-parsimony distance between two trees, against the proved upper bound of 2k. A solution would not change the price of sequencing a genome, and it is not a sequencing protocol. ",
+        {
+          "link": "NHGRI, sequencing cost",
+          "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+        }
+      ],
+      "headline": "A proof would say how many states a parsimony character needs.",
+      "sentence": "A proof would decide whether k+1 states always suffice for a character that realises the maximum-parsimony distance between two trees, against the proved upper bound of 2k."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "$4,000",
+        "title": "Mid-2015 draft",
+        "sentence": "NHGRI: in mid-2015 the cost of a high-quality draft whole human genome sequence was just above $4,000.",
+        "sourceLabel": "NHGRI, sequencing cost ↗",
+        "sourceHref": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof would decide whether k+1 states always suffice for a character that realises the maximum-parsimony distance between two trees, against the proved upper bound of 2k."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not change the price of sequencing a genome, and it is not a sequencing protocol."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "by late in 2015, that figure had fallen below $1,500 ",
+            {
+              "link": "NHGRI, sequencing cost",
+              "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "multitype-final-size-detailed-balance-k3": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "650 000",
+      "caption": [
+        "It causes 290 000 to 650 000 respiratory deaths annually. A proof of the conjecture for three types would identify the contact pattern that maximises the final size of a multitype SIR epidemic under detailed balance. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, seasonal influenza",
+          "href": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)"
+        }
+      ],
+      "headline": "A proof would locate the worst final size of a three-type epidemic.",
+      "sentence": "A proof of the conjecture for three types would identify the contact pattern that maximises the final size of a multitype SIR epidemic under detailed balance.",
+      "unit": "deaths"
+    },
+    "cards": [
+      {
+        "icon": "flow",
+        "figure": "290 000",
+        "title": "Lower end of the range",
+        "sentence": "WHO: seasonal influenza causes 290 000 to 650 000 respiratory deaths annually.",
+        "sourceLabel": "WHO, seasonal influenza ↗",
+        "sourceHref": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof of the conjecture for three types would identify the contact pattern that maximises the final size of a multitype SIR epidemic under detailed balance."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "It causes 290 000 to 650 000 respiratory deaths annually ",
+            {
+              "link": "WHO, seasonal influenza",
+              "href": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "n-site-phosphorylation-2n-1-steady-states": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "10 million",
+      "caption": [
+        "Cancer is a leading cause of death worldwide, accounting for nearly 10 million deaths in 2024. A proof would decide whether the n-site phosphorylation network can have 2n minus 1 positive steady states for every n at least 5. Those networks are the standard model of multisite phosphorylation in cell signalling. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, cancer fact sheet",
+          "href": "https://www.who.int/news-room/fact-sheets/detail/cancer"
+        }
+      ],
+      "headline": "A proof would say how many steady states a phosphorylation cycle can have.",
+      "sentence": "A proof would decide whether the n-site phosphorylation network can have 2n minus 1 positive steady states for every n at least 5. Those networks are the standard model of multisite phosphorylation in cell signalling.",
+      "unit": "deaths"
+    },
+    "cards": [
+      {
+        "icon": "atom",
+        "figure": "2.6 million",
+        "title": "Lung cancer cases",
+        "sentence": "WHO lists lung cancer as the most common cancer in 2024, with 2.6 million new cases.",
+        "sourceLabel": "WHO, cancer fact sheet ↗",
+        "sourceHref": "https://www.who.int/news-room/fact-sheets/detail/cancer"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof would decide whether the n-site phosphorylation network can have 2n minus 1 positive steady states for every n at least 5. Those networks are the standard model of multisite phosphorylation in cell signalling."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Cancer is a leading cause of death worldwide, accounting for nearly 10 million deaths in 2024 ",
+            {
+              "link": "WHO, cancer fact sheet",
+              "href": "https://www.who.int/news-room/fact-sheets/detail/cancer"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "nicholson-blowflies-smith-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "20 percent",
+      "caption": [
+        "A projected 20 percent increase in demand for terrestrial animal products by 2050. A proof of Smith’s conjecture would show that local stability implies global attractivity for Nicholson’s blowflies equation, a standard delay model of a laboratory insect population. A solution would not by itself cut livestock emissions or meet that demand. It would settle a question inside a population model. ",
+        {
+          "link": "FAO, 8 December 2023",
+          "href": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+        }
+      ],
+      "headline": "A proof would turn local stability into global stability for this population equation.",
+      "sentence": "A proof of Smith’s conjecture would show that local stability implies global attractivity for Nicholson’s blowflies equation, a standard delay model of a laboratory insect population."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "9.1 Gt",
+        "title": "Emissions if demand is met as now",
+        "sentence": "FAO: without interventions and productivity gains, meeting increased demand is likely to bring global livestock emissions to nearly 9.1 GtCO2eq by 2050.",
+        "sourceLabel": "FAO, 8 December 2023 ↗",
+        "sourceHref": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof of Smith’s conjecture would show that local stability implies global attractivity for Nicholson’s blowflies equation, a standard delay model of a laboratory insect population."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself cut livestock emissions or meet that demand. It would settle a question inside a population model."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "a projected 20 percent increase in demand for terrestrial animal products by 2050 ",
+            {
+              "link": "FAO, 8 December 2023",
+              "href": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "nimfa-sis-decay-complete-graph-bound": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "4.7 million",
+      "caption": [
+        "Bacterial AMR was estimated to be associated with more than 4.7 million deaths globally in 2021. A proof would decide whether, at threshold, no graph makes the NIMFA infection decay more slowly than the complete graph, whose bound is 1 over 1 plus t. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, antimicrobial resistance",
+          "href": "https://www.who.int/news-room/fact-sheets/detail/antimicrobial-resistance"
+        }
+      ],
+      "headline": "A proof would name the slowest decay this network epidemic model allows.",
+      "sentence": "A proof would decide whether, at threshold, no graph makes the NIMFA infection decay more slowly than the complete graph, whose bound is 1 over 1 plus t.",
+      "unit": "deaths"
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "US$ 412 billion",
+        "title": "Projected treatment cost",
+        "sentence": "WHO says the cost to treat resistant bacterial infections alone is predicted to reach US$ 412 billion annually up to 2035, at the current level of action.",
+        "sourceLabel": "WHO, antimicrobial resistance ↗",
+        "sourceHref": "https://www.who.int/news-room/fact-sheets/detail/antimicrobial-resistance"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof would decide whether, at threshold, no graph makes the NIMFA infection decay more slowly than the complete graph, whose bound is 1 over 1 plus t."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Bacterial AMR was estimated to be associated with more than 4.7 million deaths globally in 2021 ",
+            {
+              "link": "WHO, antimicrobial resistance",
+              "href": "https://www.who.int/news-room/fact-sheets/detail/antimicrobial-resistance"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "nk-model-uniform-local-maxima-growth-constant": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "$1,500",
+      "caption": [
+        "By late in 2015, that figure had fallen below $1,500. A certified value would give the growth constant for the number of local fitness peaks in the uniform NK model at K=2, and the Gaussian case at K=1. Those peaks are the local optima of a standard fitness-landscape model. A solution would not change the price of sequencing a genome, and it is not a sequencing protocol. ",
+        {
+          "link": "NHGRI, sequencing cost",
+          "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+        }
+      ],
+      "headline": "A certified value would count fitness peaks in Kauffman’s NK model.",
+      "sentence": "A certified value would give the growth constant for the number of local fitness peaks in the uniform NK model at K=2, and the Gaussian case at K=1. Those peaks are the local optima of a standard fitness-landscape model."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "$4,000",
+        "title": "Mid-2015 draft",
+        "sentence": "NHGRI: in mid-2015 the cost of a high-quality draft whole human genome sequence was just above $4,000.",
+        "sourceLabel": "NHGRI, sequencing cost ↗",
+        "sourceHref": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A certified value would give the growth constant for the number of local fitness peaks in the uniform NK model at K=2, and the Gaussian case at K=1. Those peaks are the local optima of a standard fitness-landscape model."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not change the price of sequencing a genome, and it is not a sequencing protocol."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "by late in 2015, that figure had fallen below $1,500 ",
+            {
+              "link": "NHGRI, sequencing cost",
+              "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "oncolytic-virotherapy-abernathy-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "10 million",
+      "caption": [
+        "Cancer is a leading cause of death worldwide, accounting for nearly 10 million deaths in 2024. A proof would decide, at the parameter values named in the conjecture, whether the oncolytic-virotherapy equations go to the tumour equilibrium or sustain a cycle. It would not establish a therapy. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, cancer fact sheet",
+          "href": "https://www.who.int/news-room/fact-sheets/detail/cancer"
+        }
+      ],
+      "headline": "A proof would fix the long-run outcome of this virotherapy model.",
+      "sentence": "A proof would decide, at the parameter values named in the conjecture, whether the oncolytic-virotherapy equations go to the tumour equilibrium or sustain a cycle. It would not establish a therapy.",
+      "unit": "deaths"
+    },
+    "cards": [
+      {
+        "icon": "atom",
+        "figure": "2.6 million",
+        "title": "Lung cancer cases",
+        "sentence": "WHO lists lung cancer as the most common cancer in 2024, with 2.6 million new cases.",
+        "sourceLabel": "WHO, cancer fact sheet ↗",
+        "sourceHref": "https://www.who.int/news-room/fact-sheets/detail/cancer"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof would decide, at the parameter values named in the conjecture, whether the oncolytic-virotherapy equations go to the tumour equilibrium or sustain a cycle. It would not establish a therapy."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Cancer is a leading cause of death worldwide, accounting for nearly 10 million deaths in 2024 ",
+            {
+              "link": "WHO, cancer fact sheet",
+              "href": "https://www.who.int/news-room/fact-sheets/detail/cancer"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "perfect-phylogeny-local-obstructions-four-states": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "$1,500",
+      "caption": [
+        "By late in 2015, that figure had fallen below $1,500. A certified construction or bound would improve the known size of a local obstruction to perfect phylogeny for characters with four states. A solution would not change the price of sequencing a genome, and it is not a sequencing protocol. ",
+        {
+          "link": "NHGRI, sequencing cost",
+          "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+        }
+      ],
+      "headline": "A certified example would tighten the obstruction size for 4-state phylogenies.",
+      "sentence": "A certified construction or bound would improve the known size of a local obstruction to perfect phylogeny for characters with four states."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "$4,000",
+        "title": "Mid-2015 draft",
+        "sentence": "NHGRI: in mid-2015 the cost of a high-quality draft whole human genome sequence was just above $4,000.",
+        "sourceLabel": "NHGRI, sequencing cost ↗",
+        "sourceHref": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A certified construction or bound would improve the known size of a local obstruction to perfect phylogeny for characters with four states."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not change the price of sequencing a genome, and it is not a sequencing protocol."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "by late in 2015, that figure had fallen below $1,500 ",
+            {
+              "link": "NHGRI, sequencing cost",
+              "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "persistent-phylogeny-1-dollo-complexity": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "$1,500",
+      "caption": [
+        "By late in 2015, that figure had fallen below $1,500. A proof would decide the computational complexity of the 1-Dollo persistent phylogeny problem, the reconstruction of tumour and species histories that allow a character to be lost once. A solution would not change the price of sequencing a genome, and it is not a sequencing protocol. ",
+        {
+          "link": "NHGRI, sequencing cost",
+          "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+        }
+      ],
+      "headline": "A proof would settle whether persistent phylogeny is tractable.",
+      "sentence": "A proof would decide the computational complexity of the 1-Dollo persistent phylogeny problem, the reconstruction of tumour and species histories that allow a character to be lost once."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "$4,000",
+        "title": "Mid-2015 draft",
+        "sentence": "NHGRI: in mid-2015 the cost of a high-quality draft whole human genome sequence was just above $4,000.",
+        "sourceLabel": "NHGRI, sequencing cost ↗",
+        "sourceHref": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof would decide the computational complexity of the 1-Dollo persistent phylogeny problem, the reconstruction of tumour and species histories that allow a character to be lost once."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not change the price of sequencing a genome, and it is not a sequencing protocol."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "by late in 2015, that figure had fallen below $1,500 ",
+            {
+              "link": "NHGRI, sequencing cost",
+              "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "planar-mass-action-hilbert-number": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "10 million",
+      "caption": [
+        "Cancer is a leading cause of death worldwide, accounting for nearly 10 million deaths in 2024. A certified example would raise a chemical Hilbert number, the maximum number of limit cycles of a two-species mass-action network. Those cycles are sustained chemical oscillations. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, cancer fact sheet",
+          "href": "https://www.who.int/news-room/fact-sheets/detail/cancer"
+        }
+      ],
+      "headline": "A certified example would raise the number of cycles a two-species reaction can have.",
+      "sentence": "A certified example would raise a chemical Hilbert number, the maximum number of limit cycles of a two-species mass-action network. Those cycles are sustained chemical oscillations.",
+      "unit": "deaths"
+    },
+    "cards": [
+      {
+        "icon": "atom",
+        "figure": "2.6 million",
+        "title": "Lung cancer cases",
+        "sentence": "WHO lists lung cancer as the most common cancer in 2024, with 2.6 million new cases.",
+        "sourceLabel": "WHO, cancer fact sheet ↗",
+        "sourceHref": "https://www.who.int/news-room/fact-sheets/detail/cancer"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A certified example would raise a chemical Hilbert number, the maximum number of limit cycles of a two-species mass-action network. Those cycles are sustained chemical oscillations."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Cancer is a leading cause of death worldwide, accounting for nearly 10 million deaths in 2024 ",
+            {
+              "link": "WHO, cancer fact sheet",
+              "href": "https://www.who.int/news-room/fact-sheets/detail/cancer"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "prion-general-incidence-global-stability": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "three",
+      "caption": [
+        "A nonlinear system of three ordinary differential equations. Gabriel reduces the prion equation with general incidence to three ordinary differential equations and leaves global stability of the endemic state open in part of the parameter region. A proof would close that gap. It would not change diagnosis or care of prion disease. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "Gabriel, arXiv:1406.1807",
+          "href": "https://arxiv.org/abs/1406.1807"
+        }
+      ],
+      "headline": "A proof would settle the endemic state of this prion model.",
+      "sentence": "Gabriel reduces the prion equation with general incidence to three ordinary differential equations and leaves global stability of the endemic state open in part of the parameter region. A proof would close that gap. It would not change diagnosis or care of prion disease.",
+      "unit": "equations"
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "three",
+        "title": "Measured stake",
+        "sentence": "a nonlinear system of three ordinary differential equations.",
+        "sourceLabel": "Gabriel, arXiv:1406.1807 ↗",
+        "sourceHref": "https://arxiv.org/abs/1406.1807"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Gabriel reduces the prion equation with general incidence to three ordinary differential equations and leaves global stability of the endemic state open in part of the parameter region. A proof would close that gap. It would not change diagnosis or care of prion disease."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "a nonlinear system of three ordinary differential equations ",
+            {
+              "link": "Gabriel, arXiv:1406.1807",
+              "href": "https://arxiv.org/abs/1406.1807"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "random-edge-auso-semismooth-fitness-landscape": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "$1,500",
+      "caption": [
+        "By late in 2015, that figure had fallen below $1,500. A proof would tighten the expected length of the random fitter-mutant walk on semismooth fitness landscapes. That length is how many steps a greedy adaptive walk needs in this model of evolution. A solution would not change the price of sequencing a genome, and it is not a sequencing protocol. ",
+        {
+          "link": "NHGRI, sequencing cost",
+          "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+        }
+      ],
+      "headline": "A proof would bound how long a random adaptive walk takes.",
+      "sentence": "A proof would tighten the expected length of the random fitter-mutant walk on semismooth fitness landscapes. That length is how many steps a greedy adaptive walk needs in this model of evolution."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "$4,000",
+        "title": "Mid-2015 draft",
+        "sentence": "NHGRI: in mid-2015 the cost of a high-quality draft whole human genome sequence was just above $4,000.",
+        "sourceLabel": "NHGRI, sequencing cost ↗",
+        "sourceHref": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof would tighten the expected length of the random fitter-mutant walk on semismooth fitness landscapes. That length is how many steps a greedy adaptive walk needs in this model of evolution."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not change the price of sequencing a genome, and it is not a sequencing protocol."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "by late in 2015, that figure had fallen below $1,500 ",
+            {
+              "link": "NHGRI, sequencing cost",
+              "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "random-rna-max-base-pairs-constant": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "$1,500",
+      "caption": [
+        "By late in 2015, that figure had fallen below $1,500. A certified enclosure of the Nussinov constant would give the expected fraction of bases paired in an optimal secondary structure of a random RNA string. A solution would not change the price of sequencing a genome, and it is not a sequencing protocol. ",
+        {
+          "link": "NHGRI, sequencing cost",
+          "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+        }
+      ],
+      "headline": "A certified value would give the typical number of base pairs in random RNA.",
+      "sentence": "A certified enclosure of the Nussinov constant would give the expected fraction of bases paired in an optimal secondary structure of a random RNA string."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "$4,000",
+        "title": "Mid-2015 draft",
+        "sentence": "NHGRI: in mid-2015 the cost of a high-quality draft whole human genome sequence was just above $4,000.",
+        "sourceLabel": "NHGRI, sequencing cost ↗",
+        "sourceHref": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A certified enclosure of the Nussinov constant would give the expected fraction of bases paired in an optimal secondary structure of a random RNA string."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not change the price of sequencing a genome, and it is not a sequencing protocol."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "by late in 2015, that figure had fallen below $1,500 ",
+            {
+              "link": "NHGRI, sequencing cost",
+              "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "ranked-spr-hspr-diameter": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "$1,500",
+      "caption": [
+        "By late in 2015, that figure had fallen below $1,500. A proof would give the diameter of the ranked subtree-prune-and-regraft graph, the farthest two ranked phylogenetic trees can be under that rearrangement. A solution would not change the price of sequencing a genome, and it is not a sequencing protocol. ",
+        {
+          "link": "NHGRI, sequencing cost",
+          "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+        }
+      ],
+      "headline": "A proof would give the diameter of the ranked tree-rearrangement graph.",
+      "sentence": "A proof would give the diameter of the ranked subtree-prune-and-regraft graph, the farthest two ranked phylogenetic trees can be under that rearrangement."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "$4,000",
+        "title": "Mid-2015 draft",
+        "sentence": "NHGRI: in mid-2015 the cost of a high-quality draft whole human genome sequence was just above $4,000.",
+        "sourceLabel": "NHGRI, sequencing cost ↗",
+        "sourceHref": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof would give the diameter of the ranked subtree-prune-and-regraft graph, the farthest two ranked phylogenetic trees can be under that rearrangement."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not change the price of sequencing a genome, and it is not a sequencing protocol."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "by late in 2015, that figure had fallen below $1,500 ",
+            {
+              "link": "NHGRI, sequencing cost",
+              "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "ross-macdonald-waning-immunity-global-stability": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "610 000",
+      "caption": [
+        "Malaria remains a serious global health challenge, with an estimated 282 million cases and 610 000 deaths in 2024. A proof would decide whether, above the threshold, every trajectory of the age-integrated Ross–Macdonald system with waning immunity approaches the endemic equilibrium. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, World malaria report 2025",
+          "href": "https://www.who.int/teams/global-malaria-programme/reports/world-malaria-report-2025"
+        }
+      ],
+      "headline": "A stability proof would fix the long-run state of this malaria model.",
+      "sentence": "A proof would decide whether, above the threshold, every trajectory of the age-integrated Ross–Macdonald system with waning immunity approaches the endemic equilibrium.",
+      "unit": "deaths"
+    },
+    "cards": [
+      {
+        "icon": "flow",
+        "figure": "282 million",
+        "title": "Cases in 2024",
+        "sentence": "WHO estimates 282 million malaria cases in 2024, roughly 9 million more than the year before.",
+        "sourceLabel": "WHO, World malaria report 2025 ↗",
+        "sourceHref": "https://www.who.int/teams/global-malaria-programme/reports/world-malaria-report-2025"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof would decide whether, above the threshold, every trajectory of the age-integrated Ross–Macdonald system with waning immunity approaches the endemic equilibrium."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "malaria remains a serious global health challenge, with an estimated 282 million cases and 610 000 deaths in 2024 ",
+            {
+              "link": "WHO, World malaria report 2025",
+              "href": "https://www.who.int/teams/global-malaria-programme/reports/world-malaria-report-2025"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "sairs-global-stability-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "650 000",
+      "caption": [
+        "It causes 290 000 to 650 000 respiratory deaths annually. A proof of the conjecture would show that the endemic equilibrium of the SAIRS model is globally stable. The influenza range is the scale of one respiratory infection with asymptomatic spread; the proof would not say how many of those deaths the model explains. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, seasonal influenza",
+          "href": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)"
+        }
+      ],
+      "headline": "A proof would say whether this asymptomatic-spreader model settles to one endemic state.",
+      "sentence": "A proof of the conjecture would show that the endemic equilibrium of the SAIRS model is globally stable. The influenza range is the scale of one respiratory infection with asymptomatic spread; the proof would not say how many of those deaths the model explains.",
+      "unit": "deaths"
+    },
+    "cards": [
+      {
+        "icon": "flow",
+        "figure": "290 000",
+        "title": "Lower end of the range",
+        "sentence": "WHO: seasonal influenza causes 290 000 to 650 000 respiratory deaths annually.",
+        "sourceLabel": "WHO, seasonal influenza ↗",
+        "sourceHref": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof of the conjecture would show that the endemic equilibrium of the SAIRS model is globally stable. The influenza range is the scale of one respiratory infection with asymptomatic spread; the proof would not say how many of those deaths the model explains."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "It causes 290 000 to 650 000 respiratory deaths annually ",
+            {
+              "link": "WHO, seasonal influenza",
+              "href": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "semple-steel-threshold-six-states": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "$1,500",
+      "caption": [
+        "By late in 2015, that figure had fallen below $1,500. A proof would decide whether the threshold n_6 equals 19, the minimum number of 6-state characters that determine a binary phylogenetic tree. A solution would not change the price of sequencing a genome, and it is not a sequencing protocol. ",
+        {
+          "link": "NHGRI, sequencing cost",
+          "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+        }
+      ],
+      "headline": "A proof would say how many 6-state characters define a binary tree.",
+      "sentence": "A proof would decide whether the threshold n_6 equals 19, the minimum number of 6-state characters that determine a binary phylogenetic tree."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "$4,000",
+        "title": "Mid-2015 draft",
+        "sentence": "NHGRI: in mid-2015 the cost of a high-quality draft whole human genome sequence was just above $4,000.",
+        "sourceLabel": "NHGRI, sequencing cost ↗",
+        "sourceHref": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof would decide whether the threshold n_6 equals 19, the minimum number of 6-state characters that determine a binary phylogenetic tree."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not change the price of sequencing a genome, and it is not a sequencing protocol."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "by late in 2015, that figure had fallen below $1,500 ",
+            {
+              "link": "NHGRI, sequencing cost",
+              "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "sirs-nonmonotone-saturated-incidence-four-limit-cycles": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "650 000",
+      "caption": [
+        "It causes 290 000 to 650 000 respiratory deaths annually. A proof would decide whether the SIRS model with this non-monotone incidence can have a weak focus of order 4, which is the step that controls a fourth nested outbreak cycle in the model. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, seasonal influenza",
+          "href": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)"
+        }
+      ],
+      "headline": "A proof would cap how many epidemic waves this incidence can produce.",
+      "sentence": "A proof would decide whether the SIRS model with this non-monotone incidence can have a weak focus of order 4, which is the step that controls a fourth nested outbreak cycle in the model.",
+      "unit": "deaths"
+    },
+    "cards": [
+      {
+        "icon": "flow",
+        "figure": "290 000",
+        "title": "Lower end of the range",
+        "sentence": "WHO: seasonal influenza causes 290 000 to 650 000 respiratory deaths annually.",
+        "sourceLabel": "WHO, seasonal influenza ↗",
+        "sourceHref": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof would decide whether the SIRS model with this non-monotone incidence can have a weak focus of order 4, which is the step that controls a fourth nested outbreak cycle in the model."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "It causes 290 000 to 650 000 respiratory deaths annually ",
+            {
+              "link": "WHO, seasonal influenza",
+              "href": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "sirs-power-incidence-hopf-cyclicity-six": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "650 000",
+      "caption": [
+        "It causes 290 000 to 650 000 respiratory deaths annually. A proof of the conjecture would show that five is the largest number of limit cycles this power-incidence SIRS model can create at a Hopf point. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, seasonal influenza",
+          "href": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)"
+        }
+      ],
+      "headline": "A proof would cap the number of outbreak cycles in this incidence law.",
+      "sentence": "A proof of the conjecture would show that five is the largest number of limit cycles this power-incidence SIRS model can create at a Hopf point.",
+      "unit": "deaths"
+    },
+    "cards": [
+      {
+        "icon": "flow",
+        "figure": "290 000",
+        "title": "Lower end of the range",
+        "sentence": "WHO: seasonal influenza causes 290 000 to 650 000 respiratory deaths annually.",
+        "sourceLabel": "WHO, seasonal influenza ↗",
+        "sourceHref": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof of the conjecture would show that five is the largest number of limit cycles this power-incidence SIRS model can create at a Hopf point."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "It causes 290 000 to 650 000 respiratory deaths annually ",
+            {
+              "link": "WHO, seasonal influenza",
+              "href": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "smoluchowski-self-similar-uniqueness": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "20 percent",
+      "caption": [
+        "A projected 20 percent increase in demand for terrestrial animal products by 2050. A proof would show uniqueness of self-similar profiles for Smoluchowski coagulation with a non-solvable kernel. Those profiles are the long-time shape of a coagulating population of clusters. A solution would not by itself cut livestock emissions or meet that demand. It would settle a question inside a population model. ",
+        {
+          "link": "FAO, 8 December 2023",
+          "href": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+        }
+      ],
+      "headline": "A proof would say there is only one self-similar profile for these coagulation kernels.",
+      "sentence": "A proof would show uniqueness of self-similar profiles for Smoluchowski coagulation with a non-solvable kernel. Those profiles are the long-time shape of a coagulating population of clusters."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "9.1 Gt",
+        "title": "Emissions if demand is met as now",
+        "sentence": "FAO: without interventions and productivity gains, meeting increased demand is likely to bring global livestock emissions to nearly 9.1 GtCO2eq by 2050.",
+        "sourceLabel": "FAO, 8 December 2023 ↗",
+        "sourceHref": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof would show uniqueness of self-similar profiles for Smoluchowski coagulation with a non-solvable kernel. Those profiles are the long-time shape of a coagulating population of clusters."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself cut livestock emissions or meet that demand. It would settle a question inside a population model."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "a projected 20 percent increase in demand for terrestrial animal products by 2050 ",
+            {
+              "link": "FAO, 8 December 2023",
+              "href": "https://www.fao.org/newsroom/detail/new-fao-report-maps-pathways-towards-lower-livestock-emissions/en"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "tanglegram-maximum-crossing-number": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "$1,500",
+      "caption": [
+        "By late in 2015, that figure had fallen below $1,500. A proof would determine the maximum crossing number of a tanglegram on n leaves, the worst pairing of two phylogenetic trees drawn opposite each other. A solution would not change the price of sequencing a genome, and it is not a sequencing protocol. ",
+        {
+          "link": "NHGRI, sequencing cost",
+          "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+        }
+      ],
+      "headline": "A proof would give the most tangled pairing of two phylogenetic trees.",
+      "sentence": "A proof would determine the maximum crossing number of a tanglegram on n leaves, the worst pairing of two phylogenetic trees drawn opposite each other."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "$4,000",
+        "title": "Mid-2015 draft",
+        "sentence": "NHGRI: in mid-2015 the cost of a high-quality draft whole human genome sequence was just above $4,000.",
+        "sourceLabel": "NHGRI, sequencing cost ↗",
+        "sourceHref": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof would determine the maximum crossing number of a tanglegram on n leaves, the worst pairing of two phylogenetic trees drawn opposite each other."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not change the price of sequencing a genome, and it is not a sequencing protocol."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "by late in 2015, that figure had fallen below $1,500 ",
+            {
+              "link": "NHGRI, sequencing cost",
+              "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "transposition-diameter-s18": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "$1,500",
+      "caption": [
+        "By late in 2015, that figure had fallen below $1,500. A certified computation would decide whether the transposition diameter of the symmetric group on 18 letters is 10 or 11, the farthest genome rearrangement by transpositions in that model. A solution would not change the price of sequencing a genome, and it is not a sequencing protocol. ",
+        {
+          "link": "NHGRI, sequencing cost",
+          "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+        }
+      ],
+      "headline": "A certified search would decide the transposition distance for 18 genes.",
+      "sentence": "A certified computation would decide whether the transposition diameter of the symmetric group on 18 letters is 10 or 11, the farthest genome rearrangement by transpositions in that model."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "$4,000",
+        "title": "Mid-2015 draft",
+        "sentence": "NHGRI: in mid-2015 the cost of a high-quality draft whole human genome sequence was just above $4,000.",
+        "sourceLabel": "NHGRI, sequencing cost ↗",
+        "sourceHref": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A certified computation would decide whether the transposition diameter of the symmetric group on 18 letters is 10 or 11, the farthest genome rearrangement by transpositions in that model."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not change the price of sequencing a genome, and it is not a sequencing protocol."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "by late in 2015, that figure had fallen below $1,500 ",
+            {
+              "link": "NHGRI, sequencing cost",
+              "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "unknotting-number-10-crossing-knots": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "$1,500",
+      "caption": [
+        "By late in 2015, that figure had fallen below $1,500. A certified result would show that one of the unresolved 10-crossing knots has unknotting number 2. Unknotting number is the model of how many strand passages separate a DNA knot from the unknot. A solution would not change the price of sequencing a genome, and it is not a sequencing protocol. ",
+        {
+          "link": "NHGRI, sequencing cost",
+          "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+        }
+      ],
+      "headline": "A certified diagram would settle the unknotting number of a 10-crossing knot.",
+      "sentence": "A certified result would show that one of the unresolved 10-crossing knots has unknotting number 2. Unknotting number is the model of how many strand passages separate a DNA knot from the unknot."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "$4,000",
+        "title": "Mid-2015 draft",
+        "sentence": "NHGRI: in mid-2015 the cost of a high-quality draft whole human genome sequence was just above $4,000.",
+        "sourceLabel": "NHGRI, sequencing cost ↗",
+        "sourceHref": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A certified result would show that one of the unresolved 10-crossing knots has unknotting number 2. Unknotting number is the model of how many strand passages separate a DNA knot from the unknot."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not change the price of sequencing a genome, and it is not a sequencing protocol."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "by late in 2015, that figure had fallen below $1,500 ",
+            {
+              "link": "NHGRI, sequencing cost",
+              "href": "https://www.genome.gov/about-genomics/fact-sheets/Sequencing-Human-Genome-cost"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wilhelm-heinrich-oscillator-unique-limit-cycle": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "10 million",
+      "caption": [
+        "Cancer is a leading cause of death worldwide, accounting for nearly 10 million deaths in 2024. A proof would decide whether the Wilhelm–Heinrich oscillator, the smallest bimolecular mass-action network with a Hopf bifurcation, has a unique limit cycle. A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance. ",
+        {
+          "link": "WHO, cancer fact sheet",
+          "href": "https://www.who.int/news-room/fact-sheets/detail/cancer"
+        }
+      ],
+      "headline": "A proof would say this smallest chemical oscillator has one cycle.",
+      "sentence": "A proof would decide whether the Wilhelm–Heinrich oscillator, the smallest bimolecular mass-action network with a Hopf bifurcation, has a unique limit cycle.",
+      "unit": "deaths"
+    },
+    "cards": [
+      {
+        "icon": "atom",
+        "figure": "2.6 million",
+        "title": "Lung cancer cases",
+        "sentence": "WHO lists lung cancer as the most common cancer in 2024, with 2.6 million new cases.",
+        "sourceLabel": "WHO, cancer fact sheet ↗",
+        "sourceHref": "https://www.who.int/news-room/fact-sheets/detail/cancer"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof would decide whether the Wilhelm–Heinrich oscillator, the smallest bimolecular mass-action network with a Hopf bifurcation, has a unique limit cycle."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would not by itself change the burden in that source, and it is not a treatment, a cure, or a change in clinical guidance."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Cancer is a leading cause of death worldwide, accounting for nearly 10 million deaths in 2024 ",
+            {
+              "link": "WHO, cancer fact sheet",
+              "href": "https://www.who.int/news-room/fact-sheets/detail/cancer"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "bell-polytope-three-binary-settings-four-outcome-facets": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "(3,3,4,2)",
+      "caption": [
+        "The same paper gives an extensive list of facets for (3,3,4,2). A solution would decide whether that list is the complete set. ",
+        {
+          "link": "arXiv:2212.03212",
+          "href": "https://arxiv.org/abs/2212.03212"
+        }
+      ],
+      "headline": "A solution would complete the facet list for three settings and four outcomes.",
+      "sentence": "Completing the list would say which Bell inequalities define the local set in this scenario."
+    },
+    "cards": [
+      {
+        "icon": "list",
+        "figure": "(3,3,4,2)",
+        "title": "The scenario in the list",
+        "sentence": "The abstract includes (3,3,4,2) among the scenarios with an extensive facet list.",
+        "sourceLabel": "arXiv:2212.03212 ↗",
+        "sourceHref": "https://arxiv.org/abs/2212.03212"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A complete list of facet classes for (3,3,4,2) would finish the classification the paper leaves as an extensive list."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would settle the mathematical question. It would not by itself change a device specification, a clinical outcome, or a measured laboratory constant."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "We provide extensive lists of facets for (2,2,4,4), (3,3,4,2) and (4,3,3,2). ",
+            {
+              "link": "arXiv:2212.03212",
+              "href": "https://arxiv.org/abs/2212.03212"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "bell-polytope-two-settings-four-outcomes-facets": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "(2,2,4,4)",
+      "caption": [
+        "The abstract gives an extensive list of facets for the scenario (2,2,4,4), not a claim that the list is complete. A solution would finish that list. ",
+        {
+          "link": "arXiv:2212.03212",
+          "href": "https://arxiv.org/abs/2212.03212"
+        }
+      ],
+      "headline": "A solution would complete the facet list for two settings and four outcomes.",
+      "sentence": "The paper already computes, for each inequality it lists, the maximum quantum violation and the detection efficiency needed to close the detection loophole."
+    },
+    "cards": [
+      {
+        "icon": "list",
+        "figure": "(2,2,4,4)",
+        "title": "Listed, not completed",
+        "sentence": "The abstract says it provides extensive lists of facets for (2,2,4,4). A complete list is the open step.",
+        "sourceLabel": "arXiv:2212.03212 ↗",
+        "sourceHref": "https://arxiv.org/abs/2212.03212"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A complete facet classification of (2,2,4,4) would turn that extensive list into the full local polytope."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would settle the mathematical question. It would not by itself change a device specification, a clinical outcome, or a measured laboratory constant."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "We provide extensive lists of facets for (2,2,4,4), (3,3,4,2) and (4,3,3,2). ",
+            {
+              "link": "arXiv:2212.03212",
+              "href": "https://arxiv.org/abs/2212.03212"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "classical-henon-map-attracting-periodic-orbit": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "650 years",
+      "caption": [
+        "such a TAU simulation would take around 650 years, when extrapolated linearly. A solution would give a proved answer for does the classical Hénon map (a = 1.4, b = 0.3) have an attracting periodic orbit in its trapping region?. High-fidelity flow simulation is a different task: one wall-resolved wing run was extrapolated at about 650 years. A proof would not make that run finish. ",
+        {
+          "link": "DLR, 2020",
+          "href": "https://elib.dlr.de/136427/1/ELIB-Eintrag-2020-ProbstS-136427-PaperPublished.pdf"
+        }
+      ],
+      "headline": "A solution would settle this dynamical question, not the cost of a wing simulation.",
+      "sentence": "A solution would give a proved answer for does the classical Hénon map (a = 1.4, b = 0.3) have an attracting periodic orbit in its trapping region?. High-fidelity flow simulation is a different task: one wall-resolved wing run was extrapolated at about 650 years."
+    },
+    "cards": [
+      {
+        "icon": "clock",
+        "figure": "650 years",
+        "title": "One wing, extrapolated",
+        "sentence": "DLR: on a cluster of almost 5 million cores, such a TAU simulation would take around 650 years, when extrapolated linearly. A proof of this dynamical question would not shorten that run.",
+        "sourceLabel": "DLR, 2020 ↗",
+        "sourceHref": "https://elib.dlr.de/136427/1/ELIB-Eintrag-2020-ProbstS-136427-PaperPublished.pdf"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A solution would give a proved answer for does the classical Hénon map (a = 1.4, b = 0.3) have an attracting periodic orbit in its trapping region?. High-fidelity flow simulation is a different task: one wall-resolved wing run was extrapolated at about 650 years."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "such a TAU simulation would take around 650 years, when extrapolated linearly. ",
+            {
+              "link": "DLR, 2020",
+              "href": "https://elib.dlr.de/136427/1/ELIB-Eintrag-2020-ProbstS-136427-PaperPublished.pdf"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "exact-two-copy-quantum-cloning-game": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "9/16",
+      "caption": [
+        "The abstract records an explicit two-copy strategy of value greater than 9/16, so the previous parallel-repetition bounds are not tight. The exact two-copy value would replace that strict inequality with the optimum. ",
+        {
+          "link": "arXiv:2608.00930",
+          "href": "https://arxiv.org/abs/2608.00930"
+        }
+      ],
+      "headline": "A solution would give the exact two-copy value of the cloning game.",
+      "sentence": "The paper shows a strategy above 9/16 and a tighter upper bound. The exact value is the number still missing."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "9/16",
+        "title": "Strategy, not the optimum",
+        "sentence": "An explicit strategy achieves a value greater than 9/16. The exact two-copy value would say whether that strategy is optimal.",
+        "sourceLabel": "arXiv:2608.00930 ↗",
+        "sourceHref": "https://arxiv.org/abs/2608.00930"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A solution would give the exact two-copy value of the unrestricted quantum cloning game, in place of the strict bounds in the abstract."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would settle the mathematical question. It would not by itself change a device specification, a clinical outcome, or a measured laboratory constant."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "An explicit challenge-dependent strategy achieves value greater than 9/16, so strong parallel repetition fails for the unrestricted game. ",
+            {
+              "link": "arXiv:2608.00930",
+              "href": "https://arxiv.org/abs/2608.00930"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "fewest-vertices-homogeneous-mono-unstable-polyhedron": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "7",
+      "caption": [
+        "The abstract proves that every homogeneous mono-unstable convex polyhedron has at least 7 vertices, and that examples with 18 vertices and faces have been constructed. ",
+        {
+          "link": "arXiv:2401.17906",
+          "href": "https://arxiv.org/abs/2401.17906"
+        }
+      ],
+      "headline": "A solution would name the least number of vertices, between 7 and 18.",
+      "sentence": "The proof would close the gap between the lower bound of 7 and the known examples with 18 vertices.",
+      "unit": "vertices"
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "7",
+        "title": "Proved lower bound",
+        "sentence": "Every homogeneous mono-unstable convex polyhedron has at least 7 vertices.",
+        "sourceLabel": "arXiv:2401.17906 ↗",
+        "sourceHref": "https://arxiv.org/abs/2401.17906"
+      },
+      {
+        "icon": "digits",
+        "figure": "18",
+        "title": "Known examples",
+        "sentence": "Mono-unstable polyhedra with as few as 18 vertices and faces have been constructed.",
+        "sourceLabel": "arXiv:2401.17906 ↗",
+        "sourceHref": "https://arxiv.org/abs/2401.17906"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A solution would give the minimum number of vertices of a homogeneous mono-unstable convex polyhedron."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would settle the mathematical question. It would not by itself change a device specification, a clinical outcome, or a measured laboratory constant."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "has at least 7 vertices. ... mono-unstable polyhedra with as few as 18 vertices and faces have been constructed ",
+            {
+              "link": "arXiv:2401.17906",
+              "href": "https://arxiv.org/abs/2401.17906"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "flagged-hesse-ququart-projective-simulability": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "four",
+      "caption": [
+        "The first four algorithms NIST has announced for post-quantum cryptography. A solution would settle a finite question about quantum states, measurements or codes: is the flagged Hesse POVM the most nonprojective ququart measurement?. NIST’s four post-quantum algorithms are a separate, already standardised track. A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome. ",
+        {
+          "link": "NIST, 5 July 2022",
+          "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+        }
+      ],
+      "headline": "A solution would settle this quantum-information question.",
+      "sentence": "A solution would settle a finite question about quantum states, measurements or codes: is the flagged Hesse POVM the most nonprojective ququart measurement?. NIST’s four post-quantum algorithms are a separate, already standardised track.",
+      "unit": "algorithms"
+    },
+    "cards": [
+      {
+        "icon": "key",
+        "figure": "four",
+        "title": "Algorithms announced",
+        "sentence": "The first four algorithms NIST has announced for post-quantum cryptography.",
+        "sourceLabel": "NIST, 5 July 2022 ↗",
+        "sourceHref": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A solution would settle a finite question about quantum states, measurements or codes: is the flagged Hesse POVM the most nonprojective ququart measurement?. NIST’s four post-quantum algorithms are a separate, already standardised track."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "The first four algorithms NIST has announced for post-quantum cryptography. ",
+            {
+              "link": "NIST, 5 July 2022",
+              "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "lieb-oxford-inequality-optimal-constant": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "1.58",
+      "caption": [
+        "Numerical evaluation provides the value 1.58, which the abstract calls a significant improvement on the previously known value 1.64. A proof of the optimal constant would replace that numerical value. ",
+        {
+          "link": "arXiv:2203.12473",
+          "href": "https://arxiv.org/abs/2203.12473"
+        }
+      ],
+      "headline": "A proof would replace the numerical constant 1.58 with the optimal Lieb–Oxford constant.",
+      "sentence": "The Lieb–Oxford inequality is a bound used for the exchange energy in density-functional theory. The optimal constant is the sharp form of that bound."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "1.58",
+        "title": "Numerical value",
+        "sentence": "The abstract: numerical evaluation provides the value 1.58, improved from 1.64.",
+        "sourceLabel": "arXiv:2203.12473 ↗",
+        "sourceHref": "https://arxiv.org/abs/2203.12473"
+      },
+      {
+        "icon": "digits",
+        "figure": "1.64",
+        "title": "Previous value",
+        "sentence": "The abstract calls 1.64 the previously known value.",
+        "sourceLabel": "arXiv:2203.12473 ↗",
+        "sourceHref": "https://arxiv.org/abs/2203.12473"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof would identify the best constant in the Lieb–Oxford inequality, in place of the numerical value 1.58."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would settle the mathematical question. It would not by itself change a device specification, a clinical outcome, or a measured laboratory constant."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Numerical evaluation provides the value 1.58, which is a significant improvement to the previously known value 1.64. ",
+            {
+              "link": "arXiv:2203.12473",
+              "href": "https://arxiv.org/abs/2203.12473"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "maximum-seven-qubit-distance-two-code": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "four",
+      "caption": [
+        "The first four algorithms NIST has announced for post-quantum cryptography. A solution would settle a finite question about quantum states, measurements or codes: maximum dimension of a seven-qubit distance-two code. NIST’s four post-quantum algorithms are a separate, already standardised track. A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome. ",
+        {
+          "link": "NIST, 5 July 2022",
+          "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+        }
+      ],
+      "headline": "A solution would settle this quantum-information question.",
+      "sentence": "A solution would settle a finite question about quantum states, measurements or codes: maximum dimension of a seven-qubit distance-two code. NIST’s four post-quantum algorithms are a separate, already standardised track.",
+      "unit": "algorithms"
+    },
+    "cards": [
+      {
+        "icon": "key",
+        "figure": "four",
+        "title": "Algorithms announced",
+        "sentence": "The first four algorithms NIST has announced for post-quantum cryptography.",
+        "sourceLabel": "NIST, 5 July 2022 ↗",
+        "sourceHref": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A solution would settle a finite question about quantum states, measurements or codes: maximum dimension of a seven-qubit distance-two code. NIST’s four post-quantum algorithms are a separate, already standardised track."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "The first four algorithms NIST has announced for post-quantum cryptography. ",
+            {
+              "link": "NIST, 5 July 2022",
+              "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "minimum-symmetric-qubit-code-three-errors": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "four",
+      "caption": [
+        "NIST announced the first four algorithms for post-quantum cryptography in July 2022. Those algorithms are a different track. A solution here would give the shortest permutation-invariant qubit code that corrects three errors. ",
+        {
+          "link": "NIST, 5 July 2022",
+          "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+        }
+      ],
+      "headline": "A solution would give the minimum length of a permutation-invariant code correcting three errors.",
+      "sentence": "The cited paper extends the Knill–Laflamme conditions for deletion errors from qubits to qudits. The minimum length for three errors is the open design question. It would not replace NIST’s four algorithms.",
+      "unit": "algorithms"
+    },
+    "cards": [
+      {
+        "icon": "key",
+        "figure": "four",
+        "title": "A different standard",
+        "sentence": "NIST announced the first four algorithms for post-quantum cryptography. This code-length question does not replace them.",
+        "sourceLabel": "NIST, 5 July 2022 ↗",
+        "sourceHref": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A solution would name the shortest permutation-invariant qubit code that corrects three errors."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would settle the mathematical question. It would not by itself change a device specification, a clinical outcome, or a measured laboratory constant."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "The first four algorithms NIST has announced for post-quantum cryptography ",
+            {
+              "link": "NIST, 5 July 2022",
+              "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "optimal-qutrit-projective-simulability": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "four",
+      "caption": [
+        "The first four algorithms NIST has announced for post-quantum cryptography. A solution would settle a finite question about quantum states, measurements or codes: optimal Projective-Simulability Threshold for Qutrit Measurements. NIST’s four post-quantum algorithms are a separate, already standardised track. A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome. ",
+        {
+          "link": "NIST, 5 July 2022",
+          "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+        }
+      ],
+      "headline": "A solution would settle this quantum-information question.",
+      "sentence": "A solution would settle a finite question about quantum states, measurements or codes: optimal Projective-Simulability Threshold for Qutrit Measurements. NIST’s four post-quantum algorithms are a separate, already standardised track.",
+      "unit": "algorithms"
+    },
+    "cards": [
+      {
+        "icon": "key",
+        "figure": "four",
+        "title": "Algorithms announced",
+        "sentence": "The first four algorithms NIST has announced for post-quantum cryptography.",
+        "sourceLabel": "NIST, 5 July 2022 ↗",
+        "sourceHref": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A solution would settle a finite question about quantum states, measurements or codes: optimal Projective-Simulability Threshold for Qutrit Measurements. NIST’s four post-quantum algorithms are a separate, already standardised track."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "The first four algorithms NIST has announced for post-quantum cryptography. ",
+            {
+              "link": "NIST, 5 July 2022",
+              "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "planar-central-configurations-eight-equal-masses": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "n=8",
+      "caption": [
+        "The abstract gives a full listing for n = 5, 6, 7, and for n = 8, 9, 10 it establishes existence of configurations with no reflection symmetry. A complete list at n = 8 would finish that case. ",
+        {
+          "link": "arXiv:1812.07279",
+          "href": "https://arxiv.org/abs/1812.07279"
+        }
+      ],
+      "headline": "A solution would list every planar central configuration of eight equal masses.",
+      "sentence": "The paper already shows that some eight-body examples have no reflection symmetry. The full list is the missing classification."
+    },
+    "cards": [
+      {
+        "icon": "list",
+        "figure": "n=8",
+        "title": "Existence, not the list",
+        "sentence": "For n = 8, 9, 10 the abstract establishes configurations with no reflectional symmetry, after a full listing only through n = 7.",
+        "sourceLabel": "arXiv:1812.07279 ↗",
+        "sourceHref": "https://arxiv.org/abs/1812.07279"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A complete list at eight equal masses would extend the full listing the paper gives for five, six and seven."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would settle the mathematical question. It would not by itself change a device specification, a clinical outcome, or a measured laboratory constant."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "For n=8, 9, 10 we establish the existence of central configurations without any reflectional symmetry. ",
+            {
+              "link": "arXiv:1812.07279",
+              "href": "https://arxiv.org/abs/1812.07279"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "ppt-state-schmidt-number-three-two-ququarts": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "four",
+      "caption": [
+        "The first four algorithms NIST has announced for post-quantum cryptography. A solution would settle a finite question about quantum states, measurements or codes: is there a PPT state of two ququarts with Schmidt number three?. NIST’s four post-quantum algorithms are a separate, already standardised track. A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome. ",
+        {
+          "link": "NIST, 5 July 2022",
+          "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+        }
+      ],
+      "headline": "A solution would settle this quantum-information question.",
+      "sentence": "A solution would settle a finite question about quantum states, measurements or codes: is there a PPT state of two ququarts with Schmidt number three?. NIST’s four post-quantum algorithms are a separate, already standardised track.",
+      "unit": "algorithms"
+    },
+    "cards": [
+      {
+        "icon": "key",
+        "figure": "four",
+        "title": "Algorithms announced",
+        "sentence": "The first four algorithms NIST has announced for post-quantum cryptography.",
+        "sourceLabel": "NIST, 5 July 2022 ↗",
+        "sourceHref": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A solution would settle a finite question about quantum states, measurements or codes: is there a PPT state of two ququarts with Schmidt number three?. NIST’s four post-quantum algorithms are a separate, already standardised track."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "The first four algorithms NIST has announced for post-quantum cryptography. ",
+            {
+              "link": "NIST, 5 July 2022",
+              "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "rank-four-ppt-white-noise": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "four",
+      "caption": [
+        "The first four algorithms NIST has announced for post-quantum cryptography. A solution would settle a finite question about quantum states, measurements or codes: white-noise robustness of rank-four three-qubit PPT states. NIST’s four post-quantum algorithms are a separate, already standardised track. A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome. ",
+        {
+          "link": "NIST, 5 July 2022",
+          "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+        }
+      ],
+      "headline": "A solution would settle this quantum-information question.",
+      "sentence": "A solution would settle a finite question about quantum states, measurements or codes: white-noise robustness of rank-four three-qubit PPT states. NIST’s four post-quantum algorithms are a separate, already standardised track.",
+      "unit": "algorithms"
+    },
+    "cards": [
+      {
+        "icon": "key",
+        "figure": "four",
+        "title": "Algorithms announced",
+        "sentence": "The first four algorithms NIST has announced for post-quantum cryptography.",
+        "sourceLabel": "NIST, 5 July 2022 ↗",
+        "sourceHref": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A solution would settle a finite question about quantum states, measurements or codes: white-noise robustness of rank-four three-qubit PPT states. NIST’s four post-quantum algorithms are a separate, already standardised track."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "The first four algorithms NIST has announced for post-quantum cryptography. ",
+            {
+              "link": "NIST, 5 July 2022",
+              "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "refined-bmv-general-lower-bound": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "40",
+      "caption": [
+        "The IQOQI list records this refinement as Problem 40. A proof would show the conjectured coefficient inequality, which the page says implies inequalities for derivatives of thermodynamic partition functions. ",
+        {
+          "link": "IQOQI Vienna, Open Quantum Problems",
+          "href": "https://oqp.iqoqi.oeaw.ac.at/refinement-of-the-bessis-moussa-villani-conjecture"
+        }
+      ],
+      "headline": "A proof would give the coefficient inequality stated as Problem 40.",
+      "sentence": "The page says the underlying BMV conjecture was shown by Stahl, and that this refinement asks for a stronger coefficient bound. It would not change a measured partition function."
+    },
+    "cards": [
+      {
+        "icon": "list",
+        "figure": "40",
+        "title": "Problem number",
+        "sentence": "Cite this problem as Problem 40.",
+        "sourceLabel": "IQOQI Vienna ↗",
+        "sourceHref": "https://oqp.iqoqi.oeaw.ac.at/refinement-of-the-bessis-moussa-villani-conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A proof would establish the coefficient inequality in Problem 40."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "It would not replace a measured thermodynamic quantity. The page describes a mathematical implication for derivatives of partition functions."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Cite this problem as Problem 40. This conjecture is of interest, because it implies inequalities for derivatives of thermodynamic partition functions. ",
+            {
+              "link": "IQOQI Vienna, Open Quantum Problems",
+              "href": "https://oqp.iqoqi.oeaw.ac.at/refinement-of-the-bessis-moussa-villani-conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "relative-equilibria-eight-identical-point-vortices": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "650 years",
+      "caption": [
+        "such a TAU simulation would take around 650 years, when extrapolated linearly. A solution would give a proved answer for the complete list of relative equilibria of eight identical point vortices in the plane. High-fidelity flow simulation is a different task: one wall-resolved wing run was extrapolated at about 650 years. A proof would not make that run finish. ",
+        {
+          "link": "DLR, 2020",
+          "href": "https://elib.dlr.de/136427/1/ELIB-Eintrag-2020-ProbstS-136427-PaperPublished.pdf"
+        }
+      ],
+      "headline": "A solution would settle this dynamical question, not the cost of a wing simulation.",
+      "sentence": "A solution would give a proved answer for the complete list of relative equilibria of eight identical point vortices in the plane. High-fidelity flow simulation is a different task: one wall-resolved wing run was extrapolated at about 650 years."
+    },
+    "cards": [
+      {
+        "icon": "clock",
+        "figure": "650 years",
+        "title": "One wing, extrapolated",
+        "sentence": "DLR: on a cluster of almost 5 million cores, such a TAU simulation would take around 650 years, when extrapolated linearly. A proof of this dynamical question would not shorten that run.",
+        "sourceLabel": "DLR, 2020 ↗",
+        "sourceHref": "https://elib.dlr.de/136427/1/ELIB-Eintrag-2020-ProbstS-136427-PaperPublished.pdf"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A solution would give a proved answer for the complete list of relative equilibria of eight identical point vortices in the plane. High-fidelity flow simulation is a different task: one wall-resolved wing run was extrapolated at about 650 years."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "such a TAU simulation would take around 650 years, when extrapolated linearly. ",
+            {
+              "link": "DLR, 2020",
+              "href": "https://elib.dlr.de/136427/1/ELIB-Eintrag-2020-ProbstS-136427-PaperPublished.pdf"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "sharp-quantum-bell-setting-bound": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "four",
+      "caption": [
+        "The first four algorithms NIST has announced for post-quantum cryptography. A solution would settle a finite question about quantum states, measurements or codes: is the Bell locality setting bound sharp for quantum correlations?. NIST’s four post-quantum algorithms are a separate, already standardised track. A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome. ",
+        {
+          "link": "NIST, 5 July 2022",
+          "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+        }
+      ],
+      "headline": "A solution would settle this quantum-information question.",
+      "sentence": "A solution would settle a finite question about quantum states, measurements or codes: is the Bell locality setting bound sharp for quantum correlations?. NIST’s four post-quantum algorithms are a separate, already standardised track.",
+      "unit": "algorithms"
+    },
+    "cards": [
+      {
+        "icon": "key",
+        "figure": "four",
+        "title": "Algorithms announced",
+        "sentence": "The first four algorithms NIST has announced for post-quantum cryptography.",
+        "sourceLabel": "NIST, 5 July 2022 ↗",
+        "sourceHref": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A solution would settle a finite question about quantum states, measurements or codes: is the Bell locality setting bound sharp for quantum correlations?. NIST’s four post-quantum algorithms are a separate, already standardised track."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "The first four algorithms NIST has announced for post-quantum cryptography. ",
+            {
+              "link": "NIST, 5 July 2022",
+              "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "spatial-central-configurations-seven-equal-masses": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "n = 4, 5, 6",
+      "caption": [
+        "The abstract gives a full listing of spatial equal-mass central configurations for n = 5 and 6, and an exact count near equal masses in the spatial case through n = 6. Seven is the next case. ",
+        {
+          "link": "arXiv:2006.06768",
+          "href": "https://arxiv.org/abs/2006.06768"
+        }
+      ],
+      "headline": "A solution would list every spatial central configuration of seven equal masses.",
+      "sentence": "The paper’s spatial count stops at six. A list at seven would be the next complete classification."
+    },
+    "cards": [
+      {
+        "icon": "list",
+        "figure": "n = 4, 5, 6",
+        "title": "Spatial listing stops here",
+        "sentence": "The abstract gives the spatial count for n = 4, 5, 6 near equal masses.",
+        "sourceLabel": "arXiv:2006.06768 ↗",
+        "sourceHref": "https://arxiv.org/abs/2006.06768"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A complete spatial list for seven equal masses would extend the classification proved through six."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would settle the mathematical question. It would not by itself change a device specification, a clinical outcome, or a measured laboratory constant."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "in the spatial case for n = 4, 5, 6 ",
+            {
+              "link": "arXiv:2006.06768",
+              "href": "https://arxiv.org/abs/2006.06768"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "stabilizer-renyi-entropy-schmidt-rank-seven": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "four",
+      "caption": [
+        "The first four algorithms NIST has announced for post-quantum cryptography. A solution would settle a finite question about quantum states, measurements or codes: computational-Basis Optimality of Stabilizer Renyi Entropy at Schmidt Rank Seven. NIST’s four post-quantum algorithms are a separate, already standardised track. A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome. ",
+        {
+          "link": "NIST, 5 July 2022",
+          "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+        }
+      ],
+      "headline": "A solution would settle this quantum-information question.",
+      "sentence": "A solution would settle a finite question about quantum states, measurements or codes: computational-Basis Optimality of Stabilizer Renyi Entropy at Schmidt Rank Seven. NIST’s four post-quantum algorithms are a separate, already standardised track.",
+      "unit": "algorithms"
+    },
+    "cards": [
+      {
+        "icon": "key",
+        "figure": "four",
+        "title": "Algorithms announced",
+        "sentence": "The first four algorithms NIST has announced for post-quantum cryptography.",
+        "sourceLabel": "NIST, 5 July 2022 ↗",
+        "sourceHref": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A solution would settle a finite question about quantum states, measurements or codes: computational-Basis Optimality of Stabilizer Renyi Entropy at Schmidt Rank Seven. NIST’s four post-quantum algorithms are a separate, already standardised track."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "The first four algorithms NIST has announced for post-quantum cryptography. ",
+            {
+              "link": "NIST, 5 July 2022",
+              "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "three-qubit-magic-purity-threshold": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "four",
+      "caption": [
+        "The first four algorithms NIST has announced for post-quantum cryptography. A solution would settle a finite question about quantum states, measurements or codes: sharp Purity Threshold for Three-Qubit Stabilizer States. NIST’s four post-quantum algorithms are a separate, already standardised track. A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome. ",
+        {
+          "link": "NIST, 5 July 2022",
+          "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+        }
+      ],
+      "headline": "A solution would settle this quantum-information question.",
+      "sentence": "A solution would settle a finite question about quantum states, measurements or codes: sharp Purity Threshold for Three-Qubit Stabilizer States. NIST’s four post-quantum algorithms are a separate, already standardised track.",
+      "unit": "algorithms"
+    },
+    "cards": [
+      {
+        "icon": "key",
+        "figure": "four",
+        "title": "Algorithms announced",
+        "sentence": "The first four algorithms NIST has announced for post-quantum cryptography.",
+        "sourceLabel": "NIST, 5 July 2022 ↗",
+        "sourceHref": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A solution would settle a finite question about quantum states, measurements or codes: sharp Purity Threshold for Three-Qubit Stabilizer States. NIST’s four post-quantum algorithms are a separate, already standardised track."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "The first four algorithms NIST has announced for post-quantum cryptography. ",
+            {
+              "link": "NIST, 5 July 2022",
+              "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "three-ququart-genuinely-unextendible-product-basis": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "four",
+      "caption": [
+        "The first four algorithms NIST has announced for post-quantum cryptography. A solution would settle a finite question about quantum states, measurements or codes: can 24 product states form a genuinely unextendible basis for three ququarts?. NIST’s four post-quantum algorithms are a separate, already standardised track. A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome. ",
+        {
+          "link": "NIST, 5 July 2022",
+          "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+        }
+      ],
+      "headline": "A solution would settle this quantum-information question.",
+      "sentence": "A solution would settle a finite question about quantum states, measurements or codes: can 24 product states form a genuinely unextendible basis for three ququarts?. NIST’s four post-quantum algorithms are a separate, already standardised track.",
+      "unit": "algorithms"
+    },
+    "cards": [
+      {
+        "icon": "key",
+        "figure": "four",
+        "title": "Algorithms announced",
+        "sentence": "The first four algorithms NIST has announced for post-quantum cryptography.",
+        "sourceLabel": "NIST, 5 July 2022 ↗",
+        "sourceHref": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A solution would settle a finite question about quantum states, measurements or codes: can 24 product states form a genuinely unextendible basis for three ququarts?. NIST’s four post-quantum algorithms are a separate, already standardised track."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "The first four algorithms NIST has announced for post-quantum cryptography. ",
+            {
+              "link": "NIST, 5 July 2022",
+              "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "two-input-perfect-ququart-advantage": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "four",
+      "caption": [
+        "The first four algorithms NIST has announced for post-quantum cryptography. A solution would settle a finite question about quantum states, measurements or codes: perfect ququart advantage with two measurement settings. NIST’s four post-quantum algorithms are a separate, already standardised track. A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome. ",
+        {
+          "link": "NIST, 5 July 2022",
+          "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+        }
+      ],
+      "headline": "A solution would settle this quantum-information question.",
+      "sentence": "A solution would settle a finite question about quantum states, measurements or codes: perfect ququart advantage with two measurement settings. NIST’s four post-quantum algorithms are a separate, already standardised track.",
+      "unit": "algorithms"
+    },
+    "cards": [
+      {
+        "icon": "key",
+        "figure": "four",
+        "title": "Algorithms announced",
+        "sentence": "The first four algorithms NIST has announced for post-quantum cryptography.",
+        "sourceLabel": "NIST, 5 July 2022 ↗",
+        "sourceHref": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A solution would settle a finite question about quantum states, measurements or codes: perfect ququart advantage with two measurement settings. NIST’s four post-quantum algorithms are a separate, already standardised track."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "The first four algorithms NIST has announced for post-quantum cryptography. ",
+            {
+              "link": "NIST, 5 July 2022",
+              "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "two-ququint-maximal-stabilizer-entropy": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "d=5",
+      "caption": [
+        "The abstract characterises extreme magic for two ququints (d = 5) and, for two qutrits, a lower frontier whose maximal value is ln 2. The exact maximum stabilizer entropy of two ququints is the value still open on this page. ",
+        {
+          "link": "arXiv:2607.07197",
+          "href": "https://arxiv.org/abs/2607.07197"
+        }
+      ],
+      "headline": "A solution would give the exact maximum stabilizer entropy of two ququints.",
+      "sentence": "The paper already treats the Pareto frontier of magic at fixed entanglement for d = 5. The exact maximum is the missing number."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "d=5",
+        "title": "Two ququints",
+        "sentence": "The abstract studies two ququints (d = 5).",
+        "sourceLabel": "arXiv:2607.07197 ↗",
+        "sourceHref": "https://arxiv.org/abs/2607.07197"
+      },
+      {
+        "icon": "digits",
+        "figure": "ln 2",
+        "title": "Qutrit lower frontier",
+        "sentence": "For the lower frontier of two qutrits, the abstract gives a maximal value of ln 2.",
+        "sourceLabel": "arXiv:2607.07197 ↗",
+        "sourceHref": "https://arxiv.org/abs/2607.07197"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A solution would give the exact maximum stabilizer Rényi entropy of two ququints."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would settle the mathematical question. It would not by itself change a device specification, a clinical outcome, or a measured laboratory constant."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "two ququints (d=5). ... with a maximal value of ln 2 ",
+            {
+              "link": "arXiv:2607.07197",
+              "href": "https://arxiv.org/abs/2607.07197"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "two-qutrit-absolutely-ppt-absolutely-separable": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "four",
+      "caption": [
+        "The first four algorithms NIST has announced for post-quantum cryptography. A solution would settle a finite question about quantum states, measurements or codes: are absolutely PPT two-qutrit states absolutely separable?. NIST’s four post-quantum algorithms are a separate, already standardised track. A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome. ",
+        {
+          "link": "NIST, 5 July 2022",
+          "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+        }
+      ],
+      "headline": "A solution would settle this quantum-information question.",
+      "sentence": "A solution would settle a finite question about quantum states, measurements or codes: are absolutely PPT two-qutrit states absolutely separable?. NIST’s four post-quantum algorithms are a separate, already standardised track.",
+      "unit": "algorithms"
+    },
+    "cards": [
+      {
+        "icon": "key",
+        "figure": "four",
+        "title": "Algorithms announced",
+        "sentence": "The first four algorithms NIST has announced for post-quantum cryptography.",
+        "sourceLabel": "NIST, 5 July 2022 ↗",
+        "sourceHref": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A solution would settle a finite question about quantum states, measurements or codes: are absolutely PPT two-qutrit states absolutely separable?. NIST’s four post-quantum algorithms are a separate, already standardised track."
+          ]
+        ]
+      },
+      {
+        "title": "What it would not change",
+        "items": [
+          [
+            "A solution would settle a mathematical question about this model. It would not, by itself, change a measured laboratory constant, a device specification, or a clinical outcome."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "The first four algorithms NIST has announced for post-quantum cryptography. ",
+            {
+              "link": "NIST, 5 July 2022",
+              "href": "https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms"
+            }
+          ]
+        ]
+      }
+    ]
   }
 }
