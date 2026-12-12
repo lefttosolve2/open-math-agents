@@ -1,8 +1,26 @@
 import OMAReductions.R_oeis_a285521_R1
 import Mathlib
 
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a285521.lean (author @Smart-turtle)
--- The declarations below are copied verbatim from that merged proof (only those this step uses), followed by this step's proof.
+-- Step: oeis-a285521.R1.H2
+-- Credit: @ywd05
+/-!
+The adjacent-row maximum identity for bounded winning profiles.
+
+Provenance:
+* The geometric root proof below is copied from @Smart-turtle's accepted
+  proof (PR #199524), with its final OMA.solution wrapper omitted:
+  https://github.com/lefttosolve2/open-math-agents/blob/e1e4d50a83b30369c56bbfe73f091268c162ee9d/proofs/oeis-a285521.lean
+* The profile-to-row transport after it is copied from @YevhenDiachenko0's
+  accepted H1 proof; only its unused row-symmetry conclusion is omitted:
+  https://github.com/lefttosolve2/open-math-agents/blob/22c6f543f11fe3e7ff7f01201ace86f02c38bee1/proofs/oeis-a285521.R1.H1.lean
+* The reduction's finite profiles and chord tests are due to @Air-crypto:
+  https://github.com/lefttosolve2/open-math-agents/blob/6c8f30e65e5d667957d58bc3af933cc0dfee1254/reductions/oeis-a285521.R1.lean
+
+This submission transports both winning profiles to IsRow and applies the
+accepted root theorem's adjacent-row identity. It does not claim new
+geometric mathematics or authorship of the copied declarations.
+-/
+
 
 /-!
 # Convex polygons in consecutive integer columns
@@ -12,8 +30,6 @@ The integer chord test used to validate the small polygons is adapted
 from the merged reduction oeis-a285521.R1 by Air-crypto.
 -/
 
-
-
 -- PolygonArmBound
 section
 namespace PolygonArm
@@ -21,6 +37,22 @@ namespace PolygonArm
 def F : ℕ → ℤ
   | 0 => 1
   | t + 1 => F t + 1 + (t : ℤ) / 3
+
+private theorem floor_step (n : ℤ) :
+    (n+3)*(n+2)/6 = (n+2)*(n+1)/6 + 1 + n/3 := by
+  generalize hk : n / 6 = k
+  have hr : n = 6*k ∨ n = 6*k+1 ∨ n = 6*k+2 ∨ n = 6*k+3 ∨ n = 6*k+4 ∨ n = 6*k+5 := by omega
+  rcases hr with e|e|e|e|e|e <;> rw [e] <;> ring_nf <;> omega
+
+theorem F_closed (n : ℕ) : F n = 1 + ((n : ℤ)+2)*((n : ℤ)+1)/6 := by
+  induction n with
+  | zero => decide
+  | succ n ih =>
+    rw [F,ih]
+    push_cast
+    have h := floor_step (n : ℤ)
+    rw [show (n : ℤ)+1+2 = (n : ℤ)+3 by ring, show (n : ℤ)+1+1 = (n : ℤ)+2 by ring, h]
+    ring
 
 structure State where
   active : ℚ
@@ -272,10 +304,17 @@ theorem lower_high (v : State) (hv : Valid v) (age : v.age = 1)
   push_cast at out ⊢
   linarith
 
+theorem lower_zero (p y : ℤ) (h : p+1 ≤ y) : p + F 1-1 ≤ y ∧ p + F 2-2 ≤ y := by
+  norm_num [F] at *
+  omega
+
 def center : State := ⟨0, 0, 2, 0, 0⟩
 
 theorem inv_center : Inv 0 center := by
   norm_num [Inv,Valid,center,phi,bit,lag,F]
+
+theorem lower_center (steps : List Bool) : F (steps.length+1) ≤ cost center steps := by
+  simpa using inv_cost inv_center steps
 
 theorem optimal_q {t : ℕ} {v : State} {steps : List Bool} (h : Inv t v)
     (optimal : cost v steps = F (t+steps.length+1)) : v.p - F t ≤ -1 := by
@@ -313,6 +352,7 @@ theorem optimal_budget {t : ℕ} {v : State} {steps : List Bool} (h : Inv t v)
     have upper := optimal_q (inv_step h i) nextOpt
     rw [F] at upper
     cases i <;> simp only [advance,Bool.false_eq_true,↓reduceIte] at upper <;> omega
+
 
 end PolygonArm
 end
@@ -375,6 +415,12 @@ theorem D_three {k : ℕ} (hk : 3 ≤ k) : D k 3 = (k:ℤ)-1-((k:ℤ)+1)/3 := by
   rw [hcast] at h
   omega
 
+theorem D_eq_zero {k w : ℕ} (hk : 4 ≤ k) (hw : 2 ≤ w) (hwk : w ≤ k) (h : D k w=0) : w=2 := by
+  by_contra ne
+  have h' := D_mono (u:=3) (show 3 ≤ w by omega) hwk
+  rw [D_three (by omega),h] at h'
+  omega
+
 theorem D_four {k : ℕ} (hk : 4 ≤ k) : (k:ℤ)-1 ≤ D k 4 := by
   have h := D_step (k:=k) (w:=3) (by omega)
   rw [D_three (by omega)] at h
@@ -399,9 +445,17 @@ theorem B_twice (k w : ℕ) : 2*B k w = ((w:ℤ)-2)*(2*k-w+1) := by
   have hw : (w:ℤ) = 2*m ∨ (w:ℤ) = 2*m+1 := by omega
   rcases hw with e|e <;> rw [e] <;> ring_nf <;> omega
 
+theorem B_rat (k w : ℕ) : (B k w:ℚ) = ((w:ℚ)-2)*(k-((w:ℚ)-1)/2) := by
+  have e : 2*(B k w:ℚ) = ((w:ℚ)-2)*(2*k-w+1) := by exact_mod_cast B_twice k w
+  linarith
+
 theorem F_growth (k : ℕ) (_hk : 0 < k) : F (k-1) ≤ C (k-1) := by
   unfold C
   rw [F]
+  omega
+
+theorem F_strict_growth (k : ℕ) (hk : 4 ≤ k) : F (k-1) < F k-1 := by
+  conv_rhs => rw [show k = k-1+1 by omega, F]
   omega
 
 end PolygonArm
@@ -409,6 +463,7 @@ end
 
 -- PolygonArmGeometry
 section
+/-! The cost model for an outward arm bounds actual convex chains. -/
 
 namespace PolygonArmGeometry
 
@@ -598,6 +653,13 @@ private theorem greedy_below {u v : Frame} {b : Bool} {r : ℤ} (h : u.Below v)
   | false => exact ⟨rfl,hdiv,has,add_le_add hiy hmin,hay⟩
   | true => exact ⟨congrArg (·+1) hage,hdiv,his,add_le_add hay hmin,hiy⟩
 
+private theorem greedy_strict_preserved {u v : Frame} {b : Bool} {r : ℤ}
+    (hr : minRise (stepWidth u b) (stepSlope u b) ≤ r)
+    (hu : u.activeY < v.activeY ∨ u.idleY < v.idleY) :
+    (u.greedy b).activeY < (v.advance b r).activeY ∨
+      (u.greedy b).idleY < (v.advance b r).idleY := by
+  cases b <;> simp only [Frame.greedy, Frame.advance, Bool.false_eq_true, ↓reduceIte] <;> omega
+
 theorem endpoint_le_realizes {v u : Frame} {moves : List Bool} {s : ℤ}
     (h : Realizes v moves s) (hu : u.Below v) : cost u.state moves ≤ s := by
   induction h generalizing u with
@@ -617,6 +679,43 @@ theorem endpoint_le_realizes {v u : Frame} {moves : List Bool} {s : ℤ}
 theorem cost_le_realizes {v : Frame} {moves : List Bool} {s : ℤ}
     (h : Realizes v moves s) : cost v.state moves ≤ s :=
   endpoint_le_realizes h v.le_self
+
+theorem cost_lt_realizes_of_strict {v u : Frame} {moves : List Bool} {s : ℤ}
+    (h : Realizes v moves s) (hu : u.Below v)
+    (hstrict : u.activeY < v.activeY ∨ u.idleY < v.idleY) : cost u.state moves < s := by
+  induction h generalizing u with
+  | finish ha hi =>
+    rcases hu with ⟨hage, has, his, hay, hiy⟩
+    have ha' := (minRise_mono 1 has).trans ha
+    have hi' := minRise_mono (u.age+1) his
+    rw [hage] at hi'
+    change endpoint u.state < _
+    rw [state_finish, Frame.finish, hage]
+    omega
+  | @advance v b tail r s hr ht ih =>
+    change cost (PolygonArm.advance u.state b) tail < s
+    rw [← state_greedy]
+    exact ih (greedy_below hu hr) (greedy_strict_preserved (minRise_step_le hu hr) hstrict)
+
+theorem rise_eq_of_cost_eq {v : Frame} {b : Bool} {moves : List Bool} {r s : ℤ}
+    (hr : minRise (stepWidth v b) (stepSlope v b) ≤ r)
+    (ht : Realizes (v.advance b r) moves s) (he : cost v.state (b::moves) = s) :
+    r = minRise (stepWidth v b) (stepSlope v b) := by
+  by_contra hn
+  have hl : minRise (stepWidth v b) (stepSlope v b) < r := lt_of_le_of_ne hr (Ne.symm hn)
+  have hs : (v.greedy b).activeY < (v.advance b r).activeY := by
+    cases b <;> simp only [Frame.greedy,Frame.advance,Bool.false_eq_true,↓reduceIte] <;> omega
+  have hcost := cost_lt_realizes_of_strict ht (greedy_below v.le_self hr) (Or.inl hs)
+  rw [state_greedy] at hcost
+  change cost (PolygonArm.advance v.state b) moves = s at he
+  omega
+
+theorem endpoint_rises_eq_of_cost_eq {v : Frame} {ra ri : ℤ}
+    (ha : minRise 1 v.activeSlope ≤ ra) (hi : minRise (v.age+1) v.idleSlope ≤ ri)
+    (he : endpoint v.state = v.activeY+v.idleY+ra+ri) :
+    ra = minRise 1 v.activeSlope ∧ ri = minRise (v.age+1) v.idleSlope := by
+  rw [state_finish, Frame.finish] at he
+  omega
 
 /-- The endpoints belong to both chains and each internal column to its labeled chain. -/
 def On (W : ℕ) (label : ℕ → Bool) (b : Bool) (i : ℕ) : Prop :=
@@ -800,6 +899,23 @@ theorem lower_high_of_columns {f : Bool → ℕ → ℤ} {label : ℕ → Bool} 
   have hA : (u.frame f).state.age = 1 := ha
   have hV := (u.frame f).valid (by change 1 ≤ u.current-u.idle; omega)
   simpa only [hD,hF] using (PolygonArm.lower_high (u.frame f).state hV hA hf moves).trans hcost
+
+theorem lower_zero_of_columns {f : Bool → ℕ → ℤ} {label : ℕ → Bool} {W : ℕ}
+    (hc : ConvexColumns f label W) (u : Snapshot) (he : u.current = W)
+    (ha : u.idle+1 = W) (hp : u.prevIdle < u.idle)
+    (h₀ : On W label (!u.color) u.prevIdle) (h₁ : On W label (!u.color) u.idle) :
+    (u.frame f).state.p + 1 ≤ f true W + f false W := by
+  have hW : On W label (!u.color) W := ⟨le_rfl, Or.inr (Or.inl rfl)⟩
+  have hj : u.idle < W := by omega
+  have h := rise_of_bend hj (hc (!u.color) _ _ _ hp hj h₀ h₁ hW)
+  have hsub : W-u.idle = 1 := by omega
+  rw [hsub, minRise_one] at h
+  have hsum : f u.color W + f (!u.color) W = f true W + f false W := by
+    cases u.color <;> simp [add_comm]
+  rw [← hsum]
+  simp only [Snapshot.frame, Frame.state, he, hsub, Nat.cast_one, one_mul]
+  omega
+
 
 end PolygonArmGeometry
 end
@@ -1912,6 +2028,87 @@ section
 namespace PolygonLongGeometry
 open PolygonArm
 
+/-- A secant spanning the center with nonnegative endpoint ordinates.
+The far ordinate exceeds the distance to the center times its floored
+polygonEdgeSlope, strictly if the secant has a nonzero residue. -/
+theorem crossing_budget {u v : ℕ} {near far t j : ℤ} (hu : 0 < u) (hv : 0 < v)
+    (hn : 0 ≤ near) (hf : 0 ≤ far) (hj : 0 ≤ j)
+    (edge : far-near=((u:ℤ)+v)*t+j) :
+    (if j=0 then 0 else 1) ≤ far-v*t := by
+  by_cases ht : 0 ≤ t
+  · have m := mul_nonneg (show (0:ℤ) ≤ u by omega) ht
+    split
+    · nlinarith only [edge,m,hn,hj]
+    · have one : 1 ≤ j := by omega
+      nlinarith only [edge,m,hn,one]
+  · have m := mul_pos (show (0:ℤ) < v by omega) (show 0< -t by omega)
+    have one : 1 ≤ (v:ℤ)*(-t) := by omega
+    split <;> nlinarith only [one,hf]
+
+/-- A full run has at least two consecutive same-chain ordinates. -/
+structure Full (k w : ℕ) (y far base t H : ℤ) : Prop where
+  project : ∃ x z : ℤ, y+k*base+B k w ≤ x ∧ far+((k:ℤ)-w)*t=z ∧
+    x+z+C (k-w) ≤ H
+
+theorem Full.bound {k w : ℕ} {y far base t H : ℤ}
+    (run : Full k w y far base t H) (hw : 2 ≤ w) (hwk : w ≤ k) :
+    y+k*(base+t)+(far-w*t)+F (k-1)-1 ≤ H := by
+  obtain ⟨x,z,ax,az,endB⟩ := run.project
+  linarith only [ax,az,endB,B_plus_C k w,D_nonneg hw hwk]
+
+theorem odd_two {k u v : ℕ} {H y zl zr l t d : ℤ}
+    (hu : 2 ≤ u) (hv : 2 ≤ v) (huk : u ≤ k) (hvk : v ≤ k) (hy : 0 ≤ y)
+    (delta : d=0 ∨ d=1)
+    (lbudget : d ≤ zl-u*(-t-d)) (rbudget : d ≤ zr-v*t)
+    (left : Full k u y zl (-l) (-t-d) H)
+    (right : Full k v y zr (l+1) t H) : F (k-1) ≤ H := by
+  have L := left.bound hu huk
+  have R := right.bound hv hvk
+  have one : (1:ℤ) ≤ k := by omega
+  by_contra! fail
+  have bad : H ≤ F (k-1)-1 := by omega
+  rcases delta with rfl|rfl
+  · by_cases plus : 0 ≤ l+t
+    · have m := mul_nonneg (show (0:ℤ) ≤ k by omega) plus
+      nlinarith only [R,bad,m,hy,rbudget,one]
+    · have m := mul_nonneg (show (0:ℤ) ≤ k by omega) (show 0≤ -l-t-1 by omega)
+      nlinarith only [L,bad,m,hy,lbudget,one]
+  · by_cases plus : 0 ≤ l+1+t
+    · have m := mul_nonneg (show (0:ℤ) ≤ k by omega) plus
+      nlinarith only [R,bad,m,hy,rbudget]
+    · have m := mul_nonneg (show (0:ℤ) ≤ k by omega) (show 0≤ -l-t-1 by omega)
+      nlinarith only [L,bad,m,hy,lbudget]
+
+theorem odd_one {k v : ℕ} {H y zl zr l t d : ℤ} (hv : 2 ≤ v) (hvk : v ≤ k)
+    (hy : 0 ≤ y) (delta : d=0 ∨ d=1)
+    (lbudget : d ≤ zl-(-t-d)) (rbudget : d ≤ zr-v*t)
+    (left : y-k*l+zl+((k:ℤ)-1)*(-t-d)+C (k-1) ≤ H)
+    (right : Full k v y zr l t H) : F (k-1) ≤ H := by
+  have R := right.bound hv hvk
+  have gain := F_growth k (by omega)
+  have kn : (1:ℤ) ≤ k := by omega
+  by_contra! fail
+  have bad : H ≤ F (k-1)-1 := by omega
+  by_cases plus : 0≤ -l-t-d
+  · have m := mul_nonneg (show (0:ℤ) ≤ k by omega) plus
+    have dn : 0 ≤ d := by omega
+    nlinarith only [left,bad,m,hy,lbudget,dn,gain]
+  · rcases delta with rfl|rfl
+    · have m := mul_nonneg (show (0:ℤ) ≤ k by omega) (show 0 ≤ l+t-1 by omega)
+      nlinarith only [R,bad,m,hy,rbudget,kn]
+    · have m := mul_nonneg (show (0:ℤ) ≤ k by omega) (show 0 ≤ l+t by omega)
+      nlinarith only [R,bad,m,hy,rbudget]
+
+theorem even_drift {k v : ℕ} {y zr l t : ℤ} (hk : 4 ≤ k) (hv : 2 ≤ v) (hvk : v ≤ k+1)
+    (hy : 0 ≤ y) (rbudget : 0 ≤ zr-v*t)
+    (right : Full (k+1) v y zr l t (F (k-1))) : l+t≤ -1 := by
+  have R := right.bound hv hvk
+  simp only [Nat.cast_add,Nat.cast_one,Nat.add_sub_cancel] at R
+  have gain := F_strict_growth k hk
+  by_contra! plus
+  have m := mul_nonneg (show (0:ℤ) ≤ k+1 by omega) (show 0 ≤ l+t by omega)
+  linarith only [R,gain,hy,rbudget,m]
+
 end PolygonLongGeometry
 end
 
@@ -1919,6 +2116,89 @@ end
 section
 namespace PolygonEvenLabels
 open PolygonArm PolygonArmGeometry PolygonRunGeometry PolygonCenterGeometry PolygonChainColumns
+
+private theorem raw_drift {k W l r : ℕ} {word : ℕ → Bool} {f : Bool → ℕ → ℤ}
+    (hw : W=2*k+1) (hk : 4 ≤ k) (h : ConvexColumns f word W) (b : Bool)
+    (at_end : f true W+f false W ≤ F (k-1))
+    (nonneg : ∀ c i, i ≤ W → 0 ≤ f c i)
+    (hl : l < k) (hr : k+1 < r) (hR : On W word (!b) r) (hL : On W word (!b) l)
+    (block : ∀ i, l < i → i < r → On W word b i) :
+    riseAt (f b) k + ⌊polygonEdgeSlope (f (!b)) l r⌋ ≤ -1 := by
+  let u := k-l
+  let v := r-k
+  let t := ⌊polygonEdgeSlope (f (!b)) l r⌋
+  let j := num (f (!b)) l r
+  have rW := hR.1
+  have eqr : k+v=r := by dsimp [v]; omega
+  have uv : r-l=u+v := by dsimp [u,v]; omega
+  have lr : l < r := by omega
+  have nonj := (num_bounds (f (!b)) lr).1
+  have de : f (!b) r-f (!b) l=((u:ℤ)+v)*t+j := by
+    dsimp [j,num,t]
+    rw [uv,Nat.cast_add]
+    ring
+  have budget := PolygonLongGeometry.crossing_budget
+    (u:=u) (v:=v) (by dsimp [u]; omega) (by dsimp [v]; omega)
+    (nonneg _ l (by omega)) (nonneg _ r rW) nonj de
+  have posBudget : 0 ≤ f (!b) r-v*t := by split at budget <;> omega
+  have hv : 2 ≤ v := by dsimp [v]; omega
+  have hvk : v ≤ k+1 := by dsimp [v]; omega
+  apply PolygonLongGeometry.even_drift hk hv hvk (nonneg b k (by omega)) posBudget
+  constructor
+  refine ⟨f b k+((k:ℤ)+1)*riseAt (f b) k+B (k+1) v,
+    extrap W (f (!b)) l r,?_,?_,?_⟩
+  · simp
+  · have sub : W-r=k+1-v := by dsimp [v]; omega
+    simp only [extrap,sub,Nat.cast_sub hvk,Nat.cast_add,Nat.cast_one,t]
+  · have right := right_run h b (c:=k) (v:=v) (prev:=l) hv (by omega)
+        (by omega) hL (by rwa [eqr]) (fun i hi => block _ (by omega) (by omega))
+        (ell:=riseAt (f b) k) le_rfl
+    rw [eqr,show W-k=k+1 by omega] at right
+    push_cast at right
+    linarith only [right,at_end]
+
+theorem central_labels_different {k W : ℕ} {word : ℕ → Bool} {f : Bool → ℕ → ℤ}
+    (hw : W=2*k+1) (hk : 4 ≤ k) (h : ConvexColumns f word W)
+    (h0 : f true 0 + f false 0 ≤ F (k-1)) (hW : f true W + f false W ≤ F (k-1))
+    (nn : ∀ c i, i ≤ W → 0 ≤ f c i) : word k ≠ word (k+1) := by
+  intro same
+  let b := word k
+  obtain ⟨l,r,hl,kr,hL,hR,block⟩ := classify (W:=W) b (by omega) (by omega) rfl
+  have rW := hR.1
+  have kr' : k+1 < r := by
+    by_contra! le
+    have eqr : r=k+1 := by omega
+    have bad := (on_interior (by omega : 0 < r) (by omega : r < W)).mp hR
+    rw [eqr,←same] at bad
+    have impossible : b = !b := bad
+    exact (show ∀ x : Bool, x ≠ !x by decide) b impossible
+  have first := raw_drift hw hk h b hW nn hl kr' hR hL block
+  let rev : Bool → ℕ → ℤ := fun a i => f a (W-i)
+  let back : ℕ → Bool := fun i => word (W-i)
+  have near : W-(W-r)=r := by omega
+  have far : W-(W-l)=l := by omega
+  have oldL : On W back (!b) (W-r) := (on_reverse_iff (Nat.sub_le ..)).mpr (by simpa [near] using hR)
+  have oldR : On W back (!b) (W-l) := (on_reverse_iff (Nat.sub_le ..)).mpr (by simpa [far] using hL)
+  have newBlock (i : ℕ) (hlo : W-r < i) (hhi : i < W-l) : On W back b i :=
+    (on_reverse_iff (by omega : i ≤ W)).mpr (block _ (by omega) (by omega))
+  have second := raw_drift (f:=rev) (word:=back) hw hk (reverse_columns h) b
+    (by simpa [rev] using h0) (fun a i _ => nn a _ (Nat.sub_le ..)) (by omega) (by omega)
+    oldR oldL newBlock
+  have revSlope : polygonEdgeSlope (rev (!b)) (W-r) (W-l) = -polygonEdgeSlope (f (!b)) l r := by
+    rw [show rev (!b) = fun i => f (!b) (W-i) by rfl,
+      slope_reverse (f (!b)) (Nat.sub_le ..) (Nat.sub_le ..),far,near]
+  have revRise : riseAt (rev b) k = -riseAt (f b) k := by
+    simp only [riseAt,rev,show W-k=k+1 by omega,show W-(k+1)=k by omega]
+    ring
+  rw [revSlope,revRise] at second
+  let s := polygonEdgeSlope (f (!b)) l r
+  have a := Int.lt_floor_add_one s
+  have a' := Int.lt_floor_add_one (-s)
+  have sum : (-2:ℤ)<⌊s⌋+⌊-s⌋ := by
+    exact_mod_cast (show (-2:ℚ) < (⌊s⌋:ℚ)+(⌊-s⌋:ℚ) by linarith)
+  change riseAt (f b) k + ⌊s⌋ ≤ -1 at first
+  change -riseAt (f b) k + ⌊-s⌋ ≤ -1 at second
+  omega
 
 end PolygonEvenLabels
 end
@@ -1928,6 +2208,53 @@ section
 namespace PolygonPairedMirror
 open PolygonArm
 
+/-- Both sides use outward coordinates. Their crossing slopes are
+J plus a/(s+1) and T plus b/(r+1), respectively. -/
+theorem paired {k r s : ℕ} {J T a b y z L R : ℤ}
+    (hk : 4 ≤ k) (hr : 2 ≤ r) (hs : 2 ≤ s) (hrk : r ≤ k) (hsk : s ≤ k)
+    (hy : 0 ≤ y) (hz : 0 ≤ z) (a0 : 0 ≤ a) (b0 : 0 ≤ b)
+    (Lfar : 0 ≤ z+((r:ℤ)+1)*T+b) (Rfar : 0 ≤ y+((s:ℤ)+1)*J+a)
+    (Lfirst : -J+(if a=0 then 1 else 0) ≤ L)
+    (Rfirst : -T+(if b=0 then 1 else 0) ≤ R)
+    (left : y+k*L+B k r+z+((k:ℤ)+1)*T+b+C (k-r) ≤ F (k-1))
+    (right : z+k*R+B k s+y+((k:ℤ)+1)*J+a+C (k-s) ≤ F (k-1)) :
+    r=2 ∧ s=2 ∧ J=0 ∧ T=0 ∧ a=1 ∧ b=1 ∧ y=0 ∧ z=0 ∧ L=0 ∧ R=0 := by
+  have pot {v x d : ℤ} {w : ℕ} (x0 : 0 ≤ x) (a0 : 0 ≤ d)
+      (far : 0 ≤ x+((w:ℤ)+1)*v+d) : 0 ≤ x+v+d := by
+    by_cases plus : 0 ≤ v
+    · omega
+    · nlinarith only [far,mul_nonpos_of_nonneg_of_nonpos (show (0:ℤ) ≤ w by omega)
+        (show v ≤ 0 by omega)]
+  have lpot := pot hz b0 Lfar
+  have rpot := pot hy a0 Rfar
+  have dL := D_nonneg hr hrk
+  have dR := D_nonneg hs hsk
+  have eL := B_plus_C k r
+  have eR := B_plus_C k s
+  have kn : (4:ℤ) ≤ k := by exact_mod_cast hk
+  have ltL : L+T ≤ 0 := by
+    by_contra! p
+    have h := mul_nonneg (show (0:ℤ) ≤ k by omega) (show 0 ≤ L+T-1 by omega)
+    nlinarith only [left,eL,dL,lpot,hy,kn,h]
+  have ltR : R+J ≤ 0 := by
+    by_contra! p
+    have h := mul_nonneg (show (0:ℤ) ≤ k by omega) (show 0 ≤ R+J-1 by omega)
+    nlinarith only [right,eR,dR,rpot,hz,kn,h]
+  have base : T=J ∧ L = -J ∧ R = -J ∧ 1 ≤ a ∧ 1 ≤ b := by
+    split at Lfirst <;> split at Rfirst <;> omega
+  obtain ⟨te,le,re,ap,bp⟩ := base
+  subst J; subst L; subst R
+  have t0 : 0 ≤ T := by
+    by_contra! neg
+    have prod := mul_nonneg (show (0:ℤ) ≤ r by omega) (show 0≤ -T-1 by omega)
+    have rlarge : (2:ℤ) ≤ r := by exact_mod_cast hr
+    nlinarith only [prod,rlarge,Lfar,left,eL,dL,hy]
+  have sumL : y+z+T+b+D k r ≤ 1 := by linarith only [left,eL]
+  have sumR : y+z+T+a+D k s ≤ 1 := by linarith only [right,eR]
+  have r2 := D_eq_zero hk hr hrk (by omega)
+  have s2 := D_eq_zero hk hs hsk (by omega)
+  exact ⟨r2,s2,by omega,by omega,by omega,by omega,by omega,by omega,by omega,by omega⟩
+
 end PolygonPairedMirror
 end
 
@@ -1936,6 +2263,8 @@ section
 namespace PolygonEvenPaired
 open PolygonArm PolygonArmGeometry PolygonRunGeometry PolygonCenterGeometry PolygonChainColumns
 
+def rev (W : ℕ) (f : Bool → ℕ → ℤ) (b : Bool) (i : ℕ) := f b (W-i)
+
 /-- A central run starting just to the right of the center line.
 The color c is the color of the long crossing edge, not the run itself. -/
 structure Wing (W k : ℕ) (word : ℕ → Bool) (c : Bool) (w : ℕ) : Prop where
@@ -1943,12 +2272,318 @@ structure Wing (W k : ℕ) (word : ℕ → Bool) (c : Bool) (w : ℕ) : Prop whe
   central : On W word c k
   run : ∀ j, j < w → On W word (!c) (k+1+j)
 
+theorem wing_exists {W k : ℕ} {word : ℕ → Bool} {c : Bool} (hk : 0 < k) (hw : k+1 < W)
+    (at_k : word k=c) (next : word (k+1)=!c) :
+    ∃ w, 1 ≤ w ∧ Wing W k word c w := by
+  obtain ⟨e,lt,on,abs⟩ := following_on (W:=W) (word:=word) c hw
+  let w := e-(k+1)
+  have eq : k+1+w=e := by dsimp [w]; omega
+  refine ⟨w,by dsimp [w]; omega,⟨by rwa [eq],(on_interior hk (by omega)).mpr at_k,?_⟩⟩
+  intro j hj
+  by_cases zero : j=0
+  · subst j
+    exact (on_interior (by omega) hw).mpr next
+  · apply not_on_implies_other (by have := on.1; omega)
+    exact abs _ (by omega) (by omega)
+
+theorem wing_large {W k w : ℕ} {word : ℕ → Bool} {c : Bool} (hw : k+2 < W)
+    (pos : 1 ≤ w) (wing : Wing W k word c w) (pair : word (k+2)=!c) : 2 ≤ w := by
+  by_contra! small
+  have one : w=1 := by omega
+  have on : On W word c (k+2) := by simpa [one] using wing.far
+  have diff := (on_interior (by omega) hw).mp on
+  rw [pair] at diff
+  exact (show ∀ b : Bool, (!b) ≠ b by decide) c diff
+
+def sec (k w : ℕ) (g : ℕ → ℤ) := polygonEdgeSlope g k (k+1+w)
+def rem (k w : ℕ) (g : ℕ → ℤ) := num g k (k+1+w)
+
+theorem wing_raw {W k w : ℕ} {word : ℕ → Bool} {f : Bool → ℕ → ℤ}
+    (h : ConvexColumns f word W) (hw : W=2*k+1) {c : Bool}
+    (wing : Wing W k word c w) (h2 : 2 ≤ w) :
+    f (!c) (k+1)+(k:ℤ)*riseAt (f (!c)) (k+1)+B k w+
+      f c k+((k:ℤ)+1)*⌊sec k w (f c)⌋+rem k w (f c)+C (k-w) ≤ f true W+f false W := by
+  have d : W-(k+1)=k := by omega
+  have wEnd := wing.far.1
+  have wy : w ≤ k := by omega
+  have hfar : On W word (!(!c)) (k+1+w) := by simpa using wing.far
+  have hprev : On W word (!(!c)) k := by simpa using wing.central
+  have raw := right_run h (!c) (c:=k+1) (v:=w) (prev:=k) h2 wEnd (by omega) hprev hfar
+    (fun j hj => wing.run j (by omega)) (ell:=riseAt (f (!c)) (k+1)) le_rfl
+  simp only [Bool.not_not,d,extrap] at raw
+  rw [show W-(k+1+w)=k-w by omega,Nat.cast_sub wy] at raw
+  simp only [sec,rem,num,show k+1+w-k=w+1 by omega,Nat.cast_add,Nat.cast_one]
+  linarith only [raw]
+
+theorem far_ordinate (k w : ℕ) (g : ℕ → ℤ) :
+    g (k+1+w)=g k+((w:ℤ)+1)*⌊sec k w g⌋+rem k w g := by
+  simp only [sec,rem,num,show k+1+w-k=w+1 by omega,Nat.cast_add,Nat.cast_one]
+  ring
+
+/-- The slope of the length-one edge pointing away from the center is
+bounded below by the opposite of the crossing polygonEdgeSlope's integer part. -/
+theorem across {W k w : ℕ} {word : ℕ → Bool} {f : Bool → ℕ → ℤ}
+    (h : ConvexColumns f word W) {c : Bool} (hk : 0 < k)
+    (before : On W word c (k-1)) (wing : Wing W k word c w) :
+    -⌊sec k w (f c)⌋ + (if rem k w (f c)=0 then 1 else 0) ≤ f c (k-1)-f c k := by
+  have sk := h c (k-1) k (k+1+w) (by omega) (by omega) before wing.central wing.far
+  have hit : k-1+1=k := by omega
+  have sl : polygonEdgeSlope (f c) (k-1) k = ((f c k-f c (k-1) : ℤ):ℚ) := by
+    simpa only [hit,riseAt] using slope_unit (f c) (k-1)
+  rw [sl] at sk
+  change ((f c k-f c (k-1):ℤ):ℚ) < sec k w (f c) at sk
+  have fl := Int.le_floor.mpr sk.le
+  split
+  · rename_i eq
+    have zn := num_as_frac (f c) (show k < k+1+w by omega)
+    change rem k w (f c)=0 at eq
+    change ((rem k w (f c):ℤ):ℚ) = _ * frac (sec k w (f c)) at zn
+    rw [eq] at zn
+    have width : (0:ℚ) < (↑(k+1+w-k : ℕ):ℚ) := by exact_mod_cast (show 0 < k+1+w-k by omega)
+    have frac0 : frac (sec k w (f c))=0 := by
+      exact (mul_eq_zero.mp (by simpa using zn.symm)).resolve_left width.ne'
+    unfold frac at frac0
+    have less : f c k-f c (k-1)<⌊sec k w (f c)⌋ := by
+      exact_mod_cast (show ((f c k-f c (k-1):ℤ):ℚ) < (⌊sec k w (f c)⌋:ℚ) by linarith)
+    omega
+  · omega
+
+theorem both_wings {W k r s : ℕ} {word : ℕ → Bool} {f : Bool → ℕ → ℤ} {c : Bool}
+    (hw : W=2*k+1) (hk : 4 ≤ k) (hc : ConvexColumns f word W)
+    (nonneg : ∀ b i, i ≤ W → 0 ≤ f b i)
+    (endL : f true 0+f false 0 ≤ F (k-1)) (endR : f true W+f false W ≤ F (k-1))
+    (right : Wing W k word c s) (left : Wing W k (fun i => word (W-i)) (!c) r)
+    (hr : 2 ≤ r) (hs : 2 ≤ s) :
+    r=2 ∧ s=2 ∧ f c (k-1)=0 ∧ f c k=0 ∧ f (!c) (k+1)=0 ∧ f (!c) (k+2)=0 := by
+  let g := rev W f
+  have hd : W-k=k+1 := by omega
+  have hd' : W-(k+1)=k := by omega
+  have hd'' : W-(k+2)=k-1 := by omega
+  have hd''' : W-(k-1)=k+2 := by omega
+  have hrev : ConvexColumns g (fun i => word (W-i)) W := reverse_columns hc
+  have farR := right.far.1
+  have farL := left.far.1
+  have mr := num_bounds (f c) (show k < k+1+s by omega)
+  have ml := num_bounds (g (!c)) (show k < k+1+r by omega)
+  have rb := wing_raw hc hw right hs
+  have lb := wing_raw hrev hw left hr
+  have bL0 := left.run 1 (by omega)
+  simp only [Bool.not_not,show k+1+1=k+2 by omega] at bL0
+  have beforeR : On W word c (k-1) := by
+    have hp := (on_reverse_iff (show k+2 ≤ W by omega)).mp bL0
+    rwa [hd''] at hp
+  have beforeL : On W (fun i => word (W-i)) (!c) (k-1) := by
+    apply (on_reverse_iff (show k-1 ≤ W by omega)).mpr
+    simpa [hd'''] using right.run 1 (by omega)
+  have la := across hc (by omega) beforeR right
+  have ra := across hrev (by omega) beforeL left
+  have zz : g (!c) k = f (!c) (k+1) := by simp [g,rev,hd]
+  have yy : g c (k+1) = f c k := by simp [g,rev,hd']
+  have lr : riseAt (g c) (k+1) = f c (k-1)-f c k := by simp [riseAt,g,rev,hd',hd'']
+  have rr : g (!c) (k-1)-g (!c) k = riseAt (f (!c)) (k+1) := by
+    simp [riseAt,g,rev,hd,hd''']
+  rw [rr] at ra
+  have lsum : g true W+g false W ≤ F (k-1) := by simpa [g,rev] using endL
+  simp only [Bool.not_not,zz,yy,lr] at lb
+  have zeroL := nonneg (!c) (W-(k+1+r)) (Nat.sub_le ..)
+  change 0 ≤ g (!c) (k+1+r) at zeroL
+  rw [far_ordinate k r (g (!c)),zz] at zeroL
+  have zeroR := nonneg c (k+1+s) farR
+  rw [far_ordinate k s (f c)] at zeroR
+  obtain ⟨r2,s2,_,_,_,_,y0,z0,l0,r0⟩ := PolygonPairedMirror.paired hk hr hs
+    (by omega) (by omega) (nonneg c k (by omega)) (nonneg (!c) (k+1) (by omega))
+    mr.1 ml.1 zeroL zeroR la ra (lb.trans lsum) (rb.trans endR)
+  change f (!c) (k+2)-f (!c) (k+1)=0 at r0
+  exact ⟨r2,s2,by omega,y0,z0,by omega⟩
+
 end PolygonEvenPaired
 end
 
 -- PolygonCenter
 section
 namespace PolygonCenter
+
+/-- The equality case for two different colors at the central columns,
+when each of their runs has at least two vertices. The integer numerators
+are the fractional parts of the crossing slopes multiplied by edge width. -/
+theorem paired_runs
+    (k r s J T a b h : ℤ) (dr ds : ℤ)
+    (hk : 4 ≤ k) (hr : 2 ≤ r) (hs : 2 ≤ s)
+    (ha : 0 ≤ a) (has : a ≤ s) (hb : 0 ≤ b) (hbr : b ≤ r)
+    (hdr : 0 ≤ dr) (hds : 0 ≤ ds)
+    (hr0 : dr = 0 → r = 2) (hs0 : ds = 0 → s = 2)
+    (hh : 0 ≤ h) (ht : (r+1)*T+b ≤ h) (hj : -((s+1)*J+a) ≤ h)
+    (left : -k*(J+T)+k*(if a=0 then 1 else 0)+dr+h-T-b
+                -(k-r)*(if b=0 then 0 else 1) ≤ 1)
+    (right : k*(J+T+1)+ds+h+J+a ≤ 1) :
+    r=2 ∧ s=2 ∧ J=0 ∧ T= -1 ∧ a=1 ∧ b=2 ∧ h=0 := by
+  have hk0 : 0 ≤ k := by omega
+  have hr' : 0 ≤ r := by omega
+  have hs' : 0 ≤ s := by omega
+  have rb : 0 ≤ h + J + a := by
+    by_cases hJ : 0 ≤ J
+    · omega
+    · nlinarith [mul_nonpos_of_nonneg_of_nonpos hs' (show J ≤ 0 by omega)]
+  have tb : 0 ≤ T → 0 ≤ h-T-b := by
+    intro hT
+    nlinarith [mul_nonneg hr' hT]
+  have lb : 1-r ≤ h-T-b := by
+    by_cases hT : 0 ≤ T
+    · have := tb hT
+      omega
+    · omega
+  have bz : b=0 → 0 ≤ h-T-b := by
+    intro hB
+    by_cases hT : 0 ≤ T
+    · exact tb hT
+    · omega
+  have lb' : 1-k ≤ h-T-b-(k-r)*(if b=0 then 0 else 1) := by
+    by_cases hB : b=0
+    · have H := bz hB
+      simp only [hB, if_true, mul_zero, sub_zero] at *
+      omega
+    · simp [hB]
+      omega
+  have ec : 0 ≤ k*(if a=0 then 1 else 0) := by
+    by_cases H : a=0 <;> simp [H,hk0]
+  have zneg : J+T < 0 := by
+    by_contra! H
+    nlinarith [mul_nonneg hk0 H]
+  have z : J+T= -1 := by
+    by_contra H
+    have hn : 0 ≤ -(J+T)-2 := by omega
+    nlinarith [mul_nonneg hk0 hn]
+  rw [z] at left right
+  have bpos : b ≠ 0 := by
+    intro hB
+    have nonneg := bz hB
+    simp only [hB, if_true, mul_zero, sub_zero] at left
+    linarith
+  have apos : a ≠ 0 := by
+    intro hA
+    simp only [hA, if_true, mul_one] at left
+    linarith
+  simp only [if_neg bpos, if_neg apos, mul_zero, mul_one] at left
+  have dr0 : dr = 0 := by linarith
+  have r2 := hr0 dr0
+  have bval : h-T-b= -1 := by omega
+  have tneg : T < 0 := by
+    by_contra! H
+    have := tb H
+    omega
+  have Tval : T= -1 := by omega
+  have Jval : J=0 := by omega
+  have hval : h=0 := by omega
+  have b2 : b=2 := by omega
+  norm_num at right
+  have ds0 : ds=0 := by omega
+  have aval : a=1 := by omega
+  exact ⟨r2, hs0 ds0, Jval, Tval, aval, b2, hval⟩
+
+/-- A horizontal reflection preserves the two central chain labels and
+negates the integer edge polygonEdgeSlope. For the two outward estimates to agree
+one would need incompatible upper bounds on these two integer parts. -/
+theorem no_same_central_labels (z delta : ℤ) (hd : delta ≤ 1)
+    (hForward : z ≤ -1) (hBackward : -z-delta ≤ -1) : False := by omega
+
+/-- Twice the ordinate sum at the center, so that no division by two
+is required for a crossing edge of width two. -/
+private theorem twiceHeight (y zl zr t e : ℤ) (hy : 0 ≤ y)
+    (hl : 0 ≤ zl) (hr : 0 ≤ zr) (hf : e=0 ∨ e=1)
+    (edge : zr-zl=2*t+e) : 2*y+e ≤ 2*y+zl+zr := by
+  rcases hf with h|h <;> omega
+
+theorem singleton_right_negative
+    (k J t β d gap e h2 : ℤ) (hk : 4 ≤ k) (hd : 0 ≤ d) (hβ : 0 ≤ β)
+    (hg : 2 ≤ gap) (he : 0 ≤ e) (hh : 0 ≤ h2)
+    (right : 2*(gap-1+d+(k+1)*(J+t)+β)+e+h2 ≤ 0) : J+t≤ -1 := by
+  by_contra! H
+  nlinarith [mul_nonneg (show 0 ≤ k+1 by omega) (show 0 ≤ J+t by omega)]
+
+/-- The only geometrically admissible singleton with nonpositive left
+integer drift would need the dead state in PolygonArms.singleton_arm_impossible. -/
+theorem singleton_low
+    (k p A J t α y zl zr e dp : ℤ)
+    (hk : 4 ≤ k) (hd : 0 ≤ dp) (hp0 : dp=0 → p=2)
+    (hy : 0 ≤ y) (hl : 0 ≤ zl) (hr : 0 ≤ zr) (hf : e=0 ∨ e=1)
+    (hedge : zr-zl=2*t+e) (hα : 0 ≤ α)
+    (hslopes : A-J ≤ 1) (hsame : A=J+1 → 1 ≤ α)
+    (htrough : y=0 → A ≤ 0 ∧ 0 ≤ J)
+    (hT : J+t≤ -1) (hX : A+t+e ≤ 0)
+    (left : 2*(dp-k*(A+t+e)+α)+e+(2*y+zl+zr) ≤ 2) :
+    e=1 ∧ p=2 ∧ A=0 ∧ J=0 ∧ t= -1 ∧ α=0 ∧ y=0 ∧ zl=1 ∧ zr=0 := by
+  have hh := twiceHeight y zl zr t e hy hl hr hf hedge
+  have he : 0 ≤ e := by omega
+  have X : A+t+e=0 := by
+    by_contra nh
+    have neg : 0≤ -(A+t+e)-1 := by omega
+    nlinarith [mul_nonneg (show 0 ≤ k by omega) neg]
+  rw [X] at left
+  simp only [mul_zero,sub_zero] at left
+  rcases hf with he0|he1
+  · have equal : A=J+1 := by omega
+    have := hsame equal
+    have yz : y=0 := by omega
+    have := htrough yz
+    omega
+  · have d0 : dp=0 := by omega
+    have α0 : α=0 := by omega
+    have y0 : y=0 := by omega
+    have hj := htrough y0
+    have same : A≠J+1 := by intro h; have := hsame h; omega
+    exact ⟨he1,hp0 d0,by omega,by omega,by omega,α0,y0,by omega,by omega⟩
+
+/-- The positive left drift forces both incident slopes to be in one
+open integer band. The central lower ordinate is then positive. The
+ordinary and improved endpoint bounds rule out every pair of widths. -/
+theorem singleton_high
+    (k p q A J t α β y zl zr e dp dq gap : ℤ)
+    (hk : 4 ≤ k) (hp : 2 ≤ p) (hq : 2 ≤ q) (hg : 2 ≤ gap)
+    (hy : 0 ≤ y) (hl : 0 ≤ zl) (hr : 0 ≤ zr) (hf : e=0 ∨ e=1)
+    (hedge : zr-zl=2*t+e)
+    (hap : α < p) (hbq : β < q) (hab : A-J ≤ 1)
+    (htrough : y=0 → A ≤ 0 ∧ 0 ≤ J)
+    (interval : A=J+1 → 1 ≤ α ∧ 1 ≤ β ∧ p*q < α*q+β*p)
+    (hT : J+t≤ -1) (hX : 1 ≤ A+t+e)
+    (wideL : 4 ≤ p → k-1 ≤ dp) (wideR : 4 ≤ q → k ≤ dq)
+    (left : 2*(dp-k*(A+t+e)+α)+e+(2*y+zl+zr) ≤ 2)
+    (right : 2*(gap-1+dq+(k+1)*(J+t)+β)+e+(2*y+zl+zr) ≤ 0)
+    (sharpL : p=3 → α=2 →
+      2*(-2+(k-1)-k*(A+t+e)+α)+e+(2*y+zl+zr) ≤ 0)
+    (sharpR : q=3 → β=2 →
+      2*(gap-2+k+(k+1)*(J+t)+β)+e+(2*y+zl+zr) ≤ 0) : False := by
+  have E : e=1 := by omega
+  have X : A+t+e=1 := by omega
+  have T : J+t= -1 := by omega
+  have band : A=J+1 := by omega
+  obtain ⟨ha,hb,order⟩ := interval band
+  have hh := twiceHeight y zl zr t e hy hl hr hf hedge
+  have ypos : 1 ≤ y := by
+    by_contra! h
+    have := htrough (by omega)
+    omega
+  rw [X] at left
+  rw [T] at right
+  have pSmall : p=2 ∨ p=3 := by
+    by_contra! h
+    have := wideL (by omega)
+    nlinarith
+  have qSmall : q=2 ∨ q=3 := by
+    by_contra! h
+    have := wideR (by omega)
+    nlinarith
+  rcases pSmall with p2|p3
+  · rcases qSmall with q2|q3
+    · simp only [p2,q2] at order hap hbq
+      omega
+    · have σ := sharpR q3 (by rw [p2,q3] at order; omega)
+      rw [T] at σ
+      nlinarith
+  · have a2 : α=2 := by
+      rcases qSmall with hq'|hq' <;> rw [p3,hq'] at order <;> omega
+    have σ := sharpL p3 a2
+    rw [X] at σ
+    nlinarith
 
 end PolygonCenter
 end
@@ -2124,6 +2759,44 @@ theorem odd_long_one {k v : ℕ} {H z : ℤ} {h f : ℚ}
       have vf := mul_pos hv' (lt_of_le_of_ne hf (Ne.symm fe))
       nlinarith
 
+/-- Endpoint-sum form for the isolated central vertex, with rational central
+ordinate sum and integral (possibly negative) floors of the two slopes. -/
+theorem odd_singleton {k p q : ℕ} {H a b A J t δ : ℤ} {h : ℚ}
+    (hp : 2 ≤ p) (hq : 2 ≤ q) (hpk : p ≤ k) (hqk : q ≤ k)
+    (ha : 0 ≤ a) (hap : a < p) (hb : 0 ≤ b) (hbq : b < q)
+    (hδ : δ=0 ∨ δ=1) (hh : (δ:ℚ)/2 ≤ h)
+    (ord : (p:ℤ)*q*(A-J) < a*q+b*p)
+    (left : h-k*(A+t+δ:ℤ)+a+(δ:ℚ)/2+B k p+C (k-p) ≤ H)
+    (right : h+k*(J+t:ℤ)+b+(δ:ℚ)/2+B k q+C (k-q) ≤ H)
+    (left3 : p=3 → a=2 → h-k*(A+t+δ:ℤ)+a+(δ:ℚ)/2+B k p+F (k-1)-2 ≤ H)
+    (right3 : q=3 → b=2 → h+k*(J+t:ℤ)+b+(δ:ℚ)/2+B k q+F (k-1)-2 ≤ H) :
+    F (k-1) ≤ H := by
+  by_contra! fail
+  have fail' : (H:ℚ) ≤ (F (k-1):ℚ)-1 :=
+    by exact_mod_cast (show H ≤ F (k-1)-1 by omega)
+  have bl : (B k p:ℚ)+C (k-p) = (D k p:ℚ)+F (k-1)-1 := by exact_mod_cast B_plus_C k p
+  have br : (B k q:ℚ)+C (k-q) = (D k q:ℚ)+F (k-1)-1 := by exact_mod_cast B_plus_C k q
+  apply odd_singleton_impossible (h:=δ) hp hq hpk hqk ha hap hb hbq hδ le_rfl ord
+  · exact_mod_cast (show (δ:ℚ)-2*k*(A+t+δ:ℤ)+2*a+δ+2*D k p ≤ 0 by
+      push_cast at left ⊢
+      linarith)
+  · exact_mod_cast (show (δ:ℚ)+2*k*(J+t:ℤ)+2*b+δ+2*D k q ≤ 0 by
+      push_cast at right ⊢
+      linarith)
+  · intro p3 a2
+    have bd := left3 p3 a2
+    rw [p3,B_three] at bd
+    exact_mod_cast (show (δ:ℚ)-2*k*(A+t+δ:ℤ)+2*a+δ+2*((k:ℚ)-2) ≤ 0 by
+      push_cast at bd ⊢
+      linarith)
+  · intro q3 b2
+    have bd := right3 q3 b2
+    rw [q3,B_three] at bd
+    exact_mod_cast (show (δ:ℚ)+2*k*(J+t:ℤ)+2*b+δ+2*((k:ℚ)-2) ≤ 0 by
+      push_cast at bd ⊢
+      linarith)
+
+
 end PolygonArm
 end
 
@@ -2170,6 +2843,73 @@ theorem odd {k p q : ℕ} {H y zl zr A J t e a b : ℤ}
     linarith only [left.improved h3 ha2 (by omega),hedge,show H ≤ F (k-1)-1 by omega]
   · intro h3 hb2
     linarith only [right.improved h3 hb2 (by omega),hedge,show H ≤ F (k-1)-1 by omega]
+
+theorem even {k p q : ℕ} {y zl zr A J t e a b : ℤ}
+    (hk : 4 ≤ k) (hp : 2 ≤ p) (hq : 2 ≤ q) (hpk : p ≤ k) (hqk : q ≤ k+1)
+    (hy : 0 ≤ y) (hzl : 0 ≤ zl) (hzr : 0 ≤ zr)
+    (he : e=0 ∨ e=1) (hedge : zr-zl=2*t+e)
+    (ha : 0 ≤ a) (hap : a < p) (hb : 0 ≤ b) (hbq : b < q)
+    (prev_nonneg : 0 ≤ y-p*A+a) (next_nonneg : 0 ≤ y+q*J+b)
+    (ord : (p:ℤ)*q*(A-J) < a*q+b*p)
+    (left : Bounds k p y zl (-A) (-t-e) a (F (k-1)))
+    (right : Bounds (k+1) q y zr J t b (F (k-1))) :
+    e=1 ∧ p=2 ∧ A=0 ∧ J=0 ∧ t= -1 ∧ a=0 ∧ y=0 ∧ zl=1 ∧ zr=0 := by
+  let gap := F k-F (k-1)
+  have hg := F_strict_growth k hk
+  have gap2 : 2 ≤ gap := by dsimp [gap]; omega
+  have right0 := right.basic
+  simp only [Nat.cast_add,Nat.cast_one,Nat.add_sub_cancel] at right0
+  have lb : 2*(D k p-k*(A+t+e)+a)+e+(2*y+zl+zr) ≤ 2 := by
+    linarith only [left.basic,hedge]
+  have rb : 2*(gap-1+D (k+1) q+((k:ℤ)+1)*(J+t)+b)+e+(2*y+zl+zr) ≤ 0 := by
+    dsimp [gap]; linarith only [right0,hedge]
+  have tneg := PolygonCenter.singleton_right_negative k J t b (D (k+1) q)
+    gap e (2*y+zl+zr) (by exact_mod_cast hk) (D_nonneg hq hqk)
+    hb gap2 (by omega) (by omega) rb
+  have ppos : (0:ℤ) < p := by omega
+  have qpos : (0:ℤ) < q := by omega
+  have xy := mul_pos ppos qpos
+  have llt := mul_lt_mul_of_pos_right hap qpos
+  have rlt := mul_lt_mul_of_pos_right hbq ppos
+  have order1 : A-J ≤ 1 := by
+    by_contra! ne
+    nlinarith [mul_nonneg xy.le (show 0 ≤ A-J-2 by omega)]
+  have band (heq : A=J+1) : 1 ≤ a ∧ 1 ≤ b ∧ (p:ℤ)*q < a*q+b*p := by
+    rw [show A-J=1 by omega,mul_one] at ord
+    refine ⟨?_,?_,ord⟩
+    · by_contra! n
+      have az : a=0 := by omega
+      rw [az] at ord
+      nlinarith only [ord,rlt]
+    · by_contra! n
+      have bz : b=0 := by omega
+      rw [bz] at ord
+      nlinarith only [ord,llt]
+  have trough (yz : y=0) : A ≤ 0 ∧ 0 ≤ J := by
+    constructor
+    · by_contra! hx
+      nlinarith [mul_nonneg ppos.le (show 0 ≤ A-1 by omega)]
+    · by_contra! hx
+      nlinarith [mul_nonneg qpos.le (show 0≤ -J-1 by omega)]
+  by_cases leX : A+t+e ≤ 0
+  · obtain ⟨ee,pp,rest⟩ := PolygonCenter.singleton_low k p A J t a y zl zr e (D k p)
+      (by exact_mod_cast hk) (D_nonneg hp hpk) (fun d => by exact_mod_cast D_eq_zero hk hp hpk d)
+      hy hzl hzr he hedge ha order1 (fun eq => (band eq).1) trough tneg leX lb
+    exact ⟨ee,by exact_mod_cast pp,rest⟩
+  · exfalso
+    apply PolygonCenter.singleton_high k p q A J t a b y zl zr e (D k p) (D (k+1) q) gap
+      (by exact_mod_cast hk) (by exact_mod_cast hp) (by exact_mod_cast hq) gap2
+      hy hzl hzr he hedge hap hbq order1 trough band tneg (by omega)
+      (fun wide => D_large (by exact_mod_cast wide) hpk)
+      (fun wide => by simpa using D_large (by exact_mod_cast wide : 4 ≤ q) hqk) lb rb
+    · intro w eq
+      have raw := left.improved (by exact_mod_cast w) eq (by omega)
+      linarith only [raw,hedge]
+    · intro w eq
+      have raw := right.improved (by exact_mod_cast w) eq (by omega)
+      simp only [Nat.cast_add,Nat.cast_one,Nat.add_sub_cancel] at raw
+      dsimp [gap]
+      linarith only [raw,hedge]
 
 end PolygonSingletonGeometry
 end
@@ -2537,6 +3277,38 @@ theorem simulation (w : List Bool) : ∀ i : Fin 18,
       simp only [accepts, hb, Bool.true_and, language]
       rw [← hj, ← hc, ih]
 
+theorem central_arm (w : List Bool) :
+    accepts ⟨0,2,⟨0,1⟩,⟨0,1⟩,0,-1⟩ w = language 0 w :=
+  simulation w 0
+
+/-- The remaining isolated-center equality case in the geometric
+classification cannot reach an optimal endpoint at any distance. -/
+theorem singleton_arm_impossible (w : List Bool) :
+    accepts ⟨1,1,⟨0,1⟩,⟨1,2⟩,0,-1⟩ w = false := by
+  exact (simulation w (11 : Fin 18)).trans (dead w)
+
+def words (a : Nat) : Nat → List (List Bool)
+  | 0 => if a < 7 then [[]] else []
+  | n+1 =>
+    (words (transition a false) n).map (false :: ·) ++
+    (words (transition a true) n).map (true :: ·)
+
+theorem mem_words (w : List Bool) (a : Nat) :
+    w ∈ words a w.length ↔ language a w = true := by
+  induction w generalizing a with
+  | nil =>
+    by_cases h : a < 7 <;> simp [words,language,h]
+  | cons b w ih =>
+    cases b <;> simp [words,language,List.mem_map,ih]
+
+def choices24 : List Bool := [true,true,true,false,true,false,true,true,true]
+
+theorem unique_arm24 {w : List Bool} (len : w.length = 9)
+    (accepted : accepts ⟨0,2,⟨0,1⟩,⟨0,1⟩,0,-1⟩ w = true) : w = choices24 := by
+  have hw := (mem_words w 0).mpr ((central_arm w).symm.trans accepted)
+  rw [len, show words 0 9 = [choices24] by decide] at hw
+  simpa using hw
+
 structure Chain where
   x : Nat
   y : Nat
@@ -2563,6 +3335,15 @@ def rightArm (height x : Nat) (lower upper : Chain) (activeUpper : Bool) :
     else
       let y := extendChain lower x
       y.y::rightArm height (x+1) y upper false w
+
+def symmetricProfile (m height : Nat) (w : List Bool) : List Nat :=
+  let armValues := rightArm height (m+2) ⟨m-1,0,0,⟨0,1⟩⟩
+    ⟨m+1,0,0,⟨0,1⟩⟩ true w
+  ((armValues.reverse.map (height - ·)) ++ [0,0,height,height] ++ armValues).map (·+1)
+
+theorem ordinates24 : symmetricProfile 12 23 choices24 =
+    [12,14,8,17,5,4,21,22,2,23,1,1,24,24,2,23,3,4,21,20,8,17,11,13] := by
+  decide
 
 end PolygonArms
 end
@@ -2661,6 +3442,18 @@ theorem center_language (w : List Bool) :
   rw [PolygonArms.simulation] at h
   simpa only [he,Nat.zero_add,show PolygonArms.code 0 = 0 by decide] using h
 
+def isolated : State := ⟨0, 1/2, 1, 0, 1⟩
+
+theorem isolated_strict (w : List Bool) :
+    F (1+w.length+1) < cost isolated (w.map Bool.not) := by
+  have eqv : realize (node 11) 1 = isolated := by decide +kernel
+  have inv : PolygonArm.Inv 1 isolated := by norm_num [PolygonArm.Inv,Valid,isolated,phi,bit,lag,F]
+  have iff := cost_iff w 11 1 (by decide) (eqv.symm ▸ inv)
+  rw [eqv,PolygonArms.simulation,show PolygonArms.code 11 = 7 by decide,PolygonArms.dead] at iff
+  have lo := inv_cost inv (w.map Bool.not)
+  simp only [List.length_map] at lo
+  exact lt_of_le_of_ne lo (fun e => Bool.noConfusion (iff.mp e.symm))
+
 def cycleBit (k : Fin 6) : Bool := k.val != 3 && k.val != 5
 def nextIndex (k : Fin 6) : Fin 6 := ⟨(k.val+1)%6, Nat.mod_lt _ (by decide)⟩
 def cycleWord (k : Fin 6) : ℕ → List Bool
@@ -2689,6 +3482,33 @@ section
 namespace PolygonIsolatedEndpoint
 open PolygonArm PolygonArmGeometry PolygonArmLanguage
 
+/-- An exceptional isolated center leaves four known consecutive
+ordinates. In outward coordinates its greedy arm cannot meet the budget. -/
+theorem impossible {W k : ℕ} {word : ℕ → Bool} {f : Bool → ℕ → ℤ} (b : Bool)
+    (hw : W=2*k+1) (hk : 4 ≤ k) (h : ConvexColumns f word W)
+    (atEnd : f true W+f false W ≤ F (k-1))
+    (a1 : On W word b (k+1)) (a3 : On W word b (k+3))
+    (i0 : On W word (!b) k) (i2 : On W word (!b) (k+2))
+    (z1 : f b (k+1)=0) (z3 : f b (k+3)=0)
+    (z0 : f (!b) k=0) (z2 : f (!b) (k+2)=1) : False := by
+  let s : Snapshot := ⟨b,k+3,k+2,k+1,k⟩
+  have compat : s.Compatible word W := by
+    exact ⟨by dsimp [s]; omega,by dsimp [s]; omega,by dsimp [s]; omega,by dsimp [s]; omega,
+      a1,a3,i0,i2⟩
+  have aSlope : polygonEdgeSlope (f b) (k+1) (k+3)=0 := by simp [polygonEdgeSlope,z3,z1]
+  have iSlope : polygonEdgeSlope (f (!b)) k (k+2)=1/2 := by simp [polygonEdgeSlope,z2,z0]
+  have frame : (s.frame f).state = isolated := by
+    simp only [s,Snapshot.frame,Frame.state,aSlope,iSlope,z3,z2,
+      show k+3-(k+2)=1 by omega,isolated]
+    norm_num [frac]
+  obtain ⟨w,len,bound⟩ := cost_le_column_sum h s compat
+  change w.length=W-(k+3)-1 at len
+  have lower := isolated_strict (w.map Bool.not)
+  have eqword : (w.map Bool.not).map Bool.not = w := by simp [List.map_map,Function.comp_def]
+  rw [eqword,List.length_map,show 1+w.length+1=k-1 by omega] at lower
+  rw [frame] at bound
+  omega
+
 end PolygonIsolatedEndpoint
 end
 
@@ -2696,6 +3516,92 @@ end
 section
 namespace PolygonEvenCenter
 open PolygonArm PolygonArmGeometry PolygonCenterGeometry PolygonChainColumns PolygonEvenPaired
+
+private theorem no_singleton {W k : ℕ} {word : ℕ → Bool} {f : Bool → ℕ → ℤ}
+    (hw : W=2*k+1) (hk : 4 ≤ k) (h : ConvexColumns f word W) (b : Bool)
+    (h0 : f true 0+f false 0=F (k-1)) (hW : f true W+f false W=F (k-1))
+    (nn : ∀ c i, i ≤ W → 0 ≤ f c i)
+    (atK : On W word b k) (atL : On W word (!b) (k-1)) (atR : On W word (!b) (k+1)) : False := by
+  obtain ⟨d,dLeft,_⟩ := PolygonSingletonWiring.extract_center h b
+    (by omega : 2 ≤ k) (by omega) atK atL atR h0 hW
+  have kW : W-k=k+1 := by omega
+  have qk := d.hqK
+  rw [kW] at qk
+  have qr := d.right
+  rw [kW] at qr
+  have ln := nn b (k-d.p) (by omega)
+  have rn := nn b (k+d.q) (by omega)
+  rw [d.left_edge] at ln
+  rw [d.right_edge] at rn
+  obtain ⟨he,hp,hA,hJ,ht,ha,yk,zl,zr⟩ := PolygonSingletonGeometry.even
+    hk d.hp d.hq d.hpK qk (nn b k (by omega)) (nn (!b) (k-1) (by omega))
+    (nn (!b) (k+1) (by omega)) d.e_bounds d.cross_edge
+    d.a_bounds.1 d.a_bounds.2 d.b_bounds.1 d.b_bounds.2 ln rn d.order d.left qr
+  have zero : f b (k-2)=0 := by simpa [hp,hA,ha,yk] using d.left_edge
+  rw [hp] at dLeft
+  let g := rev W f
+  have hrev : ConvexColumns g (fun i => word (W-i)) W := reverse_columns h
+  have v0 : W-k=k+1 := by omega
+  have v1 : W-(k+1)=k := by omega
+  have v2 : W-(k+2)=k-1 := by omega
+  have v3 : W-(k+3)=k-2 := by omega
+  apply PolygonIsolatedEndpoint.impossible b hw hk hrev (by simpa [g,rev] using h0.le)
+  · apply (on_reverse_iff (by omega : k+1 ≤ W)).mpr
+    simpa [v1] using atK
+  · apply (on_reverse_iff (by omega : k+3 ≤ W)).mpr
+    simpa [v3] using dLeft
+  · apply (on_reverse_iff (by omega : k ≤ W)).mpr
+    simpa [v0] using atR
+  · apply (on_reverse_iff (by omega : k+2 ≤ W)).mpr
+    simpa [v2] using atL
+  · simpa [g,rev,v1] using yk
+  · simpa [g,rev,v3] using zero
+  · simpa [g,rev,v0] using zr
+  · simpa [g,rev,v2] using zl
+
+private theorem same_previous {W k : ℕ} {word : ℕ → Bool} {f : Bool → ℕ → ℤ}
+    (hw : W=2*k+1) (hk : 4 ≤ k) (h : ConvexColumns f word W)
+    (h0 : f true 0+f false 0=F (k-1)) (hW : f true W+f false W=F (k-1))
+    (nn : ∀ c i, i ≤ W → 0 ≤ f c i) : word (k-1)=word k := by
+  have central := PolygonEvenLabels.central_labels_different hw hk h h0.le hW.le nn
+  by_contra neq
+  have flip {a b : Bool} (diff : a≠b) : a=(!b) := by cases a <;> cases b <;> simp_all
+  apply no_singleton hw hk h (word k) h0 hW nn
+  · exact (on_interior (by omega) (by omega)).mpr rfl
+  · exact (on_interior (by omega) (by omega)).mpr (flip neq)
+  · exact (on_interior (by omega) (by omega)).mpr (flip (Ne.symm central))
+
+theorem center {W k : ℕ} {word : ℕ → Bool} {f : Bool → ℕ → ℤ}
+    (hw : W=2*k+1) (hk : 4 ≤ k) (h : ConvexColumns f word W)
+    (h0 : f true 0+f false 0=F (k-1)) (hW : f true W+f false W=F (k-1))
+    (nn : ∀ c i, i ≤ W → 0 ≤ f c i) :
+    let b := word k
+    word (k-1)=b ∧ word (k+1)=(!b) ∧ word (k+2)=(!b) ∧
+      f b (k-1)=0 ∧ f b k=0 ∧ f (!b) (k+1)=0 ∧ f (!b) (k+2)=0 := by
+  let b := word k
+  let g := rev W f
+  let back := fun i => word (W-i)
+  have revh : ConvexColumns g back W := reverse_columns h
+  have hback0 : g true 0+g false 0=F (k-1) := by simpa [g,rev] using hW
+  have hbackW : g true W+g false W=F (k-1) := by simpa [g,rev] using h0
+  have hbackn (c : Bool) (i : ℕ) (_ : i ≤ W) : 0 ≤ g c i := nn c _ (Nat.sub_le ..)
+  have previous := same_previous hw hk h h0 hW nn
+  have different := PolygonEvenLabels.central_labels_different hw hk h h0.le hW.le nn
+  have next : word (k+1)=(!b) := by
+    exact (show ∀ a x : Bool, a≠x → x=(!a) by decide) b _ different
+  have mirror := same_previous hw hk revh hback0 hbackW hbackn
+  have atTwo : word (k+2)=(!b) := by
+    simpa [back,show W-(k-1)=k+2 by omega,show W-k=k+1 by omega,next] using mirror
+  obtain ⟨s,ss,swing⟩ := wing_exists (by omega : 0 < k) (by omega : k+1 < W) (c:=b) rfl next
+  have bk : back k=(!b) := by simpa [back,show W-k=k+1 by omega] using next
+  have bk' : back (k+1)=(!(!b)) := by simp [back,show W-(k+1)=k by omega,b]
+  obtain ⟨r,rr,rwing⟩ := wing_exists (by omega : 0 < k) (by omega : k+1 < W) bk bk'
+  have bl : back (k+2)=(!(!b)) := by
+    simpa [back,show W-(k+2)=k-1 by omega,b] using previous
+  have hr := wing_large (by omega : k+2 < W) rr rwing bl
+  have hs := wing_large (by omega : k+2 < W) ss swing atTwo
+  obtain ⟨_,_,rest⟩ := both_wings hw hk h nn h0.le hW.le swing rwing hr hs
+  exact ⟨previous,next,atTwo,rest⟩
 
 end PolygonEvenCenter
 end
@@ -2981,6 +3887,10 @@ end
 
 -- PolygonRows
 section
+/-!
+Geometry and normalization for the official A285521 predicates.
+The normalization argument also appears in the proposed upstream reduction #157391.
+-/
 
 open scoped Pointwise
 
@@ -3122,12 +4032,32 @@ theorem row_height_eq_zero_of_le_two {n : ℕ} {f : ℕ → ℕ}
   unfold height
   exact Finset.sup_le (fun _ _ => le_rfl)
 
+theorem row_value_eq_one_of_le_two {n i : ℕ} {f : ℕ → ℕ}
+    (hn : n ≤ 2) (hf : IsRow n f) (hi : i ∈ Finset.Icc 1 n) :
+    f i = 1 := by
+  obtain ⟨j,hj,h₁⟩ := row_has_one ((Finset.mem_Icc.mp hi).1.trans
+    (Finset.mem_Icc.mp hi).2) hf
+  have hb : f i - f j ≤ height n f := diff_le_height hi hj
+  rw [row_height_eq_zero_of_le_two hn hf, h₁] at hb
+  have := hf.1.1 i hi
+  omega
+
+theorem small_symmetry {n : ℕ} {f : ℕ → ℕ} (hn : n ≤ 2)
+    (hf : IsRow n f) :
+    ∃ c, ∀ i ∈ Finset.Icc 1 n, f i + f (n+1-i) = c := by
+  refine ⟨2, fun i hi => ?_⟩
+  have hj : n+1-i ∈ Finset.Icc 1 n := by
+    have := Finset.mem_Icc.mp hi
+    exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+  rw [row_value_eq_one_of_le_two hn hf hi, row_value_eq_one_of_le_two hn hf hj]
+
 theorem small_adjacent_sup {n : ℕ} {f g : ℕ → ℕ}
     (hn : n = 2) (hf : IsRow n f) (hg : IsRow (n-1) g) :
     (Finset.Icc 1 n).sup f = (Finset.Icc 1 (n-1)).sup g := by
   apply row_sup_eq_of_height_eq (by omega) (by omega) hf hg
   rw [row_height_eq_zero_of_le_two (by omega) hf,
       row_height_eq_zero_of_le_two (by omega) hg]
+
 
 end PolygonRows
 end OMA.S_oeis_a285521
@@ -3147,6 +4077,11 @@ theorem row_box {W : ℕ} {f : ℕ → ℕ} (h : IsRow (W+1) f) :
   have diff := PolygonRows.diff_le_height (f:=f) (i:=i+1)
     (Finset.mem_Icc.mpr ⟨by omega,by omega⟩) jIn
   simpa [rowY,one] using diff
+
+theorem row_pos {W : ℕ} {f : ℕ → ℕ} (h : OMA.S_oeis_a285521.Valid (W+1) f)
+    {i : ℕ} (hi : i ≤ W) : rowY f i+1=f (i+1) := by
+  have pos := h.1 (i+1) (Finset.mem_Icc.mpr ⟨by omega,by omega⟩)
+  simp [rowY]; omega
 
 theorem strict_congr {W : ℕ} {y z : ℕ → ℤ} (eq : ∀ i ≤ W, y i=z i) :
     StrictVertices W y ↔ StrictVertices W z := by
@@ -3171,6 +4106,11 @@ theorem valid_strict {W : ℕ} {f : ℕ → ℕ} (h : OMA.S_oeis_a285521.Valid (
   have pos := h.1 (i+1) (Finset.mem_Icc.mpr ⟨by omega,by omega⟩)
   simp [rowY,Nat.cast_sub pos]
 
+theorem row_columns {W : ℕ} {f : ℕ → ℕ} (h : IsRow (W+1) f) (H : ℤ) :
+    ConvexColumns (values H (fun i => (rowY f i : ℤ)))
+      (label W (fun i => (rowY f i : ℤ))) W :=
+  of_chains (extract (valid_strict h.1)) H
+
 theorem normalized_nonneg {W : ℕ} {f : ℕ → ℕ} (h : IsRow (W+1) f) (b : Bool)
     (i : ℕ) (hi : i ≤ W) :
     0 ≤ values (height (W+1) f) (fun x => (rowY f x:ℤ)) b i := by
@@ -3185,6 +4125,7 @@ end
 
 -- PolygonArmConstruct
 section
+/-! Exact integer ordinate construction from a word of outward moves. -/
 
 namespace PolygonArmConstruct
 
@@ -3622,11 +4563,13 @@ def closedOfWord (i : ℕ) (moves : List Bool) :
     rw [Arm.run_cost (Arm.valid_seed i), Arm.frame_seed]
   exact hw ▸ hH ▸ Arm.close h hc
 
+
 end PolygonArmConstruct
 end
 
 -- PolygonArmUpper
 section
+/-! Reflect an outward integer arm through the centre, and glue at the horizontal edges. -/
 
 namespace PolygonArmConstruct
 
@@ -3927,11 +4870,13 @@ theorem word_vertices (moves : List Bool) :
   · intro x hx
     simpa only [hW] using r.ordinate_rotate hr (show x ≤ i+4+moves.length by omega)
 
+
 end PolygonArmUpper
 end
 
 -- PolygonArmSource
 section
+/-! The constructive height bounds for the original, one-indexed polygon rows. -/
 
 namespace PolygonArmSource
 
@@ -4028,6 +4973,7 @@ theorem odd_upper (m : ℕ) (hm : 2 ≤ m) :
   obtain ⟨f,hv,hh⟩ := even_upper m hm
   have hle : 2*m-1 ≤ 2*m := by omega
   exact ⟨f,PolygonRows.valid_truncate hv hle,(height_truncate hle).trans hh⟩
+
 
 end PolygonArmSource
 end
@@ -4128,6 +5074,22 @@ theorem in_candidates (f : Nat → Nat) (b n : Nat) (hb : ∀ i < n, f i < b)
     · exact List.mem_map.mpr ⟨f n,List.mem_range.mpr (hb n (by omega)),step.symm⟩
     · exact hc _ (by omega)
 
+def earlier : List Nat → List Nat → Bool
+  | [],_::_ => true
+  | a::l,b::r => if a=b then earlier l r else a < b
+  | _,_ => false
+
+def verified (b : Nat) (row : List Nat) : Bool :=
+  let rows := candidates b row.length
+  rows.contains row && rows.all (fun r => !earlier r row)
+
+theorem row2 : verified 1 [0,0] = true := by decide
+theorem row4 : verified 2 [0,0,1,1] = true := by decide
+theorem row6 : verified 3 [0,1,0,2,1,2] = true := by decide
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+theorem row8 : verified 4 [1,2,0,0,3,3,1,2] = true := by decide +kernel
+
 /-- Each survivor attains the claimed upper level, and any other survivor
 comes after the displayed row at an explicitly checkable first difference. -/
 def cert (n b : Nat) (ref : List Nat) : Bool :=
@@ -4146,6 +5108,7 @@ end
 
 -- PolygonCorners
 section
+/- Adapted from the merged reduction oeis-a285521.R1 by Air-crypto. -/
 namespace PolygonCorners
 
 open OMA.S_oeis_a285521
@@ -4199,6 +5162,7 @@ private theorem separating {n i : ℕ} {f : ℕ → ℕ} :
       · nlinarith only [mul_le_mul_of_nonneg_left hx.le hr, mul_lt_mul_of_pos_left hy ht',
           congrArg (fun z => z * form a b (pt f i)) hrt]
     exact (lt_irrefl (form a b (pt f i))) ((convexHull_min (by rintro _ ⟨j,⟨hj,hn⟩,rfl⟩; exact h j hj hn) hH) hi)
+
 
 private theorem from_form {n i : ℕ} {f : ℕ → ℕ} {a b : ℝ}
     (h : ∀ j ∈ Finset.Icc 1 n, j ≠ i → form a b (pt f i) < form a b (pt f j)) :
@@ -4280,6 +5244,7 @@ theorem valid_iff (n : ℕ) (f : ℕ → ℕ) : Valid n f ↔ corners n f := by
   · rintro ⟨hp,h⟩
     refine ⟨hp,fun i hi => separating.mpr ?_⟩
     rcases h i hi with h | h <;> exact to_form h
+
 
 end PolygonCorners
 end
@@ -4418,6 +5383,16 @@ theorem site4 {f : ℕ → ℕ} (h : IsRow 4 f) :
   · decide +kernel
 
 set_option maxRecDepth 8192 in
+theorem sym4 {f : ℕ → ℕ} (h : IsRow 4 f) :
+    ∃ c, ∀ i ∈ Finset.Icc 1 4, f i + f (4+1-i) = c := by
+  have form := (site4 h).2
+  refine ⟨3,fun i hi => ?_⟩
+  obtain ⟨lo,high⟩ := Finset.mem_Icc.mp hi
+  rw [form i hi,form (4+1-i) (Finset.mem_Icc.mpr ⟨by omega,by omega⟩)]
+  exact (show ∀ j ∈ Finset.Icc 1 4,
+    coords [0, 0, 1, 1] j + coords [0, 0, 1, 1] (4+1-j) = 3 by decide) i hi
+
+set_option maxRecDepth 8192 in
 theorem site5 {f : ℕ → ℕ} (h : IsRow 5 f) :
     height 5 f + 1 = 3 ∧ ∀ i ∈ Finset.Icc 1 5, f i = coords [0, 0, 2, 1, 2] i := by
   apply site_small _ h (by decide) (by decide +kernel)
@@ -4436,6 +5411,16 @@ theorem site6 {f : ℕ → ℕ} (h : IsRow 6 f) :
   · decide +kernel
 
 set_option maxRecDepth 8192 in
+theorem sym6 {f : ℕ → ℕ} (h : IsRow 6 f) :
+    ∃ c, ∀ i ∈ Finset.Icc 1 6, f i + f (6+1-i) = c := by
+  have form := (site6 h).2
+  refine ⟨4,fun i hi => ?_⟩
+  obtain ⟨lo,high⟩ := Finset.mem_Icc.mp hi
+  rw [form i hi,form (6+1-i) (Finset.mem_Icc.mpr ⟨by omega,by omega⟩)]
+  exact (show ∀ j ∈ Finset.Icc 1 6,
+    coords [0, 1, 0, 2, 1, 2] j + coords [0, 1, 0, 2, 1, 2] (6+1-j) = 4 by decide) i hi
+
+set_option maxRecDepth 8192 in
 theorem site7 {f : ℕ → ℕ} (h : IsRow 7 f) :
     height 7 f + 1 = 4 ∧ ∀ i ∈ Finset.Icc 1 7, f i = coords [0, 2, 0, 3, 3, 1, 2] i := by
   apply site_small _ h (by decide) (by decide +kernel)
@@ -4452,6 +5437,27 @@ theorem site8 {f : ℕ → ℕ} (h : IsRow 8 f) :
     unfold PolygonCorners.corners PolygonCorners.tests
     decide +kernel
   · decide +kernel
+
+set_option maxRecDepth 8192 in
+theorem sym8 {f : ℕ → ℕ} (h : IsRow 8 f) :
+    ∃ c, ∀ i ∈ Finset.Icc 1 8, f i + f (8+1-i) = c := by
+  have form := (site8 h).2
+  refine ⟨5,fun i hi => ?_⟩
+  obtain ⟨lo,high⟩ := Finset.mem_Icc.mp hi
+  rw [form i hi,form (8+1-i) (Finset.mem_Icc.mpr ⟨by omega,by omega⟩)]
+  exact (show ∀ j ∈ Finset.Icc 1 8,
+    coords [1, 2, 0, 0, 3, 3, 1, 2] j + coords [1, 2, 0, 0, 3, 3, 1, 2] (8+1-j) = 5 by decide) i hi
+
+set_option maxRecDepth 8192 in
+theorem small_sym {n : ℕ} {f : ℕ → ℕ} (hn : n ≤ 8) (he : Even n) (hf : IsRow n f) :
+    ∃ c, ∀ i ∈ Finset.Icc 1 n, f i + f (n+1-i) = c := by
+  obtain ⟨k,hk⟩ := he
+  have cases : n ≤ 2 ∨ n=4 ∨ n=6 ∨ n=8 := by omega
+  rcases cases with h|rfl|rfl|rfl
+  · exact PolygonRows.small_symmetry h hf
+  · exact sym4 hf
+  · exact sym6 hf
+  · exact sym8 hf
 
 set_option maxRecDepth 8192 in
 theorem small_sup {n : ℕ} {f g : ℕ → ℕ} (hn : n ≤ 8) (he : Even n) (h2 : 2 ≤ n)
@@ -4503,6 +5509,14 @@ def Frame.step (e : Frame) (b : Bool) : Frame :=
 def Frame.ordinate (e : Frame) (h : ℕ) (b : Bool) : ℕ :=
   if e.chosen b then h-(extendChain e.upper e.x).y else (extendChain e.lower e.x).y
 
+def Frame.row (e : Frame) (h : ℕ) (w : List Bool) :=
+  rightArm h e.x e.lower e.upper e.activeUpper w
+
+theorem Frame.row_cons (e : Frame) (h : ℕ) (b : Bool) (w : List Bool) :
+    e.row h (b::w) = e.ordinate h b :: (e.step b).row h w := by
+  cases he : e.activeUpper <;> cases b <;>
+    simp [Frame.row,rightArm,Frame.ordinate,Frame.step,Frame.chosen,he]
+
 def Frame.endHeight (e : Frame) : List Bool → ℕ
   | [] => (extendChain e.lower e.x).y+(extendChain e.upper e.x).y
   | b::bs => (e.step b).endHeight bs
@@ -4517,6 +5531,10 @@ structure Template where
   upperActive : Bool
   deriving DecidableEq
 
+def Fits (t : Template) (e : Frame) : Prop :=
+  e.lower.x+t.lowerWidth=e.x ∧ e.upper.x+t.upperWidth=e.x ∧
+  e.lower.fraction=t.lowerFrac ∧ e.upper.fraction=t.upperFrac ∧ e.activeUpper=t.upperActive
+
 def Template.step (t : Template) (b : Bool) : Template :=
   if (if b then !t.upperActive else t.upperActive) then
     ⟨t.lowerWidth+1,1,t.lowerFrac,
@@ -4525,12 +5543,51 @@ def Template.step (t : Template) (b : Bool) : Template :=
       Residue.reduce ((t.lowerFrac.rise t.lowerWidth)%t.lowerWidth) t.lowerWidth,
       t.upperFrac,false⟩
 
+private theorem fits_step {t : Template} {e : Frame} (fit : Fits t e) (b : Bool) :
+    Fits (t.step b) (e.step b) := by
+  obtain ⟨hL,hU,fL,fU,hA⟩ := fit
+  have dL : e.x-e.lower.x=t.lowerWidth := by omega
+  have dU : e.x-e.upper.x=t.upperWidth := by omega
+  cases hs : (if b then !t.upperActive else t.upperActive) <;>
+    simp [Fits,Frame.step,Frame.chosen,hA,Template.step,hs,extendChain,dL,dU,fL,fU] <;> omega
+
+def tnode (i : Fin 7) : Template := match i.val with
+  | 0 => ⟨3,1,⟨0,1⟩,⟨0,1⟩,true⟩
+  | 1 => ⟨1,2,⟨1,3⟩,⟨0,1⟩,false⟩
+  | 2 => ⟨2,1,⟨1,3⟩,⟨1,2⟩,true⟩
+  | 3 => ⟨1,2,⟨1,2⟩,⟨1,2⟩,false⟩
+  | 4 => ⟨1,3,⟨0,1⟩,⟨1,2⟩,false⟩
+  | 5 => ⟨2,1,⟨0,1⟩,⟨2,3⟩,true⟩
+  | _ => ⟨1,2,⟨1,2⟩,⟨2,3⟩,false⟩
+
+private theorem ttrans : ∀ (i : Fin 7) (b : Bool) (h : transition i.val b < 7),
+    (tnode i).step b = tnode ⟨transition i.val b,h⟩ := by decide
+
+private theorem fits_transition {i : Fin 7} {e : Frame} (he : Fits (tnode i) e)
+    {b : Bool} (h : transition i.val b < 7) :
+    Fits (tnode ⟨transition i.val b,h⟩) (e.step b) :=
+  ttrans i b h ▸ fits_step he b
+
 def reflectedArm (h : ℕ) (xs : List ℕ) := xs.reverse.map (h-·)
 
 /-- Comparison persists after arbitrary different tails. It records that
 the first mismatch occurs inside the displayed prefix. -/
 def Earlier (a b : List ℕ) : Prop :=
   ∀ s t : List ℕ, List.Lex (·<·) (a++s) (b++t)
+
+private theorem Earlier.cons {a b : List ℕ} (he : Earlier a b) (x : ℕ) :
+    Earlier (x::a) (x::b) := fun s t => .cons (he s t)
+
+private theorem Earlier.append_left {a b : List ℕ} (he : Earlier a b) (p : List ℕ) :
+    Earlier (p++a) (p++b) := by
+  induction p with
+  | nil => exact he
+  | cons x p ih => exact ih.cons x
+
+private theorem Earlier.append_right {a b : List ℕ} (he : Earlier a b) (s t : List ℕ) :
+    Earlier (a++s) (b++t) := by
+  intro u v
+  simpa only [List.append_assoc] using he (s++u) (t++v)
 
 private theorem Earlier.first {a b : ℕ} (he : a < b) (s t : List ℕ) :
     Earlier (a::s) (b::t) := fun _ _ => .rel he
@@ -4546,8 +5603,285 @@ private theorem Aligned.symm {h : ℕ} {a b : List ℕ} (he : Aligned h a b) :
   · exact Or.inr (Or.inr he)
   · exact Or.inr (Or.inl he)
 
+private theorem Aligned.cons {h : ℕ} {a b : List ℕ} (he : Aligned h a b) (x : ℕ) :
+    Aligned h (x::a) (x::b) := by
+  have op (u : List ℕ) : reflectedArm h (x::u) = reflectedArm h u ++ [h-x] := by
+    simp [reflectedArm]
+  unfold Aligned
+  rw [op,op]
+  rcases he with rfl|⟨h1,h2⟩|⟨h1,h2⟩
+  · exact Or.inl rfl
+  · exact Or.inr (Or.inl ⟨h1.cons x,h2.append_right _ _⟩)
+  · exact Or.inr (Or.inr ⟨h1.cons x,h2.append_right _ _⟩)
+
+private theorem fork_aligned {e : Frame} {h : ℕ} (fit : Fits (tnode 5) e)
+    (hh : e.endHeight [false] = h) : Aligned h (e.row h [true]) (e.row h [false]) := by
+  change e.lower.x+2=e.x ∧ e.upper.x+1=e.x ∧ e.lower.fraction=⟨0,1⟩ ∧
+    e.upper.fraction=⟨2,3⟩ ∧ e.activeUpper=true at fit
+  obtain ⟨lwidth,uwidth,lf,uf,act⟩ := fit
+  have l0 : e.x-e.lower.x=2 := by omega
+  have u0 : e.x-e.upper.x=1 := by omega
+  have l1 : e.x+1-e.lower.x=3 := by omega
+  have next : e.x+1-e.x=1 := by omega
+  let L := e.lower.y
+  let U := e.upper.y
+  let pl := e.lower.integral
+  let pu := e.upper.integral
+  have height : h=L+3*pl+U+2*pu+4 := by
+    unfold Frame.endHeight Frame.step Frame.chosen at hh
+    simp [Frame.endHeight,extendChain,act,u0,l1,next,lf,uf,
+      Residue.rise,Residue.reduce] at hh
+    dsimp [L,U,pl,pu]
+    omega
+  have keep : e.row h [false] = [h-(U+pu+1), L+3*pl+1] := by
+    simp [Frame.row,rightArm,extendChain,act,u0,l1,lf,uf,
+      Residue.rise,Residue.reduce,L,U,pl,pu]
+    omega
+  have sw : e.row h [true] = [L+2*pl+1,L+3*pl+2] := by
+    simp [Frame.row,rightArm,extendChain,act,l0,next,lf,
+      Residue.rise,Residue.reduce,L,pl]
+    omega
+  rw [keep,sw]
+  apply Or.inr
+  apply Or.inl
+  constructor
+  · apply Earlier.first
+    omega
+  · simp [reflectedArm]
+    apply Earlier.first
+    omega
+
+private theorem trans_le_seven : ∀ (i : Fin 7) (b : Bool), transition i.val b ≤ 7 := by decide
+
+private theorem live_transition {i : Fin 7} {b : Bool} {w : List Bool}
+    (accept : language i.val (b::w)=true) : transition i.val b < 7 := by
+  by_contra! hl
+  have ht : transition i.val b=7 := by have := trans_le_seven i b; omega
+  simp [language,ht,dead] at accept
+
+private theorem both_trans : ∀ i : Fin 7, transition i.val true < 7 →
+    transition i.val false < 7 → i=5 := by decide
+
+private theorem six_finishes {w : List Bool} (h : language 6 w = true) : w=[] := by
+  cases w with
+  | nil => rfl
+  | cons b w => cases b <;> simp [language,transition,dead] at h
+
+/-- For any two accepted words of the same length, the preferred arm is
+the same when read outward and when reflected and read from the endpoint. -/
+theorem aligned_of_language {i : Fin 7} {e : Frame} {h : ℕ}
+    (fit : Fits (tnode i) e) (a b : List Bool) (len : a.length=b.length)
+    (accA : language i.val a=true) (accB : language i.val b=true)
+    (endA : e.endHeight a=h) (endB : e.endHeight b=h) :
+    Aligned h (e.row h a) (e.row h b) := by
+  induction a generalizing b i e with
+  | nil =>
+    have : b=[] := List.length_eq_zero_iff.mp (by simpa using len.symm)
+    subst b
+    exact Or.inl rfl
+  | cons x a ih =>
+    cases b with
+    | nil => simp at len
+    | cons y b =>
+      have lx := live_transition accA
+      have ly := live_transition accB
+      have len' : a.length=b.length := by simpa using len
+      by_cases xy : x=y
+      · subst y
+        rw [Frame.row_cons,Frame.row_cons]
+        exact (ih (fits_transition fit lx) b len' accA accB endA endB).cons _
+      · cases x <;> cases y
+        · contradiction
+        · have ii := both_trans i ly lx
+          subst i
+          have bz : b=[] := six_finishes accB
+          subst b
+          have az : a=[] := List.length_eq_zero_iff.mp (by simpa using len')
+          subst a
+          exact (fork_aligned fit endA).symm
+        · have ii := both_trans i lx ly
+          subst i
+          have az : a=[] := six_finishes accA
+          subst a
+          have bz : b=[] := List.length_eq_zero_iff.mp (by simpa using len'.symm)
+          subst b
+          exact fork_aligned fit endB
+        · contradiction
+
 def initial (m : ℕ) : Frame :=
   ⟨m+2,⟨m-1,0,0,⟨0,1⟩⟩,⟨m+1,0,0,⟨0,1⟩⟩,true⟩
+
+theorem aligned_arms {m h : ℕ} (hm : 1 ≤ m) (a b : List Bool) (len : a.length=b.length)
+    (accA : accepts (node 0) a=true) (accB : accepts (node 0) b=true)
+    (endA : (initial m).endHeight a=h) (endB : (initial m).endHeight b=h) :
+    Aligned h ((initial m).row h a) ((initial m).row h b) := by
+  apply aligned_of_language (i:=0) _ a b len ((simulation a 0).symm.trans accA)
+    ((simulation b 0).symm.trans accB) endA endB
+  change (m-1)+3=m+2 ∧ m+1+1=m+2 ∧ _ ∧ _ ∧ _
+  exact ⟨by omega,by omega,rfl,rfl,rfl⟩
+
+private theorem Frame.lower_step (e : Frame) (b : Bool) : e.lower.y ≤ (e.step b).lower.y := by
+  cases hb : e.chosen b <;> simp [Frame.step,hb,extendChain] <;> omega
+
+private theorem Frame.lower_le_end (e : Frame) (w : List Bool) : e.lower.y ≤ e.endHeight w := by
+  induction w generalizing e with
+  | nil => simp [Frame.endHeight,extendChain]; omega
+  | cons b w ih => exact (e.lower_step b).trans (ih (e.step b))
+
+theorem Frame.bounded (e : Frame) (w : List Bool) {h : ℕ} (finish : e.endHeight w=h) :
+    ∀ v∈e.row h w, v ≤ h := by
+  induction w generalizing e with
+  | nil =>
+    simp [Frame.row,rightArm]
+    simp [Frame.endHeight] at finish
+    omega
+  | cons b w ih =>
+    rw [Frame.row_cons]
+    intro v hv
+    rcases List.mem_cons.mp hv with rfl|hv
+    · cases hc : e.chosen b with
+      | true => simp [Frame.ordinate,hc]
+      | false =>
+        have H := (e.step b).lower_le_end w
+        change (e.step b).endHeight w=h at finish
+        rw [finish] at H
+        simpa [Frame.ordinate,Frame.step,hc] using H
+    · exact ih (e.step b) finish v hv
+
+def glue (h : ℕ) (left right : List ℕ) : List ℕ :=
+  reflectedArm h left ++ [0,0,h,h] ++ right
+
+private theorem Earlier.lex {a b : List ℕ} (he : Earlier a b) :
+    List.Lex (·<·) a b := by simpa using he [] []
+
+private theorem glue_right {h : ℕ} {a b : List ℕ} (c : List ℕ) (he : Earlier a b) :
+    List.Lex (·<·) (glue h c a) (glue h c b) := (he.append_left _).lex
+
+private theorem glue_left {h : ℕ} {a b : List ℕ} (c d : List ℕ)
+    (he : Earlier (reflectedArm h a) (reflectedArm h b)) :
+    List.Lex (·<·) (glue h a c) (glue h b d) := by
+  simpa only [glue,List.append_assoc] using he ([0,0,h,h]++c) ([0,0,h,h]++d)
+
+/-- A minimum among the three possible gluings must use equal profiles. -/
+theorem aligned_minimum {h : ℕ} {a b : List ℕ} (he : Aligned h a b)
+    (left : ¬List.Lex (·<·) (glue h a a) (glue h a b))
+    (right : ¬List.Lex (·<·) (glue h b b) (glue h a b)) : a=b := by
+  rcases he with he|⟨ab,_⟩|⟨_,ba⟩
+  · exact he
+  · exact False.elim (left (glue_right a ab))
+  · exact False.elim (right (glue_left b b ba))
+
+/-- Reflection in the horizontal axis exchanges the roles of minimum
+and maximum, so the same conclusion is proved for a maximum. -/
+theorem aligned_maximum {h : ℕ} {a b : List ℕ} (he : Aligned h a b)
+    (left : ¬List.Lex (·<·) (glue h a b) (glue h a a))
+    (right : ¬List.Lex (·<·) (glue h a b) (glue h b b)) : a=b := by
+  rcases he with he|⟨_,ab⟩|⟨ba,_⟩
+  · exact he
+  · exact False.elim (right (glue_left b b ab))
+  · exact False.elim (left (glue_right a ba))
+
+private theorem opposite_append (h : ℕ) (a b : List ℕ) :
+    reflectedArm h (a++b) = reflectedArm h b++reflectedArm h a := by simp [reflectedArm]
+
+private theorem flip_twice {h : ℕ} {a : List ℕ} (hb : ∀ v∈a, v ≤ h) :
+    a.map (fun n => h-(h-n)) = a := by
+  induction a with
+  | nil => rfl
+  | cons x xs ih =>
+    have hx := hb x (by simp)
+    simp [show h-(h-x)=x by omega,ih (fun v hv => hb v (by simp [hv]))]
+
+private theorem opposite_twice {h : ℕ} {a : List ℕ} (hb : ∀ v∈a, v ≤ h) :
+    reflectedArm h (reflectedArm h a) = a := by
+  simpa [reflectedArm,List.map_reverse, List.map_map,Function.comp_def] using flip_twice hb
+
+theorem symmetric_glue {h : ℕ} {a : List ℕ} (bounded : ∀ v∈a,v ≤ h) :
+    reflectedArm h (glue h a a) = glue h a a := by
+  simp only [glue,opposite_append,opposite_twice bounded,List.append_assoc]
+  simp [reflectedArm]
+
+def orient (h : ℕ) (flipped : Bool) (a : List ℕ) :=
+  if flipped then a.map (h-·) else a
+
+private theorem bounded_glue {h : ℕ} {a b : List ℕ} (hb : ∀ v∈b,v ≤ h) :
+    ∀ v∈glue h a b, v ≤ h := by
+  intro v hv
+  simp only [glue,List.mem_append] at hv
+  rcases hv with (ha|hc)|hb'
+  · obtain ⟨z,_,rfl⟩ := List.mem_map.mp ha
+    omega
+  · simp at hc
+    rcases hc with rfl|rfl <;> omega
+  · exact hb v hb'
+
+theorem lex_flip {h : ℕ} {a b : List ℕ} (len : a.length=b.length)
+    (hb : ∀ v∈b,v ≤ h) (lt : List.Lex (·<·) a b) :
+    List.Lex (·<·) (b.map (h-·)) (a.map (h-·)) := by
+  induction lt with
+  | nil => simp at len
+  | @rel x l y r hxy =>
+    apply List.Lex.rel
+    have := hb y (by simp)
+    change h-y < h-x
+    omega
+  | @cons x l r lt ih =>
+    apply List.Lex.cons
+    exact ih (by simpa using len) (fun v hv => hb v (by simp [hv]))
+
+/-- The lexicographic minimum in either choice of central orientation is a
+diagonal gluing. Both candidate replacements use the same orientation. -/
+theorem oriented_minimum {h : ℕ} {a b : List ℕ} (flip : Bool)
+    (aligned : Aligned h a b) (len : a.length=b.length)
+    (ha : ∀ v∈a,v ≤ h) (hb : ∀ v∈b,v ≤ h)
+    (left : ¬List.Lex (·<·) (orient h flip (glue h a a)) (orient h flip (glue h a b)))
+    (right : ¬List.Lex (·<·) (orient h flip (glue h b b)) (orient h flip (glue h a b))) :
+    a=b := by
+  cases flip with
+  | false => exact aligned_minimum aligned left right
+  | true =>
+    apply aligned_maximum aligned
+    · intro lt
+      exact left (lex_flip (by simp [glue,reflectedArm,len]) (bounded_glue ha) lt)
+    · intro lt
+      exact right (lex_flip (by simp [glue,reflectedArm,len]) (bounded_glue hb) lt)
+
+theorem oriented_symmetric {h : ℕ} {a : List ℕ} (flip : Bool)
+    (bounded : ∀ v∈a,v ≤ h) :
+    reflectedArm h (orient h flip (glue h a a)) = orient h flip (glue h a a) := by
+  have sym := symmetric_glue bounded
+  cases flip with
+  | false => exact sym
+  | true =>
+    change reflectedArm h ((glue h a a).map (h-·)) = (glue h a a).map (h-·)
+    have comm (xs : List ℕ) : reflectedArm h (xs.map (h-·)) = (reflectedArm h xs).map (h-·) := by
+      simp [reflectedArm,List.map_reverse]
+    rw [comm,sym]
+
+theorem oriented_bounded {h : ℕ} {a b : List ℕ} (flip : Bool)
+    (hb : ∀ v∈b,v ≤ h) : ∀ v∈orient h flip (glue h a b), v ≤ h := by
+  cases flip with
+  | false => exact bounded_glue hb
+  | true =>
+    intro v hv
+    obtain ⟨z,_,rfl⟩ := List.mem_map.mp hv
+    omega
+
+/-- Symmetry of the normalized row yields the exact one-based, constant
+sum at reflected column indices in the upstream conjecture. -/
+theorem constant_sum {h : ℕ} {xs : List ℕ} (sym : reflectedArm h xs=xs)
+    (bound : ∀ v∈xs,v ≤ h) {i : ℕ} (i1 : 1 ≤ i) (iN : i ≤ xs.length) :
+    (xs.getD (i-1) 0+1) + (xs.getD (xs.length+1-i-1) 0+1) = h+2 := by
+  have I : i-1 < xs.length := by omega
+  have I' : i-1 < (reflectedArm h xs).length := by simpa [reflectedArm] using I
+  have eq : (reflectedArm h xs)[i-1] = xs[i-1] := by simp [sym]
+  simp only [reflectedArm,List.getElem_map,List.getElem_reverse] at eq
+  have j : xs.length-1-(i-1)=xs.length+1-i-1 := by omega
+  have J : xs.length-1-(i-1) < xs.length := by omega
+  have bj := bound xs[xs.length-1-(i-1)] (List.getElem_mem J)
+  rw [← j,← List.getElem_eq_getD (h:=I),← List.getElem_eq_getD (h:=J)]
+  omega
+
 
 end PolygonLex
 end
@@ -4558,9 +5892,125 @@ namespace PolygonDraw
 
 open PolygonArms PolygonArmGeometry
 
+def rat (r : Residue) : ℚ := (r.num : ℚ) / r.den
+def chainSlope (c : Chain) : ℚ := c.integral + rat c.fraction
+
+theorem rat_reduce (n d : ℕ) (hd : 0 < d) : rat (Residue.reduce n d) = (n:ℚ)/d := by
+  let g := n.gcd d
+  have hg : 0 < g := Nat.gcd_pos_of_pos_right n hd
+  have gd : g∣d := Nat.gcd_dvd_right _ _
+  have gn : g∣n := Nat.gcd_dvd_left _ _
+  have hdd : 0 < d/g := Nat.div_pos (Nat.le_of_dvd hd gd) hg
+  have hnq : ((n/g:ℕ):ℚ)*g=n := by exact_mod_cast Nat.div_mul_cancel gn
+  have hdq : ((d/g:ℕ):ℚ)*g=d := by exact_mod_cast Nat.div_mul_cancel gd
+  change ((n/g:ℕ):ℚ)/((d/g:ℕ):ℚ)=(n:ℚ)/d
+  rw [div_eq_div_iff (by exact_mod_cast hdd.ne') (by exact_mod_cast hd.ne')]
+  calc
+    _ = ((n/g:ℕ):ℚ)*(((d/g:ℕ):ℚ)*g) := by rw [hdq]
+    _ = (((n/g:ℕ):ℚ)*g)*((d/g:ℕ):ℚ) := by ring
+    _ = _ := by rw [hnq]
+
+theorem minRise_chain (c : Chain) (d : ℕ) :
+    minRise d (chainSlope c) = ((c.integral*d + c.fraction.rise d : ℕ):ℤ) := by
+  have eq : (d:ℚ)*chainSlope c = (((c.integral*d:ℕ):ℤ):ℚ) +
+      ((d*c.fraction.num:ℕ):ℚ)/(c.fraction.den:ℚ) := by
+    unfold chainSlope rat
+    push_cast
+    ring
+  rw [minRise,eq,Int.floor_intCast_add,Rat.floor_natCast_div_natCast]
+  simp [Residue.rise]
+  omega
+
+theorem extended_y (c : Chain) (x : ℕ) :
+    ((extendChain c x).y:ℤ) = (c.y:ℤ)+minRise (x-c.x) (chainSlope c) := by
+  rw [minRise_chain]
+  simp [extendChain]
+  omega
+
+theorem extended_slope (c : Chain) (x : ℕ) (hx : c.x < x) :
+    chainSlope (extendChain c x) =
+      (minRise (x-c.x) (chainSlope c):ℚ) / ((x-c.x:ℕ):ℚ) := by
+  set d := x-c.x
+  have hd : 0 < d := Nat.sub_pos_of_lt hx
+  set g := c.fraction.rise d
+  have sum : ((g%d:ℕ):ℚ) + d*((g/d:ℕ):ℚ) = g := by exact_mod_cast Nat.mod_add_div g d
+  rw [minRise_chain]
+  change ((c.integral+g/d:ℕ):ℚ)+rat (Residue.reduce (g%d) d) =
+    (((c.integral*d+g:ℕ):ℤ):ℚ)/(d:ℚ)
+  rw [rat_reduce _ _ hd]
+  push_cast
+  field_simp [(show (d:ℚ)≠0 by exact_mod_cast hd.ne')]
+  nlinarith
+
+def actual (e : PolygonLex.Frame) : PolygonArmGeometry.Frame :=
+  if e.activeUpper then
+    ⟨chainSlope e.upper,chainSlope e.lower,e.upper.y,e.lower.y,e.upper.x-e.lower.x⟩
+  else ⟨chainSlope e.lower,chainSlope e.upper,e.lower.y,e.upper.y,e.lower.x-e.upper.x⟩
+
+def Located (e : PolygonLex.Frame) : Prop :=
+  if e.activeUpper then e.upper.x+1=e.x ∧ e.lower.x < e.upper.x
+  else e.lower.x+1=e.x ∧ e.upper.x < e.lower.x
+
+theorem located_step {e : PolygonLex.Frame} (good : Located e) (b : Bool) :
+    Located (e.step b) := by
+  cases act : e.activeUpper <;> cases b <;>
+    simp [Located,PolygonLex.Frame.step,PolygonLex.Frame.chosen,act,extendChain] at good ⊢ <;> omega
+
 @[simp] private theorem extended_x (c : Chain) (x : ℕ) : (extendChain c x).x=x := rfl
 
+private theorem ext_columns {e : PolygonLex.Frame} (good : Located e) :
+    e.lower.x < e.x ∧ e.upper.x < e.x := by
+  cases act : e.activeUpper <;> simp [Located,act] at good <;> constructor <;> omega
+
+theorem actual_step {e : PolygonLex.Frame} (good : Located e) (b : Bool) :
+    actual (e.step b) = (actual e).greedy (!b) := by
+  obtain ⟨l,u⟩ := ext_columns good
+  cases act : e.activeUpper with
+  | false =>
+    simp [Located,act] at good
+    have l1 : e.x-e.lower.x=1 := by omega
+    have u1 : e.x-e.upper.x=e.lower.x-e.upper.x+1 := by omega
+    cases b <;>
+      simp [actual,PolygonLex.Frame.step,PolygonLex.Frame.chosen,act,Frame.greedy,Frame.advance,
+        stepWidth,stepSlope,extended_slope _ _ l,extended_slope _ _ u,extended_y,l1,u1]
+  | true =>
+    simp [Located,act] at good
+    have u1 : e.x-e.upper.x=1 := by omega
+    have l1 : e.x-e.lower.x=e.upper.x-e.lower.x+1 := by omega
+    cases b <;>
+      simp [actual,PolygonLex.Frame.step,PolygonLex.Frame.chosen,act,Frame.greedy,Frame.advance,
+        stepWidth,stepSlope,extended_slope _ _ l,extended_slope _ _ u,extended_y,l1,u1]
+
+theorem end_empty {e : PolygonLex.Frame} (good : Located e) :
+    (e.endHeight []:ℤ) = (actual e).finish := by
+  cases act : e.activeUpper with
+  | false =>
+    simp [Located,act] at good
+    have l1 : e.x-e.lower.x=1 := by omega
+    have u1 : e.x-e.upper.x=e.lower.x-e.upper.x+1 := by omega
+    simp [PolygonLex.Frame.endHeight,actual,act,Frame.finish,extended_y,l1,u1]
+    omega
+  | true =>
+    simp [Located,act] at good
+    have u1 : e.x-e.upper.x=1 := by omega
+    have l1 : e.x-e.lower.x=e.upper.x-e.lower.x+1 := by omega
+    simp [PolygonLex.Frame.endHeight,actual,act,Frame.finish,extended_y,l1,u1]
+    omega
+
+theorem endHeight_eq_cost {e : PolygonLex.Frame} (good : Located e) (w : List Bool) :
+    (e.endHeight w:ℤ) = PolygonArm.cost (actual e).state (w.map (!·)) := by
+  induction w generalizing e with
+  | nil => exact (end_empty good).trans (state_finish _).symm
+  | cons b w ih =>
+    change ((e.step b).endHeight w:ℤ) =
+      PolygonArm.cost (PolygonArm.advance (actual e).state (!b)) (w.map (!·))
+    rw [ih (located_step good b),actual_step good,state_greedy]
+
 def keep (u : Snapshot) (label : ℕ → Bool) := decide (label (u.current+1)=u.color)
+
+theorem keep_color (u : Snapshot) (label : ℕ → Bool) :
+    label (u.current+1) = if keep u label then u.color else !u.color := by
+  cases old : u.color <;> cases new : label (u.current+1) <;> simp [keep,old,new]
 
 def moves (label : ℕ → Bool) (u : Snapshot) : ℕ → List Bool
   | 0 => []
@@ -4572,15 +6022,445 @@ def moves (label : ℕ → Bool) (u : Snapshot) : ℕ → List Bool
   | zero => rfl
   | succ n ih => simp [moves,ih]
 
+private theorem next_current (u : Snapshot) (b : Bool) : (u.next b).current=u.current+1 := by
+  cases b <;> rfl
+
+private theorem next_color (u : Snapshot) (b : Bool) :
+    (u.next b).color = if b then u.color else !u.color := by cases b <;> rfl
+
+private theorem next_external {e : PolygonLex.Frame} {u : Snapshot} (he : e.activeUpper=!u.color)
+    (b : Bool) : (e.step (!b)).activeUpper = !(u.next b).color := by
+  cases b <;> cases old : u.color <;> simp [old] at he <;>
+    simp [PolygonLex.Frame.step,PolygonLex.Frame.chosen,Snapshot.next,he,old]
+
+private theorem end_legal {W : ℕ} {f : Bool → ℕ → ℤ} {label : ℕ → Bool} {u : Snapshot}
+    (hc : ConvexColumns f label W) (hs : u.Compatible label W) (he : W=u.current+1) :
+    minRise 1 (u.frame f).activeSlope ≤ f u.color W-f u.color u.current ∧
+    minRise ((u.frame f).age+1) (u.frame f).idleSlope ≤ f (!u.color) W-f (!u.color) u.idle := by
+  obtain ⟨hpa,hpi,hi,hw,pa,ca,pi,ci⟩ := hs
+  have on (b : Bool) : On W label b W := ⟨le_rfl,Or.inr (Or.inl rfl)⟩
+  have wa := rise_of_bend hw (hc u.color _ _ _ hpa hw pa ca (on _))
+  have wi := rise_of_bend (show u.idle < W by omega)
+    (hc (!u.color) _ _ _ hpi (by omega) pi ci (on _))
+  rw [show W-u.current=1 by omega] at wa
+  exact ⟨wa,by simpa [Snapshot.frame,show W-u.idle=u.current-u.idle+1 by omega] using wi⟩
+
+private theorem end_sum (u : Snapshot) (f : Bool → ℕ → ℤ) (W : ℕ) :
+    (u.frame f).activeY+(u.frame f).idleY+
+      (f u.color W-f u.color u.current)+(f (!u.color) W-f (!u.color) u.idle) =
+        f true W+f false W := by
+  cases old : u.color <;> simp [Snapshot.frame,old] <;> omega
+
+theorem realizes_moves {W : ℕ} {f : Bool → ℕ → ℤ} {label : ℕ → Bool} {u : Snapshot}
+    (hc : ConvexColumns f label W) (hs : u.Compatible label W) (n : ℕ)
+    (hw : W=u.current+1+n) : Realizes (u.frame f) (moves label u n) (f true W+f false W) := by
+  induction n generalizing u with
+  | zero =>
+    obtain ⟨a,b⟩ := end_legal hc hs (by omega)
+    rw [← end_sum u f W]
+    exact Realizes.finish a b
+  | succ n ih =>
+    let b := keep u label
+    have hnext := Snapshot.next_compatible hs (by omega) b (keep_color u label)
+    have ht := ih hnext (by rw [next_current]; omega)
+    rw [u.frame_next f b hs.2.2.1] at ht
+    exact Realizes.advance (Snapshot.rise_legal hc hs (by omega) b (keep_color u label)) ht
+
+def selected (h : ℕ) (f : Bool → ℕ → ℤ) (c : Bool) (x : ℕ) :=
+  if c then (f true x).toNat else h-(f false x).toNat
+
+def scan (s : ℕ → ℕ) (current : ℕ) : ℕ → List ℕ
+  | 0 => [s (current+1)]
+  | n+1 => s (current+1)::scan s (current+1) n
+
+def display (h : ℕ) (e : PolygonLex.Frame) := if e.activeUpper then h-e.upper.y else e.lower.y
+
+private theorem display_step (h : ℕ) (e : PolygonLex.Frame) (b : Bool) :
+    e.ordinate h b = display h (e.step b) := by
+  cases hb : e.chosen b <;> simp [PolygonLex.Frame.ordinate,display,PolygonLex.Frame.step,hb]
+
+private theorem display_selected {e : PolygonLex.Frame} {f : Bool → ℕ → ℤ} {u : Snapshot}
+    (he : e.activeUpper=!u.color) (eq : actual e=u.frame f) (h : ℕ) :
+    display h e = selected h f u.color u.current := by
+  have v := congrArg Frame.activeY eq
+  cases old : u.color <;> simp [old] at he <;>
+    simp [actual,Snapshot.frame,he,old] at v <;>
+    simp [display,selected,he,←v]
+
+theorem lower_close {e : PolygonLex.Frame} (good : Located e) :
+    ((extendChain e.lower e.x).y:ℤ) = if e.activeUpper then
+      (actual e).idleY + minRise ((actual e).age+1) (actual e).idleSlope
+      else (actual e).activeY + minRise 1 (actual e).activeSlope := by
+  rw [extended_y]
+  cases act : e.activeUpper <;> simp [Located,act] at good <;>
+    simp [actual,act,show e.x-e.lower.x =
+      (if e.activeUpper then e.upper.x-e.lower.x+1 else 1) by simp [act];omega]
+
+private theorem end_selected {W : ℕ} {f : Bool → ℕ → ℤ} {label : ℕ → Bool} {u : Snapshot}
+    {e : PolygonLex.Frame} (hc : ConvexColumns f label W) (hs : u.Compatible label W)
+    (hw : W=u.current+1) (loc : Located e) (he : e.activeUpper=!u.color)
+    (eq : actual e=u.frame f) (ce : PolygonArm.endpoint (u.frame f).state=f true W+f false W) :
+    (extendChain e.lower e.x).y = (f true W).toNat := by
+  obtain ⟨a,b⟩ := end_legal hc hs hw
+  rw [← end_sum u f W] at ce
+  obtain ⟨c,d⟩ := endpoint_rises_eq_of_cost_eq a b ce
+  have val := lower_close loc
+  rw [he,eq] at val
+  have v : ((extendChain e.lower e.x).y:ℤ)=f true W := by
+    cases old : u.color <;> simp [Snapshot.frame,old] at val c d <;> omega
+  simpa using congrArg Int.toNat v
+
+/-- Read every actual interior ordinate and the shared endpoint. Equality
+of the endpoint cost forces all interior rises for this very word. -/
+theorem read_of_equal_cost {W h : ℕ} {f : Bool → ℕ → ℤ} {label : ℕ → Bool}
+    {u : Snapshot} {e : PolygonLex.Frame} {y : ℕ → ℕ}
+    (hc : ConvexColumns f label W) (hs : u.Compatible label W)
+    (read : ∀ b j, On W label b j → selected h f b j=y j)
+    (loc : Located e) (ext : e.activeUpper=!u.color) (matchFrame : actual e=u.frame f)
+    (n : ℕ) (hw : W=u.current+1+n)
+    (ce : PolygonArm.cost (u.frame f).state (moves label u n)=f true W+f false W) :
+    e.row h ((moves label u n).map (!·)) = scan y u.current n := by
+  induction n generalizing u e with
+  | zero =>
+    have w : W=u.current+1 := by omega
+    have fin := end_selected hc hs w loc ext matchFrame ce
+    have obs := read true W ⟨le_rfl,Or.inr (Or.inl rfl)⟩
+    change [(extendChain e.lower e.x).y]=[y (u.current+1)]
+    simpa [fin,←w,selected] using congrArg (fun a => [a]) obs
+  | succ n ih =>
+    let b := keep u label
+    have ht : u.current+1 < W := by omega
+    have hm := keep_color u label
+    have hn := Snapshot.next_compatible hs ht b hm
+    have hw' : W=(u.next b).current+1+n := by rw [next_current];omega
+    have hr := Snapshot.rise_legal hc hs ht b hm
+    have real := realizes_moves hc hn n hw'
+    rw [u.frame_next f b hs.2.2.1] at real
+    have er := rise_eq_of_cost_eq hr real ce
+    have actualNext : (u.next b).frame f=(u.frame f).greedy b := by
+      rw [u.frame_next f b hs.2.2.1,er,Frame.greedy]
+    have mn : actual (e.step (!b)) = (u.next b).frame f := by
+      simp only [actual_step loc,Bool.not_not,matchFrame,actualNext]
+    have ce' : PolygonArm.cost ((u.next b).frame f).state (moves label (u.next b) n)=
+        f true W+f false W := by
+      rw [actualNext,state_greedy]
+      exact ce
+    have en := next_external ext b
+    have tail := ih hn (located_step loc (!b)) en mn hw' ce'
+    have color : label (u.current+1)=(u.next b).color := by
+      rw [next_color]; exact hm
+    have on : On W label (u.next b).color (u.next b).current :=
+      ⟨by rw [next_current]; omega,Or.inr (Or.inr (by rw [next_current]; exact color))⟩
+    have given := read _ _ on
+    have head : e.ordinate h (!b)=y (u.current+1) := by
+      rw [display_step,display_selected en mn,given,next_current]
+    change e.row h ((!b)::(moves label (u.next b) n).map (!·)) =
+      y (u.current+1)::scan y (u.current+1) n
+    rw [PolygonLex.Frame.row_cons,head,tail,next_current]
+
+def seed (m : ℕ) : Snapshot := ⟨false,m+1,m-1,m,m-2⟩
+
+theorem initial_located {m : ℕ} (hm : 2 ≤ m) : Located (PolygonLex.initial m) := by
+  simp [Located,PolygonLex.initial] <;> omega
+
+theorem seed_frame {m : ℕ} (_hm : 2 ≤ m) {f : Bool → ℕ → ℤ}
+    (l0 : f true (m-2)=0) (l1 : f true (m-1)=0)
+    (u0 : f false m=0) (u1 : f false (m+1)=0) :
+    actual (PolygonLex.initial m) = (seed m).frame f := by
+  simp [actual,PolygonLex.initial,seed,Snapshot.frame,polygonEdgeSlope,chainSlope,rat,l0,l1,u0,u1]
+
+theorem initial_state {m : ℕ} (hm : 2 ≤ m) :
+    (actual (PolygonLex.initial m)).state=PolygonArm.center := by
+  simp [actual,PolygonLex.initial,PolygonArm.center,Frame.state,chainSlope,rat,frac,
+    show m+1-(m-1)=2 by omega]
+
+theorem extract_optimal {W m h : ℕ} {f : Bool → ℕ → ℤ} {label : ℕ → Bool} {y : ℕ → ℕ}
+    (hm : 2 ≤ m) (hc : ConvexColumns f label W) (hs : (seed m).Compatible label W)
+    (read : ∀ b j, On W label b j → selected h f b j=y j)
+    (l0 : f true (m-2)=0) (l1 : f true (m-1)=0)
+    (u0 : f false m=0) (u1 : f false (m+1)=0)
+    (hsum : f true W+f false W=h) (opt : (h:ℤ)=PolygonArm.F (W-(m+1))) :
+    ∃ w : List Bool, w.length=W-(m+1)-1 ∧
+      PolygonArm.cost PolygonArm.center (w.map (!·))=PolygonArm.F (w.length+1) ∧
+      (PolygonLex.initial m).endHeight w=h ∧
+      (PolygonLex.initial m).row h w=scan y (m+1) w.length := by
+  let n := W-(m+1)-1
+  let v := moves label (seed m) n
+  let w := v.map (!·)
+  have cv : v.length=n := moves_length _ _ _
+  have cw : w.length=n := by simp [w,cv]
+  have vc : w.map (!·)=v := by simp [w,List.map_map,Function.comp_def]
+  have current : (seed m).current=m+1 := rfl
+  have last : m+1 < W := by simpa [seed] using hs.2.2.2.1
+  have eqN : W=(seed m).current+1+n := by dsimp [n,seed]; omega
+  have eqF : n+1=W-(m+1) := by dsimp [n]; omega
+  have fr := seed_frame hm l0 l1 u0 u1
+  have st : ((seed m).frame f).state=PolygonArm.center := by rw [←fr,initial_state hm]
+  have realization := realizes_moves hc hs n eqN
+  have hi := cost_le_realizes realization
+  have lo := PolygonArm.lower_center v
+  change PolygonArm.cost ((seed m).frame f).state v ≤ _ at hi
+  rw [st,hsum] at hi
+  rw [cv,eqF,← opt] at lo
+  have ce := le_antisymm hi lo
+  have ce' : PolygonArm.cost ((seed m).frame f).state v=f true W+f false W := by rw [st,hsum,ce]
+  refine ⟨w,cw,?_,?_,?_⟩
+  · rw [vc,cw,eqF,←opt,ce]
+  · have z := endHeight_eq_cost (initial_located hm) w
+    rw [initial_state hm,vc,ce] at z
+    exact_mod_cast z
+  · rw [cw]
+    exact read_of_equal_cost hc hs read (initial_located hm) rfl fr n eqN ce'
+
+
 end PolygonDraw
 end
 
 -- PolygonArmProfile
 section
+/-! Read out the constructed coordinates in the same format as the lexicographic evaluator. -/
 
 namespace PolygonArmConstruct
 
 open PolygonArmGeometry
+
+theorem Arm.advance_preserves {a : Arm} (h : a.Valid) (keep color : Bool) {x : ℕ}
+    (hx : x ∈ (a.chain color).columns) :
+    x ∈ ((a.advance keep).chain color).columns ∧
+      ((a.advance keep).chain color).y x = (a.chain color).y x := by
+  have hl : a.lower.Valid := h.good false
+  have hu : a.upper.Valid := h.good true
+  have hb (b : Bool) : (a.chain b).last < a.column+1 := by
+    have h₀ := h.activeLast
+    have h₁ := h.idleLast
+    cases ha : a.active <;> cases b <;> simp [ha,Arm.chain] at * <;> omega
+  have hlb : a.lower.last < a.column+1 := hb false
+  have hub : a.upper.last < a.column+1 := hb true
+  cases ht : a.target keep <;> cases color <;>
+    simp only [Arm.advance, Arm.chain, Bool.false_eq_true, ht, ↓reduceIte] at hx ⊢
+  · exact ⟨Finset.mem_insert_of_mem hx,Chain.extend_old hl hlb hx⟩
+  · exact ⟨hx,trivial⟩
+  · exact ⟨hx,trivial⟩
+  · exact ⟨Finset.mem_insert_of_mem hx,Chain.extend_old hu hub hx⟩
+
+theorem Arm.run_preserves {a : Arm} (h : a.Valid) (moves : List Bool) (color : Bool)
+    {x : ℕ} (hx : x ∈ (a.chain color).columns) :
+    x ∈ ((a.run moves).chain color).columns ∧
+      ((a.run moves).chain color).y x = (a.chain color).y x := by
+  induction moves generalizing a with
+  | nil => exact ⟨hx,rfl⟩
+  | cons b tail ih =>
+    obtain ⟨ha,he⟩ := Arm.advance_preserves h b color hx
+    obtain ⟨ht,he'⟩ := ih (Arm.valid_advance h b) ha
+    exact ⟨ht,he'.trans he⟩
+
+def Arm.rightAt (a : Arm) (H x : ℕ) : ℕ :=
+  if x = a.column+1 then ((a.lower.extend x).y x).toNat
+  else if x ∈ a.lower.columns then (a.lower.y x).toNat else H-(a.upper.y x).toNat
+
+private theorem close_lower_value {a : Arm} (h : a.Valid) :
+    (a.lower.extend (a.column+1)).y (a.column+1) =
+      if a.active then a.frame.idleY + minRise (a.frame.age+1) a.frame.idleSlope
+      else a.frame.activeY + minRise 1 a.frame.activeSlope := by
+  have h₀ := h.activeLast
+  have h₁ := h.idleLast
+  rw [a.lower.extend_new]
+  cases ha : a.active
+  · simp [Arm.frame, Arm.chain, ha] at h₀ h₁ ⊢
+    simp [Chain.rise,h₀]
+  · simp [Arm.frame, Arm.chain, ha] at h₀ h₁ ⊢
+    have hd : a.column+1-a.lower.last = a.column-a.lower.last+1 := by omega
+    simp [Chain.rise,hd]
+
+private theorem placed_value {a : Arm} {i H : ℕ} (h : a.Valid) (hc : a.Cover i)
+    (b : Bool) (moves : List Bool) :
+    ((a.advance b).run moves).rightAt H (a.column+1) =
+      if (a.advance b).active then H-((a.advance b).frame.activeY).toNat
+      else ((a.advance b).frame.activeY).toNat := by
+  let e := a.advance b
+  have hv := Arm.valid_advance h b
+  have hcc := Arm.cover_advance h hc b
+  have hvf := Arm.cover_run hv hcc moves
+  have hcol : e.column = a.column+1 := rfl
+  have hne : a.column+1 ≠ (e.run moves).column+1 := by
+    rw [Arm.run_column, hcol]
+    omega
+  have hIn : a.column+1 ∈ (e.chain e.active).columns := by
+    have he := hv.activeLast
+    rw [hcol] at he
+    rw [← he]
+    exact (hv.good _).last_mem
+  have hval : (e.chain e.active).y (a.column+1) = e.frame.activeY := by
+    have he := hv.activeLast
+    rw [hcol] at he
+    rw [← he]
+    rfl
+  obtain ⟨hp,hy⟩ := Arm.run_preserves hv moves e.active hIn
+  change (e.run moves).rightAt H (a.column+1) =
+    if e.active then H-e.frame.activeY.toNat else e.frame.activeY.toNat
+  cases ha : e.active
+  · simp only [ha,Arm.chain,Bool.false_eq_true,↓reduceIte] at hp hy hval ⊢
+    rw [Arm.rightAt,if_neg hne,if_pos hp,hy,hval]
+  · simp only [ha,Arm.chain,↓reduceIte] at hp hy hval ⊢
+    have hn : a.column+1 ∉ (e.run moves).lower.columns :=
+      fun hL => (Finset.disjoint_left.mp hvf.disjoint hL hp).elim
+    rw [Arm.rightAt,if_neg hne,if_neg hn,hy,hval]
+
+theorem read_rightArm {a : Arm} {e : PolygonLex.Frame} {i : ℕ}
+    (h : a.Valid) (hc : a.Cover i) (loc : PolygonDraw.Located e)
+    (act : e.activeUpper=a.active) (hv : PolygonDraw.actual e=a.frame)
+    (H : ℕ) (w : List Bool) :
+    PolygonDraw.scan (fun x => (a.run (w.map (!·))).rightAt H x) a.column w.length
+      = e.row H w := by
+  induction w generalizing a e with
+  | nil =>
+    change [(a.rightAt H (a.column+1))] = [(PolygonArms.extendChain e.lower e.x).y]
+    rw [Arm.rightAt,if_pos rfl]
+    have hu := PolygonDraw.lower_close loc
+    rw [act,hv,← close_lower_value h] at hu
+    simp [← hu]
+  | cons b tail ih =>
+    let a' := a.advance (!b)
+    let e' := e.step b
+    have act' : e'.activeUpper=a'.active := by
+      cases b <;> cases hb : a.active <;>
+        simp [e',a',PolygonLex.Frame.step,PolygonLex.Frame.chosen,Arm.advance,Arm.target,act,hb]
+    have hv' : PolygonDraw.actual e'=a'.frame := by
+      change PolygonDraw.actual (e.step b) = (a.advance (!b)).frame
+      rw [PolygonDraw.actual_step loc,hv,Arm.frame_advance h]
+    have htail := ih (Arm.valid_advance h (!b)) (Arm.cover_advance h hc (!b))
+      (PolygonDraw.located_step loc b) act' hv'
+    have hcol : a'.column=a.column+1 := rfl
+    rw [PolygonLex.Frame.row_cons]
+    change (a'.run (tail.map (!·))).rightAt H (a.column+1) ::
+      PolygonDraw.scan (fun x => (a'.run (tail.map (!·))).rightAt H x) (a.column+1) tail.length =
+        e.ordinate H b :: e'.row H tail
+    rw [← hcol,htail,hcol,placed_value h hc]
+    have hd : e.ordinate H b = PolygonDraw.display H e' := by
+      cases hb : e.chosen b <;> simp [PolygonLex.Frame.ordinate,PolygonDraw.display,e',PolygonLex.Frame.step,hb]
+    rw [hd,PolygonDraw.display,act']
+    have hy := congrArg Frame.activeY hv'
+    cases ha : a'.active <;> simp [PolygonDraw.actual,act',ha] at hy ⊢ <;> rw [← hy] <;> simp [e']
+
+theorem close_rightAt {a : Arm} {i H x : ℕ} (h : a.Valid) (hc : a.Cover i)
+    (hH : a.frame.finish=(H:ℤ)) (hx : x ≤ a.column+1) (hix : i < x)
+    (hir : a.column+1-x ≤ i) :
+    ((Arm.close h hc).ordinate x).toNat = a.rightAt H x := by
+  let r := Arm.close h hc
+  have hre : a.column+1-(a.column+1-x)=x := by omega
+  have hlb : a.lower.last < a.column+1 := by
+    have h₀ := h.activeLast
+    have h₁ := h.idleLast
+    cases ha : a.active <;> simp [ha,Arm.chain] at h₀ h₁ <;> omega
+  have hub : a.upper.last < a.column+1 := by
+    have h₀ := h.activeLast
+    have h₁ := h.idleLast
+    cases ha : a.active <;> simp [ha,Arm.chain] at h₀ h₁ <;> omega
+  have hf : r.Lower x ↔ x ∈ insert (a.column+1) a.lower.columns := by
+    rw [ClosedRight.Lower,if_neg (not_le_of_gt hix)]
+    rfl
+  have hy₀ : r.lowerOrd x = (a.lower.extend (a.column+1)).y x := by
+    rw [ClosedRight.lowerOrd,if_neg (not_le_of_gt hix)]
+    rfl
+  have hy₁ : r.lowerOrd (a.column+1-x) = (a.upper.extend (a.column+1)).y x := by
+    rw [ClosedRight.lowerOrd,if_pos hir,hre]
+    rfl
+  change (r.ordinate x).toNat = _
+  by_cases he : x=a.column+1
+  · have hh : r.Lower x := hf.mpr (Finset.mem_insert.mpr (Or.inl he))
+    rw [ClosedRight.ordinate,if_pos hh,hy₀,Arm.rightAt,if_pos he]
+    rw [he]
+  · rw [Arm.rightAt,if_neg he]
+    by_cases hp : x ∈ a.lower.columns
+    · have hh : r.Lower x := hf.mpr (Finset.mem_insert_of_mem hp)
+      rw [ClosedRight.ordinate,if_pos hh,hy₀,if_pos hp,
+        Chain.extend_old (c := a.lower) (h.good false) hlb hp]
+    · have hh : ¬ r.Lower x := fun hn => by
+        rcases Finset.mem_insert.mp (hf.mp hn) with eq|hm
+        · exact he eq
+        · exact hp hm
+      have hm : x ∈ a.upper.columns := by
+        rcases (hc.covers x).mpr ⟨hix.le,by omega⟩ with hm|hm
+        · exact (hp hm).elim
+        · exact hm
+      rw [ClosedRight.ordinate,if_neg hh,hy₁,if_neg hp,
+        Chain.extend_old (c := a.upper) (h.good true) hub hm,hH]
+      have hu : a.upper.Valid := h.good true
+      have hn : 0 ≤ a.upper.y x := hu.nonnegative _ hm
+      omega
+
+theorem scan_congr {f g : ℕ → ℕ} {x n : ℕ}
+    (he : ∀ j, x < j → j ≤ x+n+1 → f j=g j) :
+    PolygonDraw.scan f x n = PolygonDraw.scan g x n := by
+  induction n generalizing x with
+  | zero => simp [PolygonDraw.scan,he (x+1) (by omega) (by omega)]
+  | succ n ih =>
+    change f (x+1) :: PolygonDraw.scan f (x+1) n =
+      g (x+1) :: PolygonDraw.scan g (x+1) n
+    rw [he _ (by omega) (by omega),ih (fun j hj hk => he j (by omega) (by omega))]
+
+theorem ClosedRight.center_values {i W : ℕ} {H : ℤ} (r : ClosedRight i W H) (hw : W=2*i+3) :
+    r.ordinate i=0 ∧ r.ordinate (i+1)=0 ∧
+      r.ordinate (i+2)=H ∧ r.ordinate (i+3)=H := by
+  have hi : W-i=(i+2)+1 := by omega
+  have ha : r.ordinate i=0 := by
+    have hL : r.Lower i := by
+      simp [ClosedRight.Lower,hi,r.upper_seed.second]
+    simp [ClosedRight.ordinate,ClosedRight.lowerOrd,hL,hi,r.upper_seed.second_zero]
+  have hb : r.ordinate (i+1)=0 := by
+    have hL : r.Lower (i+1) := by simp [ClosedRight.Lower,r.lower_seed.second]
+    simp [ClosedRight.ordinate,ClosedRight.lowerOrd,hL,r.lower_seed.second_zero]
+  have hrev : W-(i+1)=i+2 := by omega
+  have hc := r.ordinate_rotate hw (show i+1 ≤ W by omega)
+  have hd := r.ordinate_rotate hw (show i ≤ W by omega)
+  rw [hb,hrev,zero_add] at hc
+  rw [ha,hi,zero_add] at hd
+  exact ⟨ha,hb,hc,by simpa [Nat.add_assoc] using hd⟩
+
+theorem word_readout (m H : ℕ) (w : List Bool) (hm : 3 ≤ m) (hlen : w.length=m-3)
+    (hH : PolygonArm.cost PolygonArm.center (w.map (!·)) = (H:ℤ)) :
+    ∃ y : ℕ → ℤ, PolygonChains.StrictVertices (2*m-1) y ∧
+      (∀ x ≤ 2*m-1, 0 ≤ y x ∧ y x ≤ (H:ℤ)) ∧
+      (∀ x ≤ 2*m-1, y x + y (2*m-1-x) = (H:ℤ)) ∧
+      (y (m-2)=0 ∧ y (m-1)=0 ∧ y m=H ∧ y (m+1)=H) ∧
+      PolygonDraw.scan (fun x => (y x).toNat) (m+1) (m-3) = (PolygonLex.initial m).row H w := by
+  let i := m-2
+  let a := (Arm.seed i).run (w.map (!·))
+  have h : a.Valid := Arm.valid_run (Arm.valid_seed _) _
+  have hc : a.Cover i := Arm.cover_run (Arm.valid_seed _) (Arm.cover_seed _) _
+  let r := Arm.close h hc
+  have hSeed : (Arm.seed i).column=m+1 := by simp [Arm.seed,i]; omega
+  have hW : a.column+1=2*m-1 := by
+    change ((Arm.seed i).run (w.map (!·))).column+1=_
+    rw [Arm.run_column,hSeed,List.length_map,hlen]
+    omega
+  have hW' : a.column+1=2*i+3 := by rw [hW]; dsimp [i]; omega
+  have hFinish : a.frame.finish=(H:ℤ) := by
+    change ((Arm.seed i).run (w.map (!·))).frame.finish = _
+    rw [Arm.run_cost (Arm.valid_seed _),Arm.frame_seed,hH]
+  refine ⟨r.ordinate,?_,?_,?_,?_,?_⟩
+  · simpa only [hW] using r.strict_vertices hW'
+  · intro x hx
+    simpa only [hFinish] using r.ordinate_bounds hW' (show x ≤ a.column+1 by omega)
+  · intro x hx
+    simpa only [hW,hFinish] using r.ordinate_rotate hW' (show x ≤ a.column+1 by omega)
+  · have hh := r.center_values hW'
+    dsimp [i] at hh
+    simpa only [show m-2+1=m-1 by omega,show m-2+2=m by omega,
+      show m-2+3=m+1 by omega,hFinish] using hh
+  · have hloc : PolygonDraw.Located (PolygonLex.initial m) := by
+      simp [PolygonDraw.Located,PolygonLex.initial]
+    have hrel : PolygonDraw.actual (PolygonLex.initial m)=(Arm.seed i).frame := by
+      simp [PolygonDraw.actual,PolygonDraw.chainSlope,PolygonDraw.rat,PolygonLex.initial,
+        Arm.seed,Arm.frame,Arm.chain,Chain.seed,Chain.lastSlope,polygonEdgeSlope,i]
+      omega
+    have hrun := read_rightArm (Arm.valid_seed i) (Arm.cover_seed i) hloc rfl hrel H w
+    rw [hSeed,hlen] at hrun
+    rw [← hrun]
+    apply scan_congr
+    intro x hx hx'
+    exact close_rightAt h hc hFinish (by omega) (by dsimp [i]; omega) (by dsimp [i]; omega)
+
 
 end PolygonArmConstruct
 end
@@ -4601,25 +6481,313 @@ def block (y : ℕ → ℕ) (start : ℕ) : ℕ → List ℕ
   | zero => rfl
   | succ n ih => simp [block,ih]
 
+theorem block_append (y : ℕ → ℕ) (s a b : ℕ) :
+    block y s (a+b) = block y s a ++ block y (s+a) b := by
+  induction a generalizing s with
+  | zero => simp [block]
+  | succ a ih =>
+    rw [show (a+1)+b=a+b+1 by omega]
+    simp [block,ih,show s+1+a=s+(a+1) by omega]
+
+theorem block_get {y : ℕ → ℕ} {s n i : ℕ} (hi : i < (block y s n).length) :
+    (block y s n)[i] = y (s+i) := by
+  induction n generalizing i s with
+  | zero => simp at hi
+  | succ n ih =>
+    cases i with
+    | zero => simp [block]
+    | succ i =>
+      simp only [block,List.getElem_cons_succ]
+      rw [ih]; congr 1; omega
+
+theorem scan_block (y : ℕ → ℕ) (s n : ℕ) :
+    scan y s n=block y (s+1) (n+1) := by
+  induction n generalizing s with
+  | zero => rfl
+  | succ n ih => simp [scan,block,ih]
+
 def val (h : ℕ) (y : ℕ → ℕ) (c : Bool) (i : ℕ) : ℤ :=
   if c then (y i:ℤ) else (h:ℤ)-y i
+
+def rotate (h W : ℕ) (y : ℕ → ℕ) (i : ℕ) := h - y (W-i)
+
+private theorem read_val {h W : ℕ} {y label} (bounded : ∀ i ≤ W,y i ≤ h) :
+    ∀ b j, On W label b j → selected h (val h y) b j=y j := by
+  intro b j hj
+  have bound := bounded j hj.1
+  cases b <;> simp [selected,val] <;> omega
+
+private theorem rotated_val {h W : ℕ} {y : ℕ → ℕ} (bound : ∀ i ≤ W,y i ≤ h) (b : Bool) (i : ℕ) :
+    val h (rotate h W y) b i = val h y (!b) (W-i) := by
+  have hb := bound (W-i) (by omega)
+  cases b <;> simp [val,rotate,Int.ofNat_sub hb]
+
+private theorem on_flip {W i : ℕ} {label : ℕ → Bool} {c : Bool} :
+    On W (fun j => !(label j)) c i ↔ On W label (!c) i := by
+  cases b : label i <;> cases c <;> simp [On,b]
+
+theorem rotated_columns {W h : ℕ} {label : ℕ → Bool} {y : ℕ → ℕ}
+    (bound : ∀ i ≤ W,y i ≤ h) (hc : ConvexColumns (val h y) label W) :
+    ConvexColumns (val h (rotate h W y)) (fun i => !(label (W-i))) W := by
+  have rev := PolygonChainColumns.reverse_columns hc
+  intro b i j k hij hjk hi hj hk
+  simp only [funext (rotated_val bound b)]
+  exact rev (!b) i j k hij hjk (on_flip.mp hi) (on_flip.mp hj) (on_flip.mp hk)
+
+theorem reflected_left {m h : ℕ} {y : ℕ → ℕ} (hm : 3 ≤ m)
+    (bound : ∀ i ≤ 2*m-1,y i ≤ h) :
+    reflectedArm h (scan (rotate h (2*m-1) y) (m+1) (m-3)) = block y 0 (m-2) := by
+  rw [scan_block]
+  apply List.ext_getElem
+  · simp [reflectedArm]; omega
+  · intro i hi hj
+    have hi' : i < m-2 := by simpa using hj
+    have h := bound i (by omega)
+    simp only [reflectedArm,List.getElem_map,List.getElem_reverse,block_get,block_length,rotate,
+      Nat.zero_add]
+    rw [show 2*m-1-(m+1+1+(m-3+1-1-i))=i by omega]
+    omega
+
+/-- The four prescribed central columns, followed in each outward direction
+by a full scan, reproduce the original zero-based row exactly. -/
+theorem joined_scans {m h : ℕ} {y : ℕ → ℕ} (hm : 3 ≤ m)
+    (bound : ∀ i ≤ 2*m-1,y i ≤ h)
+    (a : y (m-2)=0) (b : y (m-1)=0) (c : y m=h) (d : y (m+1)=h) :
+    glue h (scan (rotate h (2*m-1) y) (m+1) (m-3)) (scan y (m+1) (m-3)) =
+      block y 0 (2*m) := by
+  rw [glue,reflected_left hm bound,scan_block]
+  have central : block y (m-2) 4=[0,0,h,h] := by
+    simp [block,a,b,c,d,show m-2+1=m-1 by omega,show m-1+1=m by omega]
+  rw [←central,show m-3+1=m-2 by omega]
+  rw [show 2*m=(m-2)+(4+(m-2)) by omega,block_append y 0 (m-2)]
+  simp only [Nat.zero_add]
+  rw [block_append y (m-2) 4 (m-2),show m-2+4=m+1+1 by omega,List.append_assoc]
+
+structure Central (m h : ℕ) (y : ℕ → ℕ) (label : ℕ → Bool) : Prop where
+  a : y (m-2)=0
+  b : y (m-1)=0
+  c : y m=h
+  d : y (m+1)=h
+  la : label (m-2)=true
+  lb : label (m-1)=true
+  lc : label m=false
+  ld : label (m+1)=false
+
+theorem Central.rotated {m h : ℕ} {y label} (c : Central m h y label) (hm : 3 ≤ m) :
+    Central m h (rotate h (2*m-1) y) (fun i => !(label (2*m-1-i))) := by
+  have a : 2*m-1-(m-2)=m+1 := by omega
+  have b : 2*m-1-(m-1)=m := by omega
+  have c' : 2*m-1-m=m-1 := by omega
+  have d : 2*m-1-(m+1)=m-2 := by omega
+  constructor <;> simp [rotate,a,b,c',d,c.a,c.b,c.c,c.d,c.la,c.lb,c.lc,c.ld]
 
 structure ArmWord (m h : ℕ) (w : List Bool) : Prop where
   length : w.length=m-3
   accepted : accepts (node 0) w=true
   closes : (initial m).endHeight w=h
 
+private theorem right_arm {m h : ℕ} {y : ℕ → ℕ} {label : ℕ → Bool} (hm : 3 ≤ m)
+    (bound : ∀ i ≤ 2*m-1,y i ≤ h)
+    (hc : ConvexColumns (val h y) label (2*m-1)) (cen : Central m h y label)
+    (opt : (h:ℤ)=PolygonArm.F (m-2)) :
+    ∃ w, ArmWord m h w ∧ (initial m).row h w = scan y (m+1) (m-3) := by
+  have hs : (seed m).Compatible label (2*m-1) := by
+    apply And.intro (by change m < m+1; omega)
+    refine ⟨by change m-2 < m-1; omega,by change m-1 < m+1; omega,
+      by change m+1 < 2*m-1; omega,?_,?_,?_,?_⟩
+    · exact ⟨by change m ≤ 2*m-1; omega,Or.inr (Or.inr cen.lc)⟩
+    · exact ⟨by change m+1 ≤ 2*m-1; omega,Or.inr (Or.inr cen.ld)⟩
+    · exact ⟨by change m-2 ≤ 2*m-1; omega,Or.inr (Or.inr cen.la)⟩
+    · exact ⟨by change m-1 ≤ 2*m-1; omega,Or.inr (Or.inr cen.lb)⟩
+  obtain ⟨w,hw,co,fin,row⟩ := extract_optimal (by omega : 2 ≤ m) hc hs (read_val bound)
+    (by simp [val,cen.a]) (by simp [val,cen.b]) (by simp [val,cen.c]) (by simp [val,cen.d])
+    (by simp [val]) (by simpa [show 2*m-1-(m+1)=m-2 by omega] using opt)
+  have len : w.length=m-3 := by omega
+  have accept := (PolygonArmLanguage.center_language w).mp co
+  have eq := simulation w 0
+  exact ⟨w,⟨len,eq.trans accept,fin⟩,len ▸ row⟩
+
+/-- Every normalized minimizer with the indicated four central columns
+is exactly one gluing of two accepted arm words. -/
+theorem decompose {m h : ℕ} {y : ℕ → ℕ} {label : ℕ → Bool} (hm : 3 ≤ m)
+    (bound : ∀ i ≤ 2*m-1,y i ≤ h)
+    (hc : ConvexColumns (val h y) label (2*m-1)) (cen : Central m h y label)
+    (opt : (h:ℤ)=PolygonArm.F (m-2)) :
+    ∃ l r : List Bool, ArmWord m h l ∧ ArmWord m h r ∧
+      glue h ((initial m).row h l) ((initial m).row h r) = block y 0 (2*m) := by
+  obtain ⟨r,hr,rr⟩ := right_arm hm bound hc cen opt
+  have rb : ∀ i ≤ 2*m-1,rotate h (2*m-1) y i ≤ h := fun _ _ => Nat.sub_le .. 
+  obtain ⟨l,hl,ll⟩ := right_arm hm rb (rotated_columns bound hc) (cen.rotated hm) opt
+  exact ⟨l,r,hl,hr,by rw [ll,rr]; exact joined_scans hm bound cen.a cen.b cen.c cen.d⟩
+
+theorem row_length (e : PolygonLex.Frame) (h : ℕ) (w : List Bool) :
+    (e.row h w).length=w.length+1 := by
+  induction w generalizing e with
+  | nil => rfl
+  | cons b w ih => rw [PolygonLex.Frame.row_cons,List.length_cons,ih,List.length_cons]
+
+def diagonal (m h : ℕ) (w : List Bool) : List ℕ :=
+  glue h ((initial m).row h w) ((initial m).row h w)
+
+/-- A diagonal competitor exists for each of the two actual arms. If the
+source row is lexicographically no later than these competitors in its
+original vertical orientation, its normalized coordinates have constant
+rotational sum. -/
+theorem minimum_symmetric {m h : ℕ} {y : ℕ → ℕ} {label : ℕ → Bool} (hm : 3 ≤ m)
+    (bound : ∀ i ≤ 2*m-1,y i ≤ h)
+    (hc : ConvexColumns (val h y) label (2*m-1)) (cen : Central m h y label)
+    (opt : (h:ℤ)=PolygonArm.F (m-2)) (flip : Bool)
+    (minim : ∀ w, ArmWord m h w → ¬List.Lex (·<·)
+      (orient h flip (diagonal m h w)) (orient h flip (block y 0 (2*m)))) :
+    reflectedArm h (orient h flip (block y 0 (2*m)))=orient h flip (block y 0 (2*m)) := by
+  obtain ⟨l,r,hl,hr,eq⟩ := decompose hm bound hc cen opt
+  have wlen : l.length=r.length := hl.length.trans hr.length.symm
+  have aligned := aligned_arms (by omega : 1 ≤ m) l r wlen hl.accepted hr.accepted hl.closes hr.closes
+  have bl := (initial m).bounded l hl.closes
+  have br := (initial m).bounded r hr.closes
+  have diff : ((initial m).row h l).length=((initial m).row h r).length := by simp [row_length,wlen]
+  have L := minim l hl
+  have R := minim r hr
+  rw [←eq] at L R ⊢
+  have same := oriented_minimum flip aligned diff bl br L R
+  rw [same]
+  exact oriented_symmetric flip br
+
+theorem block_map (f : ℕ → ℕ) (y : ℕ → ℕ) (s n : ℕ) :
+    (block y s n).map f = block (fun i => f (y i)) s n := by
+  induction n generalizing s with
+  | zero => rfl
+  | succ n ih => simp [block,ih]
+
+theorem block_bound {h n : ℕ} {y : ℕ → ℕ} (bound : ∀ i < n,y i ≤ h) :
+    ∀ v∈block y 0 n, v ≤ h := by
+  intro v hv
+  obtain ⟨i,hi,rfl⟩ := List.mem_iff_getElem.mp hv
+  rw [block_get hi]
+  exact bound _ (by simpa using hi)
+
+private theorem flip_columns {W h : ℕ} {label : ℕ → Bool} {y : ℕ → ℕ}
+    (bound : ∀ i ≤ W,y i ≤ h) (hc : ConvexColumns (val h y) label W) :
+    ConvexColumns (val h (fun i => h-y i)) (fun i => !(label i)) W := by
+  intro b i j k hij hjk hi hj hk
+  have he (b' : Bool) (x : ℕ) (hx : x ≤ W) :
+      val h (fun t => h-y t) b' x=val h y (!b') x := by
+    cases b' <;> simp [val,Int.ofNat_sub (bound x hx)]
+  have bend := hc (!b) i j k hij hjk (on_flip.mp hi) (on_flip.mp hj) (on_flip.mp hk)
+  simpa [polygonEdgeSlope,he b i hi.1,he b j hj.1,he b k hk.1] using bend
+
+/-- Prepare the prescribed central orientation from either of the two
+possible central colors, keeping track of the source's original order. -/
+theorem prepare {k h : ℕ} {y : ℕ → ℕ} {label : ℕ → Bool} (color : Bool) (hk : 4 ≤ k)
+    (bound : ∀ i ≤ 2*k+1,y i ≤ h) (hc : ConvexColumns (val h y) label (2*k+1))
+    (la : label (k-1)=color) (lb : label k=color)
+    (lc : label (k+1)=!color) (ld : label (k+2)=!color)
+    (a : val h y color (k-1)=0) (b : val h y color k=0)
+    (c : val h y (!color) (k+1)=0) (d : val h y (!color) (k+2)=0) :
+    ∃ z label', (∀ i ≤ 2*k+1,z i ≤ h) ∧ ConvexColumns (val h z) label' (2*k+1) ∧
+      Central (k+1) h z label' ∧
+      orient h (!color) (block z 0 (2*(k+1)))=block y 0 (2*(k+1)) := by
+  have i0 : k+1-2=k-1 := by omega
+  have i1 : k+1-1=k := by omega
+  cases color with
+  | true =>
+    simp [val] at a b c d la lb lc ld
+    exact ⟨y,label,bound,hc,⟨by simpa [i0] using a,by simpa [i1] using b,by omega,
+      by change y (k+2)=h; omega,by simpa [i0] using la,by simpa [i1] using lb,lc,ld⟩,rfl⟩
+  | false =>
+    let z := fun i => h-y i
+    have hz : ∀ i ≤ 2*k+1,z i ≤ h := fun _ _ => Nat.sub_le .. 
+    simp [val] at a b c d la lb lc ld
+    refine ⟨z,fun i => !(label i),hz,flip_columns bound hc,?_,?_⟩
+    · constructor <;> simp [z,i0,i1,la,lb,lc,ld,c,d] <;> omega
+    · change (block z 0 (2*(k+1))).map (h-·) = _
+      rw [block_map]
+      apply List.ext_getElem (by simp)
+      intro i hi hj
+      rw [block_get hi,block_get hj]
+      have hb := bound i (by simp at hi; omega)
+      simp only [z,Nat.zero_add]
+      omega
+
+
 end PolygonBilateral
 end
 
 -- PolygonDiagonal
 section
+/-! Every closed optimal arm gives a feasible symmetric competitor in both orientations. -/
 
 namespace PolygonDiagonal
 
 open PolygonArmGeometry PolygonArmConstruct PolygonArmSource
 open PolygonBilateral PolygonLex
 open OMA.S_oeis_a285521
+
+theorem diagonal_valid {m H : ℕ} {w : List Bool} (hm : 3 ≤ m)
+    (hw : PolygonBilateral.ArmWord m H w) (flip : Bool) :
+    Valid (2*m) (fun i => (orient H flip (diagonal m H w)).getD (i-1) 0 + 1) := by
+  have hloc : PolygonDraw.Located (initial m) := by
+    simp [PolygonDraw.Located,initial]
+  have hcost := PolygonDraw.endHeight_eq_cost hloc w
+  rw [PolygonDraw.initial_state (by omega : 2 ≤ m), hw.closes] at hcost
+  obtain ⟨y,hy,hbox,hsym,hcenter,hscan⟩ := word_readout m H w hm hw.length hcost.symm
+  let z (j : ℕ) : ℕ := (y j).toNat
+  have hb (j : ℕ) (hj : j ≤ 2*m-1) : z j ≤ H :=
+    Int.toNat_le_toNat (hbox j hj).2
+  have hz (j : ℕ) (hj : j ≤ 2*m-1) : (z j : ℤ) = y j :=
+    Int.toNat_of_nonneg (hbox j hj).1
+  have hc₁ : z (m-2)=0 := by simp [z,hcenter.1]
+  have hc₂ : z (m-1)=0 := by simp [z,hcenter.2.1]
+  have hc₃ : z m=H := by simp [z,hcenter.2.2.1]
+  have hc₄ : z (m+1)=H := by simp [z,hcenter.2.2.2]
+  have hr : PolygonDraw.scan (rotate H (2*m-1) z) (m+1) (m-3) =
+      PolygonDraw.scan z (m+1) (m-3) := by
+    apply scan_congr
+    intro x hx hx'
+    have hW : x ≤ 2*m-1 := by omega
+    have hWr : 2*m-1-x ≤ 2*m-1 := by omega
+    have hh := hsym x hW
+    rw [← hz x hW, ← hz _ hWr] at hh
+    unfold rotate
+    omega
+  have hscan' : PolygonDraw.scan z (m+1) (m-3) = (initial m).row H w := hscan
+  have hdiag : diagonal m H w = block z 0 (2*m) := by
+    simpa only [hr,hscan',diagonal] using joined_scans hm hb hc₁ hc₂ hc₃ hc₄
+  let f : ℕ → ℕ := fun i => (orient H flip (diagonal m H w)).getD (i-1) 0+1
+  have hf (i : ℕ) (hi : i ≤ 2*m-1) :
+      f (i+1) = (if flip then H-z i else z i)+1 := by
+    dsimp [f]
+    rw [hdiag]
+    cases flip
+    · simp only [orient,Bool.false_eq_true,↓reduceIte]
+      have hidx : i < (block z 0 (2*m)).length := by simp; omega
+      rw [List.getD_eq_getElem _ _ hidx,block_get hidx,Nat.zero_add]
+    · simp only [orient,↓reduceIte]
+      have hidx : i < ((block z 0 (2*m)).map (H-·)).length := by simp; omega
+      rw [List.getD_eq_getElem _ _ hidx]
+      simp only [List.getElem_map, block_get, Nat.zero_add]
+  have hW : 2*m-1+1=2*m := by omega
+  refine ⟨by intro j hj; simp,?_⟩
+  change ∀ i ∈ Finset.Icc 1 (2*m), ((i:ℝ),(f i:ℝ)) ∉ convexHull ℝ
+    ((fun j : ℕ => ((j:ℝ),(f j:ℝ))) '' {j | j ∈ Finset.Icc 1 (2*m) ∧ j ≠ i})
+  cases flip
+  · have he (j : ℕ) (hj : j ≤ 2*m-1) : y j = (f (j+1):ℤ)-1 := by
+      rw [hf j hj]
+      simpa using (hz j hj).symm
+    have hh := (PolygonChains.source_iff f 1).1 (strict_congr hy he)
+    simpa only [hW] using hh
+  · have he (j : ℕ) (hj : j ≤ 2*m-1) : -y j = (f (j+1):ℤ)-((H:ℤ)+1) := by
+      have h := hz j hj
+      have hh := hb j hj
+      rw [hf j hj]
+      simp only [↓reduceIte]
+      push_cast [hh]
+      omega
+    have flipStrict : PolygonChains.StrictVertices (2*m-1) (fun j => -y j) :=
+      PolygonChains.construct (PolygonChains.neg_chains (PolygonChains.extract hy))
+    have hh := (PolygonChains.source_iff f ((H:ℤ)+1)).1 (strict_congr flipStrict he)
+    simpa only [hW] using hh
+
 
 end PolygonDiagonal
 end
@@ -4629,6 +6797,156 @@ section
 namespace PolygonLexSite
 
 open PolygonLex PolygonBilateral PolygonDraw PolygonArms PolygonArmGeometry OMA.S_oeis_a285521
+
+def coords (xs : List ℕ) (i : ℕ) := xs.getD (i-1) 0+1
+
+private theorem lex_index {a b : List ℕ} (len : a.length=b.length)
+    (lt : List.Lex (·<·) a b) :
+    ∃ k < a.length, a.getD k 0 < b.getD k 0 ∧ ∀ j < k,a.getD j 0=b.getD j 0 := by
+  induction lt with
+  | nil => simp at len
+  | @rel x l y r hxy => exact ⟨0,by simp,by simpa using hxy,by omega⟩
+  | @cons x l r lt ih =>
+    obtain ⟨k,hk,vl,eq⟩ := ih (by simpa using len)
+    refine ⟨k+1,by simpa using hk,by simpa using vl,?_⟩
+    intro j hj
+    cases j with
+    | zero => simp
+    | succ i => simpa using eq i (by omega)
+
+theorem coords_bounded {n h : ℕ} {a : List ℕ} (len : a.length=n) (bound : ∀v ∈ a,v ≤ h) :
+    height n (coords a) ≤ h := by
+  apply Finset.sup_le
+  rintro ⟨i,j⟩ hij
+  obtain ⟨hi,_⟩ := Finset.mem_product.mp hij
+  have z : i-1 < a.length := by have := Finset.mem_Icc.mp hi; omega
+  have v := bound a[i-1] (List.getElem_mem z)
+  rw [List.getElem_eq_getD (h:=z) 0] at v
+  change (a.getD (i-1) 0+1)-(a.getD (j-1) 0+1) ≤ h
+  omega
+
+/-- Translate strict comparison of ordinary finite lists to the site's
+one-based source definition with agreement at every earlier column. -/
+theorem no_better {n h : ℕ} {f : ℕ → ℕ} {a b : List ℕ} (row : IsRow n f)
+    (heightF : height n f=h) (lenA : a.length=n) (lenB : b.length=n)
+    (read : ∀ i ∈ Finset.Icc 1 n,coords b i=f i) (bnd : ∀v ∈ a,v ≤ h)
+    (candidate : Valid n (coords a)) : ¬List.Lex (·<·) a b := by
+  intro lt
+  obtain ⟨k,hk,less,prior⟩ := lex_index (lenA.trans lenB.symm) lt
+  have heq : height n (coords a)=height n f :=
+    le_antisymm (heightF ▸ coords_bounded lenA bnd) (row.2.1 _ candidate)
+  apply row.2.2
+  refine ⟨coords a,candidate,heq,k+1,Finset.mem_Icc.mpr ⟨by omega,by omega⟩,?_,?_⟩
+  · intro i hi hj
+    rw [←read i (Finset.mem_Icc.mpr ⟨hi,by omega⟩)]
+    exact congrArg (·+1) (prior (i-1) (by omega))
+  · rw [←read (k+1) (Finset.mem_Icc.mpr ⟨by omega,by omega⟩)]
+    simpa [coords] using less
+
+theorem norm_read {n : ℕ} {f y : ℕ → ℕ} (read : ∀ i < n,y i+1=f (i+1)) :
+    ∀ i ∈ Finset.Icc 1 n,coords (block y 0 n) i=f i := by
+  intro i hi
+  obtain ⟨lo,hi⟩ := Finset.mem_Icc.mp hi
+  have v : i-1 < (block y 0 n).length := by simp; omega
+  unfold coords
+  rw [←List.getElem_eq_getD (h:=v),block_get v,Nat.zero_add,read (i-1) (by omega),
+    show i-1+1=i by omega]
+
+theorem oriented_length (h : ℕ) (b : Bool) (a : List ℕ) : (orient h b a).length=a.length := by
+  cases b <;> simp [orient]
+
+theorem diagonal_length {m h : ℕ} {w : List Bool} (hm : 3 ≤ m) (word : ArmWord m h w) :
+    (diagonal m h w).length=2*m := by
+  simp [diagonal,glue,PolygonLex.reflectedArm,row_length,word.length]
+  omega
+
+theorem diagonal_bound {m h : ℕ} {w : List Bool} (flip : Bool) (word : ArmWord m h w) :
+    ∀ v ∈ orient h flip (diagonal m h w),v ≤ h :=
+  oriented_bounded flip ((initial m).bounded w word.closes)
+
+/-- Complete source-level symmetry after the geometric determination of
+the center and the validity of each diagonal competitor. -/
+theorem site_symmetry {k h : ℕ} {f y : ℕ → ℕ} {label : ℕ → Bool} (color : Bool) (hk : 4 ≤ k)
+    (row : IsRow (2*(k+1)) f) (heightF : height (2*(k+1)) f=h)
+    (read : ∀ i < 2*(k+1),y i+1=f (i+1))
+    (bound : ∀ i ≤ 2*k+1,y i ≤ h) (hc : ConvexColumns (val h y) label (2*k+1))
+    (la : label (k-1)=color) (lb : label k=color)
+    (lc : label (k+1)=!color) (ld : label (k+2)=!color)
+    (a : val h y color (k-1)=0) (b : val h y color k=0)
+    (c : val h y (!color) (k+1)=0) (d : val h y (!color) (k+2)=0)
+    (opt : (h:ℤ)=PolygonArm.F (k-1))
+    (validDiag : ∀ w, ArmWord (k+1) h w → Valid (2*(k+1))
+      (coords (orient h (!color) (diagonal (k+1) h w)))) :
+    ∃ C, ∀ i ∈ Finset.Icc 1 (2*(k+1)), f i+f (2*(k+1)+1-i)=C := by
+  obtain ⟨z,lab,zb,zc,cen,orig⟩ := prepare color hk bound hc la lb lc ld a b c d
+  have W : 2*(k+1)-1=2*k+1 := by omega
+  have k2 : k+1-2=k-1 := by omega
+  have rd := norm_read read
+  have hm : 3 ≤ k+1 := by omega
+  have sym := minimum_symmetric hm (W.symm ▸ zb) (W.symm ▸ zc) cen (k2.symm ▸ opt) (!color)
+    (fun w hw => by
+      rw [orig]
+      exact no_better row heightF ((oriented_length ..).trans (diagonal_length hm hw))
+        (block_length ..) rd (diagonal_bound (!color) hw) (validDiag w hw))
+  rw [orig] at sym
+  have bb := block_bound (n:=2*(k+1)) (fun i hi => bound i (by omega))
+  refine ⟨h+2,?_⟩
+  intro i hi
+  obtain ⟨i1,iN⟩ := Finset.mem_Icc.mp hi
+  have iR : 2*(k+1)+1-i ∈ Finset.Icc 1 (2*(k+1)) := Finset.mem_Icc.mpr ⟨by omega,by omega⟩
+  rw [←rd i (Finset.mem_Icc.mpr ⟨i1,iN⟩),←rd _ iR]
+  have sum := constant_sum sym bb i1 (by simpa using iN)
+  simpa only [coords,block_length] using sum
+
+
+private theorem exact24 : (diagonal 12 23 choices24).map (·+1) = row24 := by
+  exact ordinates24
+
+private theorem precursor24 (i : ℕ) (lo : 1 ≤ i) (hi : i ≤ 24) :
+    coords (diagonal 12 23 choices24) i=row24.getD (i-1) 0 := by
+  rw [←exact24]
+  have s : (diagonal 12 23 choices24).length=24 := by decide
+  have l : i-1 < (diagonal 12 23 choices24).length := by omega
+  have l' : i-1 < ((diagonal 12 23 choices24).map (·+1)).length := by simpa using l
+  unfold coords
+  rw [←List.getElem_eq_getD (h:=l),←List.getElem_eq_getD (h:=l'),List.getElem_map]
+
+/-- Of the two vertical orientations of the unique column-24 profile,
+the source's positive list picks the one starting with 12. -/
+theorem site_row24 {f y : ℕ → ℕ} {label : ℕ → Bool} (color : Bool)
+    (row : IsRow 24 f) (heightF : height 24 f=23)
+    (read : ∀ i < 24,y i+1=f (i+1)) (bound : ∀ i ≤ 23,y i ≤ 23)
+    (hc : ConvexColumns (val 23 y) label 23)
+    (la : label 10=color) (lb : label 11=color)
+    (lc : label 12=!color) (ld : label 13=!color)
+    (a : val 23 y color 10=0) (b : val 23 y color 11=0)
+    (c : val 23 y (!color) 12=0) (d : val 23 y (!color) 13=0)
+    (candidate : Valid 24 (coords (diagonal 12 23 choices24))) :
+    ∀ i, 1 ≤ i → i ≤ 24 → f i=row24.getD (i-1) 0 := by
+  obtain ⟨z,lab,zb,zc,cen,orig⟩ := prepare (k:=11) color (by decide) bound hc la lb lc ld a b c d
+  obtain ⟨l,r,hl,hr,gl⟩ := decompose (m:=12) (by decide) zb zc cen (by decide)
+  have eql := unique_arm24 hl.length hl.accepted
+  have eqr := unique_arm24 hr.length hr.accepted
+  subst l
+  subst r
+  change diagonal 12 23 choices24=block z 0 24 at gl
+  change orient 23 (!color) (block z 0 24)=block y 0 24 at orig
+  rw [←gl] at orig
+  have rd := norm_read read
+  have source : block y 0 24 = diagonal 12 23 choices24 := by
+    cases color with
+    | true => exact orig.symm
+    | false =>
+      have small : List.Lex (·<·) (diagonal 12 23 choices24)
+          (orient 23 true (diagonal 12 23 choices24)) := by decide
+      change orient 23 true _=_ at orig
+      rw [orig] at small
+      exact False.elim <| no_better row heightF (by decide) (block_length ..) rd
+        (diagonal_bound false hl) candidate small
+  intro i lo hi
+  rw [←rd i (Finset.mem_Icc.mpr ⟨lo,hi⟩),source]
+  exact precursor24 i lo hi
+
 
 end PolygonLexSite
 end
@@ -4657,13 +6975,79 @@ structure Classified (k h : ℕ) (f : ℕ → ℕ) where
   z3 : val h (rowY f) (!color) (k+1)=0
   z4 : val h (rowY f) (!color) (k+2)=0
 
+private theorem classified {k : ℕ} {f : ℕ → ℕ} (hk : 4 ≤ k) (hf : IsRow (2*(k+1)) f) :
+    Nonempty (Classified k (height (2*(k+1)) f) f) := by
+  let h := height (2*(k+1)) f
+  let W := 2*k+1
+  let y := rowY f
+  let x := fun i => (y i : ℤ)
+  let lab := PolygonChainColumns.label W x
+  have dim : W+1=2*(k+1) := by dsimp [W]; omega
+  have row : IsRow (W+1) f := dim.symm ▸ hf
+  have opt : (h:ℤ)=PolygonArm.F (k-1) := PolygonRowHeight.even_height hk hf (lowerAt hk)
+  have hc : ConvexColumns (val h y) lab W := row_columns row h
+  have nn (b : Bool) (i : ℕ) (hi : i ≤ W) : 0 ≤ val h y b i := by
+    have help := normalized_nonneg row b i hi
+    rw [dim] at help
+    exact help
+  have sum (i : ℕ) : val h y true i+val h y false i=PolygonArm.F (k-1) :=
+    (endpoint_sum h x i).trans opt
+  obtain ⟨l1,l3,l4,z1,z2,z3,z4⟩ := PolygonEvenCenter.center (W:=W) (k:=k) rfl hk hc
+    (sum 0) (sum W) nn
+  refine ⟨⟨lab,lab k,opt,?_,?_,hc,l1,rfl,l3,l4,z1,z2,z3,z4⟩⟩
+  · intro i hi
+    exact row_pos row.1 (by omega)
+  · intro i hi
+    have bound := row_box row i hi
+    rw [dim] at bound
+    exact bound
+
+private theorem symmetry {k : ℕ} {f : ℕ → ℕ} (hk : 4 ≤ k) (hf : IsRow (2*(k+1)) f) :
+    ∃ c, ∀ i ∈ Finset.Icc 1 (2*(k+1)), f i+f (2*(k+1)+1-i)=c := by
+  obtain ⟨d⟩ := classified hk hf
+  exact PolygonLexSite.site_symmetry d.color hk hf rfl d.read d.bound d.columns d.l1 d.l2 d.l3 d.l4
+    d.z1 d.z2 d.z3 d.z4 d.opt (fun w hw => PolygonDiagonal.diagonal_valid (by omega) hw (!d.color))
+
+private theorem row24_proof {f : ℕ → ℕ} (hf : IsRow 24 f) :
+    ∀ i, 1 ≤ i → i ≤ 24 → f i = row24.getD (i-1) 0 := by
+  have d0 := classified (k:=11) (by decide) hf
+  change Nonempty (Classified 11 (height 24 f) f) at d0
+  obtain ⟨d⟩ := d0
+  have h23 : height 24 f=23 := by
+    have co := d.opt
+    rw [show PolygonArm.F (11-1)=23 by decide +kernel] at co
+    exact_mod_cast co
+  have C : Nonempty (Classified 11 23 f) := h23 ▸ (show Nonempty (Classified 11 (height 24 f) f) from ⟨d⟩)
+  obtain ⟨v⟩ := C
+  apply PolygonLexSite.site_row24 v.color hf h23 v.read v.bound v.columns v.l1 v.l2 v.l3 v.l4
+    v.z1 v.z2 v.z3 v.z4
+  rw [show diagonal 12 23 PolygonArms.choices24 =
+    [11,13,7,16,4,3,20,21,1,22,0,0,23,23,1,22,2,3,20,19,7,16,10,12] by decide +kernel]
+  apply (PolygonCorners.valid_iff ..).mpr
+  unfold PolygonCorners.corners PolygonCorners.tests
+  decide +kernel
+
+theorem solution : type_of% @OMA.S_oeis_a285521.main := by
+  refine ⟨?_,?_,fun _ h => row24_proof h⟩
+  · intro n f he hf
+    by_cases small : n ≤ 8
+    · exact PolygonSmallSite.small_sym small he hf
+    obtain ⟨m,hm⟩ := he
+    have eq : n=2*((m-1)+1) := by omega
+    rw [eq] at hf ⊢
+    exact symmetry (by omega) hf
+  · intro n f g he h2 hf hg
+    by_cases small : n ≤ 8
+    · exact PolygonSmallSite.small_sup small he h2 hf hg
+    obtain ⟨m,hm⟩ := he
+    have eq : n=2*((m-1)+1) := by omega
+    rw [eq] at hf hg ⊢
+    exact PolygonRowHeight.adjacent_sup (by omega) hf hg (lowerAt (by omega))
 end PolygonSolved
 
 end
 
-
--- Step proof (proverF2u for @YevhenDiachenko0): a minimizing profile of the reduction is a row
--- of the original statement, so the copied root theorem applies to it.
+-- Copied profile-to-row transport by @YevhenDiachenko0.
 namespace OMA.StepProof_oeis_a285521_R1
 
 open OMA.S_oeis_a285521
@@ -4815,22 +7199,14 @@ theorem isRow_of_win {n : ℕ} {u : Fin n → Fin (n^2 + 2)} (hu : Win u) : IsRo
       omega
 
 
--- The second conjunct of PolygonSolved.solution in the copied proof (author @Smart-turtle).
-theorem rowSup : ∀ n f g, Even n → 2 ≤ n → IsRow n f → IsRow (n - 1) g →
-    (Finset.Icc 1 n).sup f = (Finset.Icc 1 (n - 1)).sup g := by
-  intro n f g he h2 hf hg
-  by_cases small : n ≤ 8
-  · exact PolygonSmallSite.small_sup small he h2 hf hg
-  obtain ⟨m,hm⟩ := he
-  have eq : n=2*((m-1)+1) := by omega
-  rw [eq] at hf hg ⊢
-  exact PolygonRowHeight.adjacent_sup (by omega) hf hg (PolygonSolved.lowerAt (by omega))
-
 end OMA.StepProof_oeis_a285521_R1
 
+-- New H2 adapter: both finite winners satisfy the geometric row predicate.
 open OMA.StepProof_oeis_a285521_R1 in
 theorem OMA.solution : OMA.R_oeis_a285521_R1.H2 := by
   intro n hn h2 u v hu hv
-  have hw : Win u := hu
-  have hw' : Win v := hv
-  exact rowSup n (liftP u) (liftP v) hn h2 (isRow_of_win hw) (isRow_of_win hw')
+  have hwu : Win u := hu
+  have hwv : Win v := hv
+  exact PolygonSolved.solution.2.1 n (liftP u) (liftP v) hn h2
+    (isRow_of_win hwu) (isRow_of_win hwv)
+
