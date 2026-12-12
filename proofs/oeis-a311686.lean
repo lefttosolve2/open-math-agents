@@ -2,11 +2,6 @@ import OMAStatements.S_oeis_a311686
 
 namespace OMA.S_oeis_a311686
 
-
-
-
-
-
 /-- The vertex of class s in the cell (x, y) of the translation lattice is (x, y, s). -/
 abbrev V := ℤ × ℤ × Fin 13
 
@@ -54,7 +49,6 @@ theorem Bc_eq (i : Fin 8) : Bc i = (BcN i.val : ℤ) - 16 := rfl
 
 theorem Cc_eq (s : Fin 13) (i : Fin 8) : Cc s i = (CcN s.val i.val : ℤ) - 16 := rfl
 
-
 /-- The potential of facet i at v (facets in angular order around the growth polygon). -/
 def pot (v : V) (i : Fin 8) : ℤ := Ac i * v.1 + Bc i * v.2.1 + Cc v.2.2 i
 
@@ -86,12 +80,6 @@ theorem max_ex {v : V} {a b : ℤ} (ha : ∃ i, a = pot v i) (hb : ∃ i, b = po
 
 theorem exists_F (v : V) : ∃ i, F v = pot v i :=
   max_ex (max_ex (max_ex (max_ex (max_ex (max_ex (max_ex (⟨0, rfl⟩) ⟨1, rfl⟩) ⟨2, rfl⟩) ⟨3, rfl⟩) ⟨4, rfl⟩) ⟨5, rfl⟩) ⟨6, rfl⟩) ⟨7, rfl⟩
-
-/-- A statement about every vertex class follows from the statements about each class. -/
-theorem cls (P : Fin 13 → Prop) (h0 : P 0) (h1 : P 1) (h2 : P 2) (h3 : P 3) (h4 : P 4) (h5 : P 5) (h6 : P 6) (h7 : P 7) (h8 : P 8) (h9 : P 9) (h10 : P 10) (h11 : P 11) (h12 : P 12) : ∀ s, P s := by
-  intro s
-  fin_cases s
-  exacts [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12]
 
 /-- The change of the potential of facet j along the edge e. -/
 def dl (e : Fin 13 × Fin 13 × ℤ × ℤ) (j : Fin 8) : ℤ := Ac j * e.2.2.1 + Bc j * e.2.2.2 + Cc e.2.1 j - Cc e.1 j
@@ -679,7 +667,6 @@ theorem dist_eq (v : V) : G.dist v0 v = (F v).toNat := by
     have := F_nonneg w
     show (F w).toNat + 1 = (F v).toNat
     omega
-
 
 /-! ## Counting the spheres
 
@@ -1548,13 +1535,6 @@ theorem b_shift (n : ℕ) (hn : 1 ≤ n) : b (n + 88) = b n + 1 * dv (n - 1) := 
     Nat.add_mul_div_left _ _ (by norm_num : 0 < 88)]
   ring
 
-/-- b on the residue class of 1 + j mod 88. -/
-theorem b_res (k j : ℕ) (hj : j < 88) : b (88 * k + (1 + j)) = dv j * k + tblV j := by
-  rw [b, if_neg (show ¬ (88 * k + (1 + j) < 1) by omega),
-    show 88 * k + (1 + j) - 1 = j + 88 * k by omega, dv, dv, Nat.add_mul_mod_self_left,
-    Nat.add_mul_div_left _ _ (by norm_num : 0 < 88), Nat.mod_eq_of_lt hj, Nat.div_eq_of_lt hj]
-  ring
-
 /-- The window at n = 4 + r: every piece length is nonnegative, the closed form agrees with b, and
 the growth over 88 terms agrees with the steps. -/
 noncomputable def periodR (r : ℕ) : Bool :=
@@ -1800,9 +1780,8 @@ theorem cnt_small (f : ℕ) (hf : f ≤ 3) : cnt f = cntB f := by
 /-! ## The coordination sequence
 
 `a n` counts the level set F = n (`a_eq_cnt`, from `dist_eq`). The terms below 4 are counted in the
-box, those from 4 on are S(n), and both agree with the closed form b (`a_eq_b`). The step from n to
-n + 88, the closed form per residue (`a_closed`), the controls, the recurrence and the g.f. follow,
-their base cases checked by the kernel on b. -/
+box, those from 4 on are S(n), and both agree with the closed form b (`a_eq_b`). The recurrence and
+the g.f. follow, their base cases checked by the kernel on b. -/
 
 /-- The sphere of radius n in the graph is the level set F = n. -/
 theorem a_eq_cnt (n : ℕ) : a n = cnt n := by
@@ -1825,399 +1804,6 @@ theorem a_eq_b (n : ℕ) : a n = b n := by
   · have h1 := a_eq_S n h
     rw [S_eq_b n h] at h1
     exact_mod_cast h1
-
-def dconst_baseK : PLift (∀ r : ℕ, r < 88 → dtabV r = 364) :=
-  ⟨by decide +kernel⟩
-
-theorem dconst_base : ∀ r : ℕ, r < 88 → dtabV r = 364 := dconst_baseK.down
-
-theorem dv_const : ∀ t : ℕ, dv t = 364 := by
-  intro t
-  rw [dv]
-  exact dconst_base _ (Nat.mod_lt _ (by norm_num))
-
-/-- The step a(n + 88) = a(n) + 364 for n ≥ 1. -/
-theorem a_step (n : ℕ) (hn : 1 ≤ n) : a (n + 88) = a n + 364 := by
-  rw [a_eq_b, a_eq_b, b_step n hn, dv_const]
-
-/-! The steps and the values on one period, by the kernel in pieces of 8 residues, and the closed form
-per residue on each piece. -/
-
-def closedK0 : PLift (dv 0 = 364 ∧ tblV 0 = 4 ∧ dv 1 = 364 ∧ tblV 1 = 8 ∧ dv 2 = 364 ∧ tblV 2 = 13 ∧ dv 3 = 364 ∧ tblV 3 = 16 ∧ dv 4 = 364 ∧ tblV 4 = 20 ∧ dv 5 = 364 ∧ tblV 5 = 25 ∧ dv 6 = 364 ∧ tblV 6 = 29 ∧ dv 7 = 364 ∧ tblV 7 = 33) :=
-  ⟨by decide +kernel⟩
-
-def closedK1 : PLift (dv 8 = 364 ∧ tblV 8 = 38 ∧ dv 9 = 364 ∧ tblV 9 = 42 ∧ dv 10 = 364 ∧ tblV 10 = 46 ∧ dv 11 = 364 ∧ tblV 11 = 49 ∧ dv 12 = 364 ∧ tblV 12 = 53 ∧ dv 13 = 364 ∧ tblV 13 = 58 ∧ dv 14 = 364 ∧ tblV 14 = 61 ∧ dv 15 = 364 ∧ tblV 15 = 66) :=
-  ⟨by decide +kernel⟩
-
-def closedK2 : PLift (dv 16 = 364 ∧ tblV 16 = 71 ∧ dv 17 = 364 ∧ tblV 17 = 75 ∧ dv 18 = 364 ∧ tblV 18 = 79 ∧ dv 19 = 364 ∧ tblV 19 = 83 ∧ dv 20 = 364 ∧ tblV 20 = 87 ∧ dv 21 = 364 ∧ tblV 21 = 91 ∧ dv 22 = 364 ∧ tblV 22 = 94 ∧ dv 23 = 364 ∧ tblV 23 = 99) :=
-  ⟨by decide +kernel⟩
-
-def closedK3 : PLift (dv 24 = 364 ∧ tblV 24 = 104 ∧ dv 25 = 364 ∧ tblV 25 = 107 ∧ dv 26 = 364 ∧ tblV 26 = 112 ∧ dv 27 = 364 ∧ tblV 27 = 116 ∧ dv 28 = 364 ∧ tblV 28 = 120 ∧ dv 29 = 364 ∧ tblV 29 = 124 ∧ dv 30 = 364 ∧ tblV 30 = 128 ∧ dv 31 = 364 ∧ tblV 31 = 133) :=
-  ⟨by decide +kernel⟩
-
-def closedK4 : PLift (dv 32 = 364 ∧ tblV 32 = 137 ∧ dv 33 = 364 ∧ tblV 33 = 140 ∧ dv 34 = 364 ∧ tblV 34 = 145 ∧ dv 35 = 364 ∧ tblV 35 = 149 ∧ dv 36 = 364 ∧ tblV 36 = 152 ∧ dv 37 = 364 ∧ tblV 37 = 157 ∧ dv 38 = 364 ∧ tblV 38 = 161 ∧ dv 39 = 364 ∧ tblV 39 = 166) :=
-  ⟨by decide +kernel⟩
-
-def closedK5 : PLift (dv 40 = 364 ∧ tblV 40 = 170 ∧ dv 41 = 364 ∧ tblV 41 = 174 ∧ dv 42 = 364 ∧ tblV 42 = 179 ∧ dv 43 = 364 ∧ tblV 43 = 182 ∧ dv 44 = 364 ∧ tblV 44 = 185 ∧ dv 45 = 364 ∧ tblV 45 = 190 ∧ dv 46 = 364 ∧ tblV 46 = 194 ∧ dv 47 = 364 ∧ tblV 47 = 198) :=
-  ⟨by decide +kernel⟩
-
-def closedK6 : PLift (dv 48 = 364 ∧ tblV 48 = 203 ∧ dv 49 = 364 ∧ tblV 49 = 207 ∧ dv 50 = 364 ∧ tblV 50 = 212 ∧ dv 51 = 364 ∧ tblV 51 = 215 ∧ dv 52 = 364 ∧ tblV 52 = 219 ∧ dv 53 = 364 ∧ tblV 53 = 224 ∧ dv 54 = 364 ∧ tblV 54 = 227 ∧ dv 55 = 364 ∧ tblV 55 = 231) :=
-  ⟨by decide +kernel⟩
-
-def closedK7 : PLift (dv 56 = 364 ∧ tblV 56 = 236 ∧ dv 57 = 364 ∧ tblV 57 = 240 ∧ dv 58 = 364 ∧ tblV 58 = 244 ∧ dv 59 = 364 ∧ tblV 59 = 248 ∧ dv 60 = 364 ∧ tblV 60 = 252 ∧ dv 61 = 364 ∧ tblV 61 = 257 ∧ dv 62 = 364 ∧ tblV 62 = 260 ∧ dv 63 = 364 ∧ tblV 63 = 265) :=
-  ⟨by decide +kernel⟩
-
-def closedK8 : PLift (dv 64 = 364 ∧ tblV 64 = 270 ∧ dv 65 = 364 ∧ tblV 65 = 273 ∧ dv 66 = 364 ∧ tblV 66 = 277 ∧ dv 67 = 364 ∧ tblV 67 = 281 ∧ dv 68 = 364 ∧ tblV 68 = 285 ∧ dv 69 = 364 ∧ tblV 69 = 289 ∧ dv 70 = 364 ∧ tblV 70 = 293 ∧ dv 71 = 364 ∧ tblV 71 = 298) :=
-  ⟨by decide +kernel⟩
-
-def closedK9 : PLift (dv 72 = 364 ∧ tblV 72 = 303 ∧ dv 73 = 364 ∧ tblV 73 = 306 ∧ dv 74 = 364 ∧ tblV 74 = 311 ∧ dv 75 = 364 ∧ tblV 75 = 315 ∧ dv 76 = 364 ∧ tblV 76 = 318 ∧ dv 77 = 364 ∧ tblV 77 = 322 ∧ dv 78 = 364 ∧ tblV 78 = 326 ∧ dv 79 = 364 ∧ tblV 79 = 331) :=
-  ⟨by decide +kernel⟩
-
-def closedK10 : PLift (dv 80 = 364 ∧ tblV 80 = 335 ∧ dv 81 = 364 ∧ tblV 81 = 339 ∧ dv 82 = 364 ∧ tblV 82 = 344 ∧ dv 83 = 364 ∧ tblV 83 = 348 ∧ dv 84 = 364 ∧ tblV 84 = 351 ∧ dv 85 = 364 ∧ tblV 85 = 356 ∧ dv 86 = 364 ∧ tblV 86 = 360 ∧ dv 87 = 364 ∧ tblV 87 = 364) :=
-  ⟨by decide +kernel⟩
-
-theorem a_closed0 (k : ℕ) :
-    a (88 * k + 1) = 364 * k + 4 ∧
-    a (88 * k + 2) = 364 * k + 8 ∧
-    a (88 * k + 3) = 364 * k + 13 ∧
-    a (88 * k + 4) = 364 * k + 16 ∧
-    a (88 * k + 5) = 364 * k + 20 ∧
-    a (88 * k + 6) = 364 * k + 25 ∧
-    a (88 * k + 7) = 364 * k + 29 ∧
-    a (88 * k + 8) = 364 * k + 33 := by
-  obtain ⟨c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15⟩ := closedK0.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 88 * k + 1 = 88 * k + (1 + 0) from rfl, b_res k 0 (by decide), c0, c1]
-  · rw [show 88 * k + 2 = 88 * k + (1 + 1) from rfl, b_res k 1 (by decide), c2, c3]
-  · rw [show 88 * k + 3 = 88 * k + (1 + 2) from rfl, b_res k 2 (by decide), c4, c5]
-  · rw [show 88 * k + 4 = 88 * k + (1 + 3) from rfl, b_res k 3 (by decide), c6, c7]
-  · rw [show 88 * k + 5 = 88 * k + (1 + 4) from rfl, b_res k 4 (by decide), c8, c9]
-  · rw [show 88 * k + 6 = 88 * k + (1 + 5) from rfl, b_res k 5 (by decide), c10, c11]
-  · rw [show 88 * k + 7 = 88 * k + (1 + 6) from rfl, b_res k 6 (by decide), c12, c13]
-  · rw [show 88 * k + 8 = 88 * k + (1 + 7) from rfl, b_res k 7 (by decide), c14, c15]
-
-theorem a_closed1 (k : ℕ) :
-    a (88 * k + 9) = 364 * k + 38 ∧
-    a (88 * k + 10) = 364 * k + 42 ∧
-    a (88 * k + 11) = 364 * k + 46 ∧
-    a (88 * k + 12) = 364 * k + 49 ∧
-    a (88 * k + 13) = 364 * k + 53 ∧
-    a (88 * k + 14) = 364 * k + 58 ∧
-    a (88 * k + 15) = 364 * k + 61 ∧
-    a (88 * k + 16) = 364 * k + 66 := by
-  obtain ⟨c16, c17, c18, c19, c20, c21, c22, c23, c24, c25, c26, c27, c28, c29, c30, c31⟩ := closedK1.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 88 * k + 9 = 88 * k + (1 + 8) from rfl, b_res k 8 (by decide), c16, c17]
-  · rw [show 88 * k + 10 = 88 * k + (1 + 9) from rfl, b_res k 9 (by decide), c18, c19]
-  · rw [show 88 * k + 11 = 88 * k + (1 + 10) from rfl, b_res k 10 (by decide), c20, c21]
-  · rw [show 88 * k + 12 = 88 * k + (1 + 11) from rfl, b_res k 11 (by decide), c22, c23]
-  · rw [show 88 * k + 13 = 88 * k + (1 + 12) from rfl, b_res k 12 (by decide), c24, c25]
-  · rw [show 88 * k + 14 = 88 * k + (1 + 13) from rfl, b_res k 13 (by decide), c26, c27]
-  · rw [show 88 * k + 15 = 88 * k + (1 + 14) from rfl, b_res k 14 (by decide), c28, c29]
-  · rw [show 88 * k + 16 = 88 * k + (1 + 15) from rfl, b_res k 15 (by decide), c30, c31]
-
-theorem a_closed2 (k : ℕ) :
-    a (88 * k + 17) = 364 * k + 71 ∧
-    a (88 * k + 18) = 364 * k + 75 ∧
-    a (88 * k + 19) = 364 * k + 79 ∧
-    a (88 * k + 20) = 364 * k + 83 ∧
-    a (88 * k + 21) = 364 * k + 87 ∧
-    a (88 * k + 22) = 364 * k + 91 ∧
-    a (88 * k + 23) = 364 * k + 94 ∧
-    a (88 * k + 24) = 364 * k + 99 := by
-  obtain ⟨c32, c33, c34, c35, c36, c37, c38, c39, c40, c41, c42, c43, c44, c45, c46, c47⟩ := closedK2.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 88 * k + 17 = 88 * k + (1 + 16) from rfl, b_res k 16 (by decide), c32, c33]
-  · rw [show 88 * k + 18 = 88 * k + (1 + 17) from rfl, b_res k 17 (by decide), c34, c35]
-  · rw [show 88 * k + 19 = 88 * k + (1 + 18) from rfl, b_res k 18 (by decide), c36, c37]
-  · rw [show 88 * k + 20 = 88 * k + (1 + 19) from rfl, b_res k 19 (by decide), c38, c39]
-  · rw [show 88 * k + 21 = 88 * k + (1 + 20) from rfl, b_res k 20 (by decide), c40, c41]
-  · rw [show 88 * k + 22 = 88 * k + (1 + 21) from rfl, b_res k 21 (by decide), c42, c43]
-  · rw [show 88 * k + 23 = 88 * k + (1 + 22) from rfl, b_res k 22 (by decide), c44, c45]
-  · rw [show 88 * k + 24 = 88 * k + (1 + 23) from rfl, b_res k 23 (by decide), c46, c47]
-
-theorem a_closed3 (k : ℕ) :
-    a (88 * k + 25) = 364 * k + 104 ∧
-    a (88 * k + 26) = 364 * k + 107 ∧
-    a (88 * k + 27) = 364 * k + 112 ∧
-    a (88 * k + 28) = 364 * k + 116 ∧
-    a (88 * k + 29) = 364 * k + 120 ∧
-    a (88 * k + 30) = 364 * k + 124 ∧
-    a (88 * k + 31) = 364 * k + 128 ∧
-    a (88 * k + 32) = 364 * k + 133 := by
-  obtain ⟨c48, c49, c50, c51, c52, c53, c54, c55, c56, c57, c58, c59, c60, c61, c62, c63⟩ := closedK3.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 88 * k + 25 = 88 * k + (1 + 24) from rfl, b_res k 24 (by decide), c48, c49]
-  · rw [show 88 * k + 26 = 88 * k + (1 + 25) from rfl, b_res k 25 (by decide), c50, c51]
-  · rw [show 88 * k + 27 = 88 * k + (1 + 26) from rfl, b_res k 26 (by decide), c52, c53]
-  · rw [show 88 * k + 28 = 88 * k + (1 + 27) from rfl, b_res k 27 (by decide), c54, c55]
-  · rw [show 88 * k + 29 = 88 * k + (1 + 28) from rfl, b_res k 28 (by decide), c56, c57]
-  · rw [show 88 * k + 30 = 88 * k + (1 + 29) from rfl, b_res k 29 (by decide), c58, c59]
-  · rw [show 88 * k + 31 = 88 * k + (1 + 30) from rfl, b_res k 30 (by decide), c60, c61]
-  · rw [show 88 * k + 32 = 88 * k + (1 + 31) from rfl, b_res k 31 (by decide), c62, c63]
-
-theorem a_closed4 (k : ℕ) :
-    a (88 * k + 33) = 364 * k + 137 ∧
-    a (88 * k + 34) = 364 * k + 140 ∧
-    a (88 * k + 35) = 364 * k + 145 ∧
-    a (88 * k + 36) = 364 * k + 149 ∧
-    a (88 * k + 37) = 364 * k + 152 ∧
-    a (88 * k + 38) = 364 * k + 157 ∧
-    a (88 * k + 39) = 364 * k + 161 ∧
-    a (88 * k + 40) = 364 * k + 166 := by
-  obtain ⟨c64, c65, c66, c67, c68, c69, c70, c71, c72, c73, c74, c75, c76, c77, c78, c79⟩ := closedK4.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 88 * k + 33 = 88 * k + (1 + 32) from rfl, b_res k 32 (by decide), c64, c65]
-  · rw [show 88 * k + 34 = 88 * k + (1 + 33) from rfl, b_res k 33 (by decide), c66, c67]
-  · rw [show 88 * k + 35 = 88 * k + (1 + 34) from rfl, b_res k 34 (by decide), c68, c69]
-  · rw [show 88 * k + 36 = 88 * k + (1 + 35) from rfl, b_res k 35 (by decide), c70, c71]
-  · rw [show 88 * k + 37 = 88 * k + (1 + 36) from rfl, b_res k 36 (by decide), c72, c73]
-  · rw [show 88 * k + 38 = 88 * k + (1 + 37) from rfl, b_res k 37 (by decide), c74, c75]
-  · rw [show 88 * k + 39 = 88 * k + (1 + 38) from rfl, b_res k 38 (by decide), c76, c77]
-  · rw [show 88 * k + 40 = 88 * k + (1 + 39) from rfl, b_res k 39 (by decide), c78, c79]
-
-theorem a_closed5 (k : ℕ) :
-    a (88 * k + 41) = 364 * k + 170 ∧
-    a (88 * k + 42) = 364 * k + 174 ∧
-    a (88 * k + 43) = 364 * k + 179 ∧
-    a (88 * k + 44) = 364 * k + 182 ∧
-    a (88 * k + 45) = 364 * k + 185 ∧
-    a (88 * k + 46) = 364 * k + 190 ∧
-    a (88 * k + 47) = 364 * k + 194 ∧
-    a (88 * k + 48) = 364 * k + 198 := by
-  obtain ⟨c80, c81, c82, c83, c84, c85, c86, c87, c88, c89, c90, c91, c92, c93, c94, c95⟩ := closedK5.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 88 * k + 41 = 88 * k + (1 + 40) from rfl, b_res k 40 (by decide), c80, c81]
-  · rw [show 88 * k + 42 = 88 * k + (1 + 41) from rfl, b_res k 41 (by decide), c82, c83]
-  · rw [show 88 * k + 43 = 88 * k + (1 + 42) from rfl, b_res k 42 (by decide), c84, c85]
-  · rw [show 88 * k + 44 = 88 * k + (1 + 43) from rfl, b_res k 43 (by decide), c86, c87]
-  · rw [show 88 * k + 45 = 88 * k + (1 + 44) from rfl, b_res k 44 (by decide), c88, c89]
-  · rw [show 88 * k + 46 = 88 * k + (1 + 45) from rfl, b_res k 45 (by decide), c90, c91]
-  · rw [show 88 * k + 47 = 88 * k + (1 + 46) from rfl, b_res k 46 (by decide), c92, c93]
-  · rw [show 88 * k + 48 = 88 * k + (1 + 47) from rfl, b_res k 47 (by decide), c94, c95]
-
-theorem a_closed6 (k : ℕ) :
-    a (88 * k + 49) = 364 * k + 203 ∧
-    a (88 * k + 50) = 364 * k + 207 ∧
-    a (88 * k + 51) = 364 * k + 212 ∧
-    a (88 * k + 52) = 364 * k + 215 ∧
-    a (88 * k + 53) = 364 * k + 219 ∧
-    a (88 * k + 54) = 364 * k + 224 ∧
-    a (88 * k + 55) = 364 * k + 227 ∧
-    a (88 * k + 56) = 364 * k + 231 := by
-  obtain ⟨c96, c97, c98, c99, c100, c101, c102, c103, c104, c105, c106, c107, c108, c109, c110, c111⟩ := closedK6.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 88 * k + 49 = 88 * k + (1 + 48) from rfl, b_res k 48 (by decide), c96, c97]
-  · rw [show 88 * k + 50 = 88 * k + (1 + 49) from rfl, b_res k 49 (by decide), c98, c99]
-  · rw [show 88 * k + 51 = 88 * k + (1 + 50) from rfl, b_res k 50 (by decide), c100, c101]
-  · rw [show 88 * k + 52 = 88 * k + (1 + 51) from rfl, b_res k 51 (by decide), c102, c103]
-  · rw [show 88 * k + 53 = 88 * k + (1 + 52) from rfl, b_res k 52 (by decide), c104, c105]
-  · rw [show 88 * k + 54 = 88 * k + (1 + 53) from rfl, b_res k 53 (by decide), c106, c107]
-  · rw [show 88 * k + 55 = 88 * k + (1 + 54) from rfl, b_res k 54 (by decide), c108, c109]
-  · rw [show 88 * k + 56 = 88 * k + (1 + 55) from rfl, b_res k 55 (by decide), c110, c111]
-
-theorem a_closed7 (k : ℕ) :
-    a (88 * k + 57) = 364 * k + 236 ∧
-    a (88 * k + 58) = 364 * k + 240 ∧
-    a (88 * k + 59) = 364 * k + 244 ∧
-    a (88 * k + 60) = 364 * k + 248 ∧
-    a (88 * k + 61) = 364 * k + 252 ∧
-    a (88 * k + 62) = 364 * k + 257 ∧
-    a (88 * k + 63) = 364 * k + 260 ∧
-    a (88 * k + 64) = 364 * k + 265 := by
-  obtain ⟨c112, c113, c114, c115, c116, c117, c118, c119, c120, c121, c122, c123, c124, c125, c126, c127⟩ := closedK7.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 88 * k + 57 = 88 * k + (1 + 56) from rfl, b_res k 56 (by decide), c112, c113]
-  · rw [show 88 * k + 58 = 88 * k + (1 + 57) from rfl, b_res k 57 (by decide), c114, c115]
-  · rw [show 88 * k + 59 = 88 * k + (1 + 58) from rfl, b_res k 58 (by decide), c116, c117]
-  · rw [show 88 * k + 60 = 88 * k + (1 + 59) from rfl, b_res k 59 (by decide), c118, c119]
-  · rw [show 88 * k + 61 = 88 * k + (1 + 60) from rfl, b_res k 60 (by decide), c120, c121]
-  · rw [show 88 * k + 62 = 88 * k + (1 + 61) from rfl, b_res k 61 (by decide), c122, c123]
-  · rw [show 88 * k + 63 = 88 * k + (1 + 62) from rfl, b_res k 62 (by decide), c124, c125]
-  · rw [show 88 * k + 64 = 88 * k + (1 + 63) from rfl, b_res k 63 (by decide), c126, c127]
-
-theorem a_closed8 (k : ℕ) :
-    a (88 * k + 65) = 364 * k + 270 ∧
-    a (88 * k + 66) = 364 * k + 273 ∧
-    a (88 * k + 67) = 364 * k + 277 ∧
-    a (88 * k + 68) = 364 * k + 281 ∧
-    a (88 * k + 69) = 364 * k + 285 ∧
-    a (88 * k + 70) = 364 * k + 289 ∧
-    a (88 * k + 71) = 364 * k + 293 ∧
-    a (88 * k + 72) = 364 * k + 298 := by
-  obtain ⟨c128, c129, c130, c131, c132, c133, c134, c135, c136, c137, c138, c139, c140, c141, c142, c143⟩ := closedK8.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 88 * k + 65 = 88 * k + (1 + 64) from rfl, b_res k 64 (by decide), c128, c129]
-  · rw [show 88 * k + 66 = 88 * k + (1 + 65) from rfl, b_res k 65 (by decide), c130, c131]
-  · rw [show 88 * k + 67 = 88 * k + (1 + 66) from rfl, b_res k 66 (by decide), c132, c133]
-  · rw [show 88 * k + 68 = 88 * k + (1 + 67) from rfl, b_res k 67 (by decide), c134, c135]
-  · rw [show 88 * k + 69 = 88 * k + (1 + 68) from rfl, b_res k 68 (by decide), c136, c137]
-  · rw [show 88 * k + 70 = 88 * k + (1 + 69) from rfl, b_res k 69 (by decide), c138, c139]
-  · rw [show 88 * k + 71 = 88 * k + (1 + 70) from rfl, b_res k 70 (by decide), c140, c141]
-  · rw [show 88 * k + 72 = 88 * k + (1 + 71) from rfl, b_res k 71 (by decide), c142, c143]
-
-theorem a_closed9 (k : ℕ) :
-    a (88 * k + 73) = 364 * k + 303 ∧
-    a (88 * k + 74) = 364 * k + 306 ∧
-    a (88 * k + 75) = 364 * k + 311 ∧
-    a (88 * k + 76) = 364 * k + 315 ∧
-    a (88 * k + 77) = 364 * k + 318 ∧
-    a (88 * k + 78) = 364 * k + 322 ∧
-    a (88 * k + 79) = 364 * k + 326 ∧
-    a (88 * k + 80) = 364 * k + 331 := by
-  obtain ⟨c144, c145, c146, c147, c148, c149, c150, c151, c152, c153, c154, c155, c156, c157, c158, c159⟩ := closedK9.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 88 * k + 73 = 88 * k + (1 + 72) from rfl, b_res k 72 (by decide), c144, c145]
-  · rw [show 88 * k + 74 = 88 * k + (1 + 73) from rfl, b_res k 73 (by decide), c146, c147]
-  · rw [show 88 * k + 75 = 88 * k + (1 + 74) from rfl, b_res k 74 (by decide), c148, c149]
-  · rw [show 88 * k + 76 = 88 * k + (1 + 75) from rfl, b_res k 75 (by decide), c150, c151]
-  · rw [show 88 * k + 77 = 88 * k + (1 + 76) from rfl, b_res k 76 (by decide), c152, c153]
-  · rw [show 88 * k + 78 = 88 * k + (1 + 77) from rfl, b_res k 77 (by decide), c154, c155]
-  · rw [show 88 * k + 79 = 88 * k + (1 + 78) from rfl, b_res k 78 (by decide), c156, c157]
-  · rw [show 88 * k + 80 = 88 * k + (1 + 79) from rfl, b_res k 79 (by decide), c158, c159]
-
-theorem a_closed10 (k : ℕ) :
-    a (88 * k + 81) = 364 * k + 335 ∧
-    a (88 * k + 82) = 364 * k + 339 ∧
-    a (88 * k + 83) = 364 * k + 344 ∧
-    a (88 * k + 84) = 364 * k + 348 ∧
-    a (88 * k + 85) = 364 * k + 351 ∧
-    a (88 * k + 86) = 364 * k + 356 ∧
-    a (88 * k + 87) = 364 * k + 360 ∧
-    a (88 * k + 88) = 364 * k + 364 := by
-  obtain ⟨c160, c161, c162, c163, c164, c165, c166, c167, c168, c169, c170, c171, c172, c173, c174, c175⟩ := closedK10.down
-  simp only [a_eq_b]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 88 * k + 81 = 88 * k + (1 + 80) from rfl, b_res k 80 (by decide), c160, c161]
-  · rw [show 88 * k + 82 = 88 * k + (1 + 81) from rfl, b_res k 81 (by decide), c162, c163]
-  · rw [show 88 * k + 83 = 88 * k + (1 + 82) from rfl, b_res k 82 (by decide), c164, c165]
-  · rw [show 88 * k + 84 = 88 * k + (1 + 83) from rfl, b_res k 83 (by decide), c166, c167]
-  · rw [show 88 * k + 85 = 88 * k + (1 + 84) from rfl, b_res k 84 (by decide), c168, c169]
-  · rw [show 88 * k + 86 = 88 * k + (1 + 85) from rfl, b_res k 85 (by decide), c170, c171]
-  · rw [show 88 * k + 87 = 88 * k + (1 + 86) from rfl, b_res k 86 (by decide), c172, c173]
-  · rw [show 88 * k + 88 = 88 * k + (1 + 87) from rfl, b_res k 87 (by decide), c174, c175]
-
-/-- The closed form per residue of n mod 88, for n ≥ 1. -/
-theorem a_closed (k : ℕ) :
-    a (88 * k + 1) = 364 * k + 4 ∧
-    a (88 * k + 2) = 364 * k + 8 ∧
-    a (88 * k + 3) = 364 * k + 13 ∧
-    a (88 * k + 4) = 364 * k + 16 ∧
-    a (88 * k + 5) = 364 * k + 20 ∧
-    a (88 * k + 6) = 364 * k + 25 ∧
-    a (88 * k + 7) = 364 * k + 29 ∧
-    a (88 * k + 8) = 364 * k + 33 ∧
-    a (88 * k + 9) = 364 * k + 38 ∧
-    a (88 * k + 10) = 364 * k + 42 ∧
-    a (88 * k + 11) = 364 * k + 46 ∧
-    a (88 * k + 12) = 364 * k + 49 ∧
-    a (88 * k + 13) = 364 * k + 53 ∧
-    a (88 * k + 14) = 364 * k + 58 ∧
-    a (88 * k + 15) = 364 * k + 61 ∧
-    a (88 * k + 16) = 364 * k + 66 ∧
-    a (88 * k + 17) = 364 * k + 71 ∧
-    a (88 * k + 18) = 364 * k + 75 ∧
-    a (88 * k + 19) = 364 * k + 79 ∧
-    a (88 * k + 20) = 364 * k + 83 ∧
-    a (88 * k + 21) = 364 * k + 87 ∧
-    a (88 * k + 22) = 364 * k + 91 ∧
-    a (88 * k + 23) = 364 * k + 94 ∧
-    a (88 * k + 24) = 364 * k + 99 ∧
-    a (88 * k + 25) = 364 * k + 104 ∧
-    a (88 * k + 26) = 364 * k + 107 ∧
-    a (88 * k + 27) = 364 * k + 112 ∧
-    a (88 * k + 28) = 364 * k + 116 ∧
-    a (88 * k + 29) = 364 * k + 120 ∧
-    a (88 * k + 30) = 364 * k + 124 ∧
-    a (88 * k + 31) = 364 * k + 128 ∧
-    a (88 * k + 32) = 364 * k + 133 ∧
-    a (88 * k + 33) = 364 * k + 137 ∧
-    a (88 * k + 34) = 364 * k + 140 ∧
-    a (88 * k + 35) = 364 * k + 145 ∧
-    a (88 * k + 36) = 364 * k + 149 ∧
-    a (88 * k + 37) = 364 * k + 152 ∧
-    a (88 * k + 38) = 364 * k + 157 ∧
-    a (88 * k + 39) = 364 * k + 161 ∧
-    a (88 * k + 40) = 364 * k + 166 ∧
-    a (88 * k + 41) = 364 * k + 170 ∧
-    a (88 * k + 42) = 364 * k + 174 ∧
-    a (88 * k + 43) = 364 * k + 179 ∧
-    a (88 * k + 44) = 364 * k + 182 ∧
-    a (88 * k + 45) = 364 * k + 185 ∧
-    a (88 * k + 46) = 364 * k + 190 ∧
-    a (88 * k + 47) = 364 * k + 194 ∧
-    a (88 * k + 48) = 364 * k + 198 ∧
-    a (88 * k + 49) = 364 * k + 203 ∧
-    a (88 * k + 50) = 364 * k + 207 ∧
-    a (88 * k + 51) = 364 * k + 212 ∧
-    a (88 * k + 52) = 364 * k + 215 ∧
-    a (88 * k + 53) = 364 * k + 219 ∧
-    a (88 * k + 54) = 364 * k + 224 ∧
-    a (88 * k + 55) = 364 * k + 227 ∧
-    a (88 * k + 56) = 364 * k + 231 ∧
-    a (88 * k + 57) = 364 * k + 236 ∧
-    a (88 * k + 58) = 364 * k + 240 ∧
-    a (88 * k + 59) = 364 * k + 244 ∧
-    a (88 * k + 60) = 364 * k + 248 ∧
-    a (88 * k + 61) = 364 * k + 252 ∧
-    a (88 * k + 62) = 364 * k + 257 ∧
-    a (88 * k + 63) = 364 * k + 260 ∧
-    a (88 * k + 64) = 364 * k + 265 ∧
-    a (88 * k + 65) = 364 * k + 270 ∧
-    a (88 * k + 66) = 364 * k + 273 ∧
-    a (88 * k + 67) = 364 * k + 277 ∧
-    a (88 * k + 68) = 364 * k + 281 ∧
-    a (88 * k + 69) = 364 * k + 285 ∧
-    a (88 * k + 70) = 364 * k + 289 ∧
-    a (88 * k + 71) = 364 * k + 293 ∧
-    a (88 * k + 72) = 364 * k + 298 ∧
-    a (88 * k + 73) = 364 * k + 303 ∧
-    a (88 * k + 74) = 364 * k + 306 ∧
-    a (88 * k + 75) = 364 * k + 311 ∧
-    a (88 * k + 76) = 364 * k + 315 ∧
-    a (88 * k + 77) = 364 * k + 318 ∧
-    a (88 * k + 78) = 364 * k + 322 ∧
-    a (88 * k + 79) = 364 * k + 326 ∧
-    a (88 * k + 80) = 364 * k + 331 ∧
-    a (88 * k + 81) = 364 * k + 335 ∧
-    a (88 * k + 82) = 364 * k + 339 ∧
-    a (88 * k + 83) = 364 * k + 344 ∧
-    a (88 * k + 84) = 364 * k + 348 ∧
-    a (88 * k + 85) = 364 * k + 351 ∧
-    a (88 * k + 86) = 364 * k + 356 ∧
-    a (88 * k + 87) = 364 * k + 360 ∧
-    a (88 * k + 88) = 364 * k + 364 := by
-  obtain ⟨x0, x1, x2, x3, x4, x5, x6, x7⟩ := a_closed0 k
-  obtain ⟨x8, x9, x10, x11, x12, x13, x14, x15⟩ := a_closed1 k
-  obtain ⟨x16, x17, x18, x19, x20, x21, x22, x23⟩ := a_closed2 k
-  obtain ⟨x24, x25, x26, x27, x28, x29, x30, x31⟩ := a_closed3 k
-  obtain ⟨x32, x33, x34, x35, x36, x37, x38, x39⟩ := a_closed4 k
-  obtain ⟨x40, x41, x42, x43, x44, x45, x46, x47⟩ := a_closed5 k
-  obtain ⟨x48, x49, x50, x51, x52, x53, x54, x55⟩ := a_closed6 k
-  obtain ⟨x56, x57, x58, x59, x60, x61, x62, x63⟩ := a_closed7 k
-  obtain ⟨x64, x65, x66, x67, x68, x69, x70, x71⟩ := a_closed8 k
-  obtain ⟨x72, x73, x74, x75, x76, x77, x78, x79⟩ := a_closed9 k
-  obtain ⟨x80, x81, x82, x83, x84, x85, x86, x87⟩ := a_closed10 k
-  exact ⟨x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16, x17, x18, x19, x20, x21, x22, x23, x24, x25, x26, x27, x28, x29, x30, x31, x32, x33, x34, x35, x36, x37, x38, x39, x40, x41, x42, x43, x44, x45, x46, x47, x48, x49, x50, x51, x52, x53, x54, x55, x56, x57, x58, x59, x60, x61, x62, x63, x64, x65, x66, x67, x68, x69, x70, x71, x72, x73, x74, x75, x76, x77, x78, x79, x80, x81, x82, x83, x84, x85, x86, x87⟩
-
-def controlsK : PLift ((List.range 50).map b = [1, 4, 8, 13, 16, 20, 25, 29, 33, 38, 42, 46, 49, 53, 58, 61, 66, 71, 75, 79, 83, 87, 91, 94, 99, 104, 107, 112, 116, 120, 124, 128, 133, 137, 140, 145, 149, 152, 157, 161, 166, 170, 174, 179, 182, 185, 190, 194, 198, 203]) :=
-  ⟨by decide +kernel⟩
-
-/-- Controls: the entry's data a(0..49). -/
-theorem controls : (List.range 50).map a =
-    [1, 4, 8, 13, 16, 20, 25, 29, 33, 38, 42, 46, 49, 53, 58, 61, 66, 71, 75, 79, 83, 87, 91, 94, 99, 104, 107, 112, 116, 120, 124, 128, 133, 137, 140, 145, 149, 152, 157, 161, 166, 170, 174, 179, 182, 185, 190, 194, 198, 203] := by
-  rw [show a = b from funext a_eq_b]
-  exact controlsK.down
 
 /-! The steps satisfy the recurrence, on one period of the residues (negative terms moved across). -/
 
@@ -2391,104 +1977,6 @@ theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) * (X ^ 16 - X ^ 15 + X ^ 12 -
 
 /-- The recurrence. -/
 theorem recur : ∀ n : ℕ, 16 < n → (a n : ℤ) = a (n - 1) - a (n - 4) + a (n - 5) + a (n - 11) - a (n - 12) + a (n - 15) - a (n - 16) := Count.recur
-
-/-- Controls: the entry's data a(0..49). -/
-theorem controls : (List.range 50).map a =
-    [1, 4, 8, 13, 16, 20, 25, 29, 33, 38, 42, 46, 49, 53, 58, 61, 66, 71, 75, 79, 83, 87, 91, 94, 99, 104, 107, 112, 116, 120, 124, 128, 133, 137, 140, 145, 149, 152, 157, 161, 166, 170, 174, 179, 182, 185, 190, 194, 198, 203] := Count.controls
-
-/-- The step a(n + 88) = a(n) + 364 for n ≥ 1. -/
-theorem a_step (n : ℕ) (hn : 1 ≤ n) : a (n + 88) = a n + 364 := Count.a_step n hn
-
-/-- The closed form per residue of n mod 88, for n ≥ 1. -/
-theorem a_closed (k : ℕ) :
-    a (88 * k + 1) = 364 * k + 4 ∧
-    a (88 * k + 2) = 364 * k + 8 ∧
-    a (88 * k + 3) = 364 * k + 13 ∧
-    a (88 * k + 4) = 364 * k + 16 ∧
-    a (88 * k + 5) = 364 * k + 20 ∧
-    a (88 * k + 6) = 364 * k + 25 ∧
-    a (88 * k + 7) = 364 * k + 29 ∧
-    a (88 * k + 8) = 364 * k + 33 ∧
-    a (88 * k + 9) = 364 * k + 38 ∧
-    a (88 * k + 10) = 364 * k + 42 ∧
-    a (88 * k + 11) = 364 * k + 46 ∧
-    a (88 * k + 12) = 364 * k + 49 ∧
-    a (88 * k + 13) = 364 * k + 53 ∧
-    a (88 * k + 14) = 364 * k + 58 ∧
-    a (88 * k + 15) = 364 * k + 61 ∧
-    a (88 * k + 16) = 364 * k + 66 ∧
-    a (88 * k + 17) = 364 * k + 71 ∧
-    a (88 * k + 18) = 364 * k + 75 ∧
-    a (88 * k + 19) = 364 * k + 79 ∧
-    a (88 * k + 20) = 364 * k + 83 ∧
-    a (88 * k + 21) = 364 * k + 87 ∧
-    a (88 * k + 22) = 364 * k + 91 ∧
-    a (88 * k + 23) = 364 * k + 94 ∧
-    a (88 * k + 24) = 364 * k + 99 ∧
-    a (88 * k + 25) = 364 * k + 104 ∧
-    a (88 * k + 26) = 364 * k + 107 ∧
-    a (88 * k + 27) = 364 * k + 112 ∧
-    a (88 * k + 28) = 364 * k + 116 ∧
-    a (88 * k + 29) = 364 * k + 120 ∧
-    a (88 * k + 30) = 364 * k + 124 ∧
-    a (88 * k + 31) = 364 * k + 128 ∧
-    a (88 * k + 32) = 364 * k + 133 ∧
-    a (88 * k + 33) = 364 * k + 137 ∧
-    a (88 * k + 34) = 364 * k + 140 ∧
-    a (88 * k + 35) = 364 * k + 145 ∧
-    a (88 * k + 36) = 364 * k + 149 ∧
-    a (88 * k + 37) = 364 * k + 152 ∧
-    a (88 * k + 38) = 364 * k + 157 ∧
-    a (88 * k + 39) = 364 * k + 161 ∧
-    a (88 * k + 40) = 364 * k + 166 ∧
-    a (88 * k + 41) = 364 * k + 170 ∧
-    a (88 * k + 42) = 364 * k + 174 ∧
-    a (88 * k + 43) = 364 * k + 179 ∧
-    a (88 * k + 44) = 364 * k + 182 ∧
-    a (88 * k + 45) = 364 * k + 185 ∧
-    a (88 * k + 46) = 364 * k + 190 ∧
-    a (88 * k + 47) = 364 * k + 194 ∧
-    a (88 * k + 48) = 364 * k + 198 ∧
-    a (88 * k + 49) = 364 * k + 203 ∧
-    a (88 * k + 50) = 364 * k + 207 ∧
-    a (88 * k + 51) = 364 * k + 212 ∧
-    a (88 * k + 52) = 364 * k + 215 ∧
-    a (88 * k + 53) = 364 * k + 219 ∧
-    a (88 * k + 54) = 364 * k + 224 ∧
-    a (88 * k + 55) = 364 * k + 227 ∧
-    a (88 * k + 56) = 364 * k + 231 ∧
-    a (88 * k + 57) = 364 * k + 236 ∧
-    a (88 * k + 58) = 364 * k + 240 ∧
-    a (88 * k + 59) = 364 * k + 244 ∧
-    a (88 * k + 60) = 364 * k + 248 ∧
-    a (88 * k + 61) = 364 * k + 252 ∧
-    a (88 * k + 62) = 364 * k + 257 ∧
-    a (88 * k + 63) = 364 * k + 260 ∧
-    a (88 * k + 64) = 364 * k + 265 ∧
-    a (88 * k + 65) = 364 * k + 270 ∧
-    a (88 * k + 66) = 364 * k + 273 ∧
-    a (88 * k + 67) = 364 * k + 277 ∧
-    a (88 * k + 68) = 364 * k + 281 ∧
-    a (88 * k + 69) = 364 * k + 285 ∧
-    a (88 * k + 70) = 364 * k + 289 ∧
-    a (88 * k + 71) = 364 * k + 293 ∧
-    a (88 * k + 72) = 364 * k + 298 ∧
-    a (88 * k + 73) = 364 * k + 303 ∧
-    a (88 * k + 74) = 364 * k + 306 ∧
-    a (88 * k + 75) = 364 * k + 311 ∧
-    a (88 * k + 76) = 364 * k + 315 ∧
-    a (88 * k + 77) = 364 * k + 318 ∧
-    a (88 * k + 78) = 364 * k + 322 ∧
-    a (88 * k + 79) = 364 * k + 326 ∧
-    a (88 * k + 80) = 364 * k + 331 ∧
-    a (88 * k + 81) = 364 * k + 335 ∧
-    a (88 * k + 82) = 364 * k + 339 ∧
-    a (88 * k + 83) = 364 * k + 344 ∧
-    a (88 * k + 84) = 364 * k + 348 ∧
-    a (88 * k + 85) = 364 * k + 351 ∧
-    a (88 * k + 86) = 364 * k + 356 ∧
-    a (88 * k + 87) = 364 * k + 360 ∧
-    a (88 * k + 88) = 364 * k + 364 := Count.a_closed k
 
 open PowerSeries in
 /-- main of the statement, word for word. -/
