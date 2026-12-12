@@ -1,6 +1,11 @@
 import OMAStatements.S_mo_497237
 import Mathlib
 
+/- Shorter-proof replacement (8499 vs 9127 normalized chars on main) of the proof by @xor2k
+(PR #141970, merged in batch 4b7f65302a), which follows Ilya Bogdanov's MathOverflow answer
+https://mathoverflow.net/a/497432. Same argument; only the repeated type ascriptions
+`(M : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n))` are bound once as `M'`. -/
+
 /-
 Proof, following the answer of Ilya Bogdanov on the page, for arbitrary weights `a + b = 1`.
 
@@ -139,6 +144,7 @@ theorem main_proof : ∀ (n : ℕ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)
   intro s hs t ht a b ha hb hab
   obtain ⟨⟨c₁, M, hM⟩, hsub₁, -⟩ := hJ s hs
   obtain ⟨⟨c₂, N, hN⟩, hsub₂, -⟩ := hJ t ht
+  let M' := (M : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n))
   have hu : a • s + b • t ∈ I := hI hs ht ha hb hab
   obtain ⟨⟨c₃, P, hP⟩, -, hmax⟩ := hJ _ hu
   obtain ⟨f, d, D, hd, hD, hDB⟩ :=
@@ -147,7 +153,7 @@ theorem main_proof : ∀ (n : ℕ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)
   have hβpos : 0 < (volume (Metric.ball (0 : EuclideanSpace ℝ (Fin n)) 1)).toReal :=
     ENNReal.toReal_pos (Metric.measure_ball_pos volume _ one_pos).ne' measure_ball_lt_top.ne
   -- determinants
-  have hdetM : LinearMap.det (M : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n)) ≠ 0 :=
+  have hdetM : LinearMap.det M' ≠ 0 :=
     (LinearEquiv.isUnit_det' M).ne_zero
   have hdetD : LinearMap.det D = ∏ i, d i :=
     det_of_diag f.toBasis D d (fun i => by rw [OrthonormalBasis.coe_toBasis]; exact hD i)
@@ -158,17 +164,17 @@ theorem main_proof : ∀ (n : ℕ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)
   have hδpos : 0 < ∏ i, d i := Finset.prod_pos (fun i _ => hd i)
   have hπpos : 0 < ∏ i, (a + b * d i) :=
     Finset.prod_pos (fun i _ => weighted_pos ha hb hab (hd i))
-  have hdetA : LinearMap.det ((M : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n)) ∘ₗ
+  have hdetA : LinearMap.det (M' ∘ₗ
       (a • LinearMap.id + b • D)) ≠ 0 := by
     rw [LinearMap.det_comp, hdetL]
     exact mul_ne_zero hdetM hπpos.ne'
   -- the new ellipsoid
   have hE' : IsEllipsoid ((fun x => (a • c₁ + b • c₂) +
-      ((M : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n)) ∘ₗ
+      (M' ∘ₗ
         (a • LinearMap.id + b • D)) x) '' Metric.ball 0 1) :=
     ⟨a • c₁ + b • c₂, LinearMap.equivOfDetNeZero _ hdetA, rfl⟩
   have hE'sub : ((fun x => (a • c₁ + b • c₂) +
-      ((M : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n)) ∘ₗ
+      (M' ∘ₗ
         (a • LinearMap.id + b • D)) x) '' Metric.ball 0 1) ⊆ slice Ω (a • s + b • t) := by
     rintro _ ⟨x, hx, rfl⟩
     have h1 : c₁ + M x ∈ slice Ω s := hsub₁ (by rw [hM]; exact ⟨x, hx, rfl⟩)
@@ -192,27 +198,27 @@ theorem main_proof : ∀ (n : ℕ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)
     exact h5
   -- volumes
   have hVs : volume (J s) = ENNReal.ofReal
-      |LinearMap.det (M : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n))| *
+      |LinearMap.det M'| *
         volume (Metric.ball (0 : EuclideanSpace ℝ (Fin n)) 1) := by
     rw [hM]
-    exact volume_affine_image c₁ (M : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n)) _
+    exact volume_affine_image c₁ M' _
   have hNimg : (N : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) '' Metric.ball 0 1 =
-      ((M : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n)) ∘ₗ D) '' Metric.ball 0 1 := by
-    have h1 : ⇑((M : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n)) ∘ₗ D) = ⇑M ∘ ⇑D := rfl
+      (M' ∘ₗ D) '' Metric.ball 0 1 := by
+    have h1 : ⇑(M' ∘ₗ D) = ⇑M ∘ ⇑D := rfl
     have h2 : (N : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) = ⇑M ∘ ⇑(N.trans M.symm) := by
       funext x; simp
     rw [h1, Set.image_comp, hDB, ← Set.image_comp, ← h2]
   have hVt : volume (J t) = ENNReal.ofReal
-      (|LinearMap.det (M : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n))| * ∏ i, d i) *
+      (|LinearMap.det M'| * ∏ i, d i) *
         volume (Metric.ball (0 : EuclideanSpace ℝ (Fin n)) 1) := by
     have h1 : J t = (fun x => c₂ +
-        ((M : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n)) ∘ₗ D) x) '' Metric.ball 0 1 := by
+        (M' ∘ₗ D) x) '' Metric.ball 0 1 := by
       rw [hN, ← Set.image_image (fun y => c₂ + y) (⇑N), hNimg, Set.image_image]
     rw [h1, volume_affine_image, LinearMap.det_comp, hdetD, abs_mul, abs_of_pos hδpos]
   have hVE : volume ((fun x => (a • c₁ + b • c₂) +
-      ((M : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n)) ∘ₗ
+      (M' ∘ₗ
         (a • LinearMap.id + b • D)) x) '' Metric.ball 0 1) = ENNReal.ofReal
-      (|LinearMap.det (M : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n))| *
+      (|LinearMap.det M'| *
         ∏ i, (a + b * d i)) * volume (Metric.ball (0 : EuclideanSpace ℝ (Fin n)) 1) := by
     rw [volume_affine_image, LinearMap.det_comp, hdetL, abs_mul, abs_of_pos hπpos]
   have hVu : volume (J (a • s + b • t)) ≠ ⊤ := by
@@ -226,9 +232,9 @@ theorem main_proof : ∀ (n : ℕ) (Ω : Set (EuclideanSpace ℝ (Fin n) × ℝ)
   rw [hVs, hVt, ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal (abs_nonneg _),
     ENNReal.toReal_ofReal (by positivity)]
   -- real arithmetic
-  have hm : 0 < |LinearMap.det (M : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n))| :=
+  have hm : 0 < |LinearMap.det M'| :=
     abs_pos.2 hdetM
-  generalize |LinearMap.det (M : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n))| = m
+  generalize |LinearMap.det M'| = m
     at hle hm ⊢
   generalize (volume (Metric.ball (0 : EuclideanSpace ℝ (Fin n)) 1)).toReal = β at hle hβpos ⊢
   have hprod := prod_ge ha hb hab d hd

@@ -1,6 +1,11 @@
 import OMAStatements.S_mo_441336
 import Mathlib
 
+/- Shorter-proof replacement (10582 vs 11283 normalized chars on main) of the proof by @oneski
+(PR #219355). Same argument; compressions: the two `norm_toLp_prod_zero_right` twins merged into one
+RCLike-generic lemma (explicit scalars at the two rewrite sites), and the manual smul-regrouping
+`show` block in `exists_orthogonal_ellipse_axes` replaced by `rw [← h1, ← h2]; simp; abel`. -/
+
 open OMA.S_mo_441336
 
 private lemma norm_unitDir (θ : ℝ) : ‖unitDir θ‖ = 1 := by
@@ -22,18 +27,9 @@ private lemma hasDerivAt_toLp_prod {E F : Type*}
   simpa [Function.comp_def, WithLp.prodContinuousLinearEquiv_symm_apply] using
     hL.comp_hasDerivAt t (hg.prodMk hh)
 
-private lemma norm_toLp_prod_zero_right {E F : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [NormedAddCommGroup F] [InnerProductSpace ℝ F] (x : E) :
-    ‖(WithLp.toLp 2 (x, (0 : F)) : WithLp 2 (E × F))‖ = ‖x‖ := by
-  have hsq : ‖(WithLp.toLp 2 (x, (0 : F)) : WithLp 2 (E × F))‖ ^ 2 = ‖x‖ ^ 2 := by
-    rw [WithLp.prod_norm_sq_eq_of_L2]
-    simp
-  nlinarith [norm_nonneg (WithLp.toLp 2 (x, (0 : F)) : WithLp 2 (E × F)), norm_nonneg x]
-
-private lemma norm_toLp_prod_zero_right_complex {E F : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    [NormedAddCommGroup F] [InnerProductSpace ℂ F] (x : E) :
+private lemma norm_toLp_prod_zero_right {𝕜 E F : Type*} [RCLike 𝕜]
+    [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
+    [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] (x : E) :
     ‖(WithLp.toLp 2 (x, (0 : F)) : WithLp 2 (E × F))‖ = ‖x‖ := by
   have hsq : ‖(WithLp.toLp 2 (x, (0 : F)) : WithLp 2 (E × F))‖ ^ 2 = ‖x‖ ^ 2 := by
     rw [WithLp.prod_norm_sq_eq_of_L2]
@@ -150,17 +146,9 @@ private lemma exists_orthogonal_ellipse_axes {d : ℕ}
       rw [harg] at this
       linarith
     dsimp [u, w]
-    rw [smul_add, smul_add, smul_smul, smul_smul, smul_smul, smul_smul]
-    rw [show (Real.cos (2 * (θ - θ₀)) * Real.cos (2 * θ₀)) • u₀ +
-          (Real.cos (2 * (θ - θ₀)) * Real.sin (2 * θ₀)) • w₀ +
-          ((Real.sin (2 * (θ - θ₀)) * -Real.sin (2 * θ₀)) • u₀ +
-          (Real.sin (2 * (θ - θ₀)) * Real.cos (2 * θ₀)) • w₀) =
-        (Real.cos (2 * (θ - θ₀)) * Real.cos (2 * θ₀) +
-          Real.sin (2 * (θ - θ₀)) * -Real.sin (2 * θ₀)) • u₀ +
-        (Real.cos (2 * (θ - θ₀)) * Real.sin (2 * θ₀) +
-          Real.sin (2 * (θ - θ₀)) * Real.cos (2 * θ₀)) • w₀ by
-      rw [add_smul, add_smul]; abel]
-    rw [h1, h2]
+    rw [← h1, ← h2]
+    simp only [smul_add, smul_smul, add_smul]
+    abel
 
 private lemma holoNormalSection_derivs {d : ℕ}
     {f : ℂ → EuclideanSpace ℂ (Fin d)}
@@ -253,14 +241,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_441336.main := by
       unfold curveCurvature
       dsimp only
       rw [hd1, hd2]
-      have hnv : ‖(WithLp.toLp 2 (unitDir θ, (0 : EuclideanSpace ℝ (Fin d))) :
-          WithLp 2 (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin d)))‖ = 1 := by
-        rw [norm_toLp_prod_zero_right, norm_unitDir]
+      have hnv : ‖(WithLp.toLp 2 (unitDir θ, (0 : EuclideanSpace ℝ (Fin d))): WithLp 2 (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin d)))‖ = 1 := by
+        rw [norm_toLp_prod_zero_right (𝕜 := ℝ), norm_unitDir]
       have hinner : inner ℝ
-          (WithLp.toLp 2 ((0 : EuclideanSpace ℝ (Fin 2)), B (unitDir θ) (unitDir θ)) :
-            WithLp 2 (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin d)))
-          (WithLp.toLp 2 (unitDir θ, (0 : EuclideanSpace ℝ (Fin d))) :
-            WithLp 2 (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin d))) = 0 := by
+          (WithLp.toLp 2 ((0 : EuclideanSpace ℝ (Fin 2)), B (unitDir θ) (unitDir θ)): WithLp 2 (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin d)))
+          (WithLp.toLp 2 (unitDir θ, (0 : EuclideanSpace ℝ (Fin d))): WithLp 2 (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin d))) = 0 := by
         rw [WithLp.prod_inner_apply]
         simp
       rw [hinner, hnv]
@@ -297,14 +282,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_441336.main := by
     dsimp only
     rw [hd1, hd2]
     have hnw : ‖w‖ = 1 := Complex.norm_exp_ofReal_mul_I θ
-    have hnv : ‖(WithLp.toLp 2 (w, (0 : EuclideanSpace ℂ (Fin d))) :
-        WithLp 2 (ℂ × EuclideanSpace ℂ (Fin d)))‖ = 1 := by
-      rw [norm_toLp_prod_zero_right_complex, hnw]
+    have hnv : ‖(WithLp.toLp 2 (w, (0 : EuclideanSpace ℂ (Fin d))): WithLp 2 (ℂ × EuclideanSpace ℂ (Fin d)))‖ = 1 := by
+      rw [norm_toLp_prod_zero_right (𝕜 := ℂ), hnw]
     have hinner : inner ℂ
-        (WithLp.toLp 2 ((0 : ℂ), (w * w) • iteratedDeriv 2 f 0) :
-          WithLp 2 (ℂ × EuclideanSpace ℂ (Fin d)))
-        (WithLp.toLp 2 (w, (0 : EuclideanSpace ℂ (Fin d))) :
-          WithLp 2 (ℂ × EuclideanSpace ℂ (Fin d))) = 0 := by
+        (WithLp.toLp 2 ((0 : ℂ), (w * w) • iteratedDeriv 2 f 0): WithLp 2 (ℂ × EuclideanSpace ℂ (Fin d)))
+        (WithLp.toLp 2 (w, (0 : EuclideanSpace ℂ (Fin d))): WithLp 2 (ℂ × EuclideanSpace ℂ (Fin d))) = 0 := by
       rw [WithLp.prod_inner_apply]
       simp
     rw [hinner, hnv]
