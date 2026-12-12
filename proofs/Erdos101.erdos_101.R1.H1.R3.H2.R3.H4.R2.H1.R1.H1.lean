@@ -1,5 +1,5 @@
 import OMAReductions.R_Erdos101_erdos_101_R1_H1_R3_H2_R3_H4_R2_H1_R1
-import Mathlib
+open Finset
 namespace OMAProof75463H1
 open EuclideanGeometry
 open scoped Classical
@@ -26,26 +26,26 @@ theorem main : OMA.R_Erdos101_erdos_101_R1_H1_R3_H2_R3_H4_R2_H1_R1.H1 := by
   have hdisj : (A : Set (AffineSubspace ℝ ℝ²)).PairwiseDisjoint
       (fun L => (S.filter (fun x => x ∈ L)).erase p) := by
     intro L hL M hM hne
-    refine Finset.disjoint_left.mpr ?_
+    refine disjoint_left.mpr ?_
     intro x h1 h2
-    obtain ⟨hxp, hx1⟩ := Finset.mem_erase.mp h1
-    obtain ⟨-, hx2⟩ := Finset.mem_erase.mp h2
+    obtain ⟨hxp, hx1⟩ := mem_erase.mp h1
+    obtain ⟨-, hx2⟩ := mem_erase.mp h2
     have hL4 := (hA L hL).2
     have hM4 := (hA M hM).2
     apply hne
-    rw [← line_eq_of_two hL4 (hA L hL).1 (Finset.mem_filter.mp hx1).2 (Ne.symm hxp),
-      ← line_eq_of_two hM4 (hA M hM).1 (Finset.mem_filter.mp hx2).2 (Ne.symm hxp)]
+    rw [← line_eq_of_two hL4 (hA L hL).1 (mem_filter.mp hx1).2 (Ne.symm hxp),
+      ← line_eq_of_two hM4 (hA M hM).1 (mem_filter.mp hx2).2 (Ne.symm hxp)]
   have hcard : ∀ L ∈ A, ((S.filter (fun x => x ∈ L)).erase p).card = 3 := by
     intro L hL
-    rw [Finset.card_erase_of_mem (Finset.mem_filter.mpr ⟨hp, (hA L hL).1⟩), l4_four (hA L hL).2]
+    rw [card_erase_of_mem (mem_filter.mpr ⟨hp, (hA L hL).1⟩), l4_four (hA L hL).2]
   have hsub : A.biUnion (fun L => (S.filter (fun x => x ∈ L)).erase p) ⊆ S.erase p := by
     intro x hx
-    obtain ⟨L, -, hxL⟩ := Finset.mem_biUnion.mp hx
-    obtain ⟨hxp, hx1⟩ := Finset.mem_erase.mp hxL
-    exact Finset.mem_erase.mpr ⟨hxp, (Finset.mem_filter.mp hx1).1⟩
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_biUnion hdisj, Finset.sum_congr rfl hcard, Finset.sum_const, smul_eq_mul,
-    Finset.card_erase_of_mem hp] at h1
+    obtain ⟨L, -, hxL⟩ := mem_biUnion.mp hx
+    obtain ⟨hxp, hx1⟩ := mem_erase.mp hxL
+    exact mem_erase.mpr ⟨hxp, (mem_filter.mp hx1).1⟩
+  have h1 := card_le_card hsub
+  rw [card_biUnion hdisj, sum_congr rfl hcard, sum_const, smul_eq_mul,
+    card_erase_of_mem hp] at h1
   rw [mul_comm]
   exact h1
 end OMAProof75463H1
