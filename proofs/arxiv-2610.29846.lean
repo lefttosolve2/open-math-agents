@@ -56,7 +56,7 @@ def q7 : Fin 8 → Fin 8 := ![0, 2, 3, 6, 1, 4, 5, 7]
 /-- The prescribed pattern 13572468, with values shifted down by one. -/
 def q8 : Fin 8 → Fin 8 := ![0, 2, 4, 6, 1, 3, 5, 7]
 
-private def q9 : Finset (Fin 12 → Fin 12) :=
+def q9 : Finset (Fin 12 → Fin 12) :=
   {![0, 2, 3, 7, 1, 5, 6, 10, 4, 8, 9, 11],
    ![0, 2, 3, 8, 1, 5, 6, 10, 4, 7, 9, 11],
    ![0, 2, 3, 9, 1, 5, 6, 10, 4, 7, 8, 11],
@@ -67,7 +67,7 @@ private def q9 : Finset (Fin 12 → Fin 12) :=
    ![0, 3, 4, 8, 1, 5, 6, 10, 2, 7, 9, 11],
    ![0, 3, 4, 9, 1, 5, 6, 10, 2, 7, 8, 11]}
 
-private lemma q10 (w : Fin 12 → Fin 12)
+lemma q10 (w : Fin 12 → Fin 12)
     (hi : Function.Injective w)
     (h0 : w 0 < w 4)
     (h1 : w 4 < w 1)
@@ -78,80 +78,28 @@ private lemma q10 (w : Fin 12 → Fin 12)
     (h6 : w 3 < w 7)
     (h7 : w 4 < w 8)
     (h8 : w 8 < w 5)
-    (h9 : w 5 < w 6)
     (h10 : w 6 < w 9)
     (h11 : w 9 < w 10)
     (h12 : w 10 < w 7)
     (h13 : w 7 < w 11)
     : w ∈ q9 := by
-  have ne1_8 : (w 1).val ≠ (w 8).val := by
-    intro he; exact absurd (hi (Fin.ext he)) (by decide)
-  have ne2_8 : (w 2).val ≠ (w 8).val := by
-    intro he; exact absurd (hi (Fin.ext he)) (by decide)
-  have ne3_9 : (w 3).val ≠ (w 9).val := by
-    intro he; exact absurd (hi (Fin.ext he)) (by decide)
-  have ne3_10 : (w 3).val ≠ (w 10).val := by
-    intro he; exact absurd (hi (Fin.ext he)) (by decide)
+  have hi2 : ∀ i j : Fin 12, i ≠ j → (w i).val ≠ (w j).val :=
+    fun i j hij he => hij (hi (Fin.ext he))
+  have n18 := hi2 1 8 (by decide)
+  have n28 := hi2 2 8 (by decide)
+  have n39 := hi2 3 9 (by decide)
+  have n310 := hi2 3 10 (by decide)
   have fixed : (w 0).val = 0 ∧ (w 4).val = 1 ∧ (w 5).val = 5 ∧ (w 6).val = 6 ∧ (w 7).val = 10 ∧ (w 11).val = 11 := by omega
   have a : ((w 1).val = 2 ∧ (w 2).val = 3 ∧ (w 8).val = 4) ∨ ((w 1).val = 2 ∧ (w 2).val = 4 ∧ (w 8).val = 3) ∨ ((w 1).val = 3 ∧ (w 2).val = 4 ∧ (w 8).val = 2) := by omega
   have b : ((w 3).val = 7 ∧ (w 9).val = 8 ∧ (w 10).val = 9) ∨ ((w 3).val = 8 ∧ (w 9).val = 7 ∧ (w 10).val = 9) ∨ ((w 3).val = 9 ∧ (w 9).val = 7 ∧ (w 10).val = 8) := by omega
-  rcases a with a | a | a <;> rcases b with b | b | b
-  · have hw : w = ![0, 2, 3, 7, 1, 5, 6, 10, 4, 8, 9, 11] := by
-      funext i
-      apply Fin.ext
-      fin_cases i <;> dsimp <;> omega
-    rw [hw]
-    decide +kernel
-  · have hw : w = ![0, 2, 3, 8, 1, 5, 6, 10, 4, 7, 9, 11] := by
-      funext i
-      apply Fin.ext
-      fin_cases i <;> dsimp <;> omega
-    rw [hw]
-    decide +kernel
-  · have hw : w = ![0, 2, 3, 9, 1, 5, 6, 10, 4, 7, 8, 11] := by
-      funext i
-      apply Fin.ext
-      fin_cases i <;> dsimp <;> omega
-    rw [hw]
-    decide +kernel
-  · have hw : w = ![0, 2, 4, 7, 1, 5, 6, 10, 3, 8, 9, 11] := by
-      funext i
-      apply Fin.ext
-      fin_cases i <;> dsimp <;> omega
-    rw [hw]
-    decide +kernel
-  · have hw : w = ![0, 2, 4, 8, 1, 5, 6, 10, 3, 7, 9, 11] := by
-      funext i
-      apply Fin.ext
-      fin_cases i <;> dsimp <;> omega
-    rw [hw]
-    decide +kernel
-  · have hw : w = ![0, 2, 4, 9, 1, 5, 6, 10, 3, 7, 8, 11] := by
-      funext i
-      apply Fin.ext
-      fin_cases i <;> dsimp <;> omega
-    rw [hw]
-    decide +kernel
-  · have hw : w = ![0, 3, 4, 7, 1, 5, 6, 10, 2, 8, 9, 11] := by
-      funext i
-      apply Fin.ext
-      fin_cases i <;> dsimp <;> omega
-    rw [hw]
-    decide +kernel
-  · have hw : w = ![0, 3, 4, 8, 1, 5, 6, 10, 2, 7, 9, 11] := by
-      funext i
-      apply Fin.ext
-      fin_cases i <;> dsimp <;> omega
-    rw [hw]
-    decide +kernel
-  · have hw : w = ![0, 3, 4, 9, 1, 5, 6, 10, 2, 7, 8, 11] := by
-      funext i
-      apply Fin.ext
-      fin_cases i <;> dsimp <;> omega
-    rw [hw]
-    decide +kernel
+  have hw : w = ![w 0, w 1, w 2, w 3, w 4, w 5, w 6, w 7, w 8, w 9, w 10, w 11] := by
+    funext i
+    fin_cases i <;> rfl
+  rcases a with a | a | a <;> rcases b with b | b | b <;> rw [hw] <;>
+    simp only [q9, Finset.mem_insert, Finset.mem_singleton, Matrix.vecCons_inj, Fin.ext_iff] <;>
+    clear hw hi2 <;> simp_all
 
-private def q11 : Finset (Fin 12 → Fin 12) :=
+def q11 : Finset (Fin 12 → Fin 12) :=
   {![0, 2, 5, 8, 1, 4, 7, 10, 3, 6, 9, 11],
    ![0, 2, 5, 9, 1, 4, 7, 10, 3, 6, 8, 11],
    ![0, 2, 6, 8, 1, 4, 7, 10, 3, 5, 9, 11],
@@ -161,7 +109,7 @@ private def q11 : Finset (Fin 12 → Fin 12) :=
    ![0, 3, 6, 8, 1, 4, 7, 10, 2, 5, 9, 11],
    ![0, 3, 6, 9, 1, 4, 7, 10, 2, 5, 8, 11]}
 
-private lemma q12 (w : Fin 12 → Fin 12)
+lemma q12 (w : Fin 12 → Fin 12)
     (hi : Function.Injective w)
     (h0 : w 0 < w 4)
     (h1 : w 4 < w 1)
@@ -178,65 +126,21 @@ private lemma q12 (w : Fin 12 → Fin 12)
     (h12 : w 10 < w 7)
     (h13 : w 7 < w 11)
     : w ∈ q11 := by
-  have ne1_8 : (w 1).val ≠ (w 8).val := by
-    intro he; exact absurd (hi (Fin.ext he)) (by decide)
-  have ne2_9 : (w 2).val ≠ (w 9).val := by
-    intro he; exact absurd (hi (Fin.ext he)) (by decide)
-  have ne3_10 : (w 3).val ≠ (w 10).val := by
-    intro he; exact absurd (hi (Fin.ext he)) (by decide)
+  have hi2 : ∀ i j : Fin 12, i ≠ j → (w i).val ≠ (w j).val :=
+    fun i j hij he => hij (hi (Fin.ext he))
+  have n18 := hi2 1 8 (by decide)
+  have n29 := hi2 2 9 (by decide)
+  have n310 := hi2 3 10 (by decide)
   have fixed : (w 0).val = 0 ∧ (w 4).val = 1 ∧ (w 5).val = 4 ∧ (w 6).val = 7 ∧ (w 7).val = 10 ∧ (w 11).val = 11 := by omega
   have a : ((w 1).val = 2 ∧ (w 8).val = 3) ∨ ((w 1).val = 3 ∧ (w 8).val = 2) := by omega
   have b : ((w 2).val = 5 ∧ (w 9).val = 6) ∨ ((w 2).val = 6 ∧ (w 9).val = 5) := by omega
   have c : ((w 3).val = 8 ∧ (w 10).val = 9) ∨ ((w 3).val = 9 ∧ (w 10).val = 8) := by omega
-  rcases a with a | a <;> rcases b with b | b <;> rcases c with c | c
-  · have hw : w = ![0, 2, 5, 8, 1, 4, 7, 10, 3, 6, 9, 11] := by
-      funext i
-      apply Fin.ext
-      fin_cases i <;> dsimp <;> omega
-    rw [hw]
-    decide +kernel
-  · have hw : w = ![0, 2, 5, 9, 1, 4, 7, 10, 3, 6, 8, 11] := by
-      funext i
-      apply Fin.ext
-      fin_cases i <;> dsimp <;> omega
-    rw [hw]
-    decide +kernel
-  · have hw : w = ![0, 2, 6, 8, 1, 4, 7, 10, 3, 5, 9, 11] := by
-      funext i
-      apply Fin.ext
-      fin_cases i <;> dsimp <;> omega
-    rw [hw]
-    decide +kernel
-  · have hw : w = ![0, 2, 6, 9, 1, 4, 7, 10, 3, 5, 8, 11] := by
-      funext i
-      apply Fin.ext
-      fin_cases i <;> dsimp <;> omega
-    rw [hw]
-    decide +kernel
-  · have hw : w = ![0, 3, 5, 8, 1, 4, 7, 10, 2, 6, 9, 11] := by
-      funext i
-      apply Fin.ext
-      fin_cases i <;> dsimp <;> omega
-    rw [hw]
-    decide +kernel
-  · have hw : w = ![0, 3, 5, 9, 1, 4, 7, 10, 2, 6, 8, 11] := by
-      funext i
-      apply Fin.ext
-      fin_cases i <;> dsimp <;> omega
-    rw [hw]
-    decide +kernel
-  · have hw : w = ![0, 3, 6, 8, 1, 4, 7, 10, 2, 5, 9, 11] := by
-      funext i
-      apply Fin.ext
-      fin_cases i <;> dsimp <;> omega
-    rw [hw]
-    decide +kernel
-  · have hw : w = ![0, 3, 6, 9, 1, 4, 7, 10, 2, 5, 8, 11] := by
-      funext i
-      apply Fin.ext
-      fin_cases i <;> dsimp <;> omega
-    rw [hw]
-    decide +kernel
+  have hw : w = ![w 0, w 1, w 2, w 3, w 4, w 5, w 6, w 7, w 8, w 9, w 10, w 11] := by
+    funext i
+    fin_cases i <;> rfl
+  rcases a with a | a <;> rcases b with b | b <;> rcases c with c | c <;> rw [hw] <;>
+    simp only [q11, Finset.mem_insert, Finset.mem_singleton, Matrix.vecCons_inj, Fin.ext_iff] <;>
+    clear hw hi2 <;> simp_all
 
 /-- Rank assignments and actual source permutations correspond in both directions. -/
 noncomputable def q13 {K : ℕ} (p : Fin K → Fin K) (m j : ℕ) :
@@ -256,42 +160,14 @@ theorem q14 {K : ℕ} (m j : ℕ) (p : Fin K → Fin K) :
         Function.Injective w ∧ q3 p m j w} :=
   Nat.card_congr (q13 p m j)
 
-private lemma q15 (w : Fin 12 → Fin 12) :
+lemma q15 (w : Fin 12 → Fin 12) :
     w ∈ q9 ↔ Function.Injective w ∧ q3 q7 4 2 w := by
   constructor
   · intro hw
     simp only [q9, Finset.mem_insert, Finset.mem_singleton] at hw
     rcases hw with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> unfold q3 Function.Injective <;> decide +kernel
   · rintro ⟨hi, h⟩
-    have h0 := (h 0 0 4).2 (by decide)
-    change w 0 < w 4 at h0
-    have h1 := (h 0 4 1).2 (by decide)
-    change w 4 < w 1 at h1
-    have h2 := (h 0 1 2).2 (by decide)
-    change w 1 < w 2 at h2
-    have h3 := (h 0 2 5).2 (by decide)
-    change w 2 < w 5 at h3
-    have h4 := (h 0 5 6).2 (by decide)
-    change w 5 < w 6 at h4
-    have h5 := (h 0 6 3).2 (by decide)
-    change w 6 < w 3 at h5
-    have h6 := (h 0 3 7).2 (by decide)
-    change w 3 < w 7 at h6
-    have h7 := (h 1 0 4).2 (by decide)
-    change w 4 < w 8 at h7
-    have h8 := (h 1 4 1).2 (by decide)
-    change w 8 < w 5 at h8
-    have h9 := (h 1 1 2).2 (by decide)
-    change w 5 < w 6 at h9
-    have h10 := (h 1 2 5).2 (by decide)
-    change w 6 < w 9 at h10
-    have h11 := (h 1 5 6).2 (by decide)
-    change w 9 < w 10 at h11
-    have h12 := (h 1 6 3).2 (by decide)
-    change w 10 < w 7 at h12
-    have h13 := (h 1 3 7).2 (by decide)
-    change w 7 < w 11 at h13
-    exact q10 w hi h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13
+    exact q10 w hi ((h 0 0 4).2 (by decide)) ((h 0 4 1).2 (by decide)) ((h 0 1 2).2 (by decide)) ((h 0 2 5).2 (by decide)) ((h 0 5 6).2 (by decide)) ((h 0 6 3).2 (by decide)) ((h 0 3 7).2 (by decide)) ((h 1 0 4).2 (by decide)) ((h 1 4 1).2 (by decide)) ((h 1 2 5).2 (by decide)) ((h 1 5 6).2 (by decide)) ((h 1 6 3).2 (by decide)) ((h 1 3 7).2 (by decide))
 
 /-- The exact original packing count for 13472568. -/
 theorem q16 : q5 q7 4 2 = 9 := by
@@ -300,42 +176,14 @@ theorem q16 : q5 q7 4 2 = 9 := by
     Fintype.card_of_subtype q9 q15]
   decide +kernel
 
-private lemma q17 (w : Fin 12 → Fin 12) :
+lemma q17 (w : Fin 12 → Fin 12) :
     w ∈ q11 ↔ Function.Injective w ∧ q3 q8 4 2 w := by
   constructor
   · intro hw
     simp only [q11, Finset.mem_insert, Finset.mem_singleton] at hw
     rcases hw with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> unfold q3 Function.Injective <;> decide +kernel
   · rintro ⟨hi, h⟩
-    have h0 := (h 0 0 4).2 (by decide)
-    change w 0 < w 4 at h0
-    have h1 := (h 0 4 1).2 (by decide)
-    change w 4 < w 1 at h1
-    have h2 := (h 0 1 5).2 (by decide)
-    change w 1 < w 5 at h2
-    have h3 := (h 0 5 2).2 (by decide)
-    change w 5 < w 2 at h3
-    have h4 := (h 0 2 6).2 (by decide)
-    change w 2 < w 6 at h4
-    have h5 := (h 0 6 3).2 (by decide)
-    change w 6 < w 3 at h5
-    have h6 := (h 0 3 7).2 (by decide)
-    change w 3 < w 7 at h6
-    have h7 := (h 1 0 4).2 (by decide)
-    change w 4 < w 8 at h7
-    have h8 := (h 1 4 1).2 (by decide)
-    change w 8 < w 5 at h8
-    have h9 := (h 1 1 5).2 (by decide)
-    change w 5 < w 9 at h9
-    have h10 := (h 1 5 2).2 (by decide)
-    change w 9 < w 6 at h10
-    have h11 := (h 1 2 6).2 (by decide)
-    change w 6 < w 10 at h11
-    have h12 := (h 1 6 3).2 (by decide)
-    change w 10 < w 7 at h12
-    have h13 := (h 1 3 7).2 (by decide)
-    change w 7 < w 11 at h13
-    exact q12 w hi h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13
+    exact q12 w hi ((h 0 0 4).2 (by decide)) ((h 0 4 1).2 (by decide)) ((h 0 1 5).2 (by decide)) ((h 0 5 2).2 (by decide)) ((h 0 2 6).2 (by decide)) ((h 0 6 3).2 (by decide)) ((h 0 3 7).2 (by decide)) ((h 1 0 4).2 (by decide)) ((h 1 4 1).2 (by decide)) ((h 1 1 5).2 (by decide)) ((h 1 5 2).2 (by decide)) ((h 1 2 6).2 (by decide)) ((h 1 6 3).2 (by decide)) ((h 1 3 7).2 (by decide))
 
 /-- The exact original packing count for 13572468. -/
 theorem q18 : q5 q8 4 2 = 8 := by
@@ -360,15 +208,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_2610_29846.main) := by
   have hopt_eq : (⇑opt : Fin 8 → Fin 8) = q8 := by
     funext i
     apply Fin.ext
-    fin_cases i
-    · exact hopt.1 0 (by decide)
-    · exact hopt.1 1 (by decide)
-    · exact hopt.1 2 (by decide)
-    · exact hopt.1 3 (by decide)
-    · exact hopt.2 4 (by decide)
-    · exact hopt.2 5 (by decide)
-    · exact hopt.2 6 (by decide)
-    · exact hopt.2 7 (by decide)
+    fin_cases i <;> first | exact hopt.1 _ (by decide) | exact hopt.2 _ (by decide)
   let comp : Equiv.Perm (Fin 8) := Equiv.ofBijective q7 (by decide)
   have hc := hmax comp
   rw [q19, q19, hopt_eq] at hc
