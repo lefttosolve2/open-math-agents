@@ -1,126 +1,70 @@
 import OMAStatements.S_oeis_a064618
-import Mathlib
 
-/-
-A052895: the sum over j of S(n,j) j! Catalan(j) is eventually periodic modulo k with period
-phi(k). Only the Stirling part matters; the weights can be arbitrary.
+open OMA.S_oeis_a064618 Finset
 
-Method, for any S with the Stirling recurrence S(n+1, j+1) = (j+1) S(n, j+1) + S(n, j):
-- surj: S(n,j) j! = sum over i <= j of (-1)^(j+i) C(j,i) i^n (the number of surjections), by
-  induction on n, using i C(j+1,i) = (j+1) (C(j+1,i) - C(j,i)).
-- pow_per: a^(n+d) = a^n modulo k whenever n >= k and phi(k) divides d, by strong induction on k
-  (Euler when gcd(a,k) = 1, otherwise split off g = gcd(a,k) and use the case k/g).
-- genper: for n >= k the terms with j >= k vanish modulo k because k divides j!, and each
-  remaining term is an integer combination of powers i^n.
--/
-
-namespace OMA.P052895
-
-lemma pow_per : ∀ k : ℕ, 0 < k → ∀ a n d : ℕ, k ≤ n → k.totient ∣ d →
-    a ^ (n + d) ≡ a ^ n [MOD k] := by
-  intro k
-  induction k using Nat.strong_induction_on with
-  | _ k ih =>
-    intro hk a n d hn hd
-    rcases Nat.eq_or_lt_of_le (Nat.gcd_pos_of_pos_right a hk) with h | h
-    · obtain ⟨t, rfl⟩ := hd
-      simpa only [one_pow, mul_one, ← pow_mul, ← pow_add] using
-        ((Nat.ModEq.pow_totient h.symm).pow t).mul_left (a ^ n)
-    · obtain ⟨a', ha⟩ := Nat.gcd_dvd_left a k
-      obtain ⟨q, hq⟩ := Nat.gcd_dvd_right a k
-      generalize a.gcd k = g at h ha hq
-      subst a k
-      have hq : 0 < q := Nat.pos_of_ne_zero (by rintro rfl; simp at hk)
-      have hle := Nat.mul_le_mul_right q h
-      obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-      have hd' := (Nat.totient_dvd_of_dvd (dvd_mul_left q g)).trans hd
-      have hmod := ((ih q (by omega) hq (g*a') m d (by omega) hd').mul_left' g).mul_left a'
-      convert hmod using 1 <;> ring
-
-lemma chooseK (j i : ℕ) : (i : ℤ) * ((j + 1).choose i : ℤ) =
-    (j + 1) * (((j + 1).choose i : ℤ) - (j.choose i : ℤ)) := by
-  rcases i with _ | m
-  · simp
-  · have h1 := Nat.add_one_mul_choose_eq j m
-    have h2 := Nat.choose_succ_succ j m
-    zify at h1 h2
-    push_cast
-    linear_combination -h1 - (j + 1 : ℤ) * h2
-
-lemma surj (S : ℕ → ℕ → ℕ) (h00 : S 0 0 = 1) (hn0 : ∀ n, S (n + 1) 0 = 0)
-    (h0j : ∀ j, S 0 (j + 1) = 0)
-    (hrec : ∀ n j, S (n + 1) (j + 1) = (j + 1) * S n (j + 1) + S n j) :
-    ∀ n j : ℕ, (S n j : ℤ) * (j.factorial : ℤ) =
-      ∑ i ∈ Finset.range (j + 1), (-1 : ℤ) ^ (j + i) * (j.choose i : ℤ) * (i : ℤ) ^ n := by
-  intro n
+-- Evaluate the Stirling expansion at x. Larger columns vanish at this argument.
+private lemma expand (n x : ℕ) :
+    ∑ j ∈ range (x+1), stirling2 n j * x.descFactorial j = x^n := by
   induction n with
-  | zero =>
-    intro j
-    simp_rw [pow_zero, mul_one, pow_add, mul_assoc, ← Finset.mul_sum, Int.alternating_sum_range_choose]
-    cases j <;> simp [h00, h0j]
+  | zero => simp [sum_range_succ', stirling2]
   | succ n ih =>
-    intro j
-    rcases j with _ | j
-    · simp [hn0]
-    · have ih1 := ih (j + 1)
-      have ih0 := ih j
-      have ext : ∑ i ∈ Finset.range (j + 1), (-1 : ℤ) ^ (j + i) * (j.choose i : ℤ) * (i : ℤ) ^ n =
-          ∑ i ∈ Finset.range (j + 1 + 1), (-1 : ℤ) ^ (j + i) * (j.choose i : ℤ) * (i : ℤ) ^ n := by
-        rw [Finset.sum_range_succ _ (j + 1)]
-        simp [Nat.choose_succ_self]
-      rw [ext] at ih0
-      have lhs : (S (n + 1) (j + 1) : ℤ) * ((j + 1).factorial : ℤ) =
-          (j + 1) * ((S n (j + 1) : ℤ) * ((j + 1).factorial : ℤ)) +
-            (j + 1) * ((S n j : ℤ) * (j.factorial : ℤ)) := by
-        rw [hrec, Nat.factorial_succ]
-        push_cast
-        ring
-      rw [lhs, ih1, ih0, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      have K := chooseK j i
-      have s : (-1 : ℤ) ^ (j + i) = -(-1) ^ (j + 1 + i) := by
-        rw [show j + 1 + i = j + i + 1 by ring, pow_succ]
-        ring
-      rw [s, pow_succ]
-      linear_combination (-((-1 : ℤ) ^ (j + 1 + i)) * (i : ℤ) ^ n) * K
+    let A := fun j => j * stirling2 n j * x.descFactorial j
+    let B := fun j => stirling2 n j * x.descFactorial (j+1)
+    calc
+      _ = (∑ j ∈ range x, A (j+1)) + ∑ j ∈ range x, B j := by
+        rw [sum_range_succ', ← sum_add_distrib]
+        simp only [stirling2, zero_mul, add_zero, add_mul, A, B]
+      _ = ∑ j ∈ range (x+1), (A j + B j) := by
+        rw [sum_add_distrib, sum_range_succ' A, sum_range_succ B]
+        simp [A, B, Nat.descFactorial_succ]
+      _ = x^(n+1) := by
+        rw [pow_succ, ← ih, sum_mul]
+        refine sum_congr rfl fun j hj => ?_
+        have le := Nat.le_of_lt_succ (mem_range.mp hj)
+        simp only [A, B, Nat.descFactorial_succ]
+        nlinarith only [congrArg (fun t => t * stirling2 n j * x.descFactorial j)
+          (Nat.add_sub_of_le le)]
 
-lemma genper (S : ℕ → ℕ → ℕ) (h00 : S 0 0 = 1) (hn0 : ∀ n, S (n + 1) 0 = 0)
-    (h0j : ∀ j, S 0 (j + 1) = 0)
-    (hrec : ∀ n j, S (n + 1) (j + 1) = (j + 1) * S n (j + 1) + S n j)
-    (g : ℕ → ℤ) (k : ℕ) (hk : 1 ≤ k) (n : ℕ) (hn : k ≤ n) :
-    (∑ j ∈ Finset.range (n + k.totient + 1),
-        (S (n + k.totient) j : ℤ) * (j.factorial : ℤ) * g j) ≡
-      ∑ j ∈ Finset.range (n + 1), (S n j : ℤ) * (j.factorial : ℤ) * g j [ZMOD k] := by
-  have trunc : ∀ m : ℕ, k ≤ m →
-      (∑ j ∈ Finset.range (m + 1), (S m j : ℤ) * (j.factorial : ℤ) * g j) ≡
-        ∑ j ∈ Finset.range k, (S m j : ℤ) * (j.factorial : ℤ) * g j [ZMOD k] := by
-    intro m hm
-    rw [Finset.range_eq_Ico, Finset.range_eq_Ico,
-      ← Finset.sum_Ico_consecutive _ (Nat.zero_le k) (by omega : k ≤ m + 1),
-      Int.modEq_iff_dvd, sub_add_cancel_left]
-    refine dvd_neg.2 (Finset.dvd_sum fun j hj => ?_)
-    have hj' : k ≤ j := (Finset.mem_Ico.1 hj).1
-    exact Dvd.dvd.mul_right
-      (Dvd.dvd.mul_left (Int.natCast_dvd_natCast.2 (Nat.dvd_factorial hk hj')) _) _
-  refine (trunc _ (by omega)).trans (Int.ModEq.trans ?_ (trunc n hn).symm)
-  refine Int.ModEq.sum fun j _ => Int.ModEq.mul_right _ ?_
-  rw [surj S h00 hn0 h0j hrec, surj S h00 hn0 h0j hrec]
-  refine Int.ModEq.sum fun i _ => Int.ModEq.mul_left _ ?_
-  exact_mod_cast Int.natCast_modEq_iff.2 (pow_per k hk i n k.totient hn dvd_rfl)
+-- Prime-power argument as in the proof of A006531. A nonunit vanishes modulo its prime-power component by time k.
+private lemma periodic {k n : ℕ} (hk : 0 < k) (hn : k ≤ n) (x : ℕ) :
+    (x : ZMod k)^(n+k.totient) = (x : ZMod k)^n := by
+  rw [← Nat.cast_pow, ← Nat.cast_pow, ZMod.natCast_eq_natCast_iff, Nat.modEq_iff_dvd,
+    Int.natCast_dvd, Nat.dvd_iff_prime_pow_dvd_dvd]
+  intro p e hp hd
+  rw [← Int.natCast_dvd, ← Nat.modEq_iff_dvd]
+  by_cases h : p ∣ x
+  · have he : e ≤ n := (Nat.lt_pow_self hp.one_lt).le.trans ((Nat.le_of_dvd hk hd).trans hn)
+    have z := (pow_dvd_pow_of_dvd h e).trans (pow_dvd_pow x he)
+    exact (z.trans (pow_dvd_pow x (by omega))).modEq_zero_nat.trans z.modEq_zero_nat.symm
+  · obtain ⟨t, ht⟩ := Nat.totient_dvd_of_dvd hd
+    have u := Nat.ModEq.pow_totient ((hp.coprime_iff_not_dvd.mpr h).symm.pow_right e)
+    simpa [ht, pow_add, pow_mul] using (u.pow t).mul_left (x^n)
 
-lemma main' (S : ℕ → ℕ → ℕ) (h00 : S 0 0 = 1) (hn0 : ∀ n, S (n + 1) 0 = 0)
-    (h0j : ∀ j, S 0 (j + 1) = 0)
-    (hrec : ∀ n j, S (n + 1) (j + 1) = (j + 1) * S n (j + 1) + S n j) (g : ℕ → ℕ) :
-    ∀ k : ℕ, 1 ≤ k → ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
-      (∑ j ∈ Finset.range (n + Nat.totient k + 1), S (n + Nat.totient k) j * j.factorial * g j) ≡
-        ∑ j ∈ Finset.range (n + 1), S n j * j.factorial * g j [MOD k] := by
-  intro k hk
-  refine ⟨k, fun n hn => ?_⟩
-  exact_mod_cast genper S h00 hn0 h0j hrec (fun j => (g j : ℤ)) k hk n hn
+-- The coefficient of column x is choose x x = 1, so no modular division is needed.
+private lemma column {k n : ℕ} (hk : 0 < k) (hn : k ≤ n) (x : ℕ) :
+    (stirling2 (n+k.totient) x : ZMod k) * x.factorial = (stirling2 n x : ZMod k) * x.factorial := by
+  induction x using Nat.strong_induction_on with
+  | _ x ih =>
+    have h := periodic hk hn x
+    rw [← Nat.cast_pow, ← Nat.cast_pow, ← expand, ← expand, sum_range_succ, sum_range_succ] at h
+    simp only [Nat.descFactorial_eq_factorial_mul_choose, Nat.choose_self, mul_one,
+      Nat.cast_add, Nat.cast_sum, Nat.cast_mul, ← mul_assoc] at h
+    exact add_left_cancel ((congrArg (· + _) (sum_congr rfl fun j hj =>
+      congrArg (· * (x.choose j : ZMod k)) (ih j (mem_range.mp hj)))).symm.trans h)
 
-end OMA.P052895
+private lemma weighted {k n : ℕ} (hk : 0 < k) (hn : k ≤ n) (g : ℕ → ZMod k) :
+    (∑ j ∈ range (n+k.totient+1), (stirling2 (n+k.totient) j : ZMod k) * j.factorial * g j) =
+    ∑ j ∈ range (n+1), (stirling2 n j : ZMod k) * j.factorial * g j := by
+  simp_rw [column hk hn]
+  symm
+  refine sum_subset (range_mono (by omega)) fun j _ hj => ?_
+  have z : (j.factorial : ZMod k) = 0 :=
+    (ZMod.natCast_eq_zero_iff _ _).mpr (Nat.dvd_factorial hk (by simp at hj; omega))
+  rw [z, mul_zero, zero_mul]
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a064618.main := by
-  simpa [OMA.S_oeis_a064618.a, pow_two, mul_assoc] using
-    OMA.P052895.main' OMA.S_oeis_a064618.stirling2 rfl (fun _ => rfl) (fun _ => rfl)
-      (fun _ _ => rfl) fun j => j.factorial
+  intro k hk
+  refine ⟨k, fun n hn => ?_⟩
+  rw [← ZMod.natCast_eq_natCast_iff]
+  simpa only [a, Nat.cast_sum, Nat.cast_mul, sq, ← mul_assoc] using
+    weighted hk hn (fun j => j.factorial)
