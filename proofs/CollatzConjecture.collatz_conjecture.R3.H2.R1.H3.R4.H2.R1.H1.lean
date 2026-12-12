@@ -17,7 +17,7 @@ at every `j >= k1`:
    integer `m1` with `3 ∤ m1` and `1024 * m1 ≤ 2^(k-1)` (exact cancellation of `2^e` in weight).
 3. **Constructive 2-step shell landing**: every odd `m1` with `3 ∤ m1` and `1024 * m1 ≤ 2^(k-1)`
    (`k >= 12`) has a 1-step or 2-step inverse Syracuse ancestor `x ∈ [2^(k-1), 2^k)` via `u`
-   with `2 ^ u.sum * m1 ≤ 16 * x` and `m1 ∈ {accStep x, accStep (accStep x)}`.
+   with `2 ^ u.sum * m1 ≤ 16 * x` and `m1 ∈ {ac x, ac (ac x)}`.
 4. **Fiberwise collision bound**: each `x ∈ [2^(k-1), 2^k)` has at most `2 * (W + 1)` preimages
    `m ∈ S`. Selecting the max-weight preimage per fiber yields `S' ⊆ [2^(k-1), 2^k)` with total
    critical weight `>= 1 / (2 * (W + 1) * 2^(16 + W) * 2^(w0.sum) * c)`.
@@ -25,7 +25,7 @@ at every `j >= k1`:
 
 open CollatzConjecture
 
-private def syrStep (acc : ℕ × Bool) (e : ℕ) : ℕ × Bool :=
+private def ss (acc : ℕ × Bool) (e : ℕ) : ℕ × Bool :=
   if acc.2 ∧ acc.1 % 2 = 1 ∧ 1 ≤ e ∧ 2 ^ e ∣ (3 * acc.1 + 1)
   then ((3 * acc.1 + 1) / 2 ^ e, true)
   else (0, false)
@@ -34,17 +34,17 @@ private def oddPart : ℕ → ℕ
   | 0 => 0
   | n + 1 => if (n + 1) % 2 = 0 then oddPart ((n + 1) / 2) else n + 1
 
-private def accStep (x : ℕ) : ℕ := oddPart (3 * x + 1)
+private def ac (x : ℕ) : ℕ := oddPart (3 * x + 1)
 
-private def wordWeight (l : List ℕ) : ℚ :=
+private def ww (l : List ℕ) : ℚ :=
   ((3 ^ l.length : ℕ) : ℚ) / ((2 ^ l.sum : ℕ) : ℚ)
 
-private lemma wordWeight_nonneg (l : List ℕ) : 0 ≤ wordWeight l := by
-  unfold wordWeight; positivity
+private lemma wordWeight_nonneg (l : List ℕ) : 0 ≤ ww l := by
+  unfold ww; positivity
 
 private lemma wordWeight_append (l1 l2 : List ℕ) :
-    wordWeight (l1 ++ l2) = wordWeight l1 * wordWeight l2 := by
-  unfold wordWeight
+    ww (l1 ++ l2) = ww l1 * ww l2 := by
+  unfold ww
   simp only [List.length_append, List.sum_append, pow_add, Nat.cast_mul]
   ring
 
@@ -70,42 +70,42 @@ private lemma oddPart_two_pow_mul : ∀ e y : ℕ, y % 2 = 1 → oddPart (2 ^ e 
       exact oddPart_two_pow_mul e y hy
 
 private lemma accStep_of_eq {x y e : ℕ} (hy : y % 2 = 1) (heq : 3 * x + 1 = 2 ^ e * y) :
-    accStep x = y := by
-  unfold accStep
+    ac x = y := by
+  unfold ac
   rw [heq]
   exact oddPart_two_pow_mul e y hy
 
 private lemma syrStep_foldl_false (l : List ℕ) (a : ℕ) :
-    (l.foldl syrStep (a, false)).2 = false := by
+    (l.foldl ss (a, false)).2 = false := by
   induction l generalizing a with
   | nil => rfl
   | cons e es ih =>
-    simp [syrStep]
+    simp [ss]
     exact ih 0
 
 private lemma syrStep_foldl_append {l1 l2 : List ℕ} {m mid b : ℕ}
-    (h1 : l1.foldl syrStep (m, true) = (mid, true))
-    (h2 : l2.foldl syrStep (mid, true) = (b, true)) :
-    (l1 ++ l2).foldl syrStep (m, true) = (b, true) := by
+    (h1 : l1.foldl ss (m, true) = (mid, true))
+    (h2 : l2.foldl ss (mid, true) = (b, true)) :
+    (l1 ++ l2).foldl ss (m, true) = (b, true) := by
   rw [List.foldl_append, h1, h2]
 
 private lemma syrStep_foldl_cons_spec {e : ℕ} {es : List ℕ} {m b : ℕ}
-    (h : (e :: es).foldl syrStep (m, true) = (b, true)) :
+    (h : (e :: es).foldl ss (m, true) = (b, true)) :
     m % 2 = 1 ∧ 1 ≤ e ∧ 2 ^ e ∣ (3 * m + 1) ∧
-      es.foldl syrStep ((3 * m + 1) / 2 ^ e, true) = (b, true) := by
+      es.foldl ss ((3 * m + 1) / 2 ^ e, true) = (b, true) := by
   simp only [List.foldl_cons] at h
   by_cases hc : m % 2 = 1 ∧ 1 ≤ e ∧ 2 ^ e ∣ (3 * m + 1)
-  · have hs : syrStep (m, true) e = ((3 * m + 1) / 2 ^ e, true) := by simp [syrStep, hc]
+  · have hs : ss (m, true) e = ((3 * m + 1) / 2 ^ e, true) := by simp [ss, hc]
     rw [hs] at h
     exact ⟨hc.1, hc.2.1, hc.2.2, h⟩
-  · have hs : syrStep (m, true) e = (0, false) := by simp [syrStep, hc]
+  · have hs : ss (m, true) e = (0, false) := by simp [ss, hc]
     rw [hs] at h
     have hf := syrStep_foldl_false es 0
     rw [h] at hf
     simp at hf
 
 private lemma syrStep_foldl_odd_start (l : List ℕ) {m b : ℕ} (hb : b % 2 = 1)
-    (h : l.foldl syrStep (m, true) = (b, true)) : m % 2 = 1 := by
+    (h : l.foldl ss (m, true) = (b, true)) : m % 2 = 1 := by
   cases l with
   | nil =>
     simp only [List.foldl_nil, Prod.mk.injEq, and_true] at h
@@ -114,7 +114,7 @@ private lemma syrStep_foldl_odd_start (l : List ℕ) {m b : ℕ} (hb : b % 2 = 1
     exact (syrStep_foldl_cons_spec h).1
 
 private lemma invStep_syrStep {x y e : ℕ} (he : 1 ≤ e) (heq : 3 * x + 1 = 2 ^ e * y) :
-    syrStep (x, true) e = (y, true) := by
+    ss (x, true) e = (y, true) := by
   have h2dvd : 2 ∣ 2 ^ e * y := by
     have : 2 ∣ 2 ^ e := dvd_pow_self 2 (by omega)
     exact dvd_mul_of_dvd_left this y
@@ -122,13 +122,9 @@ private lemma invStep_syrStep {x y e : ℕ} (he : 1 ≤ e) (heq : 3 * x + 1 = 2 
   have hdvd : 2 ^ e ∣ (3 * x + 1) := ⟨y, heq⟩
   have hdiv : (3 * x + 1) / 2 ^ e = y := by
     rw [heq, Nat.mul_div_cancel_left _ (by positivity)]
-  simp [syrStep, hx, he, hdvd, hdiv]
+  simp [ss, hx, he, hdvd, hdiv]
 
-private lemma two_pow_add_two_mod3 (e : ℕ) : 2 ^ (e + 2) % 3 = 2 ^ e % 3 := by
-  rw [pow_add]
-  omega
-
-private lemma two_pow_mul_mod3_of_parity (m1 e : ℕ) (_hm : m1 % 3 ≠ 0)
+private lemma pow_mod3 (m1 e : ℕ) (_hm : m1 % 3 ≠ 0)
     (hpar : (m1 % 3 = 1 ∧ e % 2 = 0) ∨ (m1 % 3 = 2 ∧ e % 2 = 1)) :
     (2 ^ e * m1) % 3 = 1 := by
   have hpow : ∀ n : ℕ, 2 ^ n % 3 = if n % 2 = 0 then 1 else 2 := by
@@ -146,7 +142,7 @@ private lemma two_pow_mul_mod3_of_parity (m1 e : ℕ) (_hm : m1 % 3 ≠ 0)
     rw [if_neg hne] at hpe
     rw [Nat.mul_mod, hpe, h1]
 
-private lemma exists_e1_mod3 (m1 r : ℕ) (hm : m1 % 3 ≠ 0) (hr : r = 1 ∨ r = 2) :
+private lemma e1_mod3 (m1 r : ℕ) (hm : m1 % 3 ≠ 0) (hr : r = 1 ∨ r = 2) :
     ∃ e1 : ℕ, 5 ≤ e1 ∧ e1 ≤ 10 ∧
       ((m1 % 3 = 1 ∧ e1 % 2 = 0) ∨ (m1 % 3 = 2 ∧ e1 % 2 = 1)) ∧
       (2 ^ e1 * m1) % 3 = 1 ∧ ((2 ^ e1 * m1 - 1) / 3) % 3 = r := by
@@ -169,13 +165,13 @@ private lemma exists_e1_mod3 (m1 r : ℕ) (hm : m1 % 3 ≠ 0) (hr : r = 1 ∨ r 
 /-- Constructive 2-step shell-landing theorem: every odd `m1` with `3 ∤ m1` and
 `1024 * m1 ≤ 2 ^ (k - 1)` (`k ≥ 12`) has a 1-step or 2-step inverse Syracuse ancestor
 `x ∈ [2^(k-1), 2^k)` with `2 ^ u.sum * m1 ≤ 16 * x`. -/
-private lemma exists_shell_ancestor {k m1 : ℕ} (hk : 12 ≤ k)
+private lemma shell_anc {k m1 : ℕ} (hk : 12 ≤ k)
     (hm1_pos : 1 ≤ m1) (hm1_odd : m1 % 2 = 1) (hm1_nd3 : m1 % 3 ≠ 0)
     (hm1_small : 1024 * m1 ≤ 2 ^ (k - 1)) :
     ∃ (u : List ℕ) (x : ℕ),
       2 ^ (k - 1) ≤ x ∧ x < 2 ^ k ∧
-      u.foldl syrStep (x, true) = (m1, true) ∧
-      (m1 = accStep x ∨ m1 = accStep (accStep x)) ∧
+      u.foldl ss (x, true) = (m1, true) ∧
+      (m1 = ac x ∨ m1 = ac (ac x)) ∧
       2 ^ u.sum * m1 ≤ 16 * x := by
   classical
   set H : ℕ := 2 ^ (k - 1) with hH_def
@@ -222,7 +218,7 @@ private lemma exists_shell_ancestor {k m1 : ℕ} (hk : 12 ≤ k)
     rcases hbase_par with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact Or.inl ⟨h1, by omega⟩
     · exact Or.inr ⟨h1, by omega⟩
-  have he0_mod3 : (2 ^ e0 * m1) % 3 = 1 := two_pow_mul_mod3_of_parity m1 e0 hm1_nd3 he0_par
+  have he0_mod3 : (2 ^ e0 * m1) % 3 = 1 := pow_mod3 m1 e0 hm1_nd3 he0_par
   -- Case 1: 1-step landing
   by_cases hcase1 : 3 * H < 2 ^ e0 * m1
   · let x : ℕ := (2 ^ e0 * m1 - 1) / 3
@@ -230,16 +226,16 @@ private lemma exists_shell_ancestor {k m1 : ℕ} (hk : 12 ≤ k)
     have hx_lo : H ≤ x := by omega
     have hx_hi : x < 2 * H := by omega
     refine ⟨[e0], x, hx_lo, by rw [h2H]; exact hx_hi, ?_, Or.inl (accStep_of_eq hm1_odd hx_eq).symm, ?_⟩
-    · simp only [List.foldl_cons, List.foldl_nil]
+    · simp
       exact invStep_syrStep (by omega) hx_eq
-    · simp only [List.sum_cons, List.sum_nil, add_zero]
+    · simp
       omega
   -- Case 2: 2-step landing (3/2 * H ≤ 2^e0 * m1 ≤ 3 * H)
   · have hcase2_ub : 2 ^ e0 * m1 ≤ 3 * H := by omega
     by_cases hsub : 4 * (2 ^ e0 * m1) ≤ 9 * H
     · -- Subcase 2b: e1 + e2 = e0 + 3, m2 % 3 = 2, e2 odd
       obtain ⟨e1, he1_lo, he1_hi, he1_par, he1_mod3, hm2_mod3⟩ :=
-        exists_e1_mod3 m1 2 hm1_nd3 (Or.inr rfl)
+        e1_mod3 m1 2 hm1_nd3 (Or.inr rfl)
       let m2 : ℕ := (2 ^ e1 * m1 - 1) / 3
       have hm2_eq : 3 * m2 + 1 = 2 ^ e1 * m1 := by omega
       have hm2_pos : 1 ≤ m2 := by
@@ -253,7 +249,7 @@ private lemma exists_shell_ancestor {k m1 : ℕ} (hk : 12 ≤ k)
       have he2_odd : e2 % 2 = 1 := by
         rcases he0_par with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rcases he1_par with ⟨h3, h4⟩ | ⟨h3, h4⟩ <;> omega
       have hm2_mod3' : (2 ^ e2 * m2) % 3 = 1 :=
-        two_pow_mul_mod3_of_parity m2 e2 (by omega) (Or.inr ⟨hm2_mod3, he2_odd⟩)
+        pow_mod3 m2 e2 (by omega) (Or.inr ⟨hm2_mod3, he2_odd⟩)
       have h3m2 : 3 * (2 ^ e2 * m2) + 2 ^ e2 = 2 ^ (e0 + 3) * m1 := by
         calc 3 * (2 ^ e2 * m2) + 2 ^ e2 = 2 ^ e2 * (3 * m2 + 1) := by ring
           _ = 2 ^ e2 * (2 ^ e1 * m1) := by rw [hm2_eq]
@@ -272,12 +268,12 @@ private lemma exists_shell_ancestor {k m1 : ℕ} (hk : 12 ≤ k)
       have hx_eq : 3 * x + 1 = 2 ^ e2 * m2 := by omega
       have hx_lo : H ≤ x := by omega
       have hx_hi : x < 2 * H := by omega
-      have hstep1 : accStep x = m2 := accStep_of_eq hm2_odd hx_eq
-      have hstep2 : accStep m2 = m1 := accStep_of_eq hm1_odd hm2_eq
+      have hstep1 : ac x = m2 := accStep_of_eq hm2_odd hx_eq
+      have hstep2 : ac m2 = m1 := accStep_of_eq hm1_odd hm2_eq
       refine ⟨[e2, e1], x, hx_lo, by rw [h2H]; exact hx_hi, ?_, Or.inr (by rw [hstep1, hstep2]), ?_⟩
-      · simp only [List.foldl_cons, List.foldl_nil]
+      · simp
         rw [invStep_syrStep (by omega) hx_eq, invStep_syrStep (by omega) hm2_eq]
-      · simp only [List.sum_cons, List.sum_nil, add_zero]
+      · simp
         rw [pow_add, mul_assoc]
         have h1 : 2 ^ e2 * (2 ^ e1 * m1) = 2 ^ e2 * (3 * m2 + 1) := by rw [hm2_eq]
         have h2 : 2 ^ e2 * (3 * m2 + 1) ≤ 4 * (2 ^ e2 * m2) := by
@@ -287,7 +283,7 @@ private lemma exists_shell_ancestor {k m1 : ℕ} (hk : 12 ≤ k)
         omega
     · -- Subcase 2a: 9 * H < 4 * (2^e0 * m1) ≤ 12 * H; e1 + e2 = e0 + 2, m2 % 3 = 1, e2 even
       obtain ⟨e1, he1_lo, he1_hi, he1_par, he1_mod3, hm2_mod3⟩ :=
-        exists_e1_mod3 m1 1 hm1_nd3 (Or.inl rfl)
+        e1_mod3 m1 1 hm1_nd3 (Or.inl rfl)
       let m2 : ℕ := (2 ^ e1 * m1 - 1) / 3
       have hm2_eq : 3 * m2 + 1 = 2 ^ e1 * m1 := by omega
       have hm2_pos : 1 ≤ m2 := by
@@ -301,7 +297,7 @@ private lemma exists_shell_ancestor {k m1 : ℕ} (hk : 12 ≤ k)
       have he2_even : e2 % 2 = 0 := by
         rcases he0_par with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rcases he1_par with ⟨h3, h4⟩ | ⟨h3, h4⟩ <;> omega
       have hm2_mod3' : (2 ^ e2 * m2) % 3 = 1 :=
-        two_pow_mul_mod3_of_parity m2 e2 (by omega) (Or.inl ⟨hm2_mod3, he2_even⟩)
+        pow_mod3 m2 e2 (by omega) (Or.inl ⟨hm2_mod3, he2_even⟩)
       have h3m2 : 3 * (2 ^ e2 * m2) + 2 ^ e2 = 2 ^ (e0 + 2) * m1 := by
         calc 3 * (2 ^ e2 * m2) + 2 ^ e2 = 2 ^ e2 * (3 * m2 + 1) := by ring
           _ = 2 ^ e2 * (2 ^ e1 * m1) := by rw [hm2_eq]
@@ -369,12 +365,12 @@ private lemma exists_shell_ancestor {k m1 : ℕ} (hk : 12 ≤ k)
       have hx_hi : x < 2 * H := by
         have h2e2_pos : 1 ≤ 2 ^ e2 := Nat.one_le_two_pow
         linarith only [h3m2, h2e02, hcase2_ub, hx_eq, hH_ge, h2e2_pos]
-      have hstep1 : accStep x = m2 := accStep_of_eq hm2_odd hx_eq
-      have hstep2 : accStep m2 = m1 := accStep_of_eq hm1_odd hm2_eq
+      have hstep1 : ac x = m2 := accStep_of_eq hm2_odd hx_eq
+      have hstep2 : ac m2 = m1 := accStep_of_eq hm1_odd hm2_eq
       refine ⟨[e2, e1], x, hx_lo, by rw [h2H]; exact hx_hi, ?_, Or.inr (by rw [hstep1, hstep2]), ?_⟩
-      · simp only [List.foldl_cons, List.foldl_nil]
+      · simp
         rw [invStep_syrStep (by omega) hx_eq, invStep_syrStep (by omega) hm2_eq]
-      · simp only [List.sum_cons, List.sum_nil, add_zero]
+      · simp
         rw [pow_add, mul_assoc]
         have h1 : 2 ^ e2 * (2 ^ e1 * m1) = 2 ^ e2 * (3 * m2 + 1) := by rw [hm2_eq]
         have h2 : 2 ^ e2 * (3 * m2 + 1) ≤ 4 * (2 ^ e2 * m2) := by
@@ -462,15 +458,15 @@ theorem OMA.solution :
       ∃ (e : ℕ) (rest : List ℕ),
         w m ++ w0 = e :: rest ∧
         m % 2 = 1 ∧ 1 ≤ e ∧ 2 ^ e ∣ (3 * m + 1) ∧
-        rest.foldl syrStep ((3 * m + 1) / 2 ^ e, true) = (b, true) := by
+        rest.foldl ss ((3 * m + 1) / 2 ^ e, true) = (b, true) := by
     intro m hm
     obtain ⟨hmge, hmlt, hfoldM⟩ := hSw m hm
-    have hfoldb : (w m ++ w0).foldl syrStep (m, true) = (b, true) :=
+    have hfoldb : (w m ++ w0).foldl ss (m, true) = (b, true) :=
       syrStep_foldl_append hfoldM hw0
     cases hwb : w m ++ w0 with
     | nil =>
       rw [hwb] at hfoldb
-      simp only [List.foldl_nil, Prod.mk.injEq, and_true] at hfoldb
+      simp at hfoldb
       have hgtb : b < 2 ^ (j - W) := by
         have h1 : b < j - W := by omega
         exact lt_trans h1 Nat.lt_two_pow_self
@@ -484,10 +480,10 @@ theorem OMA.solution :
       ∃ (x : ℕ) (u rest : List ℕ) (e : ℕ),
         w m ++ w0 = e :: rest ∧
         2 ^ (k - 1) ≤ x ∧ x < 2 ^ k ∧
-        (u ++ rest).foldl syrStep (x, true) = (b, true) ∧
+        (u ++ rest).foldl ss (x, true) = (b, true) ∧
         (3 * m + 1 = 2 ^ e * ((3 * m + 1) / 2 ^ e)) ∧
-        ((3 * m + 1) / 2 ^ e = accStep x ∨ (3 * m + 1) / 2 ^ e = accStep (accStep x)) ∧
-        wordWeight (w m) * wordWeight w0 ≤ (2 ^ (16 + W) : ℚ) * wordWeight (u ++ rest) := by
+        ((3 * m + 1) / 2 ^ e = ac x ∨ (3 * m + 1) / 2 ^ e = ac (ac x)) ∧
+        ww (w m) * ww w0 ≤ (2 ^ (16 + W) : ℚ) * ww (u ++ rest) := by
     intro m hm
     obtain ⟨hmge, hmlt, _⟩ := hSw m hm
     obtain ⟨e, rest, hwb_eq, _, he1, hdvd, hrest⟩ := hwb_spec m hm
@@ -501,9 +497,7 @@ theorem OMA.solution :
       rw [← hm1_eq] at h3'
       omega
     have hm1_small : 1024 * m1 ≤ 2 ^ (k - 1) := by
-      have h2e : 2 ≤ 2 ^ e := by
-        calc (2 : ℕ) = 2 ^ 1 := by norm_num
-          _ ≤ 2 ^ e := Nat.pow_le_pow_right (by omega) he1
+      have h2e : 2 ≤ 2 ^ e := by rw [← pow_one 2]; exact Nat.pow_le_pow_right (by omega) he1
       have hm1_lt : m1 < 2 ^ (k - 11) := by
         have h1 : 2 * m1 ≤ 3 * m + 1 := by nlinarith
         have h2 : 2 ^ (k - 11) = 2 * 2 ^ j := by
@@ -513,27 +507,27 @@ theorem OMA.solution :
         rw [show (1024 : ℕ) = 2 ^ 10 by norm_num, ← pow_add, show 10 + (k - 11) = k - 1 by omega]
       nlinarith
     obtain ⟨u, x, hx_lo, hx_hi, hu_fold, hu_acc, hu_wt⟩ :=
-      exists_shell_ancestor hk_ge12 hm1_pos hm1_odd hm1_nd3 hm1_small
+      shell_anc hk_ge12 hm1_pos hm1_odd hm1_nd3 hm1_small
     refine ⟨x, u, rest, e, hwb_eq, hx_lo, hx_hi, syrStep_foldl_append hu_fold hrest,
       hm1_eq, hu_acc, ?_⟩
     -- Weight bound: ω(w m) * ω(w0) = ω(e :: rest) ≤ 2^(16 + W) * ω(u ++ rest)
-    have hwb_wt : wordWeight (w m) * wordWeight w0 = wordWeight (e :: rest) := by
+    have hwb_wt : ww (w m) * ww w0 = ww (e :: rest) := by
       rw [← wordWeight_append, hwb_eq]
     rw [hwb_wt, wordWeight_append]
-    have hcons : wordWeight (e :: rest) = ((3 : ℚ) / (2 ^ e : ℚ)) * wordWeight rest := by
-      unfold wordWeight
+    have hcons : ww (e :: rest) = ((3 : ℚ) / (2 ^ e : ℚ)) * ww rest := by
+      unfold ww
       simp only [List.length_cons, List.sum_cons, pow_succ, pow_add, Nat.cast_mul, Nat.cast_pow]
       ring
     rw [hcons]
-    have hrest_nn : 0 ≤ wordWeight rest := wordWeight_nonneg rest
-    have hfactor : (3 : ℚ) / (2 ^ e : ℚ) ≤ (2 ^ (16 + W) : ℚ) * wordWeight u := by
-      unfold wordWeight
+    have hrest_nn : 0 ≤ ww rest := wordWeight_nonneg rest
+    have hfactor : (3 : ℚ) / (2 ^ e : ℚ) ≤ (2 ^ (16 + W) : ℚ) * ww u := by
+      unfold ww
       have h3u : (3 : ℚ) ≤ ((3 ^ u.length : ℕ) : ℚ) := by
         have hulen : 1 ≤ u.length := by
           by_contra h0
           have hu0 : u = [] := List.eq_nil_of_length_eq_zero (by omega)
           rw [hu0] at hu_fold
-          simp only [List.foldl_nil, Prod.mk.injEq, and_true] at hu_fold
+          simp at hu_fold
           omega
         have : 3 ≤ 3 ^ u.length := by
           calc (3 : ℕ) = 3 ^ 1 := by norm_num
@@ -567,10 +561,10 @@ theorem OMA.solution :
             ((2 ^ u.sum : ℕ) : ℚ) := (le_div_iff₀ hden_u).mpr hmul
         _ = (2 ^ (16 + W) : ℚ) * (((3 ^ u.length : ℕ) : ℚ) / ((2 ^ u.sum : ℕ) : ℚ)) *
             (2 ^ e : ℚ) := by ring
-    calc ((3 : ℚ) / (2 ^ e : ℚ)) * wordWeight rest
-        ≤ ((2 ^ (16 + W) : ℚ) * wordWeight u) * wordWeight rest :=
+    calc ((3 : ℚ) / (2 ^ e : ℚ)) * ww rest
+        ≤ ((2 ^ (16 + W) : ℚ) * ww u) * ww rest :=
           mul_le_mul_of_nonneg_right hfactor hrest_nn
-      _ = (2 ^ (16 + W) : ℚ) * (wordWeight u * wordWeight rest) := by ring
+      _ = (2 ^ (16 + W) : ℚ) * (ww u * ww rest) := by ring
   -- Extract choice functions on S
   let x_of : ℕ → ℕ := fun m => if hm : m ∈ S then (hanc m hm).choose else 0
   let path_of : ℕ → List ℕ := fun m =>
@@ -580,11 +574,11 @@ theorem OMA.solution :
     if hm : m ∈ S then (hanc m hm).choose_spec.choose_spec.choose_spec.choose else 0
   have hx_spec : ∀ m ∈ S,
       2 ^ (k - 1) ≤ x_of m ∧ x_of m < 2 ^ k ∧
-      (path_of m).foldl syrStep (x_of m, true) = (b, true) ∧
+      (path_of m).foldl ss (x_of m, true) = (b, true) ∧
       3 * m + 1 = 2 ^ (e_of m) * ((3 * m + 1) / 2 ^ (e_of m)) ∧
-      ((3 * m + 1) / 2 ^ (e_of m) = accStep (x_of m) ∨
-        (3 * m + 1) / 2 ^ (e_of m) = accStep (accStep (x_of m))) ∧
-      wordWeight (w m) * wordWeight w0 ≤ (2 ^ (16 + W) : ℚ) * wordWeight (path_of m) := by
+      ((3 * m + 1) / 2 ^ (e_of m) = ac (x_of m) ∨
+        (3 * m + 1) / 2 ^ (e_of m) = ac (ac (x_of m))) ∧
+      ww (w m) * ww w0 ≤ (2 ^ (16 + W) : ℚ) * ww (path_of m) := by
     intro m hm
     have hs := (hanc m hm).choose_spec.choose_spec.choose_spec.choose_spec
     simp only [x_of, path_of, e_of, dif_pos hm]
@@ -596,21 +590,21 @@ theorem OMA.solution :
     obtain ⟨m, hm, rfl⟩ := Finset.mem_image.mp hx
     exact ⟨m, Finset.mem_filter.mpr ⟨hm, rfl⟩⟩
   have hfib_max : ∀ x ∈ S', ∃ m0 ∈ S.filter (fun m => x_of m = x),
-      ∀ m ∈ S.filter (fun m => x_of m = x), wordWeight (path_of m) ≤ wordWeight (path_of m0) := by
+      ∀ m ∈ S.filter (fun m => x_of m = x), ww (path_of m) ≤ ww (path_of m0) := by
     intro x hx
     exact Finset.exists_max_image (S.filter (fun m => x_of m = x))
-      (fun m => wordWeight (path_of m)) (hfib_ne x hx)
+      (fun m => ww (path_of m)) (hfib_ne x hx)
   let rep : ℕ → ℕ := fun x => if hx : x ∈ S' then (hfib_max x hx).choose else 0
   let w' : ℕ → List ℕ := fun x => path_of (rep x)
   have hrep_spec : ∀ x ∈ S',
       rep x ∈ S ∧ x_of (rep x) = x ∧
-      ∀ m ∈ S.filter (fun m => x_of m = x), wordWeight (path_of m) ≤ wordWeight (w' x) := by
+      ∀ m ∈ S.filter (fun m => x_of m = x), ww (path_of m) ≤ ww (w' x) := by
     intro x hx
     have hmem : rep x ∈ S.filter (fun m => x_of m = x) := by
       simp only [rep, dif_pos hx]
       exact (hfib_max x hx).choose_spec.1
     have hmax : ∀ m ∈ S.filter (fun m => x_of m = x),
-        wordWeight (path_of m) ≤ wordWeight (w' x) := by
+        ww (path_of m) ≤ ww (w' x) := by
       simp only [w', rep, dif_pos hx]
       exact (hfib_max x hx).choose_spec.2
     obtain ⟨h1, h2⟩ := Finset.mem_filter.mp hmem
@@ -618,8 +612,8 @@ theorem OMA.solution :
   -- Bound each fiber cardinality by 2 * (W + 1)
   have hfib_card : ∀ x ∈ S', (S.filter (fun m => x_of m = x)).card ≤ 2 * (W + 1) := by
     intro x _
-    let F1 := (S.filter (fun m => x_of m = x)).filter (fun m => (3 * m + 1) / 2 ^ (e_of m) = accStep x)
-    let F2 := (S.filter (fun m => x_of m = x)).filter (fun m => (3 * m + 1) / 2 ^ (e_of m) = accStep (accStep x))
+    let F1 := (S.filter (fun m => x_of m = x)).filter (fun m => (3 * m + 1) / 2 ^ (e_of m) = ac x)
+    let F2 := (S.filter (fun m => x_of m = x)).filter (fun m => (3 * m + 1) / 2 ^ (e_of m) = ac (ac x))
     have hsub : S.filter (fun m => x_of m = x) ⊆ F1 ∪ F2 := by
       intro m hm
       obtain ⟨hmS, hmx⟩ := Finset.mem_filter.mp hm
@@ -629,7 +623,7 @@ theorem OMA.solution :
       · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hm, h1⟩)
       · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hm, h2⟩)
     have hc1 : F1.card ≤ W + 1 := by
-      refine fiber_card_bound (j := j) (W := W) (y := accStep x) (e_of := e_of) ?_ hW_le_j
+      refine fiber_card_bound (j := j) (W := W) (y := ac x) (e_of := e_of) ?_ hW_le_j
       intro m hm
       obtain ⟨hmF, hmy⟩ := Finset.mem_filter.mp hm
       obtain ⟨hmS, _⟩ := Finset.mem_filter.mp hmF
@@ -637,7 +631,7 @@ theorem OMA.solution :
       rw [← hmy]
       exact (hx_spec m hmS).2.2.2.1
     have hc2 : F2.card ≤ W + 1 := by
-      refine fiber_card_bound (j := j) (W := W) (y := accStep (accStep x)) (e_of := e_of) ?_ hW_le_j
+      refine fiber_card_bound (j := j) (W := W) (y := ac (ac x)) (e_of := e_of) ?_ hW_le_j
       intro m hm
       obtain ⟨hmF, hmy⟩ := Finset.mem_filter.mp hm
       obtain ⟨hmS, _⟩ := Finset.mem_filter.mp hmF
@@ -656,55 +650,55 @@ theorem OMA.solution :
     rw [hrepx] at hs
     exact ⟨hs.1, hs.2.1, hs.2.2.1⟩
   · -- Compare total weights
-    have hsum1 : ∑ m ∈ S, wordWeight (w m) * wordWeight w0 ≤
-        (2 ^ (16 + W) : ℚ) * ∑ m ∈ S, wordWeight (path_of m) := by
+    have hsum1 : ∑ m ∈ S, ww (w m) * ww w0 ≤
+        (2 ^ (16 + W) : ℚ) * ∑ m ∈ S, ww (path_of m) := by
       rw [Finset.mul_sum]
       exact Finset.sum_le_sum fun m hm => (hx_spec m hm).2.2.2.2.2
-    have hsum2 : ∑ m ∈ S, wordWeight (path_of m) ≤
-        ((2 * (W + 1) : ℕ) : ℚ) * ∑ x ∈ S', wordWeight (w' x) := by
+    have hsum2 : ∑ m ∈ S, ww (path_of m) ≤
+        ((2 * (W + 1) : ℕ) : ℚ) * ∑ x ∈ S', ww (w' x) := by
       rw [← Finset.sum_fiberwise_of_maps_to (g := x_of) (t := S')
             (fun m hm => Finset.mem_image_of_mem x_of hm), Finset.mul_sum]
       refine Finset.sum_le_sum fun x hx => ?_
       obtain ⟨_, _, hmax⟩ := hrep_spec x hx
-      calc ∑ m ∈ S.filter (fun m => x_of m = x), wordWeight (path_of m)
-          ≤ ∑ _m ∈ S.filter (fun m => x_of m = x), wordWeight (w' x) :=
+      calc ∑ m ∈ S.filter (fun m => x_of m = x), ww (path_of m)
+          ≤ ∑ _m ∈ S.filter (fun m => x_of m = x), ww (w' x) :=
             Finset.sum_le_sum hmax
-        _ = ((S.filter (fun m => x_of m = x)).card : ℚ) * wordWeight (w' x) := by
+        _ = ((S.filter (fun m => x_of m = x)).card : ℚ) * ww (w' x) := by
             rw [Finset.sum_const, nsmul_eq_mul]
-        _ ≤ ((2 * (W + 1) : ℕ) : ℚ) * wordWeight (w' x) :=
+        _ ≤ ((2 * (W + 1) : ℕ) : ℚ) * ww (w' x) :=
             mul_le_mul_of_nonneg_right (by exact_mod_cast hfib_card x hx) (wordWeight_nonneg _)
-    have hw0_lb : (1 : ℚ) / ((2 ^ w0.sum : ℕ) : ℚ) ≤ wordWeight w0 := by
-      unfold wordWeight
+    have hw0_lb : (1 : ℚ) / ((2 ^ w0.sum : ℕ) : ℚ) ≤ ww w0 := by
+      unfold ww
       apply div_le_div_of_nonneg_right _ (by positivity)
       have : (1 : ℕ) ≤ 3 ^ w0.length := Nat.one_le_pow _ _ (by omega)
       exact_mod_cast this
-    have hS_nn : 0 ≤ ∑ m ∈ S, wordWeight (w m) :=
+    have hS_nn : 0 ≤ ∑ m ∈ S, ww (w m) :=
       Finset.sum_nonneg fun m _ => wordWeight_nonneg _
-    have hchain : (1 : ℚ) / ((2 ^ w0.sum : ℕ) : ℚ) * (∑ m ∈ S, wordWeight (w m)) ≤
-        (2 ^ (16 + W) : ℚ) * ((2 * (W + 1) : ℕ) : ℚ) * ∑ x ∈ S', wordWeight (w' x) := by
-      calc (1 : ℚ) / ((2 ^ w0.sum : ℕ) : ℚ) * (∑ m ∈ S, wordWeight (w m))
-          ≤ wordWeight w0 * (∑ m ∈ S, wordWeight (w m)) :=
+    have hchain : (1 : ℚ) / ((2 ^ w0.sum : ℕ) : ℚ) * (∑ m ∈ S, ww (w m)) ≤
+        (2 ^ (16 + W) : ℚ) * ((2 * (W + 1) : ℕ) : ℚ) * ∑ x ∈ S', ww (w' x) := by
+      calc (1 : ℚ) / ((2 ^ w0.sum : ℕ) : ℚ) * (∑ m ∈ S, ww (w m))
+          ≤ ww w0 * (∑ m ∈ S, ww (w m)) :=
             mul_le_mul_of_nonneg_right hw0_lb hS_nn
-        _ = ∑ m ∈ S, wordWeight (w m) * wordWeight w0 := by
+        _ = ∑ m ∈ S, ww (w m) * ww w0 := by
             rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun m _ => mul_comm _ _
-        _ ≤ (2 ^ (16 + W) : ℚ) * ∑ m ∈ S, wordWeight (path_of m) := hsum1
-        _ ≤ (2 ^ (16 + W) : ℚ) * (((2 * (W + 1) : ℕ) : ℚ) * ∑ x ∈ S', wordWeight (w' x)) :=
+        _ ≤ (2 ^ (16 + W) : ℚ) * ∑ m ∈ S, ww (path_of m) := hsum1
+        _ ≤ (2 ^ (16 + W) : ℚ) * (((2 * (W + 1) : ℕ) : ℚ) * ∑ x ∈ S', ww (w' x)) :=
             mul_le_mul_of_nonneg_left hsum2 (by positivity)
-        _ = (2 ^ (16 + W) : ℚ) * ((2 * (W + 1) : ℕ) : ℚ) * ∑ x ∈ S', wordWeight (w' x) := by ring
+        _ = (2 ^ (16 + W) : ℚ) * ((2 * (W + 1) : ℕ) : ℚ) * ∑ x ∈ S', ww (w' x) := by ring
     have hmul_c : (1 : ℚ) ≤ ((2 ^ w0.sum : ℕ) : ℚ) * (c : ℚ) *
-        ((2 ^ (16 + W) : ℚ) * ((2 * (W + 1) : ℕ) : ℚ) * ∑ x ∈ S', wordWeight (w' x)) := by
-      have h1 : (1 : ℚ) ≤ (c : ℚ) * ∑ m ∈ S, wordWeight (w m) := hSmass
-      have h2 : (c : ℚ) * ∑ m ∈ S, wordWeight (w m) =
+        ((2 ^ (16 + W) : ℚ) * ((2 * (W + 1) : ℕ) : ℚ) * ∑ x ∈ S', ww (w' x)) := by
+      have h1 : (1 : ℚ) ≤ (c : ℚ) * ∑ m ∈ S, ww (w m) := hSmass
+      have h2 : (c : ℚ) * ∑ m ∈ S, ww (w m) =
           ((2 ^ w0.sum : ℕ) : ℚ) * (c : ℚ) *
-            ((1 : ℚ) / ((2 ^ w0.sum : ℕ) : ℚ) * ∑ m ∈ S, wordWeight (w m)) := by
+            ((1 : ℚ) / ((2 ^ w0.sum : ℕ) : ℚ) * ∑ m ∈ S, ww (w m)) := by
         have hpos : ((2 ^ w0.sum : ℕ) : ℚ) ≠ 0 := by positivity
         field_simp
       rw [h2] at h1
       exact le_trans h1 (mul_le_mul_of_nonneg_left hchain (by positivity))
     have hcast : ((2 * (W + 1) * 2 ^ (16 + W) * 2 ^ w0.sum * c : ℕ) : ℚ) *
-        ∑ x ∈ S', wordWeight (w' x) =
+        ∑ x ∈ S', ww (w' x) =
         ((2 ^ w0.sum : ℕ) : ℚ) * (c : ℚ) *
-          ((2 ^ (16 + W) : ℚ) * ((2 * (W + 1) : ℕ) : ℚ) * ∑ x ∈ S', wordWeight (w' x)) := by
+          ((2 ^ (16 + W) : ℚ) * ((2 * (W + 1) : ℕ) : ℚ) * ∑ x ∈ S', ww (w' x)) := by
       push_cast; ring
     rw [← hcast] at hmul_c
     exact hmul_c
