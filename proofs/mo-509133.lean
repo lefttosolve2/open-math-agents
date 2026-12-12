@@ -12,8 +12,7 @@ theorem kf_key (z a b : g) :
     killingForm ℂ g ⁅z, a⁆ b = - killingForm ℂ g ⁅z, b⁆ a := by
   have h1 := LieModule.traceForm_apply_lie_apply' ℂ g g z a b
   have h2 := LieModule.traceForm_comm ℂ g g a ⁅z, b⁆
-  rw [killingForm]
-  rw [h1, h2]
+  rw [killingForm, h1, h2]
 
 theorem casimir_comm {ι : Type} [Fintype ι] (X Y : ι → g)
     (h1 : ∀ z : g, ∑ i, killingForm ℂ g z (X i) • Y i = z)
@@ -73,9 +72,8 @@ theorem hR_eq (α : H.root) : hR H α = (coroot α.1 : g) :=
 noncomputable def tR (α : H.root) : H := (cartanEquivDual H).symm (α.1 : H →ₗ[ℂ] ℂ)
 
 theorem tR_apply (α : H.root) (x : H) : killingForm ℂ g (tR H α) x = α.1 x := by
-  have : cartanEquivDual H ((cartanEquivDual H).symm (α.1 : H →ₗ[ℂ] ℂ)) x = α.1 x := by
-    rw [LinearEquiv.apply_symm_apply, Weight.toLinear_apply]
-  exact this
+  show cartanEquivDual H ((cartanEquivDual H).symm (α.1 : H →ₗ[ℂ] ℂ)) x = α.1 x
+  rw [LinearEquiv.apply_symm_apply, Weight.toLinear_apply]
 
 theorem coroot_eq (α : H.root) :
     (coroot α.1 : g) = killingForm ℂ g (eR H α) (fR H α) • (tR H α : g) := by
@@ -95,8 +93,6 @@ noncomputable def bH : Basis (Fin (finrank ℂ H)) ℂ H := Module.finBasis ℂ 
 
 noncomputable def dH : Basis (Fin (finrank ℂ H)) ℂ H :=
   (traceForm ℂ H g).dualBasis (traceForm_cartan_nondegenerate ℂ g H) (bH H)
-
-theorem tf_eq (x y : H) : traceForm ℂ H g x y = killingForm ℂ g (x : g) (y : g) := rfl
 
 theorem rH1 (x : H) : ∑ i, killingForm ℂ g (x : g) (bH H i : g) • dH H i = x := by
   conv_rhs => rw [← (dH H).sum_repr x]
@@ -119,13 +115,11 @@ theorem rH2 (x : H) : ∑ i, killingForm ℂ g (x : g) (dH H i : g) • bH H i =
 theorem kf_H_wt (x : g) (hx : x ∈ H) (χ : H → ℂ) (hχ : χ ≠ 0) (y : g)
     (hy : y ∈ rootSpace H χ) : killingForm ℂ g x y = 0 := by
   refine killingForm_apply_eq_zero_of_mem_rootSpace_of_add_ne_zero ℂ g H (α := 0) ?_ hy ?_
-  · rw [rootSpace_zero_eq ℂ g H]
-    exact hx
-  · rw [zero_add]
-    exact hχ
+  · rwa [rootSpace_zero_eq ℂ g H]
+  · rwa [zero_add]
 
 theorem root_ne (α : H.root) : (α.1 : H → ℂ) ≠ 0 :=
-  fun h => LieSubalgebra.isNonZero_coe_root α h
+  LieSubalgebra.isNonZero_coe_root α
 
 theorem ext_cartan_root (T : g →ₗ[ℂ] g) (hH : ∀ z ∈ H, T z = z)
     (hR : ∀ α : H.root, ∀ z ∈ rootSpace H (α.1 : H → ℂ), T z = z) (z : g) : T z = z := by
@@ -210,55 +204,16 @@ theorem repro1 (z : g) : ∑ k, killingForm ℂ g z (XC H k) • YC H k = z := b
           rw [negR_coe]
           exact eq_neg_of_add_eq_zero_right h0
         rw [this, zero_smul]
-      · intro h
-        exact absurd (Finset.mem_univ _) h
+      · simp
     exact (congrArg₂ HAdd.hAdd a1 a2).trans (zero_add _)
 
-theorem repro2 (z : g) : ∑ k, killingForm ℂ g z (YC H k) • XC H k = z := by
-  have key := ext_cartan_root H
-    (∑ k, ((killingForm ℂ g).flip (YC H k)).smulRight (XC H k)) ?_ ?_ z
-  · simpa [LinearMap.sum_apply] using key
-  · intro z hz
-    simp only [LinearMap.sum_apply, LinearMap.add_apply,
-      LinearMap.smulRight_apply, LinearMap.flip_apply, Fintype.sum_sum_type, XC, YC, Sum.elim_inl, Sum.elim_inr]
-    have a1 : ∑ i, killingForm ℂ g z (dH H i : g) • (bH H i : g) = z := by
-      have := congrArg (fun y : H => (y : g)) (rH2 H ⟨z, hz⟩)
-      simpa using this
-    have a2 : ∑ α : H.root, killingForm ℂ g z
-        ((killingForm ℂ g (eR H α) (fR H α))⁻¹ • fR H α) • eR H α = 0 := by
-      refine Finset.sum_eq_zero fun α _ => ?_
-      rw [map_smul, kf_H_wt H z hz _ (neg_ne_zero.mpr (root_ne H α)) _ (fR_mem H α),
-        smul_zero, zero_smul]
-    exact (congrArg₂ HAdd.hAdd a1 a2).trans (add_zero _)
-  · intro β z hz
-    simp only [LinearMap.sum_apply, LinearMap.add_apply,
-      LinearMap.smulRight_apply, LinearMap.flip_apply, Fintype.sum_sum_type, XC, YC, Sum.elim_inl, Sum.elim_inr]
-    have a1 : ∑ i, killingForm ℂ g z (dH H i : g) • (bH H i : g) = 0 := by
-      refine Finset.sum_eq_zero fun i _ => ?_
-      rw [kf_comm, kf_H_wt H _ (dH H i).2 _ (root_ne H β) _ hz, zero_smul]
-    have a2 : ∑ α : H.root, killingForm ℂ g z
-        ((killingForm ℂ g (eR H α) (fR H α))⁻¹ • fR H α) • eR H α = z := by
-      rw [Finset.sum_eq_single β]
-      · obtain ⟨c, hc⟩ := root_line H β _ z (eR_mem H β) hz (trip H β).e_ne_zero
-        have hk := kef_ne H β
-        rw [hc, map_smul, map_smul, LinearMap.smul_apply, smul_eq_mul, smul_eq_mul]
-        congr 1
-        field_simp
-      · intro α _ hα
-        have : killingForm ℂ g z (fR H α) = 0 := by
-          refine killingForm_apply_eq_zero_of_mem_rootSpace_of_add_ne_zero ℂ g H hz
-            (fR_mem H α) ?_
-          intro h0
-          apply hα
-          apply Subtype.ext
-          apply DFunLike.coe_injective
-          have := eq_neg_of_add_eq_zero_left h0
-          rw [neg_neg] at this
-          exact this.symm
-        rw [map_smul, this, smul_zero, zero_smul]
-      · intro h
-        exact absurd (Finset.mem_univ _) h
-    exact (congrArg₂ HAdd.hAdd a1 a2).trans (zero_add _)
+theorem repro2 (z : g) : ∑ k, killingForm ℂ g z (YC H k) • XC H k = z :=
+  sub_eq_zero.1 <| (IsKilling.killingForm_nondegenerate ℂ g).1 _ fun w => by
+    have := congrArg (killingForm ℂ g · z) (repro1 H w)
+    simp only [map_sum, map_smul, map_sub, LinearMap.sum_apply, LinearMap.smul_apply,
+      LinearMap.sub_apply, smul_eq_mul] at this ⊢
+    rw [sub_eq_zero, kf_comm z w, ← this]
+    exact Finset.sum_congr rfl fun k _ => by rw [kf_comm z, kf_comm (XC H k), mul_comm]
 
 noncomputable def cas (m : V) : V := ∑ k, ⁅XC H k, ⁅YC H k, m⁆⁆
 
@@ -274,27 +229,10 @@ theorem cas_smul (a : ℂ) (m : V) : cas H (a • m) = a • cas H m := by
 /-- The eigenspace of the Casimir operator, as a Lie submodule. -/
 noncomputable def casEig (c : ℂ) : LieSubmodule ℂ g V where
   carrier := {m | cas H m = c • m}
-  add_mem' := by
-    intro a b ha hb
-    have ha' : cas H a = c • a := ha
-    have hb' : cas H b = c • b := hb
-    show cas H (a + b) = c • (a + b)
-    rw [cas_add, ha', hb', smul_add]
-  zero_mem' := by
-    show cas H (0 : V) = c • (0 : V)
-    simp [cas]
-  smul_mem' := by
-    intro a m hm
-    have hm' : cas H m = c • m := hm
-    show cas H (a • m) = c • (a • m)
-    rw [cas_smul, hm', smul_comm]
-  lie_mem := by
-    intro z m hm
-    have hm' : cas H m = c • m := hm
-    show cas H ⁅z, m⁆ = c • ⁅z, m⁆
-    rw [← cas_comm, hm', lie_smul]
-
-theorem mem_casEig (c : ℂ) (m : V) : m ∈ casEig (V := V) H c ↔ cas H m = c • m := Iff.rfl
+  add_mem' ha hb := (cas_add H _ _).trans (by rw [ha.out, hb.out, smul_add])
+  zero_mem' := by simp [cas]
+  smul_mem' a _ hm := (cas_smul H a _).trans (by rw [hm.out, smul_comm])
+  lie_mem hm := (cas_comm H _ _).symm.trans (by rw [hm.out, lie_smul])
 
 variable (b : (rootSystem H).Base)
 
