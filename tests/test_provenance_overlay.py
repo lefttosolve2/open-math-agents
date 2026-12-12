@@ -200,6 +200,32 @@ class TestOverlay(unittest.TestCase):
         first["landing"] = second["landing"] = self.pin["source_commit"]
         self.assertEqual([x["revision_PR"] for x in self.build()], [91, 91])
 
+    def test_one_tree_entry_per_commit_and_path(self):
+        self.pin["policy"] = "snapshot_revision"
+        a, b = self.reviews
+        first, second = member("first"), member("second")
+        a.update(gap=None, candidates=[first])
+        b.update(gap=None, candidates=[second])
+        # A move out of an otherwise absent path is impossible at the same parent.
+        second.update(kind="move", before_path=a["path"], before_blob="a"*40)
+        # Replacing a moved path by different content is consistent with that preimage.
+        for order in (self.reviews, self.reviews[::-1]):
+            self.reviews = order
+            for kind, blob in (("addition", None), ("edit", "b"*40)):
+                first.update(kind=kind, before_path=a["path"] if blob else None, before_blob=blob)
+                name = kind + str(order[0]["exported_PR"])
+                with self.subTest(name=name):
+                    with self.assertRaisesRegex(ValueError, "tree entry"):
+                        self.build(name)
+                    self.assertFalse((self.root/name).exists())
+            first.update(before_blob=second["before_blob"])
+            self.assertEqual(len(self.build("ok-" + str(order[0]["exported_PR"]))), 2)
+        # A later landing names the first as its parent. Its preimage must
+        # match the blob attested for the first landing at that path.
+        second.update(parent=first["landing"], landing="c"*40, revision_PR=92)
+        with self.assertRaisesRegex(ValueError, "tree entry"):
+            self.build("later")
+
     def test_scope_contradiction_or_wrong_member_stops_build(self):
         self.pin["policy"] = "snapshot_revision"
         for patch in (dict(revision_PR=10), dict(landing="4"*40), dict(member="4"*40),

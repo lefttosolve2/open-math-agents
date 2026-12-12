@@ -52,7 +52,10 @@ row counts, Git path and body blob against that tree **before** preparing inputs
   requires a verified file-level decision and merge or attested direct event.
   Use the landing commit’s mainline first parent for `parent` across all
   members of that landing. The landing may be the pinned source commit.
-  Its parent must precede that snapshot. The audit must verify actual ancestry.
+  Its parent must precede that snapshot. All preimages describe this parent,
+  including absence at an added path. A move describes the old path in the
+  parent. All attested values at one commit and path must agree, even across
+  reviews. The audit must verify actual ancestry and unobserved tree entries.
   Keep rejected and superseded members ineligible. A PR can contain many rows.
 
 ## Verify the view

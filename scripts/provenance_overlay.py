@@ -107,7 +107,7 @@ def select(raw, expected):
     return selected
 
 
-def decide(review, key, pin, events, first_parents):
+def decide(review, key, pin, events, first_parents, entries):
     require(review.keys() == key.keys() | {"gap", "candidates"})
     require(positive(review["exported_PR"]) and all(review[k] == v for k, v in key.items()))
     gap, members = review["gap"], review["candidates"]
@@ -140,6 +140,12 @@ def decide(review, key, pin, events, first_parents):
                 require(m["before_path"] == key["path"] and m["before_blob"] != key["blob"])
             else:
                 require(m["kind"] == "move" and m["before_path"] != key["path"])
+        # A Git tree has one value per path. An addition attests absence
+        # there in the first parent. A move attests the source path only.
+        before = m["before_path"] or key["path"]
+        require(entries.setdefault((parent, before), m["before_blob"]) == m["before_blob"]
+                and entries.setdefault((landing, key["path"]), key["blob"]) == key["blob"],
+                "inconsistent tree entry")
         payload = (key["path"], m)
         if event in events:
             require(events[event] == payload, "conflicting event")
@@ -190,13 +196,13 @@ def build(pin_path, ledger_path, reviews_path, output):
     require(digest(ledger) == pin["ledger_sha256"] and digest(reviews) == pin["reviews_sha256"],
             "frozen input digest mismatch")
     selected = select(ledger, pin["classes"])
-    rows, events, first_parents = {}, {}, {}
+    rows, events, first_parents, entries = {}, {}, {}, {}
     for line in reviews.splitlines():
         review = load(line)
         path = review["path"]
         require(path in selected and path not in rows, "unexpected or repeated review")
         key = selected[path]
-        result = decide(review, key, pin, events, first_parents)
+        result = decide(review, key, pin, events, first_parents, entries)
         rows[path] = dict(key, dataset_revision=pin["dataset_revision"], **result)
     require(rows.keys() == selected.keys(), "missing review")
     # Observed first-parent edges must be disjoint chain segments. Missing
