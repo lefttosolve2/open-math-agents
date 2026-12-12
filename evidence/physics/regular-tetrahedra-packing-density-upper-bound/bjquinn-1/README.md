@@ -3,10 +3,10 @@
 I get the following interval for the supremal upper density, allowing arbitrary rotations and translations.
 
 $$
-\frac{4000}{4671}\ \le\ \phi_T\ \le\ \frac{17909}{17910}.
+\frac{4000}{4671}\ \le\ \phi_T\ \le\ \frac{17753}{17754}.
 $$
 
-The contribution is the upper endpoint. It gives a minimum void fraction of $1/17910$. This falls well short of the requested milestone of $0.01$. The lower endpoint is the published [Chen–Engel–Glotzer packing, Theorem 1](https://arxiv.org/abs/1001.0586), expressly allowed in the brief. No claim of optimality is made.
+The contribution is the upper endpoint. It gives a minimum void fraction of $1/17754$. This falls well short of the requested milestone of $0.01$. The lower endpoint is the published [Chen–Engel–Glotzer packing, Theorem 1](https://arxiv.org/abs/1001.0586), expressly allowed in the brief. No claim of optimality is made.
 
 ## Method and sources
 
@@ -375,7 +375,7 @@ For the $x$ partial intersect the $x$ interval with $[-r,r]$. The function $B$ i
 
 ## 4. A larger sphere bounding void in a smaller ball
 
-Here there is no restriction on the number of neighboring tetrahedra. Take a measuring ball of radius $R=50r/59$ with $4R<\sqrt{2/3}$ for unit edges, and suppose its owner supplies a centered wedge. For each tetrahedron vertex $v$ let $e$ be the unit vector along the altitude **into** its tetrahedron. Assume the measuring center is farther than $r$ from every point $v+0.365R e$. These are the hypotheses used in Section 5.
+Here there is no restriction on the number of neighboring tetrahedra. Take a measuring ball of radius $R=500r/587$ with $4R<\sqrt{2/3}$ for unit edges, and suppose its owner supplies a centered wedge. For each tetrahedron vertex $v$ let $e$ be the unit vector along the altitude **into** its tetrahedron. Assume the measuring center is farther than $r$ from every point $v+0.359R e$. These are the hypotheses used in Section 5.
 
 Set the center to zero and work in units of $R$. Let $U(l)$ be uncovered volume up to radius $l$, divided by the volume of the **unit** ball. The claim is
 $$
@@ -386,7 +386,7 @@ In particular the larger sphere provides a constraint on coverage. We will only 
 
 ### 4.1. Geometry of an additional face
 
-Use $d=0.365$ and $k=59/50$. Consider any tetrahedron meeting the open ball. Its four inward signed distances at the center sum to the altitude divided by $R$, by barycentric coordinates. The largest exceeds 1. Drop that condition throughout the measuring ball. Order the others as $-a\le b\le c$, with $0\le a<1$ since no body contains the origin in its interior. When $c\ge1$ we already have a cap or wedge. Suppose $c<1$.
+Use $d=0.359$ and $k=587/500$. Consider any tetrahedron meeting the open ball. Its four inward signed distances at the center sum to the altitude divided by $R$, by barycentric coordinates. The largest exceeds 1. Drop that condition throughout the measuring ball. Order the others as $-a\le b\le c$, with $0\le a<1$ since no body contains the origin in its interior. When $c\ge1$ we already have a cap or wedge. Suppose $c<1$.
 
 Write $m_1,m_2,m_3$ for the inward unit normals in this order, and $v$ for the intersection vertex in the rescaled coordinates. Thus $m_i\cdot(-v)$ are $-a,b,c$. The sum of the three normals is $e$ and the off-diagonal dot products are $-1/3$. The inverse Gram matrix is $3/4$ times the identity plus $3/4$ times the all-ones matrix. Our assumption gives
 
@@ -546,7 +546,7 @@ Use 550 intervals $[l,h]$ of width $.0001$ covering $[.815,.870]$. Then $v\cdot 
 $$
  u\ge u_0=\max(0,.816m-.578\sqrt{h^2-m^2}).
 $$
-Round the radical up on the $1/C$ grid. Evaluate the ratio on the left at this lower bound on $u$, using $l$ in both numerator radicals and $h$ in the denominator radical. Round numerator radicals up and the denominator radical down, checking positivity before squaring. The resulting upper bounds are below $.005563$ throughout. At $s=t$ the volume vanishes. Integration proves (T). Thus every tip has $J\le0$ in any test with $T=t$ and weight at least $.0056$ on $F_1$.
+Round the radical up on the $1/C$ grid. Evaluate the ratio on the left at this lower bound on $u$, using $l$ in both numerator radicals and $h$ in the denominator radical. Round numerator radicals up and the denominator radical down, checking positivity before squaring. The resulting upper bounds are below $.005564$ throughout. At $s=t$ the volume vanishes. Integration proves (T). Thus every tip has $J\le0$ in any test with $T=t$ and weight at least $.0056$ on $F_1$.
 
 ### 4.5. Four early wedges and any number of tips
 
@@ -580,26 +580,33 @@ $$
 $$
 The first four tests impose the new line bound, while the fifth allows an ordinary wedge with line distance up to one or a cap. The preliminary unit-ball reduction of Section 4.1 justifies that upper limit.
 
-For a fifth piece cut by three planes, $s=a\in[.443,.870]$. For an upper bound on $J'$ we can drop the third constraint in the **combined volume terms**. Every point thereby added inside radius $t$ has coefficient at least $1-\sum_j q_j\ge0$, since every $l_j\le t$. The first-plane foot is still a nearest point. The smaller spheres in this test have radii at most .55 and are unaffected. We must correct the term at radius one.
+For a fifth piece cut by three planes, $s=a\in[.443,.870]$. First drop the third constraint. The first-plane foot is still a nearest point. All positive sphere tests other than $F_1$ have radius at most $.55$ and are unchanged. Reinstating the third plane can increase $J'$ through loss of surface on the unit sphere. It can only decrease the combined volume terms, since the pointwise volume coefficient inside radius $t$ is at least $1-\sum_j q_j\ge0$. On the part beyond radius $.785$ the coefficient is exactly one. We will include a lower bound on the volume removed there.
 
-For a lower bound $c_0$ on the third threshold use two intervals $[a_0,a_1]$ for $a$, splitting at $.700$. In each, subdivide $b$ at the following endpoints in thousandths:
+For a lower bound $c_0$ on the third threshold, divide the $a$ range at $.460,.600,.700$. In each interval $[a_0,a_1]$, subdivide $b$ at the following endpoints in thousandths
 $$
- 300,400,500,600,650,700,730,750,760,770,775,780,785,
- 787,789,\ldots,813,820,830,850,880,900,1000.
+ 300,400,500,600,650,680,700,720,730,740,750,
+ 752,754,\ldots,820,830,850,880,900,1000.
 $$
 For a $b$ interval $[b_0,b_1]$ start with $c_0=b_0$, valid since $c\ge b$. To raise $c_0$ the verifier requires the convex exclusion of Section 4.1 with $B_0=b_1$ and $C_0=c_0$. It uses a binary search over thousandths, checking the final candidate directly whenever it exceeds $b_0$. Any successful candidate suffices.
 
-The surface lost when imposing the third constraint is contained in the first cap with threshold $-a_0$ outside the third halfspace with threshold $c_0$. Its fraction is at most
+Cover $[c_0,1]$ by strips $[l,u]$. When $b_0\ge.6$ and $c_0<.840$, insert breakpoints beginning at $\max(.785,c_0+.003)$ and proceeding in steps of $.003$ while below $.843$. Otherwise take just one strip. A value $c_0=1$ already excludes three active planes. On each strip the lost surface is contained in the first cap with threshold $-a_0$ outside the third halfspace with threshold $l$. Its fraction is at most
 $$
- (1-a_0)/2-F_1(-a_0,c_0),
+ (1-a_0)/2-F_1(-a_0,l).
 $$
-where the last expression uses the two-plane formula for the first and third normals. The checker rounds this allowance up after multiplying it by the weight of $F_1$. It tightens the fifth bound by that amount, then checks the two-plane objective for the specified $a$ interval and $b$ from $b_0$ all the way to one, without a line-distance restriction.
 
-The fifth estimate applies individually to every further non-tip piece entering by $t$, since only that piece's parameter ranges entered its verification. Adding back at most $.002325\sum_j q_j l_j^3$ still leaves the bound negative. Only the actual fifth slot receives the credit in (5). Pieces farther away have $V_T=0$ and hence $J\le0$. The final 8,094 rectangles give a lower bound in (5) of at least $.001534862>\varepsilon$, proving (3).
+When $u<t$, we have $b_0\ge.6$, $l\ge b_0$ and $u\ge.785$. Use outward normals $n_i=-m_i$. Within radius $t$, take all points $X$ with $n_1\cdot X\le-a_1$ and $n_3\cdot X>u$. They satisfy the actual first constraint and violate the actual third one. They also satisfy the second constraint. Otherwise $(n_2+n_3)\cdot X>b+c\ge1.2$, impossible since $|n_2+n_3|=\sqrt{4/3}<1.2$ and $|X|\le1$. Furthermore $|X|>u\ge.785$. Thus every one of these points contributes a full unit of removed volume. In units of unit-ball volume their total is
+$$
+ (2t+a_1)(t-a_1)^2/4 - V_t(-a_1,u).
+$$
+Here $V_t$ is the two-plane volume divided by the volume of the unit ball, with no further division by $t^3$. The verifier rounds the cap down and the two-plane volume up as in Section 3.5. It uses the larger of zero and the resulting difference. For $u\ge t$ use zero.
+
+For each strip the checker rounds the surface allowance up after multiplying by the weight of $F_1$, then subtracts the lower bound on removed volume. It tightens the fifth bound by the **maximum** of these corrections before checking the two-plane objective for this $a$ interval and all $b$ from $b_0$ to one, without a line-distance restriction.
+
+The fifth estimate applies individually to every further non-tip piece entering by $t$, since only that piece's parameter ranges entered its verification. Adding back at most $.002325\sum_j q_j l_j^3$ still leaves the bound negative. Only the actual fifth slot receives the credit in (5). Pieces farther away have $V_T=0$ and hence $J\le0$. The final 8,392 rectangles give a lower bound in (5) of at least $.001534862>\varepsilon$, proving (3).
 
 ## 5. Global charge to edge length
 
-Work with a finite packing of $N$ regular unit tetrahedra. Count edge length separately per body, including when edges coincide. Put $t=.87$, $\sigma=50/59$, $D=.365\sigma=73/236$. For $j=1,\ldots,4050$ use
+Work with a finite packing of $N$ regular unit tetrahedra. Count edge length separately per body, including when edges coincide. Put $t=.87$, $\sigma=500/587$, $D=.359\sigma=359/1174$. For $j=1,\ldots,4050$ use
 
 $$
  r_j=j/50000,\qquad R_j=\sigma r_j,\qquad
@@ -692,7 +699,7 @@ In fact its inward normal has component $\sqrt{2/3}$ along the axis by the altit
 
 **The radius near an endpoint.** Test II only needs the centers whose measuring balls can cover its test point $p$. At a center with endpoint coordinate $s$ in local units the measured radius at the selected level $J$ (Section 5.5) is $tR_J/\rho_*$ in those units. It is at most $\kappa s$, where
 $$
- \kappa=t\sigma/2=87/236.
+ \kappa=t\sigma/2=435/1174.
 $$
 This follows from the trim $2r_{J(x)}$. Thus we can restrict the counted points on the line in test II by
 $$
@@ -714,7 +721,7 @@ Use the maximum of these two bounds and $M-b+w$ as $Z_0$ in test II. In test I j
 
 In test II if a vertex of this body is within $1.44$ of the test point it must be an endpoint of the contributing edge. The other vertices are at physical distance at least $\sqrt3/2$ from the edge, greater than $2.44\rho_*$. Use this near endpoint to orient the coordinate. Its actual $Z$ is at most $1.44$ and the far end plane misses all test spheres by $(1.44+H)\rho_*<.816$. This justifies charging the extra $.005$ whenever this proximity occurs, by testing the bonus for $Z_0\le1.44$.
 
-**Interval check.** Cover $[-1,0]\times[-1,1]\times[0,2]$ in $(x,y,w)$ by recursive bisection. Intersect each box with the coordinate consequences of $x\le y$. Check the test I distance restriction at the lower corners where the squared distance is largest. Bound $z^2$ below by the separate minima of its two squares, then round $b$ up by integer square root plus one grid unit. Trim the upper bound on $w$ to at most twice this bound. Omit boxes with no positive length possible. For every test sphere use the lower endpoints of $x,y$ and the above lower bound on the extra threshold, using upper bounds for $b,x,y$ and lower bounds for $w,z^2$. In the additional formulas for $Z_0$ all divisions and square roots bounding it below are rounded down. For the volume use the upper endpoints of $x,y$. Test (6) with the upper endpoint of $w$, adding $.005$ in test II whenever the lower bound for $Z_0$ is at most $1.44$. These comparisons suffice by monotonicity of intersection in every threshold. If unresolved, split the longest interval, ignoring the length coordinate when the extra threshold is at least $H$. The tests visit 136,745 and 149,921 boxes respectively.
+**Interval check.** Cover $[-1,0]\times[-1,1]\times[0,2]$ in $(x,y,w)$ by recursive bisection. Intersect each box with the coordinate consequences of $x\le y$. Check the test I distance restriction at the lower corners where the squared distance is largest. Bound $z^2$ below by the separate minima of its two squares, then round $b$ up by integer square root plus one grid unit. Trim the upper bound on $w$ to at most twice this bound. Omit boxes with no positive length possible. For every test sphere use the lower endpoints of $x,y$ and the above lower bound on the extra threshold, using upper bounds for $b,x,y$ and lower bounds for $w,z^2$. In the additional formulas for $Z_0$ all divisions and square roots bounding it below are rounded down. For the volume use the upper endpoints of $x,y$. Test (6) with the upper endpoint of $w$, adding $.005$ in test II whenever the lower bound for $Z_0$ is at most $1.44$. These comparisons suffice by monotonicity of intersection in every threshold. If unresolved, split the longest interval, ignoring the length coordinate when the extra threshold is at least $H$. The tests visit 192,606 and 150,905 boxes respectively.
 
 ### 5.4. Bodies with zero contributing length
 
@@ -726,7 +733,7 @@ Cover $[D/9,h]\times[-h,H]^2$ in $(a,b,c)$ for test I, rounding the initial lowe
 * For $e,f\ge0$, $B(-a_0,e)+B(-a_0,f)-C(-a_0)+B(-e,-f)$. This is inclusion-exclusion inside the first halfspace, enlarging the intersection of the two excluded regions by dropping that halfspace. Use $C(-a_0)=(2h^3-3a_0 h^2+a_0^3)/(4h^3)$.
 * $.043871(1+L/h)^3$, where $L$ is an upper bound on the common vertex distance obtained from Section 5.2 by replacing the sum in the square by $a_0+|e|+|f|$ and rounding up. The region is in a cone of solid fraction $\omega<.043871$ within radius $L+h$ of its apex.
 
-In test II any vertex within $1.44$ must be the common vertex of these three planes since the remaining face has threshold greater than $H$. Clipping a positive threshold down to $H$ cannot hide a near vertex because $H>1.44$. Test the extra $.005$ unless Section 5.2 gives a lower bound on squared vertex distance strictly greater than $1.44^2$. Use the separate minimum squares over the intervals for $a,b,c$ and $b+c-a$. If none of the volume estimates proves (6) with the applicable bonus, bisect a longest side of the original box. The verifier visits 3,179 and 9,482 boxes respectively. All subdivisions in Sections 5.3 and 5.4 use closed intervals and reject unresolved cases at the grid limit.
+In test II any vertex within $1.44$ must be the common vertex of these three planes since the remaining face has threshold greater than $H$. Clipping a positive threshold down to $H$ cannot hide a near vertex because $H>1.44$. Test the extra $.005$ unless Section 5.2 gives a lower bound on squared vertex distance strictly greater than $1.44^2$. Use the separate minimum squares over the intervals for $a,b,c$ and $b+c-a$. If none of the volume estimates proves (6) with the applicable bonus, bisect a longest side of the original box. The verifier visits 3,322 and 9,482 boxes respectively. All subdivisions in Sections 5.3 and 5.4 use closed intervals and reject unresolved cases at the grid limit.
 
 ### 5.5. Surviving length
 
@@ -743,7 +750,7 @@ $$
 $$
 The middle line follows by inclusion-exclusion. The three excluded caps cannot all meet before $3d_0$ since their normal sum has length one. Each pair intersects in a region of fraction $P_R$. In the last line the common vertex is inside or on the sphere, so use (7) and complementation of the pair. Normalize each negative threshold by $R$ and round it upward, then add 200 units to the surface evaluation and divide by $2(\mathrm{PI}-1)$ for an upper bound on $P_R$.
 
-Partition the radius interval from zero to $h$ into $n=5000$ equal steps. Use the upper bound at the inner endpoint $jh/n$ of each shell with weight $((j+1)^3-j^3)/n^3$. This gives $v_1<.116260$. For test I the sum of the four sphere coefficients is $7.078$. The net cost $A_0/g$ defined below is less than $4.885840$.
+Partition the radius interval from zero to $h$ into $n=5000$ equal steps. Use the upper bound at the inner endpoint $jh/n$ of each shell with weight $((j+1)^3-j^3)/n^3$. This gives $v_1<.116260$. For test I the sum of the four sphere coefficients is $7.078$. The net cost $A_0/g$ defined below is less than $4.884901$.
 
 The solid angle of the unshifted vertex is $4\pi\omega$. We will also use the following elementary area estimate for test II. A ray of length $l$ reaching a sphere element $dS$ in direction $U$ subtends solid angle $(U\cdot\nu)dS/l^2$ at the vertex, with outward sphere normal $\nu$. Thus a cone from a vertex at distance at most $d$ inside a sphere of radius $T\rho_*$, uncut by the opposite face, occupies a fraction at least $\omega(1-d/(T\rho_*))^2$ by $U\cdot\nu\le1$ and $l\ge T\rho_*-d$.
 
@@ -845,7 +852,7 @@ $$
 $$
 In particular $E/L<.00351$. The argument allows void to be highly clustered. There is no independence or uniformity assumption about the positions of the gaps.
 
-Dividing by occupied volume $N\sqrt2/12$ gives a lower bound $\beta$ on the void-to-occupied ratio, using outward rounding in the program. The resulting empty fraction $\beta/(1+\beta)$ is greater than $1/17910$.
+Dividing by occupied volume $N\sqrt2/12$ gives a lower bound $\beta$ on the void-to-occupied ratio, using outward rounding in the program. The resulting empty fraction $\beta/(1+\beta)$ is greater than $1/17754$.
 
 For an infinite packing take the finite subfamily meeting a ball of radius $A$. Finiteness follows from positive volume and bounded diameter. Its whole volume and all the void charged for this subfamily lie inside radius $A+1+r'$. Only emptiness relative to the finite subfamily is needed for this comparison. Thus the original occupied volume inside radius $A$ is at most the enlarged ball's volume divided by $1+\beta$. The enlargement factor tends to 1 uniformly in the center. The same argument works for cubes. Taking the upper limit and supremum gives the claimed upper bound.
 

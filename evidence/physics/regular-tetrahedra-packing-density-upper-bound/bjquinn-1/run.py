@@ -1390,7 +1390,7 @@ def local_shell(scale):
     require(all(d*t**3>=eps for d,t in zip(ds[:4],u[:4])))
     t=u[-1]
     require(Q(ds[-1])==Q('.002325'))
-    d=Q('.365')
+    d=Q('.359')
     k=1/scale
     require(k-d==Q('.815'))
     late_test(k,d,t,eps,ds)
@@ -1558,9 +1558,9 @@ def local_shell(scale):
     exclude(u[3],t,Q('.30'),1)
     # a, b, c are first offset and two remaining signed thresholds.
     # For each a and b interval lower bound c by convex corner tests.
-    for i,j in [(443,700),(700,870)]:
+    for i,j in [(443,460),(460,600),(600,700),(700,870)]:
         low=300
-        for high in [400,500,600,650,700,730,750,760,770,775,780,785,*range(787,814,2),820,830,850,880,900,1000]:
+        for high in [400,500,600,650,680,700,720,730,740,750,*range(752,821,2),830,850,880,900,1000]:
             require(low<high)
             def safe(z):
                 return all(sep(a,b,c)<k*k
@@ -1575,8 +1575,25 @@ def local_shell(scale):
                 else:
                     stop=mid
             require(third==low or safe(third))
-            cut=radial(-i*C//1000,third*C//1000,C,False)
-            loss=divup(atoms[0][1]*((1000-i)*W//2000-cut),W)
+            # The two excluded sides cannot meet inside the ball if
+            # b+c >= 1.2. In that case also debit missing outer volume.
+            def allowance(left,right):
+                cut=radial(-i*C//1000,left*C//1000,C,False)
+                cost=divup(atoms[0][1]*((1000-i)*W//2000-cut),W)
+                if right>=870:
+                    return cost
+                require(785<=right and low>=600 and left>=low)
+                require(all(r>=-7850 for r,p in atoms))
+                require(3*(left+low)**2>4*1000**2 and T==870*C//1000)
+                cap=(2*870+j)*(870-j)**2*W//(4*10**9)
+                pair=evaluate(-j*C//1000,right*C//1000,T,True)
+                debit=cap-divup((pair+200)*W,2*(PI-1))
+                return cost-max(0,debit)
+            ends=[third]
+            if low>=600 and third<840:
+                ends+=list(range(max(785,third+3),843,3))
+            ends+=[1000]
+            loss=max(allowance(x,y) for x,y in zip(ends,ends[1:]))
             require(loss>=0)
             boxes+=region(1000,0,i,j,atoms,bounds[4]-loss,2325,T=T,deep=low)
             low=high
@@ -1640,7 +1657,7 @@ def occupied(price,a,b,c):
 
 def other_bodies(price,h,pay,extra=0):
     H=price[-1][0]
-    stack=[([0 if extra else 73*C//2124,-h,-h],[h,H,H])]
+    stack=[([0 if extra else 359*C//10566,-h,-h],[h,H,H])]
     count=0
     while stack:
         lo,hi=stack.pop()
@@ -1648,7 +1665,7 @@ def other_bodies(price,h,pay,extra=0):
         d,e,f=hi
         b=max(-d,b)
         c=max(b,c)
-        if not extra and d*708<73*C:
+        if not extra and d*3522<359*C:
             e=min(e,d//3+1)
         if b>e or c>f or 8*a*a+max(0,a-3*e)**2>=8*h*h:
             continue
@@ -1686,7 +1703,7 @@ def affected_edges(price,h,mt,pay,credit,extra=0):
         y=max(x,y)
         X=min(X,Y)
         # Minimum distance to the wedge and distance to the edge line.
-        if x>X or y>Y or (not extra and (8*x*x+max(0,-x-3*y)**2)*708**2<8*(73*C)**2):
+        if x>X or y>Y or (not extra and (8*x*x+max(0,-x-3*y)**2)*3522**2<8*(359*C)**2):
             continue
         z2=8*X*X+max(0,x+3*y,-X-3*Y)**2
         if z2>=8*C*C:
@@ -1698,10 +1715,10 @@ def affected_edges(price,h,mt,pay,credit,extra=0):
         count+=1
         Z=mt-b+w
         if extra:
-            # The measured radius cannot exceed 87/236 of the end distance.
+            # The measured radius cannot exceed 435/1174 of the end distance.
             need2=z2//8+max(0,w-b)**2
-            Z=max(Z,w-b+236*isqrt(need2)//87)
-            Z=max(Z,isqrt((236**2-87**2)*(z2//8+(236**2-87**2)*w*w//(4*236**2)))//87)
+            Z=max(Z,w-b+1174*isqrt(need2)//435)
+            Z=max(Z,isqrt((1174**2-435**2)*(z2//8+(1174**2-435**2)*w*w//(4*1174**2)))//435)
         q=816*Z//1000-divup(X+Y,2)
         v=radial(X,Y,h,True)
         need=pay*v+divup(credit*W*L,2*C)
@@ -1761,7 +1778,7 @@ def expanded_edges(H,mt,credit):
 
 def owner(h):
     # Upper bound at each inner shell, rounding D/3 upward.
-    d=divup(73*C,708)
+    d=divup(359*C,3522)
     n=5000
     require(h%n==0)
     volume=0
@@ -1783,7 +1800,7 @@ def owner(h):
 
 
 def numerator(spheres,pay):
-    d=73*C//708
+    d=359*C//3522
     v1=owner(75*C//100)
     v0=sum(k*surface(-d,d,d,H)for H,k in spheres)
     require(v1<Q(".116260"))
@@ -1792,7 +1809,7 @@ def numerator(spheres,pay):
 
 def packing():
     angles()
-    scale=Q(50,59)
+    scale=Q(500,587)
     eps,t=local_shell(scale)
     require(Q('.816')**2<Q(2,3))
     require(W==10**7 and C==10**8)
@@ -1820,8 +1837,8 @@ def packing():
     lam,g=Q(pay,1000),Q(credit,1000)
     mt2,T,G=Q(mt2,C),Q(price2[-1][0],C),Q(credit2,10000)
     h2,lam2=Q(h2,C),Q(pay2,10000)
-    D=Q(".365")*scale
-    require(D==Q(73,236))
+    D=Q(".359")*scale
+    require(D==Q(359,1174))
     last=4050
     rmax=Q(last,50000)
     Rmax=scale*rmax
@@ -1854,7 +1871,7 @@ def packing():
     require(2*d<1 and d+T*rho<Q(".816"))
     require(d+rho<Q(".816") and d<Q("1.44")*rho)
     bonus=Q(extra,10000)
-    require(t*scale/2==Q(87,236))
+    require(t*scale/2==Q(435,1174))
     area=sum(Q(k,10000)*omega*max(0,1-d/(Q(R,C)*rho))**2 for R,k in price2)
     require(area>bonus)
     L=2*rho/G
@@ -1870,7 +1887,7 @@ def packing():
     print("Packing deficit in units of 1e-12, rounded down:",
           int(10**12*beta/(1+beta)))
     print("Reciprocal deficit, upper thousandths",int(1000*(1+beta)/beta)+1)
-    ceiling=Q(17909,17910)
+    ceiling=Q(17753,17754)
     require(1/(1+beta)<=ceiling)
     print(json.dumps({"interval":["4000/4671",str(ceiling)]}))
 
