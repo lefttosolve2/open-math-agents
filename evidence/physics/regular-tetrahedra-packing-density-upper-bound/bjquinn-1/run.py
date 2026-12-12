@@ -1298,7 +1298,12 @@ def halve(lo,hi):
     return [(lo,hi[:k]+[m]+hi[k+1:]),(lo[:k]+[m]+lo[k+1:],hi)]
 
 
-def other_bodies(H,h,pay):
+def occupied(price,a,b,c):
+    return sum(k*surface(a,b,c,H) for H,k in price)
+
+
+def other_bodies(price,h,pay):
+    H=price[-1][0]
     stack=[([25*C//747,-h,-h],[h,H,H])]
     count=0
     while stack:
@@ -1313,24 +1318,25 @@ def other_bodies(H,h,pay):
             continue
         count+=1
         v=radial(-a,e,h,True)
-        if 1000*surface(d,b,c,H)>=pay*v:
+        if occupied(price,d,b,c)>=pay*v:
             continue
         if e>=0 and f>=0:
             v+=radial(-a,f,h,True)+radial(-e,-f,h,True)
             v-=(2*h**3-3*a*h*h+a**3)*W//(4*h**3)
-            if 1000*surface(d,b,c,H)>=pay*v:
+            if occupied(price,d,b,c)>=pay*v:
                 continue
         # Trihedral region contained in a cone from its vertex.
         d2=3*((a+abs(e)+abs(f))**2+a*a+e*e+f*f)
         v=divup(43871*W*(h+isqrt(d2)//2+1)**3,10**6*h**3)
-        if 1000*surface(d,b,c,H)>=pay*v:
+        if occupied(price,d,b,c)>=pay*v:
             continue
         require(count<=100000)
         stack.extend(halve(lo,hi))
     print('Nonedge checks',count,flush=True)
 
 
-def affected_edges(H,h,mt,pay,credit):
+def affected_edges(price,h,mt,pay,credit):
+    H=price[-1][0]
     stack=[([-C,-C,0],[0,C,2*C])]
     count=0
     while stack:
@@ -1352,8 +1358,8 @@ def affected_edges(H,h,mt,pay,credit):
         v=radial(X,Y,h,True) if pay else 0
         need=pay*v+divup(credit*W*L,2*C)
         if not pay and w<=48*C//100:
-            need+=5*W
-        if 1000*surface(-x,y,q,H)>=need:
+            need+=50*W
+        if occupied(price,-x,y,q)>=need:
             continue
         require(count<=200000)
         if q>=H:
@@ -1361,6 +1367,37 @@ def affected_edges(H,h,mt,pay,credit):
         else:
             stack.extend(halve([x,y,w],[X,Y,L]))
     print('Edges',count,flush=True)
+
+
+def owner(h):
+    # Upper bound at each inner shell, rounding D/3 upward.
+    d=divup(25*C,249)
+    n=5000
+    require(h%n==0)
+    volume=0
+    for j in range(n):
+        r=j*(h//n)
+        if r<=d:
+            val=Q(1)
+        else:
+            x=-(d*C//r)
+            # For an upper estimate round negative thresholds up,
+            # and the positive term in the area identity up separately.
+            pair=Q(evaluate(x,x,C,False)+200,2*(PI-1))
+            if r>=3*d:
+                val=3*pair/2-Q(1,4)+Q(d,r)
+            else:
+                val=3*pair-Q(1,2)+Q(3*d,2*r)
+        volume+=val*(3*j*j+3*j+1)
+    return volume/n**3
+
+
+def numerator(spheres,pay):
+    d=25*C//249
+    v1=owner(75*C//100)
+    v0=sum(k*surface(-d,d,d,H)for H,k in spheres)
+    require(v1<Q(".113791"))
+    return sum(k for H,k in spheres)-Q(v0,W)-pay*(1-v1)
 
 
 def packing():
@@ -1371,31 +1408,33 @@ def packing():
     require(W==10**7 and C==10**8)
     require((3*B-Q(1,2))/2 < Q(".043871"))
     omega=(3*A-Q(1,2))/2
-    H,h,mt=1955*C//1000,75*C//100,204*C//100
-    other_bodies(H,h,277)
-    affected_edges(H,h,mt,277,141)
-    affected_edges(261*C//100,0,210*C//100,0,165)
+    # Three spherical tests at each shifted vertex and one at the void.
+    price=[(125*C//100,197),(195*C//100,658),(230*C//100,602)]
+    pay,credit=419,204
+    H,h,mt=price[-1][0],75*C//100,2*C
+    require(price==sorted(price) and all(k>0 and r>3*h//2 for r,k in price))
+    other_bodies(price,h,pay)
+    affected_edges(price,h,mt,pay,credit)
+    affected_edges([(261*C//100,10000)],0,210*C//100,0,1653)
     H,h,mt=Q(H,C),Q(h,C),Q(mt,C)
-    lam,g=Q(".277"),Q(".141")
-    mt2,T,G=Q("2.10"),Q("2.61"),Q(".165")
+    lam,g=Q(pay,1000),Q(credit,1000)
+    mt2,T,G=Q("2.10"),Q("2.61"),Q(".1653")
     D=Q(".375")*scale
     require(D==Q(25,83))
-    last=4020
+    last=4070
     rmax=Q(last,50000)
     Rmax=scale*rmax
     rho=t*Rmax
     trim=mt2*rho
     # Single-edge and single-end hypotheses, other-body reduction.
     for m,u,s in [(mt,H,rmax),(mt2,T,rho)]:
-        require(m>2 and u>1 and m*s<Q(1,2))
+        require(m>=2 and u>1 and m*s<Q(1,2))
         require(2*(u+1)*s<Q(".816") and Q(".816")*m-1>D/3)
     require(0<h<H and 3*H*rmax<Q(".816") and H>3*h/2)
     require(D+1<mt and (H+D)*rmax<Q(".816"))
-    # Direction cone at the shifted vertex.
-    require(D/H<Q(".18"))
-    v0=omega*(1+Q(".756")*D/H)**2
-    v1=Q(".043871")*(1+D/h)**3
-    A0=1-v0-lam*(1-v1)
+    A0=numerator(price,pay)/1000
+    require(A0>0)
+    print("Upper cost in billionths",int(A0/g*10**9)+1)
     total,prev=0,Q(0)
     for j in range(1,last+1):
         r=Q(j,50000)
@@ -1421,7 +1460,8 @@ def packing():
     beta=total*(4*P/3)*eps*12/(Q("1.414214")*L)
     print("Packing deficit in units of 1e-12, rounded down:",
           int(10**12*beta/(1+beta)))
-    ceiling=Q(23499,23500)
+    print("Reciprocal deficit, upper thousandths",int(1000*(1+beta)/beta)+1)
+    ceiling=Q(22699,22700)
     require(1/(1+beta)<=ceiling)
     print(json.dumps({"interval":["4000/4671",str(ceiling)]}))
 
