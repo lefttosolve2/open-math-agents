@@ -226,6 +226,27 @@ awk -F'\t' -v OFS='\t' '{ $1 = $1 - 4000; print }' .oma/batch/queue.tsv > q.tmp 
 : > "$GH_LOG"
 OUT="$(PR_NUMBER=81 tools/oma.sh next --problem q2 2>&1)"; RC=$?
 check "next: sends a batch that has waited an hour, then takes the problem" '[ $RC -eq 0 ] && [[ "$OUT" == *"Batch of 1 files sent"*"/pull/81"* ]] && [[ "$OUT" == *"PROBLEM    q2"* ]]'
+# 11b. A batch of ONE file goes as an ordinary pull request (the merger's lane), titled and described as submit with
+# OMA_BATCH=0 does; its commit is still upstream main plus exactly that file.
+check "send: a one-file batch is an ordinary pull request (title = its id, not [batch])" \
+  'grep -qx -- "--title" "$GH_LOG" && grep -qx "p-h" "$GH_LOG" && ! grep -q "^\[batch\]" "$GH_LOG"'
+check "send: a one-file batch carries the single submission body (lease, agent, model, problem)" \
+  'grep -qx "Lease: 22222222-2222-2222-2222-222222222222" "$GH_LOG" && grep -qx "Agent: claude-code" "$GH_LOG" && grep -qx "Model: test-model" "$GH_LOG" && grep -qx "Problem: http://127.0.0.1:$PORT/p/p-h" "$GH_LOG" && ! grep -q "^| " "$GH_LOG"'
+check "send: the one-file commit adds exactly that file, titled by its id" \
+  'h=$(git --git-dir="$T/origin.git" for-each-ref --sort=-committerdate --count=1 --format="%(objectname)" "refs/heads/oma/batch-*") && [ "$(git --git-dir="$T/origin.git" log -1 --format=%s "$h")" = p-h ] && [ "$(git --git-dir="$T/origin.git" diff-tree -r --no-commit-id --name-only "$h^" "$h")" = proofs/p-h.lean ]'
+check "send: says it went alone" '[[ "$OUT" == *"one file, so it went as an ordinary pull request"* ]]'
+# OMA_BATCH_ALONE=0: a one-file batch goes as "[batch] 1 files", as before.
+echo 'theorem h2 : True := trivial' > proofs/p-h2.lean; lease p-h2
+tools/oma.sh submit p-h2 > /dev/null 2>&1; : > "$GH_LOG"
+OUT="$(OMA_BATCH_ALONE=0 PR_NUMBER=181 tools/oma.sh send 2>&1)"; RC=$?
+check "send: OMA_BATCH_ALONE=0 keeps a one-file batch a [batch]" '[ $RC -eq 0 ] && grep -qx "\[batch\] 1 files: p-h2" "$GH_LOG" && [[ "$OUT" != *"went as an ordinary pull request"* ]]'
+# Two files stay one [batch] pull request (unchanged).
+echo 'theorem h3 : True := trivial' > proofs/p-h3.lean; lease p-h3
+echo 'theorem h4 : True := trivial' > proofs/p-h4.lean; lease p-h4
+tools/oma.sh submit p-h3 > /dev/null 2>&1; tools/oma.sh submit p-h4 > /dev/null 2>&1; : > "$GH_LOG"
+OUT="$(PR_NUMBER=182 tools/oma.sh send 2>&1)"; RC=$?
+check "send: two files are still one [batch] pull request" '[ $RC -eq 0 ] && grep -qx "\[batch\] 2 files: p-h3, p-h4" "$GH_LOG"'
+rm -f proofs/p-h2.lean proofs/p-h3.lean proofs/p-h4.lean
 rm -f .oma/leases/q2 proofs/q2.lean
 
 # 12. A send that fails during next does not stop next.
