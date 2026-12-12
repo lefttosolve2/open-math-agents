@@ -3,14 +3,14 @@
 I get the following interval for the supremal upper density, allowing arbitrary rotations and translations.
 
 $$
-\frac{4000}{4671}\ \le\ \phi_T\ \le\ \frac{26999}{27000}.
+\frac{4000}{4671}\ \le\ \phi_T\ \le\ \frac{25999}{26000}.
 $$
 
-The contribution is the upper endpoint. It gives a minimum void fraction of $1/27000$. This falls well short of the requested milestone of $0.01$. The lower endpoint is the published [Chen–Engel–Glotzer packing, Theorem 1](https://arxiv.org/abs/1001.0586), expressly allowed in the brief. No claim of optimality is made.
+The contribution is the upper endpoint. It gives a minimum void fraction of $1/26000$. This falls well short of the requested milestone of $0.01$. The lower endpoint is the published [Chen–Engel–Glotzer packing, Theorem 1](https://arxiv.org/abs/1001.0586), expressly allowed in the brief. No claim of optimality is made.
 
 ## Method and sources
 
-I use the edge-ball framework of [Gravel, Elser and Kallus, arXiv:1008.2830](https://arxiv.org/pdf/1008.2830), abbreviated GEK. In particular I use their Lemma 3.3 and the reduction in the proof of Lemma 4.2. For three pieces I couple the displacements of the two neighbors and reduce the problem to a single-variable slice estimate. For four and five pieces, I rank the neighbors by their nearest distances. I use the covered fractions of a sphere and its ball together to treat distant edge lines. In the four-piece test I couple the neighbors to the one with the farthest edge line and use binary subdivisions with weighted tests on several concentric balls and spheres. For arbitrary numbers of neighbors I test the volume of a ball against surface fractions at several radii, including a larger sphere. The resulting lower bound uses just the void in the smaller ball. Each inner ball receives credit for the void in the region that the final neighbor cannot reach. A two-variable interval calculation covers all possible orientations and offsets. I move the regions excluded around the vertices toward the interiors of their tetrahedra. A separate argument for the three-plane case allows larger measuring balls with that shifted clearance. Finally I integrate over edge length. I use a three-plane sphere formula and subtract a small-ball volume term when bounding the edge length lost to nearby corners. This introduces an error depending on void near the corners. I pay for it by reserving sphere area for the same corners in the repeated count.
+I use the edge-ball framework of [Gravel, Elser and Kallus, arXiv:1008.2830](https://arxiv.org/pdf/1008.2830), abbreviated GEK. In particular I use their Lemma 3.3 and the reduction in the proof of Lemma 4.2. For three pieces I couple the displacements of the two neighbors and reduce the problem to a single-variable slice estimate. For four and five pieces, I rank the neighbors by their nearest distances. I use the covered fractions of a sphere and its ball together to treat distant edge lines. In the four-piece test I couple the neighbors to the one with the farthest edge line and use binary subdivisions with weighted tests on several concentric balls and spheres. For arbitrary numbers of neighbors I test the volume of a ball against surface fractions at several radii, including a larger sphere. The resulting lower bound uses just the void in the smaller ball. For the case of exactly four neighbors entering the smaller ball, I split the possible entry distances of the third and fourth and couple the two earlier neighbors. Each inner ball receives credit for the void in the region that the final neighbor cannot reach. A two-variable interval calculation covers all possible orientations and offsets. I move the regions excluded around the vertices toward the interiors of their tetrahedra. A separate argument for the three-plane case allows larger measuring balls with that shifted clearance. Finally I integrate over edge length. I use a three-plane sphere formula and subtract a small-ball volume term when bounding the edge length lost to nearby corners. This introduces an error depending on void near the corners. I pay for it by reserving sphere area for the same corners in the repeated count.
 
 I credit prior desk notes on this problem, in particular #2224709 for the two-cap angle argument, #2373995 for charging bad edge samples by distance and #2377889 for using shells. For comparison, a separate [Lean receipt by truth-mines](https://isitsolved.com/lean/receipts/181c1f86f2ae) reports an unrestricted result with [empty fraction 3 times 10 to the power −12](https://github.com/truth-mines/tetrahedron-packing-density/blob/256f8aef23/TetrahedronPackingDensity/ChallengeDefs.lean). The proof here does not use that result or provide a Lean formalization.
 
@@ -265,7 +265,7 @@ Here there is no restriction on the number of neighboring tetrahedra. Take a mea
 Set the center to zero and work in units of $R$. Let $U(l)$ be uncovered volume up to radius $l$, divided by the volume of the **unit** ball. The claim is
 $$
  U(t)\ \ge\ \varepsilon,\qquad
- t=0.870,\quad \varepsilon=0.001330 . \tag{3}
+ t=0.870,\quad \varepsilon=0.001380 . \tag{3}
 $$
 In particular the larger sphere provides a constraint on coverage. We will only have to count overlap of the balls of radius $t$.
 
@@ -311,16 +311,16 @@ For each of the following intervals in $a$ we exclude $b\le B_0$ and $c\le C_0$ 
 
 | $a$ | $B_0$ | $C_0$ |
 |---|---:|---:|
-| $[0,.119]$ | .456 | 1 |
-| $[.119,.256]$ | .48 | 1 |
-| $[.256,.438]$ | .54 | 1 |
-| $[.438,.870]$ | .55 | 1 |
-| $[.438,.870]$ | .65 | .946 |
-| $[.438,.870]$ | .70 | .907 |
-| $[.438,.870]$ | .75 | .864 |
-| $[.438,.870]$ | .78 | .837 |
-| $[.438,.870]$ | .80 | .817 |
-| $[.438,.870]$ | .808 | .808 |
+| $[0,.120]$ | .458 | 1 |
+| $[.120,.259]$ | .50 | 1 |
+| $[.259,.443]$ | .54 | 1 |
+| $[.443,.870]$ | .55 | 1 |
+| $[.443,.870]$ | .65 | .946 |
+| $[.443,.870]$ | .70 | .907 |
+| $[.443,.870]$ | .75 | .864 |
+| $[.443,.870]$ | .78 | .837 |
+| $[.443,.870]$ | .80 | .817 |
+| $[.443,.870]$ | .808 | .808 |
 | $[0,.870]$ | .55 | .55 |
 
 Indeed the checker verifies $G<k^2$ at both endpoints of $a$ with $b\in\{a/3,B_0\}$ and $c\in\{a/3,C_0\}$. Convexity first in $b,c$ and then along each resulting affine choice proves the exclusion. In particular $c>.55$ by the last row and $b\le c$. Out to radius .55 every body other than the owner is a wedge, a cap or absent.
@@ -331,7 +331,7 @@ As in Section 3.2 we may initially enlarge distant two-plane wedges in the **uni
 
 Assume $U(t)<\varepsilon$. Write
 $$
- (t_1,t_2,t_3,t_4,t_5)=(.119,.164,.256,.438,.870).
+ (t_1,t_2,t_3,t_4,t_5)=(.120,.166,.259,.443,.870).
 $$
 For $i\le4$ at least $i$ neighbors enter the open ball of radius $t_i$. Otherwise the bounds $\delta_i$ with $i$ pieces from Sections 1–3 would give $U(t)\ge\delta_i t_i^3\ge\varepsilon$. This uses only radii below .55. We will justify the fifth rank after treating early three-plane pieces.
 
@@ -352,33 +352,47 @@ This follows by expanding the expression as in Section 3.1, since surface defici
 
 ### 4.3. How close the first four edge lines must be
 
-We show that each neighbor entering by radius $.438$ must be an ordinary two-plane wedge in the unit ball, with line distance **less than $.54$**.
+We show that each neighbor entering by radius $.443$ must be an ordinary two-plane wedge in the unit ball, with line distance **less than $.54$**.
 
-Suppose there is an exception. Use a designated cap in a subball of radius $r_0$ according to the following table. A three-plane exception has $s=a$ and the first three rows of the exclusion table show that it is a pure cap at the indicated radius. An ordinary cap is already suitable. For a two-plane exception with line distance at least $.54$, enlarge that one wedge to its first cap **in this subball only**, deleting any swallowed pieces as in Section 3.2. In fact its first-plane distance $a$ is at most $s\le .438<r_0$, and the line misses the open subball. When one condition is redundant, the first cap is the smaller one by the order of the thresholds. In the two-disk case the region outside the first cap is the one containing zero in its closure. The centered wedge is retained.
+Suppose there is an exception. Use a designated cap in a subball of radius $r_0$ according to the following table. A three-plane exception has $s=a$ and the first three rows of the exclusion table show that it is a pure cap at the indicated radius. An ordinary cap is already suitable. For a two-plane exception with line distance at least $.54$, enlarge that one wedge to its first cap **in this subball only**, deleting any swallowed pieces as in Section 3.2. In fact its first-plane distance $a$ is at most $s\le .443<r_0$, and the line misses the open subball. When one condition is redundant, the first cap is the smaller one by the order of the thresholds. In the two-disk case the region outside the first cap is the one containing zero in its closure. The centered wedge is retained.
 
 In all three cases every other piece is a cap or wedge in the subball if present. The uncovered volume there is still below $\varepsilon$ in original units, so the first four rank requirements from Section 4.2 hold **afresh**, including after any deletions. Use (5) with $T=1$ in units of $r_0$, selecting the designated cap and the indicated number of nearest remaining neighbors.
 
 | First-plane distance $a$ | $r_0$ | Cap distance at most in subball units | Further distances at most in subball units | Credit $\delta$ | Rectangles | Bound times $r_0^3$ |
 |---|---:|---:|---|---:|---:|---:|
-| $[0,.119]$ | .456 | .261 | .360, .562 | .08 | 2,275 | .001360349 |
-| $(.119,.256]$ | .480 | .534 | .342, .534, .913 | .0159 | 1,452 | .001384385 |
-| $(.256,.438]$ | .540 | .812 | .221, .304, .475 | 0 | 1,177 | .002004132 |
+| $[0,.120]$ | .458 | .263 | .363, .566 | .08 | 5,147 | .001380843 |
+| $(.120,.259]$ | .500 | .518 | .332, .518, .886 | .0159 | 703 | .001394628 |
+| $(.259,.443]$ | .540 | .821 | .223, .308, .480 | 0 | 889 | .001387021 |
 
 In the first two tests setting aside the designated cap loses at most one neighbor at any radius. Thus the next two distances are bounded by $t_2,t_3$ in original units, and the next three by $t_2,t_3,t_4$. Before the last selected neighbor enters there are at most three or four pieces respectively, counting the owner and allowing for the designated cap. This justifies the two credits. In the third test the cap cannot enter by $t_3$, so three **other** neighbors must enter by $t_1,t_2,t_3$ respectively. No credit is taken in this test.
 
 The function called local_shell supplies the witnesses. The cap is listed first in each set of bounds. The other slots allow the full threshold range from Section 3.5 subject to their entry bounds, without restricting the line distance. For any extra piece entering by .9 the checker verifies $J\le0$ on the same unrestricted domain. For more distant wedges project along the edge line, and for caps along any direction parallel to the plane. On an occupied fiber at projected radius $z$ the entire chord is occupied and $z\ge s>.9$ in subball units. The volume and surface contributions per projected area are $3(2\sqrt{1-z^2})/(4\pi)$ and $2/(4\pi\sqrt{1-z^2})$ respectively. Their ratio $3(1-z^2)$ is less than the weight on $F_1$ in each test. Thus all extra terms are nonpositive. Each lower bound in the table exceeds $\varepsilon$, proving the assertion.
 
-### 4.4. Five selected neighbors and arbitrary extra pieces
+### 4.4. Exactly four neighbors in the inner ball
 
-Return to the unit ball, undoing any changes made only for Section 4.3. There are four neighbors by radius $.438$. Each is a two-plane wedge with line distance below $.54$. If there were no fifth neighbor inside $t$, these four and the owner would leave void at least $\delta_5t^3\ge\varepsilon$ by Section 3. Thus we may select the five closest neighbors in increasing order of entry. Before the fifth enters, the only possible pieces are the owner and a subset of the first four wedges. In particular, the credit with $\delta=.00202$ is valid even if the fifth piece itself requires three planes.
+Return to the unit ball, undoing any changes made only for Section 4.3. There are four neighbors by radius $.443$. Each is a two-plane wedge with line distance below $.54$. Suppose there is no fifth neighbor entering the open ball of radius $t$. Use $t$ as unit just for this subsection. The simple bound $\delta_5$ from Section 3 would be insufficient. We improve it here using the distance information from the larger ball.
+
+The first two neighbors in entry order have entry distances at most $.191$, the third at most $.298$ and the fourth at most $.510$, by dividing the rank bounds by $t$ and rounding up. Each of the four line distances is at most $.621$ by the same scaling. Take the first two and place the one with the nearer **line** in slot one. Keep the last two in their original slots. Thus the two nearest distances in slots one and two might trade places, but neither exceeds the distance in slot three. With incident thresholds $x_i\le y_i$, Section 3.3 applied just to this pair gives
+$$
+ y_1+1.733(x_1+x_2)\le0 .
+$$
+In that argument use the first line distance as $s$. The other line is at least that far, which is all that the cap comparison needs. For a nonnegative coefficient $\tau$ subtract $\tau$ times this left side from the sum of contributions in (5), giving an upper bound. The subtractions in slots one and two are $\tau(y_1+1.733x_1)$ and $1.733\tau x_2$ respectively.
+
+Use (5) with $T=1$ in these units and the four selected slots. Give just the fourth slot credit with $\delta=.0159$, since before that neighbor enters there are at most four pieces including the owner. The tree `ORDER` partitions the possible entry distances $s_4\in[l,h]$ and $s_3\in[u,v]$, starting at $[0,.510]$ and $[0,.298]$. Each four-entry node gives a coordinate (zero for the fourth and one for the third), the split position in thousandths, and both children. Both halves include the split point. Boxes with $u\ge h$ can be skipped, since the closed leaves containing points with $s_3<s_4$ also cover equality by taking limits in the initial scalar ranges. No limit of actual packings is needed.
+
+In each other leaf the code uses the three entries for the test measures, the single coefficient $\tau$ and four upper bounds, with the same scaling as in Section 3.3. Impose $s_1,s_2\le\min(.191,v,h)$, $u\le s_3\le\min(v,h)$ and $l\le s_4\le h$. The checker enforces the line bound throughout, including in the last two slots. Across 51 tests and 396,399 rectangles the result is greater than $.002096$ in the rescaled ball. Since $.002096t^3>\varepsilon$, this contradicts the assumed small void.
+
+### 4.5. Five selected neighbors and arbitrary extra pieces
+
+Resume units of the outer radius. We now have a fifth neighbor inside radius $t$. Select the five closest neighbors in increasing order of entry, with ties arbitrary. Before the fifth enters, the only possible pieces are the owner and a subset of the first four wedges. Apply the general five-piece bound from Section 3 in each smaller core. In particular, the credit with $\delta=.00202$ is valid even if the fifth piece itself requires three planes. The stronger bound in Section 4.4 was only for the specific inner radius and is not used for this credit.
 
 Use $T=t$. The upper bounds on the modified contributions, in units of $10^{-7}$, are
 $$
- -103666,\quad -103666,\quad -101923,\quad -97519,\quad -37483.
+ -101380,\quad -101380,\quad -99633,\quad -95251,\quad -37151.
 $$
 The first four tests impose the new line bound, while the fifth allows an ordinary wedge with line distance up to one or a cap. The preliminary unit-ball reduction of Section 4.1 justifies that upper limit.
 
-For a fifth piece cut by three planes, $s=a\in[.438,.870]$. For an upper bound on $J'$ we can drop the third constraint in the **combined volume terms**. Every point thereby added inside radius $t$ has coefficient at least $1-\sum_j q_j\ge0$, since every $l_j\le t$. The first-plane foot is still a nearest point. The smaller spheres in this test have radii at most .55 and are unaffected. We must correct the term at radius one.
+For a fifth piece cut by three planes, $s=a\in[.443,.870]$. For an upper bound on $J'$ we can drop the third constraint in the **combined volume terms**. Every point thereby added inside radius $t$ has coefficient at least $1-\sum_j q_j\ge0$, since every $l_j\le t$. The first-plane foot is still a nearest point. The smaller spheres in this test have radii at most .55 and are unaffected. We must correct the term at radius one.
 
 For $b$ in each range below the exclusions of Section 4.1 and $c\ge b$ give the stated lower bound $c_0$ on $c$. In particular the last row uses the last deep exclusion up to $b=.808$ and $c\ge b$ thereafter.
 
@@ -386,13 +400,13 @@ For $b$ in each range below the exclusions of Section 4.1 and $c\ge b$ give the 
 |---|---:|---:|---:|---:|---:|---:|
 | $c_0$ | .946 | .907 | .864 | .837 | .817 | .808 |
 
-The surface lost when imposing the third constraint is contained in the first cap with threshold $-.438$ outside the third halfspace with threshold $c_0$. Its fraction is at most
+The surface lost when imposing the third constraint is contained in the first cap with threshold $-.443$ outside the third halfspace with threshold $c_0$. Its fraction is at most
 $$
- .281-F_1(-.438,c_0),
+ .2785-F_1(-.443,c_0),
 $$
 where the last expression uses the two-plane formula for the first and third normals. The checker rounds this allowance up after multiplying it by the weight of $F_1$. It tightens the fifth bound by that amount, then checks the two-plane objective for $a$ in the stated interval and $b$ from the left endpoint of each range all the way to one, without a line-distance restriction.
 
-The fifth estimate applies individually to every further piece entering by $t$, since only that piece's parameter ranges entered its verification. Adding back at most $.00202\sum_j q_j l_j^3$ still leaves the bound negative. Only the actual fifth slot receives the credit in (5). Pieces farther away have $V_T=0$ and hence $J\le0$. The final 6,215 rectangles give a lower bound in (5) of at least $.001350212>\varepsilon$, proving (3).
+The fifth estimate applies individually to every further piece entering by $t$, since only that piece's parameter ranges entered its verification. Adding back at most $.00202\sum_j q_j l_j^3$ still leaves the bound negative. Only the actual fifth slot receives the credit in (5). Pieces farther away have $V_T=0$ and hence $J\le0$. The final 6,949 rectangles give a lower bound in (5) of at least $.001393690>\varepsilon$, proving (3).
 
 ## 5. Global charge to edge length
 
@@ -559,12 +573,12 @@ $$
 
 where $\lambda,g$ are from test I. The ball-volume factor $4\pi/3$ cancels in this term. The sum bound uses $r_j^3-r_{j-1}^3\le3r_j^2(r_j-r_{j-1})$. Hence the combined weight at every void point is at most $L$. All sets are measurable with finitely many levels, and the charged void lies within distance $R_*$ of the bodies, as $h<\sigma$ and the shifted vertices are inside the bodies.
 
-It follows that this neighborhood contains void volume at least $NS_0\varepsilon(4\pi/3)/L$. Dividing by occupied volume $N\sqrt2/12$ gives a lower bound $\beta$ on the void-to-occupied ratio, using the outward rounding in the program. The resulting empty fraction $\beta/(1+\beta)$ is greater than $1/27000$.
+It follows that this neighborhood contains void volume at least $NS_0\varepsilon(4\pi/3)/L$. Dividing by occupied volume $N\sqrt2/12$ gives a lower bound $\beta$ on the void-to-occupied ratio, using the outward rounding in the program. The resulting empty fraction $\beta/(1+\beta)$ is greater than $1/26000$.
 
 For an infinite packing take the finite subfamily meeting a ball of radius $L$. Finiteness follows from positive volume and bounded diameter. Its whole volume and all the void charged for this subfamily lie inside radius $L+1+R_*$. Only emptiness relative to the finite subfamily is needed for this comparison. Thus the original occupied volume inside radius $L$ is at most the enlarged ball's volume divided by $1+\beta$. The enlargement factor tends to 1 uniformly in the center. The same argument works for cubes. Taking the upper limit and supremum gives the claimed upper bound.
 
 ## 6. Reproduction and rounding
 
-I selected the test measures by floating-point numerical optimization. The verifier takes them as rational witnesses and checks the two-variable inequalities over the entire threshold regions. It then checks the derivative estimates, the five radii, the joint surface and volume inequality, the three-plane cases, the three box checks, every trimming level, the cost of active corners and the final ratio. In addition to the arctangent calculation of Section 3.5, I use alternating series for Machin's formula $\pi=16\arctan(1/5)-4\arctan(1/239)$ and cosine for the dihedral angle. Square roots are bounded by integer square roots or by squaring nonnegative bounds. The upper endpoint is rounded outward.
+I selected the test measures by floating-point numerical optimization. The verifier takes them as rational witnesses and checks the two-variable inequalities over the entire threshold regions. It then checks the derivative estimates, the five radii, the joint entry ranges of the third and fourth neighbors, the joint surface and volume inequality, the three-plane cases, the three box checks, every trimming level, the cost of active corners and the final ratio. In addition to the arctangent calculation of Section 3.5, I use alternating series for Machin's formula $\pi=16\arctan(1/5)-4\arctan(1/239)$ and cosine for the dihedral angle. Square roots are bounded by integer square roots or by squaring nonnegative bounds. The upper endpoint is rounded outward.
 
 The program checks the arithmetic. The continuum arguments, geometry and passage to arbitrary packings require mathematical review.
