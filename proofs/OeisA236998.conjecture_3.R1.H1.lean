@@ -1,14 +1,26 @@
 import OMAReductions.R_OeisA236998_conjecture_3_R1
+import Mathlib.Tactic.FinCases
 
--- Step OeisA236998.conjecture_3.R1.H1: hypothesis H1 of reduction OeisA236998.conjecture_3.R1
--- Credit: @JamesSlash (kernel-checked witness table)
--- A witness table (smallest k) checked in the kernel for every n <= 401 outside the five exceptions.
+-- Credit: @3tea-1heart. Shorter proof of the finite step first proved by @JamesSlash.
+-- A greedy cover gives 31 shared candidates. Check six blocks of 67 inputs.
+private def phi (m : ℕ) :=
+  (m / ∏ p ∈ m.primeFactors, p) * ∏ p ∈ m.primeFactors, (p - 1)
+
+private def test (n : ℕ) : Prop :=
+  1 < n → n ≠ 4 → n ≠ 7 → n ≠ 60 → n ≠ 199 → n ≠ 267 →
+    [2,32,18,4,8,25,6,54,98,121,24,9,1,3,16,75,12,200,242,50,100,36,5,60,48,108,49,40,99,7,96].any
+      (fun k => decide (0 < k ∧ k < n ∧ IsSquare (k * phi (n - k)))) = true
 
 set_option maxRecDepth 100000 in
 theorem OMA.solution : OMA.R_OeisA236998_conjecture_3_R1.H1 := by
+  have cover (i : Fin 6) : ∀ j ∈ List.range 67, test (67*i.val+j) := by
+    unfold test
+    fin_cases i <;> decide +kernel
   intro n hn h4 h7 h60 h199 h267 hle
-  have key : ∀ n ∈ List.range 402, 1 < n → n ≠ 4 → n ≠ 7 → n ≠ 60 → n ≠ 199 → n ≠ 267 →
-      ∀ k ∈ [([0, 0, 1, 1, 0, 2, 1, 0, 2, 1, 9, 1, 4, 1, 4, 6, 3, 2, 1, 9, 6, 2, 2, 8, 3, 12, 2, 8, 8, 2, 5, 3, 2, 1, 18, 1, 4, 18, 1, 3, 2, 1, 18, 9, 4, 3, 8, 32, 12, 1, 16, 6, 4, 2, 12, 5, 2, 9, 1, 8, 0, 1, 6, 24, 1, 7, 2, 4, 3, 9, 2, 5, 8, 16, 48, 1, 6, 1, 4, 16, 4, 8, 2, 9, 6, 9, 1, 6, 8, 4, 6, 18, 10, 2, 9, 40, 6, 2, 2, 8, 32, 14, 1, 6, 2, 4, 49, 3, 3, 1, 8, 22, 3, 2, 15, 1, 12, 9, 4, 2, 7, 12, 2, 9, 12, 6, 1, 1, 5, 1, 4, 27, 4, 3, 9, 9, 3, 1, 18, 15, 4, 14, 10, 3, 16, 9, 50, 3, 2, 11, 2, 25, 7, 18, 2, 81, 8, 6, 52, 3, 8, 1, 36, 49, 4, 2, 18, 27, 6, 5, 5, 1, 36, 28, 3, 24, 16, 24, 32, 9, 12, 5, 44, 3, 2, 20, 1, 75, 14, 4, 8, 99, 2, 1, 9, 25, 3, 10, 1, 0, 6, 4, 50, 1, 48, 1, 4, 27, 4, 45, 25, 9, 70, 3, 5, 10, 27, 21, 2, 24, 1, 3, 5, 4, 2, 5, 45, 25, 9, 20, 2, 75, 24, 7, 18, 16, 2, 20, 26, 7, 18, 1, 8, 75, 4, 2, 18, 96, 24, 9, 98, 1, 18, 6, 2, 30, 15, 2, 1, 9, 8, 4, 24, 8, 8, 6, 6, 0, 14, 3, 18, 24, 2, 16, 1, 25, 36, 2, 8, 21, 8, 46, 9, 8, 5, 75, 1, 32, 18, 4, 18, 40, 54, 1, 3, 63, 4, 1, 22, 20, 4, 9, 5, 12, 24, 1, 17, 32, 4, 36, 25, 8, 6, 9, 48, 21, 1, 20, 6, 4, 15, 18, 2, 121, 9, 2, 24, 3, 2, 25, 24, 8, 36, 6, 8, 5, 12, 64, 10, 6, 15, 18, 2, 96, 3, 3, 69, 60, 8, 6, 20, 24, 32, 12, 12, 7, 11, 6, 18, 80, 3, 121, 10, 144, 49, 1, 6, 2, 4, 12, 50, 1, 32, 8, 4, 22, 28, 2, 84, 9, 16, 1, 20, 8, 4, 60, 2, 54, 7, 3, 12, 3, 8, 18, 7, 1, 6, 32, 4, 38, 12, 66] : List ℕ).getD n 0], 0 < k ∧ k < n ∧ IsSquare (k * (n - k).totient) := by
-    decide +kernel
-  have h := key n (List.mem_range.2 (by omega)) hn h4 h7 h60 h199 h267 _ (List.mem_singleton_self _)
-  exact ⟨_, h.1, h.2.1, h.2.2⟩
+  let i : Fin 6 := ⟨n/67, by omega⟩
+  have h := cover i (n%67) (List.mem_range.mpr (by omega))
+  rw [show 67*i.val+n%67 = n from Nat.div_add_mod n 67] at h
+  obtain ⟨k, _, hk⟩ := List.any_eq_true.mp (h hn h4 h7 h60 h199 h267)
+  refine ⟨k, ?_⟩
+  rw [Nat.totient_eq_div_primeFactors_mul]
+  exact of_decide_eq_true hk
