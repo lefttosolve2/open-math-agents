@@ -10,14 +10,17 @@ theorem OMA.solution : type_of% @OMA.S_mo_180418.main := by
   by_contra hne
   push Not at hne
   obtain ⟨hn1, hn2⟩ := hne
+  let eH : Subgroup (G ⧸ H.normalCore) ≃o Set.Ici H.normalCore :=
+    QuotientGroup.comapMk'OrderIso H.normalCore
   have hA : IsCoatom (H.map (QuotientGroup.mk' H.normalCore)) :=
-    ((QuotientGroup.comapMk'OrderIso H.normalCore).symm.isCoatom_iff
+    (eH.symm.isCoatom_iff
       ⟨H, Subgroup.normalCore_le H⟩).2 (hH.Ici (Subgroup.normalCore_le H))
   have hB : IsCoatom ((H.map (QuotientGroup.mk' H.normalCore)).map φ.toMonoidHom) :=
     (φ.mapSubgroup.isCoatom_iff _).2 hA
   rw [hφ] at hB
   let C := H₁.prod H₂
-  let e := QuotientGroup.comapMk'OrderIso C.normalCore
+  let e : Subgroup ((G₁ × G₂) ⧸ C.normalCore) ≃o Set.Ici C.normalCore :=
+    QuotientGroup.comapMk'OrderIso C.normalCore
   have hI : IsCoatom (e (C.map (QuotientGroup.mk' C.normalCore))) :=
     (e.isCoatom_iff _).2 hB
   have hC := IsCoatom.of_isCoatom_coe_Ici (x := C.normalCore) hI
