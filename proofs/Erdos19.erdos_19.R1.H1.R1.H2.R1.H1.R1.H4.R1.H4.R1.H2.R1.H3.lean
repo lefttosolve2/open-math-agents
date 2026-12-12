@@ -1,4 +1,8 @@
 import OMAReductions.R_Erdos19_erdos_19_R1_H1_R1_H2_R1_H1_R1_H4_R1_H4_R1_H2_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-!
 Step H3 of reduction Erdos19.erdos_19.R1.H1.R1.H2.R1.H1.R1.H4.R1.H4.R1.H2.R1: a complete linear space on 12 points with a 6-point line `b`, all other lines of at most 4 points and one of exactly 4 points, a point of `b` on at least three 3-point lines, no 3-point line missing `b`, and at most three points of `b` on two or more 3-point lines, has a proper colouring of its intersecting lines with 12 colours.
@@ -6,12 +10,9 @@ Step H3 of reduction Erdos19.erdos_19.R1.H1.R1.H2.R1.H1.R1.H4.R1.H4.R1.H2.R1: a 
 Proof by an exhaustive certificate, as in Hindman's theorem (N. Hindman, Canadian Journal of
 Mathematics 33 (1981), 563-570, doi:10.4153/CJM-1981-046-9). The catalog/colouring machinery
 (`E19Catalog`, `E19Mask`, `E19Cert`) is reused from the merged proof
-proofs/Erdos19.erdos_19.variants.lt_ten.lean (credit @zarnab222-dev, lefttosolve2/open-math-agents
 PR #1617); `E19B` and `E19C` implement packed Braun-tree catalogs restricted by Dset.
 Here: witness lines `[q, l1, l2, l3]` (`codes = [4, 0, 12, 12]`, `Dset 6 4096 0 3 2`); each row is checked by `decide +kernel`.
 -/
-
--- Credit: @zarnab222-dev (catalog/colouring machinery, from PR #1617)
 
 
 open Finset
@@ -21,77 +22,6 @@ namespace E19Catalog
 /-- A state admits its large supports and all pairs compatible with them. -/
 def eligible {n : ℕ} (F : Finset (Finset (Fin n))) (A : Finset (Fin n)) : Prop :=
   A ∈ F ∨ (A.card = 2 ∧ ∀ U ∈ F, (A ∩ U).card ≤ 1)
-
-/-- Following one transition per large support reaches a relabeling of the entire family. -/
-theorem reaches_large_family {n : ℕ} {ι : Type*} (states : ι → Finset (Finset (Fin n)))
-    (initial : ∃ i, states i = ∅)
-    (step : ∀ (i : ι) (B : Finset (Fin n)), 3 ≤ B.card → (∀ U ∈ states i, (B ∩ U).card ≤ 1) →
-      ∃ (j : ι) (e : Fin n ≃ Fin n),
-        states j = (insert B (states i)).image (Finset.map e.toEmbedding))
-    (J : Finset (Finset (Fin n)))
-    (large : ∀ B ∈ J, 3 ≤ B.card)
-    (linear : ∀ A ∈ J, ∀ B ∈ J, A ≠ B → (A ∩ B).card ≤ 1) :
-    ∃ (i : ι) (e : Fin n ≃ Fin n), states i = J.image (Finset.map e.toEmbedding) := by
-  classical
-  induction J using Finset.induction_on with
-  | empty =>
-    obtain ⟨i, hi⟩ := initial
-    exact ⟨i, Equiv.refl _, by simpa using hi⟩
-  | @insert B J hBJ ih =>
-    have sub : J ⊆ insert B J := Finset.subset_insert _ _
-    obtain ⟨i,e,hi⟩ := ih (fun U hU => large U (sub hU))
-      (fun U hU V hV => linear U (sub hU) V (sub hV))
-    have sizeB : 3 ≤ (B.map e.toEmbedding).card := by
-      simpa using large B (Finset.mem_insert_self ..)
-    have fits : ∀ U ∈ states i, (B.map e.toEmbedding ∩ U).card ≤ 1 := by
-      intro U hU
-      rw [hi] at hU
-      obtain ⟨V,hV,rfl⟩ := Finset.mem_image.mp hU
-      rw [← Finset.map_inter, Finset.card_map]
-      exact linear B (Finset.mem_insert_self ..) V (sub hV) (fun h => hBJ (h ▸ hV))
-    obtain ⟨j,g,hj⟩ := step i (B.map e.toEmbedding) sizeB fits
-    refine ⟨j, e.trans g, ?_⟩
-    rw [hj, hi, ← Finset.image_insert, Finset.image_image]
-    simp only [Function.comp_def, Finset.map_map]
-    rfl
-
-/-- Certified coverage and proper colorings of the catalog states imply a proper coloring
-of all intersecting supports in every linear family of supports of size at least two. -/
-theorem color_of_catalog {n : ℕ} {ι : Type*} (states : ι → Finset (Finset (Fin n)))
-    (initial : ∃ i, states i = ∅)
-    (step : ∀ (i : ι) (B : Finset (Fin n)), 3 ≤ B.card → (∀ U ∈ states i, (B ∩ U).card ≤ 1) →
-      ∃ (j : ι) (e : Fin n ≃ Fin n),
-        states j = (insert B (states i)).image (Finset.map e.toEmbedding))
-    (colored : ∀ i, ∃ c : Finset (Fin n) → Fin n, ∀ A B,
-      eligible (states i) A → eligible (states i) B → A ≠ B →
-      (A ∩ B).Nonempty → c A ≠ c B)
-    (H : Finset (Finset (Fin n))) (size : ∀ A ∈ H, 2 ≤ A.card)
-    (linear : ∀ A ∈ H, ∀ B ∈ H, A ≠ B → (A ∩ B).card ≤ 1) :
-    ∃ c : H → Fin n, ∀ A B : H, A ≠ B → (A.val ∩ B.val).Nonempty → c A ≠ c B := by
-  classical
-  let J := H.filter (fun A => 3 ≤ A.card)
-  obtain ⟨i,e,hi⟩ := reaches_large_family states initial step J
-    (fun B hB => (Finset.mem_filter.mp hB).2)
-    (fun A hA B hB => linear A (Finset.mem_filter.mp hA).1 B (Finset.mem_filter.mp hB).1)
-  obtain ⟨c,proper⟩ := colored i
-  have included (A : H) : eligible (states i) (A.val.map e.toEmbedding) := by
-    rw [hi]
-    by_cases h : 3 ≤ A.val.card
-    · exact Or.inl (Finset.mem_image_of_mem _ (Finset.mem_filter.mpr ⟨A.property,h⟩))
-    · refine Or.inr ⟨?_,?_⟩
-      · rw [Finset.card_map]
-        have := size _ A.property
-        omega
-      · intro U hU
-        obtain ⟨B,hB,rfl⟩ := Finset.mem_image.mp hU
-        obtain ⟨hBH,hbig⟩ := Finset.mem_filter.mp hB
-        rw [← Finset.map_inter, Finset.card_map]
-        exact linear _ A.property B hBH (fun he => h (he ▸ hbig))
-  refine ⟨fun A => c (A.val.map e.toEmbedding), ?_⟩
-  intro A B hne hmeet
-  exact proper _ _ (included A) (included B)
-    (fun h => hne (Subtype.ext (Finset.map_injective _ h)))
-    (by rw [← Finset.map_inter]; exact hmeet.map)
 
 end E19Catalog
 
@@ -201,30 +131,6 @@ theorem pair_mask_iff {n : ℕ} (A : Finset (Fin n)) :
     have eq : A = {i,j} := encode_injective (e.trans (encode_pair i j lo.ne).symm)
     rw [eq,card_pair lo.ne]
 
-theorem power_of_two_iff {n : ℕ} (A : Finset (Fin n)) :
-    (encode A).isPowerOfTwo ↔ A.card = 1 := by
-  constructor
-  · rintro ⟨k,hk⟩
-    rw [← count_encode,hk,count,Nat.bitIndices_two_pow]
-    rfl
-  · intro h
-    obtain ⟨i,rfl⟩ := card_eq_one.mp h
-    exact ⟨i.val,by simp [encode]⟩
-
-theorem two_le_iff {n : ℕ} (A : Finset (Fin n)) :
-    2 ≤ A.card ↔ (encode A &&& (encode A - 1)) ≠ 0 := by
-  by_cases hz : encode A = 0
-  · have he := (encode_eq_zero A).mp hz
-    simp [he,encode]
-  · rw [ne_eq,Nat.and_sub_one_eq_zero_iff_isPowerOfTwo hz,power_of_two_iff]
-    have ha : A.card ≠ 0 := fun h => hz ((encode_eq_zero A).mpr (card_eq_zero.mp h))
-    omega
-
-theorem two_le_inter_iff {n : ℕ} (A B : Finset (Fin n)) :
-    2 ≤ (A ∩ B).card ↔
-      ((encode A &&& encode B) &&& ((encode A &&& encode B) - 1)) ≠ 0 := by
-  rw [two_le_iff,encode_inter]
-
 def permute (n : ℕ) (pos : ℕ → ℕ) (mask : ℕ) : ℕ :=
   (decode n mask).fold (· ||| ·) 0 (fun i => 2 ^ pos i.val)
 
@@ -235,19 +141,6 @@ theorem encode_map {n : ℕ} (A : Finset (Fin n)) (e : Fin n ≃ Fin n)
   apply fold_congr
   intro i hi
   simp [hp]
-
-theorem equiv_of_range_image {n : ℕ} (pos : ℕ → ℕ)
-    (h : (range n).image pos = range n) :
-    ∃ e : Fin n ≃ Fin n, ∀ i : Fin n, pos i.val = (e i).val := by
-  have bound (i : Fin n) : pos i.val < n := mem_range.mp
-    (h ▸ mem_image_of_mem pos (mem_range.mpr i.isLt) : pos i.val ∈ range n)
-  let f (i : Fin n) : Fin n := ⟨pos i.val,bound i⟩
-  have surj : Function.Surjective f := by
-    intro j
-    have hj : j.val ∈ (range n).image pos := h.symm ▸ mem_range.mpr j.isLt
-    obtain ⟨i,hi,eq⟩ := mem_image.mp hj
-    exact ⟨⟨i,mem_range.mp hi⟩,Fin.ext eq⟩
-  exact ⟨Equiv.ofBijective f ⟨Finite.injective_iff_surjective.mpr surj,surj⟩,fun _ => rfl⟩
 
 end E19Mask
 
@@ -344,11 +237,6 @@ theorem clear_zero_test (m : ℕ) : (clear m == 0) = decide (count m ≤ 1) := b
   rw [beq_iff_eq,decide_eq_true_eq,← count_zero_iff,count_clear]
   omega
 
-theorem clear_twice_test (m : ℕ) : (clear (clear m) != 0) = decide (3 ≤ count m) := by
-  apply Bool.eq_iff_iff.mpr
-  rw [bne_iff_ne,decide_eq_true_eq,ne_eq,← count_zero_iff,count_clear,count_clear]
-  omega
-
 end E19Mask
 
 namespace E19Cert
@@ -366,26 +254,8 @@ def bounded (n : ℕ) (row : Row) : Bool := row.blocks.all (· < 2^n)
 
 def pos (w i : ℕ) : ℕ := (w >>> (4*i)) % 16
 
-def permOK (n w : ℕ) : Bool :=
-  (List.range n).all fun i => pos w i < n &&
-    (List.range n).all (fun j => i == j || pos w i != pos w j)
-
 def fits (blocks : List Nat) (b : Nat) : Bool :=
   blocks.all (fun u => E19Mask.count (b &&& u) ≤ 1)
-
-def candidates (n : ℕ) (row : Row) : List Nat :=
-  (List.range (2^n)).filter (fun b => 3 ≤ E19Mask.count b && fits row.blocks b)
-
-def entryOK (n : ℕ) (rows : Array Row) (row : Row) (t : Nat × Nat × Nat) : Bool :=
-  let (b,j,w) := t
-  match rows[j]? with
-  | none => false
-  | some dst =>
-    let mapped := (b :: row.blocks).map (E19Mask.permute n (pos w))
-    permOK n w && mapped.all dst.blocks.contains && dst.blocks.all mapped.contains
-
-def transitionsOK (n : ℕ) (rows : Array Row) (row : Row) : Bool :=
-  row.extensions.map Prod.fst == candidates n row && row.extensions.all (entryOK n rows row)
 
 end E19Cert
 
@@ -456,104 +326,12 @@ end E19Cert
 open Finset
 namespace E19Cert
 
-private theorem witness_equiv {n w : ℕ} (ok : permOK n w = true) :
-    ∃ e : Fin n ≃ Fin n, ∀ i : Fin n, pos w i.val = (e i).val := by
-  simp only [permOK,List.all_eq_true,List.mem_range,Bool.and_eq_true,decide_eq_true_eq,
-    Bool.or_eq_true,beq_iff_eq,bne_iff_ne] at ok
-  let f (i : Fin n) : Fin n := ⟨pos w i.val,(ok _ i.isLt).1⟩
-  have inj : Function.Injective f := by
-    intro i j he
-    have eq : pos w i.val = pos w j.val := congrArg Fin.val he
-    exact Fin.ext (((ok _ i.isLt).2 _ j.isLt).resolve_right (fun h => h eq))
-  exact ⟨Equiv.ofBijective f ((Finite.injective_iff_bijective).mp inj), fun _ => rfl⟩
-
-private theorem row_step {n : ℕ} (rows : Array Row) (i : Fin rows.size)
-    (hb : bounded n rows[i] = true) (ok : transitionsOK n rows rows[i] = true)
-    (B : Finset (Fin n)) (large : 3 ≤ B.card)
-    (linear : ∀ U ∈ state n rows[i], (B ∩ U).card ≤ 1) :
-    ∃ (j : Fin rows.size) (e : Fin n ≃ Fin n),
-      state n rows[j] = (insert B (state n rows[i])).image (Finset.map e.toEmbedding) := by
-  classical
-  let row := rows[i]
-  have boundedB (u) (hu : u ∈ row.blocks) : u < 2^n := by
-    exact of_decide_eq_true (List.all_eq_true.mp hb u hu)
-  have fitsB : fits row.blocks (E19Mask.encode B) = true := by
-    apply List.all_eq_true.mpr
-    intro u hu
-    have member : E19Mask.decode n u ∈ state n row :=
-      mem_image_of_mem _ (List.mem_toFinset.mpr hu)
-    have cards := linear _ member
-    rw [← E19Mask.count_encode, E19Mask.encode_inter, E19Mask.encode_decode (boundedB u hu)] at cards
-    exact decide_eq_true cards
-  have cand : E19Mask.encode B ∈ candidates n row := by
-    apply List.mem_filter.mpr
-    exact ⟨List.mem_range.mpr (E19Mask.encode_lt B),
-      Bool.and_eq_true_iff.mpr ⟨decide_eq_true (by simpa only [E19Mask.count_encode] using large),fitsB⟩⟩
-  obtain ⟨entries,valid⟩ := Bool.and_eq_true_iff.mp ok
-  change (row.extensions.map Prod.fst == candidates n row) = true at entries
-  rw [← beq_iff_eq.mp entries] at cand
-  obtain ⟨⟨b,j,w⟩,he,eq⟩ := List.mem_map.mp cand
-  change b = E19Mask.encode B at eq
-  subst b
-  have check := List.all_eq_true.mp valid _ he
-  change entryOK n rows row (E19Mask.encode B,j,w) = true at check
-  dsimp only [entryOK] at check
-  split at check
-  · contradiction
-  · rename_i dst hd
-    obtain ⟨hj,hdst⟩ := Array.getElem?_eq_some_iff.mp hd
-    let idx : Fin rows.size := ⟨j,hj⟩
-    have di : rows[idx] = dst := hdst
-    obtain ⟨a,backward⟩ := Bool.and_eq_true_iff.mp check
-    obtain ⟨pw,forward⟩ := Bool.and_eq_true_iff.mp a
-    obtain ⟨e,hpos⟩ := witness_equiv pw
-    refine ⟨idx,e,?_⟩
-    rw [di]
-    have decoder (u : ℕ) (hu : u ∈ E19Mask.encode B :: row.blocks) :
-        E19Mask.decode n (E19Mask.permute n (pos w) u) = (E19Mask.decode n u).map e.toEmbedding := by
-      have hlt : u < 2^n := (List.mem_cons.mp hu).elim
-        (fun h => h ▸ E19Mask.encode_lt B) (boundedB u)
-      have eq := E19Mask.encode_map (E19Mask.decode n u) e (pos w) hpos
-      rw [E19Mask.encode_decode hlt] at eq
-      rw [← eq,E19Mask.decode_encode]
-    have seteq : insert B (state n row) =
-        (E19Mask.encode B :: row.blocks).toFinset.image (E19Mask.decode n) := by
-      simp [state,E19Mask.decode_encode]
-    change state n dst = (insert B (state n row)).image (Finset.map e.toEmbedding)
-    rw [seteq]
-    ext A
-    constructor
-    · rintro hA
-      obtain ⟨m,hm,rfl⟩ := mem_image.mp hA
-      have hm' := List.contains_iff_mem.mp (List.all_eq_true.mp backward m (List.mem_toFinset.mp hm))
-      obtain ⟨u,hu,rfl⟩ := List.mem_map.mp hm'
-      exact mem_image.mpr ⟨_,mem_image_of_mem _ (List.mem_toFinset.mpr hu),(decoder u hu).symm⟩
-    · intro hA
-      obtain ⟨U,hU,rfl⟩ := mem_image.mp hA
-      obtain ⟨u,hu,rfl⟩ := mem_image.mp hU
-      have hu' := List.mem_toFinset.mp hu
-      have member := List.contains_iff_mem.mp
-        (List.all_eq_true.mp forward _ (List.mem_map_of_mem hu'))
-      exact mem_image.mpr ⟨_,List.mem_toFinset.mpr member,decoder u hu'⟩
-
 end E19Cert
 
 namespace E19Cert
 
 def quickFits (blocks : List ℕ) (b : ℕ) : Bool :=
   blocks.all (fun u => E19Mask.clear (b &&& u) == 0)
-
-def quickCandidates (n : ℕ) (row : Row) : List ℕ :=
-  (List.range (1 <<< n)).filter (fun b =>
-    E19Mask.clear (E19Mask.clear b) != 0 && quickFits row.blocks b)
-
-def quickEntry (n : ℕ) (blocks : Array (List ℕ)) (row : Row) (t : ℕ × ℕ × ℕ) : Bool :=
-  let (b,j,w) := t
-  match blocks[j]? with
-  | none => false
-  | some dst =>
-    let mapped := (b :: row.blocks).map (E19Mask.permuteFast n (pos w))
-    permOK n w && mapped.all dst.contains && dst.all mapped.contains
 
 def quickColor (n : ℕ) (row : Row) : Bool :=
   let assigned (a : ℕ) := row.groups.any fun g => g.contains a
@@ -564,113 +342,15 @@ def quickColor (n : ℕ) (row : Row) : Bool :=
       let pair := (1 <<< i) ||| (1 <<< j)
       !(quickFits row.blocks pair) || assigned pair)
 
-def quick (n : ℕ) (blocks : Array (List ℕ)) (row : Row) : Bool :=
-  let bound := row.blocks.all (· < (1 <<< n))
-  let transitions := row.extensions.map Prod.fst == quickCandidates n row &&
-    row.extensions.all (quickEntry n blocks row)
-  (bound && transitions) && quickColor n row
-
 private theorem quickFits_eq (blocks : List ℕ) (b : ℕ) : quickFits blocks b = fits blocks b := by
   simp only [quickFits,fits,E19Mask.clear_zero_test]
-
-private theorem quickCandidates_eq (n : ℕ) (row : Row) : quickCandidates n row = candidates n row := by
-  simp only [quickCandidates,candidates,Nat.shiftLeft_eq,one_mul,E19Mask.clear_twice_test,quickFits_eq]
-
-private theorem quickEntry_eq (n : ℕ) (rows : Array Row) (row : Row) (t : ℕ × ℕ × ℕ) :
-    quickEntry n (rows.map Row.blocks) row t = entryOK n rows row t := by
-  rcases t with ⟨b,j,w⟩
-  have perm : E19Mask.permuteFast n (pos w) = E19Mask.permute n (pos w) :=
-    funext (E19Mask.permuteFast_eq n (pos w))
-  simp only [quickEntry,entryOK,Array.getElem?_map]
-  cases h : rows[j]? <;> simp only [Option.map_none,Option.map_some,perm]
 
 private theorem quickColor_eq (n : ℕ) (row : Row) : quickColor n row = colorOK n row := by
   simp only [quickColor,colorOK,quickFits_eq,Nat.shiftLeft_eq,one_mul]
 
-theorem quick_eq (n : ℕ) (rows : Array Row) (blocks : Array (List ℕ)) (row : Row)
-    (h : blocks = rows.map Row.blocks) :
-    quick n blocks row = ((bounded n row && transitionsOK n rows row) && colorOK n row) := by
-  subst blocks
-  have agree : quickEntry n (rows.map Row.blocks) row = entryOK n rows row :=
-    funext (quickEntry_eq n rows row)
-  simp only [quick,bounded,transitionsOK,quickCandidates_eq,agree,quickColor_eq,Nat.shiftLeft_eq,one_mul]
-
 end E19Cert
 
 namespace E19Catalog
-
-/-- Adding lines of size `3..M` one at a time to a reached family of at least two lines. -/
-theorem reaches_from {n : ℕ} {ι : Type*} (states : ι → Finset (Finset (Fin n))) (M : ℕ)
-    (step : ∀ (i : ι) (B : Finset (Fin n)), 2 ≤ (states i).card → 3 ≤ B.card → B.card ≤ M →
-      (∀ U ∈ states i, (B ∩ U).card ≤ 1) →
-      ∃ (j : ι) (e : Fin n ≃ Fin n),
-        states j = (insert B (states i)).image (Finset.map e.toEmbedding))
-    (F0 : Finset (Finset (Fin n))) (h2 : 2 ≤ F0.card)
-    (base : ∃ (i : ι) (e : Fin n ≃ Fin n), states i = F0.image (Finset.map e.toEmbedding))
-    (J : Finset (Finset (Fin n))) (disj : ∀ B ∈ J, B ∉ F0)
-    (large : ∀ B ∈ J, 3 ≤ B.card) (small : ∀ B ∈ J, B.card ≤ M)
-    (linear : ∀ A ∈ F0 ∪ J, ∀ B ∈ F0 ∪ J, A ≠ B → (A ∩ B).card ≤ 1) :
-    ∃ (i : ι) (e : Fin n ≃ Fin n), states i = (F0 ∪ J).image (Finset.map e.toEmbedding) := by
-  classical
-  induction J using Finset.induction_on with
-  | empty => simpa using base
-  | @insert B J hBJ ih =>
-    have sub : F0 ∪ J ⊆ F0 ∪ insert B J :=
-      Finset.union_subset_union (subset_refl _) (Finset.subset_insert _ _)
-    obtain ⟨i,e,hi⟩ := ih (fun U hU => disj U (Finset.mem_insert_of_mem hU))
-      (fun U hU => large U (Finset.mem_insert_of_mem hU))
-      (fun U hU => small U (Finset.mem_insert_of_mem hU))
-      (fun U hU V hV => linear U (sub hU) V (sub hV))
-    have memB : B ∈ F0 ∪ insert B J := Finset.mem_union_right _ (Finset.mem_insert_self _ _)
-    have card2 : 2 ≤ (states i).card := by
-      rw [hi, Finset.card_image_of_injective _ (Finset.map_injective e.toEmbedding)]
-      exact h2.trans (Finset.card_le_card Finset.subset_union_left)
-    have sizeB : 3 ≤ (B.map e.toEmbedding).card := by
-      simpa using large B (Finset.mem_insert_self ..)
-    have smallB : (B.map e.toEmbedding).card ≤ M := by
-      simpa using small B (Finset.mem_insert_self ..)
-    have fits : ∀ U ∈ states i, (B.map e.toEmbedding ∩ U).card ≤ 1 := by
-      intro U hU
-      rw [hi] at hU
-      obtain ⟨V,hV,rfl⟩ := Finset.mem_image.mp hU
-      rw [← Finset.map_inter, Finset.card_map]
-      refine linear B memB V (sub hV) ?_
-      intro hBV
-      rw [← hBV] at hV
-      rcases Finset.mem_union.mp hV with h|h
-      · exact disj B (Finset.mem_insert_self _ _) h
-      · exact hBJ h
-    obtain ⟨j,g,hj⟩ := step i (B.map e.toEmbedding) card2 sizeB smallB fits
-    refine ⟨j, e.trans g, ?_⟩
-    rw [hj, hi, ← Finset.image_insert, Finset.image_image, Finset.union_insert]
-    simp only [Function.comp_def, Finset.map_map]
-    rfl
-
-/-- From the start transition of a line `b0` and one transition from a one-line state. -/
-theorem reaches_two {n : ℕ} {ι : Type*} (states : ι → Finset (Finset (Fin n))) (K L1 H1 : ℕ)
-    (start : ∀ B : Finset (Fin n), B.card = K → ∃ (j : ι) (e : Fin n ≃ Fin n),
-      states j = ({B} : Finset (Finset (Fin n))).image (Finset.map e.toEmbedding))
-    (step1 : ∀ (i : ι) (B : Finset (Fin n)), (states i).card ≤ 1 → L1 ≤ B.card → B.card ≤ H1 →
-      (∀ U ∈ states i, (B ∩ U).card ≤ 1) →
-      ∃ (j : ι) (e : Fin n ≃ Fin n),
-        states j = (insert B (states i)).image (Finset.map e.toEmbedding))
-    (b0 b1 : Finset (Fin n)) (h0 : b0.card = K) (l1 : L1 ≤ b1.card) (u1 : b1.card ≤ H1)
-    (lin : (b1 ∩ b0).card ≤ 1) :
-    ∃ (i : ι) (e : Fin n ≃ Fin n), states i = ({b0, b1} : Finset _).image (Finset.map e.toEmbedding) := by
-  classical
-  obtain ⟨i,e,hi⟩ := start b0 h0
-  have card1 : (states i).card ≤ 1 := by
-    rw [hi, Finset.image_singleton, Finset.card_singleton]
-  have fits : ∀ U ∈ states i, (b1.map e.toEmbedding ∩ U).card ≤ 1 := by
-    intro U hU
-    rw [hi, Finset.image_singleton, Finset.mem_singleton] at hU
-    rw [hU, ← Finset.map_inter, Finset.card_map]
-    exact lin
-  obtain ⟨j,g,hj⟩ := step1 i (b1.map e.toEmbedding) card1 (by simpa using l1) (by simpa using u1) fits
-  refine ⟨j, e.trans g, ?_⟩
-  rw [hj, hi, ← Finset.image_insert, Finset.image_image, Finset.pair_comm]
-  simp only [Function.comp_def, Finset.map_map]
-  rfl
 
 /-- A reached relabeling of all large lines, with coloured states, colours the family. -/
 theorem color_of_reached {n : ℕ} {ι : Type*} (states : ι → Finset (Finset (Fin n)))
@@ -705,7 +385,6 @@ theorem color_of_reached {n : ℕ} {ι : Type*} (states : ι → Finset (Finset 
     (by rw [← Finset.map_inter]; exact hmeet.map)
 
 end E19Catalog
-
 
 namespace E19Mask
 
@@ -769,10 +448,6 @@ def clearN : ℕ → ℕ → ℕ
 /-- `lo ≤ |b| ≤ hi` for `1 ≤ lo`, by clearing low bits. -/
 def isIn (lo hi b : ℕ) : Bool := clearN (lo-1) b != 0 && clearN hi b == 0
 
-/-- Candidate lines of a row: sizes `L1..H1` from a one-line row, sizes `3..M` otherwise. -/
-def cands (n L1 H1 M : ℕ) (blocks : List ℕ) : List ℕ :=
-  (gen blocks n 0).filter (fun b => if blocks.length ≤ 1 then isIn L1 H1 b else isIn 3 M b)
-
 def bits (L : List ℕ) : ℕ := L.foldr (fun m acc => acc ||| (1 <<< m)) 0
 
 def permFull (n w : ℕ) : Bool :=
@@ -784,14 +459,6 @@ def entryQ (n : ℕ) (T : Tree) (blocks : List ℕ) (t : ℕ × ℕ × ℕ) : Bo
   | some dst =>
     permFull n t.2.2 &&
       bits ((t.1 :: blocks).map (E19Mask.permuteFast n (pos t.2.2))) == bits dst.blocks
-
-def rowQ (n L1 H1 M : ℕ) (T : Tree) (row : Row) : Bool :=
-  (decide row.blocks.Nodup && row.blocks.all (· < (1 <<< n)) &&
-    (row.extensions.map Prod.fst == cands n L1 H1 M row.blocks &&
-      row.extensions.all (entryQ n T row.blocks))) && quickColor n row
-
-def startQ (n K : ℕ) (T : Tree) (ext : List (ℕ × ℕ × ℕ)) : Bool :=
-  ext.map Prod.fst == (gen [] n 0).filter (isIn K K) && ext.all (entryQ n T [])
 
 theorem count_clearN (k m : ℕ) : E19Mask.count (clearN k m) = E19Mask.count m - k := by
   induction k generalizing m with
@@ -950,158 +617,6 @@ theorem fits_of_linear {n : ℕ} {blocks : List ℕ} (bound : ∀ u ∈ blocks, 
   have cards := linear _ (mem_image_of_mem _ (List.mem_toFinset.mpr hu))
   rw [← E19Mask.count_encode, E19Mask.encode_inter, E19Mask.encode_decode (bound u hu)] at cards
   exact decide_eq_true cards
-
-
-theorem state_card {n : ℕ} {row : Row} (nd : row.blocks.Nodup)
-    (bound : ∀ u ∈ row.blocks, u < 2^n) : (state n row).card = row.blocks.length := by
-  rw [state, Finset.card_image_of_injOn, List.toFinset_card_of_nodup nd]
-  intro a ha b hb h
-  simp only [Finset.mem_coe, List.mem_toFinset] at ha hb
-  rw [← E19Mask.encode_decode (bound a ha), ← E19Mask.encode_decode (bound b hb)]
-  exact congrArg E19Mask.encode h
-
-theorem tree_step {n L1 H1 M : ℕ} {T : Tree} (hL1 : 1 ≤ L1)
-    (hall : T.all (rowQ n L1 H1 M T) = true) (i : InTree T) (B : Finset (Fin n))
-    (sel : if (state n i.val).card ≤ 1 then L1 ≤ B.card ∧ B.card ≤ H1
-      else 3 ≤ B.card ∧ B.card ≤ M)
-    (linear : ∀ U ∈ state n i.val, (B ∩ U).card ≤ 1) :
-    ∃ (j : InTree T) (e : Fin n ≃ Fin n),
-      state n j.val = (insert B (state n i.val)).image (Finset.map e.toEmbedding) := by
-  classical
-  obtain ⟨row,k,hk⟩ := i
-  have q := Tree.all_get hall hk
-  simp only [rowQ, Bool.and_eq_true] at q
-  obtain ⟨⟨⟨nd,hb⟩,keys,valid⟩,_⟩ := q
-  have bound (u) (hu : u ∈ row.blocks) : u < 2^n := by
-    have := of_decide_eq_true (List.all_eq_true.mp hb u hu)
-    rwa [Nat.shiftLeft_eq, one_mul] at this
-  have card := state_card (of_decide_eq_true nd) bound
-  have fitsB := fits_of_linear bound B linear
-  have cand : E19Mask.encode B ∈ cands n L1 H1 M row.blocks := by
-    apply List.mem_filter.mpr
-    refine ⟨mem_gen_zero (E19Mask.encode_lt B) fitsB, ?_⟩
-    show (if row.blocks.length ≤ 1 then isIn L1 H1 (E19Mask.encode B)
-      else isIn 3 M (E19Mask.encode B)) = true
-    change (if (state n row).card ≤ 1 then L1 ≤ B.card ∧ B.card ≤ H1
-      else 3 ≤ B.card ∧ B.card ≤ M) at sel
-    rw [card] at sel
-    split_ifs at sel ⊢
-    · rw [isIn_iff hL1, E19Mask.count_encode]; exact sel
-    · rw [isIn_iff (by norm_num), E19Mask.count_encode]; exact sel
-  rw [← beq_iff_eq.mp keys] at cand
-  obtain ⟨⟨b,j,w⟩,he,eq⟩ := List.mem_map.mp cand
-  change b = E19Mask.encode B at eq
-  subst b
-  have check := List.all_eq_true.mp valid _ he
-  have hb' : ∀ u ∈ E19Mask.encode B :: row.blocks, u < 2^n := fun u hu =>
-    (List.mem_cons.mp hu).elim (fun h => h ▸ E19Mask.encode_lt B) (bound u)
-  obtain ⟨d,e,hd⟩ := entry_sound hb' check
-  refine ⟨d,e,?_⟩
-  rw [hd]
-  congr 1
-  simp [state, E19Mask.decode_encode]
-
-theorem tree_start {n K : ℕ} {T : Tree} {ext : List (ℕ × ℕ × ℕ)} (hK : 1 ≤ K)
-    (h : startQ n K T ext = true) (B : Finset (Fin n)) (hB : B.card = K) :
-    ∃ (j : InTree T) (e : Fin n ≃ Fin n),
-      state n j.val = ({B} : Finset (Finset (Fin n))).image (Finset.map e.toEmbedding) := by
-  classical
-  obtain ⟨keys,valid⟩ := Bool.and_eq_true_iff.mp h
-  have cand : E19Mask.encode B ∈ (gen [] n 0).filter (isIn K K) := by
-    apply List.mem_filter.mpr
-    refine ⟨mem_gen_zero (E19Mask.encode_lt B) (by simp [quickFits]), ?_⟩
-    rw [isIn_iff hK, E19Mask.count_encode, hB]
-    exact ⟨le_refl K, le_refl K⟩
-  rw [← beq_iff_eq.mp keys] at cand
-  obtain ⟨⟨b,j,w⟩,he,eq⟩ := List.mem_map.mp cand
-  change b = E19Mask.encode B at eq
-  subst b
-  have check := List.all_eq_true.mp valid _ he
-  have hb' : ∀ u ∈ [E19Mask.encode B], u < 2^n := fun u hu =>
-    (List.mem_singleton.mp hu) ▸ E19Mask.encode_lt B
-  obtain ⟨d,e,hd⟩ := entry_sound hb' check
-  refine ⟨d,e,?_⟩
-  rw [hd]
-  congr 1
-  simp [E19Mask.decode_encode]
-
-/-- Colouring from a checked bounded catalog. The family has a line `A0` of size `K`; its other
-large lines have size at most `M`; either it has no other large line, or it has one, `A1`, of
-size `L1..H1` (the first line added after `A0`). -/
-theorem solve2 {n K L1 H1 M : ℕ} (hn : 0 < n) (hK : 3 ≤ K) (hL1 : 3 ≤ L1) (T : Tree)
-    (ext : List (ℕ × ℕ × ℕ))
-    (hall : T.all (rowQ n L1 H1 M T) = true) (hstart : startQ n K T ext = true)
-    (H : Finset (Finset (Fin n))) (size : ∀ A ∈ H, 2 ≤ A.card)
-    (linear : ∀ A ∈ H, ∀ B ∈ H, A ≠ B → (A ∩ B).card ≤ 1)
-    (A0 : Finset (Fin n)) (hA0 : A0 ∈ H) (cA0 : A0.card = K)
-    (rest : ∀ A ∈ H, A ≠ A0 → 3 ≤ A.card → A.card ≤ M)
-    (first : (∃ A1 ∈ H, A1 ≠ A0 ∧ L1 ≤ A1.card ∧ A1.card ≤ H1) ∨
-      (∀ A ∈ H, A ≠ A0 → A.card < 3)) :
-    ∃ c : H → Fin n, ∀ A B : H, A ≠ B → (A.val ∩ B.val).Nonempty → c A ≠ c B := by
-  classical
-  have start := fun B hB => tree_start (T := T) (by omega) hstart B hB
-  have colored : ∀ i : InTree T, ∃ c : Finset (Fin n) → Fin n, ∀ A B,
-      E19Catalog.eligible (state n i.val) A → E19Catalog.eligible (state n i.val) B → A ≠ B →
-      (A ∩ B).Nonempty → c A ≠ c B := by
-    intro ⟨row,k,hk⟩
-    have q := Tree.all_get hall hk
-    simp only [rowQ, Bool.and_eq_true] at q
-    obtain ⟨⟨⟨_,hb⟩,_⟩,hc⟩ := q
-    refine row_colored hn row ?_ (quickColor_eq n row ▸ hc)
-    simpa [bounded, Nat.shiftLeft_eq] using hb
-  apply E19Catalog.color_of_reached (fun i : InTree T => state n i.val) colored H size linear
-  have mem0 : A0 ∈ H.filter (fun A => 3 ≤ A.card) := Finset.mem_filter.mpr ⟨hA0, by omega⟩
-  rcases first with ⟨A1, hA1, ne, l1, u1⟩ | none
-  · have mem1 : A1 ∈ H.filter (fun A => 3 ≤ A.card) := Finset.mem_filter.mpr ⟨hA1, by omega⟩
-    have two := E19Catalog.reaches_two (fun i : InTree T => state n i.val) K L1 H1 start
-      (fun i B c l u f => tree_step (by omega) hall i B (by rw [if_pos c]; exact ⟨l,u⟩) f)
-      A0 A1 cA0 l1 u1 (linear A1 hA1 A0 hA0 ne)
-    let R := ((H.filter (fun A => 3 ≤ A.card)).erase A0).erase A1
-    have eq : ({A0, A1} : Finset (Finset (Fin n))) ∪ R = H.filter (fun A => 3 ≤ A.card) := by
-      ext A
-      simp only [R, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, Finset.mem_erase]
-      constructor
-      · rintro ((rfl|rfl)|⟨_,_,h⟩)
-        · exact mem0
-        · exact mem1
-        · exact h
-      · intro h
-        by_cases h0 : A = A0
-        · exact Or.inl (Or.inl h0)
-        · by_cases h1 : A = A1
-          · exact Or.inl (Or.inr h1)
-          · exact Or.inr ⟨h1, h0, h⟩
-    rw [← eq]
-    refine E19Catalog.reaches_from (fun i : InTree T => state n i.val) M
-      (fun i B c l u f => tree_step (by omega) hall i B (by rw [if_neg (by omega)]; exact ⟨l,u⟩) f)
-      {A0, A1} (Finset.card_pair ne.symm).ge two R ?_ ?_ ?_ ?_
-    · intro B hB
-      simp only [R, Finset.mem_erase] at hB
-      simp only [Finset.mem_insert, Finset.mem_singleton]
-      rintro (h|h)
-      · exact hB.2.1 h
-      · exact hB.1 h
-    · intro B hB
-      simp only [R, Finset.mem_erase, Finset.mem_filter] at hB
-      exact hB.2.2.2
-    · intro B hB
-      simp only [R, Finset.mem_erase, Finset.mem_filter] at hB
-      exact rest B hB.2.2.1 hB.2.1 hB.2.2.2
-    · rw [eq]
-      intro A hA B hB
-      exact linear A (Finset.mem_filter.mp hA).1 B (Finset.mem_filter.mp hB).1
-  · have eq : H.filter (fun A => 3 ≤ A.card) = {A0} := by
-      ext A
-      simp only [Finset.mem_filter, Finset.mem_singleton]
-      constructor
-      · rintro ⟨hA, h3⟩
-        by_contra h
-        have := none A hA h
-        omega
-      · rintro rfl
-        exact ⟨hA0, by omega⟩
-    rw [eq]
-    exact start A0 cA0
 
 /- Packed certificate rows: a row is one natural number (see the generator notes). -/
 
@@ -1795,22 +1310,6 @@ theorem solveW {n K M P s f t r : ℕ} (hn : 0 < n) (hK : 1 ≤ K) {codes : List
   · exact Finset.mem_filter.mpr ⟨hbH, by omega⟩
   · exact Finset.mem_filter.mpr ⟨wsH A hA, ws3 A hA⟩
 
-/-- A leaf without witness lines. -/
-theorem solveD {n K M s f t r : ℕ} (hn : 0 < n) (hK : 1 ≤ K) {T : Tree} {ext : List (ℕ × ℕ × ℕ)}
-    (hstart : startQ n K T ext = true) (hall : T.all (rowD n K M s f t r T) = true)
-    (H : Finset (Finset (Fin n))) (size : ∀ A ∈ H, 2 ≤ A.card)
-    (linear : ∀ A ∈ H, ∀ B ∈ H, A ≠ B → (A ∩ B).card ≤ 1)
-    (b : Finset (Fin n)) (hbH : b ∈ H) (hb : b.card = K) (hb3 : 3 ≤ K)
-    (rest : ∀ A ∈ H, A ≠ b → 3 ≤ A.card → A.card ≤ M)
-    (hD : Dset K s f t r (H.filter fun A => 3 ≤ A.card)) :
-    ∃ c : H → Fin n, ∀ A B : H, A ≠ B → (A.val ∩ B.val).Nonempty → c A ≠ c B := by
-  classical
-  refine finish hn hK hall H size linear b rest hD {b} (Finset.mem_singleton_self _) ?_
-    (tree_start hK hstart b hb)
-  intro A hA
-  rw [Finset.mem_singleton.mp hA]
-  exact Finset.mem_filter.mpr ⟨hbH, by omega⟩
-
 theorem card_le_big {n : ℕ} (hn : n ≤ 12) (S : Finset (Finset (Fin n))) : S.card ≤ 4096 := by
   have h1 := Finset.card_le_univ S
   rw [Fintype.card_finset, Fintype.card_fin] at h1
@@ -1850,388 +1349,8 @@ theorem Dset_of {n K s f t r : ℕ} (L : Finset (Finset (Fin n))) (b : Finset (F
     obtain ⟨haF, hc3, hxa⟩ := Finset.mem_filter.mp ha
     exact ⟨(Finset.mem_filter.mp haF).1, hxa, hc3⟩
 
-theorem card_le_n {n : ℕ} (hn : n ≤ 4096) (T : Finset (Fin n)) : T.card ≤ 4096 :=
-  (Finset.card_le_univ T).trans (by rw [Fintype.card_fin]; exact hn)
-
 /- Phase rows: witness states kept up to relabeling (compared as sets), with witness kinds that
 do not depend on the labels. -/
-
-def cnt3 (L : List ℕ) (x : ℕ) : ℕ := (L.filter fun a => isIn 3 3 a && a.testBit x).length
-
-/-- Witness kinds on masks: `4` a 4-point line; `2` a 3-point line missing a `K`-line; `20 + c`
-a 3-point line through a point of a `K`-line that is on exactly `c` 3-point lines. -/
-def wantB (n K code : ℕ) (bl : List ℕ) (c : ℕ) : Bool :=
-  if code = 4 then isIn 4 4 c
-  else isIn 3 3 c &&
-    (if code = 2 then bl.any fun A => isIn K K A && (c &&& A) == 0
-     else bl.any fun A => isIn K K A && (List.range n).any fun x =>
-       A.testBit x && c.testBit x && cnt3 bl x == code - 20)
-
-def wantS {n : ℕ} (K code : ℕ) (S : Finset (Finset (Fin n))) (B : Finset (Fin n)) : Prop :=
-  if code = 4 then B.card = 4
-  else B.card = 3 ∧
-    (if code = 2 then ∃ A ∈ S, A.card = K ∧ Disjoint B A
-     else ∃ A ∈ S, A.card = K ∧ ∃ x ∈ A, x ∈ B ∧
-       (S.filter fun a => a.card = 3 ∧ x ∈ a).card = code - 20)
-
-theorem filt_map_eq {n : ℕ} (S : Finset (Finset (Fin n))) (e : Fin n ≃ Fin n) (x : Fin n) :
-    ((S.image (Finset.map e.toEmbedding)).filter fun a => a.card = 3 ∧ e x ∈ a).card =
-      (S.filter fun a => a.card = 3 ∧ x ∈ a).card := by
-  classical
-  have eq : (S.image (Finset.map e.toEmbedding)).filter (fun a => a.card = 3 ∧ e x ∈ a) =
-      (S.filter fun a => a.card = 3 ∧ x ∈ a).image (Finset.map e.toEmbedding) := by
-    ext B
-    simp only [Finset.mem_filter, Finset.mem_image]
-    constructor
-    · rintro ⟨⟨a, ha, rfl⟩, hc, hx⟩
-      rw [Finset.card_map] at hc
-      rw [Finset.mem_map_equiv, Equiv.symm_apply_apply] at hx
-      exact ⟨a, ⟨ha, hc, hx⟩, rfl⟩
-    · rintro ⟨a, ⟨ha, hc, hx⟩, rfl⟩
-      refine ⟨⟨a, ha, rfl⟩, by rw [Finset.card_map]; exact hc, ?_⟩
-      rw [Finset.mem_map_equiv, Equiv.symm_apply_apply]
-      exact hx
-  rw [eq, Finset.card_image_of_injective _ (Finset.map_injective _)]
-
-theorem wantS_map {n K code : ℕ} {S : Finset (Finset (Fin n))} {B : Finset (Fin n)}
-    (e : Fin n ≃ Fin n) (h : wantS K code S B) :
-    wantS K code (S.image (Finset.map e.toEmbedding)) (B.map e.toEmbedding) := by
-  unfold wantS at h ⊢
-  by_cases h4 : code = 4
-  · rw [if_pos h4] at h ⊢
-    rw [Finset.card_map]; exact h
-  rw [if_neg h4] at h ⊢
-  obtain ⟨hc, h⟩ := h
-  refine ⟨by rw [Finset.card_map]; exact hc, ?_⟩
-  by_cases h2 : code = 2
-  · rw [if_pos h2] at h ⊢
-    obtain ⟨A, hA, cA, dA⟩ := h
-    exact ⟨A.map e.toEmbedding, Finset.mem_image_of_mem _ hA, by rw [Finset.card_map]; exact cA,
-      by rw [Finset.disjoint_map]; exact dA⟩
-  rw [if_neg h2] at h ⊢
-  obtain ⟨A, hA, cA, x, hxA, hxB, hcnt⟩ := h
-  refine ⟨A.map e.toEmbedding, Finset.mem_image_of_mem _ hA, by rw [Finset.card_map]; exact cA,
-    e x, Finset.mem_map_of_mem _ hxA, Finset.mem_map_of_mem _ hxB, ?_⟩
-  rw [filt_map_eq]; exact hcnt
-
-theorem wantB_of_wantS {n K code : ℕ} (hK : 1 ≤ K) {L : List ℕ} (nd : L.Nodup)
-    (bound : ∀ u ∈ L, u < 2^n) (B : Finset (Fin n))
-    (h : wantS K code (L.toFinset.image (E19Mask.decode n)) B) :
-    wantB n K code L (E19Mask.encode B) = true := by
-  classical
-  have dec (a) (ha : a ∈ L) : E19Mask.encode (E19Mask.decode n a) = a :=
-    E19Mask.encode_decode (bound a ha)
-  have cd (k) (hk : 1 ≤ k) (u) (hu : u ∈ L) : isIn k k u = true ↔ (E19Mask.decode n u).card = k := by
-    rw [isIn_iff hk, ← E19Mask.count_encode, dec u hu]
-    omega
-  have cB (k) (hk : 1 ≤ k) : isIn k k (E19Mask.encode B) = true ↔ B.card = k := by
-    rw [isIn_iff hk, E19Mask.count_encode]; omega
-  unfold wantS at h
-  unfold wantB
-  by_cases h4 : code = 4
-  · rw [if_pos h4] at h ⊢
-    exact (cB 4 (by norm_num)).mpr h
-  rw [if_neg h4] at h ⊢
-  obtain ⟨hc, h⟩ := h
-  rw [Bool.and_eq_true]
-  refine ⟨(cB 3 (by norm_num)).mpr hc, ?_⟩
-  by_cases h2 : code = 2
-  · rw [if_pos h2] at h ⊢
-    obtain ⟨A', hA', cA, dA⟩ := h
-    obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hA'
-    have ha' := List.mem_toFinset.mp ha
-    rw [List.any_eq_true]
-    refine ⟨a, ha', ?_⟩
-    rw [Bool.and_eq_true, cd K hK a ha']
-    refine ⟨cA, ?_⟩
-    have := disj_enc B (E19Mask.decode n a)
-    rw [dec a ha'] at this
-    exact this.mpr dA
-  rw [if_neg h2] at h ⊢
-  obtain ⟨A', hA', cA, x, hxA, hxB, hcnt⟩ := h
-  obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hA'
-  have ha' := List.mem_toFinset.mp ha
-  rw [List.any_eq_true]
-  refine ⟨a, ha', ?_⟩
-  rw [Bool.and_eq_true, cd K hK a ha', List.any_eq_true]
-  refine ⟨cA, x.val, List.mem_range.mpr x.isLt, ?_⟩
-  have tb (u) : u.testBit x.val = true ↔ x ∈ E19Mask.decode n u := by
-    simp [E19Mask.decode]
-  have len := length_filter nd bound (fun a => isIn 3 3 a && a.testBit x.val)
-    (fun A => A.card = 3 ∧ x ∈ A)
-    (fun u hu => by rw [Bool.and_eq_true, cd 3 (by norm_num) u hu, tb u])
-  simp only [Bool.and_eq_true, beq_iff_eq, cnt3]
-  refine ⟨⟨(tb a).mpr hxA, (E19Mask.testBit_encode B x).mpr hxB⟩, ?_⟩
-  rw [len, hcnt]
-
-def entryL (n : ℕ) (pre : List Row) (blocks : List ℕ) (t : ℕ × ℕ × ℕ) : Bool :=
-  match pre[t.2.1]? with
-  | none => false
-  | some dst => permFull n t.2.2 &&
-      bits ((t.1 :: blocks).map (E19Mask.permuteFast n (pos t.2.2))) == bits dst.blocks
-
-def phQ (n K M P : ℕ) (codes : List ℕ) (pre : List Row) (T : Tree) (row : Row) : Bool :=
-  (decide row.blocks.Nodup && row.blocks.all (· < (1 <<< n)) &&
-    row.extensions.map Prod.fst == (gen row.blocks n 0).filter (fun c => isIn 3 M c &&
-      wantB n K (codes.getD (row.blocks.length - 1) 0) row.blocks c)) &&
-    row.extensions.all (fun t => if row.blocks.length < P then entryL n pre row.blocks t
-      else entryQ n T row.blocks t)
-
-def startPh (n K : ℕ) (pre : List Row) (ext : List (ℕ × ℕ × ℕ)) : Bool :=
-  ext.map Prod.fst == (gen [] n 0).filter (isIn K K) && ext.all (entryL n pre [])
-
-theorem entryL_sound {n : ℕ} {pre : List Row} {blocks : List ℕ} {b j w : ℕ}
-    (hb : ∀ u ∈ b :: blocks, u < 2^n) (h : entryL n pre blocks (b,j,w) = true) :
-    ∃ dst ∈ pre, ∃ e : Fin n ≃ Fin n, state n dst =
-      ((b :: blocks).toFinset.image (E19Mask.decode n)).image (Finset.map e.toEmbedding) := by
-  classical
-  unfold entryL at h
-  split at h
-  · contradiction
-  · rename_i dst hd
-    obtain ⟨pw,heq⟩ := Bool.and_eq_true_iff.mp h
-    obtain ⟨e,hpos⟩ := witness_full pw
-    have same (m : ℕ) : m ∈ dst.blocks ↔ m ∈ (b :: blocks).map (E19Mask.permuteFast n (pos w)) := by
-      rw [← testBit_bits, ← testBit_bits, beq_iff_eq.mp heq]
-    refine ⟨dst, List.mem_of_getElem? hd, e, ?_⟩
-    have decoder (u : ℕ) (hu : u ∈ b :: blocks) :
-        E19Mask.decode n (E19Mask.permuteFast n (pos w) u) =
-          (E19Mask.decode n u).map e.toEmbedding := by
-      have eq := E19Mask.encode_map (E19Mask.decode n u) e (pos w) hpos
-      rw [E19Mask.encode_decode (hb u hu)] at eq
-      rw [E19Mask.permuteFast_eq, ← eq, E19Mask.decode_encode]
-    change dst.blocks.toFinset.image (E19Mask.decode n) = _
-    ext A
-    constructor
-    · rintro hA
-      obtain ⟨m,hm,rfl⟩ := mem_image.mp hA
-      obtain ⟨u,hu,rfl⟩ := List.mem_map.mp ((same m).mp (List.mem_toFinset.mp hm))
-      exact mem_image.mpr ⟨_,mem_image_of_mem _ (List.mem_toFinset.mpr hu),(decoder u hu).symm⟩
-    · intro hA
-      obtain ⟨U,hU,rfl⟩ := mem_image.mp hA
-      obtain ⟨u,hu,rfl⟩ := mem_image.mp hU
-      have hu' := List.mem_toFinset.mp hu
-      have member := (same _).mpr (List.mem_map_of_mem hu')
-      exact mem_image.mpr ⟨_,List.mem_toFinset.mpr member,decoder u hu'⟩
-
-theorem ph_start {n K : ℕ} {pre : List Row} {ext : List (ℕ × ℕ × ℕ)} (hK : 1 ≤ K)
-    (h : startPh n K pre ext = true) (B : Finset (Fin n)) (hB : B.card = K) :
-    ∃ row ∈ pre, ∃ e : Fin n ≃ Fin n,
-      state n row = ({B} : Finset (Finset (Fin n))).image (Finset.map e.toEmbedding) := by
-  classical
-  obtain ⟨keys,valid⟩ := Bool.and_eq_true_iff.mp h
-  have cand : E19Mask.encode B ∈ (gen [] n 0).filter (isIn K K) := by
-    apply List.mem_filter.mpr
-    refine ⟨mem_gen_zero (E19Mask.encode_lt B) (by simp [quickFits]), ?_⟩
-    rw [isIn_iff hK, E19Mask.count_encode, hB]
-    exact ⟨le_refl K, le_refl K⟩
-  rw [← beq_iff_eq.mp keys] at cand
-  obtain ⟨⟨b,j,w⟩,he,eq⟩ := List.mem_map.mp cand
-  change b = E19Mask.encode B at eq
-  subst b
-  have check := List.all_eq_true.mp valid _ he
-  have hb' : ∀ u ∈ [E19Mask.encode B], u < 2^n := fun u hu =>
-    (List.mem_singleton.mp hu) ▸ E19Mask.encode_lt B
-  obtain ⟨d,hd,e,hde⟩ := entryL_sound hb' check
-  refine ⟨d,hd,e,?_⟩
-  rw [hde]
-  congr 1
-  simp [E19Mask.decode_encode]
-
-theorem ph_step {n K M P : ℕ} (hK : 1 ≤ K) {codes : List ℕ} {pre : List Row} {T : Tree}
-    (hall : pre.all (phQ n K M P codes pre T) = true) (row : Row) (hrow : row ∈ pre)
-    (W : Finset (Finset (Fin n))) (e : Fin n ≃ Fin n)
-    (hst : state n row = W.image (Finset.map e.toEmbedding))
-    (B : Finset (Fin n)) (s3 : 3 ≤ B.card) (sM : B.card ≤ M) (hBW : B ∉ W)
-    (linear : ∀ U ∈ W, (B ∩ U).card ≤ 1)
-    (hp : wantS K (codes.getD (W.card - 1) 0) W B) :
-    (W.card < P → ∃ row' ∈ pre, ∃ e' : Fin n ≃ Fin n,
-      state n row' = (insert B W).image (Finset.map e'.toEmbedding)) ∧
-    (P ≤ W.card → ∃ (d : InTree T) (e' : Fin n ≃ Fin n),
-      state n d.val = (insert B W).image (Finset.map e'.toEmbedding)) := by
-  classical
-  have q := List.all_eq_true.mp hall row hrow
-  simp only [phQ, Bool.and_eq_true] at q
-  obtain ⟨⟨⟨nd,hb⟩,keys⟩,valid⟩ := q
-  have bound (u) (hu : u ∈ row.blocks) : u < 2^n := by
-    have := of_decide_eq_true (List.all_eq_true.mp hb u hu)
-    rwa [Nat.shiftLeft_eq, one_mul] at this
-  have hlen : row.blocks.length = W.card := by
-    rw [← state_card (of_decide_eq_true nd) bound, hst,
-      Finset.card_image_of_injective _ (Finset.map_injective _)]
-  let B' := B.map e.toEmbedding
-  have lin' : ∀ U ∈ state n row, (B' ∩ U).card ≤ 1 := by
-    intro U hU
-    rw [hst] at hU
-    obtain ⟨V,hV,rfl⟩ := Finset.mem_image.mp hU
-    rw [← Finset.map_inter, Finset.card_map]
-    exact linear V hV
-  have fitsB := fits_of_linear bound B' lin'
-  have want : wantB n K (codes.getD (row.blocks.length - 1) 0) row.blocks (E19Mask.encode B') =
-      true := by
-    apply wantB_of_wantS hK (of_decide_eq_true nd) bound
-    change wantS K _ (state n row) B'
-    rw [hst, hlen]
-    exact wantS_map e hp
-  have cand : E19Mask.encode B' ∈ (gen row.blocks n 0).filter (fun c => isIn 3 M c &&
-      wantB n K (codes.getD (row.blocks.length - 1) 0) row.blocks c) := by
-    apply List.mem_filter.mpr
-    refine ⟨mem_gen_zero (E19Mask.encode_lt _) fitsB, ?_⟩
-    rw [Bool.and_eq_true, isIn_iff (by norm_num), E19Mask.count_encode, Finset.card_map]
-    exact ⟨⟨s3, sM⟩, want⟩
-  rw [← beq_iff_eq.mp keys] at cand
-  obtain ⟨⟨c,j,w⟩,he,eq⟩ := List.mem_map.mp cand
-  change c = E19Mask.encode B' at eq
-  subst c
-  have check := List.all_eq_true.mp valid _ he
-  have bound' : ∀ u ∈ E19Mask.encode B' :: row.blocks, u < 2^n :=
-    fun u hu => (List.mem_cons.mp hu).elim (fun h => h ▸ E19Mask.encode_lt _) (bound u)
-  have hset : (E19Mask.encode B' :: row.blocks).toFinset.image (E19Mask.decode n) =
-      (insert B W).image (Finset.map e.toEmbedding) := by
-    rw [Finset.image_insert, ← hst]
-    simp [state, E19Mask.decode_encode, Finset.image_insert, B']
-  constructor
-  · intro hP
-    rw [if_pos (hlen ▸ hP)] at check
-    obtain ⟨dst, hdst, e2, hd⟩ := entryL_sound bound' check
-    refine ⟨dst, hdst, e.trans e2, ?_⟩
-    rw [hd, hset, Finset.image_image]
-    simp only [Function.comp_def, Finset.map_map]
-    rfl
-  · intro hP
-    rw [if_neg (by omega)] at check
-    obtain ⟨d, e2, hd⟩ := entry_sound bound' check
-    refine ⟨d, e.trans e2, ?_⟩
-    rw [hd, hset, Finset.image_image]
-    simp only [Function.comp_def, Finset.map_map]
-    rfl
-
-theorem filter_toFinset_card {n : ℕ} {L : List (Finset (Fin n))} (nd : L.Nodup)
-    (P : Finset (Fin n) → Prop) [DecidablePred P] :
-    (L.toFinset.filter P).card = (L.filter fun a => decide (P a)).length := by
-  classical
-  rw [← List.toFinset_card_of_nodup (nd.filter _)]
-  congr 1
-  ext a
-  simp
-
-/-- Following a witness chain of phase rows from the start line `b`. -/
-theorem ph_chain {n K M P : ℕ} {codes : List ℕ} {pre : List Row} {T : Tree}
-    {ext : List (ℕ × ℕ × ℕ)}
-    (hK : 1 ≤ K) (hall : pre.all (phQ n K M P codes pre T) = true)
-    (hstart : startPh n K pre ext = true)
-    (b : Finset (Fin n)) (hb : b.card = K) (ws : List (Finset (Fin n)))
-    (hlen : ws.length = P) (hP : 1 ≤ P) (nd : (b :: ws).Nodup)
-    (size : ∀ B ∈ ws, 3 ≤ B.card ∧ B.card ≤ M)
-    (linear : ∀ k (hk : k < ws.length), ∀ U ∈ b :: ws.take k, (ws[k] ∩ U).card ≤ 1)
-    (hp : ∀ k (hk : k < ws.length), wantS K (codes.getD k 0) (b :: ws.take k).toFinset ws[k]) :
-    ∃ (d : InTree T) (e : Fin n ≃ Fin n),
-      state n d.val = (b :: ws).toFinset.image (Finset.map e.toEmbedding) := by
-  classical
-  have ndk (k : ℕ) : (b :: ws.take k).Nodup :=
-    List.Nodup.sublist (List.Sublist.cons₂ _ (List.take_sublist _ _)) nd
-  have cardk (k : ℕ) (hk : k ≤ ws.length) : (b :: ws.take k).toFinset.card = k + 1 := by
-    rw [List.toFinset_card_of_nodup (ndk k)]; simp; omega
-  have notin (k : ℕ) (hk : k < ws.length) : ws[k] ∉ (b :: ws.take k).toFinset := by
-    intro h
-    have hnd := List.nodup_cons.mp nd
-    rcases List.mem_cons.mp (List.mem_toFinset.mp h) with h | h
-    · exact hnd.1 (h ▸ List.getElem_mem hk)
-    · exact not_mem_take hnd.2 k hk h
-  have ins (k : ℕ) (hk : k < ws.length) :
-      insert ws[k] (b :: ws.take k).toFinset = (b :: ws.take (k+1)).toFinset := by
-    rw [← take_succ_eq ws k hk]
-    ext A
-    simp only [Finset.mem_insert, List.mem_toFinset, List.mem_cons, List.mem_append,
-      List.mem_singleton]
-    tauto
-  have claim : ∀ k, k < P → ∃ row ∈ pre, ∃ e : Fin n ≃ Fin n,
-      state n row = (b :: ws.take k).toFinset.image (Finset.map e.toEmbedding) := by
-    intro k
-    induction k with
-    | zero =>
-      intro _
-      simpa using ph_start hK hstart b hb
-    | succ k ih =>
-      intro hk
-      obtain ⟨row, hrow, e, hst⟩ := ih (by omega)
-      have hk' : k < ws.length := by omega
-      have c1 : (b :: ws.take k).toFinset.card - 1 = k := by rw [cardk k (by omega)]; omega
-      have := (ph_step hK hall row hrow _ e hst ws[k]
-        (size _ (List.getElem_mem hk')).1 (size _ (List.getElem_mem hk')).2 (notin k hk')
-        (fun U hU => linear k hk' U (List.mem_toFinset.mp hU))
-        (by rw [c1]; exact hp k hk')).1 (by rw [cardk k (by omega)]; omega)
-      obtain ⟨row', hrow', e', hb'⟩ := this
-      exact ⟨row', hrow', e', by rw [hb', ins k hk']⟩
-  obtain ⟨row, hrow, e, hst⟩ := claim (P-1) (by omega)
-  have hk' : P - 1 < ws.length := by omega
-  have c1 : (b :: ws.take (P-1)).toFinset.card - 1 = P - 1 := by
-    rw [cardk _ (by omega)]; omega
-  have := (ph_step hK hall row hrow _ e hst ws[P-1]
-    (size _ (List.getElem_mem hk')).1 (size _ (List.getElem_mem hk')).2 (notin _ hk')
-    (fun U hU => linear _ hk' U (List.mem_toFinset.mp hU))
-    (by rw [c1]; exact hp _ hk')).2 (by rw [cardk _ (by omega)]; omega)
-  obtain ⟨d, e', hd⟩ := this
-  refine ⟨d, e', ?_⟩
-  rw [hd, ins _ hk', show P - 1 + 1 = ws.length by omega, List.take_length]
-
-/-- A leaf with a witness chain of phase rows after the start line `b`. -/
-theorem solvePh {n K M P s f t r : ℕ} (hn : 0 < n) (hK : 1 ≤ K) {codes : List ℕ} {pre : List Row}
-    {T : Tree} {ext : List (ℕ × ℕ × ℕ)}
-    (hpre : pre.all (phQ n K M P codes pre T) = true) (hstart : startPh n K pre ext = true)
-    (hall : T.all (rowD n K M s f t r T) = true)
-    (H : Finset (Finset (Fin n))) (size : ∀ A ∈ H, 2 ≤ A.card)
-    (linear : ∀ A ∈ H, ∀ B ∈ H, A ≠ B → (A ∩ B).card ≤ 1)
-    (b : Finset (Fin n)) (hbH : b ∈ H) (hb : b.card = K) (hb3 : 3 ≤ K)
-    (rest : ∀ A ∈ H, A ≠ b → 3 ≤ A.card → A.card ≤ M)
-    (hD : Dset K s f t r (H.filter fun A => 3 ≤ A.card))
-    (ws : List (Finset (Fin n))) (hlen : ws.length = P) (hP : 1 ≤ P)
-    (wsH : ∀ B ∈ ws, B ∈ H) (wsnd : (b :: ws).Nodup) (ws3 : ∀ B ∈ ws, 3 ≤ B.card)
-    (hp : ∀ k (hk : k < ws.length), wantS K (codes.getD k 0) (b :: ws.take k).toFinset ws[k]) :
-    ∃ c : H → Fin n, ∀ A B : H, A ≠ B → (A.val ∩ B.val).Nonempty → c A ≠ c B := by
-  classical
-  have bnot : b ∉ ws := (List.nodup_cons.mp wsnd).1
-  have wnd : ws.Nodup := (List.nodup_cons.mp wsnd).2
-  have base := ph_chain hK hpre hstart b hb ws hlen hP wsnd
-    (fun B hB => ⟨ws3 B hB, rest B (wsH B hB) (fun h => bnot (h ▸ hB)) (ws3 B hB)⟩)
-    (fun k hk U hU => by
-      have mk := List.getElem_mem hk
-      rcases List.mem_cons.mp hU with rfl | hU
-      · exact linear _ (wsH _ mk) _ hbH (fun h => bnot (h ▸ mk))
-      · exact linear _ (wsH _ mk) _ (wsH _ (List.mem_of_mem_take hU))
-          (fun h => not_mem_take wnd k hk (h ▸ hU)))
-    hp
-  refine finish hn hK hall H size linear b rest hD (b :: ws).toFinset
-    (List.mem_toFinset.mpr (List.mem_cons_self ..)) ?_ base
-  intro A hA
-  rcases List.mem_cons.mp (List.mem_toFinset.mp hA) with rfl | hA
-  · exact Finset.mem_filter.mpr ⟨hbH, by omega⟩
-  · exact Finset.mem_filter.mpr ⟨wsH A hA, ws3 A hA⟩
-
-/-- A star witness from a count on the list of earlier witness lines. -/
-theorem wantS_star {n K c : ℕ} {Ws : List (Finset (Fin n))} (nd : Ws.Nodup) {A B : Finset (Fin n)}
-    {x : Fin n} (hA : A ∈ Ws) (cA : A.card = K) (hxA : x ∈ A) (hxB : x ∈ B) (cB : B.card = 3)
-    (hcnt : (Ws.filter fun a => decide (a.card = 3 ∧ x ∈ a)).length = c) :
-    wantS K (20 + c) Ws.toFinset B := by
-  classical
-  unfold wantS
-  rw [if_neg (by omega), if_neg (by omega)]
-  refine ⟨cB, A, List.mem_toFinset.mpr hA, cA, x, hxA, hxB, ?_⟩
-  rw [filter_toFinset_card nd]
-  simpa using hcnt
-
-theorem wantS_free {n K : ℕ} {Ws : List (Finset (Fin n))} {A B : Finset (Fin n)}
-    (hA : A ∈ Ws) (cA : A.card = K) (cB : B.card = 3) (dB : Disjoint B A) :
-    wantS K 2 Ws.toFinset B := by
-  unfold wantS
-  rw [if_neg (by omega), if_pos rfl]
-  exact ⟨cB, A, List.mem_toFinset.mpr hA, cA, dB⟩
-
-theorem wantS_four {n K : ℕ} {S : Finset (Finset (Fin n))} {B : Finset (Fin n)}
-    (cB : B.card = 4) : wantS K 4 S B := by
-  unfold wantS
-  rw [if_pos rfl]
-  exact cB
 
 end E19C
 
@@ -2241,7 +1360,6 @@ private abbrev c2h3Z := E19B.Tree.leaf
 
 private abbrev c2h3U := E19B.unpack 12 11
 
-set_option maxRecDepth 100000 in
 private def c2h3TLLLLL : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x3a333ab0833ba32a2ba918909a18142d59cb0093c80b002350a1b89769ae6118051030a1050c08a229104604063cc03404b) c2h3Z)
@@ -2286,7 +1404,6 @@ private def c2h3TLLLLL : E19B.Tree :=
  (c2h3U 0x644a0ceca882ae6300cee2ac8866404403486b30ceee521080528d6619ddca22010d21ac4bb3b92880214a358976772490f360642d4a8d302a25ec0c869915a60523cd9810b52a34c06897b3021a6456980c9c2124101500aa108446084423a603810a) (c2h3N c2h3Z
  (c2h3U 0x74605260365714746330452116352671b3208495912d01841497221108a108226481421300e002c02b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TLLLLR : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x343774546561467600502124152338a1297b46308d60538115c9022a609048824142842180b000e02b) c2h3Z)
@@ -2330,11 +1447,9 @@ private def c2h3TLLLLR : E19B.Tree :=
  (c2h3U 0x1c9440c85da195e0d159d04d588d009e80e189146de4580532cbd99040bcba01b459a801627726a1095012e4ac62cf0c2049419e4e9216a905293d1b0c85c3c410c897ab21530677401d8050c9030c809408285084603a60520ea) (c2h3N c2h3Z
  (c2h3U 0x546316706575665340013423542124ab095316729409417a1048a1088882244440a24220c1160d002b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TLLLL : E19B.Tree :=
   c2h3N c2h3TLLLLL (c2h3U 0x42392b39b0a2b29b92028a3b300443811891a1943d8cb22d05a990542317a69b80b330152826eb040c1424426281d904ec82148254938435a2885389076492a0381b09f04974d00a8f2641260621eea550c804204060143d8cb22d05a590042317a69b80b2b0172826eb040c1414416281d904ec8212821c938435a2885349056492a0381b09e84834d00a8f2641250619eea550c804202061043d8cb22d05a390402317a69b80b270136826eb040c140c421681d904ec82118249938435a2885329065492a0381b09e44942d00a8f264124861daea550c8042010643909ada35002211298614072b3503820dc862c021215410a0a8062347) c2h3TLLLLR
 
-set_option maxRecDepth 100000 in
 private def c2h3TLLLRL : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x6478513674366627723254151034a7432b9506194b881241108c10a0890486054048c3b205404a02b) c2h3Z)
@@ -2378,7 +1493,6 @@ private def c2h3TLLLRL : E19B.Tree :=
  (c2h3U 0x1c04d99d91d4c555990601094c04908c85ad254c1e9e34c0540593acb20ad3904b394826a50778b1106804ed43730cce031420e5ead099d49820a59451abc83c320c298a01473566ac01b841481006c02ab45442421821280c80ea) (c2h3N c2h3Z
  (c2h3U 0x76356746163403657002435122451ab4865709219460d1f110448a084248846022818214812401e02b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TLLLRR : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x203943338aa293b23a31881a91a10bc314da5098514a809850a2614b3a2d2103152408c6eb2fe40851daa08d4268ac4449d20db103c51211891723b0a46897c225809083060cd4b008226024282881a010e0cb) c2h3Z)
@@ -2422,15 +1536,12 @@ private def c2h3TLLLRR : E19B.Tree :=
  (c2h3U 0x34765817208783766541406451532230b1678a239579981942f68ac6530f2b020ae5c060d591a060254a1c3b0d813678142061874ba597710188c366e5152ad7d130c6c25d92295e3a244b3d2818da12de444538097a46126c4858ce631340568f2d0a00a8ee59c561a2a124a8b3d40195bb904c641a978025b76a0597c0c20a0490241623020a10c0a20641aa) (c2h3N c2h3Z
  (c2h3U 0x43572064563156507616235024431807349652a192a01d829090c109048827c82221120a407004602b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TLLLR : E19B.Tree :=
   c2h3N c2h3TLLLRL (c2h3U 0x4b29ab8a33b1a0aaa3013a40c0342b8091a193b21d010cc583f84610432956a8b05d088206852cb1560ba109daea0550c801d4032d38321cc10846542a8142b650390d4a80720ceb451681b1409681d924ca0423262542095ab18486a4c03960752ab840d8908f4ca9730420185118592d40a60dc28a220b5a28491c38514426ba9784321508e80d4ae0c873042118d0a2850ad940e4351a049833ad145a06c302a507649328108c589148256ac6121a8b024d81d4aae103614253b2a5cc108061246614b50298370a2488c368a12470e14490adaa5e10c85423903329d4a3d9008381522164038a7950d62a06412294f0ca18c5221c9182a454c3288919480a3d3428630d065a394b7021070198428c07512ea1ac3221d09826944c328463b1c8592a4504f05276930b5284a09e099c713022481440c202a016447) c2h3TLLLRR
 
-set_option maxRecDepth 100000 in
 private def c2h3TLLL : E19B.Tree :=
   c2h3N c2h3TLLLL (c2h3U 0x411b380c33822b3ab9b123a830c2a42081919458bb1252c9825912b96321480a504922042f5300a96c08e40a2dc5892964c12c495c9b10a405282489021a798054b604710516ec2494b2609614ae4c985202941242810d4bc02a5b0238420b98746132a04500c281746f0d2a084c82d06a49c1a14101840a5851bc34a8212a0b4a19270685040510297406f0d2a084982d2a449c1a14101242c3549d883a01f130b7532a6148003c2240570ec95226074429629a4ec41d00f8585b9a9530a4001e092028b764a91303a114b152c7620e807c1c2dcc969852000f0290143db2548981d04a5ba9827046303801dc01052b8a844830428406347) c2h3TLLLR
 
-set_option maxRecDepth 100000 in
 private def c2h3TLLRLL : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x37657647164050653615420224331567432098ba8f0981807109091060e585022841441300c20a802b) c2h3Z)
@@ -2475,7 +1586,6 @@ private def c2h3TLLRLL : E19B.Tree :=
  (c2h3U 0x59c4119944d1a114dd9c0c15490848d24ec95a9c61c4288140cd231bd8354508b836470129a5da850f34d68102a6f08445ea1590c6e49de8852843a5c931d3bf09102548731ba6750115803749090c049804a041208e0640380ea) (c2h3N c2h3Z
  (c2h3U 0x2a318bb03ab2b2b1a0009a1129209ab99054a5c0d106204ab096357218e69117a1018a0488882241440a2482121460d004b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TLLRLR : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x22bb3428b829a1a2b38099092b21954b2380929dceb602a94671025b39d6c02c712420f4a9451121a2adc40a50e89a222b8ca041db551240657914803ba6a2480b719006a209404e02842421821240540320cb) c2h3Z)
@@ -2519,11 +1629,9 @@ private def c2h3TLLRLR : E19B.Tree :=
  (c2h3U 0x211d8e459621cd958405504808d510c91aad649c60de760413b55a8c4a03cd84c2453b70a186793090b208750cf62f0e1102a0e491c56d7f4072bc59ca50133c680a0a892b6451777900d44d6e63210ae92016caa24c05195b98a2434d3a180dab3f04c21b4639a8505a201d541220ca690861030224413006805216a) (c2h3N c2h3Z
  (c2h3U 0x323a39902bc23123b08a91ab0091a5a490d041bac71a027b926a540389b4c05881103061018a088426b25483040c400e04b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TLLRL : E19B.Tree :=
   c2h3N c2h3TLLRLL (c2h3U 0x45705630187321586725769416580413224030a297385b160d92081524e70b62c1b22116085e80e6d035b204d3402959ba06a5409a86052b3740d4980730e8d62414100911861cd50826831120a90cc1a358385d1549726a1b83400b82a2ead30426174158541942504ca2ac228a24548a5a8193069141802971546b309a2284d308b4f6061a04454a460d1ac1c2e86a4bb150dc1a005c0d1759682130ba0ac1a0cb20826515611431228652d40c9834860c04938aa35984d094268945a7b030d0122c8214b0652e0b41c60ea5018496c2983852c3a0811cd86206141769052a380760aca7740d0e4920b0149e90d80a25441382311cc285b0ba067031564387b102a06002d80742109084883075401a3a7) c2h3TLLRLR
 
-set_option maxRecDepth 100000 in
 private def c2h3TLLRRL : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x6740516387656503640251322414310627a593b890438162b0c1014a5092080c5101481060a409802b) c2h3Z)
@@ -2567,7 +1675,6 @@ private def c2h3TLLRRL : E19B.Tree :=
  (c2h3U 0x62e6cc8cae0c42482ac84a2a8066ac630534e16d7c0d158c60a681edaf81921b0c154b85b5f02c436182a907b6be055803441291120ca0a4091070e1c003208a) (c2h3N c2h3Z
  (c2h3U 0x2b32bb3abb23ab209010a1a18a9905a4390d2c81ce444137048a2951b90a093821681103050c40b0081851040620a1ec04b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TLLRRR : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x16185c111c895d559588cd84110c8668410cae15a8ae2048d01a59432d15c2091085476a23a1f8085476832eac13b22408eac51e541a764443b515c24a985118487a628b94503a23061405202c10a209067c84222140a40520380eb) c2h3Z)
@@ -2611,19 +1718,15 @@ private def c2h3TLLRRR : E19B.Tree :=
  (c2h3U 0x3041b83a0ab8b14313239aa111aa18820559ab38cc38bc0240ab356718971780209476ac2f30e2e808128ed585e25c5d00ac13b4a55883a5424926a43071b877e84524d4860e316efd0861499e52e841d291414b25180bdc3bf2222964a30178b77e443109091060e009108a05204883c023e14a) (c2h3N c2h3Z
  (c2h3U 0x657272461756540605314024323615b3261489708ee3218092c1024e164601821441180b008c02a02b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TLLRR : E19B.Tree :=
   c2h3N c2h3TLLRRL (c2h3U 0x11885d551d88c41c8e1d951141950c8552e58841e28394e014b2b88245d07098029675140b8a0e128052eca8217501c2300d2e58841e28392e01cb2b88245d07058039675140b8a0e0a8072eca8217501c130056e990e421c1c8c40adb5249c03839150156ba9438700721c1c7060250448824c12a096167) c2h3TLLRRR
 
-set_option maxRecDepth 100000 in
 private def c2h3TLLR : E19B.Tree :=
   c2h3N c2h3TLLRL (c2h3U 0xa24d530e80ea8d0a6d0ea210c8f26a0648624b44c6930f620d8e81e926c8c41a01b9c83d24d9098340373887a49b21036806e7086f64c953020070c80d0986e61d680e9881a130dc4bad01d30834261b8795a03a608b0ec08643740a4a80dd92056a6c0159481bb240d2cd802b288376481a95b0056508f452370ca600e09495e0d05aa480101283d148db429803824a578341a6920040490f45236cb0600e09195e0d06a58801012238992a54c58026222526190a43b704e424a4c3209476e09c8294986410eadc139033a8a145d4818311a02805b6743a9060320500b6c8e7520c0620a016d90dea4180c24c1d122bb5803a111983a24756b0074213307448ecb600e8415d5860d2a6c8178293ab0c1d24d902f04a756183a94b205e08d879403205180a809060c2407) c2h3TLLRR
 
-set_option maxRecDepth 100000 in
 private def c2h3TLL : E19B.Tree :=
   c2h3N c2h3TLLL (c2h3U 0x1a4c02b9c2942a3b03b0ac4b1a0cac3b210a1812d88394c5318198a43a046987251027140b620f2514c6066250e811a25c94409c482d883cc153181988c3a0468792510271100c96e642b1204a2081ad14a6284c0c412035a2c9450981881406b45982a13031018a0ec495227605c98141d8a9244ec0b928283b154a09d817248710839ba24502c3c0e210773448a058741c420eea49140b0e41b03a54c0da80a1c27ab3416520902a340f5668c2a412054641eacd19448240a8c43cd34190aa58141823ba625874910262c0774c50ae92204c540ee98a1d5244098a40533a990dc48121428a675310b920221c96d4e52208b0040382299d44c2e480886a5b5390c822c0100d08a675103b920221996d4e42128b00403226dd90842a0c06062829a15d4c3080f0c23b0a2876149010182056ead527020382900add69a4e040704a015bad4b1c080e08c9867a32154b01210a816aed5250203419102d5e9a4a040682a205abd4b14080d04cb079843265a01608b881602d00a0887640c546) c2h3TLLR
 
-set_option maxRecDepth 100000 in
 private def c2h3TLRLLL : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x32398bb29b3aa2b2b28911a0a101b9aa5035894cd4c10195267ab3808f48a1441089014c02a0481863048438016e0d004b) c2h3Z)
@@ -2668,7 +1771,6 @@ private def c2h3TLRLLL : E19B.Tree :=
  (c2h3U 0x167513626786274055813245303261421907b583a673301508c4356a126f010916c9e4c51a016da1158bd0134229bbf2249a75164302b76a44314b6324e806e904846941dae50a1df01605bc1ca152b33202a8506a3b427977a053803301089060eb050420c1c012a08612a) (c2h3N c2h3Z
  (c2h3U 0x7462062464456750161535321302421a975b84308de04d82940310488484260454043039a0e002602b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TLRLLR : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0xec6ce808ae6a2acec0204628648a5831788a028c044425022416008604a01c00b) c2h3Z)
@@ -2712,11 +1814,9 @@ private def c2h3TLRLLR : E19B.Tree :=
  (c2h3U 0x1d1405d95d8c990990c8158cc5504521d425aac9b1242490a0339d42bcc40620913576a8b6b801dc03365088a808506085902120c202a06a) (c2h3N c2h3Z
  (c2h3U 0x1619950559dd819d4d040c90d49086692c04995e276c443d59a894a304932890831ab64597a22093a034e8c0498083032028425014402601c06b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TLRLL : E19B.Tree :=
   c2h3N c2h3TLRLLL (c2h3U 0x563854866384207540765347673241310229b6451378a0c3024536c8a26f5018604426d1855ce2830a1104da30ab9d406142175068ba21430c0580c0ea875304217ca42c1d168e24842f9303102ba1d48d85e0c26205743a9b10bc182a6c8f1420521742494d91e2842482e848d1342db881c85d062a2685b710930ba0c3c01281150b008a861e2601a7) c2h3TLRLLR
 
-set_option maxRecDepth 100000 in
 private def c2h3TLRLRL : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x67053506246677514510441232563513284a760b8e054142111f0c0c04b808486084822440a407002b) c2h3Z)
@@ -2760,7 +1860,6 @@ private def c2h3TLRLRL : E19B.Tree :=
  (c2h3U 0x420e6a8ac68ceac042f0cc68a240486a60f6c51282e5280858a166cc1e9e0b01029421d58cb3c0403394b627085a78a46112482ed606acf48490aa414c6e1de383809d92cd3a033c6031b5239607a14696027809203141030a5092059a28422804c10a) (c2h3N c2h3Z
  (c2h3U 0x3b32a8b3833aa2a2bb109a2019190c584ab8951a481188b1724a683959aa305805503209030e009e881245042428201c04b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TLRLRR : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x119d54c59811d59dd4c050950c84c8e8925d946c28a8a20da504b29b94c01219b08a73142697a047d0b2048246204844503101c00b206801c06b) c2h3Z)
@@ -2804,15 +1903,12 @@ private def c2h3TLRLRR : E19B.Tree :=
  (c2h3U 0x2e4ca6cae2462eae0ce80068428c6a4ed0817424b2e4a4099e012e84a55c9480bc48350a1a93c480a87960a143257890120ca65429712ee902a4d062c9429dd72049ca40d9283d3ae20a60523a14b98774413c68b006802301981421240c40a200e10a) (c2h3N c2h3Z
  (c2h3U 0x159890419519c81d55850c950c0c864549adc22928786423a91d8b454ce90644b5672a39818d0069909421083050c8084483061e5403200a406b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TLRLR : E19B.Tree :=
   c2h3N c2h3TLRLRL (c2h3U 0x2c8ec40ab06ee8a712c24ac8d006a48206475128f6a0c11aa00a8e251ed418234c003295a1c3d483888413a89475b6008cd00347128eb6c0119600594ad0de2681c2442a139cc085d070283b163780429a0b8504a2c6f004952170a0548104e6ade037101a9239cc085d070183b613780429a0b8304ac26f00495217060540904e6ade037081d10b4a821c38390c31324ba705960b4185064974ea0d2168306c4090dd669816844c08121bcab502d086a32504176890da08788104303484482a6d8160287) c2h3TLRLRR
 
-set_option maxRecDepth 100000 in
 private def c2h3TLRL : E19B.Tree :=
   c2h3N c2h3TLRLL (c2h3U 0x967503184537286130647876147356015243289b24a5610305ca11136494a2c060b941226c9294418c172815810b1acc3d0354d0b48a67921050689916914cf2240a0d1312d2299e440941a261302da11cc3882249002318b74a95046910046316f492a08d21008c62dea51411a41509049bb2a582a45027105836ba90588904e20b076d520b11109c4160ee9a416221389c92035d40214287139240b6a8042848e27248174d008508a24500e9d96c198683920985d32c0320c8724130b6a58064188e482616cb500c83095908062ea4c18848c0add03b21c830089815ba07463906010b02b740e86d20c020d42d8610ea4817814a85b0c251c902f02550b6184a93205e04743d283140c027004c02603a7) c2h3TLRLR
 
-set_option maxRecDepth 100000 in
 private def c2h3TLRRLL : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x2b33a2c0bc1ab2331a1099902092b53992c480a4a4c101b7956203a8a22815409205181050d008484e634023811210c04b) c2h3Z)
@@ -2856,7 +1952,6 @@ private def c2h3TLRRLL : E19B.Tree :=
  (c2h3U 0x39ab228bb3830a00923b98a1281992b582b89c21353bd242b507314862a77a2494ec625360a8bc432299cc86e54117885849ab83589243c304a9537601b42878606980d1030a1050e328c050830408a0460ca) (c2h3N c2h3Z
  (c2h3U 0x4273505467351404621626303421548359a71b268f201d905050c10a028486e419014212808a03202b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TLRRLR : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x15d950dd961d805611c50988d080c610ae958e5c68912202592d349b8d122280ba943576829de0c5c0508304903089084282842231e2a016006b) c2h3Z)
@@ -2900,11 +1995,9 @@ private def c2h3TLRRLR : E19B.Tree :=
  (c2h3U 0x195e18c5161c4e1d51841811484cc909cd0056ada25ad426514818c3ab23c5848865a213b749777089344610f62acb8203091814eade45aca261c842b9525b3c8448094b21a375677a888a714162ec48d1d031c8e1a940525d58a24d3a85a11b0aff124a1b4237560879e095b254408426105824281500e003200e16a) (c2h3N c2h3Z
  (c2h3U 0x32c1b0b43821ab32a38090a1aa11905329dc9243c8b92024587691ba09e3209d070b0a808484604183201881500c402a04b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TLRRL : E19B.Tree :=
   c2h3N c2h3TLRRLL (c2h3U 0xa72d0ea8d066a80d08cf02c02e6af028464042e96b0604d41aa1405d2e14c09a83541805ca19340d3863811974b58320a60d48a12e970a6414c1a90c16e50c9861e831a0915aa43b185483c21c43b2a968715056430076552cf0a20ac851260995c42ac191063549d82429086e14c2017684ab950d0290602ed0974b21a0511aa4c2d2148437096100bc3255ca8681283017864ba590d024850cb5296260198425e196a506c0c330832d204d9b39085e05c9b856a402310980b0f70ad48402613015192ce82485e02b8262d205c9b39085e03c9b85a640231098070f70b4c840261300d192cc2a485e02b81629c15d4a3080490197382ba9640109202de0110901491080a5c6320387) c2h3TLRRLR
 
-set_option maxRecDepth 100000 in
 private def c2h3TLRRRL : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x64570536563057616430421124325072a8394b1593412542129ca209108467004824501c006803202b) c2h3Z)
@@ -2948,7 +2041,6 @@ private def c2h3TLRRRL : E19B.Tree :=
  (c2h3U 0xc30ea090e028ec6a68e2c460a46a284414eca63730dda882a11c09944e5955044351bca900a2f990279605ab418277320224cf2070b56d420282d4aa190c65ddc048d45bca29b03cb2a0b64910857a3794511901028ad882462048440a1a210c04610a) (c2h3N c2h3Z
  (c2h3U 0x65021642667657434104533125528b31a6904927031881409304e629105804141480d00ac01a02b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TLRRRR : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x303a8ba9a39b2b23b312180989212d31498d823c4628c0567248a90b3a22611403029014d6489048830a2a008605803204b) c2h3Z)
@@ -2992,23 +2084,18 @@ private def c2h3TLRRRR : E19B.Tree :=
  (c2h3U 0xe60a422684ea90ecca8c0c68a42742a4c6e9370d8921285498dd2e61b1241528b139a4dc362444a5162734b986c488548130106ec20a408126025502b018208a) (c2h3N c2h3Z
  (c2h3U 0x3457607554366704671262310543243b925a608791c0558312090848c080c64059a3042a016002602b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TLRRR : E19B.Tree :=
   c2h3N c2h3TLRRRL (c2h3U 0x342baa4011b9ab8b3a13282b0409009a21190aa5b18454884850603284b7a19107088870f40a4d2220a0c1e5068e1588040a823c8a51c2b1008148438ba54712901004444714ac08e361fc542480d6c5a1e83f0a200aa35193cd87d132127a540396b0f8260c64eb0813741ec48a4e2d4a9905c3d08911d42b0238d87f0d092305b1687a0fc188028ad464f361f42c84a9d500e5ac3e05831b92c204dd07b0a293b852a64170f41258057128d082242808604a01c248) c2h3TLRRRR
 
-set_option maxRecDepth 100000 in
 private def c2h3TLRR : E19B.Tree :=
   c2h3N c2h3TLRRL (c2h3U 0xd609d9058960c9919e55c2159025d5040c4c850a8de1ac24276500c8313a1add04dc801a3462580b709984082546f0d61213aa8244189d0d6e826d40509a312c05b84ca201078265ab3406f340650ead2940212e60086942d1a24c254905d0c831421b849860475386a12900909409664cf1420a11d206ea60c11c548232162c8a0193c530454284869317ba500888487452d0a36e010d031d14e1a84a40241505a1933c5082847281ab98304715208c4592a28064f14c1148a211a4c5ee940221125194b428db804320c98735420ab6084340ec42966114a1044a2a5a01d4ad0c0f85143b24d8a901840068ba07691845304204d029016ea420a188130062367) c2h3TLRRR
 
-set_option maxRecDepth 100000 in
 private def c2h3TLR : E19B.Tree :=
   c2h3N c2h3TLRL (c2h3U 0x10f26d0c830e0468c30a60a64ecace8042a86aec8420753002a481509d840ea60054305b392081d4c00a620b2467103a9801494064ce3012b7406c990c99c6026d680d93119338c04dd281b2613a10b74569803248874216e8b2d0064908e842dd166180c920c8c31903a5d01622491863207b4a02c445230c640f7480588851885e0256e80d8d22310bc04dad01b1a246217809ba503634243560e8ad3006461086ac1d165a00c8c110d583a2cc3019181581362074ba02c248b026c40f694058489604d881ee900b090cb18c103a5d0160a496318207b4a02c1452c63040f7480582854da0481d2e80b03229b40903da501606253681207ba402c0c381f520aa0610190070386) c2h3TLRR
 
-set_option maxRecDepth 100000 in
 private def c2h3TL : E19B.Tree :=
   c2h3N c2h3TLL (c2h3U 0xae73080a475208ac4e70ec22ca91530ec248640e2d1374a86402e421c5a26e914c805c8238b44dd21a900b90271689ba43250172022f0d374a86402e2205e1a6e914c805c420bc34dd21a900b88217869ba43250171020e2c476b5300293201c588ee966005262038b11dd4ac00a4c2071623ba9850149830ceb536864202522219d6a6cd08404a42433ad4d99208094828675a9b32140129036b4427290ec021122d6884e611d8042225ad109cc3a3008442b5a21398764010882e0c2476b530028d21c1848ee9660051a2383091dd4ac00a342706123ba985014682d0af5368642024c21a15ea6cd08404982342bd4d99208093026857a9b3214012602b65427290ec0209216ca84e611d8041222d9509cc3a30082425b2a13987640104836b2294050ec01c522d64528209d8038a25ac8a504393007142b5914a0876200e282b63294050ec01c3216c6528209d8038622d8ca5043930070c25b194a0876200e183c210c0a4054032007e506) c2h3TLR
 
-set_option maxRecDepth 100000 in
 private def c2h3TRLLLL : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x57616552734547306432142306157586931b4a091f821481211044c04a089108827622840b800e02b) c2h3Z)
@@ -3053,7 +2140,6 @@ private def c2h3TRLLLL : E19B.Tree :=
  (c2h3U 0x1185cd585d05d80d18159015088d448e0d48065ead1a72903c249d1085abb8501860ab1574396a48610b6c8e21524eed048a4d9c5528217711813a582c0d49bbc212398b726a40576a283c9920514102270022813010e0c40520ea) (c2h3N c2h3Z
  (c2h3U 0x323b9a282b3a233ab08a9193009925245980b94ace7a0269a2b0451788d8c05881103061018a088426b254824418400e04b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TRLLLR : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x654754147032602453306722134158ab02435697936c419010f8a8082481260852041431024618202b) c2h3Z)
@@ -3097,11 +2183,9 @@ private def c2h3TRLLLR : E19B.Tree :=
  (c2h3U 0x3180922b39b0132329229008a9a1858c33d1ca13cdc808410ab92376799103209085070e468a05183202901c002a04a) (c2h3N c2h3Z
  (c2h3U 0x65071465073522673442330612541ab412390857959121a01409082c2099c84274022421207002a02b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TRLLL : E19B.Tree :=
   c2h3N c2h3TRLLLL (c2h3U 0x3aa431322c3198313829c3bac09a231821089184c3d5b29084a4a076b0912843a098904ed61225094613120552840ae61d820a1230523a9dc0c84540660a4753b89108a80ac372604f4a81648621184ded42a4118c8349a558a94381d114b08769a35210a815142536ea068c17026a84a6dd40d902e04cc2ba358190d05209285746b032a10a41234d62e4090b215822a9ac5c8122542b044d8d2bc9a413051046b1a579348620a208acb7284e703416c06996e509ce2842d80cda4b02909c3848016b496052137809002b821647181018a905080e02c7) c2h3TRLLLR
 
-set_option maxRecDepth 100000 in
 private def c2h3TRLLRL : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0xc6e2ea0c68ac08a44e40ac2868643c012e9110a1094088280c50849018403600b) c2h3Z)
@@ -3145,7 +2229,6 @@ private def c2h3TRLLRL : E19B.Tree :=
  (c2h3U 0x4e2c0e4f0a8c0ce6a826c86a26a404868f6a14330cca1820d1ed42a46199430234480dd3921bc741868901ba274378e8288ae34c60530ef0828a8419d52e25a8904a2b8d31904c3bc2062a10675b4896a240ba014411030a48828445203d820606210a) (c2h3N c2h3Z
  (c2h3U 0x2b239b8339bab08232902289099a112d5b8c301a4e6221057a89b34218d404780523ac20a4098270040c2841481140d004b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TRLLRR : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x194dcc09c915d419459005d9088c4d84a8120dd668931049ad338d9244a70867815304ab69a2c05580561ab008908225804241421300e808606b) c2h3Z)
@@ -3189,15 +2272,12 @@ private def c2h3TRLLRR : E19B.Tree :=
  (c2h3U 0x786401763745166745031013524322530ab269841576c2c0b6d14922e60e904a26c2996090dde109223480d145b9b8a10512a84376509780160a8527410ed6e0024421164ead9c9d78383834d41a8a13be03439a2871045b72c02b999445220e0084282448243030401612a) (c2h3N c2h3Z
  (c2h3U 0x6367537420371564671254045136273981b456028d2c0856ca3530e69199110a69856dd0e28891243083ad15ca50f0682573b6084a9a200c9815403281108b626045104a021818402c0ab) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TRLLR : E19B.Tree :=
   c2h3N c2h3TRLLRL (c2h3U 0x10e0a64c2e0aae288ca6ec8ac5313028246065720430f486a1be8c2960c6d0259c3451052c09a5834b868a10b092187a4350df26150a636812ce1a2482a144d2c1a5c344885bb4a1509ac025834b7649a2153804b065730942ae06c19e092ea5d8520c14334115d4b3a0c01a866814b98a45173060cf02407442caf3161858c2da84261cc9421b105b500c4b91a8436100a32165798b0c2a6174c2130e64a10d482e980625c8d421a885bb4c21a90803f4388a9b265743005e85115256ace6800bd062ea501e048d4361485d48243899286c26075a4398b2100b646173480f0246a1b0642e68121c4c94360b03d2a1cc590805b1305873261b9a00ca124b0e462d7520194191c42610e996c1401c12a39d4d884059034254379ab0180b206580319090888461e1420a2407) c2h3TRLLRR
 
-set_option maxRecDepth 100000 in
 private def c2h3TRLL : E19B.Tree :=
   c2h3N c2h3TRLLL (c2h3U 0x1ca161d8144e1459191609d151e1c1904c80c89d4411a6a0c17482138a8234d4182e88427105469a8305d088cb220e865740b548a10ee859c0a4162904a8190b5d24024502831a9b52670056a02ca320e865740b528a12ce859c0a4162504a9810b5d2402448283a19b52670056902ca212e865740b518a12e8c59c0a4162304a9900b5d2402444283a91b5267005688270ca84e21560a90c014c86d25e2814a08a52884359b9028122740a92658b103e20cca08635124e09c415285421acdc8140513a504932c5881f086654031a892704e10a9420b0d66e40a0189d2a409962c40f82332a180d449382704537a9824651004c02b811443024c087b0058016367) c2h3TRLLR
 
-set_option maxRecDepth 100000 in
 private def c2h3TRLRLL : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x610745665307563647243513202415147368a0b98fd2058114411030a0e808445043780c208c02602b) c2h3Z)
@@ -3242,7 +2322,6 @@ private def c2h3TRLRLL : E19B.Tree :=
  (c2h3U 0x5d1818dd85415d88d5c5094c810d186da5d2280945cad202bc0518cdb13c184149815b03a627810062aec5537006ef10301194eae44a1aa9221b8c5ca50293c304ca459b20768375201d211121048c02bc451042422810a0720ea) (c2h3N c2h3Z
  (c2h3U 0xac6e4eca0a4a2868c0022c86a6485ce101ab0081461050840628222418415000b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TRLRLR : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x19cd9c59d611d14d8140d04948508c9d2024d856e7a25035c823c1d28ce0424031b87a6259a2a251ea104300c81651030420a18812206403806b) c2h3Z)
@@ -3286,11 +2365,9 @@ private def c2h3TRLRLR : E19B.Tree :=
  (c2h3U 0x58470678411673655738623130424521267ba0493876b44040734ed68a2ea28129cc250ae145ded015a830cc391a2da304b58913a62746606044a6d12e2814be0884518c2de4a29a990190d24c5b1abbce11476301984ba579e225a011030b0c8095c8225202c021208a12a) (c2h3N c2h3Z
  (c2h3U 0x180dc520dd8d59995cd1480948450ec0c9ea2505670b140591bd424a8ce162478a956b10349dcc219016010c103ea0288450448236029018806b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TRLRL : E19B.Tree :=
   c2h3N c2h3TRLRLL (c2h3U 0x1a164c9819505ce1141d89060da14dc4114c88c66c811d9681f4b0533c842190d8299406a79804321b0532402112694ecb60ce1815a4dc22885035a842b49b84150a06b504569370821a40d6a04cb260f144281acc21964c1e0a8503598232c983c10d206b30296a0785143b0c02d12d40f0a82761805925a81e150c6c300b11baa45d010b04a14837548ba20160942886ea9174420c128509cd52e2808582509439aa5c5100b04a1247354b8a210609424570a9520c6421b41a5524e1cac4282a8345c2a5481b1086d06554938721b0a0aa0c970a952064c21b418d524e1c842e82a831212b5881cc50670494256b10938a0ce08a84ad621307419c10c91586c0e62833814922b0d849c506702524561b0983a0ce047c0313c9408a05804603023e7) c2h3TRLRLR
 
-set_option maxRecDepth 100000 in
 private def c2h3TRLRRL : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0xc4006eac68cca84aa0a862c484207a0150108505090488283061040e3e811200b) c2h3Z)
@@ -3334,7 +2411,6 @@ private def c2h3TRLRRL : E19B.Tree :=
  (c2h3U 0x10d85d941d84d5a1851c14090c84d148d4ac629c251dc128033a94c218d3aa2302953861b47a7923416aec2087134f20622d5890e825e17189801954c5b3a2b6c1186ba934728015f40a38d960110302492050c41228420a0460ea) (c2h3N c2h3Z
  (c2h3U 0x26617654646520204535323114509b12a87349c220da93405141028c089047204c018807404a02b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TRLRRR : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0xaa3c3382a329bb1b3011929218a094bd20c5b02cf32181a486570b939bc429a27110d008888504422902481e010a01c04b) c2h3Z)
@@ -3378,19 +2454,15 @@ private def c2h3TRLRRR : E19B.Tree :=
  (c2h3U 0xe42a08a46ca8ec2cf006ac86064a8420654a292f16ca7402148c6411ed9e5e04181528a4bc5b29b00582319047b6797410cea21449670ee9440ead644a011dcda80bb28851259c3ba310a3b5912804773660312104500adc831028410609206203c10a) (c2h3N c2h3Z
  (c2h3U 0x46557366301604565701224532413703ab8149259212039694908146084422a024418208c02601a02b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TRLRR : E19B.Tree :=
   c2h3N c2h3TRLRRL (c2h3U 0x386707654861275274535803086142043215a9420167b80f3808820ed452b661e300696508059ee03cd020a03b514ad9878a01a95420167b80f3208208ed452b661e2405eea0e4099443ba6102a1db0c4938764c00542869ba370ea9080ca7291624e1d1208ee9e5504a0039a215bd41c813288772c25043b6189270ec580a0850d3746e1d4a11814e522c49c3a14159d3caa0940073242ba7839026510ee384a8076c3124e1d8701500a1a6e8dc3a8c23281ca45893874182ba3795412800e6285121091044e701420c80a201e2a8) c2h3TRLRRR
 
-set_option maxRecDepth 100000 in
 private def c2h3TRLR : E19B.Tree :=
   c2h3N c2h3TRLRL (c2h3U 0x30c3abb1313c18428833a20b1229a92081c81251c28bb03f8149024a38571607f0252049470aec20fe046c0a920d45d81fa125815241ab8b03f422b02a483576107e84256821530eca0f870049421cdaea41e8c8212c01bb5d483d16034a2056b98707818869440ad712e0f0308d28815ae1e41e060a90a4c5183b03b094521498a3706076124a4293146ec00ec246c8652a0c1d81d832590ca541b8303b062b2194a837600760c3a01481150d008b061e460247) c2h3TRLRR
 
-set_option maxRecDepth 100000 in
 private def c2h3TRL : E19B.Tree :=
   c2h3N c2h3TRLL (c2h3U 0x3a9a331cba9104232ac31ba493c33cc0890a1813d9a2b0c5480dc0427b34561a8901b8044f668ac3530037005c8ed15862a406d02391da2b0d4480da02723b4561a9801b4022500ec92b740592904a01d926d680b25109403b24dd28164a137b205618a901c9086f640ac3512039208dec81586a6007240ca59d09043b0074284359b27a61003484886b364f42c00690890d66c9e84180d21090843b24add01632421087649b5a02c6444210ec9374a058c85ccac15862a407182399582b0d4480e302732b0561a9801c602927742410ec01c8a0d256c9e98400d1121a4ad93d0b001a2223495b27a10603444284ae10c375203c4c1c98ed261440080923931da4c0a80101227263b49810502024248ea10c375203c2c09cdad26144008052139b5a4c0a80100a22736b4981050201433110c0c20a805800be446) c2h3TRLR
 
-set_option maxRecDepth 100000 in
 private def c2h3TRRLLL : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x42061425637056367635102412354b764850319295c4c180541104ab706045081840a209802c01602b) c2h3Z)
@@ -3435,7 +2507,6 @@ private def c2h3TRRLLL : E19B.Tree :=
  (c2h3U 0x90ec2eac6ecae408c22ae0442ac8686e04d03686b2f12c00c99162ea41de1c843523c990c58348901360945b28a1756a10d706528a20ef08d0186c94224d1de09881d928b448253b81489831654ab025d22238e9104c0251844434020c18205203410a) (c2h3N c2h3Z
  (c2h3U 0x635707156743665657420312435211803a47b29691441388150124f0309228506204c03800a409802b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TRRLLR : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0xc4c6a42e60cc88ea0c0a62488a42794d403210a026084143202841820f002600b) c2h3Z)
@@ -3479,11 +2550,9 @@ private def c2h3TRRLLR : E19B.Tree :=
  (c2h3U 0x1c959854911d99c19480ccc4951040c6e99e5161e6a302338d029dc4b0142865a2130784b6b21c1b290908066405124a428221406204c06a) (c2h3N c2h3Z
  (c2h3U 0x391a023122b2b3a00b0b29a9098121cadd08412351164012a965b743093a04d82940308490484260454043039a0e002604b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TRRLL : E19B.Tree :=
   c2h3N c2h3TRRLLL (c2h3U 0xa2e10c60a8c912c0ca4f0ca482ae6848260648cb006f75240f6a80a1c26ad9504155401bc2a085d4b031a20b9045a382170bf1517208b46502e17e292e41168c861c2fc51405b4a3a99505a89880b6947352a0b5129016d28e64b416a248e255aac08502a4441c4ab55900a05488438956ab21040a9104210d6e8a65212e0a0421add0d4a425c1208435ba192c84b82268042173a950cd030d00842f472a19a051a01085ea4d4334091dd312a4c380654283ba625489700ca848774c4a90f2019508add0c14aa618131502c3da4990830641900b78569a3240c619016f0ad2744818c3102de15a4ca90318610510ac4a3b18410a80a2158974630821481442b12ec8610428aa442d1961c83104c54885a342b9062094a910b4687520c4125a01082ca090261e2c0062407) c2h3TRRLLR
 
-set_option maxRecDepth 100000 in
 private def c2h3TRRLRL : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x3b2a33ab181bb22b0080918a292194250c83db2946481470b68a43591a20a03d150c28a084860846032025009803200e04b) c2h3Z)
@@ -3527,7 +2596,6 @@ private def c2h3TRRLRL : E19B.Tree :=
  (c2h3U 0x28aec44ce0a2c248cc06a88a6642eb092c20476d69901d611a4482cdad3104c0598b5293afe2c0980b1365a725fc541b1942108304441240c2c01060b406a08a) (c2h3N c2h3Z
  (c2h3U 0x16455664077560657502433142213a07b4658129908069b8942085082464040e22221414213009202b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TRRLRR : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x8cc11959d50d85881d9410550848d662ce99081e8a9505480a5ab9944c30833a570281b9498e00f9014092d5022c248428184123081a006806b) c2h3Z)
@@ -3571,15 +2639,12 @@ private def c2h3TRRLRR : E19B.Tree :=
  (c2h3U 0x10ea4a0ac2e82e40e6acc224a88c660426972150acef04521e498212ce95d68a21d102c8c3a5bb71428917b36245070221247692114caef04341a80966051eddb8620cb1045a51abad0c2a971b326540702123c8122114100aa4091080670047c0c210a) (c2h3N c2h3Z
  (c2h3U 0x23b082b23babb23aa19a920930190b04a139d2dc46d888432a96105b79b1103881405220c10b0480a6025e825009403204b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TRRLR : E19B.Tree :=
   c2h3N c2h3TRRLRL (c2h3U 0x37647056273854669560723574813803241210a95416873203c8196c2ea069530108a1142d0ca865a022109285a1950cc304421190b4813625709040d2169026c4ea120816c595c0e9260210a42d81a1548b40441125b0342a918608822336108264cae12042a6c2104c99d42408480c1dba92548500a4081b37542a90a00d130e86d643401bc0ba61d0dac842837816bc18ab2015d05202a783156402ab0a4052e70a2c84174148099ce1459082ac29012c10a184dd2b07100e8214309ba650e201b987411209060e401300a82a7) c2h3TRRLRR
 
-set_option maxRecDepth 100000 in
 private def c2h3TRRL : E19B.Tree :=
   c2h3N c2h3TRRLL (c2h3U 0x10e4ca26c824f02c8e4a6800f0ac046a268843146ca16e0e52190421a68ec9c16a424884512a5bb034482b6591804a230708a0420c870b5720dd0495d8a46a12c012a03120c51b285b839286140869a3b2705a508321144a96ec0d0a09ad64601288c1c128090321c2d5c837212756291a84b004a40c429146ca16e0e46184121a68ec9c168c2084c512a5bb03418265b91804a230702a0204c870b5720dc449d94a46a12c0128834c390ad059b0350a2987b2410a3606c065e511230841900ca038016287) c2h3TRRLR
 
-set_option maxRecDepth 100000 in
 private def c2h3TRRRLL : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x86cae02ca6e4ac8eca4ac26880625c01209083070a0288861054e4a038022400b) c2h3Z)
@@ -3623,7 +2688,6 @@ private def c2h3TRRRLL : E19B.Tree :=
  (c2h3U 0x3820b23b2b1a30bb9abb011a8291920a4c103a9d8b3aaa0274190856ba35e130108ea16546d2eee108c589d612a6dc329053cdc2b18a03c44309521a30b78477c461803051028d986022a020c14404a0360ca) (c2h3N c2h3Z
  (c2h3U 0x192a193a33b01a2a3a302b0a89195c4ba0d3012d102c0729481a5b3692208782140331d0c094089080a4642421220a804b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TRRRLR : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x1849949d4591d015c58118d4c50c8aa1441d0da4a89a1803219428dd3cc62140197b2584a3994419e071090a10509108885c023012209204c06b) c2h3Z)
@@ -3667,11 +2731,9 @@ private def c2h3TRRRLR : E19B.Tree :=
  (c2h3U 0x6143727865523467061080545342213328590b7a1679c890e17069452acefd089ad484d28261a32055992300cd2bbb6122a243b9617585ce2154f36250a6c8f3c322a5196ce01c5e1051250429cb935b3e08a7b24169803571210df030510248284844484302880e201a12a) (c2h3N c2h3Z
  (c2h3U 0x2b21bab3281aa238bb0232909899124d39085ac34db2a045807a196328dc451c2d241181012b006822141300e009804604b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TRRRL : E19B.Tree :=
   c2h3N c2h3TRRRLL (c2h3U 0x4eca86c28e6ad0e90e6a0ad0c4002a68424973006ecb41c25118ae15068e402e4a038d9182a4d405890409752a38b160df08882f0c05572a13a03295902cca05c234050a5cc01bb2d07054472b8541a3900b8a80c36460a935016141125d4a8e2c5837a2218bc30155ca84e40c95640b3281708c814c75122a5680094910946a02d925c2d0a8015229cdbc303412403a56724b8906e059d6061230419010a0c602c207) c2h3TRRRLR
 
-set_option maxRecDepth 100000 in
 private def c2h3TRRRRL : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0x2804c6ca460aaca8cc860a4628259014112090e6c40a2089050a38025001c00b) c2h3Z)
@@ -3715,7 +2777,6 @@ private def c2h3TRRRRL : E19B.Tree :=
  (c2h3U 0xd95e181dc59140d91c558084d094c911d4a46acc21e4d085c1d2134838bbe8604905b76283169306030d665412e8f28a415acc6a611c1c189452939d8434a3b70617029b8a36145cc063917208c88a206024442841480b002c0ea) (c2h3N c2h3Z
  (c2h3U 0x402ec8ca0e64ca6a8cac6802248654032051090c0c5ca225801601060a409200b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TRRRRR : E19B.Tree :=
  (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N (c2h3N c2h3Z
  (c2h3U 0xe6ce7082a6caec8a00a284804426c632c50a08f7440c429e14806d1a688890b9d58942a34d171149a8b24765038c60a98034c1025018c08b9486040610a04c03208b) c2h3Z)
@@ -3759,27 +2820,21 @@ private def c2h3TRRRRR : E19B.Tree :=
  (c2h3U 0x2ce90f006aec2e8ca6a020482864a470c6e4972a02e76601c9690184ee5db484412cbd1db0a39c1c0a4b2735691076e290314724ce0b6cac505268c82196c5b30818d9524c1b833ca05110832a54b9678e027c8d04290287064052022814811401a10a) (c2h3N c2h3Z
  (c2h3U 0x657310736742765646450312243152a546390b1795a423881601157028a0a9204904483800e008c02b) c2h3Z)))))
 
-set_option maxRecDepth 100000 in
 private def c2h3TRRRR : E19B.Tree :=
   c2h3N c2h3TRRRRL (c2h3U 0xa10c640ca4e8eca6c2e0a6eea8c864024287356c20a84e21d2821d44d282ca44324443a89a5581488648461904327a5b10a890c3208654eb62151124ee9805509c439883c0a9d2059488630878153a4b02910c6082c12846f4b6214920582508e9d6c42922495d180aa3c0761125214a830b960f4214a429507612c1e8418a6acc4151e03b05112a0d1c05cb07a08a2541a38b0960f410da0150108507ac063022c01a0208) c2h3TRRRRR
 
-set_option maxRecDepth 100000 in
 private def c2h3TRRR : E19B.Tree :=
   c2h3N c2h3TRRRL (c2h3U 0x9732657835661438468058975743061402132175b6439a020b1940e1055362c8615f200a56182852cc2b61038adb21cd01058aa00782a9b16430af50124b0c14296615a88040e256de8901a4d008145cd3a3185598021950ab73840a92415268056cea214e1816ad048c19e429250048a93d345a04d490386149ba0570888512c4a2770f40145090a8e5a02c5d421a0c52da091833c8522a0901527a68b409a52106c293740ae1108a1a4944ee1e8028912511cb4058ba843218a935b2147060a03406514ac2f61212c640c9a42851d6c120513b28121c50d84f064a917682405b04005502d012e8621819010a062327) c2h3TRRRR
 
-set_option maxRecDepth 100000 in
 private def c2h3TRR : E19B.Tree :=
   c2h3N c2h3TRRL (c2h3U 0x43b2a3bacc3219322bb392a19001a8008a19144885b3d2a01112428910b6547a02224251220f56ca8044460a2441e952d808889144882a5b3d01110928910547ab602220c503216cf4a8044290a0642d951e808850940c83d5b2a011098281907a54b602212450320a96cf4044224a064151ead80884314084db3d2a01106428109b6547a0220c250212f56ca8044160a0425e952d80882914084aa5b3d01104928109547ab602208df8105482a460418406246) c2h3TRRR
 
-set_option maxRecDepth 100000 in
 private def c2h3TR : E19B.Tree :=
   c2h3N c2h3TRL (c2h3U 0xf14b2cce24b02cb0e504ec2a686800042a8642076cf4a92032120840ed951ea4064211081bd5b2a480c83021037a54b690190484206a96cf52032048840d51eada4064064081db3d2a480c4488103b6547a90188850206f56ca920310c2040de952da4062124081aa5b3d480c4128103547ab6901881830076cf4a92030920600ed951ea4061210c01bd5b2a480c23018037a54b690184483006a96cf52030848600d51eada4061060841db3d2a480c1481083b6547a90182842106f56ca920304c0420de952da4060920841aa5b3d480c1121083547ab69018219f021a81540c203200e306) c2h3TRR
 
-set_option maxRecDepth 100000 in
 private def c2h3T : E19B.Tree :=
   c2h3N c2h3TL (c2h3U 0x6f0cb24ceb070ac48ec2ae48032ae9304612086430eca628413401a3808425d6190e802c6210854ac3db18048c02109578463a00b1504214b316ec601228150c9da26e8001c442a1933c5cd00038842105974863a00b0e0420b5370ec601218150dc9a62e8001c282a1b13dc4d00038445437629b8a0007060a86ce57314000e0a2dd94c508268032705884bac321d0054c4410a9587b630089816212af08c740152a10429662dd8c022500a193b44dd00034881432678b9a0006909620b2e90c740151c10416a6e1d8c022300a1b934c5d0003450143627b89a0006888286ec53714000d0c050d9cae628001a143db298a104d0062e01b09758643a00a58828152b0f6c6010b006c255e118e8029540a052cc5bb18042a041327689ba00065108264cf1734000ca106c165d218e8029380a02d4dc3b180426041372698ba00064a0826c4f7134000c91104dd8a6e28001918209b395cc5000322876b5314209a00c3c02172eb0c874014710412a561ed8c020e0085cabc231d0051a8104a598b7630083408624ed1374000c6210c499e2e680018c2085acba431d0051701045a9b87630082c0862e4d3174000c5410c589ee2680018a2218bb14dc50003130431672b98a0006251530c84a620e0083848421daa6d5000860908433d5caa0010a1210687ba9540020c3e0612409404c03a705) c2h3TR
 
-set_option maxRecDepth 100000 in
 private def c2h3pre : List E19Cert.Row :=
   [⟨[63],[],[(449,1,205141085480256),(450,1,205141085480196),(452,1,205141085478996),(456,1,205141085455956),(464,1,205141085025876),(480,1,205141077161556),(705,1,204754538423616),(706,1,204754538423556),(708,1,204754538422356),(712,1,204754538399316),(720,1,204754537969236),(736,1,204754530104916),(833,1,204726352700736),(834,1,204726352700676),(836,1,204726352699476),(840,1,204726352676436),(848,1,204726352246356),(864,1,204726344382036),(897,1,204724339434816),(898,1,204724339434756),(900,1,204724339433556),(904,1,204724339410516),(912,1,204724338980436),(928,1,204724331116116),(960,2,204724189558356),(1217,1,197538993366336),(1218,1,197538993366276),(1220,1,197538993365076),(1224,1,197538993342036),(1232,1,197538992911956),(1248,1,197538985047636),(1345,1,197510807643456),(1346,1,197510807643396),(1348,1,197510807642196),(1352,1,197510807619156),(1360,1,197510807189076),(1376,1,197510799324756),(1409,1,197508794377536),(1410,1,197508794377476),(1412,1,197508794376276),(1416,1,197508794353236),(1424,1,197508793923156),(1440,1,197508786058836),(1472,2,197508644501076),(1601,1,196995411567936),(1602,1,196995411567876),(1604,1,196995411566676),(1608,1,196995411543636),(1616,1,196995411113556),(1632,1,196995403249236),(1665,1,196993398302016),(1666,1,196993398301956),(1668,1,196993398300756),(1672,1,196993398277716),(1680,1,196993397847636),(1696,1,196993389983316),(1728,2,196993248425556),(1793,1,196957159515456),(1794,1,196957159515396),(1796,1,196957159514196),(1800,1,196957159491156),(1808,1,196957159061076),(1824,1,196957151196756),(1856,2,196957009638996),(1920,2,196954493056596),(2241,1,65597598033216),(2242,1,65597598033156),(2244,1,65597598031956),(2248,1,65597598008916),(2256,1,65597597578836),(2272,1,65597589714516),(2369,1,65569412310336),(2370,1,65569412310276),(2372,1,65569412309076),(2376,1,65569412286036),(2384,1,65569411855956),(2400,1,65569403991636),(2433,1,65567399044416),(2434,1,65567399044356),(2436,1,65567399043156),(2440,1,65567399020116),(2448,1,65567398590036),(2464,1,65567390725716),(2496,2,65567249167956),(2625,1,65054016234816),(2626,1,65054016234756),(2628,1,65054016233556),(2632,1,65054016210516),(2640,1,65054015780436),(2656,1,65054007916116),(2689,1,65052002968896),(2690,1,65052002968836),(2692,1,65052002967636),(2696,1,65052002944596),(2704,1,65052002514516),(2720,1,65051994650196),(2752,2,65051853092436),(2817,1,65015764182336),(2818,1,65015764182276),(2820,1,65015764181076),(2824,1,65015764158036),(2832,1,65015763727956),(2848,1,65015755863636),(2880,2,65015614305876),(2944,2,65013097723476),(3137,1,55776886875456),(3138,1,55776886875396),(3140,1,55776886874196),(3144,1,55776886851156),(3152,1,55776886421076),(3168,1,55776878556756),(3201,1,55774873609536),(3202,1,55774873609476),(3204,1,55774873608276),(3208,1,55774873585236),(3216,1,55774873155156),(3232,1,55774865290836),(3264,2,55774723733076),(3329,1,55738634822976),(3330,1,55738634822916),(3332,1,55738634821716),(3336,1,55738634798676),(3344,1,55738634368596),(3360,1,55738626504276),(3392,2,55738484946516),(3456,2,55735968364116),(3585,1,55094389728576),(3586,1,55094389728516),(3588,1,55094389727316),(3592,1,55094389704276),(3600,1,55094389274196),(3616,1,55094381409876),(3648,2,55094239852116),(3712,2,55091723269716),(3840,2,55047431419476)]⟩,
    ⟨[497,15],[],[(530,3,204687527728131),(532,3,204687527727171),(536,3,204687527707971),(546,3,204687522812931),(548,3,204687522811971),(552,3,204687522792771),(578,3,204687428441091),(580,3,204687428440131),(584,3,204687428420931),(642,3,204685666833411),(644,3,204685666832451),(648,3,204685666813251),(770,3,204653454578691),(772,3,204653454577731),(776,3,204653454558531),(1042,3,196441190519811),(1044,3,196441190518851),(1048,3,196441190499651),(1058,3,196441185604611),(1060,3,196441185603651),(1064,3,196441185584451),(1090,3,196441091232771),(1092,3,196441091231811),(1096,3,196441091212611),(1154,3,196439329625091),(1156,3,196439329624131),(1160,3,196439329604931),(1282,3,196407117370371),(1284,3,196407117369411),(1288,3,196407117350211),(1537,4,195827296785456),(1552,5,195827296396611),(1568,5,195827289515331),(1600,5,195827163686211),(1664,5,195824898762051),(1792,5,195784633443651),(2066,3,48007120770051),(2068,3,48007120769091),(2072,3,48007120749891),(2082,3,48007115854851),(2084,3,48007115853891),(2088,3,48007115834691),(2114,3,48007021483011),(2116,3,48007021482051),(2120,3,48007021462851),(2178,3,48005259875331),(2180,3,48005259874371),(2184,3,48005259855171),(2306,3,47973047620611),(2308,3,47973047619651),(2312,3,47973047600451),(2561,4,47393227035696),(2576,5,47393226646851),(2592,5,47393219765571),(2624,5,47393093936451),(2688,5,47390829012291),(2816,5,47350563693891),(3073,4,37085305525296),(3088,5,37085305136451),(3104,5,37085298255171),(3136,5,37085172426051),(3200,5,37082907501891),(3328,5,37042642183491)]⟩,
@@ -3794,11 +2849,8 @@ private def c2h3pre : List E19Cert.Row :=
    ⟨[3873,226,25,7],[],[]⟩,
    ⟨[3969,106,25,7],[],[]⟩]
 
-set_option maxRecDepth 100000 in
 private def c2h3start : List (ℕ × ℕ × ℕ) := [(63,0,205163983024656),(95,0,205163967296016),(111,0,205163965329936),(119,0,205163965145616),(123,0,205163965130256),(125,0,205163965129056),(126,0,205163965128966),(159,0,205163463979536),(175,0,205163462013456),(183,0,205163461829136),(187,0,205163461813776),(189,0,205163461812576),(190,0,205163461812486),(207,0,205163414827536),(215,0,205163414643216),(219,0,205163414627856),(221,0,205163414626656),(222,0,205163414626566),(231,0,205163410711056),(235,0,205163410695696),(237,0,205163410694496),(238,0,205163410694406),(243,0,205163410388496),(245,0,205163410387296),(246,0,205163410387206),(249,0,205163410364256),(250,0,205163410364166),(252,0,205163410362486),(287,0,205151384384016),(303,0,205151382417936),(311,0,205151382233616),(315,0,205151382218256),(317,0,205151382217056),(318,0,205151382216966),(335,0,205151335232016),(343,0,205151335047696),(347,0,205151335032336),(349,0,205151335031136),(350,0,205151335031046),(359,0,205151331115536),(363,0,205151331100176),(365,0,205151331098976),(366,0,205151331098886),(371,0,205151330792976),(373,0,205151330791776),(374,0,205151330791686),(377,0,205151330768736),(378,0,205151330768646),(380,0,205151330766966),(399,0,205150328599056),(407,0,205150328414736),(411,0,205150328399376),(413,0,205150328398176),(414,0,205150328398086),(423,0,205150324482576),(427,0,205150324467216),(429,0,205150324466016),(430,0,205150324465926),(435,0,205150324160016),(437,0,205150324158816),(438,0,205150324158726),(441,0,205150324135776),(442,0,205150324135686),(444,0,205150324134006),(455,0,205150245839376),(459,0,205150245824016),(461,0,205150245822816),(462,0,205150245822726),(467,0,205150245516816),(469,0,205150245515616),(470,0,205150245515526),(473,0,205150245492576),(474,0,205150245492486),(476,0,205150245490806),(483,0,205150239618576),(485,0,205150239617376),(486,0,205150239617286),(489,0,205150239594336),(490,0,205150239594246),(492,0,205150239592566),(497,0,205150239164256),(498,0,205150239164166),(500,0,205150239162486),(504,0,205150239131766),(543,0,204893686346256),(559,0,204893684380176),(567,0,204893684195856),(571,0,204893684180496),(573,0,204893684179296),(574,0,204893684179206),(591,0,204893637194256),(599,0,204893637009936),(603,0,204893636994576),(605,0,204893636993376),(606,0,204893636993286),(615,0,204893633077776),(619,0,204893633062416),(621,0,204893633061216),(622,0,204893633061126),(627,0,204893632755216),(629,0,204893632754016),(630,0,204893632753926),(633,0,204893632730976),(634,0,204893632730886),(636,0,204893632729206),(655,0,204892630561296),(663,0,204892630376976),(667,0,204892630361616),(669,0,204892630360416),(670,0,204892630360326),(679,0,204892626444816),(683,0,204892626429456),(685,0,204892626428256),(686,0,204892626428166),(691,0,204892626122256),(693,0,204892626121056),(694,0,204892626120966),(697,0,204892626098016),(698,0,204892626097926),(700,0,204892626096246),(711,0,204892547801616),(715,0,204892547786256),(717,0,204892547785056),(718,0,204892547784966),(723,0,204892547479056),(725,0,204892547477856),(726,0,204892547477766),(729,0,204892547454816),(730,0,204892547454726),(732,0,204892547453046),(739,0,204892541580816),(741,0,204892541579616),(742,0,204892541579526),(745,0,204892541556576),(746,0,204892541556486),(748,0,204892541554806),(753,0,204892541126496),(754,0,204892541126406),(756,0,204892541124726),(760,0,204892541094006),(783,0,204872497902096),(791,0,204872497717776),(795,0,204872497702416),(797,0,204872497701216),(798,0,204872497701126),(807,0,204872493785616),(811,0,204872493770256),(813,0,204872493769056),(814,0,204872493768966),(819,0,204872493463056),(821,0,204872493461856),(822,0,204872493461766),(825,0,204872493438816),(826,0,204872493438726),(828,0,204872493437046),(839,0,204872415142416),(843,0,204872415127056),(845,0,204872415125856),(846,0,204872415125766),(851,0,204872414819856),(853,0,204872414818656),(854,0,204872414818566),(857,0,204872414795616),(858,0,204872414795526),(860,0,204872414793846),(867,0,204872408921616),(869,0,204872408920416),(870,0,204872408920326),(873,0,204872408897376),(874,0,204872408897286),(876,0,204872408895606),(881,0,204872408467296),(882,0,204872408467206),(884,0,204872408465526),(888,0,204872408434806),(903,0,204870905192976),(907,0,204870905177616),(909,0,204870905176416),(910,0,204870905176326),(915,0,204870904870416),(917,0,204870904869216),(918,0,204870904869126),(921,0,204870904846176),(922,0,204870904846086),(924,0,204870904844406),(931,0,204870898972176),(933,0,204870898970976),(934,0,204870898970886),(937,0,204870898947936),(938,0,204870898947846),(940,0,204870898946166),(945,0,204870898517856),(946,0,204870898517766),(948,0,204870898516086),(952,0,204870898485366),(963,0,204870788871696),(965,0,204870788870496),(966,0,204870788870406),(969,0,204870788847456),(970,0,204870788847366),(972,0,204870788845686),(977,0,204870788417376),(978,0,204870788417286),(980,0,204870788415606),(984,0,204870788384886),(993,0,204870780553056),(994,0,204870780552966),(996,0,204870780551286),(1000,0,204870780520566),(1008,0,204870779967606),(1055,0,199739725591056),(1071,0,199739723624976),(1079,0,199739723440656),(1083,0,199739723425296),(1085,0,199739723424096),(1086,0,199739723424006),(1103,0,199739676439056),(1111,0,199739676254736),(1115,0,199739676239376),(1117,0,199739676238176),(1118,0,199739676238086),(1127,0,199739672322576),(1131,0,199739672307216),(1133,0,199739672306016),(1134,0,199739672305926),(1139,0,199739672000016),(1141,0,199739671998816),(1142,0,199739671998726),(1145,0,199739671975776),(1146,0,199739671975686),(1148,0,199739671974006),(1167,0,199738669806096),(1175,0,199738669621776),(1179,0,199738669606416),(1181,0,199738669605216),(1182,0,199738669605126),(1191,0,199738665689616),(1195,0,199738665674256),(1197,0,199738665673056),(1198,0,199738665672966),(1203,0,199738665367056),(1205,0,199738665365856),(1206,0,199738665365766),(1209,0,199738665342816),(1210,0,199738665342726),(1212,0,199738665341046),(1223,0,199738587046416),(1227,0,199738587031056),(1229,0,199738587029856),(1230,0,199738587029766),(1235,0,199738586723856),(1237,0,199738586722656),(1238,0,199738586722566),(1241,0,199738586699616),(1242,0,199738586699526),(1244,0,199738586697846),(1251,0,199738580825616),(1253,0,199738580824416),(1254,0,199738580824326),(1257,0,199738580801376),(1258,0,199738580801286),(1260,0,199738580799606),(1265,0,199738580371296),(1266,0,199738580371206),(1268,0,199738580369526),(1272,0,199738580338806),(1295,0,199718537146896),(1303,0,199718536962576),(1307,0,199718536947216),(1309,0,199718536946016),(1310,0,199718536945926),(1319,0,199718533030416),(1323,0,199718533015056),(1325,0,199718533013856),(1326,0,199718533013766),(1331,0,199718532707856),(1333,0,199718532706656),(1334,0,199718532706566),(1337,0,199718532683616),(1338,0,199718532683526),(1340,0,199718532681846),(1351,0,199718454387216),(1355,0,199718454371856),(1357,0,199718454370656),(1358,0,199718454370566),(1363,0,199718454064656),(1365,0,199718454063456),(1366,0,199718454063366),(1369,0,199718454040416),(1370,0,199718454040326),(1372,0,199718454038646),(1379,0,199718448166416),(1381,0,199718448165216),(1382,0,199718448165126),(1385,0,199718448142176),(1386,0,199718448142086),(1388,0,199718448140406),(1393,0,199718447712096),(1394,0,199718447712006),(1396,0,199718447710326),(1400,0,199718447679606),(1415,0,199716944437776),(1419,0,199716944422416),(1421,0,199716944421216),(1422,0,199716944421126),(1427,0,199716944115216),(1429,0,199716944114016),(1430,0,199716944113926),(1433,0,199716944090976),(1434,0,199716944090886),(1436,0,199716944089206),(1443,0,199716938216976),(1445,0,199716938215776),(1446,0,199716938215686),(1449,0,199716938192736),(1450,0,199716938192646),(1452,0,199716938190966),(1457,0,199716937762656),(1458,0,199716937762566),(1460,0,199716937760886),(1464,0,199716937730166),(1475,0,199716828116496),(1477,0,199716828115296),(1478,0,199716828115206),(1481,0,199716828092256),(1482,0,199716828092166),(1484,0,199716828090486),(1489,0,199716827662176),(1490,0,199716827662086),(1492,0,199716827660406),(1496,0,199716827629686),(1505,0,199716819797856),(1506,0,199716819797766),(1508,0,199716819796086),(1512,0,199716819765366),(1520,0,199716819212406),(1551,0,199331990090256),(1559,0,199331989905936),(1563,0,199331989890576),(1565,0,199331989889376),(1566,0,199331989889286),(1575,0,199331985973776),(1579,0,199331985958416),(1581,0,199331985957216),(1582,0,199331985957126),(1587,0,199331985651216),(1589,0,199331985650016),(1590,0,199331985649926),(1593,0,199331985626976),(1594,0,199331985626886),(1596,0,199331985625206),(1607,0,199331907330576),(1611,0,199331907315216),(1613,0,199331907314016),(1614,0,199331907313926),(1619,0,199331907008016),(1621,0,199331907006816),(1622,0,199331907006726),(1625,0,199331906983776),(1626,0,199331906983686),(1628,0,199331906982006),(1635,0,199331901109776),(1637,0,199331901108576),(1638,0,199331901108486),(1641,0,199331901085536),(1642,0,199331901085446),(1644,0,199331901083766),(1649,0,199331900655456),(1650,0,199331900655366),(1652,0,199331900653686),(1656,0,199331900622966),(1671,0,199330397381136),(1675,0,199330397365776),(1677,0,199330397364576),(1678,0,199330397364486),(1683,0,199330397058576),(1685,0,199330397057376),(1686,0,199330397057286),(1689,0,199330397034336),(1690,0,199330397034246),(1692,0,199330397032566),(1699,0,199330391160336),(1701,0,199330391159136),(1702,0,199330391159046),(1705,0,199330391136096),(1706,0,199330391136006),(1708,0,199330391134326),(1713,0,199330390706016),(1714,0,199330390705926),(1716,0,199330390704246),(1720,0,199330390673526),(1731,0,199330281059856),(1733,0,199330281058656),(1734,0,199330281058566),(1737,0,199330281035616),(1738,0,199330281035526),(1740,0,199330281033846),(1745,0,199330280605536),(1746,0,199330280605446),(1748,0,199330280603766),(1752,0,199330280573046),(1761,0,199330272741216),(1762,0,199330272741126),(1764,0,199330272739446),(1768,0,199330272708726),(1776,0,199330272155766),(1799,0,199302211658256),(1803,0,199302211642896),(1805,0,199302211641696),(1806,0,199302211641606),(1811,0,199302211335696),(1813,0,199302211334496),(1814,0,199302211334406),(1817,0,199302211311456),(1818,0,199302211311366),(1820,0,199302211309686),(1827,0,199302205437456),(1829,0,199302205436256),(1830,0,199302205436166),(1833,0,199302205413216),(1834,0,199302205413126),(1836,0,199302205411446),(1841,0,199302204983136),(1842,0,199302204983046),(1844,0,199302204981366),(1848,0,199302204950646),(1859,0,199302095336976),(1861,0,199302095335776),(1862,0,199302095335686),(1865,0,199302095312736),(1866,0,199302095312646),(1868,0,199302095310966),(1873,0,199302094882656),(1874,0,199302094882566),(1876,0,199302094880886),(1880,0,199302094850166),(1889,0,199302087018336),(1890,0,199302087018246),(1892,0,199302087016566),(1896,0,199302086985846),(1904,0,199302086432886),(1923,0,199300082071056),(1925,0,199300082069856),(1926,0,199300082069766),(1929,0,199300082046816),(1930,0,199300082046726),(1932,0,199300082045046),(1937,0,199300081616736),(1938,0,199300081616646),(1940,0,199300081614966),(1944,0,199300081584246),(1953,0,199300073752416),(1954,0,199300073752326),(1956,0,199300073750646),(1960,0,199300073719926),(1968,0,199300073166966),(1985,0,199299932194656),(1986,0,199299932194566),(1988,0,199299932192886),(1992,0,199299932162166),(2000,0,199299931609206),(2016,0,199299921778806),(2079,0,100783679091216),(2095,0,100783677125136),(2103,0,100783676940816),(2107,0,100783676925456),(2109,0,100783676924256),(2110,0,100783676924166),(2127,0,100783629939216),(2135,0,100783629754896),(2139,0,100783629739536),(2141,0,100783629738336),(2142,0,100783629738246),(2151,0,100783625822736),(2155,0,100783625807376),(2157,0,100783625806176),(2158,0,100783625806086),(2163,0,100783625500176),(2165,0,100783625498976),(2166,0,100783625498886),(2169,0,100783625475936),(2170,0,100783625475846),(2172,0,100783625474166),(2191,0,100782623306256),(2199,0,100782623121936),(2203,0,100782623106576),(2205,0,100782623105376),(2206,0,100782623105286),(2215,0,100782619189776),(2219,0,100782619174416),(2221,0,100782619173216),(2222,0,100782619173126),(2227,0,100782618867216),(2229,0,100782618866016),(2230,0,100782618865926),(2233,0,100782618842976),(2234,0,100782618842886),(2236,0,100782618841206),(2247,0,100782540546576),(2251,0,100782540531216),(2253,0,100782540530016),(2254,0,100782540529926),(2259,0,100782540224016),(2261,0,100782540222816),(2262,0,100782540222726),(2265,0,100782540199776),(2266,0,100782540199686),(2268,0,100782540198006),(2275,0,100782534325776),(2277,0,100782534324576),(2278,0,100782534324486),(2281,0,100782534301536),(2282,0,100782534301446),(2284,0,100782534299766),(2289,0,100782533871456),(2290,0,100782533871366),(2292,0,100782533869686),(2296,0,100782533838966),(2319,0,100762490647056),(2327,0,100762490462736),(2331,0,100762490447376),(2333,0,100762490446176),(2334,0,100762490446086),(2343,0,100762486530576),(2347,0,100762486515216),(2349,0,100762486514016),(2350,0,100762486513926),(2355,0,100762486208016),(2357,0,100762486206816),(2358,0,100762486206726),(2361,0,100762486183776),(2362,0,100762486183686),(2364,0,100762486182006),(2375,0,100762407887376),(2379,0,100762407872016),(2381,0,100762407870816),(2382,0,100762407870726),(2387,0,100762407564816),(2389,0,100762407563616),(2390,0,100762407563526),(2393,0,100762407540576),(2394,0,100762407540486),(2396,0,100762407538806),(2403,0,100762401666576),(2405,0,100762401665376),(2406,0,100762401665286),(2409,0,100762401642336),(2410,0,100762401642246),(2412,0,100762401640566),(2417,0,100762401212256),(2418,0,100762401212166),(2420,0,100762401210486),(2424,0,100762401179766),(2439,0,100760897937936),(2443,0,100760897922576),(2445,0,100760897921376),(2446,0,100760897921286),(2451,0,100760897615376),(2453,0,100760897614176),(2454,0,100760897614086),(2457,0,100760897591136),(2458,0,100760897591046),(2460,0,100760897589366),(2467,0,100760891717136),(2469,0,100760891715936),(2470,0,100760891715846),(2473,0,100760891692896),(2474,0,100760891692806),(2476,0,100760891691126),(2481,0,100760891262816),(2482,0,100760891262726),(2484,0,100760891261046),(2488,0,100760891230326),(2499,0,100760781616656),(2501,0,100760781615456),(2502,0,100760781615366),(2505,0,100760781592416),(2506,0,100760781592326),(2508,0,100760781590646),(2513,0,100760781162336),(2514,0,100760781162246),(2516,0,100760781160566),(2520,0,100760781129846),(2529,0,100760773298016),(2530,0,100760773297926),(2532,0,100760773296246),(2536,0,100760773265526),(2544,0,100760772712566),(2575,0,100375943590416),(2583,0,100375943406096),(2587,0,100375943390736),(2589,0,100375943389536),(2590,0,100375943389446),(2599,0,100375939473936),(2603,0,100375939458576),(2605,0,100375939457376),(2606,0,100375939457286),(2611,0,100375939151376),(2613,0,100375939150176),(2614,0,100375939150086),(2617,0,100375939127136),(2618,0,100375939127046),(2620,0,100375939125366),(2631,0,100375860830736),(2635,0,100375860815376),(2637,0,100375860814176),(2638,0,100375860814086),(2643,0,100375860508176),(2645,0,100375860506976),(2646,0,100375860506886),(2649,0,100375860483936),(2650,0,100375860483846),(2652,0,100375860482166),(2659,0,100375854609936),(2661,0,100375854608736),(2662,0,100375854608646),(2665,0,100375854585696),(2666,0,100375854585606),(2668,0,100375854583926),(2673,0,100375854155616),(2674,0,100375854155526),(2676,0,100375854153846),(2680,0,100375854123126),(2695,0,100374350881296),(2699,0,100374350865936),(2701,0,100374350864736),(2702,0,100374350864646),(2707,0,100374350558736),(2709,0,100374350557536),(2710,0,100374350557446),(2713,0,100374350534496),(2714,0,100374350534406),(2716,0,100374350532726),(2723,0,100374344660496),(2725,0,100374344659296),(2726,0,100374344659206),(2729,0,100374344636256),(2730,0,100374344636166),(2732,0,100374344634486),(2737,0,100374344206176),(2738,0,100374344206086),(2740,0,100374344204406),(2744,0,100374344173686),(2755,0,100374234560016),(2757,0,100374234558816),(2758,0,100374234558726),(2761,0,100374234535776),(2762,0,100374234535686),(2764,0,100374234534006),(2769,0,100374234105696),(2770,0,100374234105606),(2772,0,100374234103926),(2776,0,100374234073206),(2785,0,100374226241376),(2786,0,100374226241286),(2788,0,100374226239606),(2792,0,100374226208886),(2800,0,100374225655926),(2823,0,100346165158416),(2827,0,100346165143056),(2829,0,100346165141856),(2830,0,100346165141766),(2835,0,100346164835856),(2837,0,100346164834656),(2838,0,100346164834566),(2841,0,100346164811616),(2842,0,100346164811526),(2844,0,100346164809846),(2851,0,100346158937616),(2853,0,100346158936416),(2854,0,100346158936326),(2857,0,100346158913376),(2858,0,100346158913286),(2860,0,100346158911606),(2865,0,100346158483296),(2866,0,100346158483206),(2868,0,100346158481526),(2872,0,100346158450806),(2883,0,100346048837136),(2885,0,100346048835936),(2886,0,100346048835846),(2889,0,100346048812896),(2890,0,100346048812806),(2892,0,100346048811126),(2897,0,100346048382816),(2898,0,100346048382726),(2900,0,100346048381046),(2904,0,100346048350326),(2913,0,100346040518496),(2914,0,100346040518406),(2916,0,100346040516726),(2920,0,100346040486006),(2928,0,100346039933046),(2947,0,100344035571216),(2949,0,100344035570016),(2950,0,100344035569926),(2953,0,100344035546976),(2954,0,100344035546886),(2956,0,100344035545206),(2961,0,100344035116896),(2962,0,100344035116806),(2964,0,100344035115126),(2968,0,100344035084406),(2977,0,100344027252576),(2978,0,100344027252486),(2980,0,100344027250806),(2984,0,100344027220086),(2992,0,100344026667126),(3009,0,100343885694816),(3010,0,100343885694726),(3012,0,100343885693046),(3016,0,100343885662326),(3024,0,100343885109366),(3040,0,100343875278966),(3087,0,93160398533136),(3095,0,93160398348816),(3099,0,93160398333456),(3101,0,93160398332256),(3102,0,93160398332166),(3111,0,93160394416656),(3115,0,93160394401296),(3117,0,93160394400096),(3118,0,93160394400006),(3123,0,93160394094096),(3125,0,93160394092896),(3126,0,93160394092806),(3129,0,93160394069856),(3130,0,93160394069766),(3132,0,93160394068086),(3143,0,93160315773456),(3147,0,93160315758096),(3149,0,93160315756896),(3150,0,93160315756806),(3155,0,93160315450896),(3157,0,93160315449696),(3158,0,93160315449606),(3161,0,93160315426656),(3162,0,93160315426566),(3164,0,93160315424886),(3171,0,93160309552656),(3173,0,93160309551456),(3174,0,93160309551366),(3177,0,93160309528416),(3178,0,93160309528326),(3180,0,93160309526646),(3185,0,93160309098336),(3186,0,93160309098246),(3188,0,93160309096566),(3192,0,93160309065846),(3207,0,93158805824016),(3211,0,93158805808656),(3213,0,93158805807456),(3214,0,93158805807366),(3219,0,93158805501456),(3221,0,93158805500256),(3222,0,93158805500166),(3225,0,93158805477216),(3226,0,93158805477126),(3228,0,93158805475446),(3235,0,93158799603216),(3237,0,93158799602016),(3238,0,93158799601926),(3241,0,93158799578976),(3242,0,93158799578886),(3244,0,93158799577206),(3249,0,93158799148896),(3250,0,93158799148806),(3252,0,93158799147126),(3256,0,93158799116406),(3267,0,93158689502736),(3269,0,93158689501536),(3270,0,93158689501446),(3273,0,93158689478496),(3274,0,93158689478406),(3276,0,93158689476726),(3281,0,93158689048416),(3282,0,93158689048326),(3284,0,93158689046646),(3288,0,93158689015926),(3297,0,93158681184096),(3298,0,93158681184006),(3300,0,93158681182326),(3304,0,93158681151606),(3312,0,93158680598646),(3335,0,93130620101136),(3339,0,93130620085776),(3341,0,93130620084576),(3342,0,93130620084486),(3347,0,93130619778576),(3349,0,93130619777376),(3350,0,93130619777286),(3353,0,93130619754336),(3354,0,93130619754246),(3356,0,93130619752566),(3363,0,93130613880336),(3365,0,93130613879136),(3366,0,93130613879046),(3369,0,93130613856096),(3370,0,93130613856006),(3372,0,93130613854326),(3377,0,93130613426016),(3378,0,93130613425926),(3380,0,93130613424246),(3384,0,93130613393526),(3395,0,93130503779856),(3397,0,93130503778656),(3398,0,93130503778566),(3401,0,93130503755616),(3402,0,93130503755526),(3404,0,93130503753846),(3409,0,93130503325536),(3410,0,93130503325446),(3412,0,93130503323766),(3416,0,93130503293046),(3425,0,93130495461216),(3426,0,93130495461126),(3428,0,93130495459446),(3432,0,93130495428726),(3440,0,93130494875766),(3459,0,93128490513936),(3461,0,93128490512736),(3462,0,93128490512646),(3465,0,93128490489696),(3466,0,93128490489606),(3468,0,93128490487926),(3473,0,93128490059616),(3474,0,93128490059526),(3476,0,93128490057846),(3480,0,93128490027126),(3489,0,93128482195296),(3490,0,93128482195206),(3492,0,93128482193526),(3496,0,93128482162806),(3504,0,93128481609846),(3521,0,93128340637536),(3522,0,93128340637446),(3524,0,93128340635766),(3528,0,93128340605046),(3536,0,93128340052086),(3552,0,93128330221686),(3591,0,92615224025616),(3595,0,92615224010256),(3597,0,92615224009056),(3598,0,92615224008966),(3603,0,92615223703056),(3605,0,92615223701856),(3606,0,92615223701766),(3609,0,92615223678816),(3610,0,92615223678726),(3612,0,92615223677046),(3619,0,92615217804816),(3621,0,92615217803616),(3622,0,92615217803526),(3625,0,92615217780576),(3626,0,92615217780486),(3628,0,92615217778806),(3633,0,92615217350496),(3634,0,92615217350406),(3636,0,92615217348726),(3640,0,92615217318006),(3651,0,92615107704336),(3653,0,92615107703136),(3654,0,92615107703046),(3657,0,92615107680096),(3658,0,92615107680006),(3660,0,92615107678326),(3665,0,92615107250016),(3666,0,92615107249926),(3668,0,92615107248246),(3672,0,92615107217526),(3681,0,92615099385696),(3682,0,92615099385606),(3684,0,92615099383926),(3688,0,92615099353206),(3696,0,92615098800246),(3715,0,92613094438416),(3717,0,92613094437216),(3718,0,92613094437126),(3721,0,92613094414176),(3722,0,92613094414086),(3724,0,92613094412406),(3729,0,92613093984096),(3730,0,92613093984006),(3732,0,92613093982326),(3736,0,92613093951606),(3745,0,92613086119776),(3746,0,92613086119686),(3748,0,92613086118006),(3752,0,92613086087286),(3760,0,92613085534326),(3777,0,92612944562016),(3778,0,92612944561926),(3780,0,92612944560246),(3784,0,92612944529526),(3792,0,92612943976566),(3808,0,92612934146166),(3843,0,92576855651856),(3845,0,92576855650656),(3846,0,92576855650566),(3849,0,92576855627616),(3850,0,92576855627526),(3852,0,92576855625846),(3857,0,92576855197536),(3858,0,92576855197446),(3860,0,92576855195766),(3864,0,92576855165046),(3873,0,92576847333216),(3874,0,92576847333126),(3876,0,92576847331446),(3880,0,92576847300726),(3888,0,92576846747766),(3905,0,92576705775456),(3906,0,92576705775366),(3908,0,92576705773686),(3912,0,92576705742966),(3920,0,92576705190006),(3936,0,92576695359606),(3969,0,92574189193056),(3970,0,92574189192966),(3972,0,92574189191286),(3976,0,92574189160566),(3984,0,92574188607606),(4000,0,92574178777206),(4032,0,92574005762166)]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem chk_c2h3T : c2h3T.all (E19C.rowD 12 6 4 4096 0 3 2 c2h3T) = true := by
   have hc2h3TLLLLL : c2h3TLLLLL.all (E19C.rowD 12 6 4 4096 0 3 2 c2h3T) = true := by decide +kernel
   have hc2h3TLLLLR : c2h3TLLLLR.all (E19C.rowD 12 6 4 4096 0 3 2 c2h3T) = true := by decide +kernel
@@ -3927,16 +2979,11 @@ private theorem chk_c2h3T : c2h3T.all (E19C.rowD 12 6 4 4096 0 3 2 c2h3T) = true
     exact E19B.Tree.all_node_of hc2h3TL (by decide +kernel) hc2h3TR
   exact hc2h3T
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem chk_c2h3pre : c2h3pre.all (E19C.preQ 12 4 4 [4,0,12,12] c2h3pre c2h3T) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem chk_c2h3start : E19C.startP 12 6 c2h3pre c2h3start = true := by
   decide +kernel
-
 
 private theorem inter_single {n : ℕ} {L : Finset (Finset (Fin n))} {b l : Finset (Fin n)}
     {x : Fin n} (hlin : ∀ a ∈ L, ∀ c ∈ L, a ≠ c → (a ∩ c).card ≤ 1) (hl : l ∈ L) (hb : b ∈ L)

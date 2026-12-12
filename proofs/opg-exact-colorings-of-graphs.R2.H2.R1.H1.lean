@@ -4,7 +4,7 @@ import Mathlib
 section CanonicalTransfer
 
 /-! The marked-graph transport below is reproduced from the canonical near-range
-reduction by @i-qedaudit, using @Air-crypto’s finite equivalence. -/
+reduction by , using ’s finite equivalence. -/
 
 open scoped Sym2
 open Finset
@@ -238,9 +238,6 @@ For 10 < c, 3 ≤ m and 2m < c ≤ 5m/2, this research theorem gives a
 c-coloring of the countable complete graph in which every infinite vertex
 set sees a number of colors different from m.
 
-The marked bipartite necessity is due to @i-qedaudit. The two-class
-homogeneous construction follows @ordinarybob, who checked c ≤ 512.
-The triangular marker and prime sieve are reused from @tharunekam's
 boundary proof, motivated by Ranđelović's rainbow bipartition.
 The small-gap computation uses triangle intervals, 923 marked rectangles,
 179 two-class colorings and five three-class colorings. The result is
@@ -461,7 +458,6 @@ theorem bad_unique {q p M r m h n : Nat} (prime : q.Prime) (size : n ≤ q)
   have residue := Nat.ModEq.cancel_left_of_coprime (prime.coprime_iff_not_dvd.mpr qM) strip₂
   exact Fin.ext (residue.eq_of_lt_of_lt (lt_of_lt_of_le i.isLt size) (lt_of_lt_of_le j.isLt size))
 
-
 /-- Pick a short arithmetic progression representative. Primes already
 dividing M are controlled by the shared base congruence. -/
 theorem sieve_candidates {p M k : Nat} (pos : 0 < M) (cop : p.Coprime M)
@@ -484,7 +480,6 @@ theorem sieve_candidates {p M k : Nat} (pos : 0 < M) (cop : p.Coprime M)
       rw [Nat.add_comm]
       exact Nat.ModEq.modulus_mul_add
     exact (((shift.mul_left p).add_left r).add_right 2).trans base
-
 
 end OMA.EricksonBoundary
 
@@ -1536,7 +1531,7 @@ theorem small_configuration {g p : Nat} (least : LeastMissing g p)
 
 end OMA.EricksonBoundary
 
-/-! This extends the W253 formalization of @ordinarybob's homogeneous-class palette construction to three anchor classes. -/
+/-! This extends the W253 formalization of 's homogeneous-class palette construction to three anchor classes. -/
 namespace Erickson.Homogeneous.Three
 
 open Finset
@@ -2144,7 +2139,6 @@ structure IntervalRow where
   b : Nat
   deriving DecidableEq
 
-
 end EricksonInterior
 
 namespace EricksonInterior
@@ -2162,7 +2156,6 @@ def rows : List SieveRow :=
    ⟨13, 1155, 16900⟩, ⟨17, 15015, 35836⟩, ⟨19, 255255, 218044⟩,
    ⟨23, 4849845, 2223916⟩]
 
-
 end EricksonInterior
 
 namespace EricksonInterior.Residual
@@ -2174,12 +2167,9 @@ inductive Entry where
   deriving Inhabited
 
 def colors : Entry → Nat | .marked w => w.c | .hom w => w.c
-def avoided : Entry → Nat | .marked w => w.m | .hom w => w.m
-
 def good : Entry → Bool
   | .marked w => markedEntry w
   | .hom w => decide (w.a+w.b≤2*w.c) && homogeneousEntry w
-
 
 end EricksonInterior.Residual
 
@@ -2260,7 +2250,6 @@ theorem fastMarked_sound {w : MarkedCase} (ok : fastMarked w=true) : markedEntry
   intro j hj
   apply decide_eq_true
   exact rowOK_sound w i (List.all_eq_true.mp ok.2 i hi) j (by have := List.mem_range.mp hj; omega)
-
 
 end EricksonInterior.Residual
 
@@ -4348,7 +4337,7 @@ inductive Outcome : Nat → Nat → Prop where
   | homogeneous (w : HomogeneousCase) (ok : good (.hom w) = true) : Outcome w.c w.m
   | three {c m : Nat} (h : ThreeExceptional c m) : Outcome c m
 
-theorem fromMarked (w : MarkedCase) (h : fastMarked w = true) : Outcome w.c w.m :=
+theorem fromMarked (w : MarkedCase) (h : fastMarked w = true := by decide +kernel) : Outcome w.c w.m :=
   .marked w (fastMarked_sound h)
 
 private theorem mode_mono (k n t : Nat) (h : n≤t) : pickMode k n ≤ pickMode k t := by
@@ -4388,7 +4377,7 @@ def fastHom (w : HomogeneousCase) : Bool :=
   decide (w.a+w.b≤2*w.c) && decide (homogeneousColors w w.a w.b = w.c) &&
   (List.range (w.a+1)).all (homRow w)
 
-theorem fromHom (w : HomogeneousCase) (h : fastHom w = true) : Outcome w.c w.m := by
+theorem fromHom (w : HomogeneousCase) (h : fastHom w = true := by decide +kernel) : Outcome w.c w.m := by
   apply Outcome.homogeneous w
   change (decide (w.a+w.b≤2*w.c) && homogeneousEntry w) = true
   unfold fastHom at h
@@ -4445,7 +4434,7 @@ set_option maxHeartbeats 0 in
 theorem packed6 : Certified 6 11 0x1 := by
   have p0 : Certified 6 11 0 := .nil
   have p1 : Certified 6 11 0x1 :=
-    @Certified.insert 6 11 0x0 11 (by decide) (fromHom ⟨11,5,0,4,0,0,2,2,0⟩ (by decide +kernel)) p0
+    @Certified.insert 6 11 0x0 11 (by decide) (fromHom ⟨11,5,0,4,0,0,2,2,0⟩) p0
   exact p1
 
 set_option maxRecDepth 16384 in
@@ -4453,9 +4442,9 @@ set_option maxHeartbeats 0 in
 theorem packed7 : Certified 7 12 0x3 := by
   have p0 : Certified 7 12 0 := .nil
   have p1 : Certified 7 12 0x1 :=
-    @Certified.insert 7 12 0x0 12 (by decide) (fromMarked ⟨12,5,2,3,2,3,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 7 12 0x0 12 (by decide) (fromMarked ⟨12,5,2,3,2,3,false,false⟩) p0
   have p2 : Certified 7 12 0x3 :=
-    @Certified.insert 7 12 0x1 13 (by decide) (fromMarked ⟨13,6,2,4,0,4,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 7 12 0x1 13 (by decide) (fromMarked ⟨13,6,2,4,0,4,false,false⟩) p1
   exact p2
 
 set_option maxRecDepth 16384 in
@@ -4463,9 +4452,9 @@ set_option maxHeartbeats 0 in
 theorem packed8 : Certified 8 14 0x3 := by
   have p0 : Certified 8 14 0 := .nil
   have p1 : Certified 8 14 0x1 :=
-    @Certified.insert 8 14 0x0 14 (by decide) (fromHom ⟨14,6,2,3,0,1,2,2,2⟩ (by decide +kernel)) p0
+    @Certified.insert 8 14 0x0 14 (by decide) (fromHom ⟨14,6,2,3,0,1,2,2,2⟩) p0
   have p2 : Certified 8 14 0x3 :=
-    @Certified.insert 8 14 0x1 15 (by decide) (fromMarked ⟨15,7,2,4,2,4,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 8 14 0x1 15 (by decide) (fromMarked ⟨15,7,2,4,2,4,false,false⟩) p1
   exact p2
 
 set_option maxRecDepth 16384 in
@@ -4475,9 +4464,9 @@ theorem packed9 : Certified 9 15 0x7 := by
   have p1 : Certified 9 15 0x1 :=
     @Certified.insert 9 15 0x0 15 (by decide) (.three (by unfold ThreeExceptional; decide +kernel)) p0
   have p2 : Certified 9 15 0x3 :=
-    @Certified.insert 9 15 0x1 16 (by decide) (fromMarked ⟨16,7,3,3,3,3,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 9 15 0x1 16 (by decide) (fromMarked ⟨16,7,3,3,3,3,false,false⟩) p1
   have p3 : Certified 9 15 0x7 :=
-    @Certified.insert 9 15 0x3 17 (by decide) (fromMarked ⟨17,8,3,4,0,4,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 9 15 0x3 17 (by decide) (fromMarked ⟨17,8,3,4,0,4,false,false⟩) p2
   exact p3
 
 set_option maxRecDepth 16384 in
@@ -4485,11 +4474,11 @@ set_option maxHeartbeats 0 in
 theorem packed10 : Certified 10 17 0x7 := by
   have p0 : Certified 10 17 0 := .nil
   have p1 : Certified 10 17 0x1 :=
-    @Certified.insert 10 17 0x0 17 (by decide) (fromMarked ⟨17,7,2,5,1,5,true,false⟩ (by decide +kernel)) p0
+    @Certified.insert 10 17 0x0 17 (by decide) (fromMarked ⟨17,7,2,5,1,5,true,false⟩) p0
   have p2 : Certified 10 17 0x3 :=
-    @Certified.insert 10 17 0x1 18 (by decide) (fromHom ⟨18,8,1,5,0,1,2,2,1⟩ (by decide +kernel)) p1
+    @Certified.insert 10 17 0x1 18 (by decide) (fromHom ⟨18,8,1,5,0,1,2,2,1⟩) p1
   have p3 : Certified 10 17 0x7 :=
-    @Certified.insert 10 17 0x3 19 (by decide) (fromHom ⟨19,9,2,4,0,0,2,2,2⟩ (by decide +kernel)) p2
+    @Certified.insert 10 17 0x3 19 (by decide) (fromHom ⟨19,9,2,4,0,0,2,2,2⟩) p2
   exact p3
 
 set_option maxRecDepth 16384 in
@@ -4497,11 +4486,11 @@ set_option maxHeartbeats 0 in
 theorem packed11 : Certified 11 19 0x7 := by
   have p0 : Certified 11 19 0 := .nil
   have p1 : Certified 11 19 0x1 :=
-    @Certified.insert 11 19 0x0 19 (by decide) (fromMarked ⟨19,8,2,6,0,6,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 11 19 0x0 19 (by decide) (fromMarked ⟨19,8,2,6,0,6,false,false⟩) p0
   have p2 : Certified 11 19 0x3 :=
-    @Certified.insert 11 19 0x1 20 (by decide) (fromMarked ⟨20,9,2,6,1,6,true,false⟩ (by decide +kernel)) p1
+    @Certified.insert 11 19 0x1 20 (by decide) (fromMarked ⟨20,9,2,6,1,6,true,false⟩) p1
   have p3 : Certified 11 19 0x7 :=
-    @Certified.insert 11 19 0x3 21 (by decide) (fromMarked ⟨21,10,3,6,1,1,true,true⟩ (by decide +kernel)) p2
+    @Certified.insert 11 19 0x3 21 (by decide) (fromMarked ⟨21,10,3,6,1,1,true,true⟩) p2
   exact p3
 
 set_option maxRecDepth 16384 in
@@ -4509,13 +4498,13 @@ set_option maxHeartbeats 0 in
 theorem packed12 : Certified 12 20 0xf := by
   have p0 : Certified 12 20 0 := .nil
   have p1 : Certified 12 20 0x1 :=
-    @Certified.insert 12 20 0x0 20 (by decide) (fromHom ⟨20,8,2,4,0,1,2,2,2⟩ (by decide +kernel)) p0
+    @Certified.insert 12 20 0x0 20 (by decide) (fromHom ⟨20,8,2,4,0,1,2,2,2⟩) p0
   have p2 : Certified 12 20 0x3 :=
-    @Certified.insert 12 20 0x1 21 (by decide) (fromHom ⟨21,9,1,5,0,0,2,2,2⟩ (by decide +kernel)) p1
+    @Certified.insert 12 20 0x1 21 (by decide) (fromHom ⟨21,9,1,5,0,0,2,2,2⟩) p1
   have p3 : Certified 12 20 0x7 :=
-    @Certified.insert 12 20 0x3 22 (by decide) (fromHom ⟨22,10,0,6,0,0,2,2,0⟩ (by decide +kernel)) p2
+    @Certified.insert 12 20 0x3 22 (by decide) (fromHom ⟨22,10,0,6,0,0,2,2,0⟩) p2
   have p4 : Certified 12 20 0xf :=
-    @Certified.insert 12 20 0x7 23 (by decide) (fromHom ⟨23,11,0,7,0,0,2,1,0⟩ (by decide +kernel)) p3
+    @Certified.insert 12 20 0x7 23 (by decide) (fromHom ⟨23,11,0,7,0,0,2,1,0⟩) p3
   exact p4
 
 set_option maxRecDepth 16384 in
@@ -4523,13 +4512,13 @@ set_option maxHeartbeats 0 in
 theorem packed13 : Certified 13 22 0xf := by
   have p0 : Certified 13 22 0 := .nil
   have p1 : Certified 13 22 0x1 :=
-    @Certified.insert 13 22 0x0 22 (by decide) (fromMarked ⟨22,9,3,5,1,5,true,false⟩ (by decide +kernel)) p0
+    @Certified.insert 13 22 0x0 22 (by decide) (fromMarked ⟨22,9,3,5,1,5,true,false⟩) p0
   have p2 : Certified 13 22 0x3 :=
-    @Certified.insert 13 22 0x1 23 (by decide) (fromMarked ⟨23,10,4,5,1,1,true,true⟩ (by decide +kernel)) p1
+    @Certified.insert 13 22 0x1 23 (by decide) (fromMarked ⟨23,10,4,5,1,1,true,true⟩) p1
   have p3 : Certified 13 22 0x7 :=
-    @Certified.insert 13 22 0x3 24 (by decide) (fromMarked ⟨24,11,2,7,2,7,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 13 22 0x3 24 (by decide) (fromMarked ⟨24,11,2,7,2,7,false,false⟩) p2
   have p4 : Certified 13 22 0xf :=
-    @Certified.insert 13 22 0x7 25 (by decide) (fromMarked ⟨25,12,2,8,0,8,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 13 22 0x7 25 (by decide) (fromMarked ⟨25,12,2,8,0,8,false,false⟩) p3
   exact p4
 
 set_option maxRecDepth 16384 in
@@ -4537,13 +4526,13 @@ set_option maxHeartbeats 0 in
 theorem packed14 : Certified 14 24 0xf := by
   have p0 : Certified 14 24 0 := .nil
   have p1 : Certified 14 24 0x1 :=
-    @Certified.insert 14 24 0x0 24 (by decide) (fromHom ⟨24,10,1,6,0,1,2,1,2⟩ (by decide +kernel)) p0
+    @Certified.insert 14 24 0x0 24 (by decide) (fromHom ⟨24,10,1,6,0,1,2,1,2⟩) p0
   have p2 : Certified 14 24 0x3 :=
-    @Certified.insert 14 24 0x1 25 (by decide) (fromMarked ⟨25,11,4,4,4,4,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 14 24 0x1 25 (by decide) (fromMarked ⟨25,11,4,4,4,4,false,false⟩) p1
   have p3 : Certified 14 24 0x7 :=
-    @Certified.insert 14 24 0x3 26 (by decide) (fromMarked ⟨26,12,4,5,0,5,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 14 24 0x3 26 (by decide) (fromMarked ⟨26,12,4,5,0,5,false,false⟩) p2
   have p4 : Certified 14 24 0xf :=
-    @Certified.insert 14 24 0x7 27 (by decide) (fromMarked ⟨27,13,2,8,2,8,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 14 24 0x7 27 (by decide) (fromMarked ⟨27,13,2,8,2,8,false,false⟩) p3
   exact p4
 
 set_option maxRecDepth 16384 in
@@ -4551,15 +4540,15 @@ set_option maxHeartbeats 0 in
 theorem packed15 : Certified 15 25 0x1f := by
   have p0 : Certified 15 25 0 := .nil
   have p1 : Certified 15 25 0x1 :=
-    @Certified.insert 15 25 0x0 25 (by decide) (fromHom ⟨25,10,4,5,1,1,1,1,2⟩ (by decide +kernel)) p0
+    @Certified.insert 15 25 0x0 25 (by decide) (fromHom ⟨25,10,4,5,1,1,1,1,2⟩) p0
   have p2 : Certified 15 25 0x3 :=
     @Certified.insert 15 25 0x1 26 (by decide) (.three (by unfold ThreeExceptional; decide +kernel)) p1
   have p3 : Certified 15 25 0x7 :=
-    @Certified.insert 15 25 0x3 27 (by decide) (fromHom ⟨27,12,2,5,0,1,2,2,2⟩ (by decide +kernel)) p2
+    @Certified.insert 15 25 0x3 27 (by decide) (fromHom ⟨27,12,2,5,0,1,2,2,2⟩) p2
   have p4 : Certified 15 25 0xf :=
-    @Certified.insert 15 25 0x7 28 (by decide) (fromMarked ⟨28,13,3,6,3,6,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 15 25 0x7 28 (by decide) (fromMarked ⟨28,13,3,6,3,6,false,false⟩) p3
   have p5 : Certified 15 25 0x1f :=
-    @Certified.insert 15 25 0xf 29 (by decide) (fromMarked ⟨29,14,3,7,0,7,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 15 25 0xf 29 (by decide) (fromMarked ⟨29,14,3,7,0,7,false,false⟩) p4
   exact p5
 
 set_option maxRecDepth 16384 in
@@ -4567,7 +4556,7 @@ set_option maxHeartbeats 0 in
 theorem packed16 : Certified 16 27 0x1 := by
   have p0 : Certified 16 27 0 := .nil
   have p1 : Certified 16 27 0x1 :=
-    @Certified.insert 16 27 0x0 27 (by decide) (fromMarked ⟨27,11,2,8,2,8,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 16 27 0x0 27 (by decide) (fromMarked ⟨27,11,2,8,2,8,false,false⟩) p0
   exact p1
 
 set_option maxRecDepth 16384 in
@@ -4575,9 +4564,9 @@ set_option maxHeartbeats 0 in
 theorem packed17 : Certified 17 29 0x3 := by
   have p0 : Certified 17 29 0 := .nil
   have p1 : Certified 17 29 0x1 :=
-    @Certified.insert 17 29 0x0 29 (by decide) (fromMarked ⟨29,12,3,7,0,7,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 17 29 0x0 29 (by decide) (fromMarked ⟨29,12,3,7,0,7,false,false⟩) p0
   have p2 : Certified 17 29 0x3 :=
-    @Certified.insert 17 29 0x1 30 (by decide) (fromMarked ⟨30,13,2,9,2,9,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 17 29 0x1 30 (by decide) (fromMarked ⟨30,13,2,9,2,9,false,false⟩) p1
   exact p2
 
 set_option maxRecDepth 16384 in
@@ -4585,17 +4574,17 @@ set_option maxHeartbeats 0 in
 theorem packed18 : Certified 18 30 0x3f := by
   have p0 : Certified 18 30 0 := .nil
   have p1 : Certified 18 30 0x1 :=
-    @Certified.insert 18 30 0x0 30 (by decide) (fromHom ⟨30,12,3,6,1,2,1,2,2⟩ (by decide +kernel)) p0
+    @Certified.insert 18 30 0x0 30 (by decide) (fromHom ⟨30,12,3,6,1,2,1,2,2⟩) p0
   have p2 : Certified 18 30 0x3 :=
-    @Certified.insert 18 30 0x1 31 (by decide) (fromHom ⟨31,13,3,7,1,0,1,2,2⟩ (by decide +kernel)) p1
+    @Certified.insert 18 30 0x1 31 (by decide) (fromHom ⟨31,13,3,7,1,0,1,2,2⟩) p1
   have p3 : Certified 18 30 0x7 :=
-    @Certified.insert 18 30 0x3 32 (by decide) (fromHom ⟨32,14,3,7,1,1,1,2,2⟩ (by decide +kernel)) p2
+    @Certified.insert 18 30 0x3 32 (by decide) (fromHom ⟨32,14,3,7,1,1,1,2,2⟩) p2
   have p4 : Certified 18 30 0xf :=
-    @Certified.insert 18 30 0x7 33 (by decide) (fromHom ⟨33,15,3,7,1,2,0,2,2⟩ (by decide +kernel)) p3
+    @Certified.insert 18 30 0x7 33 (by decide) (fromHom ⟨33,15,3,7,1,2,0,2,2⟩) p3
   have p5 : Certified 18 30 0x1f :=
-    @Certified.insert 18 30 0xf 34 (by decide) (fromHom ⟨34,16,3,7,1,2,1,2,2⟩ (by decide +kernel)) p4
+    @Certified.insert 18 30 0xf 34 (by decide) (fromHom ⟨34,16,3,7,1,2,1,2,2⟩) p4
   have p6 : Certified 18 30 0x3f :=
-    @Certified.insert 18 30 0x1f 35 (by decide) (fromMarked ⟨35,17,4,6,4,6,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 18 30 0x1f 35 (by decide) (fromMarked ⟨35,17,4,6,4,6,false,false⟩) p5
   exact p6
 
 set_option maxRecDepth 16384 in
@@ -4603,17 +4592,17 @@ set_option maxHeartbeats 0 in
 theorem packed19 : Certified 19 32 0x3f := by
   have p0 : Certified 19 32 0 := .nil
   have p1 : Certified 19 32 0x1 :=
-    @Certified.insert 19 32 0x0 32 (by decide) (fromMarked ⟨32,13,2,10,1,10,true,false⟩ (by decide +kernel)) p0
+    @Certified.insert 19 32 0x0 32 (by decide) (fromMarked ⟨32,13,2,10,1,10,true,false⟩) p0
   have p2 : Certified 19 32 0x3 :=
-    @Certified.insert 19 32 0x1 33 (by decide) (fromMarked ⟨33,14,3,10,1,1,true,true⟩ (by decide +kernel)) p1
+    @Certified.insert 19 32 0x1 33 (by decide) (fromMarked ⟨33,14,3,10,1,1,true,true⟩) p1
   have p3 : Certified 19 32 0x7 :=
-    @Certified.insert 19 32 0x3 34 (by decide) (fromMarked ⟨34,15,3,8,1,8,true,false⟩ (by decide +kernel)) p2
+    @Certified.insert 19 32 0x3 34 (by decide) (fromMarked ⟨34,15,3,8,1,8,true,false⟩) p2
   have p4 : Certified 19 32 0xf :=
-    @Certified.insert 19 32 0x7 35 (by decide) (fromMarked ⟨35,16,4,8,1,1,true,true⟩ (by decide +kernel)) p3
+    @Certified.insert 19 32 0x7 35 (by decide) (fromMarked ⟨35,16,4,8,1,1,true,true⟩) p3
   have p5 : Certified 19 32 0x1f :=
-    @Certified.insert 19 32 0xf 36 (by decide) (fromMarked ⟨36,17,2,11,2,11,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 19 32 0xf 36 (by decide) (fromMarked ⟨36,17,2,11,2,11,false,false⟩) p4
   have p6 : Certified 19 32 0x3f :=
-    @Certified.insert 19 32 0x1f 37 (by decide) (fromMarked ⟨37,18,2,12,0,12,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 19 32 0x1f 37 (by decide) (fromMarked ⟨37,18,2,12,0,12,false,false⟩) p5
   exact p6
 
 set_option maxRecDepth 16384 in
@@ -4621,13 +4610,13 @@ set_option maxHeartbeats 0 in
 theorem packed20 : Certified 20 36 0xf := by
   have p0 : Certified 20 36 0 := .nil
   have p1 : Certified 20 36 0x1 :=
-    @Certified.insert 20 36 0x0 36 (by decide) (fromMarked ⟨36,16,3,11,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 20 36 0x0 36 (by decide) (fromMarked ⟨36,16,3,11,1,1,true,true⟩) p0
   have p2 : Certified 20 36 0x3 :=
-    @Certified.insert 20 36 0x1 37 (by decide) (fromHom ⟨37,17,0,8,0,0,2,2,0⟩ (by decide +kernel)) p1
+    @Certified.insert 20 36 0x1 37 (by decide) (fromHom ⟨37,17,0,8,0,0,2,2,0⟩) p1
   have p3 : Certified 20 36 0x7 :=
-    @Certified.insert 20 36 0x3 38 (by decide) (fromHom ⟨38,18,0,9,0,0,2,1,0⟩ (by decide +kernel)) p2
+    @Certified.insert 20 36 0x3 38 (by decide) (fromHom ⟨38,18,0,9,0,0,2,1,0⟩) p2
   have p4 : Certified 20 36 0xf :=
-    @Certified.insert 20 36 0x7 39 (by decide) (fromMarked ⟨39,19,2,12,2,12,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 20 36 0x7 39 (by decide) (fromMarked ⟨39,19,2,12,2,12,false,false⟩) p3
   exact p4
 
 set_option maxRecDepth 16384 in
@@ -4635,19 +4624,19 @@ set_option maxHeartbeats 0 in
 theorem packed21 : Certified 21 35 0x7f := by
   have p0 : Certified 21 35 0 := .nil
   have p1 : Certified 21 35 0x1 :=
-    @Certified.insert 21 35 0x0 35 (by decide) (fromMarked ⟨35,14,4,8,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 21 35 0x0 35 (by decide) (fromMarked ⟨35,14,4,8,1,1,true,true⟩) p0
   have p2 : Certified 21 35 0x3 :=
-    @Certified.insert 21 35 0x1 36 (by decide) (fromHom ⟨36,15,4,6,1,2,0,2,2⟩ (by decide +kernel)) p1
+    @Certified.insert 21 35 0x1 36 (by decide) (fromHom ⟨36,15,4,6,1,2,0,2,2⟩) p1
   have p3 : Certified 21 35 0x7 :=
-    @Certified.insert 21 35 0x3 37 (by decide) (fromHom ⟨37,16,4,6,1,2,1,2,2⟩ (by decide +kernel)) p2
+    @Certified.insert 21 35 0x3 37 (by decide) (fromHom ⟨37,16,4,6,1,2,1,2,2⟩) p2
   have p4 : Certified 21 35 0xf :=
-    @Certified.insert 21 35 0x7 38 (by decide) (fromHom ⟨38,17,4,5,1,1,2,2,2⟩ (by decide +kernel)) p3
+    @Certified.insert 21 35 0x7 38 (by decide) (fromHom ⟨38,17,4,5,1,1,2,2,2⟩) p3
   have p5 : Certified 21 35 0x1f :=
-    @Certified.insert 21 35 0xf 39 (by decide) (fromHom ⟨39,18,4,7,1,1,1,2,2⟩ (by decide +kernel)) p4
+    @Certified.insert 21 35 0xf 39 (by decide) (fromHom ⟨39,18,4,7,1,1,1,2,2⟩) p4
   have p6 : Certified 21 35 0x3f :=
-    @Certified.insert 21 35 0x1f 40 (by decide) (fromMarked ⟨40,19,3,9,3,9,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 21 35 0x1f 40 (by decide) (fromMarked ⟨40,19,3,9,3,9,false,false⟩) p5
   have p7 : Certified 21 35 0x7f :=
-    @Certified.insert 21 35 0x3f 41 (by decide) (fromMarked ⟨41,20,3,10,0,10,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 21 35 0x3f 41 (by decide) (fromMarked ⟨41,20,3,10,0,10,false,false⟩) p6
   exact p7
 
 set_option maxRecDepth 16384 in
@@ -4655,15 +4644,15 @@ set_option maxHeartbeats 0 in
 theorem packed22 : Certified 22 37 0x67 := by
   have p0 : Certified 22 37 0 := .nil
   have p1 : Certified 22 37 0x1 :=
-    @Certified.insert 22 37 0x0 37 (by decide) (fromMarked ⟨37,15,4,7,1,7,true,false⟩ (by decide +kernel)) p0
+    @Certified.insert 22 37 0x0 37 (by decide) (fromMarked ⟨37,15,4,7,1,7,true,false⟩) p0
   have p2 : Certified 22 37 0x3 :=
-    @Certified.insert 22 37 0x1 38 (by decide) (fromMarked ⟨38,16,5,7,1,1,true,false⟩ (by decide +kernel)) p1
+    @Certified.insert 22 37 0x1 38 (by decide) (fromMarked ⟨38,16,5,7,1,1,true,false⟩) p1
   have p3 : Certified 22 37 0x7 :=
-    @Certified.insert 22 37 0x3 39 (by decide) (fromMarked ⟨39,17,2,12,2,12,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 22 37 0x3 39 (by decide) (fromMarked ⟨39,17,2,12,2,12,false,false⟩) p2
   have p4 : Certified 22 37 0x27 :=
-    @Certified.insert 22 37 0x7 42 (by decide) (fromMarked ⟨42,20,3,13,1,1,true,true⟩ (by decide +kernel)) p3
+    @Certified.insert 22 37 0x7 42 (by decide) (fromMarked ⟨42,20,3,13,1,1,true,true⟩) p3
   have p5 : Certified 22 37 0x67 :=
-    @Certified.insert 22 37 0x27 43 (by decide) (fromHom ⟨43,21,4,6,1,1,2,1,2⟩ (by decide +kernel)) p4
+    @Certified.insert 22 37 0x27 43 (by decide) (fromHom ⟨43,21,4,6,1,1,2,1,2⟩) p4
   exact p5
 
 set_option maxRecDepth 16384 in
@@ -4671,19 +4660,19 @@ set_option maxHeartbeats 0 in
 theorem packed23 : Certified 23 39 0x7f := by
   have p0 : Certified 23 39 0 := .nil
   have p1 : Certified 23 39 0x1 :=
-    @Certified.insert 23 39 0x0 39 (by decide) (fromMarked ⟨39,16,3,12,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 23 39 0x0 39 (by decide) (fromMarked ⟨39,16,3,12,1,1,true,true⟩) p0
   have p2 : Certified 23 39 0x3 :=
-    @Certified.insert 23 39 0x1 40 (by decide) (fromMarked ⟨40,17,3,9,3,9,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 23 39 0x1 40 (by decide) (fromMarked ⟨40,17,3,9,3,9,false,false⟩) p1
   have p3 : Certified 23 39 0x7 :=
-    @Certified.insert 23 39 0x3 41 (by decide) (fromMarked ⟨41,18,3,10,0,10,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 23 39 0x3 41 (by decide) (fromMarked ⟨41,18,3,10,0,10,false,false⟩) p2
   have p4 : Certified 23 39 0xf :=
-    @Certified.insert 23 39 0x7 42 (by decide) (fromMarked ⟨42,19,2,13,2,13,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 23 39 0x7 42 (by decide) (fromMarked ⟨42,19,2,13,2,13,false,false⟩) p3
   have p5 : Certified 23 39 0x1f :=
-    @Certified.insert 23 39 0xf 43 (by decide) (fromMarked ⟨43,20,2,14,0,14,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 23 39 0xf 43 (by decide) (fromMarked ⟨43,20,2,14,0,14,false,false⟩) p4
   have p6 : Certified 23 39 0x3f :=
-    @Certified.insert 23 39 0x1f 44 (by decide) (fromMarked ⟨44,21,2,14,1,14,true,false⟩ (by decide +kernel)) p5
+    @Certified.insert 23 39 0x1f 44 (by decide) (fromMarked ⟨44,21,2,14,1,14,true,false⟩) p5
   have p7 : Certified 23 39 0x7f :=
-    @Certified.insert 23 39 0x3f 45 (by decide) (fromMarked ⟨45,22,3,14,1,1,true,true⟩ (by decide +kernel)) p6
+    @Certified.insert 23 39 0x3f 45 (by decide) (fromMarked ⟨45,22,3,14,1,1,true,true⟩) p6
   exact p7
 
 set_option maxRecDepth 16384 in
@@ -4691,21 +4680,21 @@ set_option maxHeartbeats 0 in
 theorem packed24 : Certified 24 40 0xff := by
   have p0 : Certified 24 40 0 := .nil
   have p1 : Certified 24 40 0x1 :=
-    @Certified.insert 24 40 0x0 40 (by decide) (fromHom ⟨40,16,2,7,1,2,2,1,2⟩ (by decide +kernel)) p0
+    @Certified.insert 24 40 0x0 40 (by decide) (fromHom ⟨40,16,2,7,1,2,2,1,2⟩) p0
   have p2 : Certified 24 40 0x3 :=
-    @Certified.insert 24 40 0x1 41 (by decide) (fromHom ⟨41,17,2,8,1,2,2,2,1⟩ (by decide +kernel)) p1
+    @Certified.insert 24 40 0x1 41 (by decide) (fromHom ⟨41,17,2,8,1,2,2,2,1⟩) p1
   have p3 : Certified 24 40 0x7 :=
-    @Certified.insert 24 40 0x3 42 (by decide) (fromHom ⟨42,18,4,6,2,2,1,2,2⟩ (by decide +kernel)) p2
+    @Certified.insert 24 40 0x3 42 (by decide) (fromHom ⟨42,18,4,6,2,2,1,2,2⟩) p2
   have p4 : Certified 24 40 0xf :=
-    @Certified.insert 24 40 0x7 43 (by decide) (fromHom ⟨43,19,5,5,1,1,2,2,2⟩ (by decide +kernel)) p3
+    @Certified.insert 24 40 0x7 43 (by decide) (fromHom ⟨43,19,5,5,1,1,2,2,2⟩) p3
   have p5 : Certified 24 40 0x1f :=
-    @Certified.insert 24 40 0xf 44 (by decide) (fromHom ⟨44,20,4,7,2,1,1,2,2⟩ (by decide +kernel)) p4
+    @Certified.insert 24 40 0xf 44 (by decide) (fromHom ⟨44,20,4,7,2,1,1,2,2⟩) p4
   have p6 : Certified 24 40 0x3f :=
-    @Certified.insert 24 40 0x1f 45 (by decide) (fromHom ⟨45,21,5,7,2,2,2,2,1⟩ (by decide +kernel)) p5
+    @Certified.insert 24 40 0x1f 45 (by decide) (fromHom ⟨45,21,5,7,2,2,2,2,1⟩) p5
   have p7 : Certified 24 40 0x7f :=
-    @Certified.insert 24 40 0x3f 46 (by decide) (fromHom ⟨46,22,5,8,2,2,2,1,1⟩ (by decide +kernel)) p6
+    @Certified.insert 24 40 0x3f 46 (by decide) (fromHom ⟨46,22,5,8,2,2,2,1,1⟩) p6
   have p8 : Certified 24 40 0xff :=
-    @Certified.insert 24 40 0x7f 47 (by decide) (fromHom ⟨47,23,4,6,0,1,2,2,2⟩ (by decide +kernel)) p7
+    @Certified.insert 24 40 0x7f 47 (by decide) (fromHom ⟨47,23,4,6,0,1,2,2,2⟩) p7
   exact p8
 
 set_option maxRecDepth 16384 in
@@ -4713,19 +4702,19 @@ set_option maxHeartbeats 0 in
 theorem packed25 : Certified 25 42 0x7f := by
   have p0 : Certified 25 42 0 := .nil
   have p1 : Certified 25 42 0x1 :=
-    @Certified.insert 25 42 0x0 42 (by decide) (fromMarked ⟨42,17,2,13,2,13,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 25 42 0x0 42 (by decide) (fromMarked ⟨42,17,2,13,2,13,false,false⟩) p0
   have p2 : Certified 25 42 0x3 :=
-    @Certified.insert 25 42 0x1 43 (by decide) (fromMarked ⟨43,18,2,14,0,14,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 25 42 0x1 43 (by decide) (fromMarked ⟨43,18,2,14,0,14,false,false⟩) p1
   have p3 : Certified 25 42 0x7 :=
-    @Certified.insert 25 42 0x3 44 (by decide) (fromMarked ⟨44,19,2,14,1,14,true,false⟩ (by decide +kernel)) p2
+    @Certified.insert 25 42 0x3 44 (by decide) (fromMarked ⟨44,19,2,14,1,14,true,false⟩) p2
   have p4 : Certified 25 42 0xf :=
-    @Certified.insert 25 42 0x7 45 (by decide) (fromMarked ⟨45,20,3,14,1,1,true,true⟩ (by decide +kernel)) p3
+    @Certified.insert 25 42 0x7 45 (by decide) (fromMarked ⟨45,20,3,14,1,1,true,true⟩) p3
   have p5 : Certified 25 42 0x1f :=
-    @Certified.insert 25 42 0xf 46 (by decide) (fromMarked ⟨46,21,3,11,1,11,true,false⟩ (by decide +kernel)) p4
+    @Certified.insert 25 42 0xf 46 (by decide) (fromMarked ⟨46,21,3,11,1,11,true,false⟩) p4
   have p6 : Certified 25 42 0x3f :=
-    @Certified.insert 25 42 0x1f 47 (by decide) (fromMarked ⟨47,22,4,11,1,1,true,true⟩ (by decide +kernel)) p5
+    @Certified.insert 25 42 0x1f 47 (by decide) (fromMarked ⟨47,22,4,11,1,1,true,true⟩) p5
   have p7 : Certified 25 42 0x7f :=
-    @Certified.insert 25 42 0x3f 48 (by decide) (fromMarked ⟨48,23,2,15,2,15,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 25 42 0x3f 48 (by decide) (fromMarked ⟨48,23,2,15,2,15,false,false⟩) p6
   exact p7
 
 set_option maxRecDepth 16384 in
@@ -4733,9 +4722,9 @@ set_option maxHeartbeats 0 in
 theorem packed26 : Certified 26 44 0x3 := by
   have p0 : Certified 26 44 0 := .nil
   have p1 : Certified 26 44 0x1 :=
-    @Certified.insert 26 44 0x0 44 (by decide) (fromHom ⟨44,18,2,7,0,1,2,2,2⟩ (by decide +kernel)) p0
+    @Certified.insert 26 44 0x0 44 (by decide) (fromHom ⟨44,18,2,7,0,1,2,2,2⟩) p0
   have p2 : Certified 26 44 0x3 :=
-    @Certified.insert 26 44 0x1 45 (by decide) (fromMarked ⟨45,19,2,14,2,14,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 26 44 0x1 45 (by decide) (fromMarked ⟨45,19,2,14,2,14,false,false⟩) p1
   exact p2
 
 set_option maxRecDepth 16384 in
@@ -4743,17 +4732,17 @@ set_option maxHeartbeats 0 in
 theorem packed27 : Certified 27 45 0x3f := by
   have p0 : Certified 27 45 0 := .nil
   have p1 : Certified 27 45 0x1 :=
-    @Certified.insert 27 45 0x0 45 (by decide) (fromMarked ⟨45,18,3,11,0,11,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 27 45 0x0 45 (by decide) (fromMarked ⟨45,18,3,11,0,11,false,false⟩) p0
   have p2 : Certified 27 45 0x3 :=
-    @Certified.insert 27 45 0x1 46 (by decide) (fromMarked ⟨46,19,3,11,1,11,true,false⟩ (by decide +kernel)) p1
+    @Certified.insert 27 45 0x1 46 (by decide) (fromMarked ⟨46,19,3,11,1,11,true,false⟩) p1
   have p3 : Certified 27 45 0x7 :=
-    @Certified.insert 27 45 0x3 47 (by decide) (fromMarked ⟨47,20,4,11,1,1,true,true⟩ (by decide +kernel)) p2
+    @Certified.insert 27 45 0x3 47 (by decide) (fromMarked ⟨47,20,4,11,1,1,true,true⟩) p2
   have p4 : Certified 27 45 0xf :=
-    @Certified.insert 27 45 0x7 48 (by decide) (fromHom ⟨48,21,1,9,0,1,2,1,2⟩ (by decide +kernel)) p3
+    @Certified.insert 27 45 0x7 48 (by decide) (fromHom ⟨48,21,1,9,0,1,2,1,2⟩) p3
   have p5 : Certified 27 45 0x1f :=
-    @Certified.insert 27 45 0xf 49 (by decide) (fromMarked ⟨49,22,4,9,3,9,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 27 45 0xf 49 (by decide) (fromMarked ⟨49,22,4,9,3,9,false,false⟩) p4
   have p6 : Certified 27 45 0x3f :=
-    @Certified.insert 27 45 0x1f 50 (by decide) (fromMarked ⟨50,23,4,10,0,9,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 27 45 0x1f 50 (by decide) (fromMarked ⟨50,23,4,10,0,9,false,false⟩) p5
   exact p6
 
 set_option maxRecDepth 16384 in
@@ -4761,25 +4750,25 @@ set_option maxHeartbeats 0 in
 theorem packed30 : Certified 30 50 0x3ff := by
   have p0 : Certified 30 50 0 := .nil
   have p1 : Certified 30 50 0x1 :=
-    @Certified.insert 30 50 0x0 50 (by decide) (fromMarked ⟨50,20,6,7,0,7,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 30 50 0x0 50 (by decide) (fromMarked ⟨50,20,6,7,0,7,false,false⟩) p0
   have p2 : Certified 30 50 0x3 :=
-    @Certified.insert 30 50 0x1 51 (by decide) (fromMarked ⟨51,21,6,7,1,7,true,false⟩ (by decide +kernel)) p1
+    @Certified.insert 30 50 0x1 51 (by decide) (fromMarked ⟨51,21,6,7,1,7,true,false⟩) p1
   have p3 : Certified 30 50 0x7 :=
-    @Certified.insert 30 50 0x3 52 (by decide) (fromMarked ⟨52,22,7,7,1,1,true,true⟩ (by decide +kernel)) p2
+    @Certified.insert 30 50 0x3 52 (by decide) (fromMarked ⟨52,22,7,7,1,1,true,true⟩) p2
   have p4 : Certified 30 50 0xf :=
-    @Certified.insert 30 50 0x7 53 (by decide) (fromHom ⟨53,23,2,8,0,0,2,2,2⟩ (by decide +kernel)) p3
+    @Certified.insert 30 50 0x7 53 (by decide) (fromHom ⟨53,23,2,8,0,0,2,2,2⟩) p3
   have p5 : Certified 30 50 0x1f :=
-    @Certified.insert 30 50 0xf 54 (by decide) (fromHom ⟨54,24,2,8,0,1,2,2,2⟩ (by decide +kernel)) p4
+    @Certified.insert 30 50 0xf 54 (by decide) (fromHom ⟨54,24,2,8,0,1,2,2,2⟩) p4
   have p6 : Certified 30 50 0x3f :=
-    @Certified.insert 30 50 0x1f 55 (by decide) (fromHom ⟨55,25,1,9,0,0,2,2,2⟩ (by decide +kernel)) p5
+    @Certified.insert 30 50 0x1f 55 (by decide) (fromHom ⟨55,25,1,9,0,0,2,2,2⟩) p5
   have p7 : Certified 30 50 0x7f :=
-    @Certified.insert 30 50 0x3f 56 (by decide) (fromMarked ⟨56,26,6,7,6,7,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 30 50 0x3f 56 (by decide) (fromMarked ⟨56,26,6,7,6,7,false,false⟩) p6
   have p8 : Certified 30 50 0xff :=
-    @Certified.insert 30 50 0x7f 57 (by decide) (fromMarked ⟨57,27,6,8,0,8,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 30 50 0x7f 57 (by decide) (fromMarked ⟨57,27,6,8,0,8,false,false⟩) p7
   have p9 : Certified 30 50 0x1ff :=
-    @Certified.insert 30 50 0xff 58 (by decide) (fromMarked ⟨58,28,6,8,1,8,false,false⟩ (by decide +kernel)) p8
+    @Certified.insert 30 50 0xff 58 (by decide) (fromMarked ⟨58,28,6,8,1,8,false,false⟩) p8
   have p10 : Certified 30 50 0x3ff :=
-    @Certified.insert 30 50 0x1ff 59 (by decide) (fromMarked ⟨59,29,7,8,1,1,false,true⟩ (by decide +kernel)) p9
+    @Certified.insert 30 50 0x1ff 59 (by decide) (fromMarked ⟨59,29,7,8,1,1,false,true⟩) p9
   exact p10
 
 set_option maxRecDepth 16384 in
@@ -4787,25 +4776,25 @@ set_option maxHeartbeats 0 in
 theorem packed31 : Certified 31 52 0x3ff := by
   have p0 : Certified 31 52 0 := .nil
   have p1 : Certified 31 52 0x1 :=
-    @Certified.insert 31 52 0x0 52 (by decide) (fromMarked ⟨52,21,4,10,1,10,true,false⟩ (by decide +kernel)) p0
+    @Certified.insert 31 52 0x0 52 (by decide) (fromMarked ⟨52,21,4,10,1,10,true,false⟩) p0
   have p2 : Certified 31 52 0x3 :=
-    @Certified.insert 31 52 0x1 53 (by decide) (fromMarked ⟨53,22,5,10,1,1,true,true⟩ (by decide +kernel)) p1
+    @Certified.insert 31 52 0x1 53 (by decide) (fromMarked ⟨53,22,5,10,1,1,true,true⟩) p1
   have p3 : Certified 31 52 0x7 :=
-    @Certified.insert 31 52 0x3 54 (by decide) (fromMarked ⟨54,23,2,17,2,17,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 31 52 0x3 54 (by decide) (fromMarked ⟨54,23,2,17,2,17,false,false⟩) p2
   have p4 : Certified 31 52 0xf :=
-    @Certified.insert 31 52 0x7 55 (by decide) (fromMarked ⟨55,24,2,18,0,18,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 31 52 0x7 55 (by decide) (fromMarked ⟨55,24,2,18,0,18,false,false⟩) p3
   have p5 : Certified 31 52 0x1f :=
-    @Certified.insert 31 52 0xf 56 (by decide) (fromMarked ⟨56,25,2,18,1,18,true,false⟩ (by decide +kernel)) p4
+    @Certified.insert 31 52 0xf 56 (by decide) (fromMarked ⟨56,25,2,18,1,18,true,false⟩) p4
   have p6 : Certified 31 52 0x3f :=
-    @Certified.insert 31 52 0x1f 57 (by decide) (fromMarked ⟨57,26,3,18,1,1,true,true⟩ (by decide +kernel)) p5
+    @Certified.insert 31 52 0x1f 57 (by decide) (fromMarked ⟨57,26,3,18,1,1,true,true⟩) p5
   have p7 : Certified 31 52 0x7f :=
-    @Certified.insert 31 52 0x3f 58 (by decide) (fromMarked ⟨58,27,3,14,1,14,true,false⟩ (by decide +kernel)) p6
+    @Certified.insert 31 52 0x3f 58 (by decide) (fromMarked ⟨58,27,3,14,1,14,true,false⟩) p6
   have p8 : Certified 31 52 0xff :=
-    @Certified.insert 31 52 0x7f 59 (by decide) (fromMarked ⟨59,28,4,14,1,1,true,true⟩ (by decide +kernel)) p7
+    @Certified.insert 31 52 0x7f 59 (by decide) (fromMarked ⟨59,28,4,14,1,1,true,true⟩) p7
   have p9 : Certified 31 52 0x1ff :=
-    @Certified.insert 31 52 0xff 60 (by decide) (fromMarked ⟨60,29,2,19,2,19,false,false⟩ (by decide +kernel)) p8
+    @Certified.insert 31 52 0xff 60 (by decide) (fromMarked ⟨60,29,2,19,2,19,false,false⟩) p8
   have p10 : Certified 31 52 0x3ff :=
-    @Certified.insert 31 52 0x1ff 61 (by decide) (fromMarked ⟨61,30,2,20,0,20,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 31 52 0x1ff 61 (by decide) (fromMarked ⟨61,30,2,20,0,20,false,false⟩) p9
   exact p10
 
 set_option maxRecDepth 16384 in
@@ -4813,25 +4802,25 @@ set_option maxHeartbeats 0 in
 theorem packed32 : Certified 32 54 0x3ff := by
   have p0 : Certified 32 54 0 := .nil
   have p1 : Certified 32 54 0x1 :=
-    @Certified.insert 32 54 0x0 54 (by decide) (fromMarked ⟨54,22,3,17,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 32 54 0x0 54 (by decide) (fromMarked ⟨54,22,3,17,1,1,true,true⟩) p0
   have p2 : Certified 32 54 0x3 :=
-    @Certified.insert 32 54 0x1 55 (by decide) (fromMarked ⟨55,23,4,11,0,10,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 32 54 0x1 55 (by decide) (fromMarked ⟨55,23,4,11,0,10,false,false⟩) p1
   have p3 : Certified 32 54 0x7 :=
-    @Certified.insert 32 54 0x3 56 (by decide) (fromMarked ⟨56,24,4,11,0,11,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 32 54 0x3 56 (by decide) (fromMarked ⟨56,24,4,11,0,11,false,false⟩) p2
   have p4 : Certified 32 54 0xf :=
-    @Certified.insert 32 54 0x7 57 (by decide) (fromMarked ⟨57,25,2,18,2,18,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 32 54 0x7 57 (by decide) (fromMarked ⟨57,25,2,18,2,18,false,false⟩) p3
   have p5 : Certified 32 54 0x1f :=
-    @Certified.insert 32 54 0xf 58 (by decide) (fromMarked ⟨58,26,2,19,0,19,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 32 54 0xf 58 (by decide) (fromMarked ⟨58,26,2,19,0,19,false,false⟩) p4
   have p6 : Certified 32 54 0x3f :=
-    @Certified.insert 32 54 0x1f 59 (by decide) (fromMarked ⟨59,27,2,19,1,19,true,false⟩ (by decide +kernel)) p5
+    @Certified.insert 32 54 0x1f 59 (by decide) (fromMarked ⟨59,27,2,19,1,19,true,false⟩) p5
   have p7 : Certified 32 54 0x7f :=
-    @Certified.insert 32 54 0x3f 60 (by decide) (fromMarked ⟨60,28,3,19,1,1,true,true⟩ (by decide +kernel)) p6
+    @Certified.insert 32 54 0x3f 60 (by decide) (fromMarked ⟨60,28,3,19,1,1,true,true⟩) p6
   have p8 : Certified 32 54 0xff :=
-    @Certified.insert 32 54 0x7f 61 (by decide) (fromHom ⟨61,29,4,7,2,2,2,1,2⟩ (by decide +kernel)) p7
+    @Certified.insert 32 54 0x7f 61 (by decide) (fromHom ⟨61,29,4,7,2,2,2,1,2⟩) p7
   have p9 : Certified 32 54 0x1ff :=
-    @Certified.insert 32 54 0xff 62 (by decide) (fromHom ⟨62,30,3,8,0,1,2,2,2⟩ (by decide +kernel)) p8
+    @Certified.insert 32 54 0xff 62 (by decide) (fromHom ⟨62,30,3,8,0,1,2,2,2⟩) p8
   have p10 : Certified 32 54 0x3ff :=
-    @Certified.insert 32 54 0x1ff 63 (by decide) (fromMarked ⟨63,31,2,20,2,20,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 32 54 0x1ff 63 (by decide) (fromMarked ⟨63,31,2,20,2,20,false,false⟩) p9
   exact p10
 
 set_option maxRecDepth 16384 in
@@ -4839,27 +4828,27 @@ set_option maxHeartbeats 0 in
 theorem packed33 : Certified 33 55 0x7ff := by
   have p0 : Certified 33 55 0 := .nil
   have p1 : Certified 33 55 0x1 :=
-    @Certified.insert 33 55 0x0 55 (by decide) (fromMarked ⟨55,22,4,13,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 33 55 0x0 55 (by decide) (fromMarked ⟨55,22,4,13,1,1,true,true⟩) p0
   have p2 : Certified 33 55 0x3 :=
-    @Certified.insert 33 55 0x1 56 (by decide) (fromMarked ⟨56,23,3,13,3,13,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 33 55 0x1 56 (by decide) (fromMarked ⟨56,23,3,13,3,13,false,false⟩) p1
   have p3 : Certified 33 55 0x7 :=
-    @Certified.insert 33 55 0x3 57 (by decide) (fromMarked ⟨57,24,3,14,0,14,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 33 55 0x3 57 (by decide) (fromMarked ⟨57,24,3,14,0,14,false,false⟩) p2
   have p4 : Certified 33 55 0xf :=
-    @Certified.insert 33 55 0x7 58 (by decide) (fromMarked ⟨58,25,3,14,1,14,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 33 55 0x7 58 (by decide) (fromMarked ⟨58,25,3,14,1,14,true,false⟩) p3
   have p5 : Certified 33 55 0x1f :=
-    @Certified.insert 33 55 0xf 59 (by decide) (fromMarked ⟨59,26,4,14,1,1,true,true⟩ (by decide +kernel)) p4
+    @Certified.insert 33 55 0xf 59 (by decide) (fromMarked ⟨59,26,4,14,1,1,true,true⟩) p4
   have p6 : Certified 33 55 0x3f :=
-    @Certified.insert 33 55 0x1f 60 (by decide) (fromHom ⟨60,27,3,8,2,2,2,1,2⟩ (by decide +kernel)) p5
+    @Certified.insert 33 55 0x1f 60 (by decide) (fromHom ⟨60,27,3,8,2,2,2,1,2⟩) p5
   have p7 : Certified 33 55 0x7f :=
-    @Certified.insert 33 55 0x3f 61 (by decide) (fromHom ⟨61,28,4,7,2,2,2,1,2⟩ (by decide +kernel)) p6
+    @Certified.insert 33 55 0x3f 61 (by decide) (fromHom ⟨61,28,4,7,2,2,2,1,2⟩) p6
   have p8 : Certified 33 55 0xff :=
-    @Certified.insert 33 55 0x7f 62 (by decide) (fromHom ⟨62,29,5,6,2,0,2,2,2⟩ (by decide +kernel)) p7
+    @Certified.insert 33 55 0x7f 62 (by decide) (fromHom ⟨62,29,5,6,2,0,2,2,2⟩) p7
   have p9 : Certified 33 55 0x1ff :=
-    @Certified.insert 33 55 0xff 63 (by decide) (fromHom ⟨63,30,3,8,1,1,2,2,2⟩ (by decide +kernel)) p8
+    @Certified.insert 33 55 0xff 63 (by decide) (fromHom ⟨63,30,3,8,1,1,2,2,2⟩) p8
   have p10 : Certified 33 55 0x3ff :=
-    @Certified.insert 33 55 0x1ff 64 (by decide) (fromMarked ⟨64,31,3,15,3,15,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 33 55 0x1ff 64 (by decide) (fromMarked ⟨64,31,3,15,3,15,false,false⟩) p9
   have p11 : Certified 33 55 0x7ff :=
-    @Certified.insert 33 55 0x3ff 65 (by decide) (fromMarked ⟨65,32,3,16,0,16,false,false⟩ (by decide +kernel)) p10
+    @Certified.insert 33 55 0x3ff 65 (by decide) (fromMarked ⟨65,32,3,16,0,16,false,false⟩) p10
   exact p11
 
 set_option maxRecDepth 16384 in
@@ -4867,15 +4856,15 @@ set_option maxHeartbeats 0 in
 theorem packed34 : Certified 34 57 0x79 := by
   have p0 : Certified 34 57 0 := .nil
   have p1 : Certified 34 57 0x1 :=
-    @Certified.insert 34 57 0x0 57 (by decide) (fromMarked ⟨57,23,2,18,2,18,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 34 57 0x0 57 (by decide) (fromMarked ⟨57,23,2,18,2,18,false,false⟩) p0
   have p2 : Certified 34 57 0x9 :=
-    @Certified.insert 34 57 0x1 60 (by decide) (fromMarked ⟨60,26,3,19,1,1,true,true⟩ (by decide +kernel)) p1
+    @Certified.insert 34 57 0x1 60 (by decide) (fromMarked ⟨60,26,3,19,1,1,true,true⟩) p1
   have p3 : Certified 34 57 0x19 :=
-    @Certified.insert 34 57 0x9 61 (by decide) (fromMarked ⟨61,27,4,12,0,12,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 34 57 0x9 61 (by decide) (fromMarked ⟨61,27,4,12,0,12,false,false⟩) p2
   have p4 : Certified 34 57 0x39 :=
-    @Certified.insert 34 57 0x19 62 (by decide) (fromMarked ⟨62,28,4,12,1,12,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 34 57 0x19 62 (by decide) (fromMarked ⟨62,28,4,12,1,12,true,false⟩) p3
   have p5 : Certified 34 57 0x79 :=
-    @Certified.insert 34 57 0x39 63 (by decide) (fromMarked ⟨63,29,2,20,2,20,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 34 57 0x39 63 (by decide) (fromMarked ⟨63,29,2,20,2,20,false,false⟩) p4
   exact p5
 
 set_option maxRecDepth 16384 in
@@ -4883,21 +4872,21 @@ set_option maxHeartbeats 0 in
 theorem packed35 : Certified 35 59 0xff := by
   have p0 : Certified 35 59 0 := .nil
   have p1 : Certified 35 59 0x1 :=
-    @Certified.insert 35 59 0x0 59 (by decide) (fromHom ⟨59,24,4,7,1,1,2,2,2⟩ (by decide +kernel)) p0
+    @Certified.insert 35 59 0x0 59 (by decide) (fromHom ⟨59,24,4,7,1,1,2,2,2⟩) p0
   have p2 : Certified 35 59 0x3 :=
-    @Certified.insert 35 59 0x1 60 (by decide) (fromMarked ⟨60,25,2,19,2,19,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 35 59 0x1 60 (by decide) (fromMarked ⟨60,25,2,19,2,19,false,false⟩) p1
   have p3 : Certified 35 59 0x7 :=
-    @Certified.insert 35 59 0x3 61 (by decide) (fromMarked ⟨61,26,2,20,0,20,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 35 59 0x3 61 (by decide) (fromMarked ⟨61,26,2,20,0,20,false,false⟩) p2
   have p4 : Certified 35 59 0xf :=
-    @Certified.insert 35 59 0x7 62 (by decide) (fromMarked ⟨62,27,2,20,1,20,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 35 59 0x7 62 (by decide) (fromMarked ⟨62,27,2,20,1,20,true,false⟩) p3
   have p5 : Certified 35 59 0x1f :=
-    @Certified.insert 35 59 0xf 63 (by decide) (fromMarked ⟨63,28,3,20,1,1,true,true⟩ (by decide +kernel)) p4
+    @Certified.insert 35 59 0xf 63 (by decide) (fromMarked ⟨63,28,3,20,1,1,true,true⟩) p4
   have p6 : Certified 35 59 0x3f :=
-    @Certified.insert 35 59 0x1f 64 (by decide) (fromMarked ⟨64,29,3,15,3,15,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 35 59 0x1f 64 (by decide) (fromMarked ⟨64,29,3,15,3,15,false,false⟩) p5
   have p7 : Certified 35 59 0x7f :=
-    @Certified.insert 35 59 0x3f 65 (by decide) (fromMarked ⟨65,30,3,16,0,16,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 35 59 0x3f 65 (by decide) (fromMarked ⟨65,30,3,16,0,16,false,false⟩) p6
   have p8 : Certified 35 59 0xff :=
-    @Certified.insert 35 59 0x7f 66 (by decide) (fromMarked ⟨66,31,2,21,2,21,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 35 59 0x7f 66 (by decide) (fromMarked ⟨66,31,2,21,2,21,false,false⟩) p7
   exact p8
 
 set_option maxRecDepth 16384 in
@@ -4905,29 +4894,29 @@ set_option maxHeartbeats 0 in
 theorem packed36 : Certified 36 60 0xfff := by
   have p0 : Certified 36 60 0 := .nil
   have p1 : Certified 36 60 0x1 :=
-    @Certified.insert 36 60 0x0 60 (by decide) (fromHom ⟨60,24,2,11,0,2,2,1,1⟩ (by decide +kernel)) p0
+    @Certified.insert 36 60 0x0 60 (by decide) (fromHom ⟨60,24,2,11,0,2,2,1,1⟩) p0
   have p2 : Certified 36 60 0x3 :=
-    @Certified.insert 36 60 0x1 61 (by decide) (fromHom ⟨61,25,3,8,0,0,2,2,2⟩ (by decide +kernel)) p1
+    @Certified.insert 36 60 0x1 61 (by decide) (fromHom ⟨61,25,3,8,0,0,2,2,2⟩) p1
   have p3 : Certified 36 60 0x7 :=
-    @Certified.insert 36 60 0x3 62 (by decide) (fromHom ⟨62,26,3,8,0,1,2,2,2⟩ (by decide +kernel)) p2
+    @Certified.insert 36 60 0x3 62 (by decide) (fromHom ⟨62,26,3,8,0,1,2,2,2⟩) p2
   have p4 : Certified 36 60 0xf :=
-    @Certified.insert 36 60 0x7 63 (by decide) (fromHom ⟨63,27,3,8,1,1,2,2,2⟩ (by decide +kernel)) p3
+    @Certified.insert 36 60 0x7 63 (by decide) (fromHom ⟨63,27,3,8,1,1,2,2,2⟩) p3
   have p5 : Certified 36 60 0x1f :=
-    @Certified.insert 36 60 0xf 64 (by decide) (fromHom ⟨64,28,4,8,1,1,2,1,2⟩ (by decide +kernel)) p4
+    @Certified.insert 36 60 0xf 64 (by decide) (fromHom ⟨64,28,4,8,1,1,2,1,2⟩) p4
   have p6 : Certified 36 60 0x3f :=
-    @Certified.insert 36 60 0x1f 65 (by decide) (fromMarked ⟨65,29,4,12,4,12,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 36 60 0x1f 65 (by decide) (fromMarked ⟨65,29,4,12,4,12,false,false⟩) p5
   have p7 : Certified 36 60 0x7f :=
-    @Certified.insert 36 60 0x3f 66 (by decide) (fromMarked ⟨66,30,4,13,0,13,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 36 60 0x3f 66 (by decide) (fromMarked ⟨66,30,4,13,0,13,false,false⟩) p6
   have p8 : Certified 36 60 0xff :=
-    @Certified.insert 36 60 0x7f 67 (by decide) (fromMarked ⟨67,31,4,13,1,13,true,false⟩ (by decide +kernel)) p7
+    @Certified.insert 36 60 0x7f 67 (by decide) (fromMarked ⟨67,31,4,13,1,13,true,false⟩) p7
   have p9 : Certified 36 60 0x1ff :=
-    @Certified.insert 36 60 0xff 68 (by decide) (fromMarked ⟨68,32,5,13,1,1,true,true⟩ (by decide +kernel)) p8
+    @Certified.insert 36 60 0xff 68 (by decide) (fromMarked ⟨68,32,5,13,1,1,true,true⟩) p8
   have p10 : Certified 36 60 0x3ff :=
-    @Certified.insert 36 60 0x1ff 69 (by decide) (fromMarked ⟨69,33,6,9,5,9,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 36 60 0x1ff 69 (by decide) (fromMarked ⟨69,33,6,9,5,9,false,false⟩) p9
   have p11 : Certified 36 60 0x7ff :=
-    @Certified.insert 36 60 0x3ff 70 (by decide) (fromMarked ⟨70,34,4,13,4,13,false,false⟩ (by decide +kernel)) p10
+    @Certified.insert 36 60 0x3ff 70 (by decide) (fromMarked ⟨70,34,4,13,4,13,false,false⟩) p10
   have p12 : Certified 36 60 0xfff :=
-    @Certified.insert 36 60 0x7ff 71 (by decide) (fromMarked ⟨71,35,4,14,0,14,false,false⟩ (by decide +kernel)) p11
+    @Certified.insert 36 60 0x7ff 71 (by decide) (fromMarked ⟨71,35,4,14,0,14,false,false⟩) p11
   exact p12
 
 set_option maxRecDepth 16384 in
@@ -4935,15 +4924,15 @@ set_option maxHeartbeats 0 in
 theorem packed37 : Certified 37 62 0x1f := by
   have p0 : Certified 37 62 0 := .nil
   have p1 : Certified 37 62 0x1 :=
-    @Certified.insert 37 62 0x0 62 (by decide) (fromMarked ⟨62,25,2,20,1,20,true,false⟩ (by decide +kernel)) p0
+    @Certified.insert 37 62 0x0 62 (by decide) (fromMarked ⟨62,25,2,20,1,20,true,false⟩) p0
   have p2 : Certified 37 62 0x3 :=
-    @Certified.insert 37 62 0x1 63 (by decide) (fromMarked ⟨63,26,3,20,1,1,true,true⟩ (by decide +kernel)) p1
+    @Certified.insert 37 62 0x1 63 (by decide) (fromMarked ⟨63,26,3,20,1,1,true,true⟩) p1
   have p3 : Certified 37 62 0x7 :=
-    @Certified.insert 37 62 0x3 64 (by decide) (fromMarked ⟨64,27,6,9,0,9,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 37 62 0x3 64 (by decide) (fromMarked ⟨64,27,6,9,0,9,false,false⟩) p2
   have p4 : Certified 37 62 0xf :=
-    @Certified.insert 37 62 0x7 65 (by decide) (fromMarked ⟨65,28,6,9,1,9,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 37 62 0x7 65 (by decide) (fromMarked ⟨65,28,6,9,1,9,true,false⟩) p3
   have p5 : Certified 37 62 0x1f :=
-    @Certified.insert 37 62 0xf 66 (by decide) (fromMarked ⟨66,29,2,21,2,21,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 37 62 0xf 66 (by decide) (fromMarked ⟨66,29,2,21,2,21,false,false⟩) p4
   exact p5
 
 set_option maxRecDepth 16384 in
@@ -4951,23 +4940,23 @@ set_option maxHeartbeats 0 in
 theorem packed39 : Certified 39 65 0x1c3f := by
   have p0 : Certified 39 65 0 := .nil
   have p1 : Certified 39 65 0x1 :=
-    @Certified.insert 39 65 0x0 65 (by decide) (fromMarked ⟨65,26,3,16,0,16,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 39 65 0x0 65 (by decide) (fromMarked ⟨65,26,3,16,0,16,false,false⟩) p0
   have p2 : Certified 39 65 0x3 :=
-    @Certified.insert 39 65 0x1 66 (by decide) (fromMarked ⟨66,27,3,16,1,16,true,false⟩ (by decide +kernel)) p1
+    @Certified.insert 39 65 0x1 66 (by decide) (fromMarked ⟨66,27,3,16,1,16,true,false⟩) p1
   have p3 : Certified 39 65 0x7 :=
-    @Certified.insert 39 65 0x3 67 (by decide) (fromMarked ⟨67,28,4,16,1,1,true,true⟩ (by decide +kernel)) p2
+    @Certified.insert 39 65 0x3 67 (by decide) (fromMarked ⟨67,28,4,16,1,1,true,true⟩) p2
   have p4 : Certified 39 65 0xf :=
-    @Certified.insert 39 65 0x7 68 (by decide) (fromMarked ⟨68,29,3,16,3,16,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 39 65 0x7 68 (by decide) (fromMarked ⟨68,29,3,16,3,16,false,false⟩) p3
   have p5 : Certified 39 65 0x1f :=
-    @Certified.insert 39 65 0xf 69 (by decide) (fromMarked ⟨69,30,3,17,0,17,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 39 65 0xf 69 (by decide) (fromMarked ⟨69,30,3,17,0,17,false,false⟩) p4
   have p6 : Certified 39 65 0x3f :=
-    @Certified.insert 39 65 0x1f 70 (by decide) (fromMarked ⟨70,31,3,17,1,17,true,false⟩ (by decide +kernel)) p5
+    @Certified.insert 39 65 0x1f 70 (by decide) (fromMarked ⟨70,31,3,17,1,17,true,false⟩) p5
   have p7 : Certified 39 65 0x43f :=
-    @Certified.insert 39 65 0x3f 75 (by decide) (fromMarked ⟨75,36,8,9,1,1,false,true⟩ (by decide +kernel)) p6
+    @Certified.insert 39 65 0x3f 75 (by decide) (fromMarked ⟨75,36,8,9,1,1,false,true⟩) p6
   have p8 : Certified 39 65 0xc3f :=
-    @Certified.insert 39 65 0x43f 76 (by decide) (fromMarked ⟨76,37,3,18,3,18,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 39 65 0x43f 76 (by decide) (fromMarked ⟨76,37,3,18,3,18,false,false⟩) p7
   have p9 : Certified 39 65 0x1c3f :=
-    @Certified.insert 39 65 0xc3f 77 (by decide) (fromMarked ⟨77,38,3,19,0,19,false,false⟩ (by decide +kernel)) p8
+    @Certified.insert 39 65 0xc3f 77 (by decide) (fromMarked ⟨77,38,3,19,0,19,false,false⟩) p8
   exact p9
 
 set_option maxRecDepth 16384 in
@@ -4975,33 +4964,33 @@ set_option maxHeartbeats 0 in
 theorem packed42 : Certified 42 70 0x3fff := by
   have p0 : Certified 42 70 0 := .nil
   have p1 : Certified 42 70 0x1 :=
-    @Certified.insert 42 70 0x0 70 (by decide) (fromHom ⟨70,28,2,10,1,2,2,1,2⟩ (by decide +kernel)) p0
+    @Certified.insert 42 70 0x0 70 (by decide) (fromHom ⟨70,28,2,10,1,2,2,1,2⟩) p0
   have p2 : Certified 42 70 0x3 :=
-    @Certified.insert 42 70 0x1 71 (by decide) (fromHom ⟨71,29,3,9,2,2,2,1,2⟩ (by decide +kernel)) p1
+    @Certified.insert 42 70 0x1 71 (by decide) (fromHom ⟨71,29,3,9,2,2,2,1,2⟩) p1
   have p3 : Certified 42 70 0x7 :=
-    @Certified.insert 42 70 0x3 72 (by decide) (fromHom ⟨72,30,6,7,0,1,2,2,2⟩ (by decide +kernel)) p2
+    @Certified.insert 42 70 0x3 72 (by decide) (fromHom ⟨72,30,6,7,0,1,2,2,2⟩) p2
   have p4 : Certified 42 70 0xf :=
-    @Certified.insert 42 70 0x7 73 (by decide) (fromHom ⟨73,31,6,7,1,1,2,2,2⟩ (by decide +kernel)) p3
+    @Certified.insert 42 70 0x7 73 (by decide) (fromHom ⟨73,31,6,7,1,1,2,2,2⟩) p3
   have p5 : Certified 42 70 0x1f :=
-    @Certified.insert 42 70 0xf 74 (by decide) (fromHom ⟨74,32,3,11,2,2,2,2,1⟩ (by decide +kernel)) p4
+    @Certified.insert 42 70 0xf 74 (by decide) (fromHom ⟨74,32,3,11,2,2,2,2,1⟩) p4
   have p6 : Certified 42 70 0x3f :=
-    @Certified.insert 42 70 0x1f 75 (by decide) (fromHom ⟨75,33,3,12,2,2,2,1,1⟩ (by decide +kernel)) p5
+    @Certified.insert 42 70 0x1f 75 (by decide) (fromHom ⟨75,33,3,12,2,2,2,1,1⟩) p5
   have p7 : Certified 42 70 0x7f :=
-    @Certified.insert 42 70 0x3f 76 (by decide) (fromHom ⟨76,34,4,12,2,1,2,1,1⟩ (by decide +kernel)) p6
+    @Certified.insert 42 70 0x3f 76 (by decide) (fromHom ⟨76,34,4,12,2,1,2,1,1⟩) p6
   have p8 : Certified 42 70 0xff :=
-    @Certified.insert 42 70 0x7f 77 (by decide) (fromHom ⟨77,35,5,8,0,0,2,2,2⟩ (by decide +kernel)) p7
+    @Certified.insert 42 70 0x7f 77 (by decide) (fromHom ⟨77,35,5,8,0,0,2,2,2⟩) p7
   have p9 : Certified 42 70 0x1ff :=
-    @Certified.insert 42 70 0xff 78 (by decide) (fromHom ⟨78,36,5,8,0,1,2,2,2⟩ (by decide +kernel)) p8
+    @Certified.insert 42 70 0xff 78 (by decide) (fromHom ⟨78,36,5,8,0,1,2,2,2⟩) p8
   have p10 : Certified 42 70 0x3ff :=
-    @Certified.insert 42 70 0x1ff 79 (by decide) (fromMarked ⟨79,37,4,15,3,15,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 42 70 0x1ff 79 (by decide) (fromMarked ⟨79,37,4,15,3,15,false,false⟩) p9
   have p11 : Certified 42 70 0x7ff :=
-    @Certified.insert 42 70 0x3ff 80 (by decide) (fromMarked ⟨80,38,4,16,0,15,false,false⟩ (by decide +kernel)) p10
+    @Certified.insert 42 70 0x3ff 80 (by decide) (fromMarked ⟨80,38,4,16,0,15,false,false⟩) p10
   have p12 : Certified 42 70 0xfff :=
-    @Certified.insert 42 70 0x7ff 81 (by decide) (fromMarked ⟨81,39,4,16,0,16,false,false⟩ (by decide +kernel)) p11
+    @Certified.insert 42 70 0x7ff 81 (by decide) (fromMarked ⟨81,39,4,16,0,16,false,false⟩) p11
   have p13 : Certified 42 70 0x1fff :=
-    @Certified.insert 42 70 0xfff 82 (by decide) (fromMarked ⟨82,40,4,16,1,16,true,false⟩ (by decide +kernel)) p12
+    @Certified.insert 42 70 0xfff 82 (by decide) (fromMarked ⟨82,40,4,16,1,16,true,false⟩) p12
   have p14 : Certified 42 70 0x3fff :=
-    @Certified.insert 42 70 0x1fff 83 (by decide) (fromMarked ⟨83,41,5,16,1,1,true,true⟩ (by decide +kernel)) p13
+    @Certified.insert 42 70 0x1fff 83 (by decide) (fromMarked ⟨83,41,5,16,1,1,true,true⟩) p13
   exact p14
 
 set_option maxRecDepth 16384 in
@@ -5009,23 +4998,23 @@ set_option maxHeartbeats 0 in
 theorem packed43 : Certified 43 72 0x1ff := by
   have p0 : Certified 43 72 0 := .nil
   have p1 : Certified 43 72 0x1 :=
-    @Certified.insert 43 72 0x0 72 (by decide) (fromMarked ⟨72,29,2,23,2,23,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 43 72 0x0 72 (by decide) (fromMarked ⟨72,29,2,23,2,23,false,false⟩) p0
   have p2 : Certified 43 72 0x3 :=
-    @Certified.insert 43 72 0x1 73 (by decide) (fromMarked ⟨73,30,2,24,0,24,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 43 72 0x1 73 (by decide) (fromMarked ⟨73,30,2,24,0,24,false,false⟩) p1
   have p3 : Certified 43 72 0x7 :=
-    @Certified.insert 43 72 0x3 74 (by decide) (fromMarked ⟨74,31,2,24,1,24,true,false⟩ (by decide +kernel)) p2
+    @Certified.insert 43 72 0x3 74 (by decide) (fromMarked ⟨74,31,2,24,1,24,true,false⟩) p2
   have p4 : Certified 43 72 0xf :=
-    @Certified.insert 43 72 0x7 75 (by decide) (fromMarked ⟨75,32,3,24,1,1,true,true⟩ (by decide +kernel)) p3
+    @Certified.insert 43 72 0x7 75 (by decide) (fromMarked ⟨75,32,3,24,1,1,true,true⟩) p3
   have p5 : Certified 43 72 0x1f :=
-    @Certified.insert 43 72 0xf 76 (by decide) (fromMarked ⟨76,33,6,10,6,9,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 43 72 0xf 76 (by decide) (fromMarked ⟨76,33,6,10,6,9,false,false⟩) p4
   have p6 : Certified 43 72 0x3f :=
-    @Certified.insert 43 72 0x1f 77 (by decide) (fromMarked ⟨77,34,6,11,0,10,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 43 72 0x1f 77 (by decide) (fromMarked ⟨77,34,6,11,0,10,false,false⟩) p5
   have p7 : Certified 43 72 0x7f :=
-    @Certified.insert 43 72 0x3f 78 (by decide) (fromMarked ⟨78,35,2,25,2,25,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 43 72 0x3f 78 (by decide) (fromMarked ⟨78,35,2,25,2,25,false,false⟩) p6
   have p8 : Certified 43 72 0xff :=
-    @Certified.insert 43 72 0x7f 79 (by decide) (fromMarked ⟨79,36,2,26,0,26,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 43 72 0x7f 79 (by decide) (fromMarked ⟨79,36,2,26,0,26,false,false⟩) p7
   have p9 : Certified 43 72 0x1ff :=
-    @Certified.insert 43 72 0xff 80 (by decide) (fromMarked ⟨80,37,2,26,1,26,true,false⟩ (by decide +kernel)) p8
+    @Certified.insert 43 72 0xff 80 (by decide) (fromMarked ⟨80,37,2,26,1,26,true,false⟩) p8
   exact p9
 
 set_option maxRecDepth 16384 in
@@ -5033,9 +5022,9 @@ set_option maxHeartbeats 0 in
 theorem packed44 : Certified 44 74 0x3 := by
   have p0 : Certified 44 74 0 := .nil
   have p1 : Certified 44 74 0x1 :=
-    @Certified.insert 44 74 0x0 74 (by decide) (fromHom ⟨74,30,3,9,0,1,2,2,2⟩ (by decide +kernel)) p0
+    @Certified.insert 44 74 0x0 74 (by decide) (fromHom ⟨74,30,3,9,0,1,2,2,2⟩) p0
   have p2 : Certified 44 74 0x3 :=
-    @Certified.insert 44 74 0x1 75 (by decide) (fromMarked ⟨75,31,2,24,2,24,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 44 74 0x1 75 (by decide) (fromMarked ⟨75,31,2,24,2,24,false,false⟩) p1
   exact p2
 
 set_option maxRecDepth 16384 in
@@ -5043,35 +5032,35 @@ set_option maxHeartbeats 0 in
 theorem packed45 : Certified 45 75 0x7fff := by
   have p0 : Certified 45 75 0 := .nil
   have p1 : Certified 45 75 0x1 :=
-    @Certified.insert 45 75 0x0 75 (by decide) (fromHom ⟨75,30,3,9,1,1,2,2,2⟩ (by decide +kernel)) p0
+    @Certified.insert 45 75 0x0 75 (by decide) (fromHom ⟨75,30,3,9,1,1,2,2,2⟩) p0
   have p2 : Certified 45 75 0x3 :=
-    @Certified.insert 45 75 0x1 76 (by decide) (fromMarked ⟨76,31,3,18,3,18,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 45 75 0x1 76 (by decide) (fromMarked ⟨76,31,3,18,3,18,false,false⟩) p1
   have p3 : Certified 45 75 0x7 :=
-    @Certified.insert 45 75 0x3 77 (by decide) (fromMarked ⟨77,32,3,19,0,19,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 45 75 0x3 77 (by decide) (fromMarked ⟨77,32,3,19,0,19,false,false⟩) p2
   have p4 : Certified 45 75 0xf :=
-    @Certified.insert 45 75 0x7 78 (by decide) (fromMarked ⟨78,33,3,19,1,19,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 45 75 0x7 78 (by decide) (fromMarked ⟨78,33,3,19,1,19,true,false⟩) p3
   have p5 : Certified 45 75 0x1f :=
-    @Certified.insert 45 75 0xf 79 (by decide) (fromMarked ⟨79,34,4,19,1,1,true,true⟩ (by decide +kernel)) p4
+    @Certified.insert 45 75 0xf 79 (by decide) (fromMarked ⟨79,34,4,19,1,1,true,true⟩) p4
   have p6 : Certified 45 75 0x3f :=
-    @Certified.insert 45 75 0x1f 80 (by decide) (fromMarked ⟨80,35,3,19,3,19,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 45 75 0x1f 80 (by decide) (fromMarked ⟨80,35,3,19,3,19,false,false⟩) p5
   have p7 : Certified 45 75 0x7f :=
-    @Certified.insert 45 75 0x3f 81 (by decide) (fromMarked ⟨81,36,3,20,0,20,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 45 75 0x3f 81 (by decide) (fromMarked ⟨81,36,3,20,0,20,false,false⟩) p6
   have p8 : Certified 45 75 0xff :=
-    @Certified.insert 45 75 0x7f 82 (by decide) (fromMarked ⟨82,37,3,20,1,20,true,false⟩ (by decide +kernel)) p7
+    @Certified.insert 45 75 0x7f 82 (by decide) (fromMarked ⟨82,37,3,20,1,20,true,false⟩) p7
   have p9 : Certified 45 75 0x1ff :=
-    @Certified.insert 45 75 0xff 83 (by decide) (fromMarked ⟨83,38,4,20,1,1,true,true⟩ (by decide +kernel)) p8
+    @Certified.insert 45 75 0xff 83 (by decide) (fromMarked ⟨83,38,4,20,1,1,true,true⟩) p8
   have p10 : Certified 45 75 0x3ff :=
-    @Certified.insert 45 75 0x1ff 84 (by decide) (fromMarked ⟨84,39,6,12,0,11,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 45 75 0x1ff 84 (by decide) (fromMarked ⟨84,39,6,12,0,11,false,false⟩) p9
   have p11 : Certified 45 75 0x7ff :=
-    @Certified.insert 45 75 0x3ff 85 (by decide) (fromMarked ⟨85,40,6,12,0,12,false,false⟩ (by decide +kernel)) p10
+    @Certified.insert 45 75 0x3ff 85 (by decide) (fromMarked ⟨85,40,6,12,0,12,false,false⟩) p10
   have p12 : Certified 45 75 0xfff :=
-    @Certified.insert 45 75 0x7ff 86 (by decide) (fromMarked ⟨86,41,6,12,1,12,true,false⟩ (by decide +kernel)) p11
+    @Certified.insert 45 75 0x7ff 86 (by decide) (fromMarked ⟨86,41,6,12,1,12,true,false⟩) p11
   have p13 : Certified 45 75 0x1fff :=
-    @Certified.insert 45 75 0xfff 87 (by decide) (fromMarked ⟨87,42,7,12,1,1,true,true⟩ (by decide +kernel)) p12
+    @Certified.insert 45 75 0xfff 87 (by decide) (fromMarked ⟨87,42,7,12,1,1,true,true⟩) p12
   have p14 : Certified 45 75 0x3fff :=
-    @Certified.insert 45 75 0x1fff 88 (by decide) (fromMarked ⟨88,43,3,21,3,21,false,false⟩ (by decide +kernel)) p13
+    @Certified.insert 45 75 0x1fff 88 (by decide) (fromMarked ⟨88,43,3,21,3,21,false,false⟩) p13
   have p15 : Certified 45 75 0x7fff :=
-    @Certified.insert 45 75 0x3fff 89 (by decide) (fromMarked ⟨89,44,3,22,0,22,false,false⟩ (by decide +kernel)) p14
+    @Certified.insert 45 75 0x3fff 89 (by decide) (fromMarked ⟨89,44,3,22,0,22,false,false⟩) p14
   exact p15
 
 set_option maxRecDepth 16384 in
@@ -5079,17 +5068,17 @@ set_option maxHeartbeats 0 in
 theorem packed47 : Certified 47 79 0x3f := by
   have p0 : Certified 47 79 0 := .nil
   have p1 : Certified 47 79 0x1 :=
-    @Certified.insert 47 79 0x0 79 (by decide) (fromMarked ⟨79,32,2,26,0,26,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 47 79 0x0 79 (by decide) (fromMarked ⟨79,32,2,26,0,26,false,false⟩) p0
   have p2 : Certified 47 79 0x3 :=
-    @Certified.insert 47 79 0x1 80 (by decide) (fromMarked ⟨80,33,2,26,1,26,true,false⟩ (by decide +kernel)) p1
+    @Certified.insert 47 79 0x1 80 (by decide) (fromMarked ⟨80,33,2,26,1,26,true,false⟩) p1
   have p3 : Certified 47 79 0x7 :=
-    @Certified.insert 47 79 0x3 81 (by decide) (fromMarked ⟨81,34,3,26,1,1,true,true⟩ (by decide +kernel)) p2
+    @Certified.insert 47 79 0x3 81 (by decide) (fromMarked ⟨81,34,3,26,1,1,true,true⟩) p2
   have p4 : Certified 47 79 0xf :=
-    @Certified.insert 47 79 0x7 82 (by decide) (fromMarked ⟨82,35,7,10,1,10,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 47 79 0x7 82 (by decide) (fromMarked ⟨82,35,7,10,1,10,false,false⟩) p3
   have p5 : Certified 47 79 0x1f :=
-    @Certified.insert 47 79 0xf 83 (by decide) (fromMarked ⟨83,36,8,10,1,1,false,true⟩ (by decide +kernel)) p4
+    @Certified.insert 47 79 0xf 83 (by decide) (fromMarked ⟨83,36,8,10,1,1,false,true⟩) p4
   have p6 : Certified 47 79 0x3f :=
-    @Certified.insert 47 79 0x1f 84 (by decide) (fromMarked ⟨84,37,2,27,2,27,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 47 79 0x1f 84 (by decide) (fromMarked ⟨84,37,2,27,2,27,false,false⟩) p5
   exact p6
 
 set_option maxRecDepth 16384 in
@@ -5097,25 +5086,25 @@ set_option maxHeartbeats 0 in
 theorem packed48 : Certified 48 80 0xf03f := by
   have p0 : Certified 48 80 0 := .nil
   have p1 : Certified 48 80 0x1 :=
-    @Certified.insert 48 80 0x0 80 (by decide) (fromMarked ⟨80,32,7,11,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 48 80 0x0 80 (by decide) (fromMarked ⟨80,32,7,11,1,1,true,true⟩) p0
   have p2 : Certified 48 80 0x3 :=
-    @Certified.insert 48 80 0x1 81 (by decide) (fromMarked ⟨81,33,8,8,8,8,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 48 80 0x1 81 (by decide) (fromMarked ⟨81,33,8,8,8,8,false,false⟩) p1
   have p3 : Certified 48 80 0x7 :=
-    @Certified.insert 48 80 0x3 82 (by decide) (fromMarked ⟨82,34,8,9,0,9,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 48 80 0x3 82 (by decide) (fromMarked ⟨82,34,8,9,0,9,false,false⟩) p2
   have p4 : Certified 48 80 0xf :=
-    @Certified.insert 48 80 0x7 83 (by decide) (fromMarked ⟨83,35,8,9,1,9,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 48 80 0x7 83 (by decide) (fromMarked ⟨83,35,8,9,1,9,false,false⟩) p3
   have p5 : Certified 48 80 0x1f :=
-    @Certified.insert 48 80 0xf 84 (by decide) (fromMarked ⟨84,36,9,9,1,1,false,true⟩ (by decide +kernel)) p4
+    @Certified.insert 48 80 0xf 84 (by decide) (fromMarked ⟨84,36,9,9,1,1,false,true⟩) p4
   have p6 : Certified 48 80 0x3f :=
-    @Certified.insert 48 80 0x1f 85 (by decide) (fromMarked ⟨85,37,4,16,4,16,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 48 80 0x1f 85 (by decide) (fromMarked ⟨85,37,4,16,4,16,false,false⟩) p5
   have p7 : Certified 48 80 0x103f :=
-    @Certified.insert 48 80 0x3f 92 (by decide) (fromMarked ⟨92,44,6,13,0,13,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 48 80 0x3f 92 (by decide) (fromMarked ⟨92,44,6,13,0,13,false,false⟩) p6
   have p8 : Certified 48 80 0x303f :=
-    @Certified.insert 48 80 0x103f 93 (by decide) (fromMarked ⟨93,45,6,13,1,13,true,false⟩ (by decide +kernel)) p7
+    @Certified.insert 48 80 0x103f 93 (by decide) (fromMarked ⟨93,45,6,13,1,13,true,false⟩) p7
   have p9 : Certified 48 80 0x703f :=
-    @Certified.insert 48 80 0x303f 94 (by decide) (fromMarked ⟨94,46,4,18,3,18,false,false⟩ (by decide +kernel)) p8
+    @Certified.insert 48 80 0x303f 94 (by decide) (fromMarked ⟨94,46,4,18,3,18,false,false⟩) p8
   have p10 : Certified 48 80 0xf03f :=
-    @Certified.insert 48 80 0x703f 95 (by decide) (fromMarked ⟨95,47,4,19,0,18,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 48 80 0x703f 95 (by decide) (fromMarked ⟨95,47,4,19,0,18,false,false⟩) p9
   exact p10
 
 set_option maxRecDepth 16384 in
@@ -5123,39 +5112,39 @@ set_option maxHeartbeats 0 in
 theorem packed51 : Certified 51 85 0x1ffff := by
   have p0 : Certified 51 85 0 := .nil
   have p1 : Certified 51 85 0x1 :=
-    @Certified.insert 51 85 0x0 85 (by decide) (fromHom ⟨85,34,3,12,2,2,2,2,0⟩ (by decide +kernel)) p0
+    @Certified.insert 51 85 0x0 85 (by decide) (fromHom ⟨85,34,3,12,2,2,2,2,0⟩) p0
   have p2 : Certified 51 85 0x3 :=
-    @Certified.insert 51 85 0x1 86 (by decide) (fromHom ⟨86,35,3,10,0,0,2,2,2⟩ (by decide +kernel)) p1
+    @Certified.insert 51 85 0x1 86 (by decide) (fromHom ⟨86,35,3,10,0,0,2,2,2⟩) p1
   have p3 : Certified 51 85 0x7 :=
-    @Certified.insert 51 85 0x3 87 (by decide) (fromHom ⟨87,36,3,10,0,1,2,2,2⟩ (by decide +kernel)) p2
+    @Certified.insert 51 85 0x3 87 (by decide) (fromHom ⟨87,36,3,10,0,1,2,2,2⟩) p2
   have p4 : Certified 51 85 0xf :=
-    @Certified.insert 51 85 0x7 88 (by decide) (fromMarked ⟨88,37,3,21,3,21,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 51 85 0x7 88 (by decide) (fromMarked ⟨88,37,3,21,3,21,false,false⟩) p3
   have p5 : Certified 51 85 0x1f :=
-    @Certified.insert 51 85 0xf 89 (by decide) (fromMarked ⟨89,38,3,22,0,22,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 51 85 0xf 89 (by decide) (fromMarked ⟨89,38,3,22,0,22,false,false⟩) p4
   have p6 : Certified 51 85 0x3f :=
-    @Certified.insert 51 85 0x1f 90 (by decide) (fromMarked ⟨90,39,3,22,1,22,true,false⟩ (by decide +kernel)) p5
+    @Certified.insert 51 85 0x1f 90 (by decide) (fromMarked ⟨90,39,3,22,1,22,true,false⟩) p5
   have p7 : Certified 51 85 0x7f :=
-    @Certified.insert 51 85 0x3f 91 (by decide) (fromMarked ⟨91,40,4,22,1,1,true,true⟩ (by decide +kernel)) p6
+    @Certified.insert 51 85 0x3f 91 (by decide) (fromMarked ⟨91,40,4,22,1,1,true,true⟩) p6
   have p8 : Certified 51 85 0xff :=
-    @Certified.insert 51 85 0x7f 92 (by decide) (fromMarked ⟨92,41,3,22,3,22,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 51 85 0x7f 92 (by decide) (fromMarked ⟨92,41,3,22,3,22,false,false⟩) p7
   have p9 : Certified 51 85 0x1ff :=
-    @Certified.insert 51 85 0xff 93 (by decide) (fromMarked ⟨93,42,3,23,0,23,false,false⟩ (by decide +kernel)) p8
+    @Certified.insert 51 85 0xff 93 (by decide) (fromMarked ⟨93,42,3,23,0,23,false,false⟩) p8
   have p10 : Certified 51 85 0x3ff :=
-    @Certified.insert 51 85 0x1ff 94 (by decide) (fromMarked ⟨94,43,3,23,1,23,true,false⟩ (by decide +kernel)) p9
+    @Certified.insert 51 85 0x1ff 94 (by decide) (fromMarked ⟨94,43,3,23,1,23,true,false⟩) p9
   have p11 : Certified 51 85 0x7ff :=
-    @Certified.insert 51 85 0x3ff 95 (by decide) (fromMarked ⟨95,44,4,23,1,1,true,true⟩ (by decide +kernel)) p10
+    @Certified.insert 51 85 0x3ff 95 (by decide) (fromMarked ⟨95,44,4,23,1,1,true,true⟩) p10
   have p12 : Certified 51 85 0xfff :=
-    @Certified.insert 51 85 0x7ff 96 (by decide) (fromHom ⟨96,45,3,11,2,2,2,1,2⟩ (by decide +kernel)) p11
+    @Certified.insert 51 85 0x7ff 96 (by decide) (fromHom ⟨96,45,3,11,2,2,2,1,2⟩) p11
   have p13 : Certified 51 85 0x1fff :=
-    @Certified.insert 51 85 0xfff 97 (by decide) (fromMarked ⟨97,46,6,13,5,13,false,false⟩ (by decide +kernel)) p12
+    @Certified.insert 51 85 0xfff 97 (by decide) (fromMarked ⟨97,46,6,13,5,13,false,false⟩) p12
   have p14 : Certified 51 85 0x3fff :=
-    @Certified.insert 51 85 0x1fff 98 (by decide) (fromMarked ⟨98,47,6,14,0,13,false,false⟩ (by decide +kernel)) p13
+    @Certified.insert 51 85 0x1fff 98 (by decide) (fromMarked ⟨98,47,6,14,0,13,false,false⟩) p13
   have p15 : Certified 51 85 0x7fff :=
-    @Certified.insert 51 85 0x3fff 99 (by decide) (fromMarked ⟨99,48,6,14,0,14,false,false⟩ (by decide +kernel)) p14
+    @Certified.insert 51 85 0x3fff 99 (by decide) (fromMarked ⟨99,48,6,14,0,14,false,false⟩) p14
   have p16 : Certified 51 85 0xffff :=
-    @Certified.insert 51 85 0x7fff 100 (by decide) (fromMarked ⟨100,49,3,24,3,24,false,false⟩ (by decide +kernel)) p15
+    @Certified.insert 51 85 0x7fff 100 (by decide) (fromMarked ⟨100,49,3,24,3,24,false,false⟩) p15
   have p17 : Certified 51 85 0x1ffff :=
-    @Certified.insert 51 85 0xffff 101 (by decide) (fromMarked ⟨101,50,3,25,0,25,false,false⟩ (by decide +kernel)) p16
+    @Certified.insert 51 85 0xffff 101 (by decide) (fromMarked ⟨101,50,3,25,0,25,false,false⟩) p16
   exact p17
 
 set_option maxRecDepth 16384 in
@@ -5163,41 +5152,41 @@ set_option maxHeartbeats 0 in
 theorem packed54 : Certified 54 90 0x3ffff := by
   have p0 : Certified 54 90 0 := .nil
   have p1 : Certified 54 90 0x1 :=
-    @Certified.insert 54 90 0x0 90 (by decide) (fromMarked ⟨90,36,7,11,1,11,true,false⟩ (by decide +kernel)) p0
+    @Certified.insert 54 90 0x0 90 (by decide) (fromMarked ⟨90,36,7,11,1,11,true,false⟩) p0
   have p2 : Certified 54 90 0x3 :=
-    @Certified.insert 54 90 0x1 91 (by decide) (fromMarked ⟨91,37,6,12,6,12,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 54 90 0x1 91 (by decide) (fromMarked ⟨91,37,6,12,6,12,false,false⟩) p1
   have p3 : Certified 54 90 0x7 :=
-    @Certified.insert 54 90 0x3 92 (by decide) (fromMarked ⟨92,38,6,13,0,13,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 54 90 0x3 92 (by decide) (fromMarked ⟨92,38,6,13,0,13,false,false⟩) p2
   have p4 : Certified 54 90 0xf :=
-    @Certified.insert 54 90 0x7 93 (by decide) (fromMarked ⟨93,39,6,13,1,13,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 54 90 0x7 93 (by decide) (fromMarked ⟨93,39,6,13,1,13,false,false⟩) p3
   have p5 : Certified 54 90 0x1f :=
-    @Certified.insert 54 90 0xf 94 (by decide) (fromMarked ⟨94,40,7,13,0,2,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 54 90 0xf 94 (by decide) (fromMarked ⟨94,40,7,13,0,2,false,false⟩) p4
   have p6 : Certified 54 90 0x3f :=
-    @Certified.insert 54 90 0x1f 95 (by decide) (fromMarked ⟨95,41,4,18,4,18,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 54 90 0x1f 95 (by decide) (fromMarked ⟨95,41,4,18,4,18,false,false⟩) p5
   have p7 : Certified 54 90 0x7f :=
-    @Certified.insert 54 90 0x3f 96 (by decide) (fromMarked ⟨96,42,4,19,0,19,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 54 90 0x3f 96 (by decide) (fromMarked ⟨96,42,4,19,0,19,false,false⟩) p6
   have p8 : Certified 54 90 0xff :=
-    @Certified.insert 54 90 0x7f 97 (by decide) (fromMarked ⟨97,43,4,19,1,19,true,false⟩ (by decide +kernel)) p7
+    @Certified.insert 54 90 0x7f 97 (by decide) (fromMarked ⟨97,43,4,19,1,19,true,false⟩) p7
   have p9 : Certified 54 90 0x1ff :=
-    @Certified.insert 54 90 0xff 98 (by decide) (fromMarked ⟨98,44,5,19,1,1,true,true⟩ (by decide +kernel)) p8
+    @Certified.insert 54 90 0xff 98 (by decide) (fromMarked ⟨98,44,5,19,1,1,true,true⟩) p8
   have p10 : Certified 54 90 0x3ff :=
-    @Certified.insert 54 90 0x1ff 99 (by decide) (fromHom ⟨99,45,6,8,2,2,2,1,2⟩ (by decide +kernel)) p9
+    @Certified.insert 54 90 0x1ff 99 (by decide) (fromHom ⟨99,45,6,8,2,2,2,1,2⟩) p9
   have p11 : Certified 54 90 0x7ff :=
-    @Certified.insert 54 90 0x3ff 100 (by decide) (fromMarked ⟨100,46,4,19,4,19,false,false⟩ (by decide +kernel)) p10
+    @Certified.insert 54 90 0x3ff 100 (by decide) (fromMarked ⟨100,46,4,19,4,19,false,false⟩) p10
   have p12 : Certified 54 90 0xfff :=
-    @Certified.insert 54 90 0x7ff 101 (by decide) (fromMarked ⟨101,47,4,20,0,20,false,false⟩ (by decide +kernel)) p11
+    @Certified.insert 54 90 0x7ff 101 (by decide) (fromMarked ⟨101,47,4,20,0,20,false,false⟩) p11
   have p13 : Certified 54 90 0x1fff :=
-    @Certified.insert 54 90 0xfff 102 (by decide) (fromMarked ⟨102,48,4,20,1,20,false,false⟩ (by decide +kernel)) p12
+    @Certified.insert 54 90 0xfff 102 (by decide) (fromMarked ⟨102,48,4,20,1,20,false,false⟩) p12
   have p14 : Certified 54 90 0x3fff :=
-    @Certified.insert 54 90 0x1fff 103 (by decide) (fromMarked ⟨103,49,5,20,1,1,false,true⟩ (by decide +kernel)) p13
+    @Certified.insert 54 90 0x1fff 103 (by decide) (fromMarked ⟨103,49,5,20,1,1,false,true⟩) p13
   have p15 : Certified 54 90 0x7fff :=
-    @Certified.insert 54 90 0x3fff 104 (by decide) (fromHom ⟨104,50,2,12,0,1,2,2,2⟩ (by decide +kernel)) p14
+    @Certified.insert 54 90 0x3fff 104 (by decide) (fromHom ⟨104,50,2,12,0,1,2,2,2⟩) p14
   have p16 : Certified 54 90 0xffff :=
-    @Certified.insert 54 90 0x7fff 105 (by decide) (fromMarked ⟨105,51,6,14,6,14,false,false⟩ (by decide +kernel)) p15
+    @Certified.insert 54 90 0x7fff 105 (by decide) (fromMarked ⟨105,51,6,14,6,14,false,false⟩) p15
   have p17 : Certified 54 90 0x1ffff :=
-    @Certified.insert 54 90 0xffff 106 (by decide) (fromMarked ⟨106,52,6,15,0,15,false,false⟩ (by decide +kernel)) p16
+    @Certified.insert 54 90 0xffff 106 (by decide) (fromMarked ⟨106,52,6,15,0,15,false,false⟩) p16
   have p18 : Certified 54 90 0x3ffff :=
-    @Certified.insert 54 90 0x1ffff 107 (by decide) (fromMarked ⟨107,53,6,15,1,15,true,false⟩ (by decide +kernel)) p17
+    @Certified.insert 54 90 0x1ffff 107 (by decide) (fromMarked ⟨107,53,6,15,1,15,true,false⟩) p17
   exact p18
 
 set_option maxRecDepth 16384 in
@@ -5205,27 +5194,27 @@ set_option maxHeartbeats 0 in
 theorem packed55 : Certified 55 92 0x7ff := by
   have p0 : Certified 55 92 0 := .nil
   have p1 : Certified 55 92 0x1 :=
-    @Certified.insert 55 92 0x0 92 (by decide) (fromMarked ⟨92,37,2,30,1,30,true,false⟩ (by decide +kernel)) p0
+    @Certified.insert 55 92 0x0 92 (by decide) (fromMarked ⟨92,37,2,30,1,30,true,false⟩) p0
   have p2 : Certified 55 92 0x3 :=
-    @Certified.insert 55 92 0x1 93 (by decide) (fromMarked ⟨93,38,3,30,1,1,true,true⟩ (by decide +kernel)) p1
+    @Certified.insert 55 92 0x1 93 (by decide) (fromMarked ⟨93,38,3,30,1,1,true,true⟩) p1
   have p3 : Certified 55 92 0x7 :=
-    @Certified.insert 55 92 0x3 94 (by decide) (fromMarked ⟨94,39,3,23,1,23,true,false⟩ (by decide +kernel)) p2
+    @Certified.insert 55 92 0x3 94 (by decide) (fromMarked ⟨94,39,3,23,1,23,true,false⟩) p2
   have p4 : Certified 55 92 0xf :=
-    @Certified.insert 55 92 0x7 95 (by decide) (fromMarked ⟨95,40,4,23,1,1,true,true⟩ (by decide +kernel)) p3
+    @Certified.insert 55 92 0x7 95 (by decide) (fromMarked ⟨95,40,4,23,1,1,true,true⟩) p3
   have p5 : Certified 55 92 0x1f :=
-    @Certified.insert 55 92 0xf 96 (by decide) (fromMarked ⟨96,41,2,31,2,31,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 55 92 0xf 96 (by decide) (fromMarked ⟨96,41,2,31,2,31,false,false⟩) p4
   have p6 : Certified 55 92 0x3f :=
-    @Certified.insert 55 92 0x1f 97 (by decide) (fromMarked ⟨97,42,2,32,0,32,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 55 92 0x1f 97 (by decide) (fromMarked ⟨97,42,2,32,0,32,false,false⟩) p5
   have p7 : Certified 55 92 0x7f :=
-    @Certified.insert 55 92 0x3f 98 (by decide) (fromMarked ⟨98,43,2,32,1,32,true,false⟩ (by decide +kernel)) p6
+    @Certified.insert 55 92 0x3f 98 (by decide) (fromMarked ⟨98,43,2,32,1,32,true,false⟩) p6
   have p8 : Certified 55 92 0xff :=
-    @Certified.insert 55 92 0x7f 99 (by decide) (fromMarked ⟨99,44,3,32,1,1,true,true⟩ (by decide +kernel)) p7
+    @Certified.insert 55 92 0x7f 99 (by decide) (fromMarked ⟨99,44,3,32,1,1,true,true⟩) p7
   have p9 : Certified 55 92 0x1ff :=
-    @Certified.insert 55 92 0xff 100 (by decide) (fromMarked ⟨100,45,6,14,1,14,true,false⟩ (by decide +kernel)) p8
+    @Certified.insert 55 92 0xff 100 (by decide) (fromMarked ⟨100,45,6,14,1,14,true,false⟩) p8
   have p10 : Certified 55 92 0x3ff :=
-    @Certified.insert 55 92 0x1ff 101 (by decide) (fromMarked ⟨101,46,5,16,4,16,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 55 92 0x1ff 101 (by decide) (fromMarked ⟨101,46,5,16,4,16,false,false⟩) p9
   have p11 : Certified 55 92 0x7ff :=
-    @Certified.insert 55 92 0x3ff 102 (by decide) (fromMarked ⟨102,47,2,33,2,33,false,false⟩ (by decide +kernel)) p10
+    @Certified.insert 55 92 0x3ff 102 (by decide) (fromMarked ⟨102,47,2,33,2,33,false,false⟩) p10
   exact p11
 
 set_option maxRecDepth 16384 in
@@ -5233,13 +5222,13 @@ set_option maxHeartbeats 0 in
 theorem packed56 : Certified 56 96 0xf := by
   have p0 : Certified 56 96 0 := .nil
   have p1 : Certified 56 96 0x1 :=
-    @Certified.insert 56 96 0x0 96 (by decide) (fromMarked ⟨96,40,3,31,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 56 96 0x0 96 (by decide) (fromMarked ⟨96,40,3,31,1,1,true,true⟩) p0
   have p2 : Certified 56 96 0x3 :=
-    @Certified.insert 56 96 0x1 97 (by decide) (fromHom ⟨97,41,2,14,1,2,2,1,1⟩ (by decide +kernel)) p1
+    @Certified.insert 56 96 0x1 97 (by decide) (fromHom ⟨97,41,2,14,1,2,2,1,1⟩) p1
   have p3 : Certified 56 96 0x7 :=
-    @Certified.insert 56 96 0x3 98 (by decide) (fromHom ⟨98,42,3,13,2,2,2,2,0⟩ (by decide +kernel)) p2
+    @Certified.insert 56 96 0x3 98 (by decide) (fromHom ⟨98,42,3,13,2,2,2,2,0⟩) p2
   have p4 : Certified 56 96 0xf :=
-    @Certified.insert 56 96 0x7 99 (by decide) (fromMarked ⟨99,43,2,32,2,32,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 56 96 0x7 99 (by decide) (fromMarked ⟨99,43,2,32,2,32,false,false⟩) p3
   exact p4
 
 set_option maxRecDepth 16384 in
@@ -5247,37 +5236,37 @@ set_option maxHeartbeats 0 in
 theorem packed57 : Certified 57 95 0xffff := by
   have p0 : Certified 57 95 0 := .nil
   have p1 : Certified 57 95 0x1 :=
-    @Certified.insert 57 95 0x0 95 (by decide) (fromMarked ⟨95,38,4,23,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 57 95 0x0 95 (by decide) (fromMarked ⟨95,38,4,23,1,1,true,true⟩) p0
   have p2 : Certified 57 95 0x3 :=
-    @Certified.insert 57 95 0x1 96 (by decide) (fromMarked ⟨96,39,7,12,0,11,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 57 95 0x1 96 (by decide) (fromMarked ⟨96,39,7,12,0,11,false,false⟩) p1
   have p3 : Certified 57 95 0x7 :=
-    @Certified.insert 57 95 0x3 97 (by decide) (fromMarked ⟨97,40,7,12,0,12,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 57 95 0x3 97 (by decide) (fromMarked ⟨97,40,7,12,0,12,false,false⟩) p2
   have p4 : Certified 57 95 0xf :=
-    @Certified.insert 57 95 0x7 98 (by decide) (fromMarked ⟨98,41,6,13,6,13,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 57 95 0x7 98 (by decide) (fromMarked ⟨98,41,6,13,6,13,false,false⟩) p3
   have p5 : Certified 57 95 0x1f :=
-    @Certified.insert 57 95 0xf 99 (by decide) (fromMarked ⟨99,42,6,14,0,14,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 57 95 0xf 99 (by decide) (fromMarked ⟨99,42,6,14,0,14,false,false⟩) p4
   have p6 : Certified 57 95 0x3f :=
-    @Certified.insert 57 95 0x1f 100 (by decide) (fromMarked ⟨100,43,3,24,3,24,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 57 95 0x1f 100 (by decide) (fromMarked ⟨100,43,3,24,3,24,false,false⟩) p5
   have p7 : Certified 57 95 0x7f :=
-    @Certified.insert 57 95 0x3f 101 (by decide) (fromMarked ⟨101,44,3,25,0,25,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 57 95 0x3f 101 (by decide) (fromMarked ⟨101,44,3,25,0,25,false,false⟩) p6
   have p8 : Certified 57 95 0xff :=
-    @Certified.insert 57 95 0x7f 102 (by decide) (fromMarked ⟨102,45,3,25,1,25,true,false⟩ (by decide +kernel)) p7
+    @Certified.insert 57 95 0x7f 102 (by decide) (fromMarked ⟨102,45,3,25,1,25,true,false⟩) p7
   have p9 : Certified 57 95 0x1ff :=
-    @Certified.insert 57 95 0xff 103 (by decide) (fromMarked ⟨103,46,4,25,1,1,true,true⟩ (by decide +kernel)) p8
+    @Certified.insert 57 95 0xff 103 (by decide) (fromMarked ⟨103,46,4,25,1,1,true,true⟩) p8
   have p10 : Certified 57 95 0x3ff :=
-    @Certified.insert 57 95 0x1ff 104 (by decide) (fromMarked ⟨104,47,3,25,3,25,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 57 95 0x1ff 104 (by decide) (fromMarked ⟨104,47,3,25,3,25,false,false⟩) p9
   have p11 : Certified 57 95 0x7ff :=
-    @Certified.insert 57 95 0x3ff 105 (by decide) (fromMarked ⟨105,48,3,26,0,26,false,false⟩ (by decide +kernel)) p10
+    @Certified.insert 57 95 0x3ff 105 (by decide) (fromMarked ⟨105,48,3,26,0,26,false,false⟩) p10
   have p12 : Certified 57 95 0xfff :=
-    @Certified.insert 57 95 0x7ff 106 (by decide) (fromMarked ⟨106,49,3,26,1,26,true,false⟩ (by decide +kernel)) p11
+    @Certified.insert 57 95 0x7ff 106 (by decide) (fromMarked ⟨106,49,3,26,1,26,true,false⟩) p11
   have p13 : Certified 57 95 0x1fff :=
-    @Certified.insert 57 95 0xfff 107 (by decide) (fromMarked ⟨107,50,4,26,1,1,true,true⟩ (by decide +kernel)) p12
+    @Certified.insert 57 95 0xfff 107 (by decide) (fromMarked ⟨107,50,4,26,1,1,true,true⟩) p12
   have p14 : Certified 57 95 0x3fff :=
-    @Certified.insert 57 95 0x1fff 108 (by decide) (fromMarked ⟨108,51,8,11,8,11,false,false⟩ (by decide +kernel)) p13
+    @Certified.insert 57 95 0x1fff 108 (by decide) (fromMarked ⟨108,51,8,11,8,11,false,false⟩) p13
   have p15 : Certified 57 95 0x7fff :=
-    @Certified.insert 57 95 0x3fff 109 (by decide) (fromMarked ⟨109,52,8,12,0,12,false,false⟩ (by decide +kernel)) p14
+    @Certified.insert 57 95 0x3fff 109 (by decide) (fromMarked ⟨109,52,8,12,0,12,false,false⟩) p14
   have p16 : Certified 57 95 0xffff :=
-    @Certified.insert 57 95 0x7fff 110 (by decide) (fromMarked ⟨110,53,4,21,4,21,false,false⟩ (by decide +kernel)) p15
+    @Certified.insert 57 95 0x7fff 110 (by decide) (fromMarked ⟨110,53,4,21,4,21,false,false⟩) p15
   exact p16
 
 set_option maxRecDepth 16384 in
@@ -5285,11 +5274,11 @@ set_option maxHeartbeats 0 in
 theorem packed58 : Certified 58 97 0x7 := by
   have p0 : Certified 58 97 0 := .nil
   have p1 : Certified 58 97 0x1 :=
-    @Certified.insert 58 97 0x0 97 (by decide) (fromMarked ⟨97,39,4,19,1,19,true,false⟩ (by decide +kernel)) p0
+    @Certified.insert 58 97 0x0 97 (by decide) (fromMarked ⟨97,39,4,19,1,19,true,false⟩) p0
   have p2 : Certified 58 97 0x3 :=
-    @Certified.insert 58 97 0x1 98 (by decide) (fromMarked ⟨98,40,5,19,1,1,true,false⟩ (by decide +kernel)) p1
+    @Certified.insert 58 97 0x1 98 (by decide) (fromMarked ⟨98,40,5,19,1,1,true,false⟩) p1
   have p3 : Certified 58 97 0x7 :=
-    @Certified.insert 58 97 0x3 99 (by decide) (fromMarked ⟨99,41,2,32,2,32,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 58 97 0x3 99 (by decide) (fromMarked ⟨99,41,2,32,2,32,false,false⟩) p2
   exact p3
 
 set_option maxRecDepth 16384 in
@@ -5297,13 +5286,13 @@ set_option maxHeartbeats 0 in
 theorem packed59 : Certified 59 99 0xf := by
   have p0 : Certified 59 99 0 := .nil
   have p1 : Certified 59 99 0x1 :=
-    @Certified.insert 59 99 0x0 99 (by decide) (fromMarked ⟨99,40,3,32,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 59 99 0x0 99 (by decide) (fromMarked ⟨99,40,3,32,1,1,true,true⟩) p0
   have p2 : Certified 59 99 0x3 :=
-    @Certified.insert 59 99 0x1 100 (by decide) (fromMarked ⟨100,41,3,24,3,24,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 59 99 0x1 100 (by decide) (fromMarked ⟨100,41,3,24,3,24,false,false⟩) p1
   have p3 : Certified 59 99 0x7 :=
-    @Certified.insert 59 99 0x3 101 (by decide) (fromMarked ⟨101,42,3,25,0,25,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 59 99 0x3 101 (by decide) (fromMarked ⟨101,42,3,25,0,25,false,false⟩) p2
   have p4 : Certified 59 99 0xf :=
-    @Certified.insert 59 99 0x7 102 (by decide) (fromMarked ⟨102,43,2,33,2,33,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 59 99 0x7 102 (by decide) (fromMarked ⟨102,43,2,33,2,33,false,false⟩) p3
   exact p4
 
 set_option maxRecDepth 16384 in
@@ -5311,17 +5300,17 @@ set_option maxHeartbeats 0 in
 theorem packed60 : Certified 60 100 0xfffff := by
   have p0 : Certified 60 100 0 := .nil
   have p1 : Certified 60 100 0x1 :=
-    @Certified.insert 60 100 0x0 100 (by decide) (fromMarked ⟨100,40,6,14,1,14,true,false⟩ (by decide +kernel)) p0
+    @Certified.insert 60 100 0x0 100 (by decide) (fromMarked ⟨100,40,6,14,1,14,true,false⟩) p0
   have p2 : Certified 60 100 0x3 :=
-    @Certified.insert 60 100 0x1 101 (by decide) (fromMarked ⟨101,41,7,14,1,1,true,true⟩ (by decide +kernel)) p1
+    @Certified.insert 60 100 0x1 101 (by decide) (fromMarked ⟨101,41,7,14,1,1,true,true⟩) p1
   have p3 : Certified 60 100 0x7 :=
-    @Certified.insert 60 100 0x3 102 (by decide) (fromMarked ⟨102,42,9,11,1,1,true,true⟩ (by decide +kernel)) p2
+    @Certified.insert 60 100 0x3 102 (by decide) (fromMarked ⟨102,42,9,11,1,1,true,true⟩) p2
   have p4 : Certified 60 100 0xf :=
-    @Certified.insert 60 100 0x7 103 (by decide) (fromHom ⟨103,43,4,13,2,2,2,2,1⟩ (by decide +kernel)) p3
+    @Certified.insert 60 100 0x7 103 (by decide) (fromHom ⟨103,43,4,13,2,2,2,2,1⟩) p3
   have p5 : Certified 60 100 0x1f :=
-    @Certified.insert 60 100 0xf 104 (by decide) (fromHom ⟨104,44,4,14,2,2,2,1,1⟩ (by decide +kernel)) p4
+    @Certified.insert 60 100 0xf 104 (by decide) (fromHom ⟨104,44,4,14,2,2,2,1,1⟩) p4
   have p6 : Certified 60 100 0x3f :=
-    @Certified.insert 60 100 0x1f 105 (by decide) (fromHom ⟨105,45,5,14,2,1,2,1,1⟩ (by decide +kernel)) p5
+    @Certified.insert 60 100 0x1f 105 (by decide) (fromHom ⟨105,45,5,14,2,1,2,1,1⟩) p5
   have p7 : Certified 60 100 0x7f :=
     @Certified.insert 60 100 0x3f 106 (by decide) (.three (by unfold ThreeExceptional; decide +kernel)) p6
   have p8 : Certified 60 100 0xff :=
@@ -5329,27 +5318,27 @@ theorem packed60 : Certified 60 100 0xfffff := by
   have p9 : Certified 60 100 0x1ff :=
     @Certified.insert 60 100 0xff 108 (by decide) (.three (by unfold ThreeExceptional; decide +kernel)) p8
   have p10 : Certified 60 100 0x3ff :=
-    @Certified.insert 60 100 0x1ff 109 (by decide) (fromHom ⟨109,49,7,9,0,0,2,2,2⟩ (by decide +kernel)) p9
+    @Certified.insert 60 100 0x1ff 109 (by decide) (fromHom ⟨109,49,7,9,0,0,2,2,2⟩) p9
   have p11 : Certified 60 100 0x7ff :=
-    @Certified.insert 60 100 0x3ff 110 (by decide) (fromHom ⟨110,50,7,9,0,1,2,2,2⟩ (by decide +kernel)) p10
+    @Certified.insert 60 100 0x3ff 110 (by decide) (fromHom ⟨110,50,7,9,0,1,2,2,2⟩) p10
   have p12 : Certified 60 100 0xfff :=
-    @Certified.insert 60 100 0x7ff 111 (by decide) (fromHom ⟨111,51,4,11,0,0,2,2,2⟩ (by decide +kernel)) p11
+    @Certified.insert 60 100 0x7ff 111 (by decide) (fromHom ⟨111,51,4,11,0,0,2,2,2⟩) p11
   have p13 : Certified 60 100 0x1fff :=
-    @Certified.insert 60 100 0xfff 112 (by decide) (fromHom ⟨112,52,4,11,0,1,2,2,2⟩ (by decide +kernel)) p12
+    @Certified.insert 60 100 0xfff 112 (by decide) (fromHom ⟨112,52,4,11,0,1,2,2,2⟩) p12
   have p14 : Certified 60 100 0x3fff :=
-    @Certified.insert 60 100 0x1fff 113 (by decide) (fromHom ⟨113,53,4,11,1,1,2,2,2⟩ (by decide +kernel)) p13
+    @Certified.insert 60 100 0x1fff 113 (by decide) (fromHom ⟨113,53,4,11,1,1,2,2,2⟩) p13
   have p15 : Certified 60 100 0x7fff :=
-    @Certified.insert 60 100 0x3fff 114 (by decide) (fromHom ⟨114,54,5,11,1,1,2,1,2⟩ (by decide +kernel)) p14
+    @Certified.insert 60 100 0x3fff 114 (by decide) (fromHom ⟨114,54,5,11,1,1,2,1,2⟩) p14
   have p16 : Certified 60 100 0xffff :=
-    @Certified.insert 60 100 0x7fff 115 (by decide) (fromHom ⟨115,55,7,12,2,2,1,1,2⟩ (by decide +kernel)) p15
+    @Certified.insert 60 100 0x7fff 115 (by decide) (fromHom ⟨115,55,7,12,2,2,1,1,2⟩) p15
   have p17 : Certified 60 100 0x1ffff :=
-    @Certified.insert 60 100 0xffff 116 (by decide) (fromHom ⟨116,56,6,14,2,1,1,2,2⟩ (by decide +kernel)) p16
+    @Certified.insert 60 100 0xffff 116 (by decide) (fromHom ⟨116,56,6,14,2,1,1,2,2⟩) p16
   have p18 : Certified 60 100 0x3ffff :=
-    @Certified.insert 60 100 0x1ffff 117 (by decide) (fromMarked ⟨117,57,6,16,4,16,false,false⟩ (by decide +kernel)) p17
+    @Certified.insert 60 100 0x1ffff 117 (by decide) (fromMarked ⟨117,57,6,16,4,16,false,false⟩) p17
   have p19 : Certified 60 100 0x7ffff :=
-    @Certified.insert 60 100 0x3ffff 118 (by decide) (fromMarked ⟨118,58,6,17,0,15,false,false⟩ (by decide +kernel)) p18
+    @Certified.insert 60 100 0x3ffff 118 (by decide) (fromMarked ⟨118,58,6,17,0,15,false,false⟩) p18
   have p20 : Certified 60 100 0xfffff :=
-    @Certified.insert 60 100 0x7ffff 119 (by decide) (fromMarked ⟨119,59,6,17,0,16,false,false⟩ (by decide +kernel)) p19
+    @Certified.insert 60 100 0x7ffff 119 (by decide) (fromMarked ⟨119,59,6,17,0,16,false,false⟩) p19
   exact p20
 
 set_option maxRecDepth 16384 in
@@ -5357,7 +5346,7 @@ set_option maxHeartbeats 0 in
 theorem packed61 : Certified 61 102 0x1 := by
   have p0 : Certified 61 102 0 := .nil
   have p1 : Certified 61 102 0x1 :=
-    @Certified.insert 61 102 0x0 102 (by decide) (fromMarked ⟨102,41,2,33,2,33,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 61 102 0x0 102 (by decide) (fromMarked ⟨102,41,2,33,2,33,false,false⟩) p0
   exact p1
 
 set_option maxRecDepth 16384 in
@@ -5365,31 +5354,31 @@ set_option maxHeartbeats 0 in
 theorem packed63 : Certified 63 105 0x1fc03f := by
   have p0 : Certified 63 105 0 := .nil
   have p1 : Certified 63 105 0x1 :=
-    @Certified.insert 63 105 0x0 105 (by decide) (fromMarked ⟨105,42,3,26,0,26,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 63 105 0x0 105 (by decide) (fromMarked ⟨105,42,3,26,0,26,false,false⟩) p0
   have p2 : Certified 63 105 0x3 :=
-    @Certified.insert 63 105 0x1 106 (by decide) (fromMarked ⟨106,43,3,26,1,26,true,false⟩ (by decide +kernel)) p1
+    @Certified.insert 63 105 0x1 106 (by decide) (fromMarked ⟨106,43,3,26,1,26,true,false⟩) p1
   have p3 : Certified 63 105 0x7 :=
-    @Certified.insert 63 105 0x3 107 (by decide) (fromMarked ⟨107,44,4,26,1,1,true,true⟩ (by decide +kernel)) p2
+    @Certified.insert 63 105 0x3 107 (by decide) (fromMarked ⟨107,44,4,26,1,1,true,true⟩) p2
   have p4 : Certified 63 105 0xf :=
-    @Certified.insert 63 105 0x7 108 (by decide) (fromHom ⟨108,45,1,14,0,1,2,1,2⟩ (by decide +kernel)) p3
+    @Certified.insert 63 105 0x7 108 (by decide) (fromHom ⟨108,45,1,14,0,1,2,1,2⟩) p3
   have p5 : Certified 63 105 0x1f :=
-    @Certified.insert 63 105 0xf 109 (by decide) (fromMarked ⟨109,46,4,21,3,21,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 63 105 0xf 109 (by decide) (fromMarked ⟨109,46,4,21,3,21,false,false⟩) p4
   have p6 : Certified 63 105 0x3f :=
-    @Certified.insert 63 105 0x1f 110 (by decide) (fromMarked ⟨110,47,4,22,0,21,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 63 105 0x1f 110 (by decide) (fromMarked ⟨110,47,4,22,0,21,false,false⟩) p5
   have p7 : Certified 63 105 0x403f :=
-    @Certified.insert 63 105 0x3f 119 (by decide) (fromMarked ⟨119,56,4,29,1,1,true,true⟩ (by decide +kernel)) p6
+    @Certified.insert 63 105 0x3f 119 (by decide) (fromMarked ⟨119,56,4,29,1,1,true,true⟩) p6
   have p8 : Certified 63 105 0xc03f :=
-    @Certified.insert 63 105 0x403f 120 (by decide) (fromMarked ⟨120,57,7,14,7,14,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 63 105 0x403f 120 (by decide) (fromMarked ⟨120,57,7,14,7,14,false,false⟩) p7
   have p9 : Certified 63 105 0x1c03f :=
-    @Certified.insert 63 105 0xc03f 121 (by decide) (fromMarked ⟨121,58,7,15,0,15,false,false⟩ (by decide +kernel)) p8
+    @Certified.insert 63 105 0xc03f 121 (by decide) (fromMarked ⟨121,58,7,15,0,15,false,false⟩) p8
   have p10 : Certified 63 105 0x3c03f :=
-    @Certified.insert 63 105 0x1c03f 122 (by decide) (fromMarked ⟨122,59,7,15,1,15,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 63 105 0x1c03f 122 (by decide) (fromMarked ⟨122,59,7,15,1,15,false,false⟩) p9
   have p11 : Certified 63 105 0x7c03f :=
-    @Certified.insert 63 105 0x3c03f 123 (by decide) (fromMarked ⟨123,60,7,15,2,15,false,false⟩ (by decide +kernel)) p10
+    @Certified.insert 63 105 0x3c03f 123 (by decide) (fromMarked ⟨123,60,7,15,2,15,false,false⟩) p10
   have p12 : Certified 63 105 0xfc03f :=
-    @Certified.insert 63 105 0x7c03f 124 (by decide) (fromMarked ⟨124,61,3,30,3,30,false,false⟩ (by decide +kernel)) p11
+    @Certified.insert 63 105 0x7c03f 124 (by decide) (fromMarked ⟨124,61,3,30,3,30,false,false⟩) p11
   have p13 : Certified 63 105 0x1fc03f :=
-    @Certified.insert 63 105 0xfc03f 125 (by decide) (fromMarked ⟨125,62,3,31,0,31,false,false⟩ (by decide +kernel)) p12
+    @Certified.insert 63 105 0xfc03f 125 (by decide) (fromMarked ⟨125,62,3,31,0,31,false,false⟩) p12
   exact p13
 
 set_option maxRecDepth 16384 in
@@ -5397,17 +5386,17 @@ set_option maxHeartbeats 0 in
 theorem packed66 : Certified 66 110 0x3f := by
   have p0 : Certified 66 110 0 := .nil
   have p1 : Certified 66 110 0x1 :=
-    @Certified.insert 66 110 0x0 110 (by decide) (fromHom ⟨110,44,3,12,2,2,2,1,2⟩ (by decide +kernel)) p0
+    @Certified.insert 66 110 0x0 110 (by decide) (fromHom ⟨110,44,3,12,2,2,2,1,2⟩) p0
   have p2 : Certified 66 110 0x3 :=
-    @Certified.insert 66 110 0x1 111 (by decide) (fromHom ⟨111,45,4,11,2,2,2,1,2⟩ (by decide +kernel)) p1
+    @Certified.insert 66 110 0x1 111 (by decide) (fromHom ⟨111,45,4,11,2,2,2,1,2⟩) p1
   have p3 : Certified 66 110 0x7 :=
-    @Certified.insert 66 110 0x3 112 (by decide) (fromMarked ⟨112,46,6,15,6,15,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 66 110 0x3 112 (by decide) (fromMarked ⟨112,46,6,15,6,15,false,false⟩) p2
   have p4 : Certified 66 110 0xf :=
-    @Certified.insert 66 110 0x7 113 (by decide) (fromMarked ⟨113,47,6,16,0,16,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 66 110 0x7 113 (by decide) (fromMarked ⟨113,47,6,16,0,16,false,false⟩) p3
   have p5 : Certified 66 110 0x1f :=
-    @Certified.insert 66 110 0xf 114 (by decide) (fromMarked ⟨114,48,6,16,1,16,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 66 110 0xf 114 (by decide) (fromMarked ⟨114,48,6,16,1,16,false,false⟩) p4
   have p6 : Certified 66 110 0x3f :=
-    @Certified.insert 66 110 0x1f 115 (by decide) (fromMarked ⟨115,49,4,22,4,22,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 66 110 0x1f 115 (by decide) (fromMarked ⟨115,49,4,22,4,22,false,false⟩) p5
   exact p6
 
 set_option maxRecDepth 16384 in
@@ -5415,9 +5404,9 @@ set_option maxHeartbeats 0 in
 theorem packed67 : Certified 67 119 0x3 := by
   have p0 : Certified 67 119 0 := .nil
   have p1 : Certified 67 119 0x1 :=
-    @Certified.insert 67 119 0x0 119 (by decide) (fromMarked ⟨119,52,4,29,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 67 119 0x0 119 (by decide) (fromMarked ⟨119,52,4,29,1,1,true,true⟩) p0
   have p2 : Certified 67 119 0x3 :=
-    @Certified.insert 67 119 0x1 120 (by decide) (fromMarked ⟨120,53,2,39,2,39,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 67 119 0x1 120 (by decide) (fromMarked ⟨120,53,2,39,2,39,false,false⟩) p1
   exact p2
 
 set_option maxRecDepth 16384 in
@@ -5425,9 +5414,9 @@ set_option maxHeartbeats 0 in
 theorem packed68 : Certified 68 114 0x3 := by
   have p0 : Certified 68 114 0 := .nil
   have p1 : Certified 68 114 0x1 :=
-    @Certified.insert 68 114 0x0 114 (by decide) (fromMarked ⟨114,46,3,37,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 68 114 0x0 114 (by decide) (fromMarked ⟨114,46,3,37,1,1,true,true⟩) p0
   have p2 : Certified 68 114 0x3 :=
-    @Certified.insert 68 114 0x1 115 (by decide) (fromMarked ⟨115,47,4,23,0,22,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 68 114 0x1 115 (by decide) (fromMarked ⟨115,47,4,23,0,22,false,false⟩) p1
   exact p2
 
 set_option maxRecDepth 16384 in
@@ -5435,29 +5424,29 @@ set_option maxHeartbeats 0 in
 theorem packed69 : Certified 69 119 0xfff := by
   have p0 : Certified 69 119 0 := .nil
   have p1 : Certified 69 119 0x1 :=
-    @Certified.insert 69 119 0x0 119 (by decide) (fromMarked ⟨119,50,4,29,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 69 119 0x0 119 (by decide) (fromMarked ⟨119,50,4,29,1,1,true,true⟩) p0
   have p2 : Certified 69 119 0x3 :=
-    @Certified.insert 69 119 0x1 120 (by decide) (fromMarked ⟨120,51,7,14,7,14,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 69 119 0x1 120 (by decide) (fromMarked ⟨120,51,7,14,7,14,false,false⟩) p1
   have p3 : Certified 69 119 0x7 :=
-    @Certified.insert 69 119 0x3 121 (by decide) (fromMarked ⟨121,52,7,15,0,15,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 69 119 0x3 121 (by decide) (fromMarked ⟨121,52,7,15,0,15,false,false⟩) p2
   have p4 : Certified 69 119 0xf :=
-    @Certified.insert 69 119 0x7 122 (by decide) (fromMarked ⟨122,53,7,15,1,15,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 69 119 0x7 122 (by decide) (fromMarked ⟨122,53,7,15,1,15,true,false⟩) p3
   have p5 : Certified 69 119 0x1f :=
-    @Certified.insert 69 119 0xf 123 (by decide) (fromMarked ⟨123,54,8,15,1,1,true,true⟩ (by decide +kernel)) p4
+    @Certified.insert 69 119 0xf 123 (by decide) (fromMarked ⟨123,54,8,15,1,1,true,true⟩) p4
   have p6 : Certified 69 119 0x3f :=
-    @Certified.insert 69 119 0x1f 124 (by decide) (fromMarked ⟨124,55,3,30,3,30,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 69 119 0x1f 124 (by decide) (fromMarked ⟨124,55,3,30,3,30,false,false⟩) p5
   have p7 : Certified 69 119 0x7f :=
-    @Certified.insert 69 119 0x3f 125 (by decide) (fromMarked ⟨125,56,3,31,0,31,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 69 119 0x3f 125 (by decide) (fromMarked ⟨125,56,3,31,0,31,false,false⟩) p6
   have p8 : Certified 69 119 0xff :=
-    @Certified.insert 69 119 0x7f 126 (by decide) (fromMarked ⟨126,57,3,31,1,31,true,false⟩ (by decide +kernel)) p7
+    @Certified.insert 69 119 0x7f 126 (by decide) (fromMarked ⟨126,57,3,31,1,31,true,false⟩) p7
   have p9 : Certified 69 119 0x1ff :=
-    @Certified.insert 69 119 0xff 127 (by decide) (fromMarked ⟨127,58,4,31,1,1,true,true⟩ (by decide +kernel)) p8
+    @Certified.insert 69 119 0xff 127 (by decide) (fromMarked ⟨127,58,4,31,1,1,true,true⟩) p8
   have p10 : Certified 69 119 0x3ff :=
-    @Certified.insert 69 119 0x1ff 128 (by decide) (fromMarked ⟨128,59,3,31,3,31,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 69 119 0x1ff 128 (by decide) (fromMarked ⟨128,59,3,31,3,31,false,false⟩) p9
   have p11 : Certified 69 119 0x7ff :=
-    @Certified.insert 69 119 0x3ff 129 (by decide) (fromMarked ⟨129,60,3,32,0,32,false,false⟩ (by decide +kernel)) p10
+    @Certified.insert 69 119 0x3ff 129 (by decide) (fromMarked ⟨129,60,3,32,0,32,false,false⟩) p10
   have p12 : Certified 69 119 0xfff :=
-    @Certified.insert 69 119 0x7ff 130 (by decide) (fromMarked ⟨130,61,3,32,1,32,true,false⟩ (by decide +kernel)) p11
+    @Certified.insert 69 119 0x7ff 130 (by decide) (fromMarked ⟨130,61,3,32,1,32,true,false⟩) p11
   exact p12
 
 set_option maxRecDepth 16384 in
@@ -5465,7 +5454,7 @@ set_option maxHeartbeats 0 in
 theorem packed70 : Certified 70 117 0x1 := by
   have p0 : Certified 70 117 0 := .nil
   have p1 : Certified 70 117 0x1 :=
-    @Certified.insert 70 117 0x0 117 (by decide) (fromMarked ⟨117,47,2,38,2,38,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 70 117 0x0 117 (by decide) (fromMarked ⟨117,47,2,38,2,38,false,false⟩) p0
   exact p1
 
 set_option maxRecDepth 16384 in
@@ -5473,9 +5462,9 @@ set_option maxHeartbeats 0 in
 theorem packed71 : Certified 71 119 0x3 := by
   have p0 : Certified 71 119 0 := .nil
   have p1 : Certified 71 119 0x1 :=
-    @Certified.insert 71 119 0x0 119 (by decide) (fromMarked ⟨119,48,8,13,1,13,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 71 119 0x0 119 (by decide) (fromMarked ⟨119,48,8,13,1,13,false,false⟩) p0
   have p2 : Certified 71 119 0x3 :=
-    @Certified.insert 71 119 0x1 120 (by decide) (fromMarked ⟨120,49,2,39,2,39,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 71 119 0x1 120 (by decide) (fromMarked ⟨120,49,2,39,2,39,false,false⟩) p1
   exact p2
 
 set_option maxRecDepth 16384 in
@@ -5483,53 +5472,53 @@ set_option maxHeartbeats 0 in
 theorem packed72 : Certified 72 120 0xffffff := by
   have p0 : Certified 72 120 0 := .nil
   have p1 : Certified 72 120 0x1 :=
-    @Certified.insert 72 120 0x0 120 (by decide) (fromMarked ⟨120,48,6,17,0,17,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 72 120 0x0 120 (by decide) (fromMarked ⟨120,48,6,17,0,17,false,false⟩) p0
   have p2 : Certified 72 120 0x3 :=
-    @Certified.insert 72 120 0x1 121 (by decide) (fromMarked ⟨121,49,6,17,1,17,true,false⟩ (by decide +kernel)) p1
+    @Certified.insert 72 120 0x1 121 (by decide) (fromMarked ⟨121,49,6,17,1,17,true,false⟩) p1
   have p3 : Certified 72 120 0x7 :=
-    @Certified.insert 72 120 0x3 122 (by decide) (fromMarked ⟨122,50,7,17,1,1,true,true⟩ (by decide +kernel)) p2
+    @Certified.insert 72 120 0x3 122 (by decide) (fromMarked ⟨122,50,7,17,1,1,true,true⟩) p2
   have p4 : Certified 72 120 0xf :=
-    @Certified.insert 72 120 0x7 123 (by decide) (fromHom ⟨123,51,1,15,0,1,2,1,2⟩ (by decide +kernel)) p3
+    @Certified.insert 72 120 0x7 123 (by decide) (fromHom ⟨123,51,1,15,0,1,2,1,2⟩) p3
   have p5 : Certified 72 120 0x1f :=
-    @Certified.insert 72 120 0xf 124 (by decide) (fromHom ⟨124,52,2,14,1,2,2,1,2⟩ (by decide +kernel)) p4
+    @Certified.insert 72 120 0xf 124 (by decide) (fromHom ⟨124,52,2,14,1,2,2,1,2⟩) p4
   have p6 : Certified 72 120 0x3f :=
-    @Certified.insert 72 120 0x1f 125 (by decide) (fromMarked ⟨125,53,4,24,4,24,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 72 120 0x1f 125 (by decide) (fromMarked ⟨125,53,4,24,4,24,false,false⟩) p5
   have p7 : Certified 72 120 0x7f :=
-    @Certified.insert 72 120 0x3f 126 (by decide) (fromMarked ⟨126,54,4,25,0,25,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 72 120 0x3f 126 (by decide) (fromMarked ⟨126,54,4,25,0,25,false,false⟩) p6
   have p8 : Certified 72 120 0xff :=
-    @Certified.insert 72 120 0x7f 127 (by decide) (fromMarked ⟨127,55,4,25,1,25,true,false⟩ (by decide +kernel)) p7
+    @Certified.insert 72 120 0x7f 127 (by decide) (fromMarked ⟨127,55,4,25,1,25,true,false⟩) p7
   have p9 : Certified 72 120 0x1ff :=
-    @Certified.insert 72 120 0xff 128 (by decide) (fromMarked ⟨128,56,5,25,1,1,true,true⟩ (by decide +kernel)) p8
+    @Certified.insert 72 120 0xff 128 (by decide) (fromMarked ⟨128,56,5,25,1,1,true,true⟩) p8
   have p10 : Certified 72 120 0x3ff :=
-    @Certified.insert 72 120 0x1ff 129 (by decide) (fromMarked ⟨129,57,9,12,8,12,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 72 120 0x1ff 129 (by decide) (fromMarked ⟨129,57,9,12,8,12,false,false⟩) p9
   have p11 : Certified 72 120 0x7ff :=
-    @Certified.insert 72 120 0x3ff 130 (by decide) (fromMarked ⟨130,58,4,25,4,25,false,false⟩ (by decide +kernel)) p10
+    @Certified.insert 72 120 0x3ff 130 (by decide) (fromMarked ⟨130,58,4,25,4,25,false,false⟩) p10
   have p12 : Certified 72 120 0xfff :=
-    @Certified.insert 72 120 0x7ff 131 (by decide) (fromMarked ⟨131,59,4,26,0,26,false,false⟩ (by decide +kernel)) p11
+    @Certified.insert 72 120 0x7ff 131 (by decide) (fromMarked ⟨131,59,4,26,0,26,false,false⟩) p11
   have p13 : Certified 72 120 0x1fff :=
-    @Certified.insert 72 120 0xfff 132 (by decide) (fromMarked ⟨132,60,4,26,1,26,false,false⟩ (by decide +kernel)) p12
+    @Certified.insert 72 120 0xfff 132 (by decide) (fromMarked ⟨132,60,4,26,1,26,false,false⟩) p12
   have p14 : Certified 72 120 0x3fff :=
-    @Certified.insert 72 120 0x1fff 133 (by decide) (fromMarked ⟨133,61,5,26,1,1,false,true⟩ (by decide +kernel)) p13
+    @Certified.insert 72 120 0x1fff 133 (by decide) (fromMarked ⟨133,61,5,26,1,1,false,true⟩) p13
   have p15 : Certified 72 120 0x7fff :=
-    @Certified.insert 72 120 0x3fff 134 (by decide) (fromMarked ⟨134,62,6,19,0,19,false,false⟩ (by decide +kernel)) p14
+    @Certified.insert 72 120 0x3fff 134 (by decide) (fromMarked ⟨134,62,6,19,0,19,false,false⟩) p14
   have p16 : Certified 72 120 0xffff :=
-    @Certified.insert 72 120 0x7fff 135 (by decide) (fromMarked ⟨135,63,6,19,1,19,false,false⟩ (by decide +kernel)) p15
+    @Certified.insert 72 120 0x7fff 135 (by decide) (fromMarked ⟨135,63,6,19,1,19,false,false⟩) p15
   have p17 : Certified 72 120 0x1ffff :=
-    @Certified.insert 72 120 0xffff 136 (by decide) (fromMarked ⟨136,64,6,19,2,19,false,false⟩ (by decide +kernel)) p16
+    @Certified.insert 72 120 0xffff 136 (by decide) (fromMarked ⟨136,64,6,19,2,19,false,false⟩) p16
   have p18 : Certified 72 120 0x3ffff :=
-    @Certified.insert 72 120 0x1ffff 137 (by decide) (fromMarked ⟨137,65,7,19,2,1,false,true⟩ (by decide +kernel)) p17
+    @Certified.insert 72 120 0x1ffff 137 (by decide) (fromMarked ⟨137,65,7,19,2,1,false,true⟩) p17
   have p19 : Certified 72 120 0x7ffff :=
-    @Certified.insert 72 120 0x3ffff 138 (by decide) (fromHom ⟨138,66,0,17,0,0,2,1,0⟩ (by decide +kernel)) p18
+    @Certified.insert 72 120 0x3ffff 138 (by decide) (fromHom ⟨138,66,0,17,0,0,2,1,0⟩) p18
   have p20 : Certified 72 120 0xfffff :=
-    @Certified.insert 72 120 0x7ffff 139 (by decide) (fromMarked ⟨139,67,9,13,8,13,false,false⟩ (by decide +kernel)) p19
+    @Certified.insert 72 120 0x7ffff 139 (by decide) (fromMarked ⟨139,67,9,13,8,13,false,false⟩) p19
   have p21 : Certified 72 120 0x1fffff :=
-    @Certified.insert 72 120 0xfffff 140 (by decide) (fromMarked ⟨140,68,9,14,0,13,false,false⟩ (by decide +kernel)) p20
+    @Certified.insert 72 120 0xfffff 140 (by decide) (fromMarked ⟨140,68,9,14,0,13,false,false⟩) p20
   have p22 : Certified 72 120 0x3fffff :=
-    @Certified.insert 72 120 0x1fffff 141 (by decide) (fromMarked ⟨141,69,9,14,0,14,false,false⟩ (by decide +kernel)) p21
+    @Certified.insert 72 120 0x1fffff 141 (by decide) (fromMarked ⟨141,69,9,14,0,14,false,false⟩) p21
   have p23 : Certified 72 120 0x7fffff :=
-    @Certified.insert 72 120 0x3fffff 142 (by decide) (fromMarked ⟨142,70,9,14,1,14,false,false⟩ (by decide +kernel)) p22
+    @Certified.insert 72 120 0x3fffff 142 (by decide) (fromMarked ⟨142,70,9,14,1,14,false,false⟩) p22
   have p24 : Certified 72 120 0xffffff :=
-    @Certified.insert 72 120 0x7fffff 143 (by decide) (fromMarked ⟨143,71,10,14,1,1,false,true⟩ (by decide +kernel)) p23
+    @Certified.insert 72 120 0x7fffff 143 (by decide) (fromMarked ⟨143,71,10,14,1,1,false,true⟩) p23
   exact p24
 
 set_option maxRecDepth 16384 in
@@ -5537,55 +5526,55 @@ set_option maxHeartbeats 0 in
 theorem packed75 : Certified 75 125 0x1ffffff := by
   have p0 : Certified 75 125 0 := .nil
   have p1 : Certified 75 125 0x1 :=
-    @Certified.insert 75 125 0x0 125 (by decide) (fromMarked ⟨125,50,3,31,0,31,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 75 125 0x0 125 (by decide) (fromMarked ⟨125,50,3,31,0,31,false,false⟩) p0
   have p2 : Certified 75 125 0x3 :=
-    @Certified.insert 75 125 0x1 126 (by decide) (fromMarked ⟨126,51,3,31,1,31,true,false⟩ (by decide +kernel)) p1
+    @Certified.insert 75 125 0x1 126 (by decide) (fromMarked ⟨126,51,3,31,1,31,true,false⟩) p1
   have p3 : Certified 75 125 0x7 :=
-    @Certified.insert 75 125 0x3 127 (by decide) (fromMarked ⟨127,52,4,31,1,1,true,true⟩ (by decide +kernel)) p2
+    @Certified.insert 75 125 0x3 127 (by decide) (fromMarked ⟨127,52,4,31,1,1,true,true⟩) p2
   have p4 : Certified 75 125 0xf :=
-    @Certified.insert 75 125 0x7 128 (by decide) (fromMarked ⟨128,53,3,31,3,31,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 75 125 0x7 128 (by decide) (fromMarked ⟨128,53,3,31,3,31,false,false⟩) p3
   have p5 : Certified 75 125 0x1f :=
-    @Certified.insert 75 125 0xf 129 (by decide) (fromMarked ⟨129,54,3,32,0,32,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 75 125 0xf 129 (by decide) (fromMarked ⟨129,54,3,32,0,32,false,false⟩) p4
   have p6 : Certified 75 125 0x3f :=
-    @Certified.insert 75 125 0x1f 130 (by decide) (fromMarked ⟨130,55,3,32,1,32,true,false⟩ (by decide +kernel)) p5
+    @Certified.insert 75 125 0x1f 130 (by decide) (fromMarked ⟨130,55,3,32,1,32,true,false⟩) p5
   have p7 : Certified 75 125 0x7f :=
-    @Certified.insert 75 125 0x3f 131 (by decide) (fromMarked ⟨131,56,4,32,1,1,true,true⟩ (by decide +kernel)) p6
+    @Certified.insert 75 125 0x3f 131 (by decide) (fromMarked ⟨131,56,4,32,1,1,true,true⟩) p6
   have p8 : Certified 75 125 0xff :=
-    @Certified.insert 75 125 0x7f 132 (by decide) (fromMarked ⟨132,57,6,18,6,17,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 75 125 0x7f 132 (by decide) (fromMarked ⟨132,57,6,18,6,17,false,false⟩) p7
   have p9 : Certified 75 125 0x1ff :=
-    @Certified.insert 75 125 0xff 133 (by decide) (fromMarked ⟨133,58,6,19,0,18,false,false⟩ (by decide +kernel)) p8
+    @Certified.insert 75 125 0xff 133 (by decide) (fromMarked ⟨133,58,6,19,0,18,false,false⟩) p8
   have p10 : Certified 75 125 0x3ff :=
-    @Certified.insert 75 125 0x1ff 134 (by decide) (fromMarked ⟨134,59,6,19,0,19,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 75 125 0x1ff 134 (by decide) (fromMarked ⟨134,59,6,19,0,19,false,false⟩) p9
   have p11 : Certified 75 125 0x7ff :=
-    @Certified.insert 75 125 0x3ff 135 (by decide) (fromMarked ⟨135,60,6,19,1,19,false,false⟩ (by decide +kernel)) p10
+    @Certified.insert 75 125 0x3ff 135 (by decide) (fromMarked ⟨135,60,6,19,1,19,false,false⟩) p10
   have p12 : Certified 75 125 0xfff :=
-    @Certified.insert 75 125 0x7ff 136 (by decide) (fromMarked ⟨136,61,3,33,3,33,false,false⟩ (by decide +kernel)) p11
+    @Certified.insert 75 125 0x7ff 136 (by decide) (fromMarked ⟨136,61,3,33,3,33,false,false⟩) p11
   have p13 : Certified 75 125 0x1fff :=
-    @Certified.insert 75 125 0xfff 137 (by decide) (fromMarked ⟨137,62,3,34,0,34,false,false⟩ (by decide +kernel)) p12
+    @Certified.insert 75 125 0xfff 137 (by decide) (fromMarked ⟨137,62,3,34,0,34,false,false⟩) p12
   have p14 : Certified 75 125 0x3fff :=
-    @Certified.insert 75 125 0x1fff 138 (by decide) (fromMarked ⟨138,63,3,34,1,34,true,false⟩ (by decide +kernel)) p13
+    @Certified.insert 75 125 0x1fff 138 (by decide) (fromMarked ⟨138,63,3,34,1,34,true,false⟩) p13
   have p15 : Certified 75 125 0x7fff :=
-    @Certified.insert 75 125 0x3fff 139 (by decide) (fromMarked ⟨139,64,4,34,1,1,true,true⟩ (by decide +kernel)) p14
+    @Certified.insert 75 125 0x3fff 139 (by decide) (fromMarked ⟨139,64,4,34,1,1,true,true⟩) p14
   have p16 : Certified 75 125 0xffff :=
-    @Certified.insert 75 125 0x7fff 140 (by decide) (fromMarked ⟨140,65,3,34,3,34,false,false⟩ (by decide +kernel)) p15
+    @Certified.insert 75 125 0x7fff 140 (by decide) (fromMarked ⟨140,65,3,34,3,34,false,false⟩) p15
   have p17 : Certified 75 125 0x1ffff :=
-    @Certified.insert 75 125 0xffff 141 (by decide) (fromMarked ⟨141,66,3,35,0,35,false,false⟩ (by decide +kernel)) p16
+    @Certified.insert 75 125 0xffff 141 (by decide) (fromMarked ⟨141,66,3,35,0,35,false,false⟩) p16
   have p18 : Certified 75 125 0x3ffff :=
-    @Certified.insert 75 125 0x1ffff 142 (by decide) (fromMarked ⟨142,67,3,35,1,35,true,false⟩ (by decide +kernel)) p17
+    @Certified.insert 75 125 0x1ffff 142 (by decide) (fromMarked ⟨142,67,3,35,1,35,true,false⟩) p17
   have p19 : Certified 75 125 0x7ffff :=
-    @Certified.insert 75 125 0x3ffff 143 (by decide) (fromMarked ⟨143,68,4,35,1,1,true,true⟩ (by decide +kernel)) p18
+    @Certified.insert 75 125 0x3ffff 143 (by decide) (fromMarked ⟨143,68,4,35,1,1,true,true⟩) p18
   have p20 : Certified 75 125 0xfffff :=
-    @Certified.insert 75 125 0x7ffff 144 (by decide) (fromMarked ⟨144,69,7,17,7,17,false,false⟩ (by decide +kernel)) p19
+    @Certified.insert 75 125 0x7ffff 144 (by decide) (fromMarked ⟨144,69,7,17,7,17,false,false⟩) p19
   have p21 : Certified 75 125 0x1fffff :=
-    @Certified.insert 75 125 0xfffff 145 (by decide) (fromMarked ⟨145,70,7,18,0,18,false,false⟩ (by decide +kernel)) p20
+    @Certified.insert 75 125 0xfffff 145 (by decide) (fromMarked ⟨145,70,7,18,0,18,false,false⟩) p20
   have p22 : Certified 75 125 0x3fffff :=
-    @Certified.insert 75 125 0x1fffff 146 (by decide) (fromMarked ⟨146,71,7,18,1,18,true,false⟩ (by decide +kernel)) p21
+    @Certified.insert 75 125 0x1fffff 146 (by decide) (fromMarked ⟨146,71,7,18,1,18,true,false⟩) p21
   have p23 : Certified 75 125 0x7fffff :=
-    @Certified.insert 75 125 0x3fffff 147 (by decide) (fromMarked ⟨147,72,8,18,1,1,true,true⟩ (by decide +kernel)) p22
+    @Certified.insert 75 125 0x3fffff 147 (by decide) (fromMarked ⟨147,72,8,18,1,1,true,true⟩) p22
   have p24 : Certified 75 125 0xffffff :=
-    @Certified.insert 75 125 0x7fffff 148 (by decide) (fromMarked ⟨148,73,3,36,3,36,false,false⟩ (by decide +kernel)) p23
+    @Certified.insert 75 125 0x7fffff 148 (by decide) (fromMarked ⟨148,73,3,36,3,36,false,false⟩) p23
   have p25 : Certified 75 125 0x1ffffff :=
-    @Certified.insert 75 125 0xffffff 149 (by decide) (fromMarked ⟨149,74,3,37,0,37,false,false⟩ (by decide +kernel)) p24
+    @Certified.insert 75 125 0xffffff 149 (by decide) (fromMarked ⟨149,74,3,37,0,37,false,false⟩) p24
   exact p25
 
 set_option maxRecDepth 16384 in
@@ -5593,37 +5582,37 @@ set_option maxHeartbeats 0 in
 theorem packed78 : Certified 78 130 0xffff := by
   have p0 : Certified 78 130 0 := .nil
   have p1 : Certified 78 130 0x1 :=
-    @Certified.insert 78 130 0x0 130 (by decide) (fromHom ⟨130,52,5,12,1,1,2,1,2⟩ (by decide +kernel)) p0
+    @Certified.insert 78 130 0x0 130 (by decide) (fromHom ⟨130,52,5,12,1,1,2,1,2⟩) p0
   have p2 : Certified 78 130 0x3 :=
-    @Certified.insert 78 130 0x1 131 (by decide) (fromHom ⟨131,53,4,15,2,2,2,2,0⟩ (by decide +kernel)) p1
+    @Certified.insert 78 130 0x1 131 (by decide) (fromHom ⟨131,53,4,15,2,2,2,2,0⟩) p1
   have p3 : Certified 78 130 0x7 :=
-    @Certified.insert 78 130 0x3 132 (by decide) (fromHom ⟨132,54,4,15,2,2,2,2,1⟩ (by decide +kernel)) p2
+    @Certified.insert 78 130 0x3 132 (by decide) (fromHom ⟨132,54,4,15,2,2,2,2,1⟩) p2
   have p4 : Certified 78 130 0xf :=
-    @Certified.insert 78 130 0x7 133 (by decide) (fromHom ⟨133,55,4,16,2,2,2,1,1⟩ (by decide +kernel)) p3
+    @Certified.insert 78 130 0x7 133 (by decide) (fromHom ⟨133,55,4,16,2,2,2,1,1⟩) p3
   have p5 : Certified 78 130 0x1f :=
-    @Certified.insert 78 130 0xf 134 (by decide) (fromHom ⟨134,56,5,16,2,1,2,1,1⟩ (by decide +kernel)) p4
+    @Certified.insert 78 130 0xf 134 (by decide) (fromHom ⟨134,56,5,16,2,1,2,1,1⟩) p4
   have p6 : Certified 78 130 0x3f :=
-    @Certified.insert 78 130 0x1f 135 (by decide) (fromMarked ⟨135,57,7,16,6,16,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 78 130 0x1f 135 (by decide) (fromMarked ⟨135,57,7,16,6,16,false,false⟩) p5
   have p7 : Certified 78 130 0x7f :=
-    @Certified.insert 78 130 0x3f 136 (by decide) (fromMarked ⟨136,58,7,17,0,16,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 78 130 0x3f 136 (by decide) (fromMarked ⟨136,58,7,17,0,16,false,false⟩) p6
   have p8 : Certified 78 130 0xff :=
-    @Certified.insert 78 130 0x7f 137 (by decide) (fromMarked ⟨137,59,7,17,0,17,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 78 130 0x7f 137 (by decide) (fromMarked ⟨137,59,7,17,0,17,false,false⟩) p7
   have p9 : Certified 78 130 0x1ff :=
-    @Certified.insert 78 130 0xff 138 (by decide) (fromMarked ⟨138,60,7,17,1,17,false,false⟩ (by decide +kernel)) p8
+    @Certified.insert 78 130 0xff 138 (by decide) (fromMarked ⟨138,60,7,17,1,17,false,false⟩) p8
   have p10 : Certified 78 130 0x3ff :=
-    @Certified.insert 78 130 0x1ff 139 (by decide) (fromMarked ⟨139,61,4,27,3,27,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 78 130 0x1ff 139 (by decide) (fromMarked ⟨139,61,4,27,3,27,false,false⟩) p9
   have p11 : Certified 78 130 0x7ff :=
-    @Certified.insert 78 130 0x3ff 140 (by decide) (fromMarked ⟨140,62,4,28,0,27,false,false⟩ (by decide +kernel)) p10
+    @Certified.insert 78 130 0x3ff 140 (by decide) (fromMarked ⟨140,62,4,28,0,27,false,false⟩) p10
   have p12 : Certified 78 130 0xfff :=
-    @Certified.insert 78 130 0x7ff 141 (by decide) (fromMarked ⟨141,63,4,28,0,28,false,false⟩ (by decide +kernel)) p11
+    @Certified.insert 78 130 0x7ff 141 (by decide) (fromMarked ⟨141,63,4,28,0,28,false,false⟩) p11
   have p13 : Certified 78 130 0x1fff :=
-    @Certified.insert 78 130 0xfff 142 (by decide) (fromMarked ⟨142,64,4,28,1,28,true,false⟩ (by decide +kernel)) p12
+    @Certified.insert 78 130 0xfff 142 (by decide) (fromMarked ⟨142,64,4,28,1,28,true,false⟩) p12
   have p14 : Certified 78 130 0x3fff :=
-    @Certified.insert 78 130 0x1fff 143 (by decide) (fromMarked ⟨143,65,5,28,1,1,true,true⟩ (by decide +kernel)) p13
+    @Certified.insert 78 130 0x1fff 143 (by decide) (fromMarked ⟨143,65,5,28,1,1,true,true⟩) p13
   have p15 : Certified 78 130 0x7fff :=
-    @Certified.insert 78 130 0x3fff 144 (by decide) (fromHom ⟨144,66,6,11,2,2,2,1,2⟩ (by decide +kernel)) p14
+    @Certified.insert 78 130 0x3fff 144 (by decide) (fromHom ⟨144,66,6,11,2,2,2,1,2⟩) p14
   have p16 : Certified 78 130 0xffff :=
-    @Certified.insert 78 130 0x7fff 145 (by decide) (fromMarked ⟨145,67,4,28,4,28,false,false⟩ (by decide +kernel)) p15
+    @Certified.insert 78 130 0x7fff 145 (by decide) (fromMarked ⟨145,67,4,28,4,28,false,false⟩) p15
   exact p16
 
 set_option maxRecDepth 16384 in
@@ -5631,19 +5620,19 @@ set_option maxHeartbeats 0 in
 theorem packed79 : Certified 79 132 0x7f := by
   have p0 : Certified 79 132 0 := .nil
   have p1 : Certified 79 132 0x1 :=
-    @Certified.insert 79 132 0x0 132 (by decide) (fromMarked ⟨132,53,2,43,2,43,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 79 132 0x0 132 (by decide) (fromMarked ⟨132,53,2,43,2,43,false,false⟩) p0
   have p2 : Certified 79 132 0x3 :=
-    @Certified.insert 79 132 0x1 133 (by decide) (fromMarked ⟨133,54,2,44,0,44,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 79 132 0x1 133 (by decide) (fromMarked ⟨133,54,2,44,0,44,false,false⟩) p1
   have p3 : Certified 79 132 0x7 :=
-    @Certified.insert 79 132 0x3 134 (by decide) (fromMarked ⟨134,55,2,44,1,44,true,false⟩ (by decide +kernel)) p2
+    @Certified.insert 79 132 0x3 134 (by decide) (fromMarked ⟨134,55,2,44,1,44,true,false⟩) p2
   have p4 : Certified 79 132 0xf :=
-    @Certified.insert 79 132 0x7 135 (by decide) (fromMarked ⟨135,56,3,44,1,1,true,true⟩ (by decide +kernel)) p3
+    @Certified.insert 79 132 0x7 135 (by decide) (fromMarked ⟨135,56,3,44,1,1,true,true⟩) p3
   have p5 : Certified 79 132 0x1f :=
-    @Certified.insert 79 132 0xf 136 (by decide) (fromMarked ⟨136,57,7,16,7,16,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 79 132 0xf 136 (by decide) (fromMarked ⟨136,57,7,16,7,16,false,false⟩) p4
   have p6 : Certified 79 132 0x3f :=
-    @Certified.insert 79 132 0x1f 137 (by decide) (fromMarked ⟨137,58,5,22,4,22,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 79 132 0x1f 137 (by decide) (fromMarked ⟨137,58,5,22,4,22,false,false⟩) p5
   have p7 : Certified 79 132 0x7f :=
-    @Certified.insert 79 132 0x3f 138 (by decide) (fromMarked ⟨138,59,2,45,2,45,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 79 132 0x3f 138 (by decide) (fromMarked ⟨138,59,2,45,2,45,false,false⟩) p6
   exact p7
 
 set_option maxRecDepth 16384 in
@@ -5651,9 +5640,9 @@ set_option maxHeartbeats 0 in
 theorem packed80 : Certified 80 134 0x3 := by
   have p0 : Certified 80 134 0 := .nil
   have p1 : Certified 80 134 0x1 :=
-    @Certified.insert 80 134 0x0 134 (by decide) (fromMarked ⟨134,54,6,19,0,19,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 80 134 0x0 134 (by decide) (fromMarked ⟨134,54,6,19,0,19,false,false⟩) p0
   have p2 : Certified 80 134 0x3 :=
-    @Certified.insert 80 134 0x1 135 (by decide) (fromMarked ⟨135,55,2,44,2,44,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 80 134 0x1 135 (by decide) (fromMarked ⟨135,55,2,44,2,44,false,false⟩) p1
   exact p2
 
 set_option maxRecDepth 16384 in
@@ -5661,25 +5650,25 @@ set_option maxHeartbeats 0 in
 theorem packed81 : Certified 81 135 0xf003f := by
   have p0 : Certified 81 135 0 := .nil
   have p1 : Certified 81 135 0x1 :=
-    @Certified.insert 81 135 0x0 135 (by decide) (fromMarked ⟨135,54,10,12,2,12,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 81 135 0x0 135 (by decide) (fromMarked ⟨135,54,10,12,2,12,false,false⟩) p0
   have p2 : Certified 81 135 0x3 :=
-    @Certified.insert 81 135 0x1 136 (by decide) (fromMarked ⟨136,55,3,33,3,33,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 81 135 0x1 136 (by decide) (fromMarked ⟨136,55,3,33,3,33,false,false⟩) p1
   have p3 : Certified 81 135 0x7 :=
-    @Certified.insert 81 135 0x3 137 (by decide) (fromMarked ⟨137,56,3,34,0,34,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 81 135 0x3 137 (by decide) (fromMarked ⟨137,56,3,34,0,34,false,false⟩) p2
   have p4 : Certified 81 135 0xf :=
-    @Certified.insert 81 135 0x7 138 (by decide) (fromMarked ⟨138,57,3,34,1,34,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 81 135 0x7 138 (by decide) (fromMarked ⟨138,57,3,34,1,34,true,false⟩) p3
   have p5 : Certified 81 135 0x1f :=
-    @Certified.insert 81 135 0xf 139 (by decide) (fromMarked ⟨139,58,4,34,1,1,true,true⟩ (by decide +kernel)) p4
+    @Certified.insert 81 135 0xf 139 (by decide) (fromMarked ⟨139,58,4,34,1,1,true,true⟩) p4
   have p6 : Certified 81 135 0x3f :=
-    @Certified.insert 81 135 0x1f 140 (by decide) (fromMarked ⟨140,59,3,34,3,34,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 81 135 0x1f 140 (by decide) (fromMarked ⟨140,59,3,34,3,34,false,false⟩) p5
   have p7 : Certified 81 135 0x1003f :=
-    @Certified.insert 81 135 0x3f 151 (by decide) (fromMarked ⟨151,70,4,37,1,1,true,true⟩ (by decide +kernel)) p6
+    @Certified.insert 81 135 0x3f 151 (by decide) (fromMarked ⟨151,70,4,37,1,1,true,true⟩) p6
   have p8 : Certified 81 135 0x3003f :=
-    @Certified.insert 81 135 0x1003f 152 (by decide) (fromMarked ⟨152,71,3,37,3,37,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 81 135 0x1003f 152 (by decide) (fromMarked ⟨152,71,3,37,3,37,false,false⟩) p7
   have p9 : Certified 81 135 0x7003f :=
-    @Certified.insert 81 135 0x3003f 153 (by decide) (fromMarked ⟨153,72,3,38,0,38,false,false⟩ (by decide +kernel)) p8
+    @Certified.insert 81 135 0x3003f 153 (by decide) (fromMarked ⟨153,72,3,38,0,38,false,false⟩) p8
   have p10 : Certified 81 135 0xf003f :=
-    @Certified.insert 81 135 0x7003f 154 (by decide) (fromMarked ⟨154,73,3,38,1,38,true,false⟩ (by decide +kernel)) p9
+    @Certified.insert 81 135 0x7003f 154 (by decide) (fromMarked ⟨154,73,3,38,1,38,true,false⟩) p9
   exact p10
 
 set_option maxRecDepth 16384 in
@@ -5687,21 +5676,21 @@ set_option maxHeartbeats 0 in
 theorem packed84 : Certified 84 140 0xc00003f := by
   have p0 : Certified 84 140 0 := .nil
   have p1 : Certified 84 140 0x1 :=
-    @Certified.insert 84 140 0x0 140 (by decide) (fromHom ⟨140,56,2,15,1,2,2,1,2⟩ (by decide +kernel)) p0
+    @Certified.insert 84 140 0x0 140 (by decide) (fromHom ⟨140,56,2,15,1,2,2,1,2⟩) p0
   have p2 : Certified 84 140 0x3 :=
-    @Certified.insert 84 140 0x1 141 (by decide) (fromMarked ⟨141,57,10,12,8,12,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 84 140 0x1 141 (by decide) (fromMarked ⟨141,57,10,12,8,12,false,false⟩) p1
   have p3 : Certified 84 140 0x7 :=
-    @Certified.insert 84 140 0x3 142 (by decide) (fromMarked ⟨142,58,10,13,0,11,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 84 140 0x3 142 (by decide) (fromMarked ⟨142,58,10,13,0,11,false,false⟩) p2
   have p4 : Certified 84 140 0xf :=
-    @Certified.insert 84 140 0x7 143 (by decide) (fromMarked ⟨143,59,10,13,0,12,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 84 140 0x7 143 (by decide) (fromMarked ⟨143,59,10,13,0,12,false,false⟩) p3
   have p5 : Certified 84 140 0x1f :=
-    @Certified.insert 84 140 0xf 144 (by decide) (fromMarked ⟨144,60,10,13,0,13,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 84 140 0xf 144 (by decide) (fromMarked ⟨144,60,10,13,0,13,false,false⟩) p4
   have p6 : Certified 84 140 0x3f :=
-    @Certified.insert 84 140 0x1f 145 (by decide) (fromMarked ⟨145,61,4,28,4,28,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 84 140 0x1f 145 (by decide) (fromMarked ⟨145,61,4,28,4,28,false,false⟩) p5
   have p7 : Certified 84 140 0x400003f :=
-    @Certified.insert 84 140 0x3f 166 (by decide) (fromHom ⟨166,82,3,15,0,0,2,2,2⟩ (by decide +kernel)) p6
+    @Certified.insert 84 140 0x3f 166 (by decide) (fromHom ⟨166,82,3,15,0,0,2,2,2⟩) p6
   have p8 : Certified 84 140 0xc00003f :=
-    @Certified.insert 84 140 0x400003f 167 (by decide) (fromHom ⟨167,83,3,15,0,1,2,2,2⟩ (by decide +kernel)) p7
+    @Certified.insert 84 140 0x400003f 167 (by decide) (fromHom ⟨167,83,3,15,0,1,2,2,2⟩) p7
   exact p8
 
 set_option maxRecDepth 16384 in
@@ -5709,13 +5698,13 @@ set_option maxHeartbeats 0 in
 theorem packed87 : Certified 87 151 0xf := by
   have p0 : Certified 87 151 0 := .nil
   have p1 : Certified 87 151 0x1 :=
-    @Certified.insert 87 151 0x0 151 (by decide) (fromMarked ⟨151,64,4,37,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 87 151 0x0 151 (by decide) (fromMarked ⟨151,64,4,37,1,1,true,true⟩) p0
   have p2 : Certified 87 151 0x3 :=
-    @Certified.insert 87 151 0x1 152 (by decide) (fromMarked ⟨152,65,3,37,3,37,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 87 151 0x1 152 (by decide) (fromMarked ⟨152,65,3,37,3,37,false,false⟩) p1
   have p3 : Certified 87 151 0x7 :=
-    @Certified.insert 87 151 0x3 153 (by decide) (fromMarked ⟨153,66,3,38,0,38,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 87 151 0x3 153 (by decide) (fromMarked ⟨153,66,3,38,0,38,false,false⟩) p2
   have p4 : Certified 87 151 0xf :=
-    @Certified.insert 87 151 0x7 154 (by decide) (fromMarked ⟨154,67,3,38,1,38,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 87 151 0x7 154 (by decide) (fromMarked ⟨154,67,3,38,1,38,true,false⟩) p3
   exact p4
 
 set_option maxRecDepth 16384 in
@@ -5723,49 +5712,49 @@ set_option maxHeartbeats 0 in
 theorem packed90 : Certified 90 150 0x3ff00fff := by
   have p0 : Certified 90 150 0 := .nil
   have p1 : Certified 90 150 0x1 :=
-    @Certified.insert 90 150 0x0 150 (by decide) (fromHom ⟨150,60,3,14,1,1,2,2,2⟩ (by decide +kernel)) p0
+    @Certified.insert 90 150 0x0 150 (by decide) (fromHom ⟨150,60,3,14,1,1,2,2,2⟩) p0
   have p2 : Certified 90 150 0x3 :=
-    @Certified.insert 90 150 0x1 151 (by decide) (fromMarked ⟨151,61,7,18,6,18,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 90 150 0x1 151 (by decide) (fromMarked ⟨151,61,7,18,6,18,false,false⟩) p1
   have p3 : Certified 90 150 0x7 :=
-    @Certified.insert 90 150 0x3 152 (by decide) (fromMarked ⟨152,62,7,19,0,18,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 90 150 0x3 152 (by decide) (fromMarked ⟨152,62,7,19,0,18,false,false⟩) p2
   have p4 : Certified 90 150 0xf :=
-    @Certified.insert 90 150 0x7 153 (by decide) (fromMarked ⟨153,63,7,19,0,19,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 90 150 0x7 153 (by decide) (fromMarked ⟨153,63,7,19,0,19,false,false⟩) p3
   have p5 : Certified 90 150 0x1f :=
-    @Certified.insert 90 150 0xf 154 (by decide) (fromMarked ⟨154,64,7,19,1,19,true,false⟩ (by decide +kernel)) p4
+    @Certified.insert 90 150 0xf 154 (by decide) (fromMarked ⟨154,64,7,19,1,19,true,false⟩) p4
   have p6 : Certified 90 150 0x3f :=
-    @Certified.insert 90 150 0x1f 155 (by decide) (fromMarked ⟨155,65,8,19,1,1,true,true⟩ (by decide +kernel)) p5
+    @Certified.insert 90 150 0x1f 155 (by decide) (fromMarked ⟨155,65,8,19,1,1,true,true⟩) p5
   have p7 : Certified 90 150 0x7f :=
-    @Certified.insert 90 150 0x3f 156 (by decide) (fromHom ⟨156,66,1,17,0,1,2,1,2⟩ (by decide +kernel)) p6
+    @Certified.insert 90 150 0x3f 156 (by decide) (fromHom ⟨156,66,1,17,0,1,2,1,2⟩) p6
   have p8 : Certified 90 150 0xff :=
-    @Certified.insert 90 150 0x7f 157 (by decide) (fromHom ⟨157,67,2,16,1,2,2,1,2⟩ (by decide +kernel)) p7
+    @Certified.insert 90 150 0x7f 157 (by decide) (fromHom ⟨157,67,2,16,1,2,2,1,2⟩) p7
   have p9 : Certified 90 150 0x1ff :=
-    @Certified.insert 90 150 0xff 158 (by decide) (fromHom ⟨158,68,5,13,0,1,2,2,2⟩ (by decide +kernel)) p8
+    @Certified.insert 90 150 0xff 158 (by decide) (fromHom ⟨158,68,5,13,0,1,2,2,2⟩) p8
   have p10 : Certified 90 150 0x3ff :=
-    @Certified.insert 90 150 0x1ff 159 (by decide) (fromHom ⟨159,69,5,13,1,1,2,2,2⟩ (by decide +kernel)) p9
+    @Certified.insert 90 150 0x1ff 159 (by decide) (fromHom ⟨159,69,5,13,1,1,2,2,2⟩) p9
   have p11 : Certified 90 150 0x7ff :=
-    @Certified.insert 90 150 0x3ff 160 (by decide) (fromHom ⟨160,70,6,13,1,1,2,1,2⟩ (by decide +kernel)) p10
+    @Certified.insert 90 150 0x3ff 160 (by decide) (fromHom ⟨160,70,6,13,1,1,2,1,2⟩) p10
   have p12 : Certified 90 150 0xfff :=
-    @Certified.insert 90 150 0x7ff 161 (by decide) (fromMarked ⟨161,71,6,22,6,22,false,false⟩ (by decide +kernel)) p11
+    @Certified.insert 90 150 0x7ff 161 (by decide) (fromMarked ⟨161,71,6,22,6,22,false,false⟩) p11
   have p13 : Certified 90 150 0x100fff :=
-    @Certified.insert 90 150 0xfff 170 (by decide) (fromMarked ⟨170,80,12,13,0,13,false,false⟩ (by decide +kernel)) p12
+    @Certified.insert 90 150 0xfff 170 (by decide) (fromMarked ⟨170,80,12,13,0,13,false,false⟩) p12
   have p14 : Certified 90 150 0x300fff :=
-    @Certified.insert 90 150 0x100fff 171 (by decide) (fromMarked ⟨171,81,12,13,1,13,true,false⟩ (by decide +kernel)) p13
+    @Certified.insert 90 150 0x100fff 171 (by decide) (fromMarked ⟨171,81,12,13,1,13,true,false⟩) p13
   have p15 : Certified 90 150 0x700fff :=
-    @Certified.insert 90 150 0x300fff 172 (by decide) (fromMarked ⟨172,82,13,13,1,1,true,true⟩ (by decide +kernel)) p14
+    @Certified.insert 90 150 0x300fff 172 (by decide) (fromMarked ⟨172,82,13,13,1,1,true,true⟩) p14
   have p16 : Certified 90 150 0xf00fff :=
-    @Certified.insert 90 150 0x700fff 173 (by decide) (fromHom ⟨173,83,0,19,0,0,2,1,0⟩ (by decide +kernel)) p15
+    @Certified.insert 90 150 0x700fff 173 (by decide) (fromHom ⟨173,83,0,19,0,0,2,1,0⟩) p15
   have p17 : Certified 90 150 0x1f00fff :=
-    @Certified.insert 90 150 0xf00fff 174 (by decide) (fromHom ⟨174,84,1,18,0,1,2,1,2⟩ (by decide +kernel)) p16
+    @Certified.insert 90 150 0xf00fff 174 (by decide) (fromHom ⟨174,84,1,18,0,1,2,1,2⟩) p16
   have p18 : Certified 90 150 0x3f00fff :=
-    @Certified.insert 90 150 0x1f00fff 175 (by decide) (fromMarked ⟨175,85,10,15,9,15,false,false⟩ (by decide +kernel)) p17
+    @Certified.insert 90 150 0x1f00fff 175 (by decide) (fromMarked ⟨175,85,10,15,9,15,false,false⟩) p17
   have p19 : Certified 90 150 0x7f00fff :=
-    @Certified.insert 90 150 0x3f00fff 176 (by decide) (fromMarked ⟨176,86,7,21,7,21,false,false⟩ (by decide +kernel)) p18
+    @Certified.insert 90 150 0x3f00fff 176 (by decide) (fromMarked ⟨176,86,7,21,7,21,false,false⟩) p18
   have p20 : Certified 90 150 0xff00fff :=
-    @Certified.insert 90 150 0x7f00fff 177 (by decide) (fromMarked ⟨177,87,7,22,0,22,false,false⟩ (by decide +kernel)) p19
+    @Certified.insert 90 150 0x7f00fff 177 (by decide) (fromMarked ⟨177,87,7,22,0,22,false,false⟩) p19
   have p21 : Certified 90 150 0x1ff00fff :=
-    @Certified.insert 90 150 0xff00fff 178 (by decide) (fromMarked ⟨178,88,7,22,1,22,false,false⟩ (by decide +kernel)) p20
+    @Certified.insert 90 150 0xff00fff 178 (by decide) (fromMarked ⟨178,88,7,22,1,22,false,false⟩) p20
   have p22 : Certified 90 150 0x3ff00fff :=
-    @Certified.insert 90 150 0x1ff00fff 179 (by decide) (fromMarked ⟨179,89,8,22,1,1,false,false⟩ (by decide +kernel)) p21
+    @Certified.insert 90 150 0x1ff00fff 179 (by decide) (fromMarked ⟨179,89,8,22,1,1,false,false⟩) p21
   exact p22
 
 set_option maxRecDepth 16384 in
@@ -5773,15 +5762,15 @@ set_option maxHeartbeats 0 in
 theorem packed91 : Certified 91 152 0x1f := by
   have p0 : Certified 91 152 0 := .nil
   have p1 : Certified 91 152 0x1 :=
-    @Certified.insert 91 152 0x0 152 (by decide) (fromMarked ⟨152,61,2,50,1,50,true,false⟩ (by decide +kernel)) p0
+    @Certified.insert 91 152 0x0 152 (by decide) (fromMarked ⟨152,61,2,50,1,50,true,false⟩) p0
   have p2 : Certified 91 152 0x3 :=
-    @Certified.insert 91 152 0x1 153 (by decide) (fromMarked ⟨153,62,3,50,1,1,true,true⟩ (by decide +kernel)) p1
+    @Certified.insert 91 152 0x1 153 (by decide) (fromMarked ⟨153,62,3,50,1,1,true,true⟩) p1
   have p3 : Certified 91 152 0x7 :=
-    @Certified.insert 91 152 0x3 154 (by decide) (fromMarked ⟨154,63,3,38,1,38,true,false⟩ (by decide +kernel)) p2
+    @Certified.insert 91 152 0x3 154 (by decide) (fromMarked ⟨154,63,3,38,1,38,true,false⟩) p2
   have p4 : Certified 91 152 0xf :=
-    @Certified.insert 91 152 0x7 155 (by decide) (fromMarked ⟨155,64,4,38,1,1,true,true⟩ (by decide +kernel)) p3
+    @Certified.insert 91 152 0x7 155 (by decide) (fromMarked ⟨155,64,4,38,1,1,true,true⟩) p3
   have p5 : Certified 91 152 0x1f :=
-    @Certified.insert 91 152 0xf 156 (by decide) (fromMarked ⟨156,65,2,51,2,51,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 91 152 0xf 156 (by decide) (fromMarked ⟨156,65,2,51,2,51,false,false⟩) p4
   exact p5
 
 set_option maxRecDepth 16384 in
@@ -5789,21 +5778,21 @@ set_option maxHeartbeats 0 in
 theorem packed93 : Certified 93 163 0xff := by
   have p0 : Certified 93 163 0 := .nil
   have p1 : Certified 93 163 0x1 :=
-    @Certified.insert 93 163 0x0 163 (by decide) (fromMarked ⟨163,70,4,40,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 93 163 0x0 163 (by decide) (fromMarked ⟨163,70,4,40,1,1,true,true⟩) p0
   have p2 : Certified 93 163 0x3 :=
-    @Certified.insert 93 163 0x1 164 (by decide) (fromMarked ⟨164,71,3,40,3,40,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 93 163 0x1 164 (by decide) (fromMarked ⟨164,71,3,40,3,40,false,false⟩) p1
   have p3 : Certified 93 163 0x7 :=
-    @Certified.insert 93 163 0x3 165 (by decide) (fromMarked ⟨165,72,3,41,0,41,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 93 163 0x3 165 (by decide) (fromMarked ⟨165,72,3,41,0,41,false,false⟩) p2
   have p4 : Certified 93 163 0xf :=
-    @Certified.insert 93 163 0x7 166 (by decide) (fromMarked ⟨166,73,3,41,1,41,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 93 163 0x7 166 (by decide) (fromMarked ⟨166,73,3,41,1,41,true,false⟩) p3
   have p5 : Certified 93 163 0x1f :=
-    @Certified.insert 93 163 0xf 167 (by decide) (fromMarked ⟨167,74,4,41,1,1,true,true⟩ (by decide +kernel)) p4
+    @Certified.insert 93 163 0xf 167 (by decide) (fromMarked ⟨167,74,4,41,1,1,true,true⟩) p4
   have p6 : Certified 93 163 0x3f :=
-    @Certified.insert 93 163 0x1f 168 (by decide) (fromMarked ⟨168,75,11,14,0,13,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 93 163 0x1f 168 (by decide) (fromMarked ⟨168,75,11,14,0,13,false,false⟩) p5
   have p7 : Certified 93 163 0x7f :=
-    @Certified.insert 93 163 0x3f 169 (by decide) (fromMarked ⟨169,76,11,14,0,14,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 93 163 0x3f 169 (by decide) (fromMarked ⟨169,76,11,14,0,14,false,false⟩) p6
   have p8 : Certified 93 163 0xff :=
-    @Certified.insert 93 163 0x7f 170 (by decide) (fromMarked ⟨170,77,4,33,4,33,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 93 163 0x7f 170 (by decide) (fromMarked ⟨170,77,4,33,4,33,false,false⟩) p7
   exact p8
 
 set_option maxRecDepth 16384 in
@@ -5811,37 +5800,37 @@ set_option maxHeartbeats 0 in
 theorem packed96 : Certified 96 160 0xffff := by
   have p0 : Certified 96 160 0 := .nil
   have p1 : Certified 96 160 0x1 :=
-    @Certified.insert 96 160 0x0 160 (by decide) (fromHom ⟨160,64,5,13,2,2,2,1,2⟩ (by decide +kernel)) p0
+    @Certified.insert 96 160 0x0 160 (by decide) (fromHom ⟨160,64,5,13,2,2,2,1,2⟩) p0
   have p2 : Certified 96 160 0x3 :=
-    @Certified.insert 96 160 0x1 161 (by decide) (fromHom ⟨161,65,6,12,2,2,2,1,2⟩ (by decide +kernel)) p1
+    @Certified.insert 96 160 0x1 161 (by decide) (fromHom ⟨161,65,6,12,2,2,2,1,2⟩) p1
   have p3 : Certified 96 160 0x7 :=
-    @Certified.insert 96 160 0x3 162 (by decide) (fromHom ⟨162,66,7,11,2,2,2,1,2⟩ (by decide +kernel)) p2
+    @Certified.insert 96 160 0x3 162 (by decide) (fromHom ⟨162,66,7,11,2,2,2,1,2⟩) p2
   have p4 : Certified 96 160 0xf :=
-    @Certified.insert 96 160 0x7 163 (by decide) (fromMarked ⟨163,67,10,14,8,14,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 96 160 0x7 163 (by decide) (fromMarked ⟨163,67,10,14,8,14,false,false⟩) p3
   have p5 : Certified 96 160 0x1f :=
-    @Certified.insert 96 160 0xf 164 (by decide) (fromMarked ⟨164,68,10,15,0,13,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 96 160 0xf 164 (by decide) (fromMarked ⟨164,68,10,15,0,13,false,false⟩) p4
   have p6 : Certified 96 160 0x3f :=
-    @Certified.insert 96 160 0x1f 165 (by decide) (fromMarked ⟨165,69,10,15,0,14,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 96 160 0x1f 165 (by decide) (fromMarked ⟨165,69,10,15,0,14,false,false⟩) p5
   have p7 : Certified 96 160 0x7f :=
-    @Certified.insert 96 160 0x3f 166 (by decide) (fromMarked ⟨166,70,10,15,0,15,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 96 160 0x3f 166 (by decide) (fromMarked ⟨166,70,10,15,0,15,false,false⟩) p6
   have p8 : Certified 96 160 0xff :=
-    @Certified.insert 96 160 0x7f 167 (by decide) (fromMarked ⟨167,71,10,15,1,15,true,false⟩ (by decide +kernel)) p7
+    @Certified.insert 96 160 0x7f 167 (by decide) (fromMarked ⟨167,71,10,15,1,15,true,false⟩) p7
   have p9 : Certified 96 160 0x1ff :=
-    @Certified.insert 96 160 0xff 168 (by decide) (fromMarked ⟨168,72,11,15,1,1,true,true⟩ (by decide +kernel)) p8
+    @Certified.insert 96 160 0xff 168 (by decide) (fromMarked ⟨168,72,11,15,1,1,true,true⟩) p8
   have p10 : Certified 96 160 0x3ff :=
-    @Certified.insert 96 160 0x1ff 169 (by decide) (fromMarked ⟨169,73,4,33,3,33,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 96 160 0x1ff 169 (by decide) (fromMarked ⟨169,73,4,33,3,33,false,false⟩) p9
   have p11 : Certified 96 160 0x7ff :=
-    @Certified.insert 96 160 0x3ff 170 (by decide) (fromMarked ⟨170,74,4,34,0,33,false,false⟩ (by decide +kernel)) p10
+    @Certified.insert 96 160 0x3ff 170 (by decide) (fromMarked ⟨170,74,4,34,0,33,false,false⟩) p10
   have p12 : Certified 96 160 0xfff :=
-    @Certified.insert 96 160 0x7ff 171 (by decide) (fromMarked ⟨171,75,4,34,0,34,false,false⟩ (by decide +kernel)) p11
+    @Certified.insert 96 160 0x7ff 171 (by decide) (fromMarked ⟨171,75,4,34,0,34,false,false⟩) p11
   have p13 : Certified 96 160 0x1fff :=
-    @Certified.insert 96 160 0xfff 172 (by decide) (fromMarked ⟨172,76,4,34,1,34,true,false⟩ (by decide +kernel)) p12
+    @Certified.insert 96 160 0xfff 172 (by decide) (fromMarked ⟨172,76,4,34,1,34,true,false⟩) p12
   have p14 : Certified 96 160 0x3fff :=
-    @Certified.insert 96 160 0x1fff 173 (by decide) (fromMarked ⟨173,77,5,34,1,1,true,true⟩ (by decide +kernel)) p13
+    @Certified.insert 96 160 0x1fff 173 (by decide) (fromMarked ⟨173,77,5,34,1,1,true,true⟩) p13
   have p15 : Certified 96 160 0x7fff :=
-    @Certified.insert 96 160 0x3fff 174 (by decide) (fromMarked ⟨174,78,13,13,1,3,true,false⟩ (by decide +kernel)) p14
+    @Certified.insert 96 160 0x3fff 174 (by decide) (fromMarked ⟨174,78,13,13,1,3,true,false⟩) p14
   have p16 : Certified 96 160 0xffff :=
-    @Certified.insert 96 160 0x7fff 175 (by decide) (fromMarked ⟨175,79,4,34,4,34,false,false⟩ (by decide +kernel)) p15
+    @Certified.insert 96 160 0x7fff 175 (by decide) (fromMarked ⟨175,79,4,34,4,34,false,false⟩) p15
   exact p16
 
 set_option maxRecDepth 16384 in
@@ -5849,33 +5838,33 @@ set_option maxHeartbeats 0 in
 theorem packed99 : Certified 99 165 0x3fc003f := by
   have p0 : Certified 99 165 0 := .nil
   have p1 : Certified 99 165 0x1 :=
-    @Certified.insert 99 165 0x0 165 (by decide) (fromMarked ⟨165,66,3,41,0,41,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 99 165 0x0 165 (by decide) (fromMarked ⟨165,66,3,41,0,41,false,false⟩) p0
   have p2 : Certified 99 165 0x3 :=
-    @Certified.insert 99 165 0x1 166 (by decide) (fromMarked ⟨166,67,3,41,1,41,true,false⟩ (by decide +kernel)) p1
+    @Certified.insert 99 165 0x1 166 (by decide) (fromMarked ⟨166,67,3,41,1,41,true,false⟩) p1
   have p3 : Certified 99 165 0x7 :=
-    @Certified.insert 99 165 0x3 167 (by decide) (fromMarked ⟨167,68,4,41,1,1,true,true⟩ (by decide +kernel)) p2
+    @Certified.insert 99 165 0x3 167 (by decide) (fromMarked ⟨167,68,4,41,1,1,true,true⟩) p2
   have p4 : Certified 99 165 0xf :=
-    @Certified.insert 99 165 0x7 168 (by decide) (fromMarked ⟨168,69,7,20,7,20,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 99 165 0x7 168 (by decide) (fromMarked ⟨168,69,7,20,7,20,false,false⟩) p3
   have p5 : Certified 99 165 0x1f :=
-    @Certified.insert 99 165 0xf 169 (by decide) (fromMarked ⟨169,70,4,33,3,33,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 99 165 0xf 169 (by decide) (fromMarked ⟨169,70,4,33,3,33,false,false⟩) p4
   have p6 : Certified 99 165 0x3f :=
-    @Certified.insert 99 165 0x1f 170 (by decide) (fromMarked ⟨170,71,4,33,4,33,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 99 165 0x1f 170 (by decide) (fromMarked ⟨170,71,4,33,4,33,false,false⟩) p5
   have p7 : Certified 99 165 0x4003f :=
-    @Certified.insert 99 165 0x3f 183 (by decide) (fromMarked ⟨183,84,6,26,0,26,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 99 165 0x3f 183 (by decide) (fromMarked ⟨183,84,6,26,0,26,false,false⟩) p6
   have p8 : Certified 99 165 0xc003f :=
-    @Certified.insert 99 165 0x4003f 184 (by decide) (fromMarked ⟨184,85,3,45,3,45,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 99 165 0x4003f 184 (by decide) (fromMarked ⟨184,85,3,45,3,45,false,false⟩) p7
   have p9 : Certified 99 165 0x1c003f :=
-    @Certified.insert 99 165 0xc003f 185 (by decide) (fromMarked ⟨185,86,3,46,0,46,false,false⟩ (by decide +kernel)) p8
+    @Certified.insert 99 165 0xc003f 185 (by decide) (fromMarked ⟨185,86,3,46,0,46,false,false⟩) p8
   have p10 : Certified 99 165 0x3c003f :=
-    @Certified.insert 99 165 0x1c003f 186 (by decide) (fromMarked ⟨186,87,3,46,1,46,true,false⟩ (by decide +kernel)) p9
+    @Certified.insert 99 165 0x1c003f 186 (by decide) (fromMarked ⟨186,87,3,46,1,46,true,false⟩) p9
   have p11 : Certified 99 165 0x7c003f :=
-    @Certified.insert 99 165 0x3c003f 187 (by decide) (fromMarked ⟨187,88,4,46,1,1,true,true⟩ (by decide +kernel)) p10
+    @Certified.insert 99 165 0x3c003f 187 (by decide) (fromMarked ⟨187,88,4,46,1,1,true,true⟩) p10
   have p12 : Certified 99 165 0xfc003f :=
-    @Certified.insert 99 165 0x7c003f 188 (by decide) (fromMarked ⟨188,89,3,46,3,46,false,false⟩ (by decide +kernel)) p11
+    @Certified.insert 99 165 0x7c003f 188 (by decide) (fromMarked ⟨188,89,3,46,3,46,false,false⟩) p11
   have p13 : Certified 99 165 0x1fc003f :=
-    @Certified.insert 99 165 0xfc003f 189 (by decide) (fromMarked ⟨189,90,3,47,0,47,false,false⟩ (by decide +kernel)) p12
+    @Certified.insert 99 165 0xfc003f 189 (by decide) (fromMarked ⟨189,90,3,47,0,47,false,false⟩) p12
   have p14 : Certified 99 165 0x3fc003f :=
-    @Certified.insert 99 165 0x1fc003f 190 (by decide) (fromMarked ⟨190,91,3,47,1,47,true,false⟩ (by decide +kernel)) p13
+    @Certified.insert 99 165 0x1fc003f 190 (by decide) (fromMarked ⟨190,91,3,47,1,47,true,false⟩) p13
   exact p14
 
 set_option maxRecDepth 16384 in
@@ -5883,29 +5872,29 @@ set_option maxHeartbeats 0 in
 theorem packed102 : Certified 102 170 0x3f000003f := by
   have p0 : Certified 102 170 0 := .nil
   have p1 : Certified 102 170 0x1 :=
-    @Certified.insert 102 170 0x0 170 (by decide) (fromMarked ⟨170,68,12,13,0,13,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 102 170 0x0 170 (by decide) (fromMarked ⟨170,68,12,13,0,13,false,false⟩) p0
   have p2 : Certified 102 170 0x3 :=
-    @Certified.insert 102 170 0x1 171 (by decide) (fromMarked ⟨171,69,8,18,8,18,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 102 170 0x1 171 (by decide) (fromMarked ⟨171,69,8,18,8,18,false,false⟩) p1
   have p3 : Certified 102 170 0x7 :=
-    @Certified.insert 102 170 0x3 172 (by decide) (fromMarked ⟨172,70,8,19,0,19,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 102 170 0x3 172 (by decide) (fromMarked ⟨172,70,8,19,0,19,false,false⟩) p2
   have p4 : Certified 102 170 0xf :=
-    @Certified.insert 102 170 0x7 173 (by decide) (fromMarked ⟨173,71,8,19,1,19,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 102 170 0x7 173 (by decide) (fromMarked ⟨173,71,8,19,1,19,true,false⟩) p3
   have p5 : Certified 102 170 0x1f :=
-    @Certified.insert 102 170 0xf 174 (by decide) (fromMarked ⟨174,72,9,19,1,1,true,true⟩ (by decide +kernel)) p4
+    @Certified.insert 102 170 0xf 174 (by decide) (fromMarked ⟨174,72,9,19,1,1,true,true⟩) p4
   have p6 : Certified 102 170 0x3f :=
-    @Certified.insert 102 170 0x1f 175 (by decide) (fromMarked ⟨175,73,4,34,4,34,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 102 170 0x1f 175 (by decide) (fromMarked ⟨175,73,4,34,4,34,false,false⟩) p5
   have p7 : Certified 102 170 0x1000003f :=
-    @Certified.insert 102 170 0x3f 198 (by decide) (fromMarked ⟨198,96,6,28,1,28,true,false⟩ (by decide +kernel)) p6
+    @Certified.insert 102 170 0x3f 198 (by decide) (fromMarked ⟨198,96,6,28,1,28,true,false⟩) p6
   have p8 : Certified 102 170 0x3000003f :=
-    @Certified.insert 102 170 0x1000003f 199 (by decide) (fromMarked ⟨199,97,4,39,3,39,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 102 170 0x1000003f 199 (by decide) (fromMarked ⟨199,97,4,39,3,39,false,false⟩) p7
   have p9 : Certified 102 170 0x7000003f :=
-    @Certified.insert 102 170 0x3000003f 200 (by decide) (fromMarked ⟨200,98,4,40,0,39,false,false⟩ (by decide +kernel)) p8
+    @Certified.insert 102 170 0x3000003f 200 (by decide) (fromMarked ⟨200,98,4,40,0,39,false,false⟩) p8
   have p10 : Certified 102 170 0xf000003f :=
-    @Certified.insert 102 170 0x7000003f 201 (by decide) (fromMarked ⟨201,99,4,40,0,40,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 102 170 0x7000003f 201 (by decide) (fromMarked ⟨201,99,4,40,0,40,false,false⟩) p9
   have p11 : Certified 102 170 0x1f000003f :=
-    @Certified.insert 102 170 0xf000003f 202 (by decide) (fromMarked ⟨202,100,4,40,1,40,true,false⟩ (by decide +kernel)) p10
+    @Certified.insert 102 170 0xf000003f 202 (by decide) (fromMarked ⟨202,100,4,40,1,40,true,false⟩) p10
   have p12 : Certified 102 170 0x3f000003f :=
-    @Certified.insert 102 170 0x1f000003f 203 (by decide) (fromMarked ⟨203,101,5,40,1,1,true,true⟩ (by decide +kernel)) p11
+    @Certified.insert 102 170 0x1f000003f 203 (by decide) (fromMarked ⟨203,101,5,40,1,1,true,true⟩) p11
   exact p12
 
 set_option maxRecDepth 16384 in
@@ -5913,61 +5902,61 @@ set_option maxHeartbeats 0 in
 theorem packed105 : Certified 105 175 0x3ffffff03 := by
   have p0 : Certified 105 175 0 := .nil
   have p1 : Certified 105 175 0x1 :=
-    @Certified.insert 105 175 0x0 175 (by decide) (fromMarked ⟨175,70,4,43,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 105 175 0x0 175 (by decide) (fromMarked ⟨175,70,4,43,1,1,true,true⟩) p0
   have p2 : Certified 105 175 0x3 :=
-    @Certified.insert 105 175 0x1 176 (by decide) (fromMarked ⟨176,71,3,43,3,43,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 105 175 0x1 176 (by decide) (fromMarked ⟨176,71,3,43,3,43,false,false⟩) p1
   have p3 : Certified 105 175 0x103 :=
-    @Certified.insert 105 175 0x3 183 (by decide) (fromHom ⟨183,78,13,13,2,2,2,2,0⟩ (by decide +kernel)) p2
+    @Certified.insert 105 175 0x3 183 (by decide) (fromHom ⟨183,78,13,13,2,2,2,2,0⟩) p2
   have p4 : Certified 105 175 0x303 :=
-    @Certified.insert 105 175 0x103 184 (by decide) (fromMarked ⟨184,79,3,45,3,45,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 105 175 0x103 184 (by decide) (fromMarked ⟨184,79,3,45,3,45,false,false⟩) p3
   have p5 : Certified 105 175 0x703 :=
-    @Certified.insert 105 175 0x303 185 (by decide) (fromMarked ⟨185,80,3,46,0,46,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 105 175 0x303 185 (by decide) (fromMarked ⟨185,80,3,46,0,46,false,false⟩) p4
   have p6 : Certified 105 175 0xf03 :=
-    @Certified.insert 105 175 0x703 186 (by decide) (fromMarked ⟨186,81,3,46,1,46,true,false⟩ (by decide +kernel)) p5
+    @Certified.insert 105 175 0x703 186 (by decide) (fromMarked ⟨186,81,3,46,1,46,true,false⟩) p5
   have p7 : Certified 105 175 0x1f03 :=
-    @Certified.insert 105 175 0xf03 187 (by decide) (fromMarked ⟨187,82,4,46,1,1,true,true⟩ (by decide +kernel)) p6
+    @Certified.insert 105 175 0xf03 187 (by decide) (fromMarked ⟨187,82,4,46,1,1,true,true⟩) p6
   have p8 : Certified 105 175 0x3f03 :=
-    @Certified.insert 105 175 0x1f03 188 (by decide) (fromMarked ⟨188,83,3,46,3,46,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 105 175 0x1f03 188 (by decide) (fromMarked ⟨188,83,3,46,3,46,false,false⟩) p7
   have p9 : Certified 105 175 0x7f03 :=
-    @Certified.insert 105 175 0x3f03 189 (by decide) (fromMarked ⟨189,84,3,47,0,47,false,false⟩ (by decide +kernel)) p8
+    @Certified.insert 105 175 0x3f03 189 (by decide) (fromMarked ⟨189,84,3,47,0,47,false,false⟩) p8
   have p10 : Certified 105 175 0xff03 :=
-    @Certified.insert 105 175 0x7f03 190 (by decide) (fromMarked ⟨190,85,3,47,1,47,true,false⟩ (by decide +kernel)) p9
+    @Certified.insert 105 175 0x7f03 190 (by decide) (fromMarked ⟨190,85,3,47,1,47,true,false⟩) p9
   have p11 : Certified 105 175 0x1ff03 :=
-    @Certified.insert 105 175 0xff03 191 (by decide) (fromMarked ⟨191,86,4,47,1,1,true,true⟩ (by decide +kernel)) p10
+    @Certified.insert 105 175 0xff03 191 (by decide) (fromMarked ⟨191,86,4,47,1,1,true,true⟩) p10
   have p12 : Certified 105 175 0x3ff03 :=
-    @Certified.insert 105 175 0x1ff03 192 (by decide) (fromMarked ⟨192,87,7,24,0,23,false,false⟩ (by decide +kernel)) p11
+    @Certified.insert 105 175 0x1ff03 192 (by decide) (fromMarked ⟨192,87,7,24,0,23,false,false⟩) p11
   have p13 : Certified 105 175 0x7ff03 :=
-    @Certified.insert 105 175 0x3ff03 193 (by decide) (fromMarked ⟨193,88,7,24,0,24,false,false⟩ (by decide +kernel)) p12
+    @Certified.insert 105 175 0x3ff03 193 (by decide) (fromMarked ⟨193,88,7,24,0,24,false,false⟩) p12
   have p14 : Certified 105 175 0xfff03 :=
-    @Certified.insert 105 175 0x7ff03 194 (by decide) (fromMarked ⟨194,89,7,24,1,24,true,false⟩ (by decide +kernel)) p13
+    @Certified.insert 105 175 0x7ff03 194 (by decide) (fromMarked ⟨194,89,7,24,1,24,true,false⟩) p13
   have p15 : Certified 105 175 0x1fff03 :=
-    @Certified.insert 105 175 0xfff03 195 (by decide) (fromMarked ⟨195,90,8,24,1,1,true,true⟩ (by decide +kernel)) p14
+    @Certified.insert 105 175 0xfff03 195 (by decide) (fromMarked ⟨195,90,8,24,1,1,true,true⟩) p14
   have p16 : Certified 105 175 0x3fff03 :=
-    @Certified.insert 105 175 0x1fff03 196 (by decide) (fromMarked ⟨196,91,3,48,3,48,false,false⟩ (by decide +kernel)) p15
+    @Certified.insert 105 175 0x1fff03 196 (by decide) (fromMarked ⟨196,91,3,48,3,48,false,false⟩) p15
   have p17 : Certified 105 175 0x7fff03 :=
-    @Certified.insert 105 175 0x3fff03 197 (by decide) (fromMarked ⟨197,92,3,49,0,49,false,false⟩ (by decide +kernel)) p16
+    @Certified.insert 105 175 0x3fff03 197 (by decide) (fromMarked ⟨197,92,3,49,0,49,false,false⟩) p16
   have p18 : Certified 105 175 0xffff03 :=
-    @Certified.insert 105 175 0x7fff03 198 (by decide) (fromMarked ⟨198,93,3,49,1,49,true,false⟩ (by decide +kernel)) p17
+    @Certified.insert 105 175 0x7fff03 198 (by decide) (fromMarked ⟨198,93,3,49,1,49,true,false⟩) p17
   have p19 : Certified 105 175 0x1ffff03 :=
-    @Certified.insert 105 175 0xffff03 199 (by decide) (fromMarked ⟨199,94,4,49,1,1,true,true⟩ (by decide +kernel)) p18
+    @Certified.insert 105 175 0xffff03 199 (by decide) (fromMarked ⟨199,94,4,49,1,1,true,true⟩) p18
   have p20 : Certified 105 175 0x3ffff03 :=
-    @Certified.insert 105 175 0x1ffff03 200 (by decide) (fromMarked ⟨200,95,3,49,3,49,false,false⟩ (by decide +kernel)) p19
+    @Certified.insert 105 175 0x1ffff03 200 (by decide) (fromMarked ⟨200,95,3,49,3,49,false,false⟩) p19
   have p21 : Certified 105 175 0x7ffff03 :=
-    @Certified.insert 105 175 0x3ffff03 201 (by decide) (fromMarked ⟨201,96,3,50,0,50,false,false⟩ (by decide +kernel)) p20
+    @Certified.insert 105 175 0x3ffff03 201 (by decide) (fromMarked ⟨201,96,3,50,0,50,false,false⟩) p20
   have p22 : Certified 105 175 0xfffff03 :=
-    @Certified.insert 105 175 0x7ffff03 202 (by decide) (fromMarked ⟨202,97,3,50,1,50,true,false⟩ (by decide +kernel)) p21
+    @Certified.insert 105 175 0x7ffff03 202 (by decide) (fromMarked ⟨202,97,3,50,1,50,true,false⟩) p21
   have p23 : Certified 105 175 0x1fffff03 :=
-    @Certified.insert 105 175 0xfffff03 203 (by decide) (fromMarked ⟨203,98,4,50,1,1,true,true⟩ (by decide +kernel)) p22
+    @Certified.insert 105 175 0xfffff03 203 (by decide) (fromMarked ⟨203,98,4,50,1,1,true,true⟩) p22
   have p24 : Certified 105 175 0x3fffff03 :=
-    @Certified.insert 105 175 0x1fffff03 204 (by decide) (fromHom ⟨204,99,7,14,0,0,2,2,2⟩ (by decide +kernel)) p23
+    @Certified.insert 105 175 0x1fffff03 204 (by decide) (fromHom ⟨204,99,7,14,0,0,2,2,2⟩) p23
   have p25 : Certified 105 175 0x7fffff03 :=
-    @Certified.insert 105 175 0x3fffff03 205 (by decide) (fromHom ⟨205,100,7,14,0,1,2,2,2⟩ (by decide +kernel)) p24
+    @Certified.insert 105 175 0x3fffff03 205 (by decide) (fromHom ⟨205,100,7,14,0,1,2,2,2⟩) p24
   have p26 : Certified 105 175 0xffffff03 :=
-    @Certified.insert 105 175 0x7fffff03 206 (by decide) (fromMarked ⟨206,101,12,15,10,15,false,false⟩ (by decide +kernel)) p25
+    @Certified.insert 105 175 0x7fffff03 206 (by decide) (fromMarked ⟨206,101,12,15,10,15,false,false⟩) p25
   have p27 : Certified 105 175 0x1ffffff03 :=
-    @Certified.insert 105 175 0xffffff03 207 (by decide) (fromMarked ⟨207,102,12,16,0,14,false,false⟩ (by decide +kernel)) p26
+    @Certified.insert 105 175 0xffffff03 207 (by decide) (fromMarked ⟨207,102,12,16,0,14,false,false⟩) p26
   have p28 : Certified 105 175 0x3ffffff03 :=
-    @Certified.insert 105 175 0x1ffffff03 208 (by decide) (fromMarked ⟨208,103,3,51,3,51,false,false⟩ (by decide +kernel)) p27
+    @Certified.insert 105 175 0x1ffffff03 208 (by decide) (fromMarked ⟨208,103,3,51,3,51,false,false⟩) p27
   exact p28
 
 set_option maxRecDepth 16384 in
@@ -5975,21 +5964,21 @@ set_option maxHeartbeats 0 in
 theorem packed108 : Certified 108 198 0xff := by
   have p0 : Certified 108 198 0 := .nil
   have p1 : Certified 108 198 0x1 :=
-    @Certified.insert 108 198 0x0 198 (by decide) (fromMarked ⟨198,90,13,15,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 108 198 0x0 198 (by decide) (fromMarked ⟨198,90,13,15,1,1,true,true⟩) p0
   have p2 : Certified 108 198 0x3 :=
-    @Certified.insert 108 198 0x1 199 (by decide) (fromHom ⟨199,91,7,13,2,2,2,1,2⟩ (by decide +kernel)) p1
+    @Certified.insert 108 198 0x1 199 (by decide) (fromHom ⟨199,91,7,13,2,2,2,1,2⟩) p1
   have p3 : Certified 108 198 0x7 :=
-    @Certified.insert 108 198 0x3 200 (by decide) (fromMarked ⟨200,92,9,19,9,19,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 108 198 0x3 200 (by decide) (fromMarked ⟨200,92,9,19,9,19,false,false⟩) p2
   have p4 : Certified 108 198 0xf :=
-    @Certified.insert 108 198 0x7 201 (by decide) (fromMarked ⟨201,93,9,20,0,20,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 108 198 0x7 201 (by decide) (fromMarked ⟨201,93,9,20,0,20,false,false⟩) p3
   have p5 : Certified 108 198 0x1f :=
-    @Certified.insert 108 198 0xf 202 (by decide) (fromMarked ⟨202,94,9,20,1,20,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 108 198 0xf 202 (by decide) (fromMarked ⟨202,94,9,20,1,20,false,false⟩) p4
   have p6 : Certified 108 198 0x3f :=
-    @Certified.insert 108 198 0x1f 203 (by decide) (fromMarked ⟨203,95,9,20,2,20,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 108 198 0x1f 203 (by decide) (fromMarked ⟨203,95,9,20,2,20,false,false⟩) p5
   have p7 : Certified 108 198 0x7f :=
-    @Certified.insert 108 198 0x3f 204 (by decide) (fromMarked ⟨204,96,10,20,0,3,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 108 198 0x3f 204 (by decide) (fromMarked ⟨204,96,10,20,0,3,false,false⟩) p6
   have p8 : Certified 108 198 0xff :=
-    @Certified.insert 108 198 0x7f 205 (by decide) (fromMarked ⟨205,97,4,40,4,40,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 108 198 0x7f 205 (by decide) (fromMarked ⟨205,97,4,40,4,40,false,false⟩) p7
   exact p8
 
 set_option maxRecDepth 16384 in
@@ -5997,41 +5986,41 @@ set_option maxHeartbeats 0 in
 theorem packed111 : Certified 111 185 0xfc000fc3f := by
   have p0 : Certified 111 185 0 := .nil
   have p1 : Certified 111 185 0x1 :=
-    @Certified.insert 111 185 0x0 185 (by decide) (fromMarked ⟨185,74,3,46,0,46,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 111 185 0x0 185 (by decide) (fromMarked ⟨185,74,3,46,0,46,false,false⟩) p0
   have p2 : Certified 111 185 0x3 :=
-    @Certified.insert 111 185 0x1 186 (by decide) (fromMarked ⟨186,75,3,46,1,46,true,false⟩ (by decide +kernel)) p1
+    @Certified.insert 111 185 0x1 186 (by decide) (fromMarked ⟨186,75,3,46,1,46,true,false⟩) p1
   have p3 : Certified 111 185 0x7 :=
-    @Certified.insert 111 185 0x3 187 (by decide) (fromMarked ⟨187,76,4,46,1,1,true,true⟩ (by decide +kernel)) p2
+    @Certified.insert 111 185 0x3 187 (by decide) (fromMarked ⟨187,76,4,46,1,1,true,true⟩) p2
   have p4 : Certified 111 185 0xf :=
-    @Certified.insert 111 185 0x7 188 (by decide) (fromMarked ⟨188,77,3,46,3,46,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 111 185 0x7 188 (by decide) (fromMarked ⟨188,77,3,46,3,46,false,false⟩) p3
   have p5 : Certified 111 185 0x1f :=
-    @Certified.insert 111 185 0xf 189 (by decide) (fromMarked ⟨189,78,3,47,0,47,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 111 185 0xf 189 (by decide) (fromMarked ⟨189,78,3,47,0,47,false,false⟩) p4
   have p6 : Certified 111 185 0x3f :=
-    @Certified.insert 111 185 0x1f 190 (by decide) (fromMarked ⟨190,79,3,47,1,47,true,false⟩ (by decide +kernel)) p5
+    @Certified.insert 111 185 0x1f 190 (by decide) (fromMarked ⟨190,79,3,47,1,47,true,false⟩) p5
   have p7 : Certified 111 185 0x43f :=
-    @Certified.insert 111 185 0x3f 195 (by decide) (fromMarked ⟨195,84,7,24,2,24,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 111 185 0x3f 195 (by decide) (fromMarked ⟨195,84,7,24,2,24,false,false⟩) p6
   have p8 : Certified 111 185 0xc3f :=
-    @Certified.insert 111 185 0x43f 196 (by decide) (fromMarked ⟨196,85,3,48,3,48,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 111 185 0x43f 196 (by decide) (fromMarked ⟨196,85,3,48,3,48,false,false⟩) p7
   have p9 : Certified 111 185 0x1c3f :=
-    @Certified.insert 111 185 0xc3f 197 (by decide) (fromMarked ⟨197,86,3,49,0,49,false,false⟩ (by decide +kernel)) p8
+    @Certified.insert 111 185 0xc3f 197 (by decide) (fromMarked ⟨197,86,3,49,0,49,false,false⟩) p8
   have p10 : Certified 111 185 0x3c3f :=
-    @Certified.insert 111 185 0x1c3f 198 (by decide) (fromMarked ⟨198,87,3,49,1,49,true,false⟩ (by decide +kernel)) p9
+    @Certified.insert 111 185 0x1c3f 198 (by decide) (fromMarked ⟨198,87,3,49,1,49,true,false⟩) p9
   have p11 : Certified 111 185 0x7c3f :=
-    @Certified.insert 111 185 0x3c3f 199 (by decide) (fromMarked ⟨199,88,4,49,1,1,true,true⟩ (by decide +kernel)) p10
+    @Certified.insert 111 185 0x3c3f 199 (by decide) (fromMarked ⟨199,88,4,49,1,1,true,true⟩) p10
   have p12 : Certified 111 185 0xfc3f :=
-    @Certified.insert 111 185 0x7c3f 200 (by decide) (fromMarked ⟨200,89,3,49,3,49,false,false⟩ (by decide +kernel)) p11
+    @Certified.insert 111 185 0x7c3f 200 (by decide) (fromMarked ⟨200,89,3,49,3,49,false,false⟩) p11
   have p13 : Certified 111 185 0x4000fc3f :=
-    @Certified.insert 111 185 0xfc3f 215 (by decide) (fromMarked ⟨215,104,4,53,1,1,true,true⟩ (by decide +kernel)) p12
+    @Certified.insert 111 185 0xfc3f 215 (by decide) (fromMarked ⟨215,104,4,53,1,1,true,true⟩) p12
   have p14 : Certified 111 185 0xc000fc3f :=
-    @Certified.insert 111 185 0x4000fc3f 216 (by decide) (fromHom ⟨216,105,4,17,2,2,2,1,2⟩ (by decide +kernel)) p13
+    @Certified.insert 111 185 0x4000fc3f 216 (by decide) (fromHom ⟨216,105,4,17,2,2,2,1,2⟩) p13
   have p15 : Certified 111 185 0x1c000fc3f :=
-    @Certified.insert 111 185 0xc000fc3f 217 (by decide) (fromMarked ⟨217,106,6,30,6,30,false,false⟩ (by decide +kernel)) p14
+    @Certified.insert 111 185 0xc000fc3f 217 (by decide) (fromMarked ⟨217,106,6,30,6,30,false,false⟩) p14
   have p16 : Certified 111 185 0x3c000fc3f :=
-    @Certified.insert 111 185 0x1c000fc3f 218 (by decide) (fromMarked ⟨218,107,6,31,0,31,false,false⟩ (by decide +kernel)) p15
+    @Certified.insert 111 185 0x1c000fc3f 218 (by decide) (fromMarked ⟨218,107,6,31,0,31,false,false⟩) p15
   have p17 : Certified 111 185 0x7c000fc3f :=
-    @Certified.insert 111 185 0x3c000fc3f 219 (by decide) (fromMarked ⟨219,108,6,31,1,31,false,false⟩ (by decide +kernel)) p16
+    @Certified.insert 111 185 0x3c000fc3f 219 (by decide) (fromMarked ⟨219,108,6,31,1,31,false,false⟩) p16
   have p18 : Certified 111 185 0xfc000fc3f :=
-    @Certified.insert 111 185 0x7c000fc3f 220 (by decide) (fromMarked ⟨220,109,3,54,3,54,false,false⟩ (by decide +kernel)) p17
+    @Certified.insert 111 185 0x7c000fc3f 220 (by decide) (fromMarked ⟨220,109,3,54,3,54,false,false⟩) p17
   exact p18
 
 set_option maxRecDepth 16384 in
@@ -6039,33 +6028,33 @@ set_option maxHeartbeats 0 in
 theorem packed114 : Certified 114 190 0x3fff := by
   have p0 : Certified 114 190 0 := .nil
   have p1 : Certified 114 190 0x1 :=
-    @Certified.insert 114 190 0x0 190 (by decide) (fromMarked ⟨190,76,11,17,1,1,false,true⟩ (by decide +kernel)) p0
+    @Certified.insert 114 190 0x0 190 (by decide) (fromMarked ⟨190,76,11,17,1,1,false,true⟩) p0
   have p2 : Certified 114 190 0x3 :=
-    @Certified.insert 114 190 0x1 191 (by decide) (fromHom ⟨191,77,0,19,0,0,2,2,0⟩ (by decide +kernel)) p1
+    @Certified.insert 114 190 0x1 191 (by decide) (fromHom ⟨191,77,0,19,0,0,2,2,0⟩) p1
   have p3 : Certified 114 190 0x7 :=
-    @Certified.insert 114 190 0x3 192 (by decide) (fromHom ⟨192,78,0,20,0,0,2,1,0⟩ (by decide +kernel)) p2
+    @Certified.insert 114 190 0x3 192 (by decide) (fromHom ⟨192,78,0,20,0,0,2,1,0⟩) p2
   have p4 : Certified 114 190 0xf :=
-    @Certified.insert 114 190 0x7 193 (by decide) (fromHom ⟨193,79,1,19,0,1,2,1,2⟩ (by decide +kernel)) p3
+    @Certified.insert 114 190 0x7 193 (by decide) (fromHom ⟨193,79,1,19,0,1,2,1,2⟩) p3
   have p5 : Certified 114 190 0x1f :=
-    @Certified.insert 114 190 0xf 194 (by decide) (fromHom ⟨194,80,2,19,0,2,2,2,1⟩ (by decide +kernel)) p4
+    @Certified.insert 114 190 0xf 194 (by decide) (fromHom ⟨194,80,2,19,0,2,2,2,1⟩) p4
   have p6 : Certified 114 190 0x3f :=
-    @Certified.insert 114 190 0x1f 195 (by decide) (fromHom ⟨195,81,2,20,0,2,2,1,1⟩ (by decide +kernel)) p5
+    @Certified.insert 114 190 0x1f 195 (by decide) (fromHom ⟨195,81,2,20,0,2,2,1,1⟩) p5
   have p7 : Certified 114 190 0x7f :=
-    @Certified.insert 114 190 0x3f 196 (by decide) (fromMarked ⟨196,82,6,27,6,27,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 114 190 0x3f 196 (by decide) (fromMarked ⟨196,82,6,27,6,27,false,false⟩) p6
   have p8 : Certified 114 190 0xff :=
-    @Certified.insert 114 190 0x7f 197 (by decide) (fromMarked ⟨197,83,6,28,0,28,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 114 190 0x7f 197 (by decide) (fromMarked ⟨197,83,6,28,0,28,false,false⟩) p7
   have p9 : Certified 114 190 0x1ff :=
-    @Certified.insert 114 190 0xff 198 (by decide) (fromMarked ⟨198,84,6,28,1,28,false,false⟩ (by decide +kernel)) p8
+    @Certified.insert 114 190 0xff 198 (by decide) (fromMarked ⟨198,84,6,28,1,28,false,false⟩) p8
   have p10 : Certified 114 190 0x3ff :=
-    @Certified.insert 114 190 0x1ff 199 (by decide) (fromMarked ⟨199,85,4,39,3,39,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 114 190 0x1ff 199 (by decide) (fromMarked ⟨199,85,4,39,3,39,false,false⟩) p9
   have p11 : Certified 114 190 0x7ff :=
-    @Certified.insert 114 190 0x3ff 200 (by decide) (fromMarked ⟨200,86,4,39,4,39,false,false⟩ (by decide +kernel)) p10
+    @Certified.insert 114 190 0x3ff 200 (by decide) (fromMarked ⟨200,86,4,39,4,39,false,false⟩) p10
   have p12 : Certified 114 190 0xfff :=
-    @Certified.insert 114 190 0x7ff 201 (by decide) (fromMarked ⟨201,87,4,40,0,40,false,false⟩ (by decide +kernel)) p11
+    @Certified.insert 114 190 0x7ff 201 (by decide) (fromMarked ⟨201,87,4,40,0,40,false,false⟩) p11
   have p13 : Certified 114 190 0x1fff :=
-    @Certified.insert 114 190 0xfff 202 (by decide) (fromMarked ⟨202,88,4,40,1,40,true,false⟩ (by decide +kernel)) p12
+    @Certified.insert 114 190 0xfff 202 (by decide) (fromMarked ⟨202,88,4,40,1,40,true,false⟩) p12
   have p14 : Certified 114 190 0x3fff :=
-    @Certified.insert 114 190 0x1fff 203 (by decide) (fromMarked ⟨203,89,5,40,1,1,true,true⟩ (by decide +kernel)) p13
+    @Certified.insert 114 190 0x1fff 203 (by decide) (fromMarked ⟨203,89,5,40,1,1,true,true⟩) p13
   exact p14
 
 set_option maxRecDepth 16384 in
@@ -6073,7 +6062,7 @@ set_option maxHeartbeats 0 in
 theorem packed115 : Certified 115 192 0x1 := by
   have p0 : Certified 115 192 0 := .nil
   have p1 : Certified 115 192 0x1 :=
-    @Certified.insert 115 192 0x0 192 (by decide) (fromMarked ⟨192,77,2,63,2,63,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 115 192 0x0 192 (by decide) (fromMarked ⟨192,77,2,63,2,63,false,false⟩) p0
   exact p1
 
 set_option maxRecDepth 16384 in
@@ -6081,21 +6070,21 @@ set_option maxHeartbeats 0 in
 theorem packed117 : Certified 117 195 0x3f00003 := by
   have p0 : Certified 117 195 0 := .nil
   have p1 : Certified 117 195 0x1 :=
-    @Certified.insert 117 195 0x0 195 (by decide) (fromHom ⟨195,78,3,17,2,2,2,1,2⟩ (by decide +kernel)) p0
+    @Certified.insert 117 195 0x0 195 (by decide) (fromHom ⟨195,78,3,17,2,2,2,1,2⟩) p0
   have p2 : Certified 117 195 0x3 :=
-    @Certified.insert 117 195 0x1 196 (by decide) (fromMarked ⟨196,79,3,48,3,48,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 117 195 0x1 196 (by decide) (fromMarked ⟨196,79,3,48,3,48,false,false⟩) p1
   have p3 : Certified 117 195 0x100003 :=
-    @Certified.insert 117 195 0x3 215 (by decide) (fromMarked ⟨215,98,4,53,1,1,true,true⟩ (by decide +kernel)) p2
+    @Certified.insert 117 195 0x3 215 (by decide) (fromMarked ⟨215,98,4,53,1,1,true,true⟩) p2
   have p4 : Certified 117 195 0x300003 :=
-    @Certified.insert 117 195 0x100003 216 (by decide) (fromMarked ⟨216,99,4,43,0,43,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 117 195 0x100003 216 (by decide) (fromMarked ⟨216,99,4,43,0,43,false,false⟩) p3
   have p5 : Certified 117 195 0x700003 :=
-    @Certified.insert 117 195 0x300003 217 (by decide) (fromMarked ⟨217,100,4,43,1,43,true,false⟩ (by decide +kernel)) p4
+    @Certified.insert 117 195 0x300003 217 (by decide) (fromMarked ⟨217,100,4,43,1,43,true,false⟩) p4
   have p6 : Certified 117 195 0xf00003 :=
-    @Certified.insert 117 195 0x700003 218 (by decide) (fromMarked ⟨218,101,5,43,1,1,true,true⟩ (by decide +kernel)) p5
+    @Certified.insert 117 195 0x700003 218 (by decide) (fromMarked ⟨218,101,5,43,1,1,true,true⟩) p5
   have p7 : Certified 117 195 0x1f00003 :=
-    @Certified.insert 117 195 0xf00003 219 (by decide) (fromMarked ⟨219,102,8,27,1,1,true,true⟩ (by decide +kernel)) p6
+    @Certified.insert 117 195 0xf00003 219 (by decide) (fromMarked ⟨219,102,8,27,1,1,true,true⟩) p6
   have p8 : Certified 117 195 0x3f00003 :=
-    @Certified.insert 117 195 0x1f00003 220 (by decide) (fromMarked ⟨220,103,3,54,3,54,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 117 195 0x1f00003 220 (by decide) (fromMarked ⟨220,103,3,54,3,54,false,false⟩) p7
   exact p8
 
 set_option maxRecDepth 16384 in
@@ -6103,45 +6092,45 @@ set_option maxHeartbeats 0 in
 theorem packed120 : Certified 120 200 0xfff003c00f := by
   have p0 : Certified 120 200 0 := .nil
   have p1 : Certified 120 200 0x1 :=
-    @Certified.insert 120 200 0x0 200 (by decide) (fromHom ⟨200,80,8,12,2,2,2,1,2⟩ (by decide +kernel)) p0
+    @Certified.insert 120 200 0x0 200 (by decide) (fromHom ⟨200,80,8,12,2,2,2,1,2⟩) p0
   have p2 : Certified 120 200 0x3 :=
-    @Certified.insert 120 200 0x1 201 (by decide) (fromHom ⟨201,81,4,16,0,0,2,2,2⟩ (by decide +kernel)) p1
+    @Certified.insert 120 200 0x1 201 (by decide) (fromHom ⟨201,81,4,16,0,0,2,2,2⟩) p1
   have p3 : Certified 120 200 0x7 :=
-    @Certified.insert 120 200 0x3 202 (by decide) (fromMarked ⟨202,82,6,28,5,28,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 120 200 0x3 202 (by decide) (fromMarked ⟨202,82,6,28,5,28,false,false⟩) p2
   have p4 : Certified 120 200 0xf :=
-    @Certified.insert 120 200 0x7 203 (by decide) (fromMarked ⟨203,83,6,29,0,28,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 120 200 0x7 203 (by decide) (fromMarked ⟨203,83,6,29,0,28,false,false⟩) p3
   have p5 : Certified 120 200 0x400f :=
-    @Certified.insert 120 200 0xf 214 (by decide) (fromHom ⟨214,94,1,21,0,1,2,1,1⟩ (by decide +kernel)) p4
+    @Certified.insert 120 200 0xf 214 (by decide) (fromHom ⟨214,94,1,21,0,1,2,1,1⟩) p4
   have p6 : Certified 120 200 0xc00f :=
-    @Certified.insert 120 200 0x400f 215 (by decide) (fromHom ⟨215,95,2,20,1,2,2,2,1⟩ (by decide +kernel)) p5
+    @Certified.insert 120 200 0x400f 215 (by decide) (fromHom ⟨215,95,2,20,1,2,2,2,1⟩) p5
   have p7 : Certified 120 200 0x1c00f :=
-    @Certified.insert 120 200 0xc00f 216 (by decide) (fromHom ⟨216,96,2,21,1,2,2,1,1⟩ (by decide +kernel)) p6
+    @Certified.insert 120 200 0xc00f 216 (by decide) (fromHom ⟨216,96,2,21,1,2,2,1,1⟩) p6
   have p8 : Certified 120 200 0x3c00f :=
-    @Certified.insert 120 200 0x1c00f 217 (by decide) (fromMarked ⟨217,97,6,30,6,30,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 120 200 0x1c00f 217 (by decide) (fromMarked ⟨217,97,6,30,6,30,false,false⟩) p7
   have p9 : Certified 120 200 0x1003c00f :=
-    @Certified.insert 120 200 0x3c00f 228 (by decide) (fromHom ⟨228,108,3,18,1,1,2,2,2⟩ (by decide +kernel)) p8
+    @Certified.insert 120 200 0x3c00f 228 (by decide) (fromHom ⟨228,108,3,18,1,1,2,2,2⟩) p8
   have p10 : Certified 120 200 0x3003c00f :=
-    @Certified.insert 120 200 0x1003c00f 229 (by decide) (fromHom ⟨229,109,2,19,0,0,2,2,2⟩ (by decide +kernel)) p9
+    @Certified.insert 120 200 0x1003c00f 229 (by decide) (fromHom ⟨229,109,2,19,0,0,2,2,2⟩) p9
   have p11 : Certified 120 200 0x7003c00f :=
-    @Certified.insert 120 200 0x3003c00f 230 (by decide) (fromHom ⟨230,110,2,19,0,1,2,2,2⟩ (by decide +kernel)) p10
+    @Certified.insert 120 200 0x3003c00f 230 (by decide) (fromHom ⟨230,110,2,19,0,1,2,2,2⟩) p10
   have p12 : Certified 120 200 0xf003c00f :=
-    @Certified.insert 120 200 0x7003c00f 231 (by decide) (fromMarked ⟨231,111,6,32,6,32,false,false⟩ (by decide +kernel)) p11
+    @Certified.insert 120 200 0x7003c00f 231 (by decide) (fromMarked ⟨231,111,6,32,6,32,false,false⟩) p11
   have p13 : Certified 120 200 0x1f003c00f :=
-    @Certified.insert 120 200 0xf003c00f 232 (by decide) (fromMarked ⟨232,112,6,33,0,33,false,false⟩ (by decide +kernel)) p12
+    @Certified.insert 120 200 0xf003c00f 232 (by decide) (fromMarked ⟨232,112,6,33,0,33,false,false⟩) p12
   have p14 : Certified 120 200 0x3f003c00f :=
-    @Certified.insert 120 200 0x1f003c00f 233 (by decide) (fromMarked ⟨233,113,6,33,1,33,true,false⟩ (by decide +kernel)) p13
+    @Certified.insert 120 200 0x1f003c00f 233 (by decide) (fromMarked ⟨233,113,6,33,1,33,true,false⟩) p13
   have p15 : Certified 120 200 0x7f003c00f :=
-    @Certified.insert 120 200 0x3f003c00f 234 (by decide) (fromMarked ⟨234,114,7,33,1,1,true,true⟩ (by decide +kernel)) p14
+    @Certified.insert 120 200 0x3f003c00f 234 (by decide) (fromMarked ⟨234,114,7,33,1,1,true,true⟩) p14
   have p16 : Certified 120 200 0xff003c00f :=
-    @Certified.insert 120 200 0x7f003c00f 235 (by decide) (fromMarked ⟨235,115,12,18,0,18,false,false⟩ (by decide +kernel)) p15
+    @Certified.insert 120 200 0x7f003c00f 235 (by decide) (fromMarked ⟨235,115,12,18,0,18,false,false⟩) p15
   have p17 : Certified 120 200 0x1ff003c00f :=
-    @Certified.insert 120 200 0xff003c00f 236 (by decide) (fromMarked ⟨236,116,12,18,1,18,false,false⟩ (by decide +kernel)) p16
+    @Certified.insert 120 200 0xff003c00f 236 (by decide) (fromMarked ⟨236,116,12,18,1,18,false,false⟩) p16
   have p18 : Certified 120 200 0x3ff003c00f :=
-    @Certified.insert 120 200 0x1ff003c00f 237 (by decide) (fromMarked ⟨237,117,6,33,5,33,false,false⟩ (by decide +kernel)) p17
+    @Certified.insert 120 200 0x1ff003c00f 237 (by decide) (fromMarked ⟨237,117,6,33,5,33,false,false⟩) p17
   have p19 : Certified 120 200 0x7ff003c00f :=
-    @Certified.insert 120 200 0x3ff003c00f 238 (by decide) (fromMarked ⟨238,118,6,34,0,33,false,false⟩ (by decide +kernel)) p18
+    @Certified.insert 120 200 0x3ff003c00f 238 (by decide) (fromMarked ⟨238,118,6,34,0,33,false,false⟩) p18
   have p20 : Certified 120 200 0xfff003c00f :=
-    @Certified.insert 120 200 0x7ff003c00f 239 (by decide) (fromMarked ⟨239,119,6,34,0,34,false,false⟩ (by decide +kernel)) p19
+    @Certified.insert 120 200 0x7ff003c00f 239 (by decide) (fromMarked ⟨239,119,6,34,0,34,false,false⟩) p19
   exact p20
 
 set_option maxRecDepth 16384 in
@@ -6149,17 +6138,17 @@ set_option maxHeartbeats 0 in
 theorem packed123 : Certified 123 215 0x3f := by
   have p0 : Certified 123 215 0 := .nil
   have p1 : Certified 123 215 0x1 :=
-    @Certified.insert 123 215 0x0 215 (by decide) (fromMarked ⟨215,92,4,53,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 123 215 0x0 215 (by decide) (fromMarked ⟨215,92,4,53,1,1,true,true⟩) p0
   have p2 : Certified 123 215 0x3 :=
-    @Certified.insert 123 215 0x1 216 (by decide) (fromMarked ⟨216,93,6,30,6,29,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 123 215 0x1 216 (by decide) (fromMarked ⟨216,93,6,30,6,29,false,false⟩) p1
   have p3 : Certified 123 215 0x7 :=
-    @Certified.insert 123 215 0x3 217 (by decide) (fromMarked ⟨217,94,6,31,0,30,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 123 215 0x3 217 (by decide) (fromMarked ⟨217,94,6,31,0,30,false,false⟩) p2
   have p4 : Certified 123 215 0xf :=
-    @Certified.insert 123 215 0x7 218 (by decide) (fromMarked ⟨218,95,6,31,0,31,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 123 215 0x7 218 (by decide) (fromMarked ⟨218,95,6,31,0,31,false,false⟩) p3
   have p5 : Certified 123 215 0x1f :=
-    @Certified.insert 123 215 0xf 219 (by decide) (fromMarked ⟨219,96,6,31,1,31,true,false⟩ (by decide +kernel)) p4
+    @Certified.insert 123 215 0xf 219 (by decide) (fromMarked ⟨219,96,6,31,1,31,true,false⟩) p4
   have p6 : Certified 123 215 0x3f :=
-    @Certified.insert 123 215 0x1f 220 (by decide) (fromMarked ⟨220,97,3,54,3,54,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 123 215 0x1f 220 (by decide) (fromMarked ⟨220,97,3,54,3,54,false,false⟩) p5
   exact p6
 
 set_option maxRecDepth 16384 in
@@ -6167,17 +6156,17 @@ set_option maxHeartbeats 0 in
 theorem packed126 : Certified 126 230 0x3f := by
   have p0 : Certified 126 230 0 := .nil
   have p1 : Certified 126 230 0x1 :=
-    @Certified.insert 126 230 0x0 230 (by decide) (fromHom ⟨230,104,9,20,2,1,2,1,1⟩ (by decide +kernel)) p0
+    @Certified.insert 126 230 0x0 230 (by decide) (fromHom ⟨230,104,9,20,2,1,2,1,1⟩) p0
   have p2 : Certified 126 230 0x3 :=
-    @Certified.insert 126 230 0x1 231 (by decide) (fromHom ⟨231,105,4,44,2,2,0,2,2⟩ (by decide +kernel)) p1
+    @Certified.insert 126 230 0x1 231 (by decide) (fromHom ⟨231,105,4,44,2,2,0,2,2⟩) p1
   have p3 : Certified 126 230 0x7 :=
-    @Certified.insert 126 230 0x3 232 (by decide) (fromMarked ⟨232,106,7,28,7,28,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 126 230 0x3 232 (by decide) (fromMarked ⟨232,106,7,28,7,28,false,false⟩) p2
   have p4 : Certified 126 230 0xf :=
-    @Certified.insert 126 230 0x7 233 (by decide) (fromMarked ⟨233,107,7,29,0,29,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 126 230 0x7 233 (by decide) (fromMarked ⟨233,107,7,29,0,29,false,false⟩) p3
   have p5 : Certified 126 230 0x1f :=
-    @Certified.insert 126 230 0xf 234 (by decide) (fromMarked ⟨234,108,7,29,1,29,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 126 230 0xf 234 (by decide) (fromMarked ⟨234,108,7,29,1,29,false,false⟩) p4
   have p6 : Certified 126 230 0x3f :=
-    @Certified.insert 126 230 0x1f 235 (by decide) (fromMarked ⟨235,109,4,46,4,46,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 126 230 0x1f 235 (by decide) (fromMarked ⟨235,109,4,46,4,46,false,false⟩) p5
   exact p6
 
 set_option maxRecDepth 16384 in
@@ -6185,17 +6174,17 @@ set_option maxHeartbeats 0 in
 theorem packed129 : Certified 129 215 0x3f := by
   have p0 : Certified 129 215 0 := .nil
   have p1 : Certified 129 215 0x1 :=
-    @Certified.insert 129 215 0x0 215 (by decide) (fromMarked ⟨215,86,4,53,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 129 215 0x0 215 (by decide) (fromMarked ⟨215,86,4,53,1,1,true,true⟩) p0
   have p2 : Certified 129 215 0x3 :=
-    @Certified.insert 129 215 0x1 216 (by decide) (fromMarked ⟨216,87,7,27,0,26,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 129 215 0x1 216 (by decide) (fromMarked ⟨216,87,7,27,0,26,false,false⟩) p1
   have p3 : Certified 129 215 0x7 :=
-    @Certified.insert 129 215 0x3 217 (by decide) (fromMarked ⟨217,88,7,27,0,27,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 129 215 0x3 217 (by decide) (fromMarked ⟨217,88,7,27,0,27,false,false⟩) p2
   have p4 : Certified 129 215 0xf :=
-    @Certified.insert 129 215 0x7 218 (by decide) (fromMarked ⟨218,89,7,27,1,27,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 129 215 0x7 218 (by decide) (fromMarked ⟨218,89,7,27,1,27,true,false⟩) p3
   have p5 : Certified 129 215 0x1f :=
-    @Certified.insert 129 215 0xf 219 (by decide) (fromMarked ⟨219,90,8,27,1,1,true,true⟩ (by decide +kernel)) p4
+    @Certified.insert 129 215 0xf 219 (by decide) (fromMarked ⟨219,90,8,27,1,1,true,true⟩) p4
   have p6 : Certified 129 215 0x3f :=
-    @Certified.insert 129 215 0x1f 220 (by decide) (fromMarked ⟨220,91,3,54,3,54,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 129 215 0x1f 220 (by decide) (fromMarked ⟨220,91,3,54,3,54,false,false⟩) p5
   exact p6
 
 set_option maxRecDepth 16384 in
@@ -6203,37 +6192,37 @@ set_option maxHeartbeats 0 in
 theorem packed132 : Certified 132 220 0xffff := by
   have p0 : Certified 132 220 0 := .nil
   have p1 : Certified 132 220 0x1 :=
-    @Certified.insert 132 220 0x0 220 (by decide) (fromHom ⟨220,88,6,16,1,1,2,1,2⟩ (by decide +kernel)) p0
+    @Certified.insert 132 220 0x0 220 (by decide) (fromHom ⟨220,88,6,16,1,1,2,1,2⟩) p0
   have p2 : Certified 132 220 0x3 :=
-    @Certified.insert 132 220 0x1 221 (by decide) (fromMarked ⟨221,89,12,16,12,16,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 132 220 0x1 221 (by decide) (fromMarked ⟨221,89,12,16,12,16,false,false⟩) p1
   have p3 : Certified 132 220 0x7 :=
-    @Certified.insert 132 220 0x3 222 (by decide) (fromMarked ⟨222,90,12,17,0,17,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 132 220 0x3 222 (by decide) (fromMarked ⟨222,90,12,17,0,17,false,false⟩) p2
   have p4 : Certified 132 220 0xf :=
-    @Certified.insert 132 220 0x7 223 (by decide) (fromMarked ⟨223,91,12,17,1,17,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 132 220 0x7 223 (by decide) (fromMarked ⟨223,91,12,17,1,17,true,false⟩) p3
   have p5 : Certified 132 220 0x1f :=
-    @Certified.insert 132 220 0xf 224 (by decide) (fromMarked ⟨224,92,13,17,1,1,true,true⟩ (by decide +kernel)) p4
+    @Certified.insert 132 220 0xf 224 (by decide) (fromMarked ⟨224,92,13,17,1,1,true,true⟩) p4
   have p6 : Certified 132 220 0x3f :=
-    @Certified.insert 132 220 0x1f 225 (by decide) (fromMarked ⟨225,93,8,24,8,24,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 132 220 0x1f 225 (by decide) (fromMarked ⟨225,93,8,24,8,24,false,false⟩) p5
   have p7 : Certified 132 220 0x7f :=
-    @Certified.insert 132 220 0x3f 226 (by decide) (fromMarked ⟨226,94,8,25,0,25,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 132 220 0x3f 226 (by decide) (fromMarked ⟨226,94,8,25,0,25,false,false⟩) p6
   have p8 : Certified 132 220 0xff :=
-    @Certified.insert 132 220 0x7f 227 (by decide) (fromMarked ⟨227,95,8,25,1,25,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 132 220 0x7f 227 (by decide) (fromMarked ⟨227,95,8,25,1,25,false,false⟩) p7
   have p9 : Certified 132 220 0x1ff :=
-    @Certified.insert 132 220 0xff 228 (by decide) (fromMarked ⟨228,96,9,25,1,1,false,true⟩ (by decide +kernel)) p8
+    @Certified.insert 132 220 0xff 228 (by decide) (fromMarked ⟨228,96,9,25,1,1,false,true⟩) p8
   have p10 : Certified 132 220 0x3ff :=
-    @Certified.insert 132 220 0x1ff 229 (by decide) (fromMarked ⟨229,97,4,45,3,45,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 132 220 0x1ff 229 (by decide) (fromMarked ⟨229,97,4,45,3,45,false,false⟩) p9
   have p11 : Certified 132 220 0x7ff :=
-    @Certified.insert 132 220 0x3ff 230 (by decide) (fromMarked ⟨230,98,4,46,0,45,false,false⟩ (by decide +kernel)) p10
+    @Certified.insert 132 220 0x3ff 230 (by decide) (fromMarked ⟨230,98,4,46,0,45,false,false⟩) p10
   have p12 : Certified 132 220 0xfff :=
-    @Certified.insert 132 220 0x7ff 231 (by decide) (fromMarked ⟨231,99,4,46,0,46,false,false⟩ (by decide +kernel)) p11
+    @Certified.insert 132 220 0x7ff 231 (by decide) (fromMarked ⟨231,99,4,46,0,46,false,false⟩) p11
   have p13 : Certified 132 220 0x1fff :=
-    @Certified.insert 132 220 0xfff 232 (by decide) (fromMarked ⟨232,100,4,46,1,46,true,false⟩ (by decide +kernel)) p12
+    @Certified.insert 132 220 0xfff 232 (by decide) (fromMarked ⟨232,100,4,46,1,46,true,false⟩) p12
   have p14 : Certified 132 220 0x3fff :=
-    @Certified.insert 132 220 0x1fff 233 (by decide) (fromMarked ⟨233,101,5,46,1,1,true,true⟩ (by decide +kernel)) p13
+    @Certified.insert 132 220 0x1fff 233 (by decide) (fromMarked ⟨233,101,5,46,1,1,true,true⟩) p13
   have p15 : Certified 132 220 0x7fff :=
-    @Certified.insert 132 220 0x3fff 234 (by decide) (fromHom ⟨234,102,1,21,0,1,2,1,2⟩ (by decide +kernel)) p14
+    @Certified.insert 132 220 0x3fff 234 (by decide) (fromHom ⟨234,102,1,21,0,1,2,1,2⟩) p14
   have p16 : Certified 132 220 0xffff :=
-    @Certified.insert 132 220 0x7fff 235 (by decide) (fromMarked ⟨235,103,4,46,4,46,false,false⟩ (by decide +kernel)) p15
+    @Certified.insert 132 220 0x7fff 235 (by decide) (fromMarked ⟨235,103,4,46,4,46,false,false⟩) p15
   exact p16
 
 set_option maxRecDepth 16384 in
@@ -6241,65 +6230,65 @@ set_option maxHeartbeats 0 in
 theorem packed135 : Certified 135 225 0x3fffc003fff := by
   have p0 : Certified 135 225 0 := .nil
   have p1 : Certified 135 225 0x1 :=
-    @Certified.insert 135 225 0x0 225 (by decide) (fromMarked ⟨225,90,3,56,0,56,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 135 225 0x0 225 (by decide) (fromMarked ⟨225,90,3,56,0,56,false,false⟩) p0
   have p2 : Certified 135 225 0x3 :=
-    @Certified.insert 135 225 0x1 226 (by decide) (fromMarked ⟨226,91,3,56,1,56,true,false⟩ (by decide +kernel)) p1
+    @Certified.insert 135 225 0x1 226 (by decide) (fromMarked ⟨226,91,3,56,1,56,true,false⟩) p1
   have p3 : Certified 135 225 0x7 :=
-    @Certified.insert 135 225 0x3 227 (by decide) (fromMarked ⟨227,92,4,56,1,1,true,true⟩ (by decide +kernel)) p2
+    @Certified.insert 135 225 0x3 227 (by decide) (fromMarked ⟨227,92,4,56,1,1,true,true⟩) p2
   have p4 : Certified 135 225 0xf :=
-    @Certified.insert 135 225 0x7 228 (by decide) (fromMarked ⟨228,93,11,19,0,18,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 135 225 0x7 228 (by decide) (fromMarked ⟨228,93,11,19,0,18,false,false⟩) p3
   have p5 : Certified 135 225 0x1f :=
-    @Certified.insert 135 225 0xf 229 (by decide) (fromMarked ⟨229,94,11,19,0,19,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 135 225 0xf 229 (by decide) (fromMarked ⟨229,94,11,19,0,19,false,false⟩) p4
   have p6 : Certified 135 225 0x3f :=
-    @Certified.insert 135 225 0x1f 230 (by decide) (fromMarked ⟨230,95,11,19,1,19,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 135 225 0x1f 230 (by decide) (fromMarked ⟨230,95,11,19,1,19,false,false⟩) p5
   have p7 : Certified 135 225 0x7f :=
-    @Certified.insert 135 225 0x3f 231 (by decide) (fromMarked ⟨231,96,12,19,0,2,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 135 225 0x3f 231 (by decide) (fromMarked ⟨231,96,12,19,0,2,false,false⟩) p6
   have p8 : Certified 135 225 0xff :=
-    @Certified.insert 135 225 0x7f 232 (by decide) (fromMarked ⟨232,97,3,57,3,57,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 135 225 0x7f 232 (by decide) (fromMarked ⟨232,97,3,57,3,57,false,false⟩) p7
   have p9 : Certified 135 225 0x1ff :=
-    @Certified.insert 135 225 0xff 233 (by decide) (fromMarked ⟨233,98,3,58,0,58,false,false⟩ (by decide +kernel)) p8
+    @Certified.insert 135 225 0xff 233 (by decide) (fromMarked ⟨233,98,3,58,0,58,false,false⟩) p8
   have p10 : Certified 135 225 0x3ff :=
-    @Certified.insert 135 225 0x1ff 234 (by decide) (fromMarked ⟨234,99,3,58,1,58,true,false⟩ (by decide +kernel)) p9
+    @Certified.insert 135 225 0x1ff 234 (by decide) (fromMarked ⟨234,99,3,58,1,58,true,false⟩) p9
   have p11 : Certified 135 225 0x7ff :=
-    @Certified.insert 135 225 0x3ff 235 (by decide) (fromMarked ⟨235,100,4,58,1,1,true,true⟩ (by decide +kernel)) p10
+    @Certified.insert 135 225 0x3ff 235 (by decide) (fromMarked ⟨235,100,4,58,1,1,true,true⟩) p10
   have p12 : Certified 135 225 0xfff :=
-    @Certified.insert 135 225 0x7ff 236 (by decide) (fromMarked ⟨236,101,3,58,3,58,false,false⟩ (by decide +kernel)) p11
+    @Certified.insert 135 225 0x7ff 236 (by decide) (fromMarked ⟨236,101,3,58,3,58,false,false⟩) p11
   have p13 : Certified 135 225 0x1fff :=
-    @Certified.insert 135 225 0xfff 237 (by decide) (fromMarked ⟨237,102,3,59,0,59,false,false⟩ (by decide +kernel)) p12
+    @Certified.insert 135 225 0xfff 237 (by decide) (fromMarked ⟨237,102,3,59,0,59,false,false⟩) p12
   have p14 : Certified 135 225 0x3fff :=
-    @Certified.insert 135 225 0x1fff 238 (by decide) (fromMarked ⟨238,103,3,59,1,59,true,false⟩ (by decide +kernel)) p13
+    @Certified.insert 135 225 0x1fff 238 (by decide) (fromMarked ⟨238,103,3,59,1,59,true,false⟩) p13
   have p15 : Certified 135 225 0x4003fff :=
-    @Certified.insert 135 225 0x3fff 251 (by decide) (fromMarked ⟨251,116,4,62,1,1,true,true⟩ (by decide +kernel)) p14
+    @Certified.insert 135 225 0x3fff 251 (by decide) (fromMarked ⟨251,116,4,62,1,1,true,true⟩) p14
   have p16 : Certified 135 225 0xc003fff :=
-    @Certified.insert 135 225 0x4003fff 252 (by decide) (fromMarked ⟨252,117,6,35,6,35,false,false⟩ (by decide +kernel)) p15
+    @Certified.insert 135 225 0x4003fff 252 (by decide) (fromMarked ⟨252,117,6,35,6,35,false,false⟩) p15
   have p17 : Certified 135 225 0x1c003fff :=
-    @Certified.insert 135 225 0xc003fff 253 (by decide) (fromMarked ⟨253,118,6,36,0,36,false,false⟩ (by decide +kernel)) p16
+    @Certified.insert 135 225 0xc003fff 253 (by decide) (fromMarked ⟨253,118,6,36,0,36,false,false⟩) p16
   have p18 : Certified 135 225 0x3c003fff :=
-    @Certified.insert 135 225 0x1c003fff 254 (by decide) (fromMarked ⟨254,119,6,36,1,36,false,false⟩ (by decide +kernel)) p17
+    @Certified.insert 135 225 0x1c003fff 254 (by decide) (fromMarked ⟨254,119,6,36,1,36,false,false⟩) p17
   have p19 : Certified 135 225 0x7c003fff :=
-    @Certified.insert 135 225 0x3c003fff 255 (by decide) (fromMarked ⟨255,120,6,36,2,36,false,false⟩ (by decide +kernel)) p18
+    @Certified.insert 135 225 0x3c003fff 255 (by decide) (fromMarked ⟨255,120,6,36,2,36,false,false⟩) p18
   have p20 : Certified 135 225 0xfc003fff :=
-    @Certified.insert 135 225 0x7c003fff 256 (by decide) (fromMarked ⟨256,121,3,63,3,63,false,false⟩ (by decide +kernel)) p19
+    @Certified.insert 135 225 0x7c003fff 256 (by decide) (fromMarked ⟨256,121,3,63,3,63,false,false⟩) p19
   have p21 : Certified 135 225 0x1fc003fff :=
-    @Certified.insert 135 225 0xfc003fff 257 (by decide) (fromMarked ⟨257,122,3,64,0,64,false,false⟩ (by decide +kernel)) p20
+    @Certified.insert 135 225 0xfc003fff 257 (by decide) (fromMarked ⟨257,122,3,64,0,64,false,false⟩) p20
   have p22 : Certified 135 225 0x3fc003fff :=
-    @Certified.insert 135 225 0x1fc003fff 258 (by decide) (fromMarked ⟨258,123,3,64,1,64,true,false⟩ (by decide +kernel)) p21
+    @Certified.insert 135 225 0x1fc003fff 258 (by decide) (fromMarked ⟨258,123,3,64,1,64,true,false⟩) p21
   have p23 : Certified 135 225 0x7fc003fff :=
-    @Certified.insert 135 225 0x3fc003fff 259 (by decide) (fromMarked ⟨259,124,4,64,1,1,true,true⟩ (by decide +kernel)) p22
+    @Certified.insert 135 225 0x3fc003fff 259 (by decide) (fromMarked ⟨259,124,4,64,1,1,true,true⟩) p22
   have p24 : Certified 135 225 0xffc003fff :=
-    @Certified.insert 135 225 0x7fc003fff 260 (by decide) (fromMarked ⟨260,125,3,64,3,64,false,false⟩ (by decide +kernel)) p23
+    @Certified.insert 135 225 0x7fc003fff 260 (by decide) (fromMarked ⟨260,125,3,64,3,64,false,false⟩) p23
   have p25 : Certified 135 225 0x1ffc003fff :=
-    @Certified.insert 135 225 0xffc003fff 261 (by decide) (fromMarked ⟨261,126,3,65,0,65,false,false⟩ (by decide +kernel)) p24
+    @Certified.insert 135 225 0xffc003fff 261 (by decide) (fromMarked ⟨261,126,3,65,0,65,false,false⟩) p24
   have p26 : Certified 135 225 0x3ffc003fff :=
-    @Certified.insert 135 225 0x1ffc003fff 262 (by decide) (fromMarked ⟨262,127,3,65,1,65,true,false⟩ (by decide +kernel)) p25
+    @Certified.insert 135 225 0x1ffc003fff 262 (by decide) (fromMarked ⟨262,127,3,65,1,65,true,false⟩) p25
   have p27 : Certified 135 225 0x7ffc003fff :=
-    @Certified.insert 135 225 0x3ffc003fff 263 (by decide) (fromMarked ⟨263,128,4,65,1,1,true,true⟩ (by decide +kernel)) p26
+    @Certified.insert 135 225 0x3ffc003fff 263 (by decide) (fromMarked ⟨263,128,4,65,1,1,true,true⟩) p26
   have p28 : Certified 135 225 0xfffc003fff :=
-    @Certified.insert 135 225 0x7ffc003fff 264 (by decide) (fromMarked ⟨264,129,7,32,7,32,false,false⟩ (by decide +kernel)) p27
+    @Certified.insert 135 225 0x7ffc003fff 264 (by decide) (fromMarked ⟨264,129,7,32,7,32,false,false⟩) p27
   have p29 : Certified 135 225 0x1fffc003fff :=
-    @Certified.insert 135 225 0xfffc003fff 265 (by decide) (fromMarked ⟨265,130,7,33,0,33,false,false⟩ (by decide +kernel)) p28
+    @Certified.insert 135 225 0xfffc003fff 265 (by decide) (fromMarked ⟨265,130,7,33,0,33,false,false⟩) p28
   have p30 : Certified 135 225 0x3fffc003fff :=
-    @Certified.insert 135 225 0x1fffc003fff 266 (by decide) (fromMarked ⟨266,131,6,37,6,37,false,false⟩ (by decide +kernel)) p29
+    @Certified.insert 135 225 0x1fffc003fff 266 (by decide) (fromMarked ⟨266,131,6,37,6,37,false,false⟩) p29
   exact p30
 
 set_option maxRecDepth 16384 in
@@ -6307,17 +6296,17 @@ set_option maxHeartbeats 0 in
 theorem packed138 : Certified 138 230 0x3f := by
   have p0 : Certified 138 230 0 := .nil
   have p1 : Certified 138 230 0x1 :=
-    @Certified.insert 138 230 0x0 230 (by decide) (fromMarked ⟨230,92,10,20,9,20,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 138 230 0x0 230 (by decide) (fromMarked ⟨230,92,10,20,9,20,false,false⟩) p0
   have p2 : Certified 138 230 0x3 :=
-    @Certified.insert 138 230 0x1 231 (by decide) (fromMarked ⟨231,93,7,28,6,28,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 138 230 0x1 231 (by decide) (fromMarked ⟨231,93,7,28,6,28,false,false⟩) p1
   have p3 : Certified 138 230 0x7 :=
-    @Certified.insert 138 230 0x3 232 (by decide) (fromMarked ⟨232,94,7,29,0,28,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 138 230 0x3 232 (by decide) (fromMarked ⟨232,94,7,29,0,28,false,false⟩) p2
   have p4 : Certified 138 230 0xf :=
-    @Certified.insert 138 230 0x7 233 (by decide) (fromMarked ⟨233,95,7,29,0,29,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 138 230 0x7 233 (by decide) (fromMarked ⟨233,95,7,29,0,29,false,false⟩) p3
   have p5 : Certified 138 230 0x1f :=
-    @Certified.insert 138 230 0xf 234 (by decide) (fromMarked ⟨234,96,7,29,1,29,true,false⟩ (by decide +kernel)) p4
+    @Certified.insert 138 230 0xf 234 (by decide) (fromMarked ⟨234,96,7,29,1,29,true,false⟩) p4
   have p6 : Certified 138 230 0x3f :=
-    @Certified.insert 138 230 0x1f 235 (by decide) (fromMarked ⟨235,97,4,46,4,46,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 138 230 0x1f 235 (by decide) (fromMarked ⟨235,97,4,46,4,46,false,false⟩) p5
   exact p6
 
 set_option maxRecDepth 16384 in
@@ -6325,9 +6314,9 @@ set_option maxHeartbeats 0 in
 theorem packed141 : Certified 141 279 0x3 := by
   have p0 : Certified 141 279 0 := .nil
   have p1 : Certified 141 279 0x1 :=
-    @Certified.insert 141 279 0x0 279 (by decide) (fromMarked ⟨279,138,13,20,0,18,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 141 279 0x0 279 (by decide) (fromMarked ⟨279,138,13,20,0,18,false,false⟩) p0
   have p2 : Certified 141 279 0x3 :=
-    @Certified.insert 141 279 0x1 280 (by decide) (fromMarked ⟨280,139,3,69,3,69,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 141 279 0x1 280 (by decide) (fromMarked ⟨280,139,3,69,3,69,false,false⟩) p1
   exact p2
 
 set_option maxRecDepth 16384 in
@@ -6335,13 +6324,13 @@ set_option maxHeartbeats 0 in
 theorem packed144 : Certified 144 262 0xf := by
   have p0 : Certified 144 262 0 := .nil
   have p1 : Certified 144 262 0x1 :=
-    @Certified.insert 144 262 0x0 262 (by decide) (fromMarked ⟨262,118,9,26,1,26,true,false⟩ (by decide +kernel)) p0
+    @Certified.insert 144 262 0x0 262 (by decide) (fromMarked ⟨262,118,9,26,1,26,true,false⟩) p0
   have p2 : Certified 144 262 0x3 :=
-    @Certified.insert 144 262 0x1 263 (by decide) (fromMarked ⟨263,119,10,26,1,1,true,true⟩ (by decide +kernel)) p1
+    @Certified.insert 144 262 0x1 263 (by decide) (fromMarked ⟨263,119,10,26,1,1,true,true⟩) p1
   have p3 : Certified 144 262 0x7 :=
-    @Certified.insert 144 262 0x3 264 (by decide) (fromHom ⟨264,120,9,14,2,2,2,1,2⟩ (by decide +kernel)) p2
+    @Certified.insert 144 262 0x3 264 (by decide) (fromHom ⟨264,120,9,14,2,2,2,1,2⟩) p2
   have p4 : Certified 144 262 0xf :=
-    @Certified.insert 144 262 0x7 265 (by decide) (fromMarked ⟨265,121,4,52,4,52,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 144 262 0x7 265 (by decide) (fromMarked ⟨265,121,4,52,4,52,false,false⟩) p3
   exact p4
 
 set_option maxRecDepth 16384 in
@@ -6349,17 +6338,17 @@ set_option maxHeartbeats 0 in
 theorem packed147 : Certified 147 247 0x30000000f := by
   have p0 : Certified 147 247 0 := .nil
   have p1 : Certified 147 247 0x1 :=
-    @Certified.insert 147 247 0x0 247 (by decide) (fromMarked ⟨247,100,4,61,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 147 247 0x0 247 (by decide) (fromMarked ⟨247,100,4,61,1,1,true,true⟩) p0
   have p2 : Certified 147 247 0x3 :=
-    @Certified.insert 147 247 0x1 248 (by decide) (fromMarked ⟨248,101,3,61,3,61,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 147 247 0x1 248 (by decide) (fromMarked ⟨248,101,3,61,3,61,false,false⟩) p1
   have p3 : Certified 147 247 0x7 :=
-    @Certified.insert 147 247 0x3 249 (by decide) (fromMarked ⟨249,102,3,62,0,62,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 147 247 0x3 249 (by decide) (fromMarked ⟨249,102,3,62,0,62,false,false⟩) p2
   have p4 : Certified 147 247 0xf :=
-    @Certified.insert 147 247 0x7 250 (by decide) (fromMarked ⟨250,103,3,62,1,62,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 147 247 0x7 250 (by decide) (fromMarked ⟨250,103,3,62,1,62,true,false⟩) p3
   have p5 : Certified 147 247 0x10000000f :=
-    @Certified.insert 147 247 0xf 279 (by decide) (fromMarked ⟨279,132,12,23,1,1,true,true⟩ (by decide +kernel)) p4
+    @Certified.insert 147 247 0xf 279 (by decide) (fromMarked ⟨279,132,12,23,1,1,true,true⟩) p4
   have p6 : Certified 147 247 0x30000000f :=
-    @Certified.insert 147 247 0x10000000f 280 (by decide) (fromMarked ⟨280,133,3,69,3,69,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 147 247 0x10000000f 280 (by decide) (fromMarked ⟨280,133,3,69,3,69,false,false⟩) p5
   exact p6
 
 set_option maxRecDepth 16384 in
@@ -6367,45 +6356,45 @@ set_option maxHeartbeats 0 in
 theorem packed150 : Certified 150 250 0x3fffc0000f := by
   have p0 : Certified 150 250 0 := .nil
   have p1 : Certified 150 250 0x1 :=
-    @Certified.insert 150 250 0x0 250 (by decide) (fromMarked ⟨250,100,13,19,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 150 250 0x0 250 (by decide) (fromMarked ⟨250,100,13,19,1,1,true,true⟩) p0
   have p2 : Certified 150 250 0x3 :=
-    @Certified.insert 150 250 0x1 251 (by decide) (fromHom ⟨251,101,2,20,0,0,2,2,2⟩ (by decide +kernel)) p1
+    @Certified.insert 150 250 0x1 251 (by decide) (fromHom ⟨251,101,2,20,0,0,2,2,2⟩) p1
   have p3 : Certified 150 250 0x7 :=
-    @Certified.insert 150 250 0x3 252 (by decide) (fromHom ⟨252,102,2,20,0,1,2,2,2⟩ (by decide +kernel)) p2
+    @Certified.insert 150 250 0x3 252 (by decide) (fromHom ⟨252,102,2,20,0,1,2,2,2⟩) p2
   have p4 : Certified 150 250 0xf :=
-    @Certified.insert 150 250 0x7 253 (by decide) (fromMarked ⟨253,103,10,22,10,22,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 150 250 0x7 253 (by decide) (fromMarked ⟨253,103,10,22,10,22,false,false⟩) p3
   have p5 : Certified 150 250 0x40000f :=
-    @Certified.insert 150 250 0xf 272 (by decide) (fromMarked ⟨272,122,6,39,0,37,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 150 250 0xf 272 (by decide) (fromMarked ⟨272,122,6,39,0,37,false,false⟩) p4
   have p6 : Certified 150 250 0xc0000f :=
-    @Certified.insert 150 250 0x40000f 273 (by decide) (fromMarked ⟨273,123,6,39,0,38,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 150 250 0x40000f 273 (by decide) (fromMarked ⟨273,123,6,39,0,38,false,false⟩) p5
   have p7 : Certified 150 250 0x1c0000f :=
-    @Certified.insert 150 250 0xc0000f 274 (by decide) (fromMarked ⟨274,124,6,39,0,39,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 150 250 0xc0000f 274 (by decide) (fromMarked ⟨274,124,6,39,0,39,false,false⟩) p6
   have p8 : Certified 150 250 0x3c0000f :=
-    @Certified.insert 150 250 0x1c0000f 275 (by decide) (fromMarked ⟨275,125,6,39,1,39,true,false⟩ (by decide +kernel)) p7
+    @Certified.insert 150 250 0x1c0000f 275 (by decide) (fromMarked ⟨275,125,6,39,1,39,true,false⟩) p7
   have p9 : Certified 150 250 0x7c0000f :=
-    @Certified.insert 150 250 0x3c0000f 276 (by decide) (fromMarked ⟨276,126,7,39,1,1,true,true⟩ (by decide +kernel)) p8
+    @Certified.insert 150 250 0x3c0000f 276 (by decide) (fromMarked ⟨276,126,7,39,1,1,true,true⟩) p8
   have p10 : Certified 150 250 0xfc0000f :=
-    @Certified.insert 150 250 0x7c0000f 277 (by decide) (fromMarked ⟨277,127,13,21,1,2,true,false⟩ (by decide +kernel)) p9
+    @Certified.insert 150 250 0x7c0000f 277 (by decide) (fromMarked ⟨277,127,13,21,1,2,true,false⟩) p9
   have p11 : Certified 150 250 0x1fc0000f :=
-    @Certified.insert 150 250 0xfc0000f 278 (by decide) (fromHom ⟨278,128,0,24,0,0,2,1,0⟩ (by decide +kernel)) p10
+    @Certified.insert 150 250 0xfc0000f 278 (by decide) (fromHom ⟨278,128,0,24,0,0,2,1,0⟩) p10
   have p12 : Certified 150 250 0x3fc0000f :=
-    @Certified.insert 150 250 0x1fc0000f 279 (by decide) (fromMarked ⟨279,129,8,30,8,30,false,false⟩ (by decide +kernel)) p11
+    @Certified.insert 150 250 0x1fc0000f 279 (by decide) (fromMarked ⟨279,129,8,30,8,30,false,false⟩) p11
   have p13 : Certified 150 250 0x7fc0000f :=
-    @Certified.insert 150 250 0x3fc0000f 280 (by decide) (fromMarked ⟨280,130,8,31,0,31,false,false⟩ (by decide +kernel)) p12
+    @Certified.insert 150 250 0x3fc0000f 280 (by decide) (fromMarked ⟨280,130,8,31,0,31,false,false⟩) p12
   have p14 : Certified 150 250 0xffc0000f :=
-    @Certified.insert 150 250 0x7fc0000f 281 (by decide) (fromMarked ⟨281,131,8,31,1,31,true,false⟩ (by decide +kernel)) p13
+    @Certified.insert 150 250 0x7fc0000f 281 (by decide) (fromMarked ⟨281,131,8,31,1,31,true,false⟩) p13
   have p15 : Certified 150 250 0x1ffc0000f :=
-    @Certified.insert 150 250 0xffc0000f 282 (by decide) (fromMarked ⟨282,132,9,31,1,1,true,true⟩ (by decide +kernel)) p14
+    @Certified.insert 150 250 0xffc0000f 282 (by decide) (fromMarked ⟨282,132,9,31,1,1,true,true⟩) p14
   have p16 : Certified 150 250 0x3ffc0000f :=
-    @Certified.insert 150 250 0x1ffc0000f 283 (by decide) (fromHom ⟨283,133,5,19,2,2,2,1,2⟩ (by decide +kernel)) p15
+    @Certified.insert 150 250 0x1ffc0000f 283 (by decide) (fromHom ⟨283,133,5,19,2,2,2,1,2⟩) p15
   have p17 : Certified 150 250 0x7ffc0000f :=
-    @Certified.insert 150 250 0x3ffc0000f 284 (by decide) (fromHom ⟨284,134,6,18,2,2,2,1,2⟩ (by decide +kernel)) p16
+    @Certified.insert 150 250 0x3ffc0000f 284 (by decide) (fromHom ⟨284,134,6,18,2,2,2,1,2⟩) p16
   have p18 : Certified 150 250 0xfffc0000f :=
-    @Certified.insert 150 250 0x7ffc0000f 285 (by decide) (fromHom ⟨285,135,7,17,2,2,2,1,2⟩ (by decide +kernel)) p17
+    @Certified.insert 150 250 0x7ffc0000f 285 (by decide) (fromHom ⟨285,135,7,17,2,2,2,1,2⟩) p17
   have p19 : Certified 150 250 0x1fffc0000f :=
-    @Certified.insert 150 250 0xfffc0000f 286 (by decide) (fromMarked ⟨286,136,15,17,15,15,false,false⟩ (by decide +kernel)) p18
+    @Certified.insert 150 250 0xfffc0000f 286 (by decide) (fromMarked ⟨286,136,15,17,15,15,false,false⟩) p18
   have p20 : Certified 150 250 0x3fffc0000f :=
-    @Certified.insert 150 250 0x1fffc0000f 287 (by decide) (fromMarked ⟨287,137,6,40,6,40,false,false⟩ (by decide +kernel)) p19
+    @Certified.insert 150 250 0x1fffc0000f 287 (by decide) (fromMarked ⟨287,137,6,40,6,40,false,false⟩) p19
   exact p20
 
 set_option maxRecDepth 16384 in
@@ -6413,21 +6402,21 @@ set_option maxHeartbeats 0 in
 theorem packed153 : Certified 153 255 0x300003f := by
   have p0 : Certified 153 255 0 := .nil
   have p1 : Certified 153 255 0x1 :=
-    @Certified.insert 153 255 0x0 255 (by decide) (fromMarked ⟨255,102,15,16,0,14,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 153 255 0x0 255 (by decide) (fromMarked ⟨255,102,15,16,0,14,false,false⟩) p0
   have p2 : Certified 153 255 0x3 :=
-    @Certified.insert 153 255 0x1 256 (by decide) (fromMarked ⟨256,103,3,63,3,63,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 153 255 0x1 256 (by decide) (fromMarked ⟨256,103,3,63,3,63,false,false⟩) p1
   have p3 : Certified 153 255 0x7 :=
-    @Certified.insert 153 255 0x3 257 (by decide) (fromMarked ⟨257,104,3,64,0,64,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 153 255 0x3 257 (by decide) (fromMarked ⟨257,104,3,64,0,64,false,false⟩) p2
   have p4 : Certified 153 255 0xf :=
-    @Certified.insert 153 255 0x7 258 (by decide) (fromMarked ⟨258,105,3,64,1,64,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 153 255 0x7 258 (by decide) (fromMarked ⟨258,105,3,64,1,64,true,false⟩) p3
   have p5 : Certified 153 255 0x1f :=
-    @Certified.insert 153 255 0xf 259 (by decide) (fromMarked ⟨259,106,4,64,1,1,true,true⟩ (by decide +kernel)) p4
+    @Certified.insert 153 255 0xf 259 (by decide) (fromMarked ⟨259,106,4,64,1,1,true,true⟩) p4
   have p6 : Certified 153 255 0x3f :=
-    @Certified.insert 153 255 0x1f 260 (by decide) (fromMarked ⟨260,107,3,64,3,64,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 153 255 0x1f 260 (by decide) (fromMarked ⟨260,107,3,64,3,64,false,false⟩) p5
   have p7 : Certified 153 255 0x100003f :=
-    @Certified.insert 153 255 0x3f 279 (by decide) (fromMarked ⟨279,126,11,25,0,3,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 153 255 0x3f 279 (by decide) (fromMarked ⟨279,126,11,25,0,3,false,false⟩) p6
   have p8 : Certified 153 255 0x300003f :=
-    @Certified.insert 153 255 0x100003f 280 (by decide) (fromMarked ⟨280,127,3,69,3,69,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 153 255 0x100003f 280 (by decide) (fromMarked ⟨280,127,3,69,3,69,false,false⟩) p7
   exact p8
 
 set_option maxRecDepth 16384 in
@@ -6435,17 +6424,17 @@ set_option maxHeartbeats 0 in
 theorem packed156 : Certified 156 260 0x3f := by
   have p0 : Certified 156 260 0 := .nil
   have p1 : Certified 156 260 0x1 :=
-    @Certified.insert 156 260 0x0 260 (by decide) (fromMarked ⟨260,104,6,37,0,37,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 156 260 0x0 260 (by decide) (fromMarked ⟨260,104,6,37,0,37,false,false⟩) p0
   have p2 : Certified 156 260 0x3 :=
-    @Certified.insert 156 260 0x1 261 (by decide) (fromMarked ⟨261,105,6,37,1,37,true,false⟩ (by decide +kernel)) p1
+    @Certified.insert 156 260 0x1 261 (by decide) (fromMarked ⟨261,105,6,37,1,37,true,false⟩) p1
   have p3 : Certified 156 260 0x7 :=
-    @Certified.insert 156 260 0x3 262 (by decide) (fromMarked ⟨262,106,7,37,1,1,true,true⟩ (by decide +kernel)) p2
+    @Certified.insert 156 260 0x3 262 (by decide) (fromMarked ⟨262,106,7,37,1,1,true,true⟩) p2
   have p4 : Certified 156 260 0xf :=
-    @Certified.insert 156 260 0x7 263 (by decide) (fromHom ⟨263,107,12,14,1,1,2,1,2⟩ (by decide +kernel)) p3
+    @Certified.insert 156 260 0x7 263 (by decide) (fromHom ⟨263,107,12,14,1,1,2,1,2⟩) p3
   have p5 : Certified 156 260 0x1f :=
-    @Certified.insert 156 260 0xf 264 (by decide) (fromHom ⟨264,108,4,22,2,2,2,2,0⟩ (by decide +kernel)) p4
+    @Certified.insert 156 260 0xf 264 (by decide) (fromHom ⟨264,108,4,22,2,2,2,2,0⟩) p4
   have p6 : Certified 156 260 0x3f :=
-    @Certified.insert 156 260 0x1f 265 (by decide) (fromMarked ⟨265,109,4,52,4,52,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 156 260 0x1f 265 (by decide) (fromMarked ⟨265,109,4,52,4,52,false,false⟩) p5
   exact p6
 
 set_option maxRecDepth 16384 in
@@ -6453,9 +6442,9 @@ set_option maxHeartbeats 0 in
 theorem packed159 : Certified 159 279 0x3 := by
   have p0 : Certified 159 279 0 := .nil
   have p1 : Certified 159 279 0x1 :=
-    @Certified.insert 159 279 0x0 279 (by decide) (fromHom ⟨279,120,1,23,0,1,2,1,2⟩ (by decide +kernel)) p0
+    @Certified.insert 159 279 0x0 279 (by decide) (fromHom ⟨279,120,1,23,0,1,2,1,2⟩) p0
   have p2 : Certified 159 279 0x3 :=
-    @Certified.insert 159 279 0x1 280 (by decide) (fromMarked ⟨280,121,3,69,3,69,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 159 279 0x1 280 (by decide) (fromMarked ⟨280,121,3,69,3,69,false,false⟩) p1
   exact p2
 
 set_option maxRecDepth 16384 in
@@ -6463,57 +6452,57 @@ set_option maxHeartbeats 0 in
 theorem packed165 : Certified 165 279 0x3ffffff := by
   have p0 : Certified 165 279 0 := .nil
   have p1 : Certified 165 279 0x1 :=
-    @Certified.insert 165 279 0x0 279 (by decide) (fromMarked ⟨279,114,12,23,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 165 279 0x0 279 (by decide) (fromMarked ⟨279,114,12,23,1,1,true,true⟩) p0
   have p2 : Certified 165 279 0x3 :=
-    @Certified.insert 165 279 0x1 280 (by decide) (fromMarked ⟨280,115,3,69,3,69,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 165 279 0x1 280 (by decide) (fromMarked ⟨280,115,3,69,3,69,false,false⟩) p1
   have p3 : Certified 165 279 0x7 :=
-    @Certified.insert 165 279 0x3 281 (by decide) (fromMarked ⟨281,116,3,70,0,70,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 165 279 0x3 281 (by decide) (fromMarked ⟨281,116,3,70,0,70,false,false⟩) p2
   have p4 : Certified 165 279 0xf :=
-    @Certified.insert 165 279 0x7 282 (by decide) (fromMarked ⟨282,117,3,70,1,70,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 165 279 0x7 282 (by decide) (fromMarked ⟨282,117,3,70,1,70,true,false⟩) p3
   have p5 : Certified 165 279 0x1f :=
-    @Certified.insert 165 279 0xf 283 (by decide) (fromMarked ⟨283,118,4,70,1,1,true,true⟩ (by decide +kernel)) p4
+    @Certified.insert 165 279 0xf 283 (by decide) (fromMarked ⟨283,118,4,70,1,1,true,true⟩) p4
   have p6 : Certified 165 279 0x3f :=
-    @Certified.insert 165 279 0x1f 284 (by decide) (fromMarked ⟨284,119,3,70,3,70,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 165 279 0x1f 284 (by decide) (fromMarked ⟨284,119,3,70,3,70,false,false⟩) p5
   have p7 : Certified 165 279 0x7f :=
-    @Certified.insert 165 279 0x3f 285 (by decide) (fromMarked ⟨285,120,3,71,0,71,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 165 279 0x3f 285 (by decide) (fromMarked ⟨285,120,3,71,0,71,false,false⟩) p6
   have p8 : Certified 165 279 0xff :=
-    @Certified.insert 165 279 0x7f 286 (by decide) (fromMarked ⟨286,121,3,71,1,71,true,false⟩ (by decide +kernel)) p7
+    @Certified.insert 165 279 0x7f 286 (by decide) (fromMarked ⟨286,121,3,71,1,71,true,false⟩) p7
   have p9 : Certified 165 279 0x1ff :=
-    @Certified.insert 165 279 0xff 287 (by decide) (fromMarked ⟨287,122,4,71,1,1,true,true⟩ (by decide +kernel)) p8
+    @Certified.insert 165 279 0xff 287 (by decide) (fromMarked ⟨287,122,4,71,1,1,true,true⟩) p8
   have p10 : Certified 165 279 0x3ff :=
-    @Certified.insert 165 279 0x1ff 288 (by decide) (fromMarked ⟨288,123,6,41,0,41,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 165 279 0x1ff 288 (by decide) (fromMarked ⟨288,123,6,41,0,41,false,false⟩) p9
   have p11 : Certified 165 279 0x7ff :=
-    @Certified.insert 165 279 0x3ff 289 (by decide) (fromMarked ⟨289,124,6,41,1,41,true,false⟩ (by decide +kernel)) p10
+    @Certified.insert 165 279 0x3ff 289 (by decide) (fromMarked ⟨289,124,6,41,1,41,true,false⟩) p10
   have p12 : Certified 165 279 0xfff :=
-    @Certified.insert 165 279 0x7ff 290 (by decide) (fromMarked ⟨290,125,7,41,1,1,true,false⟩ (by decide +kernel)) p11
+    @Certified.insert 165 279 0x7ff 290 (by decide) (fromMarked ⟨290,125,7,41,1,1,true,false⟩) p11
   have p13 : Certified 165 279 0x1fff :=
-    @Certified.insert 165 279 0xfff 291 (by decide) (fromMarked ⟨291,126,8,36,1,1,true,true⟩ (by decide +kernel)) p12
+    @Certified.insert 165 279 0xfff 291 (by decide) (fromMarked ⟨291,126,8,36,1,1,true,true⟩) p12
   have p14 : Certified 165 279 0x3fff :=
-    @Certified.insert 165 279 0x1fff 292 (by decide) (fromMarked ⟨292,127,3,72,3,72,false,false⟩ (by decide +kernel)) p13
+    @Certified.insert 165 279 0x1fff 292 (by decide) (fromMarked ⟨292,127,3,72,3,72,false,false⟩) p13
   have p15 : Certified 165 279 0x7fff :=
-    @Certified.insert 165 279 0x3fff 293 (by decide) (fromMarked ⟨293,128,3,73,0,73,false,false⟩ (by decide +kernel)) p14
+    @Certified.insert 165 279 0x3fff 293 (by decide) (fromMarked ⟨293,128,3,73,0,73,false,false⟩) p14
   have p16 : Certified 165 279 0xffff :=
-    @Certified.insert 165 279 0x7fff 294 (by decide) (fromMarked ⟨294,129,3,73,1,73,true,false⟩ (by decide +kernel)) p15
+    @Certified.insert 165 279 0x7fff 294 (by decide) (fromMarked ⟨294,129,3,73,1,73,true,false⟩) p15
   have p17 : Certified 165 279 0x1ffff :=
-    @Certified.insert 165 279 0xffff 295 (by decide) (fromMarked ⟨295,130,4,73,1,1,true,true⟩ (by decide +kernel)) p16
+    @Certified.insert 165 279 0xffff 295 (by decide) (fromMarked ⟨295,130,4,73,1,1,true,true⟩) p16
   have p18 : Certified 165 279 0x3ffff :=
-    @Certified.insert 165 279 0x1ffff 296 (by decide) (fromMarked ⟨296,131,3,73,3,73,false,false⟩ (by decide +kernel)) p17
+    @Certified.insert 165 279 0x1ffff 296 (by decide) (fromMarked ⟨296,131,3,73,3,73,false,false⟩) p17
   have p19 : Certified 165 279 0x7ffff :=
-    @Certified.insert 165 279 0x3ffff 297 (by decide) (fromMarked ⟨297,132,3,74,0,74,false,false⟩ (by decide +kernel)) p18
+    @Certified.insert 165 279 0x3ffff 297 (by decide) (fromMarked ⟨297,132,3,74,0,74,false,false⟩) p18
   have p20 : Certified 165 279 0xfffff :=
-    @Certified.insert 165 279 0x7ffff 298 (by decide) (fromMarked ⟨298,133,3,74,1,74,true,false⟩ (by decide +kernel)) p19
+    @Certified.insert 165 279 0x7ffff 298 (by decide) (fromMarked ⟨298,133,3,74,1,74,true,false⟩) p19
   have p21 : Certified 165 279 0x1fffff :=
-    @Certified.insert 165 279 0xfffff 299 (by decide) (fromMarked ⟨299,134,4,74,1,1,true,true⟩ (by decide +kernel)) p20
+    @Certified.insert 165 279 0xfffff 299 (by decide) (fromMarked ⟨299,134,4,74,1,1,true,true⟩) p20
   have p22 : Certified 165 279 0x3fffff :=
-    @Certified.insert 165 279 0x1fffff 300 (by decide) (fromMarked ⟨300,135,12,23,0,23,false,false⟩ (by decide +kernel)) p21
+    @Certified.insert 165 279 0x1fffff 300 (by decide) (fromMarked ⟨300,135,12,23,0,23,false,false⟩) p21
   have p23 : Certified 165 279 0x7fffff :=
-    @Certified.insert 165 279 0x3fffff 301 (by decide) (fromMarked ⟨301,136,12,23,1,23,true,false⟩ (by decide +kernel)) p22
+    @Certified.insert 165 279 0x3fffff 301 (by decide) (fromMarked ⟨301,136,12,23,1,23,true,false⟩) p22
   have p24 : Certified 165 279 0xffffff :=
-    @Certified.insert 165 279 0x7fffff 302 (by decide) (fromMarked ⟨302,137,13,23,1,1,true,true⟩ (by decide +kernel)) p23
+    @Certified.insert 165 279 0x7fffff 302 (by decide) (fromMarked ⟨302,137,13,23,1,1,true,true⟩) p23
   have p25 : Certified 165 279 0x1ffffff :=
-    @Certified.insert 165 279 0xffffff 303 (by decide) (fromMarked ⟨303,138,15,19,0,17,false,false⟩ (by decide +kernel)) p24
+    @Certified.insert 165 279 0xffffff 303 (by decide) (fromMarked ⟨303,138,15,19,0,17,false,false⟩) p24
   have p26 : Certified 165 279 0x3ffffff :=
-    @Certified.insert 165 279 0x1ffffff 304 (by decide) (fromMarked ⟨304,139,3,75,3,75,false,false⟩ (by decide +kernel)) p25
+    @Certified.insert 165 279 0x1ffffff 304 (by decide) (fromMarked ⟨304,139,3,75,3,75,false,false⟩) p25
   exact p26
 
 set_option maxRecDepth 16384 in
@@ -6521,9 +6510,9 @@ set_option maxHeartbeats 0 in
 theorem packed168 : Certified 168 294 0x3 := by
   have p0 : Certified 168 294 0 := .nil
   have p1 : Certified 168 294 0x1 :=
-    @Certified.insert 168 294 0x0 294 (by decide) (fromMarked ⟨294,126,10,29,1,2,true,false⟩ (by decide +kernel)) p0
+    @Certified.insert 168 294 0x0 294 (by decide) (fromMarked ⟨294,126,10,29,1,2,true,false⟩) p0
   have p2 : Certified 168 294 0x3 :=
-    @Certified.insert 168 294 0x1 295 (by decide) (fromMarked ⟨295,127,4,58,4,58,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 168 294 0x1 295 (by decide) (fromMarked ⟨295,127,4,58,4,58,false,false⟩) p1
   exact p2
 
 set_option maxRecDepth 16384 in
@@ -6531,13 +6520,13 @@ set_option maxHeartbeats 0 in
 theorem packed180 : Certified 180 316 0xf := by
   have p0 : Certified 180 316 0 := .nil
   have p1 : Certified 180 316 0x1 :=
-    @Certified.insert 180 316 0x0 316 (by decide) (fromHom ⟨316,136,9,24,2,1,2,1,1⟩ (by decide +kernel)) p0
+    @Certified.insert 180 316 0x0 316 (by decide) (fromHom ⟨316,136,9,24,2,1,2,1,1⟩) p0
   have p2 : Certified 180 316 0x3 :=
-    @Certified.insert 180 316 0x1 317 (by decide) (fromHom ⟨317,137,7,36,2,2,0,2,2⟩ (by decide +kernel)) p1
+    @Certified.insert 180 316 0x1 317 (by decide) (fromHom ⟨317,137,7,36,2,2,0,2,2⟩) p1
   have p3 : Certified 180 316 0x7 :=
-    @Certified.insert 180 316 0x3 318 (by decide) (fromHom ⟨318,138,4,21,1,1,2,2,2⟩ (by decide +kernel)) p2
+    @Certified.insert 180 316 0x3 318 (by decide) (fromHom ⟨318,138,4,21,1,1,2,2,2⟩) p2
   have p4 : Certified 180 316 0xf :=
-    @Certified.insert 180 316 0x7 319 (by decide) (fromMarked ⟨319,139,10,28,10,28,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 180 316 0x7 319 (by decide) (fromMarked ⟨319,139,10,28,10,28,false,false⟩) p3
   exact p4
 
 set_option maxRecDepth 16384 in
@@ -6545,43 +6534,43 @@ set_option maxHeartbeats 0 in
 theorem packed195 : Certified 195 339 0x7000003003fff := by
   have p0 : Certified 195 339 0 := .nil
   have p1 : Certified 195 339 0x1 :=
-    @Certified.insert 195 339 0x0 339 (by decide) (fromMarked ⟨339,144,7,42,2,42,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 195 339 0x0 339 (by decide) (fromMarked ⟨339,144,7,42,2,42,false,false⟩) p0
   have p2 : Certified 195 339 0x3 :=
-    @Certified.insert 195 339 0x1 340 (by decide) (fromMarked ⟨340,145,3,84,3,84,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 195 339 0x1 340 (by decide) (fromMarked ⟨340,145,3,84,3,84,false,false⟩) p1
   have p3 : Certified 195 339 0x7 :=
-    @Certified.insert 195 339 0x3 341 (by decide) (fromMarked ⟨341,146,3,85,0,85,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 195 339 0x3 341 (by decide) (fromMarked ⟨341,146,3,85,0,85,false,false⟩) p2
   have p4 : Certified 195 339 0xf :=
-    @Certified.insert 195 339 0x7 342 (by decide) (fromMarked ⟨342,147,3,85,1,85,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 195 339 0x7 342 (by decide) (fromMarked ⟨342,147,3,85,1,85,true,false⟩) p3
   have p5 : Certified 195 339 0x1f :=
-    @Certified.insert 195 339 0xf 343 (by decide) (fromMarked ⟨343,148,4,85,1,1,true,true⟩ (by decide +kernel)) p4
+    @Certified.insert 195 339 0xf 343 (by decide) (fromMarked ⟨343,148,4,85,1,1,true,true⟩) p4
   have p6 : Certified 195 339 0x3f :=
-    @Certified.insert 195 339 0x1f 344 (by decide) (fromMarked ⟨344,149,3,85,3,85,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 195 339 0x1f 344 (by decide) (fromMarked ⟨344,149,3,85,3,85,false,false⟩) p5
   have p7 : Certified 195 339 0x7f :=
-    @Certified.insert 195 339 0x3f 345 (by decide) (fromMarked ⟨345,150,3,86,0,86,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 195 339 0x3f 345 (by decide) (fromMarked ⟨345,150,3,86,0,86,false,false⟩) p6
   have p8 : Certified 195 339 0xff :=
-    @Certified.insert 195 339 0x7f 346 (by decide) (fromMarked ⟨346,151,3,86,1,86,true,false⟩ (by decide +kernel)) p7
+    @Certified.insert 195 339 0x7f 346 (by decide) (fromMarked ⟨346,151,3,86,1,86,true,false⟩) p7
   have p9 : Certified 195 339 0x1ff :=
-    @Certified.insert 195 339 0xff 347 (by decide) (fromMarked ⟨347,152,4,86,1,1,true,true⟩ (by decide +kernel)) p8
+    @Certified.insert 195 339 0xff 347 (by decide) (fromMarked ⟨347,152,4,86,1,1,true,true⟩) p8
   have p10 : Certified 195 339 0x3ff :=
-    @Certified.insert 195 339 0x1ff 348 (by decide) (fromHom ⟨348,153,14,16,1,1,2,1,2⟩ (by decide +kernel)) p9
+    @Certified.insert 195 339 0x1ff 348 (by decide) (fromHom ⟨348,153,14,16,1,1,2,1,2⟩) p9
   have p11 : Certified 195 339 0x7ff :=
-    @Certified.insert 195 339 0x3ff 349 (by decide) (fromHom ⟨349,154,8,43,1,1,1,1,2⟩ (by decide +kernel)) p10
+    @Certified.insert 195 339 0x3ff 349 (by decide) (fromHom ⟨349,154,8,43,1,1,1,1,2⟩) p10
   have p12 : Certified 195 339 0xfff :=
-    @Certified.insert 195 339 0x7ff 350 (by decide) (fromMarked ⟨350,155,13,24,13,24,false,false⟩ (by decide +kernel)) p11
+    @Certified.insert 195 339 0x7ff 350 (by decide) (fromMarked ⟨350,155,13,24,13,24,false,false⟩) p11
   have p13 : Certified 195 339 0x1fff :=
-    @Certified.insert 195 339 0xfff 351 (by decide) (fromMarked ⟨351,156,13,25,0,25,false,false⟩ (by decide +kernel)) p12
+    @Certified.insert 195 339 0xfff 351 (by decide) (fromMarked ⟨351,156,13,25,0,25,false,false⟩) p12
   have p14 : Certified 195 339 0x3fff :=
-    @Certified.insert 195 339 0x1fff 352 (by decide) (fromMarked ⟨352,157,3,87,3,87,false,false⟩ (by decide +kernel)) p13
+    @Certified.insert 195 339 0x1fff 352 (by decide) (fromMarked ⟨352,157,3,87,3,87,false,false⟩) p13
   have p15 : Certified 195 339 0x1003fff :=
-    @Certified.insert 195 339 0x3fff 363 (by decide) (fromMarked ⟨363,168,18,19,1,19,false,false⟩ (by decide +kernel)) p14
+    @Certified.insert 195 339 0x3fff 363 (by decide) (fromMarked ⟨363,168,18,19,1,19,false,false⟩) p14
   have p16 : Certified 195 339 0x3003fff :=
-    @Certified.insert 195 339 0x1003fff 364 (by decide) (fromMarked ⟨364,169,3,90,3,90,false,false⟩ (by decide +kernel)) p15
+    @Certified.insert 195 339 0x1003fff 364 (by decide) (fromMarked ⟨364,169,3,90,3,90,false,false⟩) p15
   have p17 : Certified 195 339 0x1000003003fff :=
-    @Certified.insert 195 339 0x3003fff 387 (by decide) (fromHom ⟨387,192,6,22,0,1,2,2,2⟩ (by decide +kernel)) p16
+    @Certified.insert 195 339 0x3003fff 387 (by decide) (fromHom ⟨387,192,6,22,0,1,2,2,2⟩) p16
   have p18 : Certified 195 339 0x3000003003fff :=
-    @Certified.insert 195 339 0x1000003003fff 388 (by decide) (fromMarked ⟨388,193,3,96,3,96,false,false⟩ (by decide +kernel)) p17
+    @Certified.insert 195 339 0x1000003003fff 388 (by decide) (fromMarked ⟨388,193,3,96,3,96,false,false⟩) p17
   have p19 : Certified 195 339 0x7000003003fff :=
-    @Certified.insert 195 339 0x3000003003fff 389 (by decide) (fromMarked ⟨389,194,3,97,0,97,false,false⟩ (by decide +kernel)) p18
+    @Certified.insert 195 339 0x3000003003fff 389 (by decide) (fromMarked ⟨389,194,3,97,0,97,false,false⟩) p18
   exact p19
 
 set_option maxRecDepth 16384 in
@@ -6589,77 +6578,77 @@ set_option maxHeartbeats 0 in
 theorem packed210 : Certified 210 350 0x3c03c00fffffff := by
   have p0 : Certified 210 350 0 := .nil
   have p1 : Certified 210 350 0x1 :=
-    @Certified.insert 210 350 0x0 350 (by decide) (fromHom ⟨350,140,2,24,0,1,2,2,2⟩ (by decide +kernel)) p0
+    @Certified.insert 210 350 0x0 350 (by decide) (fromHom ⟨350,140,2,24,0,1,2,2,2⟩) p0
   have p2 : Certified 210 350 0x3 :=
-    @Certified.insert 210 350 0x1 351 (by decide) (fromMarked ⟨351,141,7,43,6,43,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 210 350 0x1 351 (by decide) (fromMarked ⟨351,141,7,43,6,43,false,false⟩) p1
   have p3 : Certified 210 350 0x7 :=
-    @Certified.insert 210 350 0x3 352 (by decide) (fromMarked ⟨352,142,7,44,0,43,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 210 350 0x3 352 (by decide) (fromMarked ⟨352,142,7,44,0,43,false,false⟩) p2
   have p4 : Certified 210 350 0xf :=
-    @Certified.insert 210 350 0x7 353 (by decide) (fromMarked ⟨353,143,7,44,0,44,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 210 350 0x7 353 (by decide) (fromMarked ⟨353,143,7,44,0,44,false,false⟩) p3
   have p5 : Certified 210 350 0x1f :=
-    @Certified.insert 210 350 0xf 354 (by decide) (fromMarked ⟨354,144,7,44,1,44,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 210 350 0xf 354 (by decide) (fromMarked ⟨354,144,7,44,1,44,false,false⟩) p4
   have p6 : Certified 210 350 0x3f :=
-    @Certified.insert 210 350 0x1f 355 (by decide) (fromMarked ⟨355,145,8,44,1,1,false,true⟩ (by decide +kernel)) p5
+    @Certified.insert 210 350 0x1f 355 (by decide) (fromMarked ⟨355,145,8,44,1,1,false,true⟩) p5
   have p7 : Certified 210 350 0x7f :=
-    @Certified.insert 210 350 0x3f 356 (by decide) (fromHom ⟨356,146,3,24,2,2,2,1,2⟩ (by decide +kernel)) p6
+    @Certified.insert 210 350 0x3f 356 (by decide) (fromHom ⟨356,146,3,24,2,2,2,1,2⟩) p6
   have p8 : Certified 210 350 0xff :=
-    @Certified.insert 210 350 0x7f 357 (by decide) (fromHom ⟨357,147,4,23,2,2,2,1,2⟩ (by decide +kernel)) p7
+    @Certified.insert 210 350 0x7f 357 (by decide) (fromHom ⟨357,147,4,23,2,2,2,1,2⟩) p7
   have p9 : Certified 210 350 0x1ff :=
-    @Certified.insert 210 350 0xff 358 (by decide) (fromHom ⟨358,148,5,22,2,2,2,1,2⟩ (by decide +kernel)) p8
+    @Certified.insert 210 350 0xff 358 (by decide) (fromHom ⟨358,148,5,22,2,2,2,1,2⟩) p8
   have p10 : Certified 210 350 0x3ff :=
-    @Certified.insert 210 350 0x1ff 359 (by decide) (fromHom ⟨359,149,6,21,2,2,2,1,2⟩ (by decide +kernel)) p9
+    @Certified.insert 210 350 0x1ff 359 (by decide) (fromHom ⟨359,149,6,21,2,2,2,1,2⟩) p9
   have p11 : Certified 210 350 0x7ff :=
-    @Certified.insert 210 350 0x3ff 360 (by decide) (fromHom ⟨360,150,7,20,2,2,2,1,2⟩ (by decide +kernel)) p10
+    @Certified.insert 210 350 0x3ff 360 (by decide) (fromHom ⟨360,150,7,20,2,2,2,1,2⟩) p10
   have p12 : Certified 210 350 0xfff :=
-    @Certified.insert 210 350 0x7ff 361 (by decide) (fromMarked ⟨361,151,18,18,18,18,false,false⟩ (by decide +kernel)) p11
+    @Certified.insert 210 350 0x7ff 361 (by decide) (fromMarked ⟨361,151,18,18,18,18,false,false⟩) p11
   have p13 : Certified 210 350 0x1fff :=
-    @Certified.insert 210 350 0xfff 362 (by decide) (fromMarked ⟨362,152,18,19,0,19,false,false⟩ (by decide +kernel)) p12
+    @Certified.insert 210 350 0xfff 362 (by decide) (fromMarked ⟨362,152,18,19,0,19,false,false⟩) p12
   have p14 : Certified 210 350 0x3fff :=
-    @Certified.insert 210 350 0x1fff 363 (by decide) (fromMarked ⟨363,153,18,19,1,19,true,false⟩ (by decide +kernel)) p13
+    @Certified.insert 210 350 0x1fff 363 (by decide) (fromMarked ⟨363,153,18,19,1,19,true,false⟩) p13
   have p15 : Certified 210 350 0x7fff :=
-    @Certified.insert 210 350 0x3fff 364 (by decide) (fromMarked ⟨364,154,19,19,1,1,true,true⟩ (by decide +kernel)) p14
+    @Certified.insert 210 350 0x3fff 364 (by decide) (fromMarked ⟨364,154,19,19,1,1,true,true⟩) p14
   have p16 : Certified 210 350 0xffff :=
-    @Certified.insert 210 350 0x7fff 365 (by decide) (fromHom ⟨365,155,5,22,0,1,2,2,2⟩ (by decide +kernel)) p15
+    @Certified.insert 210 350 0x7fff 365 (by decide) (fromHom ⟨365,155,5,22,0,1,2,2,2⟩) p15
   have p17 : Certified 210 350 0x1ffff :=
-    @Certified.insert 210 350 0xffff 366 (by decide) (fromHom ⟨366,156,5,22,1,1,2,2,2⟩ (by decide +kernel)) p16
+    @Certified.insert 210 350 0xffff 366 (by decide) (fromHom ⟨366,156,5,22,1,1,2,2,2⟩) p16
   have p18 : Certified 210 350 0x3ffff :=
-    @Certified.insert 210 350 0x1ffff 367 (by decide) (fromMarked ⟨367,157,7,45,6,45,false,false⟩ (by decide +kernel)) p17
+    @Certified.insert 210 350 0x1ffff 367 (by decide) (fromMarked ⟨367,157,7,45,6,45,false,false⟩) p17
   have p19 : Certified 210 350 0x7ffff :=
-    @Certified.insert 210 350 0x3ffff 368 (by decide) (fromMarked ⟨368,158,7,46,0,45,false,false⟩ (by decide +kernel)) p18
+    @Certified.insert 210 350 0x3ffff 368 (by decide) (fromMarked ⟨368,158,7,46,0,45,false,false⟩) p18
   have p20 : Certified 210 350 0xfffff :=
-    @Certified.insert 210 350 0x7ffff 369 (by decide) (fromMarked ⟨369,159,7,46,0,46,false,false⟩ (by decide +kernel)) p19
+    @Certified.insert 210 350 0x7ffff 369 (by decide) (fromMarked ⟨369,159,7,46,0,46,false,false⟩) p19
   have p21 : Certified 210 350 0x1fffff :=
-    @Certified.insert 210 350 0xfffff 370 (by decide) (fromMarked ⟨370,160,7,46,1,46,false,false⟩ (by decide +kernel)) p20
+    @Certified.insert 210 350 0xfffff 370 (by decide) (fromMarked ⟨370,160,7,46,1,46,false,false⟩) p20
   have p22 : Certified 210 350 0x3fffff :=
-    @Certified.insert 210 350 0x1fffff 371 (by decide) (fromMarked ⟨371,161,8,46,1,1,false,true⟩ (by decide +kernel)) p21
+    @Certified.insert 210 350 0x1fffff 371 (by decide) (fromMarked ⟨371,161,8,46,1,1,false,true⟩) p21
   have p23 : Certified 210 350 0x7fffff :=
-    @Certified.insert 210 350 0x3fffff 372 (by decide) (fromMarked ⟨372,162,9,41,1,1,true,true⟩ (by decide +kernel)) p22
+    @Certified.insert 210 350 0x3fffff 372 (by decide) (fromMarked ⟨372,162,9,41,1,1,true,true⟩) p22
   have p24 : Certified 210 350 0xffffff :=
-    @Certified.insert 210 350 0x7fffff 373 (by decide) (fromMarked ⟨373,163,10,33,9,33,false,false⟩ (by decide +kernel)) p23
+    @Certified.insert 210 350 0x7fffff 373 (by decide) (fromMarked ⟨373,163,10,33,9,33,false,false⟩) p23
   have p25 : Certified 210 350 0x1ffffff :=
-    @Certified.insert 210 350 0xffffff 374 (by decide) (fromMarked ⟨374,164,10,34,0,33,false,false⟩ (by decide +kernel)) p24
+    @Certified.insert 210 350 0xffffff 374 (by decide) (fromMarked ⟨374,164,10,34,0,33,false,false⟩) p24
   have p26 : Certified 210 350 0x3ffffff :=
-    @Certified.insert 210 350 0x1ffffff 375 (by decide) (fromMarked ⟨375,165,10,34,0,34,false,false⟩ (by decide +kernel)) p25
+    @Certified.insert 210 350 0x1ffffff 375 (by decide) (fromMarked ⟨375,165,10,34,0,34,false,false⟩) p25
   have p27 : Certified 210 350 0x7ffffff :=
-    @Certified.insert 210 350 0x3ffffff 376 (by decide) (fromMarked ⟨376,166,7,46,7,46,false,false⟩ (by decide +kernel)) p26
+    @Certified.insert 210 350 0x3ffffff 376 (by decide) (fromMarked ⟨376,166,7,46,7,46,false,false⟩) p26
   have p28 : Certified 210 350 0xfffffff :=
-    @Certified.insert 210 350 0x7ffffff 377 (by decide) (fromMarked ⟨377,167,7,47,0,47,false,false⟩ (by decide +kernel)) p27
+    @Certified.insert 210 350 0x7ffffff 377 (by decide) (fromMarked ⟨377,167,7,47,0,47,false,false⟩) p27
   have p29 : Certified 210 350 0x400fffffff :=
-    @Certified.insert 210 350 0xfffffff 388 (by decide) (fromMarked ⟨388,178,8,43,0,43,false,false⟩ (by decide +kernel)) p28
+    @Certified.insert 210 350 0xfffffff 388 (by decide) (fromMarked ⟨388,178,8,43,0,43,false,false⟩) p28
   have p30 : Certified 210 350 0xc00fffffff :=
-    @Certified.insert 210 350 0x400fffffff 389 (by decide) (fromMarked ⟨389,179,8,43,1,43,false,false⟩ (by decide +kernel)) p29
+    @Certified.insert 210 350 0x400fffffff 389 (by decide) (fromMarked ⟨389,179,8,43,1,43,false,false⟩) p29
   have p31 : Certified 210 350 0x1c00fffffff :=
-    @Certified.insert 210 350 0xc00fffffff 390 (by decide) (fromMarked ⟨390,180,8,43,2,43,false,false⟩ (by decide +kernel)) p30
+    @Certified.insert 210 350 0xc00fffffff 390 (by decide) (fromMarked ⟨390,180,8,43,2,43,false,false⟩) p30
   have p32 : Certified 210 350 0x3c00fffffff :=
-    @Certified.insert 210 350 0x1c00fffffff 391 (by decide) (fromMarked ⟨391,181,9,43,1,2,true,false⟩ (by decide +kernel)) p31
+    @Certified.insert 210 350 0x1c00fffffff 391 (by decide) (fromMarked ⟨391,181,9,43,1,2,true,false⟩) p31
   have p33 : Certified 210 350 0x403c00fffffff :=
-    @Certified.insert 210 350 0x3c00fffffff 400 (by decide) (fromHom ⟨400,190,5,24,1,1,2,1,2⟩ (by decide +kernel)) p32
+    @Certified.insert 210 350 0x3c00fffffff 400 (by decide) (fromHom ⟨400,190,5,24,1,1,2,1,2⟩) p32
   have p34 : Certified 210 350 0xc03c00fffffff :=
-    @Certified.insert 210 350 0x403c00fffffff 401 (by decide) (fromHom ⟨401,191,6,28,2,2,2,1,0⟩ (by decide +kernel)) p33
+    @Certified.insert 210 350 0x403c00fffffff 401 (by decide) (fromHom ⟨401,191,6,28,2,2,2,1,0⟩) p33
   have p35 : Certified 210 350 0x1c03c00fffffff :=
-    @Certified.insert 210 350 0xc03c00fffffff 402 (by decide) (fromHom ⟨402,192,3,25,0,1,2,2,2⟩ (by decide +kernel)) p34
+    @Certified.insert 210 350 0xc03c00fffffff 402 (by decide) (fromHom ⟨402,192,3,25,0,1,2,2,2⟩) p34
   have p36 : Certified 210 350 0x3c03c00fffffff :=
-    @Certified.insert 210 350 0x1c03c00fffffff 403 (by decide) (fromMarked ⟨403,193,12,30,12,30,false,false⟩ (by decide +kernel)) p35
+    @Certified.insert 210 350 0x1c03c00fffffff 403 (by decide) (fromMarked ⟨403,193,12,30,12,30,false,false⟩) p35
   exact p36
 
 set_option maxRecDepth 16384 in
@@ -6667,25 +6656,25 @@ set_option maxHeartbeats 0 in
 theorem packed225 : Certified 225 387 0xf0000000003f := by
   have p0 : Certified 225 387 0 := .nil
   have p1 : Certified 225 387 0x1 :=
-    @Certified.insert 225 387 0x0 387 (by decide) (fromMarked ⟨387,162,8,48,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 225 387 0x0 387 (by decide) (fromMarked ⟨387,162,8,48,1,1,true,true⟩) p0
   have p2 : Certified 225 387 0x3 :=
-    @Certified.insert 225 387 0x1 388 (by decide) (fromMarked ⟨388,163,3,96,3,96,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 225 387 0x1 388 (by decide) (fromMarked ⟨388,163,3,96,3,96,false,false⟩) p1
   have p3 : Certified 225 387 0x7 :=
-    @Certified.insert 225 387 0x3 389 (by decide) (fromMarked ⟨389,164,3,97,0,97,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 225 387 0x3 389 (by decide) (fromMarked ⟨389,164,3,97,0,97,false,false⟩) p2
   have p4 : Certified 225 387 0xf :=
-    @Certified.insert 225 387 0x7 390 (by decide) (fromMarked ⟨390,165,3,97,1,97,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 225 387 0x7 390 (by decide) (fromMarked ⟨390,165,3,97,1,97,true,false⟩) p3
   have p5 : Certified 225 387 0x1f :=
-    @Certified.insert 225 387 0xf 391 (by decide) (fromMarked ⟨391,166,4,97,1,1,true,true⟩ (by decide +kernel)) p4
+    @Certified.insert 225 387 0xf 391 (by decide) (fromMarked ⟨391,166,4,97,1,1,true,true⟩) p4
   have p6 : Certified 225 387 0x3f :=
-    @Certified.insert 225 387 0x1f 392 (by decide) (fromMarked ⟨392,167,3,97,3,97,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 225 387 0x1f 392 (by decide) (fromMarked ⟨392,167,3,97,3,97,false,false⟩) p5
   have p7 : Certified 225 387 0x10000000003f :=
-    @Certified.insert 225 387 0x3f 431 (by decide) (fromMarked ⟨431,206,4,107,1,1,true,true⟩ (by decide +kernel)) p6
+    @Certified.insert 225 387 0x3f 431 (by decide) (fromMarked ⟨431,206,4,107,1,1,true,true⟩) p6
   have p8 : Certified 225 387 0x30000000003f :=
-    @Certified.insert 225 387 0x10000000003f 432 (by decide) (fromMarked ⟨432,207,7,54,0,53,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 225 387 0x10000000003f 432 (by decide) (fromMarked ⟨432,207,7,54,0,53,false,false⟩) p7
   have p9 : Certified 225 387 0x70000000003f :=
-    @Certified.insert 225 387 0x30000000003f 433 (by decide) (fromMarked ⟨433,208,7,54,0,54,false,false⟩ (by decide +kernel)) p8
+    @Certified.insert 225 387 0x30000000003f 433 (by decide) (fromMarked ⟨433,208,7,54,0,54,false,false⟩) p8
   have p10 : Certified 225 387 0xf0000000003f :=
-    @Certified.insert 225 387 0x70000000003f 434 (by decide) (fromMarked ⟨434,209,6,61,6,61,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 225 387 0x70000000003f 434 (by decide) (fromMarked ⟨434,209,6,61,6,61,false,false⟩) p9
   exact p10
 
 set_option maxRecDepth 16384 in
@@ -6693,37 +6682,37 @@ set_option maxHeartbeats 0 in
 theorem packed240 : Certified 240 400 0x3c000f0000000000ff := by
   have p0 : Certified 240 400 0 := .nil
   have p1 : Certified 240 400 0x1 :=
-    @Certified.insert 240 400 0x0 400 (by decide) (fromMarked ⟨400,160,18,21,0,21,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 240 400 0x0 400 (by decide) (fromMarked ⟨400,160,18,21,0,21,false,false⟩) p0
   have p2 : Certified 240 400 0x3 :=
-    @Certified.insert 240 400 0x1 401 (by decide) (fromMarked ⟨401,161,18,21,1,21,true,false⟩ (by decide +kernel)) p1
+    @Certified.insert 240 400 0x1 401 (by decide) (fromMarked ⟨401,161,18,21,1,21,true,false⟩) p1
   have p3 : Certified 240 400 0x7 :=
-    @Certified.insert 240 400 0x3 402 (by decide) (fromMarked ⟨402,162,19,21,1,1,true,true⟩ (by decide +kernel)) p2
+    @Certified.insert 240 400 0x3 402 (by decide) (fromMarked ⟨402,162,19,21,1,1,true,true⟩) p2
   have p4 : Certified 240 400 0xf :=
-    @Certified.insert 240 400 0x7 403 (by decide) (fromMarked ⟨403,163,12,30,12,30,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 240 400 0x7 403 (by decide) (fromMarked ⟨403,163,12,30,12,30,false,false⟩) p3
   have p5 : Certified 240 400 0x1f :=
-    @Certified.insert 240 400 0xf 404 (by decide) (fromMarked ⟨404,164,12,31,0,31,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 240 400 0xf 404 (by decide) (fromMarked ⟨404,164,12,31,0,31,false,false⟩) p4
   have p6 : Certified 240 400 0x3f :=
-    @Certified.insert 240 400 0x1f 405 (by decide) (fromMarked ⟨405,165,12,31,1,31,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 240 400 0x1f 405 (by decide) (fromMarked ⟨405,165,12,31,1,31,false,false⟩) p5
   have p7 : Certified 240 400 0x7f :=
-    @Certified.insert 240 400 0x3f 406 (by decide) (fromMarked ⟨406,166,6,57,6,57,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 240 400 0x3f 406 (by decide) (fromMarked ⟨406,166,6,57,6,57,false,false⟩) p6
   have p8 : Certified 240 400 0xff :=
-    @Certified.insert 240 400 0x7f 407 (by decide) (fromMarked ⟨407,167,6,58,0,58,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 240 400 0x7f 407 (by decide) (fromMarked ⟨407,167,6,58,0,58,false,false⟩) p7
   have p9 : Certified 240 400 0x10000000000ff :=
-    @Certified.insert 240 400 0xff 448 (by decide) (fromHom ⟨448,208,11,19,2,2,2,1,2⟩ (by decide +kernel)) p8
+    @Certified.insert 240 400 0xff 448 (by decide) (fromHom ⟨448,208,11,19,2,2,2,1,2⟩) p8
   have p10 : Certified 240 400 0x30000000000ff :=
-    @Certified.insert 240 400 0x10000000000ff 449 (by decide) (fromHom ⟨449,209,12,18,2,2,2,1,2⟩ (by decide +kernel)) p9
+    @Certified.insert 240 400 0x10000000000ff 449 (by decide) (fromHom ⟨449,209,12,18,2,2,2,1,2⟩) p9
   have p11 : Certified 240 400 0x70000000000ff :=
-    @Certified.insert 240 400 0x30000000000ff 450 (by decide) (fromHom ⟨450,210,13,17,2,2,2,1,2⟩ (by decide +kernel)) p10
+    @Certified.insert 240 400 0x30000000000ff 450 (by decide) (fromHom ⟨450,210,13,17,2,2,2,1,2⟩) p10
   have p12 : Certified 240 400 0xf0000000000ff :=
-    @Certified.insert 240 400 0x70000000000ff 451 (by decide) (fromMarked ⟨451,211,10,40,10,40,false,false⟩ (by decide +kernel)) p11
+    @Certified.insert 240 400 0x70000000000ff 451 (by decide) (fromMarked ⟨451,211,10,40,10,40,false,false⟩) p11
   have p13 : Certified 240 400 0x4000f0000000000ff :=
-    @Certified.insert 240 400 0xf0000000000ff 466 (by decide) (fromHom ⟨466,226,0,30,0,0,2,2,0⟩ (by decide +kernel)) p12
+    @Certified.insert 240 400 0xf0000000000ff 466 (by decide) (fromHom ⟨466,226,0,30,0,0,2,2,0⟩) p12
   have p14 : Certified 240 400 0xc000f0000000000ff :=
-    @Certified.insert 240 400 0x4000f0000000000ff 467 (by decide) (fromHom ⟨467,227,0,31,0,0,2,1,0⟩ (by decide +kernel)) p13
+    @Certified.insert 240 400 0x4000f0000000000ff 467 (by decide) (fromHom ⟨467,227,0,31,0,0,2,1,0⟩) p13
   have p15 : Certified 240 400 0x1c000f0000000000ff :=
-    @Certified.insert 240 400 0xc000f0000000000ff 468 (by decide) (fromHom ⟨468,228,1,30,0,1,2,1,2⟩ (by decide +kernel)) p14
+    @Certified.insert 240 400 0xc000f0000000000ff 468 (by decide) (fromHom ⟨468,228,1,30,0,1,2,1,2⟩) p14
   have p16 : Certified 240 400 0x3c000f0000000000ff :=
-    @Certified.insert 240 400 0x1c000f0000000000ff 469 (by decide) (fromMarked ⟨469,229,6,66,6,66,false,false⟩ (by decide +kernel)) p15
+    @Certified.insert 240 400 0x1c000f0000000000ff 469 (by decide) (fromMarked ⟨469,229,6,66,6,66,false,false⟩) p15
   exact p16
 
 set_option maxRecDepth 16384 in
@@ -6731,33 +6720,33 @@ set_option maxHeartbeats 0 in
 theorem packed255 : Certified 255 427 0x3f000000000ff := by
   have p0 : Certified 255 427 0 := .nil
   have p1 : Certified 255 427 0x1 :=
-    @Certified.insert 255 427 0x0 427 (by decide) (fromMarked ⟨427,172,4,106,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 255 427 0x0 427 (by decide) (fromMarked ⟨427,172,4,106,1,1,true,true⟩) p0
   have p2 : Certified 255 427 0x3 :=
-    @Certified.insert 255 427 0x1 428 (by decide) (fromMarked ⟨428,173,3,106,3,106,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 255 427 0x1 428 (by decide) (fromMarked ⟨428,173,3,106,3,106,false,false⟩) p1
   have p3 : Certified 255 427 0x7 :=
-    @Certified.insert 255 427 0x3 429 (by decide) (fromMarked ⟨429,174,3,107,0,107,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 255 427 0x3 429 (by decide) (fromMarked ⟨429,174,3,107,0,107,false,false⟩) p2
   have p4 : Certified 255 427 0xf :=
-    @Certified.insert 255 427 0x7 430 (by decide) (fromMarked ⟨430,175,3,107,1,107,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 255 427 0x7 430 (by decide) (fromMarked ⟨430,175,3,107,1,107,true,false⟩) p3
   have p5 : Certified 255 427 0x1f :=
-    @Certified.insert 255 427 0xf 431 (by decide) (fromMarked ⟨431,176,4,107,1,1,true,true⟩ (by decide +kernel)) p4
+    @Certified.insert 255 427 0xf 431 (by decide) (fromMarked ⟨431,176,4,107,1,1,true,true⟩) p4
   have p6 : Certified 255 427 0x3f :=
-    @Certified.insert 255 427 0x1f 432 (by decide) (fromMarked ⟨432,177,7,53,7,53,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 255 427 0x1f 432 (by decide) (fromMarked ⟨432,177,7,53,7,53,false,false⟩) p5
   have p7 : Certified 255 427 0x7f :=
-    @Certified.insert 255 427 0x3f 433 (by decide) (fromMarked ⟨433,178,6,61,5,61,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 255 427 0x3f 433 (by decide) (fromMarked ⟨433,178,6,61,5,61,false,false⟩) p6
   have p8 : Certified 255 427 0xff :=
-    @Certified.insert 255 427 0x7f 434 (by decide) (fromMarked ⟨434,179,6,62,0,61,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 255 427 0x7f 434 (by decide) (fromMarked ⟨434,179,6,62,0,61,false,false⟩) p7
   have p9 : Certified 255 427 0x1000000000ff :=
-    @Certified.insert 255 427 0xff 471 (by decide) (fromMarked ⟨471,216,6,67,1,67,true,false⟩ (by decide +kernel)) p8
+    @Certified.insert 255 427 0xff 471 (by decide) (fromMarked ⟨471,216,6,67,1,67,true,false⟩) p8
   have p10 : Certified 255 427 0x3000000000ff :=
-    @Certified.insert 255 427 0x1000000000ff 472 (by decide) (fromMarked ⟨472,217,3,117,3,117,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 255 427 0x1000000000ff 472 (by decide) (fromMarked ⟨472,217,3,117,3,117,false,false⟩) p9
   have p11 : Certified 255 427 0x7000000000ff :=
-    @Certified.insert 255 427 0x3000000000ff 473 (by decide) (fromMarked ⟨473,218,3,118,0,118,false,false⟩ (by decide +kernel)) p10
+    @Certified.insert 255 427 0x3000000000ff 473 (by decide) (fromMarked ⟨473,218,3,118,0,118,false,false⟩) p10
   have p12 : Certified 255 427 0xf000000000ff :=
-    @Certified.insert 255 427 0x7000000000ff 474 (by decide) (fromMarked ⟨474,219,3,118,1,118,true,false⟩ (by decide +kernel)) p11
+    @Certified.insert 255 427 0x7000000000ff 474 (by decide) (fromMarked ⟨474,219,3,118,1,118,true,false⟩) p11
   have p13 : Certified 255 427 0x1f000000000ff :=
-    @Certified.insert 255 427 0xf000000000ff 475 (by decide) (fromMarked ⟨475,220,4,118,1,1,true,true⟩ (by decide +kernel)) p12
+    @Certified.insert 255 427 0xf000000000ff 475 (by decide) (fromMarked ⟨475,220,4,118,1,1,true,true⟩) p12
   have p14 : Certified 255 427 0x3f000000000ff :=
-    @Certified.insert 255 427 0x1f000000000ff 476 (by decide) (fromMarked ⟨476,221,3,118,3,118,false,false⟩ (by decide +kernel)) p13
+    @Certified.insert 255 427 0x1f000000000ff 476 (by decide) (fromMarked ⟨476,221,3,118,3,118,false,false⟩) p13
   exact p14
 
 set_option maxRecDepth 16384 in
@@ -6765,17 +6754,17 @@ set_option maxHeartbeats 0 in
 theorem packed270 : Certified 270 450 0xf0003 := by
   have p0 : Certified 270 450 0 := .nil
   have p1 : Certified 270 450 0x1 :=
-    @Certified.insert 270 450 0x0 450 (by decide) (fromMarked ⟨450,180,6,64,1,64,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 270 450 0x0 450 (by decide) (fromMarked ⟨450,180,6,64,1,64,false,false⟩) p0
   have p2 : Certified 270 450 0x3 :=
-    @Certified.insert 270 450 0x1 451 (by decide) (fromMarked ⟨451,181,7,64,1,1,false,true⟩ (by decide +kernel)) p1
+    @Certified.insert 270 450 0x1 451 (by decide) (fromMarked ⟨451,181,7,64,1,1,false,true⟩) p1
   have p3 : Certified 270 450 0x10003 :=
-    @Certified.insert 270 450 0x3 466 (by decide) (fromMarked ⟨466,196,7,58,1,58,true,false⟩ (by decide +kernel)) p2
+    @Certified.insert 270 450 0x3 466 (by decide) (fromMarked ⟨466,196,7,58,1,58,true,false⟩) p2
   have p4 : Certified 270 450 0x30003 :=
-    @Certified.insert 270 450 0x10003 467 (by decide) (fromMarked ⟨467,197,8,58,1,1,true,true⟩ (by decide +kernel)) p3
+    @Certified.insert 270 450 0x10003 467 (by decide) (fromMarked ⟨467,197,8,58,1,1,true,true⟩) p3
   have p5 : Certified 270 450 0x70003 :=
-    @Certified.insert 270 450 0x30003 468 (by decide) (fromHom ⟨468,198,1,30,0,1,2,1,2⟩ (by decide +kernel)) p4
+    @Certified.insert 270 450 0x30003 468 (by decide) (fromHom ⟨468,198,1,30,0,1,2,1,2⟩) p4
   have p6 : Certified 270 450 0xf0003 :=
-    @Certified.insert 270 450 0x70003 469 (by decide) (fromMarked ⟨469,199,6,66,6,66,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 270 450 0x70003 469 (by decide) (fromMarked ⟨469,199,6,66,6,66,false,false⟩) p5
   exact p6
 
 set_option maxRecDepth 16384 in
@@ -6783,39 +6772,39 @@ set_option maxHeartbeats 0 in
 theorem packed285 : Certified 285 475 0x7ff0000000000000f0000003 := by
   have p0 : Certified 285 475 0 := .nil
   have p1 : Certified 285 475 0x1 :=
-    @Certified.insert 285 475 0x0 475 (by decide) (fromMarked ⟨475,190,4,118,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 285 475 0x0 475 (by decide) (fromMarked ⟨475,190,4,118,1,1,true,true⟩) p0
   have p2 : Certified 285 475 0x3 :=
-    @Certified.insert 285 475 0x1 476 (by decide) (fromMarked ⟨476,191,3,118,3,118,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 285 475 0x1 476 (by decide) (fromMarked ⟨476,191,3,118,3,118,false,false⟩) p1
   have p3 : Certified 285 475 0x10000003 :=
-    @Certified.insert 285 475 0x3 503 (by decide) (fromMarked ⟨503,218,4,125,1,1,true,true⟩ (by decide +kernel)) p2
+    @Certified.insert 285 475 0x3 503 (by decide) (fromMarked ⟨503,218,4,125,1,1,true,true⟩) p2
   have p4 : Certified 285 475 0x30000003 :=
-    @Certified.insert 285 475 0x10000003 504 (by decide) (fromMarked ⟨504,219,6,72,0,71,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 285 475 0x10000003 504 (by decide) (fromMarked ⟨504,219,6,72,0,71,false,false⟩) p3
   have p5 : Certified 285 475 0x70000003 :=
-    @Certified.insert 285 475 0x30000003 505 (by decide) (fromMarked ⟨505,220,6,72,0,72,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 285 475 0x30000003 505 (by decide) (fromMarked ⟨505,220,6,72,0,72,false,false⟩) p4
   have p6 : Certified 285 475 0xf0000003 :=
-    @Certified.insert 285 475 0x70000003 506 (by decide) (fromMarked ⟨506,221,6,72,1,72,true,false⟩ (by decide +kernel)) p5
+    @Certified.insert 285 475 0x70000003 506 (by decide) (fromMarked ⟨506,221,6,72,1,72,true,false⟩) p5
   have p7 : Certified 285 475 0x10000000000000f0000003 :=
-    @Certified.insert 285 475 0xf0000003 559 (by decide) (fromMarked ⟨559,274,4,139,1,1,true,true⟩ (by decide +kernel)) p6
+    @Certified.insert 285 475 0xf0000003 559 (by decide) (fromMarked ⟨559,274,4,139,1,1,true,true⟩) p6
   have p8 : Certified 285 475 0x30000000000000f0000003 :=
-    @Certified.insert 285 475 0x10000000000000f0000003 560 (by decide) (fromMarked ⟨560,275,3,139,3,139,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 285 475 0x10000000000000f0000003 560 (by decide) (fromMarked ⟨560,275,3,139,3,139,false,false⟩) p7
   have p9 : Certified 285 475 0x70000000000000f0000003 :=
-    @Certified.insert 285 475 0x30000000000000f0000003 561 (by decide) (fromMarked ⟨561,276,3,140,0,140,false,false⟩ (by decide +kernel)) p8
+    @Certified.insert 285 475 0x30000000000000f0000003 561 (by decide) (fromMarked ⟨561,276,3,140,0,140,false,false⟩) p8
   have p10 : Certified 285 475 0xf0000000000000f0000003 :=
-    @Certified.insert 285 475 0x70000000000000f0000003 562 (by decide) (fromMarked ⟨562,277,3,140,1,140,true,false⟩ (by decide +kernel)) p9
+    @Certified.insert 285 475 0x70000000000000f0000003 562 (by decide) (fromMarked ⟨562,277,3,140,1,140,true,false⟩) p9
   have p11 : Certified 285 475 0x1f0000000000000f0000003 :=
-    @Certified.insert 285 475 0xf0000000000000f0000003 563 (by decide) (fromMarked ⟨563,278,4,140,1,1,true,true⟩ (by decide +kernel)) p10
+    @Certified.insert 285 475 0xf0000000000000f0000003 563 (by decide) (fromMarked ⟨563,278,4,140,1,1,true,true⟩) p10
   have p12 : Certified 285 475 0x3f0000000000000f0000003 :=
-    @Certified.insert 285 475 0x1f0000000000000f0000003 564 (by decide) (fromHom ⟨564,279,14,22,1,1,2,2,2⟩ (by decide +kernel)) p11
+    @Certified.insert 285 475 0x1f0000000000000f0000003 564 (by decide) (fromHom ⟨564,279,14,22,1,1,2,2,2⟩) p11
   have p13 : Certified 285 475 0x7f0000000000000f0000003 :=
-    @Certified.insert 285 475 0x3f0000000000000f0000003 565 (by decide) (fromHom ⟨565,280,15,22,1,1,2,1,2⟩ (by decide +kernel)) p12
+    @Certified.insert 285 475 0x3f0000000000000f0000003 565 (by decide) (fromHom ⟨565,280,15,22,1,1,2,1,2⟩) p12
   have p14 : Certified 285 475 0xff0000000000000f0000003 :=
-    @Certified.insert 285 475 0x7f0000000000000f0000003 566 (by decide) (fromMarked ⟨566,281,20,26,19,26,false,false⟩ (by decide +kernel)) p13
+    @Certified.insert 285 475 0x7f0000000000000f0000003 566 (by decide) (fromMarked ⟨566,281,20,26,19,26,false,false⟩) p13
   have p15 : Certified 285 475 0x1ff0000000000000f0000003 :=
-    @Certified.insert 285 475 0xff0000000000000f0000003 567 (by decide) (fromMarked ⟨567,282,20,27,0,26,false,false⟩ (by decide +kernel)) p14
+    @Certified.insert 285 475 0xff0000000000000f0000003 567 (by decide) (fromMarked ⟨567,282,20,27,0,26,false,false⟩) p14
   have p16 : Certified 285 475 0x3ff0000000000000f0000003 :=
-    @Certified.insert 285 475 0x1ff0000000000000f0000003 568 (by decide) (fromMarked ⟨568,283,3,141,3,141,false,false⟩ (by decide +kernel)) p15
+    @Certified.insert 285 475 0x1ff0000000000000f0000003 568 (by decide) (fromMarked ⟨568,283,3,141,3,141,false,false⟩) p15
   have p17 : Certified 285 475 0x7ff0000000000000f0000003 :=
-    @Certified.insert 285 475 0x3ff0000000000000f0000003 569 (by decide) (fromMarked ⟨569,284,3,142,0,142,false,false⟩ (by decide +kernel)) p16
+    @Certified.insert 285 475 0x3ff0000000000000f0000003 569 (by decide) (fromMarked ⟨569,284,3,142,0,142,false,false⟩) p16
   exact p17
 
 set_option maxRecDepth 16384 in
@@ -6823,9 +6812,9 @@ set_option maxHeartbeats 0 in
 theorem packed300 : Certified 300 580 0x3 := by
   have p0 : Certified 300 580 0 := .nil
   have p1 : Certified 300 580 0x1 :=
-    @Certified.insert 300 580 0x0 580 (by decide) (fromMarked ⟨580,280,16,34,1,34,true,false⟩ (by decide +kernel)) p0
+    @Certified.insert 300 580 0x0 580 (by decide) (fromMarked ⟨580,280,16,34,1,34,true,false⟩) p0
   have p2 : Certified 300 580 0x3 :=
-    @Certified.insert 300 580 0x1 581 (by decide) (fromMarked ⟨581,281,6,82,6,82,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 300 580 0x1 581 (by decide) (fromMarked ⟨581,281,6,82,6,82,false,false⟩) p1
   exact p2
 
 set_option maxRecDepth 16384 in
@@ -6833,127 +6822,127 @@ set_option maxHeartbeats 0 in
 theorem packed315 : Certified 315 525 0x1ffc000000c0000ffffffffffff := by
   have p0 : Certified 315 525 0 := .nil
   have p1 : Certified 315 525 0x1 :=
-    @Certified.insert 315 525 0x0 525 (by decide) (fromMarked ⟨525,210,3,131,0,131,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 315 525 0x0 525 (by decide) (fromMarked ⟨525,210,3,131,0,131,false,false⟩) p0
   have p2 : Certified 315 525 0x3 :=
-    @Certified.insert 315 525 0x1 526 (by decide) (fromMarked ⟨526,211,3,131,1,131,true,false⟩ (by decide +kernel)) p1
+    @Certified.insert 315 525 0x1 526 (by decide) (fromMarked ⟨526,211,3,131,1,131,true,false⟩) p1
   have p3 : Certified 315 525 0x7 :=
-    @Certified.insert 315 525 0x3 527 (by decide) (fromMarked ⟨527,212,4,131,1,1,true,true⟩ (by decide +kernel)) p2
+    @Certified.insert 315 525 0x3 527 (by decide) (fromMarked ⟨527,212,4,131,1,1,true,true⟩) p2
   have p4 : Certified 315 525 0xf :=
-    @Certified.insert 315 525 0x7 528 (by decide) (fromMarked ⟨528,213,7,65,7,65,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 315 525 0x7 528 (by decide) (fromMarked ⟨528,213,7,65,7,65,false,false⟩) p3
   have p5 : Certified 315 525 0x1f :=
-    @Certified.insert 315 525 0xf 529 (by decide) (fromMarked ⟨529,214,7,66,0,66,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 315 525 0xf 529 (by decide) (fromMarked ⟨529,214,7,66,0,66,false,false⟩) p4
   have p6 : Certified 315 525 0x3f :=
-    @Certified.insert 315 525 0x1f 530 (by decide) (fromMarked ⟨530,215,7,66,1,66,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 315 525 0x1f 530 (by decide) (fromMarked ⟨530,215,7,66,1,66,false,false⟩) p5
   have p7 : Certified 315 525 0x7f :=
-    @Certified.insert 315 525 0x3f 531 (by decide) (fromMarked ⟨531,216,8,66,1,1,false,true⟩ (by decide +kernel)) p6
+    @Certified.insert 315 525 0x3f 531 (by decide) (fromMarked ⟨531,216,8,66,1,1,false,true⟩) p6
   have p8 : Certified 315 525 0xff :=
-    @Certified.insert 315 525 0x7f 532 (by decide) (fromMarked ⟨532,217,3,132,3,132,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 315 525 0x7f 532 (by decide) (fromMarked ⟨532,217,3,132,3,132,false,false⟩) p7
   have p9 : Certified 315 525 0x1ff :=
-    @Certified.insert 315 525 0xff 533 (by decide) (fromMarked ⟨533,218,3,133,0,133,false,false⟩ (by decide +kernel)) p8
+    @Certified.insert 315 525 0xff 533 (by decide) (fromMarked ⟨533,218,3,133,0,133,false,false⟩) p8
   have p10 : Certified 315 525 0x3ff :=
-    @Certified.insert 315 525 0x1ff 534 (by decide) (fromMarked ⟨534,219,3,133,1,133,true,false⟩ (by decide +kernel)) p9
+    @Certified.insert 315 525 0x1ff 534 (by decide) (fromMarked ⟨534,219,3,133,1,133,true,false⟩) p9
   have p11 : Certified 315 525 0x7ff :=
-    @Certified.insert 315 525 0x3ff 535 (by decide) (fromMarked ⟨535,220,4,133,1,1,true,true⟩ (by decide +kernel)) p10
+    @Certified.insert 315 525 0x3ff 535 (by decide) (fromMarked ⟨535,220,4,133,1,1,true,true⟩) p10
   have p12 : Certified 315 525 0xfff :=
-    @Certified.insert 315 525 0x7ff 536 (by decide) (fromMarked ⟨536,221,3,133,3,133,false,false⟩ (by decide +kernel)) p11
+    @Certified.insert 315 525 0x7ff 536 (by decide) (fromMarked ⟨536,221,3,133,3,133,false,false⟩) p11
   have p13 : Certified 315 525 0x1fff :=
-    @Certified.insert 315 525 0xfff 537 (by decide) (fromMarked ⟨537,222,3,134,0,134,false,false⟩ (by decide +kernel)) p12
+    @Certified.insert 315 525 0xfff 537 (by decide) (fromMarked ⟨537,222,3,134,0,134,false,false⟩) p12
   have p14 : Certified 315 525 0x3fff :=
-    @Certified.insert 315 525 0x1fff 538 (by decide) (fromMarked ⟨538,223,3,134,1,134,true,false⟩ (by decide +kernel)) p13
+    @Certified.insert 315 525 0x1fff 538 (by decide) (fromMarked ⟨538,223,3,134,1,134,true,false⟩) p13
   have p15 : Certified 315 525 0x7fff :=
-    @Certified.insert 315 525 0x3fff 539 (by decide) (fromMarked ⟨539,224,4,134,1,1,true,true⟩ (by decide +kernel)) p14
+    @Certified.insert 315 525 0x3fff 539 (by decide) (fromMarked ⟨539,224,4,134,1,1,true,true⟩) p14
   have p16 : Certified 315 525 0xffff :=
-    @Certified.insert 315 525 0x7fff 540 (by decide) (fromHom ⟨540,225,10,23,2,2,2,1,2⟩ (by decide +kernel)) p15
+    @Certified.insert 315 525 0x7fff 540 (by decide) (fromHom ⟨540,225,10,23,2,2,2,1,2⟩) p15
   have p17 : Certified 315 525 0x1ffff :=
-    @Certified.insert 315 525 0xffff 541 (by decide) (fromHom ⟨541,226,11,22,2,2,2,1,2⟩ (by decide +kernel)) p16
+    @Certified.insert 315 525 0xffff 541 (by decide) (fromHom ⟨541,226,11,22,2,2,2,1,2⟩) p16
   have p18 : Certified 315 525 0x3ffff :=
-    @Certified.insert 315 525 0x1ffff 542 (by decide) (fromHom ⟨542,227,12,21,2,2,2,1,2⟩ (by decide +kernel)) p17
+    @Certified.insert 315 525 0x1ffff 542 (by decide) (fromHom ⟨542,227,12,21,2,2,2,1,2⟩) p17
   have p19 : Certified 315 525 0x7ffff :=
-    @Certified.insert 315 525 0x3ffff 543 (by decide) (fromHom ⟨543,228,13,20,2,2,2,1,2⟩ (by decide +kernel)) p18
+    @Certified.insert 315 525 0x3ffff 543 (by decide) (fromHom ⟨543,228,13,20,2,2,2,1,2⟩) p18
   have p20 : Certified 315 525 0xfffff :=
-    @Certified.insert 315 525 0x7ffff 544 (by decide) (fromMarked ⟨544,229,3,135,3,135,false,false⟩ (by decide +kernel)) p19
+    @Certified.insert 315 525 0x7ffff 544 (by decide) (fromMarked ⟨544,229,3,135,3,135,false,false⟩) p19
   have p21 : Certified 315 525 0x1fffff :=
-    @Certified.insert 315 525 0xfffff 545 (by decide) (fromMarked ⟨545,230,3,136,0,136,false,false⟩ (by decide +kernel)) p20
+    @Certified.insert 315 525 0xfffff 545 (by decide) (fromMarked ⟨545,230,3,136,0,136,false,false⟩) p20
   have p22 : Certified 315 525 0x3fffff :=
-    @Certified.insert 315 525 0x1fffff 546 (by decide) (fromMarked ⟨546,231,3,136,1,136,true,false⟩ (by decide +kernel)) p21
+    @Certified.insert 315 525 0x1fffff 546 (by decide) (fromMarked ⟨546,231,3,136,1,136,true,false⟩) p21
   have p23 : Certified 315 525 0x7fffff :=
-    @Certified.insert 315 525 0x3fffff 547 (by decide) (fromMarked ⟨547,232,4,136,1,1,true,true⟩ (by decide +kernel)) p22
+    @Certified.insert 315 525 0x3fffff 547 (by decide) (fromMarked ⟨547,232,4,136,1,1,true,true⟩) p22
   have p24 : Certified 315 525 0xffffff :=
-    @Certified.insert 315 525 0x7fffff 548 (by decide) (fromMarked ⟨548,233,3,136,3,136,false,false⟩ (by decide +kernel)) p23
+    @Certified.insert 315 525 0x7fffff 548 (by decide) (fromMarked ⟨548,233,3,136,3,136,false,false⟩) p23
   have p25 : Certified 315 525 0x1ffffff :=
-    @Certified.insert 315 525 0xffffff 549 (by decide) (fromMarked ⟨549,234,3,137,0,137,false,false⟩ (by decide +kernel)) p24
+    @Certified.insert 315 525 0xffffff 549 (by decide) (fromMarked ⟨549,234,3,137,0,137,false,false⟩) p24
   have p26 : Certified 315 525 0x3ffffff :=
-    @Certified.insert 315 525 0x1ffffff 550 (by decide) (fromMarked ⟨550,235,3,137,1,137,true,false⟩ (by decide +kernel)) p25
+    @Certified.insert 315 525 0x1ffffff 550 (by decide) (fromMarked ⟨550,235,3,137,1,137,true,false⟩) p25
   have p27 : Certified 315 525 0x7ffffff :=
-    @Certified.insert 315 525 0x3ffffff 551 (by decide) (fromMarked ⟨551,236,4,137,1,1,true,true⟩ (by decide +kernel)) p26
+    @Certified.insert 315 525 0x3ffffff 551 (by decide) (fromMarked ⟨551,236,4,137,1,1,true,true⟩) p26
   have p28 : Certified 315 525 0xfffffff :=
-    @Certified.insert 315 525 0x7ffffff 552 (by decide) (fromMarked ⟨552,237,7,68,7,68,false,false⟩ (by decide +kernel)) p27
+    @Certified.insert 315 525 0x7ffffff 552 (by decide) (fromMarked ⟨552,237,7,68,7,68,false,false⟩) p27
   have p29 : Certified 315 525 0x1fffffff :=
-    @Certified.insert 315 525 0xfffffff 553 (by decide) (fromMarked ⟨553,238,7,69,0,69,false,false⟩ (by decide +kernel)) p28
+    @Certified.insert 315 525 0xfffffff 553 (by decide) (fromMarked ⟨553,238,7,69,0,69,false,false⟩) p28
   have p30 : Certified 315 525 0x3fffffff :=
-    @Certified.insert 315 525 0x1fffffff 554 (by decide) (fromMarked ⟨554,239,7,69,1,69,true,false⟩ (by decide +kernel)) p29
+    @Certified.insert 315 525 0x1fffffff 554 (by decide) (fromMarked ⟨554,239,7,69,1,69,true,false⟩) p29
   have p31 : Certified 315 525 0x7fffffff :=
-    @Certified.insert 315 525 0x3fffffff 555 (by decide) (fromMarked ⟨555,240,8,69,1,1,true,true⟩ (by decide +kernel)) p30
+    @Certified.insert 315 525 0x3fffffff 555 (by decide) (fromMarked ⟨555,240,8,69,1,1,true,true⟩) p30
   have p32 : Certified 315 525 0xffffffff :=
-    @Certified.insert 315 525 0x7fffffff 556 (by decide) (fromMarked ⟨556,241,3,138,3,138,false,false⟩ (by decide +kernel)) p31
+    @Certified.insert 315 525 0x7fffffff 556 (by decide) (fromMarked ⟨556,241,3,138,3,138,false,false⟩) p31
   have p33 : Certified 315 525 0x1ffffffff :=
-    @Certified.insert 315 525 0xffffffff 557 (by decide) (fromMarked ⟨557,242,3,139,0,139,false,false⟩ (by decide +kernel)) p32
+    @Certified.insert 315 525 0xffffffff 557 (by decide) (fromMarked ⟨557,242,3,139,0,139,false,false⟩) p32
   have p34 : Certified 315 525 0x3ffffffff :=
-    @Certified.insert 315 525 0x1ffffffff 558 (by decide) (fromMarked ⟨558,243,3,139,1,139,true,false⟩ (by decide +kernel)) p33
+    @Certified.insert 315 525 0x1ffffffff 558 (by decide) (fromMarked ⟨558,243,3,139,1,139,true,false⟩) p33
   have p35 : Certified 315 525 0x7ffffffff :=
-    @Certified.insert 315 525 0x3ffffffff 559 (by decide) (fromMarked ⟨559,244,4,139,1,1,true,true⟩ (by decide +kernel)) p34
+    @Certified.insert 315 525 0x3ffffffff 559 (by decide) (fromMarked ⟨559,244,4,139,1,1,true,true⟩) p34
   have p36 : Certified 315 525 0xfffffffff :=
-    @Certified.insert 315 525 0x7ffffffff 560 (by decide) (fromMarked ⟨560,245,3,139,3,139,false,false⟩ (by decide +kernel)) p35
+    @Certified.insert 315 525 0x7ffffffff 560 (by decide) (fromMarked ⟨560,245,3,139,3,139,false,false⟩) p35
   have p37 : Certified 315 525 0x1fffffffff :=
-    @Certified.insert 315 525 0xfffffffff 561 (by decide) (fromMarked ⟨561,246,3,140,0,140,false,false⟩ (by decide +kernel)) p36
+    @Certified.insert 315 525 0xfffffffff 561 (by decide) (fromMarked ⟨561,246,3,140,0,140,false,false⟩) p36
   have p38 : Certified 315 525 0x3fffffffff :=
-    @Certified.insert 315 525 0x1fffffffff 562 (by decide) (fromMarked ⟨562,247,3,140,1,140,true,false⟩ (by decide +kernel)) p37
+    @Certified.insert 315 525 0x1fffffffff 562 (by decide) (fromMarked ⟨562,247,3,140,1,140,true,false⟩) p37
   have p39 : Certified 315 525 0x7fffffffff :=
-    @Certified.insert 315 525 0x3fffffffff 563 (by decide) (fromMarked ⟨563,248,4,140,1,1,true,true⟩ (by decide +kernel)) p38
+    @Certified.insert 315 525 0x3fffffffff 563 (by decide) (fromMarked ⟨563,248,4,140,1,1,true,true⟩) p38
   have p40 : Certified 315 525 0xffffffffff :=
-    @Certified.insert 315 525 0x7fffffffff 564 (by decide) (fromMarked ⟨564,249,11,46,11,46,false,false⟩ (by decide +kernel)) p39
+    @Certified.insert 315 525 0x7fffffffff 564 (by decide) (fromMarked ⟨564,249,11,46,11,46,false,false⟩) p39
   have p41 : Certified 315 525 0x1ffffffffff :=
-    @Certified.insert 315 525 0xffffffffff 565 (by decide) (fromMarked ⟨565,250,11,47,0,47,false,false⟩ (by decide +kernel)) p40
+    @Certified.insert 315 525 0xffffffffff 565 (by decide) (fromMarked ⟨565,250,11,47,0,47,false,false⟩) p40
   have p42 : Certified 315 525 0x3ffffffffff :=
-    @Certified.insert 315 525 0x1ffffffffff 566 (by decide) (fromMarked ⟨566,251,11,47,1,47,true,false⟩ (by decide +kernel)) p41
+    @Certified.insert 315 525 0x1ffffffffff 566 (by decide) (fromMarked ⟨566,251,11,47,1,47,true,false⟩) p41
   have p43 : Certified 315 525 0x7ffffffffff :=
-    @Certified.insert 315 525 0x3ffffffffff 567 (by decide) (fromMarked ⟨567,252,12,47,1,1,true,true⟩ (by decide +kernel)) p42
+    @Certified.insert 315 525 0x3ffffffffff 567 (by decide) (fromMarked ⟨567,252,12,47,1,1,true,true⟩) p42
   have p44 : Certified 315 525 0xfffffffffff :=
-    @Certified.insert 315 525 0x7ffffffffff 568 (by decide) (fromMarked ⟨568,253,3,141,3,141,false,false⟩ (by decide +kernel)) p43
+    @Certified.insert 315 525 0x7ffffffffff 568 (by decide) (fromMarked ⟨568,253,3,141,3,141,false,false⟩) p43
   have p45 : Certified 315 525 0x1fffffffffff :=
-    @Certified.insert 315 525 0xfffffffffff 569 (by decide) (fromMarked ⟨569,254,3,142,0,142,false,false⟩ (by decide +kernel)) p44
+    @Certified.insert 315 525 0xfffffffffff 569 (by decide) (fromMarked ⟨569,254,3,142,0,142,false,false⟩) p44
   have p46 : Certified 315 525 0x3fffffffffff :=
-    @Certified.insert 315 525 0x1fffffffffff 570 (by decide) (fromMarked ⟨570,255,3,142,1,142,true,false⟩ (by decide +kernel)) p45
+    @Certified.insert 315 525 0x1fffffffffff 570 (by decide) (fromMarked ⟨570,255,3,142,1,142,true,false⟩) p45
   have p47 : Certified 315 525 0x7fffffffffff :=
-    @Certified.insert 315 525 0x3fffffffffff 571 (by decide) (fromMarked ⟨571,256,4,142,1,1,true,true⟩ (by decide +kernel)) p46
+    @Certified.insert 315 525 0x3fffffffffff 571 (by decide) (fromMarked ⟨571,256,4,142,1,1,true,true⟩) p46
   have p48 : Certified 315 525 0xffffffffffff :=
-    @Certified.insert 315 525 0x7fffffffffff 572 (by decide) (fromMarked ⟨572,257,3,142,3,142,false,false⟩ (by decide +kernel)) p47
+    @Certified.insert 315 525 0x7fffffffffff 572 (by decide) (fromMarked ⟨572,257,3,142,3,142,false,false⟩) p47
   have p49 : Certified 315 525 0x40000ffffffffffff :=
-    @Certified.insert 315 525 0xffffffffffff 591 (by decide) (fromMarked ⟨591,276,18,31,1,31,true,false⟩ (by decide +kernel)) p48
+    @Certified.insert 315 525 0xffffffffffff 591 (by decide) (fromMarked ⟨591,276,18,31,1,31,true,false⟩) p48
   have p50 : Certified 315 525 0xc0000ffffffffffff :=
-    @Certified.insert 315 525 0x40000ffffffffffff 592 (by decide) (fromMarked ⟨592,277,3,147,3,147,false,false⟩ (by decide +kernel)) p49
+    @Certified.insert 315 525 0x40000ffffffffffff 592 (by decide) (fromMarked ⟨592,277,3,147,3,147,false,false⟩) p49
   have p51 : Certified 315 525 0x4000000c0000ffffffffffff :=
-    @Certified.insert 315 525 0xc0000ffffffffffff 619 (by decide) (fromMarked ⟨619,304,4,154,1,1,true,true⟩ (by decide +kernel)) p50
+    @Certified.insert 315 525 0xc0000ffffffffffff 619 (by decide) (fromMarked ⟨619,304,4,154,1,1,true,true⟩) p50
   have p52 : Certified 315 525 0xc000000c0000ffffffffffff :=
-    @Certified.insert 315 525 0x4000000c0000ffffffffffff 620 (by decide) (fromMarked ⟨620,305,3,154,3,154,false,false⟩ (by decide +kernel)) p51
+    @Certified.insert 315 525 0x4000000c0000ffffffffffff 620 (by decide) (fromMarked ⟨620,305,3,154,3,154,false,false⟩) p51
   have p53 : Certified 315 525 0x1c000000c0000ffffffffffff :=
-    @Certified.insert 315 525 0xc000000c0000ffffffffffff 621 (by decide) (fromMarked ⟨621,306,3,155,0,155,false,false⟩ (by decide +kernel)) p52
+    @Certified.insert 315 525 0xc000000c0000ffffffffffff 621 (by decide) (fromMarked ⟨621,306,3,155,0,155,false,false⟩) p52
   have p54 : Certified 315 525 0x3c000000c0000ffffffffffff :=
-    @Certified.insert 315 525 0x1c000000c0000ffffffffffff 622 (by decide) (fromMarked ⟨622,307,3,155,1,155,true,false⟩ (by decide +kernel)) p53
+    @Certified.insert 315 525 0x1c000000c0000ffffffffffff 622 (by decide) (fromMarked ⟨622,307,3,155,1,155,true,false⟩) p53
   have p55 : Certified 315 525 0x7c000000c0000ffffffffffff :=
-    @Certified.insert 315 525 0x3c000000c0000ffffffffffff 623 (by decide) (fromMarked ⟨623,308,4,155,1,1,true,true⟩ (by decide +kernel)) p54
+    @Certified.insert 315 525 0x3c000000c0000ffffffffffff 623 (by decide) (fromMarked ⟨623,308,4,155,1,1,true,true⟩) p54
   have p56 : Certified 315 525 0xfc000000c0000ffffffffffff :=
-    @Certified.insert 315 525 0x7c000000c0000ffffffffffff 624 (by decide) (fromMarked ⟨624,309,7,77,7,77,false,false⟩ (by decide +kernel)) p55
+    @Certified.insert 315 525 0x7c000000c0000ffffffffffff 624 (by decide) (fromMarked ⟨624,309,7,77,7,77,false,false⟩) p55
   have p57 : Certified 315 525 0x1fc000000c0000ffffffffffff :=
-    @Certified.insert 315 525 0xfc000000c0000ffffffffffff 625 (by decide) (fromMarked ⟨625,310,7,78,0,78,false,false⟩ (by decide +kernel)) p56
+    @Certified.insert 315 525 0xfc000000c0000ffffffffffff 625 (by decide) (fromMarked ⟨625,310,7,78,0,78,false,false⟩) p56
   have p58 : Certified 315 525 0x3fc000000c0000ffffffffffff :=
-    @Certified.insert 315 525 0x1fc000000c0000ffffffffffff 626 (by decide) (fromMarked ⟨626,311,7,78,1,78,true,false⟩ (by decide +kernel)) p57
+    @Certified.insert 315 525 0x1fc000000c0000ffffffffffff 626 (by decide) (fromMarked ⟨626,311,7,78,1,78,true,false⟩) p57
   have p59 : Certified 315 525 0x7fc000000c0000ffffffffffff :=
-    @Certified.insert 315 525 0x3fc000000c0000ffffffffffff 627 (by decide) (fromMarked ⟨627,312,8,78,1,1,true,true⟩ (by decide +kernel)) p58
+    @Certified.insert 315 525 0x3fc000000c0000ffffffffffff 627 (by decide) (fromMarked ⟨627,312,8,78,1,1,true,true⟩) p58
   have p60 : Certified 315 525 0xffc000000c0000ffffffffffff :=
-    @Certified.insert 315 525 0x7fc000000c0000ffffffffffff 628 (by decide) (fromMarked ⟨628,313,3,156,3,156,false,false⟩ (by decide +kernel)) p59
+    @Certified.insert 315 525 0x7fc000000c0000ffffffffffff 628 (by decide) (fromMarked ⟨628,313,3,156,3,156,false,false⟩) p59
   have p61 : Certified 315 525 0x1ffc000000c0000ffffffffffff :=
-    @Certified.insert 315 525 0xffc000000c0000ffffffffffff 629 (by decide) (fromMarked ⟨629,314,3,157,0,157,false,false⟩ (by decide +kernel)) p60
+    @Certified.insert 315 525 0xffc000000c0000ffffffffffff 629 (by decide) (fromMarked ⟨629,314,3,157,0,157,false,false⟩) p60
   exact p61
 
 set_option maxRecDepth 16384 in
@@ -6961,13 +6950,13 @@ set_option maxHeartbeats 0 in
 theorem packed330 : Certified 330 580 0xc0000003 := by
   have p0 : Certified 330 580 0 := .nil
   have p1 : Certified 330 580 0x1 :=
-    @Certified.insert 330 580 0x0 580 (by decide) (fromHom ⟨580,250,18,29,2,2,2,1,1⟩ (by decide +kernel)) p0
+    @Certified.insert 330 580 0x0 580 (by decide) (fromHom ⟨580,250,18,29,2,2,2,1,1⟩) p0
   have p2 : Certified 330 580 0x3 :=
-    @Certified.insert 330 580 0x1 581 (by decide) (fromMarked ⟨581,251,6,82,6,82,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 330 580 0x1 581 (by decide) (fromMarked ⟨581,251,6,82,6,82,false,false⟩) p1
   have p3 : Certified 330 580 0x40000003 :=
-    @Certified.insert 330 580 0x3 610 (by decide) (fromMarked ⟨610,280,6,87,0,87,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 330 580 0x3 610 (by decide) (fromMarked ⟨610,280,6,87,0,87,false,false⟩) p2
   have p4 : Certified 330 580 0xc0000003 :=
-    @Certified.insert 330 580 0x40000003 611 (by decide) (fromMarked ⟨611,281,6,87,1,87,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 330 580 0x40000003 611 (by decide) (fromMarked ⟨611,281,6,87,1,87,true,false⟩) p3
   exact p4
 
 set_option maxRecDepth 16384 in
@@ -6975,9 +6964,9 @@ set_option maxHeartbeats 0 in
 theorem packed360 : Certified 360 610 0x3 := by
   have p0 : Certified 360 610 0 := .nil
   have p1 : Certified 360 610 0x1 :=
-    @Certified.insert 360 610 0x0 610 (by decide) (fromMarked ⟨610,250,20,29,0,29,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 360 610 0x0 610 (by decide) (fromMarked ⟨610,250,20,29,0,29,false,false⟩) p0
   have p2 : Certified 360 610 0x3 :=
-    @Certified.insert 360 610 0x1 611 (by decide) (fromMarked ⟨611,251,12,46,12,46,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 360 610 0x1 611 (by decide) (fromMarked ⟨611,251,12,46,12,46,false,false⟩) p1
   exact p2
 
 set_option maxRecDepth 16384 in
@@ -6985,13 +6974,13 @@ set_option maxHeartbeats 0 in
 theorem packed375 : Certified 375 719 0xf := by
   have p0 : Certified 375 719 0 := .nil
   have p1 : Certified 375 719 0x1 :=
-    @Certified.insert 375 719 0x0 719 (by decide) (fromMarked ⟨719,344,4,179,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 375 719 0x0 719 (by decide) (fromMarked ⟨719,344,4,179,1,1,true,true⟩) p0
   have p2 : Certified 375 719 0x3 :=
-    @Certified.insert 375 719 0x1 720 (by decide) (fromMarked ⟨720,345,11,59,11,59,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 375 719 0x1 720 (by decide) (fromMarked ⟨720,345,11,59,11,59,false,false⟩) p1
   have p3 : Certified 375 719 0x7 :=
-    @Certified.insert 375 719 0x3 721 (by decide) (fromMarked ⟨721,346,6,102,6,102,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 375 719 0x3 721 (by decide) (fromMarked ⟨721,346,6,102,6,102,false,false⟩) p2
   have p4 : Certified 375 719 0xf :=
-    @Certified.insert 375 719 0x7 722 (by decide) (fromMarked ⟨722,347,6,103,0,103,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 375 719 0x7 722 (by decide) (fromMarked ⟨722,347,6,103,0,103,false,false⟩) p3
   exact p4
 
 set_option maxRecDepth 16384 in
@@ -6999,17 +6988,17 @@ set_option maxHeartbeats 0 in
 theorem packed405 : Certified 405 779 0x3f := by
   have p0 : Certified 405 779 0 := .nil
   have p1 : Certified 405 779 0x1 :=
-    @Certified.insert 405 779 0x0 779 (by decide) (fromMarked ⟨779,374,4,194,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 405 779 0x0 779 (by decide) (fromMarked ⟨779,374,4,194,1,1,true,true⟩) p0
   have p2 : Certified 405 779 0x3 :=
-    @Certified.insert 405 779 0x1 780 (by decide) (fromMarked ⟨780,375,11,64,11,64,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 405 779 0x1 780 (by decide) (fromMarked ⟨780,375,11,64,11,64,false,false⟩) p1
   have p3 : Certified 405 779 0x7 :=
-    @Certified.insert 405 779 0x3 781 (by decide) (fromMarked ⟨781,376,11,65,0,65,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 405 779 0x3 781 (by decide) (fromMarked ⟨781,376,11,65,0,65,false,false⟩) p2
   have p4 : Certified 405 779 0xf :=
-    @Certified.insert 405 779 0x7 782 (by decide) (fromMarked ⟨782,377,11,65,1,65,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 405 779 0x7 782 (by decide) (fromMarked ⟨782,377,11,65,1,65,true,false⟩) p3
   have p5 : Certified 405 779 0x1f :=
-    @Certified.insert 405 779 0xf 783 (by decide) (fromMarked ⟨783,378,12,65,1,1,true,true⟩ (by decide +kernel)) p4
+    @Certified.insert 405 779 0xf 783 (by decide) (fromMarked ⟨783,378,12,65,1,1,true,true⟩) p4
   have p6 : Certified 405 779 0x3f :=
-    @Certified.insert 405 779 0x1f 784 (by decide) (fromMarked ⟨784,379,3,195,3,195,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 405 779 0x1f 784 (by decide) (fromMarked ⟨784,379,3,195,3,195,false,false⟩) p5
   exact p6
 
 set_option maxRecDepth 16384 in
@@ -7017,61 +7006,61 @@ set_option maxHeartbeats 0 in
 theorem packed420 : Certified 420 712 0xff0000000000000000ff0000000ffc03 := by
   have p0 : Certified 420 712 0 := .nil
   have p1 : Certified 420 712 0x1 :=
-    @Certified.insert 420 712 0x0 712 (by decide) (fromMarked ⟨712,292,8,79,0,79,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 420 712 0x0 712 (by decide) (fromMarked ⟨712,292,8,79,0,79,false,false⟩) p0
   have p2 : Certified 420 712 0x3 :=
-    @Certified.insert 420 712 0x1 713 (by decide) (fromMarked ⟨713,293,8,79,1,79,true,false⟩ (by decide +kernel)) p1
+    @Certified.insert 420 712 0x1 713 (by decide) (fromMarked ⟨713,293,8,79,1,79,true,false⟩) p1
   have p3 : Certified 420 712 0x403 :=
-    @Certified.insert 420 712 0x3 722 (by decide) (fromMarked ⟨722,302,18,38,0,37,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 420 712 0x3 722 (by decide) (fromMarked ⟨722,302,18,38,0,37,false,false⟩) p2
   have p4 : Certified 420 712 0xc03 :=
-    @Certified.insert 420 712 0x403 723 (by decide) (fromMarked ⟨723,303,18,38,0,38,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 420 712 0x403 723 (by decide) (fromMarked ⟨723,303,18,38,0,38,false,false⟩) p3
   have p5 : Certified 420 712 0x1c03 :=
-    @Certified.insert 420 712 0xc03 724 (by decide) (fromMarked ⟨724,304,18,38,1,38,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 420 712 0xc03 724 (by decide) (fromMarked ⟨724,304,18,38,1,38,false,false⟩) p4
   have p6 : Certified 420 712 0x3c03 :=
-    @Certified.insert 420 712 0x1c03 725 (by decide) (fromMarked ⟨725,305,19,38,1,1,false,true⟩ (by decide +kernel)) p5
+    @Certified.insert 420 712 0x1c03 725 (by decide) (fromMarked ⟨725,305,19,38,1,1,false,true⟩) p5
   have p7 : Certified 420 712 0x7c03 :=
-    @Certified.insert 420 712 0x3c03 726 (by decide) (fromMarked ⟨726,306,24,29,0,29,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 420 712 0x3c03 726 (by decide) (fromMarked ⟨726,306,24,29,0,29,false,false⟩) p6
   have p8 : Certified 420 712 0xfc03 :=
-    @Certified.insert 420 712 0x7c03 727 (by decide) (fromMarked ⟨727,307,24,29,1,29,true,false⟩ (by decide +kernel)) p7
+    @Certified.insert 420 712 0x7c03 727 (by decide) (fromMarked ⟨727,307,24,29,1,29,true,false⟩) p7
   have p9 : Certified 420 712 0x1fc03 :=
-    @Certified.insert 420 712 0xfc03 728 (by decide) (fromMarked ⟨728,308,25,29,1,1,true,true⟩ (by decide +kernel)) p8
+    @Certified.insert 420 712 0xfc03 728 (by decide) (fromMarked ⟨728,308,25,29,1,1,true,true⟩) p8
   have p10 : Certified 420 712 0x3fc03 :=
-    @Certified.insert 420 712 0x1fc03 729 (by decide) (fromMarked ⟨729,309,8,80,8,80,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 420 712 0x1fc03 729 (by decide) (fromMarked ⟨729,309,8,80,8,80,false,false⟩) p9
   have p11 : Certified 420 712 0x7fc03 :=
-    @Certified.insert 420 712 0x3fc03 730 (by decide) (fromMarked ⟨730,310,8,81,0,81,false,false⟩ (by decide +kernel)) p10
+    @Certified.insert 420 712 0x3fc03 730 (by decide) (fromMarked ⟨730,310,8,81,0,81,false,false⟩) p10
   have p12 : Certified 420 712 0xffc03 :=
-    @Certified.insert 420 712 0x7fc03 731 (by decide) (fromMarked ⟨731,311,8,81,1,81,true,false⟩ (by decide +kernel)) p11
+    @Certified.insert 420 712 0x7fc03 731 (by decide) (fromMarked ⟨731,311,8,81,1,81,true,false⟩) p11
   have p13 : Certified 420 712 0x10000000ffc03 :=
-    @Certified.insert 420 712 0xffc03 760 (by decide) (fromMarked ⟨760,340,10,69,0,69,false,false⟩ (by decide +kernel)) p12
+    @Certified.insert 420 712 0xffc03 760 (by decide) (fromMarked ⟨760,340,10,69,0,69,false,false⟩) p12
   have p14 : Certified 420 712 0x30000000ffc03 :=
-    @Certified.insert 420 712 0x10000000ffc03 761 (by decide) (fromMarked ⟨761,341,10,69,1,69,true,false⟩ (by decide +kernel)) p13
+    @Certified.insert 420 712 0x10000000ffc03 761 (by decide) (fromMarked ⟨761,341,10,69,1,69,true,false⟩) p13
   have p15 : Certified 420 712 0x70000000ffc03 :=
-    @Certified.insert 420 712 0x30000000ffc03 762 (by decide) (fromMarked ⟨762,342,11,69,1,1,true,true⟩ (by decide +kernel)) p14
+    @Certified.insert 420 712 0x30000000ffc03 762 (by decide) (fromMarked ⟨762,342,11,69,1,1,true,true⟩) p14
   have p16 : Certified 420 712 0xf0000000ffc03 :=
-    @Certified.insert 420 712 0x70000000ffc03 763 (by decide) (fromHom ⟨763,343,7,33,1,1,2,1,2⟩ (by decide +kernel)) p15
+    @Certified.insert 420 712 0x70000000ffc03 763 (by decide) (fromHom ⟨763,343,7,33,1,1,2,1,2⟩) p15
   have p17 : Certified 420 712 0x1f0000000ffc03 :=
-    @Certified.insert 420 712 0xf0000000ffc03 764 (by decide) (fromHom ⟨764,344,6,38,2,2,2,2,1⟩ (by decide +kernel)) p16
+    @Certified.insert 420 712 0xf0000000ffc03 764 (by decide) (fromHom ⟨764,344,6,38,2,2,2,2,1⟩) p16
   have p18 : Certified 420 712 0x3f0000000ffc03 :=
-    @Certified.insert 420 712 0x1f0000000ffc03 765 (by decide) (fromMarked ⟨765,345,12,58,10,58,false,false⟩ (by decide +kernel)) p17
+    @Certified.insert 420 712 0x1f0000000ffc03 765 (by decide) (fromMarked ⟨765,345,12,58,10,58,false,false⟩) p17
   have p19 : Certified 420 712 0x7f0000000ffc03 :=
-    @Certified.insert 420 712 0x3f0000000ffc03 766 (by decide) (fromMarked ⟨766,346,12,59,0,57,false,false⟩ (by decide +kernel)) p18
+    @Certified.insert 420 712 0x3f0000000ffc03 766 (by decide) (fromMarked ⟨766,346,12,59,0,57,false,false⟩) p18
   have p20 : Certified 420 712 0xff0000000ffc03 :=
-    @Certified.insert 420 712 0x7f0000000ffc03 767 (by decide) (fromMarked ⟨767,347,12,59,0,58,false,false⟩ (by decide +kernel)) p19
+    @Certified.insert 420 712 0x7f0000000ffc03 767 (by decide) (fromMarked ⟨767,347,12,59,0,58,false,false⟩) p19
   have p21 : Certified 420 712 0x10000000000000000ff0000000ffc03 :=
-    @Certified.insert 420 712 0xff0000000ffc03 832 (by decide) (fromMarked ⟨832,412,12,64,0,63,false,false⟩ (by decide +kernel)) p20
+    @Certified.insert 420 712 0xff0000000ffc03 832 (by decide) (fromMarked ⟨832,412,12,64,0,63,false,false⟩) p20
   have p22 : Certified 420 712 0x30000000000000000ff0000000ffc03 :=
-    @Certified.insert 420 712 0x10000000000000000ff0000000ffc03 833 (by decide) (fromMarked ⟨833,413,12,64,0,64,false,false⟩ (by decide +kernel)) p21
+    @Certified.insert 420 712 0x10000000000000000ff0000000ffc03 833 (by decide) (fromMarked ⟨833,413,12,64,0,64,false,false⟩) p21
   have p23 : Certified 420 712 0x70000000000000000ff0000000ffc03 :=
-    @Certified.insert 420 712 0x30000000000000000ff0000000ffc03 834 (by decide) (fromMarked ⟨834,414,12,64,1,64,true,false⟩ (by decide +kernel)) p22
+    @Certified.insert 420 712 0x30000000000000000ff0000000ffc03 834 (by decide) (fromMarked ⟨834,414,12,64,1,64,true,false⟩) p22
   have p24 : Certified 420 712 0xf0000000000000000ff0000000ffc03 :=
-    @Certified.insert 420 712 0x70000000000000000ff0000000ffc03 835 (by decide) (fromMarked ⟨835,415,13,64,1,1,true,true⟩ (by decide +kernel)) p23
+    @Certified.insert 420 712 0x70000000000000000ff0000000ffc03 835 (by decide) (fromMarked ⟨835,415,13,64,1,1,true,true⟩) p23
   have p25 : Certified 420 712 0x1f0000000000000000ff0000000ffc03 :=
-    @Certified.insert 420 712 0xf0000000000000000ff0000000ffc03 836 (by decide) (fromMarked ⟨836,416,17,49,1,1,true,true⟩ (by decide +kernel)) p24
+    @Certified.insert 420 712 0xf0000000000000000ff0000000ffc03 836 (by decide) (fromMarked ⟨836,416,17,49,1,1,true,true⟩) p24
   have p26 : Certified 420 712 0x3f0000000000000000ff0000000ffc03 :=
-    @Certified.insert 420 712 0x1f0000000000000000ff0000000ffc03 837 (by decide) (fromMarked ⟨837,417,8,92,8,92,false,false⟩ (by decide +kernel)) p25
+    @Certified.insert 420 712 0x1f0000000000000000ff0000000ffc03 837 (by decide) (fromMarked ⟨837,417,8,92,8,92,false,false⟩) p25
   have p27 : Certified 420 712 0x7f0000000000000000ff0000000ffc03 :=
-    @Certified.insert 420 712 0x3f0000000000000000ff0000000ffc03 838 (by decide) (fromMarked ⟨838,418,8,93,0,93,false,false⟩ (by decide +kernel)) p26
+    @Certified.insert 420 712 0x3f0000000000000000ff0000000ffc03 838 (by decide) (fromMarked ⟨838,418,8,93,0,93,false,false⟩) p26
   have p28 : Certified 420 712 0xff0000000000000000ff0000000ffc03 :=
-    @Certified.insert 420 712 0x7f0000000000000000ff0000000ffc03 839 (by decide) (fromMarked ⟨839,419,8,93,1,93,false,false⟩ (by decide +kernel)) p27
+    @Certified.insert 420 712 0x7f0000000000000000ff0000000ffc03 839 (by decide) (fromMarked ⟨839,419,8,93,1,93,false,false⟩) p27
   exact p28
 
 set_option maxRecDepth 16384 in
@@ -7079,17 +7068,17 @@ set_option maxHeartbeats 0 in
 theorem packed435 : Certified 435 727 0xf0000000000003 := by
   have p0 : Certified 435 727 0 := .nil
   have p1 : Certified 435 727 0x1 :=
-    @Certified.insert 435 727 0x0 727 (by decide) (fromMarked ⟨727,292,4,181,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 435 727 0x0 727 (by decide) (fromMarked ⟨727,292,4,181,1,1,true,true⟩) p0
   have p2 : Certified 435 727 0x3 :=
-    @Certified.insert 435 727 0x1 728 (by decide) (fromMarked ⟨728,293,3,181,3,181,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 435 727 0x1 728 (by decide) (fromMarked ⟨728,293,3,181,3,181,false,false⟩) p1
   have p3 : Certified 435 727 0x10000000000003 :=
-    @Certified.insert 435 727 0x3 779 (by decide) (fromMarked ⟨779,344,4,194,1,1,true,true⟩ (by decide +kernel)) p2
+    @Certified.insert 435 727 0x3 779 (by decide) (fromMarked ⟨779,344,4,194,1,1,true,true⟩) p2
   have p4 : Certified 435 727 0x30000000000003 :=
-    @Certified.insert 435 727 0x10000000000003 780 (by decide) (fromMarked ⟨780,345,11,64,11,64,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 435 727 0x10000000000003 780 (by decide) (fromMarked ⟨780,345,11,64,11,64,false,false⟩) p3
   have p5 : Certified 435 727 0x70000000000003 :=
-    @Certified.insert 435 727 0x30000000000003 781 (by decide) (fromMarked ⟨781,346,10,70,10,70,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 435 727 0x30000000000003 781 (by decide) (fromMarked ⟨781,346,10,70,10,70,false,false⟩) p4
   have p6 : Certified 435 727 0xf0000000000003 :=
-    @Certified.insert 435 727 0x70000000000003 782 (by decide) (fromMarked ⟨782,347,10,71,0,71,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 435 727 0x70000000000003 782 (by decide) (fromMarked ⟨782,347,10,71,0,71,false,false⟩) p5
   exact p6
 
 set_option maxRecDepth 16384 in
@@ -7097,9 +7086,9 @@ set_option maxHeartbeats 0 in
 theorem packed450 : Certified 450 832 0x3 := by
   have p0 : Certified 450 832 0 := .nil
   have p1 : Certified 450 832 0x1 :=
-    @Certified.insert 450 832 0x0 832 (by decide) (fromMarked ⟨832,382,6,119,0,117,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 450 832 0x0 832 (by decide) (fromMarked ⟨832,382,6,119,0,117,false,false⟩) p0
   have p2 : Certified 450 832 0x3 :=
-    @Certified.insert 450 832 0x1 833 (by decide) (fromMarked ⟨833,383,6,119,0,118,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 450 832 0x1 833 (by decide) (fromMarked ⟨833,383,6,119,0,118,false,false⟩) p1
   exact p2
 
 set_option maxRecDepth 16384 in
@@ -7107,13 +7096,13 @@ set_option maxHeartbeats 0 in
 theorem packed465 : Certified 465 779 0xf := by
   have p0 : Certified 465 779 0 := .nil
   have p1 : Certified 465 779 0x1 :=
-    @Certified.insert 465 779 0x0 779 (by decide) (fromMarked ⟨779,314,4,194,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 465 779 0x0 779 (by decide) (fromMarked ⟨779,314,4,194,1,1,true,true⟩) p0
   have p2 : Certified 465 779 0x3 :=
-    @Certified.insert 465 779 0x1 780 (by decide) (fromMarked ⟨780,315,18,41,0,41,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 465 779 0x1 780 (by decide) (fromMarked ⟨780,315,18,41,0,41,false,false⟩) p1
   have p3 : Certified 465 779 0x7 :=
-    @Certified.insert 465 779 0x3 781 (by decide) (fromMarked ⟨781,316,10,70,10,70,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 465 779 0x3 781 (by decide) (fromMarked ⟨781,316,10,70,10,70,false,false⟩) p2
   have p4 : Certified 465 779 0xf :=
-    @Certified.insert 465 779 0x7 782 (by decide) (fromMarked ⟨782,317,10,71,0,71,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 465 779 0x7 782 (by decide) (fromMarked ⟨782,317,10,71,0,71,false,false⟩) p3
   exact p4
 
 set_option maxRecDepth 16384 in
@@ -7121,9 +7110,9 @@ set_option maxHeartbeats 0 in
 theorem packed480 : Certified 480 832 0x3 := by
   have p0 : Certified 480 832 0 := .nil
   have p1 : Certified 480 832 0x1 :=
-    @Certified.insert 480 832 0x0 832 (by decide) (fromHom ⟨832,352,10,31,2,2,2,1,2⟩ (by decide +kernel)) p0
+    @Certified.insert 480 832 0x0 832 (by decide) (fromHom ⟨832,352,10,31,2,2,2,1,2⟩) p0
   have p2 : Certified 480 832 0x3 :=
-    @Certified.insert 480 832 0x1 833 (by decide) (fromMarked ⟨833,353,6,118,6,118,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 480 832 0x1 833 (by decide) (fromMarked ⟨833,353,6,118,6,118,false,false⟩) p1
   exact p2
 
 set_option maxRecDepth 16384 in
@@ -7131,37 +7120,37 @@ set_option maxHeartbeats 0 in
 theorem packed525 : Certified 525 931 0xffff := by
   have p0 : Certified 525 931 0 := .nil
   have p1 : Certified 525 931 0x1 :=
-    @Certified.insert 525 931 0x0 931 (by decide) (fromMarked ⟨931,406,4,232,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 525 931 0x0 931 (by decide) (fromMarked ⟨931,406,4,232,1,1,true,true⟩) p0
   have p2 : Certified 525 931 0x3 :=
-    @Certified.insert 525 931 0x1 932 (by decide) (fromMarked ⟨932,407,3,232,3,232,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 525 931 0x1 932 (by decide) (fromMarked ⟨932,407,3,232,3,232,false,false⟩) p1
   have p3 : Certified 525 931 0x7 :=
-    @Certified.insert 525 931 0x3 933 (by decide) (fromMarked ⟨933,408,3,233,0,233,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 525 931 0x3 933 (by decide) (fromMarked ⟨933,408,3,233,0,233,false,false⟩) p2
   have p4 : Certified 525 931 0xf :=
-    @Certified.insert 525 931 0x7 934 (by decide) (fromMarked ⟨934,409,3,233,1,233,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 525 931 0x7 934 (by decide) (fromMarked ⟨934,409,3,233,1,233,true,false⟩) p3
   have p5 : Certified 525 931 0x1f :=
-    @Certified.insert 525 931 0xf 935 (by decide) (fromMarked ⟨935,410,4,233,1,1,true,true⟩ (by decide +kernel)) p4
+    @Certified.insert 525 931 0xf 935 (by decide) (fromMarked ⟨935,410,4,233,1,1,true,true⟩) p4
   have p6 : Certified 525 931 0x3f :=
-    @Certified.insert 525 931 0x1f 936 (by decide) (fromMarked ⟨936,411,7,116,7,116,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 525 931 0x1f 936 (by decide) (fromMarked ⟨936,411,7,116,7,116,false,false⟩) p5
   have p7 : Certified 525 931 0x7f :=
-    @Certified.insert 525 931 0x3f 937 (by decide) (fromMarked ⟨937,412,7,117,0,117,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 525 931 0x3f 937 (by decide) (fromMarked ⟨937,412,7,117,0,117,false,false⟩) p6
   have p8 : Certified 525 931 0xff :=
-    @Certified.insert 525 931 0x7f 938 (by decide) (fromMarked ⟨938,413,7,117,1,117,true,false⟩ (by decide +kernel)) p7
+    @Certified.insert 525 931 0x7f 938 (by decide) (fromMarked ⟨938,413,7,117,1,117,true,false⟩) p7
   have p9 : Certified 525 931 0x1ff :=
-    @Certified.insert 525 931 0xff 939 (by decide) (fromMarked ⟨939,414,8,117,1,1,true,true⟩ (by decide +kernel)) p8
+    @Certified.insert 525 931 0xff 939 (by decide) (fromMarked ⟨939,414,8,117,1,1,true,true⟩) p8
   have p10 : Certified 525 931 0x3ff :=
-    @Certified.insert 525 931 0x1ff 940 (by decide) (fromMarked ⟨940,415,3,234,3,234,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 525 931 0x1ff 940 (by decide) (fromMarked ⟨940,415,3,234,3,234,false,false⟩) p9
   have p11 : Certified 525 931 0x7ff :=
-    @Certified.insert 525 931 0x3ff 941 (by decide) (fromMarked ⟨941,416,3,235,0,235,false,false⟩ (by decide +kernel)) p10
+    @Certified.insert 525 931 0x3ff 941 (by decide) (fromMarked ⟨941,416,3,235,0,235,false,false⟩) p10
   have p12 : Certified 525 931 0xfff :=
-    @Certified.insert 525 931 0x7ff 942 (by decide) (fromMarked ⟨942,417,3,235,1,235,true,false⟩ (by decide +kernel)) p11
+    @Certified.insert 525 931 0x7ff 942 (by decide) (fromMarked ⟨942,417,3,235,1,235,true,false⟩) p11
   have p13 : Certified 525 931 0x1fff :=
-    @Certified.insert 525 931 0xfff 943 (by decide) (fromMarked ⟨943,418,4,235,1,1,true,true⟩ (by decide +kernel)) p12
+    @Certified.insert 525 931 0xfff 943 (by decide) (fromMarked ⟨943,418,4,235,1,1,true,true⟩) p12
   have p14 : Certified 525 931 0x3fff :=
-    @Certified.insert 525 931 0x1fff 944 (by decide) (fromMarked ⟨944,419,3,235,3,235,false,false⟩ (by decide +kernel)) p13
+    @Certified.insert 525 931 0x1fff 944 (by decide) (fromMarked ⟨944,419,3,235,3,235,false,false⟩) p13
   have p15 : Certified 525 931 0x7fff :=
-    @Certified.insert 525 931 0x3fff 945 (by decide) (fromMarked ⟨945,420,3,236,0,236,false,false⟩ (by decide +kernel)) p14
+    @Certified.insert 525 931 0x3fff 945 (by decide) (fromMarked ⟨945,420,3,236,0,236,false,false⟩) p14
   have p16 : Certified 525 931 0xffff :=
-    @Certified.insert 525 931 0x7fff 946 (by decide) (fromMarked ⟨946,421,3,236,1,236,true,false⟩ (by decide +kernel)) p15
+    @Certified.insert 525 931 0x7fff 946 (by decide) (fromMarked ⟨946,421,3,236,1,236,true,false⟩) p15
   exact p16
 
 set_option maxRecDepth 16384 in
@@ -7169,57 +7158,57 @@ set_option maxHeartbeats 0 in
 theorem packed630 : Certified 630 1054 0x3fc0000000000000000000000000000003c0000000003fff := by
   have p0 : Certified 630 1054 0 := .nil
   have p1 : Certified 630 1054 0x1 :=
-    @Certified.insert 630 1054 0x0 1054 (by decide) (fromMarked ⟨1054,424,26,39,0,39,false,false⟩ (by decide +kernel)) p0
+    @Certified.insert 630 1054 0x0 1054 (by decide) (fromMarked ⟨1054,424,26,39,0,39,false,false⟩) p0
   have p2 : Certified 630 1054 0x3 :=
-    @Certified.insert 630 1054 0x1 1055 (by decide) (fromMarked ⟨1055,425,15,65,14,65,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 630 1054 0x1 1055 (by decide) (fromMarked ⟨1055,425,15,65,14,65,false,false⟩) p1
   have p3 : Certified 630 1054 0x7 :=
-    @Certified.insert 630 1054 0x3 1056 (by decide) (fromMarked ⟨1056,426,15,66,0,65,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 630 1054 0x3 1056 (by decide) (fromMarked ⟨1056,426,15,66,0,65,false,false⟩) p2
   have p4 : Certified 630 1054 0xf :=
-    @Certified.insert 630 1054 0x7 1057 (by decide) (fromMarked ⟨1057,427,15,66,0,66,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 630 1054 0x7 1057 (by decide) (fromMarked ⟨1057,427,15,66,0,66,false,false⟩) p3
   have p5 : Certified 630 1054 0x1f :=
-    @Certified.insert 630 1054 0xf 1058 (by decide) (fromMarked ⟨1058,428,15,66,1,66,true,false⟩ (by decide +kernel)) p4
+    @Certified.insert 630 1054 0xf 1058 (by decide) (fromMarked ⟨1058,428,15,66,1,66,true,false⟩) p4
   have p6 : Certified 630 1054 0x3f :=
-    @Certified.insert 630 1054 0x1f 1059 (by decide) (fromMarked ⟨1059,429,16,66,1,1,true,true⟩ (by decide +kernel)) p5
+    @Certified.insert 630 1054 0x1f 1059 (by decide) (fromMarked ⟨1059,429,16,66,1,1,true,true⟩) p5
   have p7 : Certified 630 1054 0x7f :=
-    @Certified.insert 630 1054 0x3f 1060 (by decide) (fromMarked ⟨1060,430,22,48,1,2,true,false⟩ (by decide +kernel)) p6
+    @Certified.insert 630 1054 0x3f 1060 (by decide) (fromMarked ⟨1060,430,22,48,1,2,true,false⟩) p6
   have p8 : Certified 630 1054 0xff :=
-    @Certified.insert 630 1054 0x7f 1061 (by decide) (fromMarked ⟨1061,431,23,46,1,1,true,true⟩ (by decide +kernel)) p7
+    @Certified.insert 630 1054 0x7f 1061 (by decide) (fromMarked ⟨1061,431,23,46,1,1,true,true⟩) p7
   have p9 : Certified 630 1054 0x1ff :=
-    @Certified.insert 630 1054 0xff 1062 (by decide) (fromMarked ⟨1062,432,32,33,0,5,false,false⟩ (by decide +kernel)) p8
+    @Certified.insert 630 1054 0xff 1062 (by decide) (fromMarked ⟨1062,432,32,33,0,5,false,false⟩) p8
   have p10 : Certified 630 1054 0x3ff :=
-    @Certified.insert 630 1054 0x1ff 1063 (by decide) (fromMarked ⟨1063,433,32,33,1,5,true,false⟩ (by decide +kernel)) p9
+    @Certified.insert 630 1054 0x1ff 1063 (by decide) (fromMarked ⟨1063,433,32,33,1,5,true,false⟩) p9
   have p11 : Certified 630 1054 0x7ff :=
-    @Certified.insert 630 1054 0x3ff 1064 (by decide) (fromHom ⟨1064,434,7,40,1,1,2,1,2⟩ (by decide +kernel)) p10
+    @Certified.insert 630 1054 0x3ff 1064 (by decide) (fromHom ⟨1064,434,7,40,1,1,2,1,2⟩) p10
   have p12 : Certified 630 1054 0xfff :=
-    @Certified.insert 630 1054 0x7ff 1065 (by decide) (fromMarked ⟨1065,435,12,81,11,81,false,false⟩ (by decide +kernel)) p11
+    @Certified.insert 630 1054 0x7ff 1065 (by decide) (fromMarked ⟨1065,435,12,81,11,81,false,false⟩) p11
   have p13 : Certified 630 1054 0x1fff :=
-    @Certified.insert 630 1054 0xfff 1066 (by decide) (fromMarked ⟨1066,436,10,96,9,96,false,false⟩ (by decide +kernel)) p12
+    @Certified.insert 630 1054 0xfff 1066 (by decide) (fromMarked ⟨1066,436,10,96,9,96,false,false⟩) p12
   have p14 : Certified 630 1054 0x3fff :=
-    @Certified.insert 630 1054 0x1fff 1067 (by decide) (fromMarked ⟨1067,437,10,97,0,96,false,false⟩ (by decide +kernel)) p13
+    @Certified.insert 630 1054 0x1fff 1067 (by decide) (fromMarked ⟨1067,437,10,97,0,96,false,false⟩) p13
   have p15 : Certified 630 1054 0x40000000003fff :=
-    @Certified.insert 630 1054 0x3fff 1108 (by decide) (fromMarked ⟨1108,478,13,85,1,1,true,true⟩ (by decide +kernel)) p14
+    @Certified.insert 630 1054 0x3fff 1108 (by decide) (fromMarked ⟨1108,478,13,85,1,1,true,true⟩) p14
   have p16 : Certified 630 1054 0xc0000000003fff :=
-    @Certified.insert 630 1054 0x40000000003fff 1109 (by decide) (fromMarked ⟨1109,479,26,41,1,41,false,false⟩ (by decide +kernel)) p15
+    @Certified.insert 630 1054 0x40000000003fff 1109 (by decide) (fromMarked ⟨1109,479,26,41,1,41,false,false⟩) p15
   have p17 : Certified 630 1054 0x1c0000000003fff :=
-    @Certified.insert 630 1054 0xc0000000003fff 1110 (by decide) (fromMarked ⟨1110,480,26,41,2,41,false,false⟩ (by decide +kernel)) p16
+    @Certified.insert 630 1054 0xc0000000003fff 1110 (by decide) (fromMarked ⟨1110,480,26,41,2,41,false,false⟩) p16
   have p18 : Certified 630 1054 0x3c0000000003fff :=
-    @Certified.insert 630 1054 0x1c0000000003fff 1111 (by decide) (fromMarked ⟨1111,481,7,138,6,138,false,false⟩ (by decide +kernel)) p17
+    @Certified.insert 630 1054 0x1c0000000003fff 1111 (by decide) (fromMarked ⟨1111,481,7,138,6,138,false,false⟩) p17
   have p19 : Certified 630 1054 0x40000000000000000000000000000003c0000000003fff :=
-    @Certified.insert 630 1054 0x3c0000000003fff 1236 (by decide) (fromHom ⟨1236,606,13,38,0,0,2,2,2⟩ (by decide +kernel)) p18
+    @Certified.insert 630 1054 0x3c0000000003fff 1236 (by decide) (fromHom ⟨1236,606,13,38,0,0,2,2,2⟩) p18
   have p20 : Certified 630 1054 0xc0000000000000000000000000000003c0000000003fff :=
-    @Certified.insert 630 1054 0x40000000000000000000000000000003c0000000003fff 1237 (by decide) (fromHom ⟨1237,607,13,38,0,1,2,2,2⟩ (by decide +kernel)) p19
+    @Certified.insert 630 1054 0x40000000000000000000000000000003c0000000003fff 1237 (by decide) (fromHom ⟨1237,607,13,38,0,1,2,2,2⟩) p19
   have p21 : Certified 630 1054 0x1c0000000000000000000000000000003c0000000003fff :=
-    @Certified.insert 630 1054 0xc0000000000000000000000000000003c0000000003fff 1238 (by decide) (fromHom ⟨1238,608,13,38,1,1,2,2,2⟩ (by decide +kernel)) p20
+    @Certified.insert 630 1054 0xc0000000000000000000000000000003c0000000003fff 1238 (by decide) (fromHom ⟨1238,608,13,38,1,1,2,2,2⟩) p20
   have p22 : Certified 630 1054 0x3c0000000000000000000000000000003c0000000003fff :=
-    @Certified.insert 630 1054 0x1c0000000000000000000000000000003c0000000003fff 1239 (by decide) (fromHom ⟨1239,609,14,38,1,1,2,1,2⟩ (by decide +kernel)) p21
+    @Certified.insert 630 1054 0x1c0000000000000000000000000000003c0000000003fff 1239 (by decide) (fromHom ⟨1239,609,14,38,1,1,2,1,2⟩) p21
   have p23 : Certified 630 1054 0x7c0000000000000000000000000000003c0000000003fff :=
-    @Certified.insert 630 1054 0x3c0000000000000000000000000000003c0000000003fff 1240 (by decide) (fromMarked ⟨1240,610,30,39,30,39,false,false⟩ (by decide +kernel)) p22
+    @Certified.insert 630 1054 0x3c0000000000000000000000000000003c0000000003fff 1240 (by decide) (fromMarked ⟨1240,610,30,39,30,39,false,false⟩) p22
   have p24 : Certified 630 1054 0xfc0000000000000000000000000000003c0000000003fff :=
-    @Certified.insert 630 1054 0x7c0000000000000000000000000000003c0000000003fff 1241 (by decide) (fromMarked ⟨1241,611,30,40,0,40,false,false⟩ (by decide +kernel)) p23
+    @Certified.insert 630 1054 0x7c0000000000000000000000000000003c0000000003fff 1241 (by decide) (fromMarked ⟨1241,611,30,40,0,40,false,false⟩) p23
   have p25 : Certified 630 1054 0x1fc0000000000000000000000000000003c0000000003fff :=
-    @Certified.insert 630 1054 0xfc0000000000000000000000000000003c0000000003fff 1242 (by decide) (fromMarked ⟨1242,612,30,40,1,40,false,false⟩ (by decide +kernel)) p24
+    @Certified.insert 630 1054 0xfc0000000000000000000000000000003c0000000003fff 1242 (by decide) (fromMarked ⟨1242,612,30,40,1,40,false,false⟩) p24
   have p26 : Certified 630 1054 0x3fc0000000000000000000000000000003c0000000003fff :=
-    @Certified.insert 630 1054 0x1fc0000000000000000000000000000003c0000000003fff 1243 (by decide) (fromMarked ⟨1243,613,10,112,10,112,false,false⟩ (by decide +kernel)) p25
+    @Certified.insert 630 1054 0x1fc0000000000000000000000000000003c0000000003fff 1243 (by decide) (fromMarked ⟨1243,613,10,112,10,112,false,false⟩) p25
   exact p26
 
 set_option maxRecDepth 16384 in
@@ -7227,13 +7216,13 @@ set_option maxHeartbeats 0 in
 theorem packed735 : Certified 735 1255 0xf := by
   have p0 : Certified 735 1255 0 := .nil
   have p1 : Certified 735 1255 0x1 :=
-    @Certified.insert 735 1255 0x0 1255 (by decide) (fromMarked ⟨1255,520,4,313,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 735 1255 0x0 1255 (by decide) (fromMarked ⟨1255,520,4,313,1,1,true,true⟩) p0
   have p2 : Certified 735 1255 0x3 :=
-    @Certified.insert 735 1255 0x1 1256 (by decide) (fromMarked ⟨1256,521,3,313,3,313,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 735 1255 0x1 1256 (by decide) (fromMarked ⟨1256,521,3,313,3,313,false,false⟩) p1
   have p3 : Certified 735 1255 0x7 :=
-    @Certified.insert 735 1255 0x3 1257 (by decide) (fromMarked ⟨1257,522,3,314,0,314,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 735 1255 0x3 1257 (by decide) (fromMarked ⟨1257,522,3,314,0,314,false,false⟩) p2
   have p4 : Certified 735 1255 0xf :=
-    @Certified.insert 735 1255 0x7 1258 (by decide) (fromMarked ⟨1258,523,3,314,1,314,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 735 1255 0x7 1258 (by decide) (fromMarked ⟨1258,523,3,314,1,314,true,false⟩) p3
   exact p4
 
 set_option maxRecDepth 16384 in
@@ -7241,41 +7230,41 @@ set_option maxHeartbeats 0 in
 theorem packed840 : Certified 840 1622 0x3ffff := by
   have p0 : Certified 840 1622 0 := .nil
   have p1 : Certified 840 1622 0x1 :=
-    @Certified.insert 840 1622 0x0 1622 (by decide) (fromHom ⟨1622,782,24,33,2,2,2,1,2⟩ (by decide +kernel)) p0
+    @Certified.insert 840 1622 0x0 1622 (by decide) (fromHom ⟨1622,782,24,33,2,2,2,1,2⟩) p0
   have p2 : Certified 840 1622 0x3 :=
-    @Certified.insert 840 1622 0x1 1623 (by decide) (fromHom ⟨1623,783,25,32,2,2,2,1,2⟩ (by decide +kernel)) p1
+    @Certified.insert 840 1622 0x1 1623 (by decide) (fromHom ⟨1623,783,25,32,2,2,2,1,2⟩) p1
   have p3 : Certified 840 1622 0x7 :=
-    @Certified.insert 840 1622 0x3 1624 (by decide) (fromHom ⟨1624,784,26,31,2,2,2,1,2⟩ (by decide +kernel)) p2
+    @Certified.insert 840 1622 0x3 1624 (by decide) (fromHom ⟨1624,784,26,31,2,2,2,1,2⟩) p2
   have p4 : Certified 840 1622 0xf :=
-    @Certified.insert 840 1622 0x7 1625 (by decide) (fromMarked ⟨1625,785,12,124,12,124,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 840 1622 0x7 1625 (by decide) (fromMarked ⟨1625,785,12,124,12,124,false,false⟩) p3
   have p5 : Certified 840 1622 0x1f :=
-    @Certified.insert 840 1622 0xf 1626 (by decide) (fromMarked ⟨1626,786,12,125,0,125,false,false⟩ (by decide +kernel)) p4
+    @Certified.insert 840 1622 0xf 1626 (by decide) (fromMarked ⟨1626,786,12,125,0,125,false,false⟩) p4
   have p6 : Certified 840 1622 0x3f :=
-    @Certified.insert 840 1622 0x1f 1627 (by decide) (fromMarked ⟨1627,787,8,180,6,180,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 840 1622 0x1f 1627 (by decide) (fromMarked ⟨1627,787,8,180,6,180,false,false⟩) p5
   have p7 : Certified 840 1622 0x7f :=
-    @Certified.insert 840 1622 0x3f 1628 (by decide) (fromMarked ⟨1628,788,8,181,0,179,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 840 1622 0x3f 1628 (by decide) (fromMarked ⟨1628,788,8,181,0,179,false,false⟩) p6
   have p8 : Certified 840 1622 0xff :=
-    @Certified.insert 840 1622 0x7f 1629 (by decide) (fromMarked ⟨1629,789,8,181,0,180,false,false⟩ (by decide +kernel)) p7
+    @Certified.insert 840 1622 0x7f 1629 (by decide) (fromMarked ⟨1629,789,8,181,0,180,false,false⟩) p7
   have p9 : Certified 840 1622 0x1ff :=
-    @Certified.insert 840 1622 0xff 1630 (by decide) (fromMarked ⟨1630,790,8,181,0,181,false,false⟩ (by decide +kernel)) p8
+    @Certified.insert 840 1622 0xff 1630 (by decide) (fromMarked ⟨1630,790,8,181,0,181,false,false⟩) p8
   have p10 : Certified 840 1622 0x3ff :=
-    @Certified.insert 840 1622 0x1ff 1631 (by decide) (fromMarked ⟨1631,791,8,181,1,181,true,false⟩ (by decide +kernel)) p9
+    @Certified.insert 840 1622 0x1ff 1631 (by decide) (fromMarked ⟨1631,791,8,181,1,181,true,false⟩) p9
   have p11 : Certified 840 1622 0x7ff :=
-    @Certified.insert 840 1622 0x3ff 1632 (by decide) (fromMarked ⟨1632,792,9,181,1,1,true,true⟩ (by decide +kernel)) p10
+    @Certified.insert 840 1622 0x3ff 1632 (by decide) (fromMarked ⟨1632,792,9,181,1,1,true,true⟩) p10
   have p12 : Certified 840 1622 0xfff :=
-    @Certified.insert 840 1622 0x7ff 1633 (by decide) (fromMarked ⟨1633,793,22,74,1,3,true,false⟩ (by decide +kernel)) p11
+    @Certified.insert 840 1622 0x7ff 1633 (by decide) (fromMarked ⟨1633,793,22,74,1,3,true,false⟩) p11
   have p13 : Certified 840 1622 0x1fff :=
-    @Certified.insert 840 1622 0xfff 1634 (by decide) (fromMarked ⟨1634,794,18,85,18,85,false,false⟩ (by decide +kernel)) p12
+    @Certified.insert 840 1622 0xfff 1634 (by decide) (fromMarked ⟨1634,794,18,85,18,85,false,false⟩) p12
   have p14 : Certified 840 1622 0x3fff :=
-    @Certified.insert 840 1622 0x1fff 1635 (by decide) (fromMarked ⟨1635,795,18,86,0,86,false,false⟩ (by decide +kernel)) p13
+    @Certified.insert 840 1622 0x1fff 1635 (by decide) (fromMarked ⟨1635,795,18,86,0,86,false,false⟩) p13
   have p15 : Certified 840 1622 0x7fff :=
-    @Certified.insert 840 1622 0x3fff 1636 (by decide) (fromMarked ⟨1636,796,18,86,1,86,true,false⟩ (by decide +kernel)) p14
+    @Certified.insert 840 1622 0x3fff 1636 (by decide) (fromMarked ⟨1636,796,18,86,1,86,true,false⟩) p14
   have p16 : Certified 840 1622 0xffff :=
-    @Certified.insert 840 1622 0x7fff 1637 (by decide) (fromMarked ⟨1637,797,19,86,1,1,true,true⟩ (by decide +kernel)) p15
+    @Certified.insert 840 1622 0x7fff 1637 (by decide) (fromMarked ⟨1637,797,19,86,1,1,true,true⟩) p15
   have p17 : Certified 840 1622 0x1ffff :=
-    @Certified.insert 840 1622 0xffff 1638 (by decide) (fromMarked ⟨1638,798,37,43,3,43,false,false⟩ (by decide +kernel)) p16
+    @Certified.insert 840 1622 0xffff 1638 (by decide) (fromMarked ⟨1638,798,37,43,3,43,false,false⟩) p16
   have p18 : Certified 840 1622 0x3ffff :=
-    @Certified.insert 840 1622 0x1ffff 1639 (by decide) (fromMarked ⟨1639,799,10,148,10,148,false,false⟩ (by decide +kernel)) p17
+    @Certified.insert 840 1622 0x1ffff 1639 (by decide) (fromMarked ⟨1639,799,10,148,10,148,false,false⟩) p17
   exact p18
 
 set_option maxRecDepth 16384 in
@@ -7283,29 +7272,29 @@ set_option maxHeartbeats 0 in
 theorem packed945 : Certified 945 1727 0xfff := by
   have p0 : Certified 945 1727 0 := .nil
   have p1 : Certified 945 1727 0x1 :=
-    @Certified.insert 945 1727 0x0 1727 (by decide) (fromMarked ⟨1727,782,4,431,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 945 1727 0x0 1727 (by decide) (fromMarked ⟨1727,782,4,431,1,1,true,true⟩) p0
   have p2 : Certified 945 1727 0x3 :=
-    @Certified.insert 945 1727 0x1 1728 (by decide) (fromMarked ⟨1728,783,7,216,0,215,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 945 1727 0x1 1728 (by decide) (fromMarked ⟨1728,783,7,216,0,215,false,false⟩) p1
   have p3 : Certified 945 1727 0x7 :=
-    @Certified.insert 945 1727 0x3 1729 (by decide) (fromMarked ⟨1729,784,7,216,0,216,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 945 1727 0x3 1729 (by decide) (fromMarked ⟨1729,784,7,216,0,216,false,false⟩) p2
   have p4 : Certified 945 1727 0xf :=
-    @Certified.insert 945 1727 0x7 1730 (by decide) (fromMarked ⟨1730,785,7,216,1,216,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 945 1727 0x7 1730 (by decide) (fromMarked ⟨1730,785,7,216,1,216,true,false⟩) p3
   have p5 : Certified 945 1727 0x1f :=
-    @Certified.insert 945 1727 0xf 1731 (by decide) (fromMarked ⟨1731,786,8,216,1,1,true,true⟩ (by decide +kernel)) p4
+    @Certified.insert 945 1727 0xf 1731 (by decide) (fromMarked ⟨1731,786,8,216,1,1,true,true⟩) p4
   have p6 : Certified 945 1727 0x3f :=
-    @Certified.insert 945 1727 0x1f 1732 (by decide) (fromMarked ⟨1732,787,3,432,3,432,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 945 1727 0x1f 1732 (by decide) (fromMarked ⟨1732,787,3,432,3,432,false,false⟩) p5
   have p7 : Certified 945 1727 0x7f :=
-    @Certified.insert 945 1727 0x3f 1733 (by decide) (fromMarked ⟨1733,788,3,433,0,433,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 945 1727 0x3f 1733 (by decide) (fromMarked ⟨1733,788,3,433,0,433,false,false⟩) p6
   have p8 : Certified 945 1727 0xff :=
-    @Certified.insert 945 1727 0x7f 1734 (by decide) (fromMarked ⟨1734,789,3,433,1,433,true,false⟩ (by decide +kernel)) p7
+    @Certified.insert 945 1727 0x7f 1734 (by decide) (fromMarked ⟨1734,789,3,433,1,433,true,false⟩) p7
   have p9 : Certified 945 1727 0x1ff :=
-    @Certified.insert 945 1727 0xff 1735 (by decide) (fromMarked ⟨1735,790,4,433,1,1,true,true⟩ (by decide +kernel)) p8
+    @Certified.insert 945 1727 0xff 1735 (by decide) (fromMarked ⟨1735,790,4,433,1,1,true,true⟩) p8
   have p10 : Certified 945 1727 0x3ff :=
-    @Certified.insert 945 1727 0x1ff 1736 (by decide) (fromMarked ⟨1736,791,3,433,3,433,false,false⟩ (by decide +kernel)) p9
+    @Certified.insert 945 1727 0x1ff 1736 (by decide) (fromMarked ⟨1736,791,3,433,3,433,false,false⟩) p9
   have p11 : Certified 945 1727 0x7ff :=
-    @Certified.insert 945 1727 0x3ff 1737 (by decide) (fromMarked ⟨1737,792,3,434,0,434,false,false⟩ (by decide +kernel)) p10
+    @Certified.insert 945 1727 0x3ff 1737 (by decide) (fromMarked ⟨1737,792,3,434,0,434,false,false⟩) p10
   have p12 : Certified 945 1727 0xfff :=
-    @Certified.insert 945 1727 0x7ff 1738 (by decide) (fromMarked ⟨1738,793,3,434,1,434,true,false⟩ (by decide +kernel)) p11
+    @Certified.insert 945 1727 0x7ff 1738 (by decide) (fromMarked ⟨1738,793,3,434,1,434,true,false⟩) p11
   exact p12
 
 set_option maxRecDepth 16384 in
@@ -7313,13 +7302,13 @@ set_option maxHeartbeats 0 in
 theorem packed1155 : Certified 1155 2051 0xf := by
   have p0 : Certified 1155 2051 0 := .nil
   have p1 : Certified 1155 2051 0x1 :=
-    @Certified.insert 1155 2051 0x0 2051 (by decide) (fromMarked ⟨2051,896,4,512,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 1155 2051 0x0 2051 (by decide) (fromMarked ⟨2051,896,4,512,1,1,true,true⟩) p0
   have p2 : Certified 1155 2051 0x3 :=
-    @Certified.insert 1155 2051 0x1 2052 (by decide) (fromMarked ⟨2052,897,8,227,8,227,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 1155 2051 0x1 2052 (by decide) (fromMarked ⟨2052,897,8,227,8,227,false,false⟩) p1
   have p3 : Certified 1155 2051 0x7 :=
-    @Certified.insert 1155 2051 0x3 2053 (by decide) (fromMarked ⟨2053,898,8,228,0,228,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 1155 2051 0x3 2053 (by decide) (fromMarked ⟨2053,898,8,228,0,228,false,false⟩) p2
   have p4 : Certified 1155 2051 0xf :=
-    @Certified.insert 1155 2051 0x7 2054 (by decide) (fromMarked ⟨2054,899,8,228,1,228,false,false⟩ (by decide +kernel)) p3
+    @Certified.insert 1155 2051 0x7 2054 (by decide) (fromMarked ⟨2054,899,8,228,1,228,false,false⟩) p3
   exact p4
 
 set_option maxRecDepth 16384 in
@@ -7327,21 +7316,21 @@ set_option maxHeartbeats 0 in
 theorem packed1365 : Certified 1365 2475 0xff := by
   have p0 : Certified 1365 2475 0 := .nil
   have p1 : Certified 1365 2475 0x1 :=
-    @Certified.insert 1365 2475 0x0 2475 (by decide) (fromMarked ⟨2475,1110,8,309,1,1,true,true⟩ (by decide +kernel)) p0
+    @Certified.insert 1365 2475 0x0 2475 (by decide) (fromMarked ⟨2475,1110,8,309,1,1,true,true⟩) p0
   have p2 : Certified 1365 2475 0x3 :=
-    @Certified.insert 1365 2475 0x1 2476 (by decide) (fromMarked ⟨2476,1111,3,618,3,618,false,false⟩ (by decide +kernel)) p1
+    @Certified.insert 1365 2475 0x1 2476 (by decide) (fromMarked ⟨2476,1111,3,618,3,618,false,false⟩) p1
   have p3 : Certified 1365 2475 0x7 :=
-    @Certified.insert 1365 2475 0x3 2477 (by decide) (fromMarked ⟨2477,1112,3,619,0,619,false,false⟩ (by decide +kernel)) p2
+    @Certified.insert 1365 2475 0x3 2477 (by decide) (fromMarked ⟨2477,1112,3,619,0,619,false,false⟩) p2
   have p4 : Certified 1365 2475 0xf :=
-    @Certified.insert 1365 2475 0x7 2478 (by decide) (fromMarked ⟨2478,1113,3,619,1,619,true,false⟩ (by decide +kernel)) p3
+    @Certified.insert 1365 2475 0x7 2478 (by decide) (fromMarked ⟨2478,1113,3,619,1,619,true,false⟩) p3
   have p5 : Certified 1365 2475 0x1f :=
-    @Certified.insert 1365 2475 0xf 2479 (by decide) (fromMarked ⟨2479,1114,4,619,1,1,true,true⟩ (by decide +kernel)) p4
+    @Certified.insert 1365 2475 0xf 2479 (by decide) (fromMarked ⟨2479,1114,4,619,1,1,true,true⟩) p4
   have p6 : Certified 1365 2475 0x3f :=
-    @Certified.insert 1365 2475 0x1f 2480 (by decide) (fromMarked ⟨2480,1115,3,619,3,619,false,false⟩ (by decide +kernel)) p5
+    @Certified.insert 1365 2475 0x1f 2480 (by decide) (fromMarked ⟨2480,1115,3,619,3,619,false,false⟩) p5
   have p7 : Certified 1365 2475 0x7f :=
-    @Certified.insert 1365 2475 0x3f 2481 (by decide) (fromMarked ⟨2481,1116,3,620,0,620,false,false⟩ (by decide +kernel)) p6
+    @Certified.insert 1365 2475 0x3f 2481 (by decide) (fromMarked ⟨2481,1116,3,620,0,620,false,false⟩) p6
   have p8 : Certified 1365 2475 0xff :=
-    @Certified.insert 1365 2475 0x7f 2482 (by decide) (fromMarked ⟨2482,1117,3,620,1,620,true,false⟩ (by decide +kernel)) p7
+    @Certified.insert 1365 2475 0x7f 2482 (by decide) (fromMarked ⟨2482,1117,3,620,1,620,true,false⟩) p7
   exact p8
 
 end EricksonAdjacent.Witness
@@ -7501,8 +7490,7 @@ end EricksonAdjacent.Witness
 
 /- This file is a stock-Mathlib assembly component. Include it after W253's
 marked graph and two-class palettes, the three-class transfer, and WitnessJoin.
-The three-class cases extend @ordinarybob's homogeneous palette construction.
-The marked-rectangle test is due to @i-qedaudit. -/
+The marked-rectangle test is due to . -/
 namespace EricksonAdjacent.Witness
 open OMA.EricksonBoundary
 open OMA.S_opg_exact_colorings_of_graphs
@@ -7562,9 +7550,6 @@ theorem outcome_avoids {c m : Nat} (w : Outcome c m) : ¬ P c m := by
   apply eliminate (P:=P) ?_ homogeneous_residual three_avoids w
   intro z h hp
   exact marked_parent_impossible z h (EricksonUpper.CanonicalTransfer.required hp)
-
-theorem keys_avoid {c m g : Nat} (sum : c=m+g) (hit : ResidualKeys.covered g c = true) :
-    ¬ P c m := outcome_avoids (keys_outcome sum hit)
 
 end EricksonAdjacent.Witness
 
