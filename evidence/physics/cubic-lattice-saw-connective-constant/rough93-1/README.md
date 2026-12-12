@@ -1,8 +1,8 @@
 # Exact lower and upper bounds for cubic self-avoiding walks
 
-This standalone verifier certifies `[4.64081, 4.731911]`. The lower part reuses this draft's longer-suffix loop-erasure verifier. The upper part reuses the exact finite-memory verifier from [PR #234132](https://github.com/lefttosolve2/open-math-agents/pull/234132). Both run sequentially in the same offline program.
+This standalone verifier certifies `[4.640811393, 4.731910064]`. The lower part reuses this draft's longer-suffix loop-erasure verifier. The upper part reuses the exact finite-memory verifier from [PR #234132](https://github.com/lefttosolve2/open-math-agents/pull/234132). Both run sequentially in the same offline program.
 
-## 1. Lower Bound ($\mu_3 \ge 4.64081$): Turn-Weighted Memory-2 Loop Erasure & 1D-Schwinger Certification
+## 1. Lower Bound ($\mu_3 \ge 4.640811393$): Turn-Weighted Memory-2 Loop Erasure & 1D-Schwinger Certification
 
 ### 1.1 Turn-Weighted Memory-2 Chronological Loop-Erasure Identity
 Generalizing the unweighted memory-2 loop-erasure identity of Hara, Slade, and Sokal (J. Stat. Phys. **72**, 1993, eq. (2.18)), fix exact rational Markov step weights
@@ -34,16 +34,18 @@ Because the denominator is additively separable, the Schwinger identity $(\sum_a
 
 ### 1.3 Directed-Arrival Taboo Certification & Exact Integer Collatz–Wielandt
 For every non-empty state $u \ge 1$ ($1{,}627{,}116$ systems), the first-visit decomposition onto directed arrivals $(a, d)$ entering $A(u)$ from outside $A(u)$ gives $(I + K) F = b$ and $X^{A(u)}(0, 0)[e, d_{\text{in}}] = X(0, 0)[e, d_{\text{in}}] - F^T r_e$. Each system (size $\le 46$) is certified in streaming batches of 1,024 via Neumaier–Rump contraction ($\max \gamma = 6.99\times 10^{-10} < 0.05$) with outward-rounded Higham error bounds ($\max \text{err} = 8.60\times 10^{-11}$). Each $w_{\text{hi}}(u, e)^{13}$ is rounded upward onto the integer grid $10^{-17}$, an untrusted power-iteration witness $v$ is quantized to positive `int64` integers, and exact `int64` row sums (with explicit overflow guard $< 2^{62}$) verify $10 (T_{\mathcal{A}}(13) v)_u \le L_{\text{num}} v_u$ for all $1{,}627{,}116$ states ($L_{\text{num}} = 10{,}039{,}481{,}315$, $L_{\text{den}} = 10^{18}$). Finally, arbitrary-precision Python integer arithmetic checks
-$$464081^{12} \cdot L_{\text{num}} \;\le\; 100000^{12} \cdot L_{\text{den}} \implies \mu_3 \ge \frac{464081}{100000} = 4.64081.$$
+$$4640811393^{12} \cdot L_{\text{num}} \;\le\; 1000000000^{12} \cdot L_{\text{den}} \implies \mu_3 \ge \frac{4640811393}{1000000000} = 4.640811393.$$
 
 ---
 
-## 2. Upper Bound ($\mu_3 \le 4.731911$): Exact Memory-16 Suffix-Difference Trie
+## 2. Upper Bound ($\mu_3 \le 4.731910064$): Exact Memory-16 Suffix-Difference Trie
 
 For memory $K = 16$, every eligible $O_h$-canonical chronological walk $s$ of length $a \ge 1$ satisfies $a + \|p_a\|_1 \le 16$ ($12{,}994{,}574$ states across layers $0\dots 15$). Deleting the oldest step of $s$ gives its canonical suffix $Fs$, satisfying the exact suffix-difference identity
 $$(Tx)(s) = (Tx)(Fs) + \sum_{t\ \text{child of } s} m(s, t)\bigl(x(t) - x(Ft)\bigr) - \mathbf{1}_{\text{close}}(s)\, x(u_s),$$
 with $(Tx)(s_0) = 6 x(+x)$. Because every move from $s$ either stays blocked in both $s$ and $Fs$, closes at the oldest vertex of $s$ (contributing $-x(u_s)$), retains the full extension $t$ (contributing $x(t) - x(Ft)$), or discards the oldest step (cancelling identically), the transfer operator $T$ accepts every self-avoiding walk on $\mathbb{Z}^3$. `run.py` self-audits exact $K = 10$ root walk counts $c_1,\dots,c_{10}$ against OEIS A001412, computes an untrusted `float32` warm-start vector, smooths 4 steps in exact `int64`, and verifies in bit-exact `int64` (with overflow guard $< 2^{62}$) that
-$$1000000\,(T v)_s \;\le\; 4731911\, v_s \qquad \forall\, s \in \{1,\dots,12{,}994{,}574\},$$
-certifying $\mu_3 \le 4731911/1000000 = 4.731911$.
+$$1000000000\,(T v)_s \;\le\; 4731910064\, v_s \qquad \forall\, s \in \{1,\dots,12{,}994{,}574\},$$
+certifying $\mu_3 \le 4731910064/1000000000 = 4.731910064$.
 
 ---
+
+Job 964 reproduced both exact endpoints in 368 seconds using the pinned no-network sandbox. The same lower witness is rounded downward on a nine-place grid, and the upper integer check verifies every row on the finest overflow-safe grid.

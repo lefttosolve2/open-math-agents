@@ -953,15 +953,16 @@ def certify_lower_bound():
 
     # 6. Final EXACT Python-int Holder inequality check:
     #    mu_3 >= Lambda^{-1/(q-1)} = (L_den / L_num)^{1/(q-1)}!
-    #    Find largest 5-decimal rational lo_int / 100000 satisfying lo_int^{q-1} * L_num <= 100000^{q-1} * L_den!
+    grid = 10**9
     mu_est = (L_den / L_num) ** (1.0 / (q - 1))
-    lo_int = int(math.floor(mu_est * 100000))
-    while (lo_int ** (q - 1)) * L_num > (100000 ** (q - 1)) * L_den:
+    lo_int = int(math.floor(mu_est * grid))
+    power_limit = grid ** (q - 1) * L_den
+    while lo_int ** (q - 1) * L_num > power_limit:
         lo_int -= 1
-    while ((lo_int + 1) ** (q - 1)) * L_num <= (100000 ** (q - 1)) * L_den:
+    while (lo_int + 1) ** (q - 1) * L_num <= power_limit:
         lo_int += 1
-    assert (lo_int ** (q - 1)) * L_num <= (100000 ** (q - 1)) * L_den
-    lo_frac = Fraction(lo_int, 100000)
+    assert lo_int ** (q - 1) * L_num <= power_limit
+    lo_frac = Fraction(lo_int, grid)
     log(f"[Lower] Certified exact Turn-Weighted HSS bound: mu_3 >= {lo_frac} = {float(lo_frac):.6f} "
         f"(raw {mu_est:.8f}, Lambda<={L_num}/{L_den}, {time.time()-t0:.2f}s)")
     return lo_frac
@@ -1201,18 +1202,16 @@ def certify_upper_bound():
         if cand_n * max_den > max_num * cand_d:
             max_num, max_den = cand_n, cand_d
     # Now round up slightly to a clean decimal rational upper bound and verify EVERY state in exact int64!
-    # Pick ceil to 10^-6:
-    hi_int = (max_num * 1000000 + max_den - 1) // max_den
-    # Verify exact inequality 1000000 * yi[a] <= hi_int * xi[a] on ALL 12,994,574 states!
-    # Overflow guard: hi_int < 5*10^6, max(xi) < 5*10^7 => product < 2.5*10^14 << 2^62!
     max_x_all = max(int(arr.max()) for arr in xi)
     max_y_all = max(int(arr.max()) for arr in yi)
-    assert hi_int * max_x_all < (1 << 62) and 1000000 * max_y_all < (1 << 62)
-    for a in range(K):
-        assert bool(np.all(np.int64(1000000) * yi[a] <= np.int64(hi_int) * xi[a])), (
-            f"Exact CW failed at layer {a}"
-        )
-    hi_frac = Fraction(hi_int, 1000000)
+    for grid in (10**9, 10**8, 10**7, 10**6):
+        hi_int = (max_num * grid + max_den - 1) // max_den
+        if hi_int * max_x_all < (1 << 62) and grid * max_y_all < (1 << 62):
+            if all(np.all(np.int64(grid) * yi[a] <= np.int64(hi_int) * xi[a]) for a in range(K)):
+                break
+    else:
+        raise ArithmeticError("No grid verified the exact Collatz-Wielandt inequality")
+    hi_frac = Fraction(hi_int, grid)
     log(f"[Upper] Certified exact K=16 bound: mu_3 <= {hi_frac} = {float(hi_frac):.6f} "
         f"(raw {max_num/max_den:.8f}, {time.time()-t0:.2f}s)")
     del g, xi, yi
