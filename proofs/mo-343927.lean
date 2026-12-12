@@ -24,7 +24,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_343927.main := by
   have hr : r ≤ Real.sqrt s.card := (div_le_iff₀ h00).mpr <| by
     have hss : (∑ i ∈ s, |x₀ i|) = oneNorm x₀ := by
       unfold s support oneNorm; rw [Finset.sum_filter]
-      exact Finset.sum_congr rfl fun i _ => by by_cases h : x₀ i = 0 <;> simp [h]
+      grind
     exact hss ▸ sbd s x₀
   have htri : oneNorm (x - x₀) ≤ oneNorm x - oneNorm x₀ + 2 * ∑ i ∈ s, |(x - x₀) i| := by
     unfold oneNorm s support
@@ -34,7 +34,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_343927.main := by
     by_cases h : x₀ i = 0; · simp [h]
     simp only [h, ne_eq, not_false_eq_true, ite_true]
     have ht := abs_sub_le (x₀ i) (x i) 0
-    rw [sub_zero, sub_zero, abs_sub_comm] at ht; linarith
+    grind
   have hdiff : oneNorm x - oneNorm x₀ ≤ r * ‖x - x₀‖ :=
     calc oneNorm x - oneNorm x₀ ≤ r * ‖x‖ - r * ‖x₀‖ :=
           sub_le_sub ((div_le_iff₀ hx0).mp hrat) (div_mul_cancel₀ _ h00.ne').le

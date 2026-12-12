@@ -7,9 +7,7 @@ open Finset Matrix OMA.S_mo_270743
 lemma topk {n : ℕ} (d : Fin n → ℝ) (k : ℕ) (hk : k ≤ n) :
     ∃ S : Finset (Fin n), S.card = k ∧ (∀ i ∈ S, ∀ j ∉ S, d j ≤ d i) ∧
       ∀ T : Finset (Fin n), T.card = k → ∑ i ∈ T, d i ≤ ∑ i ∈ S, d i := by
-  have hne : (powersetCard k (univ : Finset (Fin n))).Nonempty := by
-    rw [powersetCard_nonempty]
-    simpa using hk
+  have hne : (powersetCard k (univ : Finset (Fin n))).Nonempty := by simp_all
   obtain ⟨S, hS, hmax⟩ :=
     exists_max_image _ (fun S : Finset (Fin n) => ∑ i ∈ S, d i) hne
   rw [mem_powersetCard] at hS
@@ -18,22 +16,13 @@ lemma topk {n : ℕ} (d : Fin n → ℝ) (k : ℕ) (hk : k ≤ n) :
     by_contra hlt
     have hlt' : d i < d j := lt_of_not_ge hlt
     have hjS : j ∉ S.erase i := fun h => hj (mem_of_mem_erase h)
-    have hcard : (insert j (S.erase i)).card = k := by
-      rw [card_insert_of_notMem hjS, card_erase_of_mem hi, hS.2]
-      have hpos : 0 < S.card := Finset.card_pos.mpr ⟨i, hi⟩
-      omega
-    have hmem : insert j (S.erase i) ∈ powersetCard k (univ : Finset (Fin n)) := by
-      rw [mem_powersetCard]
-      exact ⟨subset_univ _, hcard⟩
+    have hcard : (insert j (S.erase i)).card = k := by grind
+    have hmem : insert j (S.erase i) ∈ powersetCard k (univ : Finset (Fin n)) := by grind
     have h1 : ∑ x ∈ insert j (S.erase i), d x ≤ ∑ x ∈ S, d x := hmax _ hmem
     rw [sum_insert hjS] at h1
     have h2 : d i + ∑ x ∈ S.erase i, d x = ∑ x ∈ S, d x := add_sum_erase S d hi
     linarith
-  · intro T hT
-    have hmem : T ∈ powersetCard k (univ : Finset (Fin n)) := by
-      rw [mem_powersetCard]
-      exact ⟨subset_univ _, hT⟩
-    exact hmax T hmem
+  · grind
 
 lemma row_eq {n m : ℕ} (A : Matrix (Fin n) (Fin m) ℝ) (S : Finset (Fin n)) (i : Fin n) :
     rowEnergy (A - retain A S) i = if i ∈ S then 0 else rowEnergy A i := by

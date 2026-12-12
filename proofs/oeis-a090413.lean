@@ -15,9 +15,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a090413.main := by
     (PowerSeries.eq_mul_inv_iff_mul_eq (by simp)).mp rfl
   set c := catNeg
   set S := series
-  have hq : (3 * X - 8 * X ^ 2) * S ^ 2 + (1 - 6 * X) * S - 1 = 0 := by
-    linear_combination (1 + 3 * X * S + 2 * X ^ 2 * S - X ^ 2 * (S * (1 - 3 * X * c) - c)) *
-      hrel - (1 + 3 * X * S) ^ 2 * hcat
+  have hq : (3 * X - 8 * X ^ 2) * S ^ 2 + (1 - 6 * X) * S - 1 = 0 := by grind
   have hd : (3 - 16 * X) * S ^ 2 + (3 * X - 8 * X ^ 2) * (2 * S * d⁄dX ℚ S) - 6 * S +
       (1 - 6 * X) * d⁄dX ℚ S = 0 := by
     have := congrArg (d⁄dX ℚ) hq

@@ -10,7 +10,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_389071.main := by
     rw [hδ i]
     have h1 : 0 ≤ b i - inner ℝ (a i) v := sub_nonneg.mpr (hv i)
     have h2 : 0 < ‖a i‖ + 1 := by positivity
-    exact one_div_nonneg.mpr (div_nonneg h1 h2.le)
+    positivity
   have hS : 0 ≤ ∑ i, 1 / δ i := Finset.sum_nonneg (fun i _ => hδnn i)
   refine ⟨1 / (1 + ∑ i, 1 / δ i), by positivity, ?_⟩
   intro r hr hrε
@@ -27,7 +27,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_389071.main := by
     · -- a constraint that is not tight at `v`
       have hpos : 0 < b i - inner ℝ (a i) v := sub_pos.mpr hlt
       have hn : 0 < ‖a i‖ + 1 := by positivity
-      have hδpos : 0 < δ i := by rw [hδ i]; exact div_pos hpos hn
+      have hδpos : 0 < δ i := by simp_all
       have hle : 1 / δ i ≤ ∑ j, 1 / δ j :=
         Finset.single_le_sum (fun j _ => hδnn j) (Finset.mem_univ i)
       have hεδ : 1 / (1 + ∑ j, 1 / δ j) < δ i := by
@@ -36,7 +36,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_389071.main := by
         rwa [one_div_one_div] at h3
       have hrδ : r < δ i := lt_trans hrε hεδ
       rw [hδ i, lt_div_iff₀ hn] at hrδ
-      have hnorm : ‖x - v‖ = r := by rw [← dist_eq_norm]; exact hxr
+      have hnorm : ‖x - v‖ = r := by tauto
       have hcs : inner ℝ (a i) (x - v) ≤ ‖a i‖ * r := by
         have h4 := real_inner_le_norm (a i) (x - v)
         rwa [hnorm] at h4

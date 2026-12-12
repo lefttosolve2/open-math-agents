@@ -31,20 +31,9 @@ private theorem candidate_feasible (a b c d x : ℝ) (hab : a < b) (hcd : c < d)
   let q := (x-c)/(d-c)
   obtain ⟨hp₀,hp₁⟩ := unit_prob hab hx
   obtain ⟨hq₀,hq₁⟩ := unit_prob hcd hx'
-  have hpmean : a+(b-a)*p=x := by
-    dsimp [p]
-    rw [← mul_div_assoc, mul_div_cancel_left₀ _ (sub_pos.mpr hab).ne']
-    ring
-  have hqmean : c+(d-c)*q=x := by
-    dsimp [q]
-    rw [← mul_div_assoc, mul_div_cancel_left₀ _ (sub_pos.mpr hcd).ne']
-    ring
-  have hll : 0 ≤ 1-p-q+min p q := by
-    rcases le_total p q with h | h
-    · rw [min_eq_left h]
-      linarith only [hq₁]
-    · rw [min_eq_right h]
-      linarith only [hp₁]
+  have hpmean : a+(b-a)*p=x := by grind
+  have hqmean : c+(d-c)*q=x := by grind
+  have hll : 0 ≤ 1-p-q+min p q := by grind
   change 0 ≤ 1-p-q+min p q ∧ 0 ≤ q-min p q ∧ 0 ≤ p-min p q ∧ 0 ≤ min p q ∧
     (1-p-q+min p q)+(q-min p q)+(p-min p q)+min p q=1 ∧
     a+(b-a)*(p-min p q+min p q)=x ∧ c+(d-c)*(q-min p q+min p q)=x
@@ -73,12 +62,8 @@ private theorem binary (a b c d x : ℝ) (hab : a < b) (hcd : c < d)
   let p := (x-a)/(b-a)
   let q := (x-c)/(d-c)
   let s := comonotone a b c d x
-  have hp : highY r = p := by
-    apply (eq_div_iff (sub_pos.mpr hab).ne').mpr
-    linarith
-  have hq : highZ r = q := by
-    apply (eq_div_iff (sub_pos.mpr hcd).ne').mpr
-    linarith
+  have hp : highY r = p := by grind
+  have hq : highZ r = q := by grind
   have hsp : highY s = p := by simp [s, comonotone, highY, p]
   have hsq : highZ s = q := by simp [s, comonotone, highZ, q]
   have hst : s.ll+s.lh+s.hl+s.hh=1 := by dsimp [s, comonotone]; ring
@@ -162,10 +147,7 @@ private theorem symmetric_cost (A B x : ℝ) (hA : 0 < A) (hAB : A ≤ B) :
     unfold loss
     dsimp only
     ring
-  have hdifference : 4*A*B*(p-q) = 2*(B-A)*x := by
-    dsimp [p, q]
-    field_simp [hA.ne', hB.ne']
-    ring
+  have hdifference : 4*A*B*(p-q) = 2*(B-A)*x := by grind
   have hfactor : 0 < 4*A*B := mul_pos (mul_pos (by norm_num) hA) hB
   unfold comonotone
   simp only [sub_neg_eq_add, ← two_mul]
@@ -173,19 +155,14 @@ private theorem symmetric_cost (A B x : ℝ) (hA : 0 < A) (hAB : A ≤ B) :
   rw [hbase]
   by_cases hx : 0 ≤ x
   · have hdiff : 0 ≤ 2*(B-A)*x := by positivity
-    have hpq : q ≤ p := by
-      have hproduct : 0 ≤ 4*A*B*(p-q) := by rwa [hdifference]
-      exact sub_nonneg.mp (nonneg_of_mul_nonneg_right hproduct hfactor)
+    have hpq : q ≤ p := by nlinarith
     rw [min_eq_right hpq, abs_of_nonneg hx,
       show p+q-2*q=p-q by ring, hdifference]
   · have hx' : x ≤ 0 := le_of_not_ge hx
     have hdiff : 2*(B-A)*x ≤ 0 :=
       mul_nonpos_of_nonneg_of_nonpos (by positivity) hx'
-    have hpq : p ≤ q := by
-      have hproduct : 4*A*B*(p-q) ≤ 0 := by rwa [hdifference]
-      exact sub_nonpos.mp (nonpos_of_mul_nonpos_right hproduct hfactor)
-    rw [min_eq_left hpq, abs_of_nonpos hx',
-      show p+q-2*p=-(p-q) by ring, mul_neg, hdifference, mul_neg]
+    have hpq : p ≤ q := by nlinarith
+    grind
 
 private theorem cross_second {Ω : Type*} {m : MeasurableSpace Ω} [m₀ : MeasurableSpace Ω]
     (μ : Measure Ω) [IsFiniteMeasure μ] (hm : m ≤ m₀) {X Y : Ω → ℝ}
@@ -252,7 +229,7 @@ private theorem general {Ω : Type*} (m : MeasurableSpace Ω) [m₀ : Measurable
     rw [← MemLp.toLp_sub, norm_sq_l2, sub_sub_sub_cancel_right]
   constructor
   · have h := pow_le_pow_left₀ (abs_nonneg _) (abs_norm_sub_norm_le D F) 2
-    rwa [sq_abs, hD, hF, hGap] at h
+    aesop
   · intro W a b hW ha hb hy hz
     let U := hW.toLp W
     have hda : D = a • U := by
@@ -260,25 +237,17 @@ private theorem general {Ω : Type*} (m : MeasurableSpace Ω) [m₀ : Measurable
       filter_upwards [(hY.sub hX).coeFn_toLp, hW.coeFn_toLp, Lp.coeFn_smul a U, hy]
         with ω h₁ h₂ h₃ h₄
       change D ω = (a • U) ω
-      calc
-        _ = _ := h₁
-        _ = _ := h₄
-        _ = a • U ω := congrArg (a • ·) h₂.symm
-        _ = _ := h₃.symm
+      aesop
     have hfb : F = b • U := by
       apply Lp.ext
       filter_upwards [(hZ.sub hX).coeFn_toLp, hW.coeFn_toLp, Lp.coeFn_smul b U, hz]
         with ω h₁ h₂ h₃ h₄
       change F ω = (b • U) ω
-      calc
-        _ = _ := h₁
-        _ = _ := h₄
-        _ = b • U ω := congrArg (b • ·) h₂.symm
-        _ = _ := h₃.symm
+      aesop
     unfold varianceBound
     rw [← hGap, ← hD, ← hF, hda, hfb, ← sub_smul]
     simp only [norm_smul, Real.norm_eq_abs, abs_of_nonneg ha, abs_of_nonneg hb]
-    rw [show a*‖U‖-b*‖U‖=(a-b)*‖U‖ by ring, mul_pow, mul_pow, sq_abs]
+    grind
 
 end SharedMeanTransport
 

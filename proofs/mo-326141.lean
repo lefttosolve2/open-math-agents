@@ -29,8 +29,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_326141.main := by
     rw [mem_erase, memC a (some x) y]
     change (y ≠ x ∧ y ∈ cut a b) ↔ a.elim True (· ≤ y) ∧ f x < f y
     constructor
-    · rintro ⟨hyx, hy⟩
-      exact ⟨((memC a b y).1 hy).1, lt_of_le_of_ne (hxMin y hy) (fun e => hyx (hf e.symm))⟩
+    · grind
     · rintro ⟨hy, hxy⟩
       refine ⟨fun e => hxy.ne' (congrArg f e), (memC a b y).2 ⟨hy, ?_⟩⟩
       have h := ((memC a b x).1 hx).2
@@ -61,13 +60,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_326141.main := by
     have hi : V ∩ (cut a b).erase x = V.erase x := by
       ext y
       simp only [mem_inter, mem_erase]
-      exact ⟨fun ⟨hv, hn, _⟩ => ⟨hn, hv⟩, fun ⟨hn, hv⟩ => ⟨hv, hn, hs hv⟩⟩
+      grind
     refine .inr (.inr ⟨V, family (some x) none, _, hw, vp, erase_ssubset hx, ?_, ?_⟩)
     · refine le_antisymm (union_subset hs (erase_subset _ _)) ?_
       intro y hy
       by_cases h : y = x
-      · subst y
-        exact mem_union_left _ ((v x).2 le_rfl)
-      · exact mem_union_right _ (mem_erase.2 ⟨h, hy⟩)
+      · grind
+      · grind
     · rw [hi, eraseCut ((v x).2 le_rfl) (fun y hy => f.monotone ((v y).1 hy))]
-      exact family (some x) (some x)
+      tauto

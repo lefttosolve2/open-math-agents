@@ -33,18 +33,12 @@ lemma not_colorable {N l n : ℕ} (G : SimpleGraph (Fin N)) (hI : ¬ HasIndep G 
   simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu' hv'
   exact c.valid hadj (hu'.trans hv'.symm)
 
-lemma pre_colorable_zero {N n : ℕ} (G : SimpleGraph (Fin N)) (h0 : 0 ≤ N) :
-    (pre G h0).Colorable n :=
-  SimpleGraph.Colorable.of_isEmpty n
-
 lemma pre_full {N n : ℕ} (G : SimpleGraph (Fin N)) (hG : ¬ G.Colorable n) :
     ¬ (pre G (le_refl N)).Colorable n := by
   intro hc
   apply hG
   have hid : (Fin.castLE (le_refl N) : Fin N → Fin N) = id := funext fun u => Fin.ext rfl
-  have e : pre G (le_refl N) = G := by
-    ext u v
-    simp only [pre, SimpleGraph.comap_adj, hid, id]
+  have e : pre G (le_refl N) = G := by rfl
   rwa [e] at hc
 
 lemma pre_step {N n m : ℕ} (G : SimpleGraph (Fin N)) (hm : m + 1 ≤ N)
@@ -62,16 +56,11 @@ lemma pre_step {N n m : ℕ} (G : SimpleGraph (Fin N)) (hm : m + 1 ≤ N)
       ext; simp
     have hv2 : (Fin.castLE (show m ≤ N by omega) ⟨v.val, hv⟩ : Fin N) = Fin.castLE hm v := by
       ext; simp
-    have hadj' : (pre G (show m ≤ N by omega)).Adj ⟨u.val, hu⟩ ⟨v.val, hv⟩ := by
-      show G.Adj (Fin.castLE _ ⟨u.val, hu⟩) (Fin.castLE _ ⟨v.val, hv⟩)
-      rw [hu2, hv2]
-      exact huv
+    have hadj' : (pre G (show m ≤ N by omega)).Adj ⟨u.val, hu⟩ ⟨v.val, hv⟩ := by tauto
     exact c.valid hadj' h1
-  · simp only [hu, hv, ↓reduceDIte]
-    exact Fin.castSucc_ne_last _
-  · simp only [hu, hv, ↓reduceDIte]
-    exact (Fin.castSucc_ne_last _).symm
-  · exact absurd (Fin.ext (by omega)) hne
+  · grind
+  · grind
+  · omega
 
 lemma exact_chromatic {N n k : ℕ} (G : SimpleGraph (Fin N)) (hG : ¬ G.Colorable n)
     (h0 : ¬ ShortCycle G k) :
@@ -86,19 +75,10 @@ lemma exact_chromatic {N n k : ℕ} (G : SimpleGraph (Fin N)) (hG : ¬ G.Colorab
     exact hnc (SimpleGraph.Colorable.of_isEmpty n)
   obtain ⟨m, hm⟩ : ∃ m, m0 = m + 1 := ⟨m0 - 1, by omega⟩
   have hmin : ¬ ∃ hm' : m ≤ N, ¬ (pre G hm').Colorable n := Nat.find_min hex (by omega)
-  have hcol : (pre G (show m ≤ N by omega)).Colorable n := by
-    by_contra hc
-    exact hmin ⟨by omega, hc⟩
+  have hcol : (pre G (show m ≤ N by omega)).Colorable n := by grind
   have hm1 : m + 1 ≤ N := by omega
   have hc1 := pre_step G hm1 hcol
-  have hnc1 : ¬ (pre G hm1).Colorable n := by
-    have e : ∀ (a b : ℕ) (ha : a ≤ N) (hb : b ≤ N), a = b →
-        ((pre G ha).Colorable n ↔ (pre G hb).Colorable n) := by
-      intro a b ha hb hab
-      subst hab
-      rfl
-    rw [← e m0 (m + 1) hm0 hm1 hm]
-    exact hnc
+  have hnc1 : ¬ (pre G hm1).Colorable n := by grind
   refine ⟨m + 1, pre G hm1, ?_, pre_noShort G hm1 h0⟩
   rw [Nat.cast_add, Nat.cast_one, SimpleGraph.chromaticNumber_eq_iff_colorable_not_colorable]
   exact ⟨hc1, hnc1⟩
@@ -110,8 +90,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_63881.main := by
   rintro k hk ⟨L, hL⟩ r
   rcases r with _ | n
   · refine ⟨0, ⊥, ?_, ?_⟩
-    · rw [Nat.cast_zero, SimpleGraph.chromaticNumber_eq_zero_iff]
-      infer_instance
+    · simp
     · rintro ⟨v, -, -⟩
       exact v.elim0
   · set l : ℕ := max L (max 1 ((n + 1) ^ (2 * k))) with hl

@@ -58,8 +58,7 @@ private theorem scan_spec (bad : ℕ → Bool) (fuel m : ℕ)
         ∀ j, m ≤ j → j < m → bad j = true from
         ⟨le_rfl, hm, fun j hj hk => (not_lt_of_ge hj hk).elim⟩)
     | true =>
-      have h' : bad (m + 1 + fuel) = false := by
-        rwa [show m + 1 + fuel = m + (fuel + 1) by omega]
+      have h' : bad (m + 1 + fuel) = false := by grind
       obtain ⟨ha, hb, hc⟩ := ih (m + 1) h'
       simp only [scan, hm, if_true]
       exact ⟨by omega, hb, fun j hj hk => by
@@ -102,23 +101,14 @@ private theorem advance_spec (s : State) (hs : Valid s) :
   let y := x + e
   obtain ⟨hxx, hx0, hxmin⟩ := scan_spec s.used.testBit fuel s.x (hb _ (by dsimp [fuel]; omega)).1
   obtain ⟨hdd, hd0, hdmin⟩ := scan_spec s.forbidden.testBit fuel s.d (hb _ (by dsimp [fuel]; omega)).2
-  have hbad : bad (d + fuel) = false := by
-    dsimp only [bad]
-    rw [(hb _ (by dsimp [fuel]; omega)).1, (hb _ (by dsimp [fuel]; omega)).2]
-    rfl
+  have hbad : bad (d + fuel) = false := by grind
   obtain ⟨hde, he0, hemin⟩ := scan_spec bad fuel d hbad
   change s.x ≤ x at hxx
   change s.d ≤ d at hdd
   change d ≤ e at hde
   have hxy : x < y := by dsimp only [y]; omega
-  have hul (j : ℕ) (hj : 0 < j) (hk : j < x) : s.used.testBit j = true := by
-    by_cases hh : j < s.x
-    · exact hu j hj hh
-    · exact hxmin j (by omega) hk
-  have hfl (j : ℕ) (hj : 0 < j) (hk : j < d) : s.forbidden.testBit j = true := by
-    by_cases hh : j < s.d
-    · exact hf j hj hh
-    · exact hdmin j (by omega) hk
+  have hul (j : ℕ) (hj : 0 < j) (hk : j < x) : s.used.testBit j = true := by grind
+  have hfl (j : ℕ) (hj : 0 < j) (hk : j < d) : s.forbidden.testBit j = true := by grind
   change Valid ⟨x, y, d, ins (ins s.used x) y, ins (ins s.forbidden e) (y + x),
     max s.bound (y + x)⟩ ∧ _
   refine ⟨⟨hx.trans_le hxx, hd.trans_le hdd, ?_, ?_, ?_⟩, ⟨⟨hx.trans_le hxx, hx0⟩, ?_⟩, ?_⟩
@@ -146,7 +136,7 @@ private theorem advance_spec (s : State) (hs : Valid s) :
     refine ⟨⟨hxy, ?_⟩, ?_⟩
     · change s.used.testBit y = false ∧ s.forbidden.testBit (y-x) = false
       rw [hy]
-      exact Bool.or_eq_false_iff.mp he0
+      grind
     · intro j hj
       change x < j ∧ s.used.testBit j = false ∧ s.forbidden.testBit (j-x) = false at hj
       change y ≤ j
@@ -157,7 +147,7 @@ private theorem advance_spec (s : State) (hs : Valid s) :
       · have hh := hemin (j-x) (by omega) hje
         change bad (j-x) = true at hh
         have hsum : x + (j-x) = j := by omega
-        simp [bad, hsum, hj.2.1, hj.2.2] at hh
+        grind
 
 private theorem iterate_succ (n : ℕ) (s : State) :
     iterate (n+1) s = advance (iterate n s) := by
@@ -185,29 +175,15 @@ private theorem used_succ (n j : ℕ) (hn : 1 ≤ n) :
     Used X Y (n+1) j ↔ Used X Y n j ∨ j = X n ∨ j = Y n := by
   unfold Used
   constructor
-  · rintro (h | ⟨k, hk, hkn, hm⟩)
-    · exact .inl (.inl h)
-    · rcases lt_or_eq_of_le (Nat.le_of_lt_succ hkn) with hl | he
-      · exact .inl (.inr ⟨k, hk, hl, hm⟩)
-      · subst k
-        exact .inr hm
-  · rintro ((h | ⟨k, hk, hkn, hm⟩) | hm)
-    · exact .inl h
-    · exact .inr ⟨k, hk, by omega, hm⟩
-    · exact .inr ⟨n, hn, by omega, hm⟩
+  · grind
+  · grind
 
 private theorem forbidden_succ (n j : ℕ) (hn : 1 ≤ n) :
     Forbidden X Y (n+1) j ↔ Forbidden X Y n j ∨ j = Y n - X n ∨ j = Y n + X n := by
   unfold Forbidden
   constructor
-  · rintro ⟨k, hk, hkn, hm⟩
-    rcases lt_or_eq_of_le (Nat.le_of_lt_succ hkn) with hl | he
-    · exact .inl ⟨k, hk, hl, hm⟩
-    · subst k
-      exact .inr hm
-  · rintro (⟨k, hk, hkn, hm⟩ | hm)
-    · exact ⟨k, hk, by omega, hm⟩
-    · exact ⟨n, hn, by omega, hm⟩
+  · grind
+  · grind
 
 private theorem state_spec (k : ℕ) :
     Valid (iterate k initial) ∧
@@ -221,15 +197,12 @@ private theorem state_spec (k : ℕ) :
       simp only [ins_spec, Nat.zero_testBit, Bool.false_eq_true, false_or]
       unfold Used
       constructor
-      · rintro ((h | h) | h)
-        · exact .inl h
-        · exact .inr ⟨1, by decide, by decide, .inl h⟩
-        · exact .inr ⟨1, by decide, by decide, .inr h⟩
+      · aesop
       · rintro (h | ⟨k, hk, hl, hm⟩)
         · exact .inl (.inl h)
         · have he : k = 1 := by omega
           subst k
-          exact hm.elim (fun h => .inl (.inr h)) Or.inr
+          tauto
     · intro j
       change (ins (ins 0 1) 3).testBit j = true ↔ Forbidden X Y 2 j
       simp only [ins_spec, Nat.zero_testBit, Bool.false_eq_true, false_or]
@@ -267,7 +240,7 @@ private theorem greedy : IsGreedyPair X Y := by
   rw [iterate_succ]
   have hx : X (k+2) = (advance (iterate k initial)).x :=
     congrArg State.x (iterate_succ k initial)
-  simpa only [← Bool.not_eq_true, hu, hf, hx] using h
+  grind
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -297,19 +270,14 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a140100.main) := by
   have hp : 0 < t := by linarith
   have hl : (12737 : ℝ) ≤ 23427 / t := by
     apply (le_div_iff₀ hp).2
-    calc
-      (12737 : ℝ) * t ≤ 12737 * ((1839286756 : ℝ) / 10^9) :=
-        mul_le_mul_of_nonneg_left hb (by norm_num)
-      _ ≤ 23427 := by norm_num
+    grind
   have hu : (23427 : ℝ) / t < 12738 := by
     apply (div_lt_iff₀ hp).2
-    calc
-      (23427 : ℝ) < 12738 * ((1839286755 : ℝ) / 10^9) := by norm_num
-      _ ≤ 12738 * t := mul_le_mul_of_nonneg_left ha (by norm_num)
+    grind
   have hf : ⌊(23427 : ℝ) * (1 + 1 / t)⌋ = 36164 := by
     apply Int.floor_eq_iff.mpr
     rw [mul_add, mul_one, ← mul_div_assoc, mul_one]
-    constructor <;> norm_num <;> linarith
+    grind
   have hc := h Greedy140100.X Greedy140100.Y Greedy140100.greedy t h1 ht 23427 (by decide)
   change (Greedy140100.X 23427 : ℤ) - ⌊(23427 : ℝ) * (1 + 1 / t)⌋ = 0 ∨
     (Greedy140100.X 23427 : ℤ) - ⌊(23427 : ℝ) * (1 + 1 / t)⌋ = 1 at hc

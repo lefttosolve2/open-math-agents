@@ -27,12 +27,7 @@ private theorem full_flatten_row_bound (mask : Fin 4 → Bool) (a : Fin 3)
     let x (i : Fin 4) : Fin 3 := if mask i then row i else col i
     let y (i : Fin 4) : Fin 3 :=
       if mask i then (if i = 3 then 0 else row a.castSucc) else col i
-    have hh (i : Fin 3) : y i.castSucc = x i.castSucc := by
-      by_cases hi : mask i.castSucc = true
-      · have := hrow i hi
-        subst a
-        simp [x, y, hi, show i.castSucc ≠ (3 : Fin 4) from Fin.castSucc_ne_last i]
-      · simp [x, y, hi]
+    have hh (i : Fin 3) : y i.castSucc = x i.castSucc := by grind
     change exampleTensor x = (L * R) row col
     rw [Matrix.mul_apply]
     by_cases hz : mask 3 = true → row 3 = 0
@@ -65,8 +60,8 @@ private theorem flatten_bound (mask : Fin 4 → Bool) :
         simp only [fullFlatten, Matrix.of_apply, Matrix.transpose_apply]
         congr 1
         funext i
-        cases hi : mask i <;> simp [mask', hi]
-      rwa [ht, rank_transpose] at h'
+        grind
+      simp_all
   let r (row : {i : Fin 4 // mask i = true} → Fin 3) (i : Fin 4) : Fin 3 :=
     if h : mask i = true then row ⟨i, h⟩ else 0
   let c (col : {i : Fin 4 // mask i = false} → Fin 3) (i : Fin 4) : Fin 3 :=
@@ -76,7 +71,7 @@ private theorem flatten_bound (mask : Fin 4 → Bool) :
     simp only [flatten, fullFlatten, Matrix.of_apply, Matrix.submatrix_apply]
     congr 1
     funext i
-    by_cases hi : mask i = true <;> simp [r, c, hi]
+    grind
   rw [heq]
   exact (rank_submatrix_le _ _ _).trans full
 
@@ -120,9 +115,7 @@ private theorem slice_identity (u : Fin 3 → Fin 4 → Fin 3 → ℂ) :
 private theorem continuous_slice (a : Fin 3) : Continuous (fun T => slice T a) :=
   continuous_matrix fun i j => continuous_apply ![a, i, j, 0]
 
-private theorem example_slice (i : Fin 3) : slice exampleTensor i = threeSlices i := by
-  ext j k
-  simp [slice, exampleTensor]
+private theorem example_slice (i : Fin 3) : slice exampleTensor i = threeSlices i := by rfl
 
 private theorem border_bound : exampleTensor ∉ closure (Set.range pureSum) := by
   let S : Set Tensor4 := {T |
@@ -144,7 +137,7 @@ private theorem border_bound : exampleTensor ∉ closure (Set.range pureSum) := 
   have hs2 : threeSlices 2 = Matrix.single 1 0 1 := rfl
   rw [hs0, hs1, hs2, adjugate_one, Matrix.mul_one, Matrix.mul_one] at h
   have h0 := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℂ => M 0 0) h
-  norm_num [Matrix.mul_apply, Fin.sum_univ_succ, Matrix.single_apply] at h0
+  simp_all
 
 end OMA.S_mo_401597
 

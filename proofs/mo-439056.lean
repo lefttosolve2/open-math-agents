@@ -24,7 +24,7 @@ theorem block_single (v : Bool) : IsBlock Gd {v} := by
   refine ⟨Set.singleton_nonempty v, ?_, ?_⟩
   · intro s hs t ht hst
     rw [Set.mem_singleton_iff] at hs ht
-    exact absurd (hs.trans ht.symm) hst
+    grind
   · intro C hC hTS x hx
     have := two_strong_sub hTS x hx v (hC rfl)
     simp [this]
@@ -34,9 +34,7 @@ theorem block_eq {B : Set Bool} {v : Bool} (hB : IsBlock Gd B) (hv : v ∈ B) : 
   constructor
   · intro hx
     exact two_strong_sub hB.2.1 x hx v hv
-  · intro hx
-    rw [Set.mem_singleton_iff] at hx
-    exact hx ▸ hv
+  · grind
 
 theorem not_shared (v : Bool) : ¬ IsShared Gd v := by
   rintro ⟨B, C, hB, hC, hBC, hvB, hvC⟩
@@ -60,7 +58,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_439056.main) := by
   have ht := h Bool Gd ⟨fun a ha => ha rfl⟩ (by
     intro s t
     by_cases hst : s = t
-    · exact hst ▸ Relation.ReflTransGen.refl
+    · grind
     · exact Relation.ReflTransGen.single hst)
   have hr := ht.connected.preconnected (Sum.inl ⟨{true}, block_single true⟩)
     (Sum.inl ⟨{false}, block_single false⟩)

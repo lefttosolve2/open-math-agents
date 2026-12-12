@@ -17,8 +17,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_67131.main := by
   have inj : Function.Injective M := fun x y h => hf (Subtype.ext h)
   have comm (i j : Fin r) (h : i ≠ j) : M (A i) * M (B j) = M (B j) * M (A i) := by
     rw [← hm, ← hm]; congr 1; funext k; by_cases hk : k = i
-    · subst k; simp [A,B,Pi.mulSingle_eq_of_ne h]
-    · simp [A,B,Pi.mulSingle_eq_of_ne hk]
+    · aesop
+    · aesop
   have nc (i : Fin r) : M (A i) * M (B i) ≠ M (B i) * M (A i) := by
     rw [← hm, ← hm]; intro h; apply hab; simpa [A,B] using congrFun (inj h) i
   have li : LinearIndependent ℂ (fun i => M (A i)) := by

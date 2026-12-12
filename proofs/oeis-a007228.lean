@@ -34,10 +34,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a007228.main := by
     change (4*n).choose (n+1) % 2 = _
     rw [show n+1 = 4*(m+1) by omega]
     change (4*n).choose (4*(m+1)) % 2 = n.choose (m+1) % 2 at lucas
-    exact lucas.trans (by rw [hm, adj]; omega)
+    grind
   constructor
   · intro hd
     have := shape hd
     exact ⟨n/4, by omega, (step _ (by omega)).symm.trans hd⟩
-  · rintro ⟨m, hm, hodd⟩
-    exact (step m hm).trans hodd
+  · grind

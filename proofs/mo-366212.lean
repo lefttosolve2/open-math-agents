@@ -23,7 +23,7 @@ noncomputable def A : Ideal (PowerSeries R) where
   add_mem' {a b} ha hb := by
     simp only [Set.mem_setOf_eq] at *
     filter_upwards [ha, hb] with n h1 h2
-    rw [map_add, h1, h2, add_zero]
+    grind
   zero_mem' := by
     simp only [Set.mem_setOf_eq, map_zero]
     exact Filter.univ_mem
@@ -38,7 +38,7 @@ theorem A_prime : A.IsPrime := by
     intro h
     change {n | π n 1 = 0} ∈ Filter.hyperfilter ℕ at h
     simp only [map_one, one_ne_zero, Set.setOf_false] at h
-    exact Filter.empty_notMem _ h
+    simp_all
   · intro a b hab
     change {n | π n (a * b) = 0} ∈ Filter.hyperfilter ℕ at hab
     simp only [map_mul, mul_eq_zero] at hab
@@ -48,7 +48,7 @@ theorem X_notMem : (X : PowerSeries R) ∉ A := by
   intro h
   change {n | π n X = 0} ∈ Filter.hyperfilter ℕ at h
   simp only [π, map_X, X_ne_zero, Set.setOf_false] at h
-  exact Filter.empty_notMem _ h
+  simp_all
 
 noncomputable def f (i : ℕ) : PowerSeries R := C (Pi.single i (1 : ℚ))
 
@@ -65,12 +65,8 @@ theorem sum_coeff (n : ℕ) : coeff n (π n (seriesSum f)) = 1 := by
   simp only [Pi.evalRingHom_apply, Finset.sum_apply, f, coeff_C]
   rw [Finset.sum_eq_single n]
   · simp
-  · intro i hi hne
-    have hi' : i ≤ n := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
-    have : n - i ≠ 0 := by omega
-    simp [this]
-  · intro h
-    exact absurd (Finset.mem_range.2 (Nat.lt_succ_self n)) h
+  · aesop
+  · simp
 
 end OMA.P366212
 
@@ -87,4 +83,4 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_366212.main) := by
     rw [h0, map_zero] at this
     exact zero_ne_one this
   rw [he] at hm
-  exact Filter.empty_notMem _ hm
+  simp_all
