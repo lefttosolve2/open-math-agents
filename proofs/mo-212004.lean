@@ -13,7 +13,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_212004.main := by
       constructor
       · rintro ⟨x,hx,hxy⟩
         obtain ⟨a,ha,hb⟩ := (hr x y).mp (Quotient.exact hxy)
-        exact ⟨a,show s a ∈ U from ha.symm ▸ hx,hb⟩
+        grind
       · rintro ⟨a,ha,rfl⟩
         exact ⟨s a,ha,Quotient.sound ((hr _ _).mpr ⟨a,rfl,rfl⟩)⟩
     rw [eqn]
@@ -24,5 +24,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_212004.main := by
     have hsur : Function.Surjective f := by
       rintro ⟨⟨x,y⟩,h⟩
       obtain ⟨a,ha,hb⟩ := (hr x y).mp (Quotient.exact h)
-      exact ⟨a,Subtype.ext (Prod.ext ha hb)⟩
+      grind
     exact ⟨hf.toHomeomorphOfSurjective hsur,fun _ => rfl⟩

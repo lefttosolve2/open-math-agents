@@ -17,12 +17,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_342588.main := by
   have ds a j (v : H) : d a (lp.single 2 j v) = lp.single 2 j (((α j⁻¹ a : M.toStarSubalgebra) : Op H) v) := by
     apply lp.ext; funext i; rw [hd]; by_cases e : i = j
     · subst i; simp [lp.single_apply]
-    · simp [lp.single_apply, Pi.single_apply, e, Ne.symm e]
+    · simp_all
   have us h j (v : H) : u h (lp.single 2 j v) = lp.single 2 (h*j) v := by
     apply lp.ext; funext i; rw [hu]; by_cases e : i = h*j
     · subst i; simp [lp.single_apply]
     · have ne : h⁻¹*i ≠ j := by intro q; apply e; rw [← q]; group
-      simp [lp.single_apply, Pi.single_apply, e, ne, Ne.symm e, Ne.symm ne]
+      simp_all
   constructor
   · ext x; constructor
     · rintro ⟨hc,hp⟩; refine ⟨hp, ?_⟩; intro a i j v

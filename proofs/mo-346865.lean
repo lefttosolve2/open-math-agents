@@ -35,10 +35,7 @@ theorem thin (f : ℝ → ℝ) (x L : ℝ)
     induction k with
     | zero => rw [y0]; exact (hg 1 one_pos).1
     | succ k ih => rw [ys]; exact (hg _ (half_pos ih)).1
-  have hstep : ∀ k, |y (k + 1) - x| < |y k - x| / 2 := by
-    intro k
-    rw [ys]
-    exact (hg _ (half_pos (hpos k))).2.1
+  have hstep : ∀ k, |y (k + 1) - x| < |y k - x| / 2 := by grind
   have hf : ∀ k, |f (y k) - f x| ≤ L * |y k - x| := by
     intro k
     cases k with
@@ -49,7 +46,7 @@ theorem thin (f : ℝ → ℝ) (x L : ℝ)
     have h2 := hpos 0
     by_contra hneg
     have h3 : L * |y 0 - x| < 0 := mul_neg_of_neg_of_pos (not_le.1 hneg) h2
-    linarith [abs_nonneg (f (y 0) - f x)]
+    grind
   have hmono : ∀ k m, k < m → |y m - x| ≤ |y k - x| / 2 := by
     intro k m hkm
     induction m, hkm using Nat.le_induction with
@@ -74,13 +71,8 @@ theorem thin (f : ℝ → ℝ) (x L : ℝ)
     have h2 := hf k
     have h3 := hf m
     have h4 := hpos k
-    have h6 : |y k - x| / 2 ≤ |y k - y m| := by
-      have h7 : |y k - x| ≤ |y k - y m| + |y m - x| := abs_sub_le (y k) (y m) x
-      linarith
-    have h8 : |f (y k) - f (y m)| ≤ |f (y k) - f x| + |f (y m) - f x| := by
-      have h9 := abs_sub_le (f (y k)) (f x) (f (y m))
-      rw [abs_sub_comm (f x) (f (y m))] at h9
-      exact h9
+    have h6 : |y k - x| / 2 ≤ |y k - y m| := by grind
+    have h8 : |f (y k) - f (y m)| ≤ |f (y k) - f x| + |f (y m) - f x| := by grind
     have h10 : L * |y m - x| ≤ L * (|y k - x| / 2) := mul_le_mul_of_nonneg_left h1 hL
     have h11 : 3 * L * (|y k - x| / 2) ≤ 3 * L * |y k - y m| :=
       mul_le_mul_of_nonneg_left h6 (by linarith)
@@ -89,14 +81,8 @@ theorem thin (f : ℝ → ℝ) (x L : ℝ)
     intro a b hab
     by_contra hne
     rcases lt_or_gt_of_ne hne with h | h
-    · have h1 := hmono a b h
-      have h2 := hpos a
-      rw [hab] at h1 h2
-      linarith
-    · have h1 := hmono b a h
-      have h2 := hpos b
-      rw [hab] at h1
-      linarith
+    · grind
+    · grind
   have h3L : (0 : ℝ) ≤ 3 * L := by linarith
   have hx : ∀ k, |f (y k) - f x| ≤ 3 * L * |y k - x| := by
     intro k
@@ -113,8 +99,8 @@ theorem thin (f : ℝ → ℝ) (x L : ℝ)
     obtain ⟨k, hk⟩ := exists_pow_lt_of_lt_one εpos (by norm_num : (1 / 2 : ℝ) < 1)
     refine ⟨y k, ⟨hε ?_, mem_insert_of_mem x (mem_range_self k)⟩, ?_⟩
     · rw [Metric.mem_ball, Real.dist_eq]
-      exact lt_of_le_of_lt (hbound k) hk
-    · exact sub_ne_zero.1 (abs_pos.1 (hpos k))
+      grind
+    · grind
   · apply LipschitzOnWith.of_dist_le_mul
     intro a ha b hb
     rw [Real.dist_eq, Real.dist_eq, Real.coe_toNNReal _ h3L]
@@ -122,8 +108,7 @@ theorem thin (f : ℝ → ℝ) (x L : ℝ)
     · rcases hb with hb | ⟨m, rfl⟩
       · rw [ha, hb]
         simp
-      · rw [ha, abs_sub_comm (f x), abs_sub_comm x]
-        exact hx m
+      · grind
     · rcases hb with hb | ⟨m, rfl⟩
       · rw [hb]
         exact hx k
@@ -131,9 +116,7 @@ theorem thin (f : ℝ → ℝ) (x L : ℝ)
         · exact hpair k m h
         · subst h
           simp
-        · have h1 := hpair m k h
-          rw [abs_sub_comm (f (y k)), abs_sub_comm (y k)]
-          exact h1
+        · grind
 
 theorem null_piece (f : ℝ → ℝ)
     (H : ∀ x L : ℝ, ∃ δ : ℝ, 0 < δ ∧
@@ -169,8 +152,7 @@ theorem null_piece (f : ℝ → ℝ)
       have h2 := hδ x1 hp (lt_of_le_of_lt h1 hu')
       rw [one_div, inv_mul_lt_iff₀ hc] at h2
       exact h2.le
-  · intro u _
-    simp [ContinuousLinearMap.det]
+  · simp
 
 end OMA.P_mo_346865
 
@@ -191,14 +173,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_346865.main := by
       intro x
       obtain ⟨δ, δpos, hδ⟩ := h x 1
       obtain ⟨n, hn⟩ := exists_nat_one_div_lt δpos
-      have hxE : x ∈ E n := by
-        intro y hy
-        by_cases hyx : y = x
-        · subst hyx
-          simp
-        · have hp : 0 < |y - x| := abs_pos.2 (sub_ne_zero.2 hyx)
-          have h1 := hδ y hp (lt_trans hy hn)
-          linarith
+      have hxE : x ∈ E n := by grind
       have hpos : (0 : ℝ) < 1 / (2 * ((n : ℝ) + 1)) := by positivity
       obtain ⟨q, hq1, hq2⟩ :=
         exists_rat_btwn (show x < x + 1 / (2 * ((n : ℝ) + 1)) by linarith)
@@ -214,9 +189,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_346865.main := by
       have h1 := hx.2
       have h2 := hy.2
       rw [Metric.mem_ball, Real.dist_eq] at h1 h2
-      have h3 : |y - x| ≤ |y - q| + |x - q| := by
-        have h4 := abs_sub_le y (q : ℝ) x
-        rwa [abs_sub_comm (q : ℝ) x] at h4
+      have h3 : |y - x| ≤ |y - q| + |x - q| := by grind
       have e : 1 / ((n : ℝ) + 1) = 1 / (2 * ((n : ℝ) + 1)) + 1 / (2 * ((n : ℝ) + 1)) := by
         field_simp
         ring

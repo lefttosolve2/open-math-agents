@@ -17,16 +17,14 @@ theorem geom_zero (n m : ℕ) (hn : 0 < n) (hm0 : 0 < m) (hm : m < 2 * n) (he : 
     rw [← exp_nat_mul]
     rw [show (n : ℂ) * (Real.pi * I * ((q + q : ℕ) : ℂ) / n) = q * (2 * Real.pi * I) by
       field_simp; push_cast; ring]
-    exact exp_nat_mul_two_pi_mul_I q
+    simp
   have hwne : exp (Real.pi * I * ((q + q : ℕ) : ℂ) / n) ≠ 1 := by
     intro h
     rw [exp_eq_one_iff] at h
     obtain ⟨N, hN⟩ := h
     have hπI : (Real.pi : ℂ) * I ≠ 0 := mul_ne_zero (by exact_mod_cast Real.pi_ne_zero) I_ne_zero
     rw [div_eq_iff hn0] at hN
-    have h2 : ((q + q : ℕ) : ℂ) = 2 * n * N := by
-      apply mul_left_cancel₀ hπI
-      linear_combination hN
+    have h2 : ((q + q : ℕ) : ℂ) = 2 * n * N := by grind
     have h3 : ((q + q : ℕ) : ℤ) = 2 * n * N := by exact_mod_cast h2
     push_cast at h3
     have hm0' : (0 : ℤ) < q + q := by exact_mod_cast hm0
@@ -44,7 +42,7 @@ theorem inner_zero (n k l : ℕ) (hn : Odd n) (hk : Odd k) (hkn : k + 2 ≤ n) (
     ∑ j ∈ Finset.range n, (-1 : ℂ) ^ j *
         exp ((Real.pi * ((j : ℂ) + 1) / n - t / 2) * I * ((k : ℂ) - 2 * l)) = 0 := by
   have hnpos : 0 < n := hn.pos
-  have hn0 : (n : ℂ) ≠ 0 := by exact_mod_cast hnpos.ne'
+  have hn0 : (n : ℂ) ≠ 0 := by aesop
   have hmc : ((k + n - 2 * l : ℕ) : ℂ) = (k : ℂ) - 2 * l + n := by
     rw [Nat.cast_sub (by omega)]; push_cast; ring
   have hsum : ∀ j ∈ Finset.range n, (-1 : ℂ) ^ j *
@@ -59,9 +57,7 @@ theorem inner_zero (n k l : ℕ) (hn : Odd n) (hk : Odd k) (hkn : k + 2 ≤ n) (
   rw [Finset.sum_congr rfl hsum, ← Finset.mul_sum]
   rw [geom_zero n (k + n - 2 * l) hnpos (by omega) (by omega)]
   · simp
-  · obtain ⟨a, ha⟩ := hn
-    obtain ⟨b, hb⟩ := hk
-    exact ⟨a + b + 1 - l, by omega⟩
+  · grind
 
 theorem key (n k : ℕ) (hn : Odd n) (hk : Odd k) (hkn : k + 2 ≤ n) (t : ℝ) :
     ∑ j ∈ Finset.range n,
@@ -102,10 +98,7 @@ theorem dist_eq (n : ℕ) (hn : 0 < n) (c : ℂ) (r α ε : ℝ) (hr : 0 < r) (h
       have : (1 : ℝ) ≤ j := by exact_mod_cast hj1
       gcongr
       nlinarith [Real.pi_pos]
-    have : t / 2 ≤ Real.pi / n := by
-      rw [div_le_iff₀ (by norm_num : (0 : ℝ) < 2)]
-      calc t ≤ 2 * Real.pi / n := ht
-        _ = Real.pi / n * 2 := by ring
+    have : t / 2 ≤ Real.pi / n := by grind
     linarith
   have hbpi : Real.pi * (j : ℝ) / n - t / 2 ≤ Real.pi := by
     have : Real.pi * (j : ℝ) / n ≤ Real.pi := by
@@ -127,8 +120,7 @@ theorem dist_eq (n : ℕ) (hn : 0 < n) (c : ℂ) (r α ε : ℝ) (hr : 0 < r) (h
   rcases hε with rfl | rfl
   · rw [show 1 * (t - 2 * Real.pi * j / n) / 2 = -(Real.pi * (j : ℝ) / n - t / 2) by ring,
       Real.sin_neg, mul_neg, abs_neg, abs_of_nonneg (by linarith)]
-  · rw [show -1 * (t - 2 * Real.pi * j / n) / 2 = Real.pi * (j : ℝ) / n - t / 2 by ring,
-      abs_of_nonneg (by linarith)]
+  · grind
 
 end OMA.P408119
 
@@ -136,10 +128,7 @@ open OMA.P408119 in
 theorem OMA.solution : type_of% @OMA.S_mo_408119.main := by
   intro n hn c r α ε hr hε t ht0 ht k hk hkn
   have hnpos : 0 < n := hn.pos
-  have hk2 : k + 2 ≤ n := by
-    obtain ⟨a, ha⟩ := hn
-    obtain ⟨b, hb⟩ := hk
-    omega
+  have hk2 : k + 2 ≤ n := by grind
   show ∑ j ∈ Finset.Icc 1 n, (-1 : ℝ) ^ (j + 1) *
       dist (c + r * Complex.exp (Complex.I * (α + ε * t)))
         (c + r * Complex.exp (Complex.I * (α + ε * (2 * Real.pi * j / n)))) ^ k = 0

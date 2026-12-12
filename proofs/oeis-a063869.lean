@@ -60,10 +60,8 @@ lemma key (p k m : ℕ) (hp : p.Prime) (hk : 1 ≤ k)
     have h8 : 2 ^ (k + 1) % 8 = 0 := by
       obtain ⟨j, hj⟩ : ∃ j, k + 1 = j + 3 := ⟨k - 2, by omega⟩
       rw [hj, pow_add]
-      norm_num [Nat.mul_mod_left]
-    have hS8 : S % 8 = 7 := by
-      simp only [show (2 : ℕ) - 1 = 1 by rfl, one_mul] at hgeo
-      omega
+      simp
+    have hS8 : S % 8 = 7 := by omega
     rw [hm] at hS8
     rcases three_pow_mod8 m with h | h <;> omega
   · exfalso
@@ -119,7 +117,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a063869.main := by
   have hx0 : x ≠ 0 := by
     rintro rfl
     rw [ArithmeticFunction.map_zero] at hx
-    exact absurd hx.symm (by positivity)
+    grind
   have hfac : ∀ p, p.Prime → p ∣ x → p = 2 ∧ x.factorization p = 1 := by
     intro p hp hpx
     have hk : 1 ≤ x.factorization p := (hp.dvd_iff_one_le_factorization hx0).mp hpx
@@ -137,11 +135,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a063869.main := by
     by_cases hp : p.Prime
     · by_cases hpx : p ∣ x
       · obtain ⟨rfl, h1⟩ := hfac p hp hpx
-        rw [h1, Nat.Prime.factorization_self Nat.prime_two]
+        simp_all
       · rw [Nat.factorization_eq_zero_of_not_dvd hpx]
         exact Nat.zero_le _
-    · rw [Nat.factorization_eq_zero_of_not_prime x hp]
-      exact Nat.zero_le _
+    · simp_all
   have h9 : 9 ≤ 3 ^ n := (Nat.pow_le_pow_right (by norm_num) hn : 3 ^ 2 ≤ _)
   have hxle := Nat.le_of_dvd (by norm_num) hx2
   interval_cases x

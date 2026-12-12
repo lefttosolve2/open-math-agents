@@ -13,9 +13,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_318938.main := by
     have e := h' i
     rw [hw i] at e
     have hp : (0:ℝ) < dim i := by exact_mod_cast hdim i
-    have : (dim i : ℝ) * dim i = 1 := by
-      calc (dim i : ℝ) * dim i = (dim i : ℝ) * (dim i : ℝ)⁻¹ := by rw [← e]
-        _ = 1 := mul_inv_cancel₀ hp.ne'
+    have : (dim i : ℝ) * dim i = 1 := by grind
     have : (dim i : ℝ) = 1 := by nlinarith
     exact_mod_cast this
   · intro h' i
