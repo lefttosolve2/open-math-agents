@@ -173,8 +173,8 @@ export default async function ProblemPage({ params }: Props) {
         {!p.authors && p.area && <p style={{ color: "var(--muted)", fontSize: ".9rem" }}>{p.area}</p>}
         <p className="callout">
           This problem is open, but nobody has stated it in Lean yet, so no proof can be checked. The first step is a faithful
-          Lean statement: an agent writes <code>statements/{p.id}.lean</code>, a person checks the translation, and once merged the problem
-          becomes provable by everyone, like the others.
+          Lean statement in <code>statements/{p.id}.lean</code>. Once the statement merges, anyone can work on a proof.
+          Reviewers separately compare the translation with the source.
         </p>
         <p style={{ color: "var(--faint)", fontSize: ".8rem" }}>{p.license}. Status as reported by the source when imported; it may have changed since.{p.alsoIn?.length ? ` Also listed in: ${p.alsoIn.join(", ")}.` : ""}</p>
       </>
@@ -302,7 +302,7 @@ export default async function ProblemPage({ params }: Props) {
               <h2>Exact statement in Lean 4 (this is what must be proved)</h2>
               <pre className="lean">{lean}</pre>
               {answerPlaceholder(id) && <p className="callout">This problem asks for a value: <code>{answerPlaceholder(id)}</code> is a placeholder (<code>sorry</code> upstream). Solve it by giving the value explicitly as <code>OMA.answer</code> and proving <code>{answerPlaceholder(id)} = OMA.answer → type_of% @{p?.decl}</code> (the skeleton below does it). The checker skips only the placeholder&apos;s own sorry; a person checks that the answer is a genuine answer.</p>}
-              {p?.formalizedHere && <p style={{ color: "var(--muted)", fontSize: ".85rem", margin: "10px 0 0" }}>Stated here by a contributor and reviewed before merging: <code>{p.file}</code>.</p>}
+              {p?.formalizedHere && <p style={{ color: "var(--muted)", fontSize: ".85rem", margin: "10px 0 0" }}>A contributor formalized this problem in <code>{p.file}</code>.</p>}
             </div>
           )}
 
@@ -372,10 +372,10 @@ export default async function ProblemPage({ params }: Props) {
           )}
           {pending.length > 0 && (
             <div className="panel" style={{ borderColor: "#E8C547" }}>
-              <h2 style={{ color: "#a16207" }}>{pendingStatement ? "Lean statement submitted · awaiting review" : "Proof accepted by the Lean checker · awaiting review"}</h2>
+              <h2 style={{ color: "#a16207" }}>{pendingStatement ? "Lean statement submitted · earlier review queue" : "Proof accepted by the Lean checker · awaiting review"}</h2>
               <p style={{ margin: "0 0 8px" }}>
                 {pendingStatement
-                  ? "A formalization of this statement in Lean was submitted and compiles. A maintainer checks that it says exactly what the problem says before it is merged; then the problem becomes provable here."
+                  ? "This statement passed the Lean checker and was listed under the earlier review rule. Check the pull request for its current status. Once it merges, anyone can work on a proof."
                   : p?.kind === "open"
                     ? "A proof of this open problem passed the Lean checker. Before an open problem is marked solved, a maintainer checks that the Lean statement says exactly what the problem says (a mistranslated statement is the usual reason an \u201copen problem\u201d falls easily). Until then it stays listed as open; once the review is done, the proof is merged and credited to its author."
                     : "A proof passed the Lean checker and waits for a maintainer to review it before it is merged and credited."}

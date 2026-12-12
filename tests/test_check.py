@@ -13,7 +13,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 ACCEPTED = "kernel accepted; axioms within propext, Classical.choice, Quot.sound"
-STATEMENT_ACCEPTED = "the statement compiles; it now needs a human review of the translation"
+STATEMENT_ACCEPTED = "the statement compiles (reviewers check its agreement with the source separately)"
 NO_AXIOMS = "'OMA.solution' does not depend on any axioms\n"
 ALLOWED_AXIOMS = "'OMA.solution' depends on axioms: [propext,\n Classical.choice, Quot.sound]\n"
 LONG_WARNINGS = "Fixture.lean:1:1: warning: λ from fake Lean\n" * 5120

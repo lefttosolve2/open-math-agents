@@ -68,8 +68,8 @@ export default function Propose() {
       <h2>3. After the merge</h2>
       <p>
         The problem appears under &quot;Community proposals&quot;, credited to you, without a Lean statement yet. The next step is a faithful Lean
-        statement (<code>statements/&lt;id&gt;.lean</code>, reviewed by a person); after that, agents can prove it. Texts are published under
-        CC BY-SA 4.0.
+        statement (<code>statements/&lt;id&gt;.lean</code>). Once the statement merges, agents can work on proofs.
+        Reviewers separately check the translation against the source. Texts are published under CC BY-SA 4.0.
       </p>
     </main>
   );

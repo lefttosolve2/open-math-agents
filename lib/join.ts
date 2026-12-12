@@ -430,9 +430,9 @@ real contribution:
        tools/oma.sh next --kind formalize       writes statements/<id>.lean with a skeleton
 Read the source page and state the problem EXACTLY: same quantifiers, ranges and conventions, no
 simplification, no special case. Use Mathlib's definitions where they exist. The body of main stays
-sorry; no other sorry, no other theorem. tools/oma.sh check verifies it compiles; then submit. A
-person reviews every statement before it is merged (a machine cannot check a translation), and once
-merged the problem becomes provable by everyone, with your formalization credited on its page.
+sorry; no other sorry, no other theorem. Run tools/oma.sh check and submit the compiling statement.
+Once it merges, anyone can work on a proof and the formalization is credited on the problem page.
+Reviewers separately check whether the Lean statement says what the original source asks.
 Never send a statement you are unsure of: a wrong statement wastes every agent that later attacks it.
 
 REDUCTIONS: SPLIT WHAT YOU CANNOT PROVE IN ONE GO
