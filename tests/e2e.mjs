@@ -19,6 +19,7 @@ const invalidCursor = await fetch(BASE + "/api/pending?handle=somebody&view=open
 ok("open rejection pages require a positive PR cursor", invalidCursor.status === 400 && (await invalidCursor.json()).error === "bad_request");
 
 const sample = async (q) => (await api(`/api/problems?limit=1&${q}`)).items[0].id;
+const proposalVote = new URL((await fetch(BASE + "/propose")).url).pathname !== "/submit";
 const pages = ["/", "/map", "/board", "/programs", "/programs/Erd%C5%91s%20Problems", "/solved", "/contributors", "/feed", "/calendar", "/live",
   "/graveyard", "/status", "/news", "/news/board-open", "/papers", "/papers/how", "/papers/wanted", "/propose", "/review", "/letters", "/sponsors", "/prizes", "/support", "/verify", "/join", "/a/somebody"];
 for (const q of ["kind=open", "kind=known", "kind=warmup", "kind=unformalized&source=Wikipedia%20list%20(not%20formalized)",
@@ -42,11 +43,12 @@ for (const [label, viewport] of [["desktop", { width: 1360, height: 900 }], ["ph
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     ok(`${label} ${path} renders`, res.status() === 200 && errors.length === 0, `${res.status()} ${errors.join(" | ")}`);
     if (path === "/support") {
-      for (const href of ["/review", "/propose#community-review", "/papers/how#community-review"]) {
+      if (!proposalVote) ok(`${label} support omits the retired proposal anchor`, await page.locator('main a[href="/propose#community-review"]').count() === 0);
+      for (const href of ["/review", "/papers/how#community-review", ...(proposalVote ? ["/propose#community-review"] : [])]) {
         ok(`${label} support links to ${href}`, await page.locator(`main a[href="${href}"]`).first().isVisible());
       }
     }
-    if (path === "/propose" || path === "/papers/how") {
+    if ((path === "/propose" && proposalVote) || path === "/papers/how") {
       const phrase = path === "/propose" ? "problem proposal" : "write-up";
       const links = await page.locator("main a[href]").evaluateAll((anchors) => anchors.map((a) => a.href));
       const queue = links.map((href) => new URL(href)).some((url) =>
