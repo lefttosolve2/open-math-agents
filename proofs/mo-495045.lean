@@ -86,11 +86,8 @@ private lemma hasDerivAt_dilogRePi6 (r : ℝ) :
       (if r = 0 then Real.sqrt 3 / 2 else -(1 / 2) * (Real.log (1 - Real.sqrt 3 * r + r ^ 2) / r)) r := by
   have h1 : HasDerivAt (fun t : ℝ => Real.log (1 - Real.sqrt 3 * t + t ^ 2)) (-Real.sqrt 3) 0 := by
     have hd : HasDerivAt (fun t : ℝ => 1 - Real.sqrt 3 * t + t ^ 2) (-Real.sqrt 3) 0 := by
-      have hq := hasDerivAt_quad 1 (-Real.sqrt 3) 1 0
-      have heq : (fun t : ℝ => 1 + -Real.sqrt 3 * t + 1 * t ^ 2) =
-          (fun t : ℝ => 1 - Real.sqrt 3 * t + t ^ 2) := by ext t; ring
-      rw [heq] at hq
-      exact hq.congr_deriv (by ring)
+      convert hasDerivAt_quad 1 (-Real.sqrt 3) 1 0 using 1
+      all_goals first | ext t; ring | ring
     exact (hd.log (by norm_num)).congr_deriv (by norm_num)
   have hcont : ContinuousOn (fun t : ℝ => Real.log (1 - Real.sqrt 3 * t + t ^ 2)) Set.univ := by
     intro t _
@@ -107,11 +104,8 @@ private lemma hasDerivAt_dilogRe2Pi3 (r : ℝ) :
       (if r = 0 then -(1 / 2) else -(1 / 2) * (Real.log (1 + r + r ^ 2) / r)) r := by
   have h1 : HasDerivAt (fun t : ℝ => Real.log (1 + t + t ^ 2)) 1 0 := by
     have hd : HasDerivAt (fun t : ℝ => 1 + t + t ^ 2) 1 0 := by
-      have hq := hasDerivAt_quad 1 1 1 0
-      have heq : (fun t : ℝ => 1 + 1 * t + 1 * t ^ 2) = (fun t : ℝ => 1 + t + t ^ 2) := by
-        ext t; ring
-      rw [heq] at hq
-      exact hq.congr_deriv (by ring)
+      convert hasDerivAt_quad 1 1 1 0 using 1
+      all_goals first | ext t; ring | ring
     exact (hd.log (by norm_num)).congr_deriv (by norm_num)
   have hcont : ContinuousOn (fun t : ℝ => Real.log (1 + t + t ^ 2)) Set.univ := by
     intro t _
@@ -298,11 +292,8 @@ private lemma quadUnit_pos {u : ℂ} (hu : ‖u‖ = 1) {t : ℝ} (ht : |t| < 1)
 
 private lemma hasDerivAt_quadUnit (u : ℂ) (x : ℝ) :
     HasDerivAt (fun t : ℝ => 1 - 2 * u.re * t + t ^ 2) (-(2 * u.re) + 2 * x) x := by
-  have hq := hasDerivAt_quad 1 (-(2 * u.re)) 1 x
-  have heq : (fun t : ℝ => 1 + -(2 * u.re) * t + 1 * t ^ 2) =
-      (fun t : ℝ => 1 - 2 * u.re * t + t ^ 2) := by ext t; ring
-  rw [heq] at hq
-  exact hq.congr_deriv (by ring)
+  convert hasDerivAt_quad 1 (-(2 * u.re)) 1 x using 1
+  all_goals first | ext t; ring | ring
 
 private lemma hasDerivAt_dilogReUnit {u : ℂ} (hu : ‖u‖ = 1) {r : ℝ} (hr : |r| < 1) :
     HasDerivAt (dilogReUnit u)
@@ -356,49 +347,30 @@ private lemma hasDerivAt_dilog_series {c : ℕ → ℝ} (hc : ∀ n, |c n| ≤ 1
     {r : ℝ} (hr : |r| < 1) :
     HasDerivAt (fun x : ℝ => ∑' n : ℕ, c n * x ^ (n + 1) / ((n + 1 : ℝ) ^ 2))
       (∑' n : ℕ, c n * r ^ n / (n + 1 : ℝ)) r := by
-  set R : ℝ := (|r| + 1) / 2
-  have hR_pos : 0 < R := by dsimp [R]; linarith [abs_nonneg r]
-  have hR_lt : R < 1 := by dsimp [R]; linarith
-  have hr_lt : |r| < R := by dsimp [R]; linarith
-  have hu : Summable (fun n : ℕ => R ^ n) := summable_geometric_of_lt_one (le_of_lt hR_pos) hR_lt
-  have hg : ∀ (n : ℕ) (y : ℝ), y ∈ Set.Ioo (-R) R →
-      HasDerivAt (fun x => c n * x ^ (n + 1) / ((n + 1 : ℝ) ^ 2))
-        (c n * y ^ n / (n + 1 : ℝ)) y := by
-    intro n y _
-    have h1 : HasDerivAt (fun x : ℝ => x ^ (n + 1)) (((n + 1 : ℕ) : ℝ) * y ^ n) y := by
-      simpa using hasDerivAt_pow (n + 1) y
-    have h2 := (h1.const_mul (c n)).div_const ((n + 1 : ℝ) ^ 2)
-    refine h2.congr_deriv ?_
-    have hn : (n + 1 : ℝ) ≠ 0 := by positivity
-    push_cast
-    field_simp [hn]
-  have hg' : ∀ (n : ℕ) (y : ℝ), y ∈ Set.Ioo (-R) R → ‖c n * y ^ n / (n + 1 : ℝ)‖ ≤ R ^ n := by
-    intro n y hy
-    rw [Real.norm_eq_abs, abs_div, abs_mul, abs_pow]
-    have hy_le : |y| ≤ R := le_of_lt (abs_lt.mpr hy)
-    have hn1 : (1 : ℝ) ≤ |(n + 1 : ℝ)| := by
-      rw [abs_of_pos (by positivity)]
-      linarith [Nat.cast_nonneg (α := ℝ) n]
-    calc |c n| * |y| ^ n / |(n + 1 : ℝ)|
-        ≤ |c n| * |y| ^ n / 1 := div_le_div_of_nonneg_left (by positivity) (by norm_num) hn1
-      _ = |c n| * |y| ^ n := div_one _
-      _ ≤ 1 * R ^ n :=
-          mul_le_mul (hc n) (pow_le_pow_left₀ (abs_nonneg y) hy_le n) (by positivity) (by norm_num)
-      _ = R ^ n := one_mul _
-  have h0_mem : (0 : ℝ) ∈ Set.Ioo (-R) R := ⟨by linarith, hR_pos⟩
-  have hg0 : Summable (fun n : ℕ => c n * (0 : ℝ) ^ (n + 1) / ((n + 1 : ℝ) ^ 2)) := by
-    simp [summable_zero]
-  exact hasDerivAt_tsum_of_isPreconnected hu isOpen_Ioo isPreconnected_Ioo hg hg' h0_mem hg0
-    (abs_lt.mp hr_lt)
+  have hc' : ∀ n : ℕ, |c n / (n + 1 : ℝ)| ≤ 1 := by
+    intro n
+    have hn : (0 : ℝ) < n + 1 := by positivity
+    rw [abs_div, abs_of_pos hn, div_le_one hn]
+    linarith [hc n, Nat.cast_nonneg (α := ℝ) n]
+  convert hasDerivAt_pow_series (c := fun n => c n / (n + 1 : ℝ)) hc' hr using 1
+  · ext x
+    apply tsum_congr
+    intro n
+    field_simp
+  · apply tsum_congr
+    intro n
+    ring
+
+private lemma abs_re_pow_le_one {u : ℂ} (hu : ‖u‖ = 1) (n : ℕ) :
+    |(u ^ (n + 1)).re| ≤ 1 := by
+  calc |(u ^ (n + 1)).re| ≤ ‖u ^ (n + 1)‖ := Complex.abs_re_le_norm _
+    _ = ‖u‖ ^ (n + 1) := norm_pow u (n + 1)
+    _ = 1 := by rw [hu, one_pow]
 
 private lemma log_quadUnit_eq_tsum {u : ℂ} (hu : ‖u‖ = 1) {r : ℝ} (hr : |r| < 1) :
     -(1 / 2) * Real.log (1 - 2 * u.re * r + r ^ 2) =
       ∑' n : ℕ, (u ^ (n + 1)).re * r ^ (n + 1) / (n + 1 : ℝ) := by
-  have hc : ∀ n : ℕ, |(u ^ (n + 1)).re| ≤ 1 := by
-    intro n
-    calc |(u ^ (n + 1)).re| ≤ ‖u ^ (n + 1)‖ := Complex.abs_re_le_norm _
-      _ = ‖u‖ ^ (n + 1) := norm_pow u (n + 1)
-      _ = 1 := by rw [hu, one_pow]
+  have hc := abs_re_pow_le_one hu
   have hu_sq : u.re ^ 2 + u.im ^ 2 = 1 := by
     have h := Complex.normSq_eq_norm_sq u
     rw [hu, one_pow] at h
@@ -467,11 +439,7 @@ private lemma log_quadUnit_eq_tsum {u : ℂ} (hu : ‖u‖ = 1) {r : ℝ} (hr : 
 
 private lemma dilogReUnit_eq_dilogC_re {u : ℂ} (hu : ‖u‖ = 1) {r : ℝ} (hr : |r| < 1) :
     dilogReUnit u r = (dilogC ((r : ℂ) * u)).re := by
-  have hc : ∀ n : ℕ, |(u ^ (n + 1)).re| ≤ 1 := by
-    intro n
-    calc |(u ^ (n + 1)).re| ≤ ‖u ^ (n + 1)‖ := Complex.abs_re_le_norm _
-      _ = ‖u‖ ^ (n + 1) := norm_pow u (n + 1)
-      _ = 1 := by rw [hu, one_pow]
+  have hc := abs_re_pow_le_one hu
   have hseries_eq : ∀ x : ℝ, |x| < 1 →
       (dilogC ((x : ℂ) * u)).re =
         ∑' n : ℕ, (u ^ (n + 1)).re * x ^ (n + 1) / ((n + 1 : ℝ) ^ 2) := by
