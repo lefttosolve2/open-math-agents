@@ -1,10 +1,5 @@
 import OMAStatements.S_mo_487454
 
-/-
-The proof uses the specialization argument in Gro-Tsen's MathOverflow comment.
-We spread a common affine open and its isomorphism over a finitely generated coefficient ring,
-then specialize at an algebraic point of the common open to keep the fiber nonempty.
--/
 
 open AlgebraicGeometry CategoryTheory Limits Topology
 open scoped AffineSpace
@@ -13,24 +8,23 @@ namespace OMA.MO487454
 
 noncomputable section
 
-private abbrev coefficientRings (k L : Type) [Field k] [Field L] [Algebra k L] :
+private abbrev q6 (k L : Type) [Field k] [Field L] [Algebra k L] :
     Finset L ⥤ CommRingCat where
   obj s := .of (Algebra.adjoin k (s : Set L))
   map h := CommRingCat.ofHom
     (Subalgebra.inclusion (Algebra.adjoin_mono (leOfHom h))).toRingHom
 
-private abbrev coefficientCocone (k L : Type) [Field k] [Field L] [Algebra k L] :
-    Cocone (coefficientRings k L) where
+private abbrev qe (k L : Type) [Field k] [Field L] [Algebra k L] :
+    Cocone (q6 k L) where
   pt := .of L
   ι.app s := CommRingCat.ofHom (Algebra.adjoin k (s : Set L)).val.toRingHom
   ι.naturality _ _ _ := by ext x; rfl
 
-/-- An extension field is the filtered union of its finitely generated coefficient rings. -/
-private def coefficientColimit (k L : Type) [Field k] [Field L] [Algebra k L] :
-    IsColimit (coefficientCocone k L) := by
+private def qt (k L : Type) [Field k] [Field L] [Algebra k L] :
+    IsColimit (qe k L) := by
   classical
   haveI : IsFiltered (Finset L) := inferInstance
-  haveI := reflectsColimit_of_reflectsIsomorphisms (coefficientRings k L) (forget CommRingCat)
+  haveI := reflectsColimit_of_reflectsIsomorphisms (q6 k L) (forget CommRingCat)
   apply isColimitOfReflects (forget CommRingCat)
   apply Types.FilteredColimit.isColimitOf'
   · intro x
@@ -42,24 +36,24 @@ private abbrev bases (k L : Type) [Field k] [Field L] [Algebra k L] :
     (Finset L)ᵒᵖ ⥤ Over (Spec (.of k)) where
   obj i := Over.mk (Spec.map (CommRingCat.ofHom
     (algebraMap k (Algebra.adjoin k (i.unop : Set L)))))
-  map {i j} h := Over.homMk (Spec.map ((coefficientRings k L).map h.unop)) (by
-    change Spec.map ((coefficientRings k L).map h.unop) ≫
+  map {i j} h := Over.homMk (Spec.map ((q6 k L).map h.unop)) (by
+    change Spec.map ((q6 k L).map h.unop) ≫
       Spec.map (CommRingCat.ofHom (algebraMap k (Algebra.adjoin k (j.unop : Set L)))) = _
     rw [← Spec.map_comp]
     rfl)
   map_comp h h' := by
     ext1
-    change Spec.map ((coefficientRings k L).map (h ≫ h').unop) =
-      Spec.map ((coefficientRings k L).map h.unop) ≫
-        Spec.map ((coefficientRings k L).map h'.unop)
+    change Spec.map ((q6 k L).map (h ≫ h').unop) =
+      Spec.map ((q6 k L).map h.unop) ≫
+        Spec.map ((q6 k L).map h'.unop)
     rw [← Spec.map_comp]
     rfl
 
-private abbrev baseCone (k L : Type) [Field k] [Field L] [Algebra k L] :
+private abbrev ql (k L : Type) [Field k] [Field L] [Algebra k L] :
     Cone (bases k L) where
   pt := Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k L)))
-  π.app i := Over.homMk (Spec.map ((coefficientCocone k L).ι.app i.unop)) (by
-    change Spec.map ((coefficientCocone k L).ι.app i.unop) ≫
+  π.app i := Over.homMk (Spec.map ((qe k L).ι.app i.unop)) (by
+    change Spec.map ((qe k L).ι.app i.unop) ≫
       Spec.map (CommRingCat.ofHom (algebraMap k (Algebra.adjoin k (i.unop : Set L)))) = _
     rw [← Spec.map_comp]
     rfl)
@@ -67,15 +61,15 @@ private abbrev baseCone (k L : Type) [Field k] [Field L] [Algebra k L] :
     ext1
     change 𝟙 _ ≫ _ = _
     rw [Category.id_comp]
-    exact (Scheme.Spec.mapCone (coefficientCocone k L).op).w h |>.symm
+    exact (Scheme.Spec.mapCone (qe k L).op).w h |>.symm
 
-private def baseLimit (k L : Type) [Field k] [Field L] [Algebra k L] :
-    IsLimit (baseCone k L) := by
+private def qz (k L : Type) [Field k] [Field L] [Algebra k L] :
+    IsLimit (ql k L) := by
   classical
   haveI : IsFiltered (Finset L) := inferInstance
   haveI : IsConnected (Finset L)ᵒᵖ := IsCofiltered.isConnected _
-  let h : IsLimit ((Over.forget _).mapCone (baseCone k L)) :=
-    isLimitOfPreserves Scheme.Spec (coefficientColimit k L).op
+  let h : IsLimit ((Over.forget _).mapCone (ql k L)) :=
+    isLimitOfPreserves Scheme.Spec (qt k L).op
   haveI : HasLimit (bases k L ⋙ Over.forget _) := ⟨⟨_, h⟩⟩
   haveI : HasLimit (bases k L) := hasLimit_of_created _ (Over.forget _)
   haveI := reflectsLimit_of_reflectsIsomorphisms (bases k L) (Over.forget _)
@@ -86,95 +80,95 @@ section Families
 variable {I : Type} [SmallCategory I] {S X Y : Scheme.{0}} (D : I ⥤ Over S)
 variable (f : X ⟶ S) (c : Cone D)
 
-private abbrev family := D ⋙ Over.pullback f ⋙ Over.forget X
-private abbrev familyCone : Cone (family D f) :=
+private abbrev q1 := D ⋙ Over.pullback f ⋙ Over.forget X
+private abbrev q0 : Cone (q1 D f) :=
   (Over.forget X).mapCone ((Over.pullback f).mapCone c)
 
-private def familyLimit [IsCofiltered I] (hc : IsLimit c) :
-    IsLimit (familyCone D f c) :=
+private def qn [IsCofiltered I] (hc : IsLimit c) :
+    IsLimit (q0 D f c) :=
   haveI : IsConnected I := IsCofiltered.isConnected I
   isLimitOfPreserves (Over.forget X) (isLimitOfPreserves (Over.pullback f) hc)
 
-private abbrev toBase (i : I) :
-    (family D f).obj i ⟶ (D.obj i).left :=
+private abbrev q4 (i : I) :
+    (q1 D f).obj i ⟶ (D.obj i).left :=
   pullback.fst (D.obj i).hom f
 
-private abbrev toFixed (i : I) :
-    (family D f).obj i ⟶ X :=
+private abbrev q3 (i : I) :
+    (q1 D f).obj i ⟶ X :=
   pullback.snd (D.obj i).hom f
 
-private abbrev limitToBase :
-    (familyCone D f c).pt ⟶ c.pt.left := pullback.fst c.pt.hom f
+private abbrev q2 :
+    (q0 D f c).pt ⟶ c.pt.left := pullback.fst c.pt.hom f
 
-private abbrev limitToFixed :
-    (familyCone D f c).pt ⟶ X := pullback.snd c.pt.hom f
+private abbrev qk :
+    (q0 D f c).pt ⟶ X := pullback.snd c.pt.hom f
 
-@[simp] private lemma family_map_toBase {i j : I} (m : i ⟶ j) :
-    (family D f).map m ≫ toBase D f j = toBase D f i ≫ (D.map m).left := by
+@[simp] private lemma q9 {i j : I} (m : i ⟶ j) :
+    (q1 D f).map m ≫ q4 D f j = q4 D f i ≫ (D.map m).left := by
   exact pullback.lift_fst _ _ _
 
-@[simp] private lemma family_map_toFixed {i j : I} (m : i ⟶ j) :
-    (family D f).map m ≫ toFixed D f j = toFixed D f i := by
+@[simp] private lemma q5 {i j : I} (m : i ⟶ j) :
+    (q1 D f).map m ≫ q3 D f j = q3 D f i := by
   exact pullback.lift_snd _ _ _
 
 @[simp] private lemma family_π_toBase (i : I) :
-    (familyCone D f c).π.app i ≫ toBase D f i =
-      limitToBase D f c ≫ (c.π.app i).left := by
+    (q0 D f c).π.app i ≫ q4 D f i =
+      q2 D f c ≫ (c.π.app i).left := by
   exact pullback.lift_fst _ _ _
 
 @[simp] private lemma family_π_toFixed (i : I) :
-    (familyCone D f c).π.app i ≫ toFixed D f i = limitToFixed D f c := by
+    (q0 D f c).π.app i ≫ q3 D f i = qk D f c := by
   exact pullback.lift_snd _ _ _
 
-private lemma family_condition (i : I) :
-    toBase D f i ≫ (D.obj i).hom = toFixed D f i ≫ f :=
+private lemma q8 (i : I) :
+    q4 D f i ≫ (D.obj i).hom = q3 D f i ≫ f :=
   pullback.condition
 
-private lemma family_limit_condition :
-    limitToBase D f c ≫ c.pt.hom = limitToFixed D f c ≫ f :=
+private lemma qh :
+    q2 D f c ≫ c.pt.hom = qk D f c ≫ f :=
   pullback.condition
 
-private lemma family_map_isPullback {i j : I} (m : i ⟶ j) :
-    IsPullback ((family D f).map m) (toBase D f i) (toBase D f j) (D.map m).left := by
+private lemma qc {i j : I} (m : i ⟶ j) :
+    IsPullback ((q1 D f).map m) (q4 D f i) (q4 D f j) (D.map m).left := by
   refine (IsPullback.paste_horiz_iff (IsPullback.of_hasPullback (D.obj j).hom f).flip
-    (family_map_toBase D f m)).mp ?_
-  change IsPullback ((family D f).map m ≫ toFixed D f j) (toBase D f i) f
+    (q9 D f m)).mp ?_
+  change IsPullback ((q1 D f).map m ≫ q3 D f j) (q4 D f i) f
     ((D.map m).left ≫ (D.obj j).hom)
-  rw [family_map_toFixed D f m, Over.w]
+  rw [q5 D f m, Over.w]
   exact (IsPullback.of_hasPullback (D.obj i).hom f).flip
 
-private lemma family_map_affine [∀ {i j : I} (m : i ⟶ j), IsAffineHom (D.map m).left]
-    {i j : I} (m : i ⟶ j) : IsAffineHom ((family D f).map m) :=
-  MorphismProperty.IsStableUnderBaseChange.of_isPullback (family_map_isPullback D f m).flip
+private lemma qd [∀ {i j : I} (m : i ⟶ j), IsAffineHom (D.map m).left]
+    {i j : I} (m : i ⟶ j) : IsAffineHom ((q1 D f).map m) :=
+  MorphismProperty.IsStableUnderBaseChange.of_isPullback (qc D f m).flip
     inferInstance
 
-private abbrev familyStructure :
-    family D f ⟶ (Functor.const I).obj S where
-  app i := toFixed D f i ≫ f
+private abbrev qj :
+    q1 D f ⟶ (Functor.const I).obj S where
+  app i := q3 D f i ≫ f
   naturality i j m := by
-    change (family D f).map m ≫ toFixed D f j ≫ f = toFixed D f i ≫ f ≫ 𝟙 _
-    rw [← Category.assoc, family_map_toFixed D f m, Category.comp_id]
+    change (q1 D f).map m ≫ q3 D f j ≫ f = q3 D f i ≫ f ≫ 𝟙 _
+    rw [← Category.assoc, q5 D f m, Category.comp_id]
 
-private lemma family_hom_ext {W : Scheme.{0}} {i : I}
-    {a b : W ⟶ (family D f).obj i}
-    (h₁ : a ≫ toBase D f i = b ≫ toBase D f i)
-    (h₂ : a ≫ toFixed D f i = b ≫ toFixed D f i) : a = b :=
+private lemma qf {W : Scheme.{0}} {i : I}
+    {a b : W ⟶ (q1 D f).obj i}
+    (h₁ : a ≫ q4 D f i = b ≫ q4 D f i)
+    (h₂ : a ≫ q3 D f i = b ≫ q3 D f i) : a = b :=
   pullback.hom_ext h₁ h₂
 
 variable (g : Y ⟶ S)
 
-private abbrev atStage {i : I} (a : (family D f).obj i ⟶ Y)
-    (ha : a ≫ g = toFixed D f i ≫ f) :
-    (family D f).obj i ⟶ (family D g).obj i :=
-  pullback.lift (toBase D f i) a ((pullback.condition (f := (D.obj i).hom) (g := f)).trans ha.symm)
+private abbrev qr {i : I} (a : (q1 D f).obj i ⟶ Y)
+    (ha : a ≫ g = q3 D f i ≫ f) :
+    (q1 D f).obj i ⟶ (q1 D g).obj i :=
+  pullback.lift (q4 D f i) a ((pullback.condition (f := (D.obj i).hom) (g := f)).trans ha.symm)
 
-@[simp] private lemma atStage_toBase {i : I} (a : (family D f).obj i ⟶ Y)
-    (ha : a ≫ g = toFixed D f i ≫ f) :
-    atStage D f g a ha ≫ toBase D g i = toBase D f i := pullback.lift_fst _ _ _
+@[simp] private lemma qi {i : I} (a : (q1 D f).obj i ⟶ Y)
+    (ha : a ≫ g = q3 D f i ≫ f) :
+    qr D f g a ha ≫ q4 D g i = q4 D f i := pullback.lift_fst _ _ _
 
-@[simp] private lemma atStage_toFixed {i : I} (a : (family D f).obj i ⟶ Y)
-    (ha : a ≫ g = toFixed D f i ≫ f) :
-    atStage D f g a ha ≫ toFixed D g i = a := pullback.lift_snd _ _ _
+@[simp] private lemma qg {i : I} (a : (q1 D f).obj i ⟶ Y)
+    (ha : a ≫ g = q3 D f i ≫ f) :
+    qr D f g a ha ≫ q3 D g i = a := pullback.lift_snd _ _ _
 
 end Families
 
@@ -185,130 +179,128 @@ variable [∀ {i j : I} (m : i ⟶ j), IsAffineHom (D.map m).left]
 variable (f : X ⟶ S) (g : Y ⟶ S) (c : Cone D) (hc : IsLimit c)
 
 include hc in
-private lemma liftHom [LocallyOfFinitePresentation g]
-    [∀ i, CompactSpace ((family D f).obj i)]
-    [∀ i, QuasiSeparatedSpace ((family D f).obj i)]
-    (a : (familyCone D f c).pt ⟶ (familyCone D g c).pt)
-    (ha : a ≫ limitToBase D g c = limitToBase D f c) :
-    ∃ (i : I) (a' : (family D f).obj i ⟶ Y),
-      (familyCone D f c).π.app i ≫ a' = a ≫ limitToFixed D g c ∧
-      a' ≫ g = toFixed D f i ≫ f := by
-  have {i j : I} (m : i ⟶ j) : IsAffineHom ((family D f).map m) :=
-    family_map_affine D f m
+private lemma qy [LocallyOfFinitePresentation g]
+    [∀ i, CompactSpace ((q1 D f).obj i)]
+    [∀ i, QuasiSeparatedSpace ((q1 D f).obj i)]
+    (a : (q0 D f c).pt ⟶ (q0 D g c).pt)
+    (ha : a ≫ q2 D g c = q2 D f c) :
+    ∃ (i : I) (a' : (q1 D f).obj i ⟶ Y),
+      (q0 D f c).π.app i ≫ a' = a ≫ qk D g c ∧
+      a' ≫ g = q3 D f i ≫ f := by
+  have {i j : I} (m : i ⟶ j) : IsAffineHom ((q1 D f).map m) :=
+    qd D f m
   apply Scheme.exists_π_app_comp_eq_of_locallyOfFinitePresentation
-    (family D f) (familyStructure D f) g (familyCone D f c) (familyLimit D f c hc)
+    (q1 D f) (qj D f) g (q0 D f c) (qn D f c hc)
   apply NatTrans.ext
   funext i
-  change (familyCone D f c).π.app i ≫ toFixed D f i ≫ f =
-    (a ≫ limitToFixed D g c) ≫ g
-  rw [← Category.assoc, family_π_toFixed, Category.assoc, ← family_limit_condition D g c,
-    ← Category.assoc, ha, family_limit_condition D f c]
+  change (q0 D f c).π.app i ≫ q3 D f i ≫ f =
+    (a ≫ qk D g c) ≫ g
+  rw [← Category.assoc, family_π_toFixed, Category.assoc, ← qh D g c,
+    ← Category.assoc, ha, qh D f c]
 
 include hc in
-private lemma eventuallyEq [LocallyOfFiniteType g]
-    [∀ i, CompactSpace ((family D f).obj i)]
-    {i : I} (a b : (family D f).obj i ⟶ (family D g).obj i)
-    (ha : a ≫ toBase D g i = toBase D f i) (hb : b ≫ toBase D g i = toBase D f i)
-    (e : (familyCone D f c).π.app i ≫ a = (familyCone D f c).π.app i ≫ b) :
-    ∃ (j : I) (m : j ⟶ i), (family D f).map m ≫ a = (family D f).map m ≫ b := by
-  have {i j : I} (m : i ⟶ j) : IsAffineHom ((family D f).map m) :=
-    family_map_affine D f m
-  have hover (a : (family D f).obj i ⟶ (family D g).obj i)
-      (ha : a ≫ toBase D g i = toBase D f i) :
-      (familyStructure D f).app i = (a ≫ toFixed D g i) ≫ g := by
-    change toFixed D f i ≫ f = (a ≫ toFixed D g i) ≫ g
-    rw [Category.assoc, ← family_condition D g, ← Category.assoc, ha, family_condition D f]
+private lemma qu [LocallyOfFiniteType g]
+    [∀ i, CompactSpace ((q1 D f).obj i)]
+    {i : I} (a b : (q1 D f).obj i ⟶ (q1 D g).obj i)
+    (ha : a ≫ q4 D g i = q4 D f i) (hb : b ≫ q4 D g i = q4 D f i)
+    (e : (q0 D f c).π.app i ≫ a = (q0 D f c).π.app i ≫ b) :
+    ∃ (j : I) (m : j ⟶ i), (q1 D f).map m ≫ a = (q1 D f).map m ≫ b := by
+  have {i j : I} (m : i ⟶ j) : IsAffineHom ((q1 D f).map m) :=
+    qd D f m
+  have hover (a : (q1 D f).obj i ⟶ (q1 D g).obj i)
+      (ha : a ≫ q4 D g i = q4 D f i) :
+      (qj D f).app i = (a ≫ q3 D g i) ≫ g := by
+    change q3 D f i ≫ f = (a ≫ q3 D g i) ≫ g
+    rw [Category.assoc, ← q8 D g, ← Category.assoc, ha, q8 D f]
   obtain ⟨j, m, hm⟩ := Scheme.exists_hom_comp_eq_comp_of_locallyOfFiniteType
-    (family D f) (familyStructure D f) g (familyCone D f c) (familyLimit D f c hc)
-    (a ≫ toFixed D g i) (b ≫ toFixed D g i) (hover a ha) (hover b hb)
-    (by simpa only [Category.assoc] using congrArg (· ≫ toFixed D g i) e)
-  refine ⟨j, m, family_hom_ext D g ?_ ?_⟩
+    (q1 D f) (qj D f) g (q0 D f c) (qn D f c hc)
+    (a ≫ q3 D g i) (b ≫ q3 D g i) (hover a ha) (hover b hb)
+    (by simpa only [Category.assoc] using congrArg (· ≫ q3 D g i) e)
+  refine ⟨j, m, qf D g ?_ ?_⟩
   · simp only [Category.assoc, ha, hb]
   · simpa only [Category.assoc] using hm
 
--- Descend both maps and then their two inverse equations.
 set_option maxHeartbeats 800000 in
 include hc in
-private lemma descendIso [LocallyOfFinitePresentation f] [LocallyOfFinitePresentation g]
-    [∀ i, CompactSpace ((family D f).obj i)] [∀ i, QuasiSeparatedSpace ((family D f).obj i)]
-    [∀ i, CompactSpace ((family D g).obj i)] [∀ i, QuasiSeparatedSpace ((family D g).obj i)]
-    (e : (familyCone D f c).pt ≅ (familyCone D g c).pt)
-    (he : e.hom ≫ limitToBase D g c = limitToBase D f c) :
-    ∃ (i : I) (e' : (family D f).obj i ≅ (family D g).obj i),
-      e'.hom ≫ toBase D g i = toBase D f i := by
-  have he' : e.inv ≫ limitToBase D f c = limitToBase D g c := by
+private lemma qx [LocallyOfFinitePresentation f] [LocallyOfFinitePresentation g]
+    [∀ i, CompactSpace ((q1 D f).obj i)] [∀ i, QuasiSeparatedSpace ((q1 D f).obj i)]
+    [∀ i, CompactSpace ((q1 D g).obj i)] [∀ i, QuasiSeparatedSpace ((q1 D g).obj i)]
+    (e : (q0 D f c).pt ≅ (q0 D g c).pt)
+    (he : e.hom ≫ q2 D g c = q2 D f c) :
+    ∃ (i : I) (e' : (q1 D f).obj i ≅ (q1 D g).obj i),
+      e'.hom ≫ q4 D g i = q4 D f i := by
+  have he' : e.inv ≫ q2 D f c = q2 D g c := by
     rw [← he, Iso.inv_hom_id_assoc]
-  obtain ⟨i, a, ha, hao⟩ := liftHom D f g c hc e.hom he
-  obtain ⟨j, b, hb, hbo⟩ := liftHom D g f c hc e.inv he'
+  obtain ⟨i, a, ha, hao⟩ := qy D f g c hc e.hom he
+  obtain ⟨j, b, hb, hbo⟩ := qy D g f c hc e.inv he'
   let k := IsCofiltered.min i j
   let mi : k ⟶ i := IsCofiltered.minToLeft i j
   let mj : k ⟶ j := IsCofiltered.minToRight i j
-  let aₖ := atStage D f g ((family D f).map mi ≫ a) (by
-    rw [Category.assoc, hao, ← Category.assoc, family_map_toFixed])
-  let bₖ := atStage D g f ((family D g).map mj ≫ b) (by
-    rw [Category.assoc, hbo, ← Category.assoc, family_map_toFixed])
-  have haoₖ : aₖ ≫ toBase D g k = toBase D f k := atStage_toBase ..
-  have hboₖ : bₖ ≫ toBase D f k = toBase D g k := atStage_toBase ..
-  have hafₖ : aₖ ≫ toFixed D g k = (family D f).map mi ≫ a := atStage_toFixed ..
-  have hbfₖ : bₖ ≫ toFixed D f k = (family D g).map mj ≫ b := atStage_toFixed ..
-  have haₖ : (familyCone D f c).π.app k ≫ aₖ = e.hom ≫ (familyCone D g c).π.app k := by
-    apply family_hom_ext D g
+  let aₖ := qr D f g ((q1 D f).map mi ≫ a) (by
+    rw [Category.assoc, hao, ← Category.assoc, q5])
+  let bₖ := qr D g f ((q1 D g).map mj ≫ b) (by
+    rw [Category.assoc, hbo, ← Category.assoc, q5])
+  have haoₖ : aₖ ≫ q4 D g k = q4 D f k := qi ..
+  have hboₖ : bₖ ≫ q4 D f k = q4 D g k := qi ..
+  have hafₖ : aₖ ≫ q3 D g k = (q1 D f).map mi ≫ a := qg ..
+  have hbfₖ : bₖ ≫ q3 D f k = (q1 D g).map mj ≫ b := qg ..
+  have haₖ : (q0 D f c).π.app k ≫ aₖ = e.hom ≫ (q0 D g c).π.app k := by
+    apply qf D g
     · simp only [Category.assoc, haoₖ, family_π_toBase]
       rw [← Category.assoc, he]
     · simp only [Category.assoc, hafₖ, family_π_toFixed]
       rw [← Category.assoc, Cone.w, ha]
-  have hbₖ : (familyCone D g c).π.app k ≫ bₖ = e.inv ≫ (familyCone D f c).π.app k := by
-    apply family_hom_ext D f
+  have hbₖ : (q0 D g c).π.app k ≫ bₖ = e.inv ≫ (q0 D f c).π.app k := by
+    apply qf D f
     · simp only [Category.assoc, hboₖ, family_π_toBase]
       rw [← Category.assoc, he']
     · simp only [Category.assoc, hbfₖ, family_π_toFixed]
       rw [← Category.assoc, Cone.w, hb]
-  obtain ⟨l, ml, hl⟩ := eventuallyEq D f f c hc (aₖ ≫ bₖ) (𝟙 _)
+  obtain ⟨l, ml, hl⟩ := qu D f f c hc (aₖ ≫ bₖ) (𝟙 _)
     (by simp only [Category.assoc, hboₖ, haoₖ]) (Category.id_comp _)
     (by
       rw [← Category.assoc, haₖ, Category.assoc, hbₖ, Iso.hom_inv_id_assoc, Category.comp_id])
-  obtain ⟨r, mr, hr⟩ := eventuallyEq D g g c hc (bₖ ≫ aₖ) (𝟙 _)
+  obtain ⟨r, mr, hr⟩ := qu D g g c hc (bₖ ≫ aₖ) (𝟙 _)
     (by simp only [Category.assoc, hboₖ, haoₖ]) (Category.id_comp _)
     (by
       rw [← Category.assoc, hbₖ, Category.assoc, haₖ, Iso.inv_hom_id_assoc, Category.comp_id])
   obtain ⟨s, sl, sr, hs⟩ := IsCofiltered.cospan ml mr
   let m : s ⟶ k := sl ≫ ml
-  have hlf : (family D f).map m ≫ aₖ ≫ bₖ = (family D f).map m := by
-    simpa [m, Category.assoc] using congrArg ((family D f).map sl ≫ ·) hl
-  have hrg : (family D g).map m ≫ bₖ ≫ aₖ = (family D g).map m := by
-    simpa [m, hs, Category.assoc] using congrArg ((family D g).map sr ≫ ·) hr
-  let aₛ := atStage D f g ((family D f).map m ≫ aₖ ≫ toFixed D g k) (by
+  have hlf : (q1 D f).map m ≫ aₖ ≫ bₖ = (q1 D f).map m := by
+    simpa [m, Category.assoc] using congrArg ((q1 D f).map sl ≫ ·) hl
+  have hrg : (q1 D g).map m ≫ bₖ ≫ aₖ = (q1 D g).map m := by
+    simpa [m, hs, Category.assoc] using congrArg ((q1 D g).map sr ≫ ·) hr
+  let aₛ := qr D f g ((q1 D f).map m ≫ aₖ ≫ q3 D g k) (by
     simp only [Category.assoc]
-    rw [← family_condition D g, ← Category.assoc aₖ, haoₖ, ← Category.assoc,
-      family_map_toBase, Category.assoc, Over.w, family_condition D f])
-  let bₛ := atStage D g f ((family D g).map m ≫ bₖ ≫ toFixed D f k) (by
+    rw [← q8 D g, ← Category.assoc aₖ, haoₖ, ← Category.assoc,
+      q9, Category.assoc, Over.w, q8 D f])
+  let bₛ := qr D g f ((q1 D g).map m ≫ bₖ ≫ q3 D f k) (by
     simp only [Category.assoc]
-    rw [← family_condition D f, ← Category.assoc bₖ, hboₖ, ← Category.assoc,
-      family_map_toBase, Category.assoc, Over.w, family_condition D g])
-  have haoₛ : aₛ ≫ toBase D g s = toBase D f s := atStage_toBase ..
-  have hboₛ : bₛ ≫ toBase D f s = toBase D g s := atStage_toBase ..
-  have hafₛ : aₛ ≫ toFixed D g s = (family D f).map m ≫ aₖ ≫ toFixed D g k :=
-    atStage_toFixed ..
-  have hbfₛ : bₛ ≫ toFixed D f s = (family D g).map m ≫ bₖ ≫ toFixed D f k :=
-    atStage_toFixed ..
-  have hₐ : aₛ ≫ (family D g).map m = (family D f).map m ≫ aₖ := by
-    apply family_hom_ext D g
-    · simp only [Category.assoc, family_map_toBase, haoₖ, reassoc_of% haoₛ]
-    · simp only [Category.assoc, family_map_toFixed, hafₛ]
-  have hᵦ : bₛ ≫ (family D f).map m = (family D g).map m ≫ bₖ := by
-    apply family_hom_ext D f
-    · simp only [Category.assoc, family_map_toBase, hboₖ, reassoc_of% hboₛ]
-    · simp only [Category.assoc, family_map_toFixed, hbfₛ]
+    rw [← q8 D f, ← Category.assoc bₖ, hboₖ, ← Category.assoc,
+      q9, Category.assoc, Over.w, q8 D g])
+  have haoₛ : aₛ ≫ q4 D g s = q4 D f s := qi ..
+  have hboₛ : bₛ ≫ q4 D f s = q4 D g s := qi ..
+  have hafₛ : aₛ ≫ q3 D g s = (q1 D f).map m ≫ aₖ ≫ q3 D g k :=
+    qg ..
+  have hbfₛ : bₛ ≫ q3 D f s = (q1 D g).map m ≫ bₖ ≫ q3 D f k :=
+    qg ..
+  have hₐ : aₛ ≫ (q1 D g).map m = (q1 D f).map m ≫ aₖ := by
+    apply qf D g
+    · simp only [Category.assoc, q9, haoₖ, reassoc_of% haoₛ]
+    · simp only [Category.assoc, q5, hafₛ]
+  have hᵦ : bₛ ≫ (q1 D f).map m = (q1 D g).map m ≫ bₖ := by
+    apply qf D f
+    · simp only [Category.assoc, q9, hboₖ, reassoc_of% hboₛ]
+    · simp only [Category.assoc, q5, hbfₛ]
   refine ⟨s, ⟨aₛ, bₛ, ?_, ?_⟩, haoₛ⟩
-  · apply (family_map_isPullback D f m).hom_ext
+  · apply (qc D f m).hom_ext
     · rw [Category.assoc, hᵦ, ← Category.assoc, hₐ, Category.assoc, hlf, Category.id_comp]
     · simp only [Category.assoc, hboₛ, haoₛ, Category.id_comp]
-  · apply (family_map_isPullback D g m).hom_ext
+  · apply (qc D g m).hom_ext
     · rw [Category.assoc, hₐ, ← Category.assoc, hᵦ, Category.assoc, hrg, Category.id_comp]
     · simp only [Category.assoc, haoₛ, hboₛ, Category.id_comp]
 
 end Descent
-
 
 section Geometry
 
@@ -316,24 +308,22 @@ variable {I : Type} [SmallCategory I] {S X : Scheme.{0}} (D : I ⥤ Over S)
 variable (f : X ⟶ S) (c : Cone D)
 
 private lemma family_π_isPullback (i : I) :
-    IsPullback ((familyCone D f c).π.app i) (limitToBase D f c)
-      (toBase D f i) (c.π.app i).left := by
+    IsPullback ((q0 D f c).π.app i) (q2 D f c)
+      (q4 D f i) (c.π.app i).left := by
   refine (IsPullback.paste_horiz_iff (IsPullback.of_hasPullback (D.obj i).hom f).flip
     (family_π_toBase D f c i)).mp ?_
-  change IsPullback ((familyCone D f c).π.app i ≫ toFixed D f i) (limitToBase D f c)
+  change IsPullback ((q0 D f c).π.app i ≫ q3 D f i) (q2 D f c)
     f ((c.π.app i).left ≫ (D.obj i).hom)
   rw [family_π_toFixed D f c i, Over.w]
   exact (IsPullback.of_hasPullback c.pt.hom f).flip
 
--- A stage open pulled back to the limit is itself a base change over the stage.
-private lemma openAtLimit_isPullback (i : I) (U : ((family D f).obj i).Opens) :
-    IsPullback ((familyCone D f c).π.app i ∣_ U)
-      (((familyCone D f c).π.app i ⁻¹ᵁ U).ι ≫ limitToBase D f c)
-      (U.ι ≫ toBase D f i) (c.π.app i).left :=
+private lemma q7 (i : I) (U : ((q1 D f).obj i).Opens) :
+    IsPullback ((q0 D f c).π.app i ∣_ U)
+      (((q0 D f c).π.app i ⁻¹ᵁ U).ι ≫ q2 D f c)
+      (U.ι ≫ q4 D f i) (c.π.app i).left :=
   (isPullback_morphismRestrict _ U).paste_vert (family_π_isPullback D f c i)
 
--- A nonempty affine scheme of finite type over an algebraically closed field has a rational point.
-private lemma existsRationalPoint {k : Type} [Field k] [IsAlgClosed k]
+private lemma qs {k : Type} [Field k] [IsAlgClosed k]
     {X : Scheme.{0}} (f : X ⟶ Spec (.of k))
     [IsAffine X] [Nonempty X] [LocallyOfFiniteType f] :
     ∃ x : Spec (.of k) ⟶ X, x ≫ f = 𝟙 _ := by
@@ -358,8 +348,7 @@ private lemma existsRationalPoint {k : Type} [Field k] [IsAlgClosed k]
   congr 1
   exact CommRingCat.hom_ext (RingHom.ext q.commutes)
 
--- Pull back an open in a family along a section of its base.
-private lemma specializeOpen {B W : Scheme.{0}} (p : B ⟶ S)
+private lemma qp {B W : Scheme.{0}} (p : B ⟶ S)
     (U : (pullback p f).Opens) (t : S ⟶ B) (ht : t ≫ p = 𝟙 S)
     (u : W ⟶ U.toScheme) (w : W ⟶ S)
     (h : IsPullback u w (U.ι ≫ pullback.fst p f) t) :
@@ -385,7 +374,7 @@ private lemma specializeOpen {B W : Scheme.{0}} (p : B ⟶ S)
   have h' := (IsPullback.paste_vert_iff hl he).mp (by simpa only [ha] using h)
   exact ⟨MorphismProperty.IsStableUnderBaseChange.of_isPullback h' inferInstance, ha⟩
 
-private lemma birational_of_common_open {S X Y W : Scheme.{0}}
+private lemma qm {S X Y W : Scheme.{0}}
     [IsIntegral X] [IsIntegral Y] [Nonempty W]
     (f : X ⟶ S) (g : Y ⟶ S) (a : W ⟶ X) (b : W ⟶ Y)
     [IsOpenImmersion a] [IsOpenImmersion b] (h : a ≫ f = b ≫ g) :
@@ -401,8 +390,7 @@ private lemma birational_of_common_open {S X Y W : Scheme.{0}}
 
 end Geometry
 
-
-private lemma affineCommonOpen {B X Y : Scheme.{0}} [Nonempty Y]
+private lemma qw {B X Y : Scheme.{0}} [Nonempty Y]
     (f : X ⟶ B) (g : Y ⟶ B) (h : Scheme.BirationalOver f g) :
     ∃ (U : X.Opens) (V : Y.Opens) (e : U.toScheme ≅ V.toScheme),
       IsAffineOpen U ∧ IsAffineOpen V ∧ Nonempty U ∧
@@ -423,124 +411,123 @@ private lemma affineCommonOpen {B X Y : Scheme.{0}} [Nonempty Y]
   simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc, Scheme.Hom.isoImage_hom_ι_assoc]
   rw [hq, Scheme.Hom.isoImage_inv_ι_assoc]
 
-private lemma baseFiniteType (k L : Type) [Field k] [Field L] [Algebra k L]
+private lemma qq (k L : Type) [Field k] [Field L] [Algebra k L]
     (i : (Finset L)ᵒᵖ) : LocallyOfFiniteType ((bases k L).obj i).hom :=
   HasRingHomProperty.Spec_iff.mpr
     (RingHom.finiteType_algebraMap.mpr (Algebra.FiniteType.adjoin_of_finite i.unop.finite_toSet))
 
--- Descend the open correspondence to a finite coefficient ring, then take a rational fiber.
 set_option maxHeartbeats 1600000 in
-private lemma descendBirational {k L : Type} [Field k] [IsAlgClosed k] [Field L] [Algebra k L]
+private lemma qv {k L : Type} [Field k] [IsAlgClosed k] [Field L] [Algebra k L]
     {X Y : Scheme.{0}} [IsIntegral X] [IsIntegral Y]
     (f : X ⟶ Spec (.of k)) (g : Y ⟶ Spec (.of k))
     [LocallyOfFiniteType f] [LocallyOfFiniteType g]
-    [Nonempty (familyCone (bases k L) g (baseCone k L)).pt]
-    (h : Scheme.BirationalOver (limitToBase (bases k L) f (baseCone k L))
-      (limitToBase (bases k L) g (baseCone k L))) :
+    [Nonempty (q0 (bases k L) g (ql k L)).pt]
+    (h : Scheme.BirationalOver (q2 (bases k L) f (ql k L))
+      (q2 (bases k L) g (ql k L))) :
     Scheme.BirationalOver f g := by
   classical
   let S := Spec (.of k)
   let D := bases k L
-  let c := baseCone k L
-  let hc := baseLimit k L
+  let c := ql k L
+  let hc := qz k L
   have (i : _) : IsAffine (D.obj i).left := inferInstanceAs (IsAffine (Spec _))
   have {i j : _} (m : i ⟶ j) : IsAffineHom (D.map m).left := isAffineHom_of_isAffine _
-  have (i : _) : LocallyOfFiniteType (D.obj i).hom := baseFiniteType k L i
+  have (i : _) : LocallyOfFiniteType (D.obj i).hom := qq k L i
   have (i : _) : IsLocallyNoetherian (D.obj i).left :=
     LocallyOfFiniteType.isLocallyNoetherian (D.obj i).hom
-  have (i : _) : LocallyOfFiniteType (toBase D f i) :=
+  have (i : _) : LocallyOfFiniteType (q4 D f i) :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback
       (IsPullback.of_hasPullback (D.obj i).hom f).flip ‹LocallyOfFiniteType f›
-  have (i : _) : LocallyOfFiniteType (toBase D g i) :=
+  have (i : _) : LocallyOfFiniteType (q4 D g i) :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback
       (IsPullback.of_hasPullback (D.obj i).hom g).flip ‹LocallyOfFiniteType g›
-  have (i : _) : IsLocallyNoetherian ((family D f).obj i) :=
-    LocallyOfFiniteType.isLocallyNoetherian (toBase D f i)
-  have (i : _) : IsLocallyNoetherian ((family D g).obj i) :=
-    LocallyOfFiniteType.isLocallyNoetherian (toBase D g i)
-  have {i j : _} (m : i ⟶ j) : IsAffineHom ((family D f).map m) := family_map_affine D f m
-  have {i j : _} (m : i ⟶ j) : IsAffineHom ((family D g).map m) := family_map_affine D g m
-  obtain ⟨Uₗ, Vₗ, e, hUₗ, hVₗ, hn, he⟩ := affineCommonOpen
-    (limitToBase D f c) (limitToBase D g c) h
+  have (i : _) : IsLocallyNoetherian ((q1 D f).obj i) :=
+    LocallyOfFiniteType.isLocallyNoetherian (q4 D f i)
+  have (i : _) : IsLocallyNoetherian ((q1 D g).obj i) :=
+    LocallyOfFiniteType.isLocallyNoetherian (q4 D g i)
+  have {i j : _} (m : i ⟶ j) : IsAffineHom ((q1 D f).map m) := qd D f m
+  have {i j : _} (m : i ⟶ j) : IsAffineHom ((q1 D g).map m) := qd D g m
+  obtain ⟨Uₗ, Vₗ, e, hUₗ, hVₗ, hn, he⟩ := qw
+    (q2 D f c) (q2 D g c) h
   obtain ⟨ix, U₀, hU₀, hx⟩ := exists_isAffineOpen_preimage_eq
-    (family D f) _ (familyLimit D f c hc) Uₗ hUₗ
+    (q1 D f) _ (qn D f c hc) Uₗ hUₗ
   obtain ⟨iy, V₀, hV₀, hy⟩ := exists_isAffineOpen_preimage_eq
-    (family D g) _ (familyLimit D g c hc) Vₗ hVₗ
+    (q1 D g) _ (qn D g c hc) Vₗ hVₗ
   let i := IsCofiltered.min ix iy
   let mx : i ⟶ ix := IsCofiltered.minToLeft ix iy
   let my : i ⟶ iy := IsCofiltered.minToRight ix iy
-  let U := (family D f).map mx ⁻¹ᵁ U₀
-  let V := (family D g).map my ⁻¹ᵁ V₀
+  let U := (q1 D f).map mx ⁻¹ᵁ U₀
+  let V := (q1 D g).map my ⁻¹ᵁ V₀
   have hU : IsAffineOpen U := hU₀.preimage _
   have hV : IsAffineOpen V := hV₀.preimage _
-  have eqU : (familyCone D f c).π.app i ⁻¹ᵁ U = Uₗ := by
-    rw [show U = (family D f).map mx ⁻¹ᵁ U₀ from rfl, ← Scheme.Hom.comp_preimage, Cone.w, hx]
-  have eqV : (familyCone D g c).π.app i ⁻¹ᵁ V = Vₗ := by
-    rw [show V = (family D g).map my ⁻¹ᵁ V₀ from rfl, ← Scheme.Hom.comp_preimage, Cone.w, hy]
+  have eqU : (q0 D f c).π.app i ⁻¹ᵁ U = Uₗ := by
+    rw [show U = (q1 D f).map mx ⁻¹ᵁ U₀ from rfl, ← Scheme.Hom.comp_preimage, Cone.w, hx]
+  have eqV : (q0 D g c).π.app i ⁻¹ᵁ V = Vₗ := by
+    rw [show V = (q1 D g).map my ⁻¹ᵁ V₀ from rfl, ← Scheme.Hom.comp_preimage, Cone.w, hy]
   let D' : Over i ⥤ Over (D.obj i).left := Over.post (X := i) (D ⋙ Over.forget S)
   let c' : Cone D' := (Over.conePost (D ⋙ Over.forget S) i).obj ((Over.forget S).mapCone c)
   have hc' : IsLimit c' := Over.isLimitConePost i (isLimitOfPreserves (Over.forget S) hc)
-  let u := U.ι ≫ toBase D f i
-  let v := V.ι ≫ toBase D g i
+  let u := U.ι ≫ q4 D f i
+  let v := V.ι ≫ q4 D g i
   have : IsAffine U.toScheme := hU
   have : IsAffine V.toScheme := hV
-  have : LocallyOfFinitePresentation (toBase D f i) :=
+  have : LocallyOfFinitePresentation (q4 D f i) :=
     LocallyOfFinitePresentation.iff_locallyOfFiniteType.mpr inferInstance
-  have : LocallyOfFinitePresentation (toBase D g i) :=
+  have : LocallyOfFinitePresentation (q4 D g i) :=
     LocallyOfFinitePresentation.iff_locallyOfFiniteType.mpr inferInstance
   have : LocallyOfFinitePresentation u := locallyOfFinitePresentation_comp _ _
   have : LocallyOfFinitePresentation v := locallyOfFinitePresentation_comp _ _
   have affineStage (j : Over i) : IsAffine (D'.obj j).left := ‹∀ i, IsAffine (D.obj i).left› j.left
   have {j j' : Over i} (m : j ⟶ j') : IsAffineHom (D'.map m).left := isAffineHom_of_isAffine _
-  have (j : Over i) : IsAffine ((family D' u).obj j) := by
+  have (j : Over i) : IsAffine ((q1 D' u).obj j) := by
     have hproj : IsAffineHom (pullback.fst (D'.obj j).hom u) :=
       MorphismProperty.IsStableUnderBaseChange.of_isPullback
         (IsPullback.of_hasPullback (D'.obj j).hom u).flip (isAffineHom_of_isAffine u)
     exact @isAffine_of_isAffineHom _ _ (pullback.fst (D'.obj j).hom u) hproj (affineStage j)
-  have (j : Over i) : IsAffine ((family D' v).obj j) := by
+  have (j : Over i) : IsAffine ((q1 D' v).obj j) := by
     have hproj : IsAffineHom (pullback.fst (D'.obj j).hom v) :=
       MorphismProperty.IsStableUnderBaseChange.of_isPullback
         (IsPullback.of_hasPullback (D'.obj j).hom v).flip (isAffineHom_of_isAffine v)
     exact @isAffine_of_isAffineHom _ _ (pullback.fst (D'.obj j).hom v) hproj (affineStage j)
-  let eu : _ ≅ (familyCone D' u c').pt := (openAtLimit_isPullback D f c i U).flip.isoPullback
-  let ev : _ ≅ (familyCone D' v c').pt := (openAtLimit_isPullback D g c i V).flip.isoPullback
-  let alpha := (familyCone D f c).pt.isoOfEq eqU
-  let beta := (familyCone D g c).pt.isoOfEq eqV
-  let E : (familyCone D' u c').pt ≅ (familyCone D' v c').pt :=
+  let eu : _ ≅ (q0 D' u c').pt := (q7 D f c i U).flip.isoPullback
+  let ev : _ ≅ (q0 D' v c').pt := (q7 D g c i V).flip.isoPullback
+  let alpha := (q0 D f c).pt.isoOfEq eqU
+  let beta := (q0 D g c).pt.isoOfEq eqV
+  let E : (q0 D' u c').pt ≅ (q0 D' v c').pt :=
     eu.symm ≪≫ alpha ≪≫ e ≪≫ beta.symm ≪≫ ev
-  have euf : eu.hom ≫ limitToBase D' u c' =
-      ((familyCone D f c).π.app i ⁻¹ᵁ U).ι ≫ limitToBase D f c :=
-    (openAtLimit_isPullback D f c i U).flip.isoPullback_hom_fst
-  have evf : ev.hom ≫ limitToBase D' v c' =
-      ((familyCone D g c).π.app i ⁻¹ᵁ V).ι ≫ limitToBase D g c :=
-    (openAtLimit_isPullback D g c i V).flip.isoPullback_hom_fst
-  have alphai : alpha.hom ≫ Uₗ.ι = ((familyCone D f c).π.app i ⁻¹ᵁ U).ι :=
+  have euf : eu.hom ≫ q2 D' u c' =
+      ((q0 D f c).π.app i ⁻¹ᵁ U).ι ≫ q2 D f c :=
+    (q7 D f c i U).flip.isoPullback_hom_fst
+  have evf : ev.hom ≫ q2 D' v c' =
+      ((q0 D g c).π.app i ⁻¹ᵁ V).ι ≫ q2 D g c :=
+    (q7 D g c i V).flip.isoPullback_hom_fst
+  have alphai : alpha.hom ≫ Uₗ.ι = ((q0 D f c).π.app i ⁻¹ᵁ U).ι :=
     Scheme.isoOfEq_hom_ι _ eqU
-  have betai : beta.inv ≫ ((familyCone D g c).π.app i ⁻¹ᵁ V).ι = Vₗ.ι :=
+  have betai : beta.inv ≫ ((q0 D g c).π.app i ⁻¹ᵁ V).ι = Vₗ.ι :=
     Scheme.isoOfEq_inv_ι _ eqV
-  have Eover : E.hom ≫ limitToBase D' v c' = limitToBase D' u c' := by
+  have Eover : E.hom ≫ q2 D' v c' = q2 D' u c' := by
     rw [← cancel_epi eu.hom]
     simp only [E, Iso.trans_hom, Iso.symm_hom, Category.assoc, evf, euf, Iso.hom_inv_id_assoc]
-    have hleft := (Category.assoc beta.inv _ (limitToBase D g c)).symm.trans
-      (congrArg (· ≫ limitToBase D g c) betai)
-    have hright := (Category.assoc alpha.hom _ (limitToBase D f c)).symm.trans
-      (congrArg (· ≫ limitToBase D f c) alphai)
+    have hleft := (Category.assoc beta.inv _ (q2 D g c)).symm.trans
+      (congrArg (· ≫ q2 D g c) betai)
+    have hright := (Category.assoc alpha.hom _ (q2 D f c)).symm.trans
+      (congrArg (· ≫ q2 D f c) alphai)
     exact (congrArg (alpha.hom ≫ e.hom ≫ ·) hleft).trans
       ((congrArg (alpha.hom ≫ ·) he).trans hright)
-  obtain ⟨j, ej, hej⟩ := descendIso D' u v c' hc' E Eover
-  have hn' : Nonempty ((family D' u).obj j) :=
-    ⟨(familyCone D' u c').π.app j (eu.hom (alpha.inv (Classical.arbitrary Uₗ)))⟩
+  obtain ⟨j, ej, hej⟩ := qx D' u v c' hc' E Eover
+  have hn' : Nonempty ((q1 D' u).obj j) :=
+    ⟨(q0 D' u c').π.app j (eu.hom (alpha.inv (Classical.arbitrary Uₗ)))⟩
   let p : (D'.obj j).left ⟶ S := (D.obj j.left).hom
   let d := (D'.obj j).hom
-  let uj := toBase D' u j
-  let vj := toBase D' v j
+  let uj := q4 D' u j
+  let vj := q4 D' v j
   have hTypeOpen : LocallyOfFiniteType uj :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback
       (IsPullback.of_hasPullback d u).flip (show LocallyOfFiniteType u from inferInstance)
-  have hTypeBase : LocallyOfFiniteType p := baseFiniteType k L j.left
+  have hTypeBase : LocallyOfFiniteType p := qq k L j.left
   have : LocallyOfFiniteType (uj ≫ p) :=
     @locallyOfFiniteType_comp _ _ _ uj p hTypeOpen hTypeBase
-  obtain ⟨z, hz⟩ := existsRationalPoint (uj ≫ p)
+  obtain ⟨z, hz⟩ := qs (uj ≫ p)
   let t := z ≫ uj
   have hd : d ≫ (D.obj i).hom = p := Over.w (D.map j.hom)
   have ht : (t ≫ d) ≫ (D.obj i).hom = 𝟙 S := by
@@ -548,22 +535,22 @@ private lemma descendBirational {k L : Type} [Field k] [IsAlgClosed k] [Field L]
     exact hz
   let W := pullback t uj
   let w : W ⟶ S := pullback.fst t uj
-  let a : W ⟶ (family D' u).obj j := pullback.snd t uj
+  let a : W ⟶ (q1 D' u).obj j := pullback.snd t uj
   have hW : Nonempty W :=
     ⟨pullback.lift (𝟙 S) z (Category.id_comp t) (Classical.arbitrary S)⟩
   have pa : IsPullback a w uj t := (IsPullback.of_hasPullback t uj).flip
   have pab : IsPullback ej.hom uj vj (𝟙 _) :=
     IsPullback.of_horiz_isIso ⟨by simpa only [Category.comp_id] using hej⟩
-  have qa : IsPullback (a ≫ toFixed D' u j) w u (t ≫ d) :=
+  have qa : IsPullback (a ≫ q3 D' u j) w u (t ≫ d) :=
     pa.paste_horiz (IsPullback.of_hasPullback d u).flip
-  have qb : IsPullback ((a ≫ ej.hom) ≫ toFixed D' v j) w v (t ≫ d) := by
+  have qb : IsPullback ((a ≫ ej.hom) ≫ q3 D' v j) w v (t ≫ d) := by
     simpa only [Category.comp_id] using
       (pa.paste_horiz pab).paste_horiz (IsPullback.of_hasPullback d v).flip
-  obtain ⟨ha, haover⟩ := specializeOpen f (D.obj i).hom U (t ≫ d) ht _ w qa
-  obtain ⟨hb, hbover⟩ := specializeOpen g (D.obj i).hom V (t ≫ d) ht _ w qb
-  exact birational_of_common_open f g _ _ (haover.trans hbover.symm)
+  obtain ⟨ha, haover⟩ := qp f (D.obj i).hom U (t ≫ d) ht _ w qa
+  obtain ⟨hb, hbover⟩ := qp g (D.obj i).hom V (t ≫ d) ht _ w qb
+  exact qm f g _ _ (haover.trans hbover.symm)
 
-private lemma birational_of_iso {S X Y : Scheme.{0}}
+private lemma qo {S X Y : Scheme.{0}}
     (f : X ⟶ S) (g : Y ⟶ S) (e : X ≅ Y) (he : e.hom ≫ g = f) :
     Scheme.BirationalOver f g := by
   refine ⟨.ofIso e, ?_⟩
@@ -573,7 +560,6 @@ private lemma birational_of_iso {S X Y : Scheme.{0}}
   simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc, reassoc_of% htop,
     he, Scheme.topIso_hom]
 
--- Reordering the pullback factors and identifying complex affine space use canonical isomorphisms.
 set_option maxHeartbeats 800000 in
 private lemma question {X : Scheme.{0}}
     (f : X ⟶ Spec (.of (AlgebraicClosure ℚ))) [IsIntegral X] [LocallyOfFiniteType f]
@@ -591,12 +577,12 @@ private lemma question {X : Scheme.{0}}
   let ey := (AffineSpace.isPullback_map (n := Fin n) p).flip.isoPullback
   let ex := pullbackSymmetry p f
   have hX : Scheme.BirationalOver (pullback.fst p f) (pullback.snd f p) :=
-    birational_of_iso _ _ ex (pullbackSymmetry_hom_comp_snd p f)
+    qo _ _ ex (pullbackSymmetry_hom_comp_snd p f)
   have hY : Scheme.BirationalOver gC (pullback.fst p g) :=
-    birational_of_iso _ _ ey ((AffineSpace.isPullback_map (n := Fin n) p).flip.isoPullback_hom_fst)
-  have : Nonempty (familyCone (bases k ℂ) g (baseCone k ℂ)).pt :=
+    qo _ _ ey ((AffineSpace.isPullback_map (n := Fin n) p).flip.isoPullback_hom_fst)
+  have : Nonempty (q0 (bases k ℂ) g (ql k ℂ)).pt :=
     ⟨ey.hom (Classical.arbitrary 𝔸(Fin n; Spec (.of ℂ)))⟩
-  exact descendBirational (k := k) (L := ℂ) f g (hX.trans h |>.trans hY)
+  exact qv (k := k) (L := ℂ) f g (hX.trans h |>.trans hY)
 
 end
 
