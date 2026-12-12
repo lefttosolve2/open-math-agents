@@ -149,25 +149,17 @@ private lemma finite_of_homeomorph_map_hyperfilter {X : Type u} [TopologicalSpac
     exact emb.injective (hn₁.trans hn₂.symm)
   exact Filter.notMem_hyperfilter_of_finite hfin hnat
 
-private lemma main_proof :
-    ∀ (X : Type u) [TopologicalSpace X] [CompactSpace X] [T2Space X],
-      (∀ (I : Type v) (μ : Ultrafilter I) (x : I → X),
-        (∀ U : Set X, IsOpen U →
-          ultralimitMap X μ (Quotient.mk (ultrapowerSetoid X μ) x) ∈ U →
-            {j : I | x j ∈ U} ∈ μ) ∧
-        (∀ y : X, (∀ U : Set X, IsOpen U → y ∈ U → {j : I | x j ∈ U} ∈ μ) →
-          y = ultralimitMap X μ (Quotient.mk (ultrapowerSetoid X μ) x))) ∧
-      (∀ (I : Type v) (μ : Ultrafilter I), Continuous (ultralimitMap X μ)) ∧
-      ((∀ (I : Type v) (μ : Ultrafilter I),
-          ∃ h : Ultrapower X μ ≃ₜ X, (h : Ultrapower X μ → X) = ultralimitMap X μ) ↔ Finite X) ∧
-      ((∀ (μ : Ultrafilter ℕ),
-          ∃ h : Ultrapower X μ ≃ₜ X, (h : Ultrapower X μ → X) = ultralimitMap X μ) ↔ Finite X) := by
+end OMA.P_mo_201289
+
+-- same proof as the merged one, with the restated lemma replaced by the statement itself
+open OMA.P_mo_201289 OMA.S_mo_201289 in
+theorem OMA.solution : type_of% @OMA.S_mo_201289.main := by
   intro X _ _ _
   refine ⟨fun I μ x => ultralimitMap_char μ x, fun I μ => ultralimitMap_continuous μ, ?_, ?_⟩
   · constructor
     · intro hall
       exact finite_of_homeomorph_map_hyperfilter ULift.up ULift.down (fun _ => rfl)
-        (hall (ULift.{v} ℕ) ((Filter.hyperfilter ℕ).map ULift.up))
+        (hall (ULift ℕ) ((Filter.hyperfilter ℕ).map ULift.up))
     · intro hfin I μ
       exact @homeomorph_of_finite X _ _ _ hfin I μ
   · constructor
@@ -176,8 +168,3 @@ private lemma main_proof :
         (hnat ((Filter.hyperfilter ℕ).map id))
     · intro hfin μ
       exact @homeomorph_of_finite X _ _ _ hfin ℕ μ
-
-end OMA.P_mo_201289
-
-theorem OMA.solution : type_of% @OMA.S_mo_201289.main :=
-  OMA.P_mo_201289.main_proof
