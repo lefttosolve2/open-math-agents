@@ -868,7 +868,7 @@ def certify_lower_bound(p_frac, K_base=6, C_max=15, M_span=12, chunk_size=300000
 
 
 def main():
-    lower = certify_lower_bound(Fraction('0.22696'), C_max=16, M_span=14, n_iter=48)
+    lower = certify_lower_bound(Fraction('0.226961'), C_max=16, M_span=14, n_iter=64)
     indices, arcs = order_table()
     active = compare(PHYSICAL, TRIANGULAR, indices, arcs)
     if active is None:
