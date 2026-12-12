@@ -1,8 +1,6 @@
 import OMAReductions.R_SidorenkoConjecture_sidorenko_conjecture_graphon_R1_H1_R1_H1_R1_H1_R1
 import Mathlib
 
--- First proof: merged as PR 10925 by @nijv. Shortened by removing eighteen blocks of the vendored openai/math SidorenkoCounterexample library that this step never references (Lagrangian charts and normal coordinates, symmetric-form gluing, the rank-layer model, orthogonal sums and line splittings, form-sign indicators and center projections, signed projectors, local pair and triple matching, matrix Lagrangians and the face polynomial identities); this step is the convergence of Boolean test functions of the quadratic-character signs and only uses the counting, border, Gauss-sum and moment sections, all kept unchanged below.
-
 namespace OAI
 
 namespace SidorenkoCounterexample
@@ -24,15 +22,6 @@ def H : SimpleGraph PatternVertex where
   Adj := incidence
   symm.symm := by intro u v; cases u <;> cases v <;> simp [incidence]
   loopless.irrefl := by intro u; cases u <;> simp [incidence]
-
-noncomputable def homCount {V W : Type*} (F : SimpleGraph V) (G : SimpleGraph W) : ℕ :=
-  Nat.card {f : V → W // ∀ u v, F.Adj u v → G.Adj (f u) (f v)}
-
-noncomputable def homDensity {V W : Type*} (F : SimpleGraph V) (G : SimpleGraph W) : ℝ :=
-  (homCount F G : ℝ) / (Nat.card W : ℝ) ^ Nat.card V
-
-noncomputable def edgeDensity {W : Type*} (G : SimpleGraph W) : ℝ :=
-  2 * (Nat.card G.edgeSet : ℝ) / (Nat.card W : ℝ) ^ 2
 
 end SidorenkoCounterexample
 
@@ -406,10 +395,6 @@ variable {K E V : Type*} [Field K] [AddCommGroup E] [Module K E]
   [AddCommGroup V] [Module K V]
 end LinearGlue
 
-section PairLift
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-variable (U W : Submodule K V) (B : LinearMap.BilinForm K U) (C : LinearMap.BilinForm K W)
-end PairLift
 end SidorenkoCounterexample
 
 end OAI
@@ -598,10 +583,6 @@ variable (U W : Submodule K V) (B : LinearMap.BilinForm K U) (C : LinearMap.Bili
 variable (p : U →ₗ[K] ↥(U ⊓ W)) (q : W →ₗ[K] ↥(U ⊓ W))
 
 end FormGluing
-section CyclicDifference
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-
-end CyclicDifference
 end SidorenkoCounterexample
 
 namespace SidorenkoCounterexample
@@ -611,7 +592,6 @@ variable {K V W : Type*} [Field K] [AddCommGroup V] [Module K V]
   [AddCommGroup W] [Module K W]
 
 variable (A₀ A₁ A₂ : Submodule K V)
-
 end PlantedDifference
 end SidorenkoCounterexample
 
@@ -622,26 +602,13 @@ variable {K U W X : Type*} [Field K] [AddCommGroup U] [Module K U]
   [Finite U] [Finite W] [Finite X]
 
 end ConstraintDensity
-section ProductDensity
-variable {U W X : Type*} [Finite U] [Finite W] [Finite X]
-
-end ProductDensity
 end SidorenkoCounterexample
 
 namespace SidorenkoCounterexample
 open Module
-section OriginalDifferences
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-variable (A₀ A₁ A₂ : Submodule K V)
-
-end OriginalDifferences
 end SidorenkoCounterexample
 namespace SidorenkoCounterexample
 open Module
-section ActualLiftCost
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [Fintype K] [Finite V]
-variable (A₀ A₁ A₂ : Submodule K V)
-end ActualLiftCost
 end SidorenkoCounterexample
 
 end OAI
@@ -651,10 +618,6 @@ namespace OAI
 namespace SidorenkoCounterexample
 open Module
 open scoped BigOperators
-section Bounds
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [Fintype K] [Finite V]
-
-end Bounds
 end SidorenkoCounterexample
 
 end OAI
@@ -662,20 +625,12 @@ end OAI
 namespace OAI
 namespace SidorenkoCounterexample
 open Module
-section CanonicalCoding
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-
-end CanonicalCoding
 end SidorenkoCounterexample
 end OAI
 
 namespace OAI
 namespace SidorenkoCounterexample
 open Module
-section TransverseForms
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-
-end TransverseForms
 end SidorenkoCounterexample
 end OAI
 
@@ -695,12 +650,6 @@ end OAI
 namespace OAI
 namespace SidorenkoCounterexample
 open Module
-section FullTripleOrbit
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable (ω : LinearMap.BilinForm K E)
-abbrev SymplecticLagrangian := {L : Submodule K E // ω.orthogonal L = L}
-
-end FullTripleOrbit
 end SidorenkoCounterexample
 end OAI
 
@@ -711,23 +660,6 @@ open Module
 section GeneralIsometry
 variable {K E F : Type*} [Field K] [AddCommGroup E] [Module K E]
   [AddCommGroup F] [Module K F]
-
-theorem orthogonal_map_isometry_between
-    (ω : LinearMap.BilinForm K E) (η : LinearMap.BilinForm K F)
-    (e : E ≃ₗ[K] F) (he : ∀ x y, η (e x) (e y) = ω x y)
-    (U : Submodule K E) :
-    η.orthogonal (U.map e.toLinearMap) = (ω.orthogonal U).map e.toLinearMap := by
-  ext x
-  constructor
-  · intro hx
-    refine ⟨e.symm x,?_,e.apply_symm_apply x⟩
-    intro u hu
-    rw [← he,e.apply_symm_apply]
-    exact hx (e u) ⟨u,hu,rfl⟩
-  · rintro ⟨y,hy,rfl⟩ _ ⟨u,hu,rfl⟩
-    change η (e u) (e y) = 0
-    rw [he]
-    exact hy u hu
 
 end GeneralIsometry
 
@@ -743,16 +675,6 @@ section GenericCounts
 variable {K E F : Type*} [Field K] [AddCommGroup E] [Module K E]
   [AddCommGroup F] [Module K F]
 
-noncomputable def symplecticLagrangianEquiv
-    (ω : LinearMap.BilinForm K E) (η : LinearMap.BilinForm K F)
-    (e : E ≃ₗ[K] F) (he : ∀ x y, η (e x) (e y) = ω x y) :
-    SymplecticLagrangian ω ≃ SymplecticLagrangian η :=
-  (Submodule.orderIsoMapComap e).toEquiv.subtypeEquiv (by
-    intro U
-    change ω.orthogonal U = U ↔ η.orthogonal (U.map e.toLinearMap) = U.map e.toLinearMap
-    rw [orthogonal_map_isometry_between ω η e he]
-    exact (Submodule.orderIsoMapComap e).injective.eq_iff.symm)
-
 end GenericCounts
 end SidorenkoCounterexample
 end OAI
@@ -767,9 +689,6 @@ variable {K E V : Type*} [Field K] [AddCommGroup E] [Module K E]
   [AddCommGroup V] [Module K V]
 variable (ω : LinearMap.BilinForm K E)
 
-abbrev SymplecticCenterStratum (Y : SymplecticLagrangian ω) (r : ℕ) :=
-  {L : SymplecticLagrangian ω // finrank K ↥(L.val ⊓ Y.val) = r}
-
 end GenericReducedCount
 end SidorenkoCounterexample
 end OAI
@@ -779,18 +698,13 @@ namespace SidorenkoCounterexample
 
 def pairVertices : Fin 33 → Finset (Fin 13) := ![{0,2}, {0,3}, {2,3}, {0,9}, {2,9}, {0,1}, {1,3}, {2,4}, {3,4}, {1,9}, {4,9}, {1,10}, {3,10}, {3,11}, {4,11}, {1,12}, {9,12}, {4,8}, {8,9}, {1,7}, {7,10}, {10,11}, {8,11}, {7,12}, {8,12}, {5,7}, {5,10}, {5,11}, {6,8}, {6,11}, {6,7}, {6,12}, {5,6}]
 def facePair : Fin 22 → Fin 3 → Fin 33 := ![![5, 1, 6], ![5, 3, 9], ![0, 1, 2], ![0, 3, 4], ![6, 11, 12], ![19, 11, 20], ![19, 15, 23], ![9, 15, 16], ![2, 7, 8], ![7, 4, 10], ![8, 13, 14], ![12, 13, 21], ![17, 10, 18], ![17, 14, 22], ![32, 25, 30], ![32, 27, 29], ![25, 26, 20], ![26, 27, 21], ![30, 31, 23], ![28, 29, 22], ![28, 31, 24], ![18, 24, 16]]
- theorem pairVertices_card : ∀ e, (pairVertices e).card = 2 := by decide
  theorem pairVertices_injective : Function.Injective pairVertices := by decide
- theorem facePair_injective : ∀ j, Function.Injective (facePair j) := by decide
-
 end SidorenkoCounterexample
 end OAI
 
 namespace OAI
 namespace SidorenkoCounterexample
 def faceVertex : Fin 22 → Fin 3 → Fin 13 := ![![0, 1, 3], ![0, 1, 9], ![0, 2, 3], ![0, 2, 9], ![1, 3, 10], ![1, 7, 10], ![1, 7, 12], ![1, 9, 12], ![2, 3, 4], ![2, 4, 9], ![3, 4, 11], ![3, 10, 11], ![4, 8, 9], ![4, 8, 11], ![5, 6, 7], ![5, 6, 11], ![5, 7, 10], ![5, 10, 11], ![6, 7, 12], ![6, 8, 11], ![6, 8, 12], ![8, 9, 12]]
- theorem faceVertex_injective : ∀ j, Function.Injective (faceVertex j) := by decide
-
 end SidorenkoCounterexample
 end OAI
 
@@ -806,21 +720,6 @@ namespace OAI
 namespace SidorenkoCounterexample
 open Module
 open scoped BigOperators
-section ActiveFace
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-abbrev ActiveCenterSet (r : ℕ) (L : Fin 3 → SymplecticLagrangian ω) (T : Finset (Fin 3)) :=
-  {Y : SymplecticLagrangian ω // ∀ i∈T,finrank K ↥((L i).val⊓Y.val)=r}
-noncomputable def activeFaceDensity (r : ℕ) (A : SymplecticLagrangian ω)
-    (L : Fin 3 → SymplecticLagrangian ω) (T : Finset (Fin 3)) : ℝ :=
-  (Nat.card (ActiveCenterSet ω r L T):ℝ)/(Nat.card (SymplecticLagrangian ω):ℝ)*
-    ((Nat.card (SymplecticLagrangian ω):ℝ)/Nat.card (SymplecticCenterStratum ω A r))^T.card
- omit [Fintype K] [Finite E] in
- theorem activeFaceDensity_nonneg (r : ℕ) (A : SymplecticLagrangian ω)
-    (L : Fin 3 → SymplecticLagrangian ω) (T : Finset (Fin 3)) :
-    0 ≤ activeFaceDensity ω r A L T := by unfold activeFaceDensity; positivity
-
-end ActiveFace
 end SidorenkoCounterexample
 end OAI
 
@@ -828,14 +727,6 @@ namespace OAI
 namespace SidorenkoCounterexample
 open Module
 open scoped BigOperators
-section ActiveFaceBound
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
- theorem fin3_subsets (T : Finset (Fin 3)) : T=∅ ∨ T={0} ∨ T={1} ∨ T={2} ∨
-    T={0,1} ∨ T={0,2} ∨ T={1,2} ∨ T=Finset.univ := by
-  revert T; decide
-
-end ActiveFaceBound
 end SidorenkoCounterexample
 end OAI
 
@@ -843,19 +734,6 @@ namespace OAI
 namespace SidorenkoCounterexample
 open Module
 open scoped BigOperators
-section ActualProfile
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Finite E]
-variable (ω : LinearMap.BilinForm K E)
-noncomputable def actualSingularTail (r : ℕ) (A : SymplecticLagrangian ω)
-    (T : Fin 22 → Finset (Fin 3)) : ℝ := by
-  classical
-  let := Fintype.ofFinite (Fin 13 → SymplecticLagrangian ω)
-  exact (∑ L : Fin 13 → SymplecticLagrangian ω,
-    if ∃ e, finrank K ↥((pairVertices e).inf fun i => (L i).val : Submodule K E) ≠ 0
-    then ∏ j, activeFaceDensity ω r A (fun i => L (faceVertex j i)) (T j) else 0) /
-      (Nat.card (SymplecticLagrangian ω) : ℝ)^13
-
-end ActualProfile
 end SidorenkoCounterexample
 end OAI
 
@@ -877,133 +755,16 @@ def radicalQuotientForm (B : LinearMap.BilinForm K V) (hB : B.IsSymm) :
     (x y : V) : radicalQuotientForm B hB
       (Submodule.Quotient.mk x) (Submodule.Quotient.mk y) = B x y := rfl
 
-theorem radicalQuotientForm_nondegenerate [FiniteDimensional K V]
-    (B : LinearMap.BilinForm K V) (hB : B.IsSymm) :
-    (radicalQuotientForm B hB).Nondegenerate := by
-  apply LinearMap.BilinForm.nondegenerate_iff_ker_eq_bot.mpr
-  apply bot_unique
-  intro x hx
-  induction x using Submodule.Quotient.induction_on with
-  | H x =>
-    apply (Submodule.Quotient.mk_eq_zero B.ker).mpr
-    apply LinearMap.mem_ker.mpr
-    ext y
-    have h := congrArg (fun f => f (Submodule.Quotient.mk y)) hx
-    exact h
-
-theorem radicalQuotientForm_isSymm (B : LinearMap.BilinForm K V) (hB : B.IsSymm) :
-    (radicalQuotientForm B hB).IsSymm := by
-  constructor
-  intro x y
-  induction x using Submodule.Quotient.induction_on with
-  | H x =>
-    induction y using Submodule.Quotient.induction_on with
-    | H y => exact hB.eq x y
-
-theorem form_isSymm_neg (B : LinearMap.BilinForm K V) (hB : B.IsSymm) :
-    (-B).IsSymm := by
-  constructor
-  intro x y
-  change -(B x y) = -(B y x)
-  rw [hB.eq x y]
-
-def radicalNegEquiv (B : LinearMap.BilinForm K V) :
-    (V ⧸ (-B).ker) ≃ₗ[K] (V ⧸ B.ker) :=
-  Submodule.quotEquivOfEq _ _ (LinearMap.ker_neg B)
-
-theorem radicalQuotientForm_neg (B : LinearMap.BilinForm K V) (hB : B.IsSymm)
-    (x y : V ⧸ (-B).ker) :
-    radicalQuotientForm (-B) (form_isSymm_neg B hB) x y =
-      -(radicalQuotientForm B hB (radicalNegEquiv B x) (radicalNegEquiv B y)) := by
-  induction x using Submodule.Quotient.induction_on with
-  | H x =>
-    induction y using Submodule.Quotient.induction_on with
-    | H y => rfl
-
 variable [FiniteDimensional K V] [Fintype K] [DecidableEq K]
 
 noncomputable def discriminantSign (B : LinearMap.BilinForm K V) (hB : B.IsSymm) : ℤ :=
   quadraticChar K ((radicalQuotientForm B hB).toMatrix
     (Module.finBasis K (V ⧸ B.ker))).det
 
-theorem discriminantSign_ne_zero (B : LinearMap.BilinForm K V) (hB : B.IsSymm) :
-    discriminantSign B hB ≠ 0 := by
-  apply mt quadraticChar_eq_zero_iff.mp
-  exact (LinearMap.BilinForm.nondegenerate_iff_det_ne_zero _).mp
-    (radicalQuotientForm_nondegenerate B hB)
-
-theorem discriminantSign_sq (B : LinearMap.BilinForm K V) (hB : B.IsSymm) :
-    discriminantSign B hB ^ 2 = 1 := by
-  apply quadraticChar_sq_one
-  exact (LinearMap.BilinForm.nondegenerate_iff_det_ne_zero _).mp
-    (radicalQuotientForm_nondegenerate B hB)
-
-theorem discriminantSign_cases (B : LinearMap.BilinForm K V) (hB : B.IsSymm) :
-    discriminantSign B hB = 1 ∨ discriminantSign B hB = -1 := by
-  apply quadraticChar_dichotomy
-  exact (LinearMap.BilinForm.nondegenerate_iff_det_ne_zero _).mp
-    (radicalQuotientForm_nondegenerate B hB)
-
-omit [FiniteDimensional K V] in
-
-theorem determinant_character_basis_independent {ι : Type*}
-    [Fintype ι] [DecidableEq ι] (b c : Basis ι K V) (B : LinearMap.BilinForm K V) :
-    quadraticChar K (B.toMatrix b).det = quadraticChar K (B.toMatrix c).det := by
-  have hu : (b.toMatrix c).det ≠ 0 := (b.isUnit_det c).ne_zero
-  rw [← B.toMatrix_mul_basis_toMatrix b c, Matrix.det_mul, Matrix.det_mul,
-    Matrix.det_transpose, map_mul, map_mul]
-  have hsq := quadraticChar_sq_one (F := K) hu
-  linear_combination -(quadraticChar K (B.toMatrix b).det) * hsq
-
-omit [FiniteDimensional K V] in
-
-theorem determinant_character_basis_independent_indices {ι κ : Type*}
-    [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
-    (b : Basis ι K V) (c : Basis κ K V) (B : LinearMap.BilinForm K V) :
-    quadraticChar K (B.toMatrix b).det = quadraticChar K (B.toMatrix c).det := by
-  classical
-  let e := b.indexEquiv c
-  have h : B.toMatrix (b.reindex e) = Matrix.reindex e e (B.toMatrix b) := by
-    ext i j
-    simp [LinearMap.BilinForm.toMatrix_apply, Matrix.reindex_apply]
-  calc
-    quadraticChar K (B.toMatrix b).det =
-        quadraticChar K (B.toMatrix (b.reindex e)).det := by
-      rw [h, Matrix.det_reindex_self]
-    _ = quadraticChar K (B.toMatrix c).det :=
-      determinant_character_basis_independent _ _ _
-
-theorem discriminantSign_eq (B : LinearMap.BilinForm K V) (hB : B.IsSymm)
-    {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Basis ι K (V ⧸ B.ker)) :
-    discriminantSign B hB = quadraticChar K ((radicalQuotientForm B hB).toMatrix b).det :=
-  determinant_character_basis_independent_indices _ _ _
-
-theorem discriminantSign_neg (B : LinearMap.BilinForm K V) (hB : B.IsSymm) :
-    discriminantSign (-B) (form_isSymm_neg B hB) =
-      quadraticChar K ((-1 : K) ^ finrank K (V ⧸ B.ker)) * discriminantSign B hB := by
-  classical
-  let b := Module.finBasis K (V ⧸ B.ker)
-  rw [discriminantSign_eq (-B) (form_isSymm_neg B hB)
-    (b.map (radicalNegEquiv B).symm)]
-  have hm : (radicalQuotientForm (-B) (form_isSymm_neg B hB)).toMatrix
-      (b.map (radicalNegEquiv B).symm) = -(radicalQuotientForm B hB).toMatrix b := by
-    ext i j
-    simp only [LinearMap.BilinForm.toMatrix_apply, Basis.map_apply, Matrix.neg_apply]
-    rw [radicalQuotientForm_neg B hB]
-    simp only [LinearEquiv.apply_symm_apply]
-  rw [hm, Matrix.det_neg, map_mul, Fintype.card_fin]
-  rfl
-
 end Forms
 section Pullback
 variable {K V W : Type*} [Field K] [AddCommGroup V] [Module K V]
   [AddCommGroup W] [Module K W]
-
- theorem pullback_isSymm (B : LinearMap.BilinForm K W) (hB : B.IsSymm)
-    (f : V →ₗ[K] W) : LinearMap.BilinForm.IsSymm (B.compl₁₂ f f) := by
-  constructor
-  intro x y
-  exact hB.eq (f x) (f y)
 
 theorem pullback_ker (B : LinearMap.BilinForm K W) (hB : B.Nondegenerate)
     (f : V →ₗ[K] W) (hf : Function.Surjective f) :
@@ -1030,33 +791,7 @@ noncomputable def pullbackQuotientEquiv (B : LinearMap.BilinForm K W)
     (hB : B.Nondegenerate) (f : V →ₗ[K] W) (hf : Function.Surjective f) (x : V) :
     pullbackQuotientEquiv B hB f hf (Submodule.Quotient.mk x) = f x := rfl
 
-theorem pullbackQuotientForm (B : LinearMap.BilinForm K W)
-    (hBs : B.IsSymm) (hB : B.Nondegenerate)
-    (f : V →ₗ[K] W) (hf : Function.Surjective f)
-    (x y : V ⧸ (B.compl₁₂ f f).ker) :
-    radicalQuotientForm (B.compl₁₂ f f) (pullback_isSymm B hBs f) x y =
-      B (pullbackQuotientEquiv B hB f hf x) (pullbackQuotientEquiv B hB f hf y) := by
-  induction x using Submodule.Quotient.induction_on with
-  | H x =>
-    induction y using Submodule.Quotient.induction_on with
-    | H y => rfl
-
 variable [FiniteDimensional K V] [Fintype K] [DecidableEq K]
-
-theorem discriminantSign_pullback (B : LinearMap.BilinForm K W)
-    (hBs : B.IsSymm) (hB : B.Nondegenerate)
-    (f : V →ₗ[K] W) (hf : Function.Surjective f)
-    {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Basis ι K W) :
-    discriminantSign (B.compl₁₂ f f) (pullback_isSymm B hBs f) =
-      quadraticChar K (B.toMatrix b).det := by
-  classical
-  let e := pullbackQuotientEquiv B hB f hf
-  rw [discriminantSign_eq _ _ (b.map e.symm)]
-  congr 2
-  ext i j
-  simp only [LinearMap.BilinForm.toMatrix_apply, Basis.map_apply]
-  rw [pullbackQuotientForm B hBs hB f hf]
-  simp only [e, LinearEquiv.apply_symm_apply]
 
 end Pullback
 section MatrixForms
@@ -1099,9 +834,6 @@ end SidorenkoCounterexample
 
 namespace SidorenkoCounterexample
 
-def MainClaim : Prop := ∃ n : ℕ, 0 < n ∧ ∃ G : SimpleGraph (Fin n),
-    (∃ u v, G.Adj u v) ∧ homDensity H G < (edgeDensity G) ^ 66
-
 end SidorenkoCounterexample
 
 namespace SidorenkoCounterexample
@@ -1116,58 +848,6 @@ noncomputable instance : Fintype (SymMatrix K D) := Fintype.ofFinite _
 noncomputable def matrixSign (Z : SymMatrix K D) : ℤ :=
   discriminantSign Z.val.toBilin' (Matrix.isSymm_toBilin'_iff_isSymm.mpr Z.property)
 
-theorem exists_matrix_of_nonsingular {r : ℕ} (hrD : r ≤ D)
-    (R : Matrix (Fin r) (Fin r) K) (hRs : R.IsSymm) (hR : R.det ≠ 0) :
-    ∃ Z : SymMatrix K D, Z.val.rank = r ∧
-      matrixSign K D Z = quadraticChar K R.det := by
-  classical
-  let f : (Fin D → K) →ₗ[K] (Fin r → K) :=
-    LinearMap.funLeft K K (Fin.castLE hrD)
-  have hf : Function.Surjective f :=
-    LinearMap.funLeft_surjective_of_injective K K _ (Fin.castLE_injective hrD)
-  have hbs : R.toBilin'.IsSymm := Matrix.isSymm_toBilin'_iff_isSymm.mpr hRs
-  have hb : R.toBilin'.Nondegenerate :=
-    LinearMap.BilinForm.nondegenerate_toBilin'_iff_det_ne_zero.mpr hR
-  let B : LinearMap.BilinForm K (Fin D → K) := R.toBilin'.compl₁₂ f f
-  have hB : B.IsSymm := pullback_isSymm _ hbs f
-  let Z : SymMatrix K D := ⟨B.toMatrix',
-    LinearMap.BilinForm.isSymm_toMatrix'_iff_isSymm.mpr hB⟩
-  have hz : Z.val.toBilin' = B := Matrix.toBilin'_toMatrix' B
-  refine ⟨Z, ?_, ?_⟩
-  · rw [← matrix_radical_quotient_rank, hz]
-    calc
-      finrank K ((Fin D → K) ⧸ B.ker) = finrank K (Fin r → K) :=
-        (pullbackQuotientEquiv R.toBilin' hb f hf).finrank_eq
-      _ = r := by simp
-  · unfold matrixSign
-    simp only [hz]
-    have he := discriminantSign_pullback R.toBilin' hbs hb f hf
-      (Pi.basisFun K (Fin r))
-    convert he using 1
-    exact congrArg (fun M : Matrix (Fin r) (Fin r) K => quadraticChar K M.det)
-      (LinearMap.BilinForm.toMatrix'_toBilin' R).symm
-
-theorem exists_matrix_rank_sign {r : ℕ} (hr : 0 < r) (hrD : r ≤ D)
-    (hK : ringChar K ≠ 2) {ξ : ℤ} (hξ : ξ = 1 ∨ ξ = -1) :
-    ∃ Z : SymMatrix K D, Z.val.rank = r ∧ matrixSign K D Z = ξ := by
-  classical
-  have ha : ∃ a : K, a ≠ 0 ∧ quadraticChar K a = ξ := by
-    rcases hξ with rfl | rfl
-    · exact ⟨1, one_ne_zero, map_one _⟩
-    · obtain ⟨a, ha⟩ := quadraticChar_exists_neg_one (F := K) hK
-      refine ⟨a, ?_, ha⟩
-      intro haz
-      simp [haz] at ha
-  obtain ⟨a, ha, hax⟩ := ha
-  let i₀ : Fin r := ⟨0, hr⟩
-  let R : Matrix (Fin r) (Fin r) K :=
-    Matrix.diagonal fun i => if i = i₀ then a else 1
-  have hdet : R.det = a := by
-    simp [R, Matrix.det_diagonal]
-  obtain ⟨Z, hz, hs⟩ := exists_matrix_of_nonsingular K D hrD R
-    (Matrix.isSymm_diagonal _) (hdet ▸ ha)
-  exact ⟨Z, hz, hs.trans (hdet ▸ hax)⟩
-
 noncomputable def signedLayer (r : ℕ) (ξ : ℤ) : Finset (SymMatrix K D) := by
   classical
   exact Finset.univ.filter fun Z => Z.val.rank = r ∧ matrixSign K D Z = ξ
@@ -1179,95 +859,15 @@ noncomputable def rankKernel (r : ℕ) (ξ : ℤ) (Z : SymMatrix K D) : ℝ := b
   classical
   exact if Z ∈ signedLayer K D r ξ then (layerMass K D r ξ)⁻¹ else 0
 
-theorem matrixSign_neg (Z : SymMatrix K D) :
-    matrixSign K D (-Z) = quadraticChar K ((-1 : K) ^ Z.val.rank) *
-      matrixSign K D Z := by
-  have hs := discriminantSign_neg Z.val.toBilin'
-    (Matrix.isSymm_toBilin'_iff_isSymm.mpr Z.property)
-  simpa only [matrixSign, Submodule.coe_neg, map_neg, matrix_radical_quotient_rank] using hs
-
 @[simp] theorem mem_signedLayer (r : ℕ) (ξ : ℤ) (Z : SymMatrix K D) :
     Z ∈ signedLayer K D r ξ ↔ Z.val.rank = r ∧ matrixSign K D Z = ξ := by
   classical
   simp [signedLayer]
 
-theorem signedLayer_nonempty {r : ℕ} (hr : 0 < r) (hrD : r ≤ D)
-    (hK : ringChar K ≠ 2) {ξ : ℤ} (hξ : ξ = 1 ∨ ξ = -1) :
-    (signedLayer K D r ξ).Nonempty := by
-  obtain ⟨Z, hz, hs⟩ := exists_matrix_rank_sign K D hr hrD hK hξ
-  exact ⟨Z, (mem_signedLayer K D r ξ Z).mpr ⟨hz, hs⟩⟩
-
-theorem layerMass_pos {r : ℕ} (hr : 0 < r) (hrD : r ≤ D)
-    (hK : ringChar K ≠ 2) {ξ : ℤ} (hξ : ξ = 1 ∨ ξ = -1) :
-    0 < layerMass K D r ξ := by
-  apply div_pos
-  · exact_mod_cast (signedLayer_nonempty K D hr hrD hK hξ).card_pos
-  · exact_mod_cast Fintype.card_pos (α := SymMatrix K D)
-
-theorem rankKernel_nonneg (r : ℕ) (ξ : ℤ) (Z : SymMatrix K D) :
-    0 ≤ rankKernel K D r ξ Z := by
-  classical
-  unfold rankKernel layerMass
-  split_ifs <;> positivity
-
-theorem neg_mem_signedLayer (r : ℕ) (ξ : ℤ) (Z : SymMatrix K D) :
-    -Z ∈ signedLayer K D r ξ ↔
-      Z ∈ signedLayer K D r (quadraticChar K ((-1 : K) ^ r) * ξ) := by
-  rw [mem_signedLayer, mem_signedLayer]
-  have hc := quadraticChar_sq_one (F := K) (pow_ne_zero r (neg_ne_zero.mpr one_ne_zero))
-  simp only [Submodule.coe_neg, matrix_rank_neg, matrixSign_neg]
-  constructor
-  · rintro ⟨hz, hs⟩
-    rw [hz] at hs
-    refine ⟨hz, ?_⟩
-    linear_combination quadraticChar K ((-1 : K) ^ r) * hs -
-      matrixSign K D Z * hc
-  · rintro ⟨hz, hs⟩
-    refine ⟨hz, ?_⟩
-    rw [hz, hs]
-    linear_combination ξ * hc
-
-theorem signedLayer_card_neg (r : ℕ) (ξ : ℤ) :
-    (signedLayer K D r ξ).card =
-      (signedLayer K D r (quadraticChar K ((-1 : K) ^ r) * ξ)).card := by
-  classical
-  apply Finset.card_bij (fun Z _ => -Z)
-  · intro Z hZ
-    exact (neg_mem_signedLayer K D r ξ (-Z)).mp (by simpa using hZ)
-  · intro Z _ W _ h
-    exact neg_injective h
-  · intro Z hZ
-    exact ⟨-Z, (neg_mem_signedLayer K D r ξ Z).mpr hZ, neg_neg Z⟩
-
-theorem rankKernel_neg (r : ℕ) (ξ : ℤ) (Z : SymMatrix K D) :
-    rankKernel K D r ξ (-Z) =
-      rankKernel K D r (quadraticChar K ((-1 : K) ^ r) * ξ) Z := by
-  classical
-  unfold rankKernel
-  simp only [neg_mem_signedLayer]
-  congr 1
-  unfold layerMass
-  rw [signedLayer_card_neg]
-
 end FiniteLayer
 
 noncomputable def uniformMean {A : Type*} [Fintype A] (f : A → ℝ) : ℝ :=
   (∑ a, f a) / Fintype.card A
-
-theorem uniformMean_rankKernel {K : Type*} [Field K] [Fintype K] [DecidableEq K]
-    (D r : ℕ) (hr : 0 < r) (hrD : r ≤ D) (hK : ringChar K ≠ 2)
-    {ξ : ℤ} (hξ : ξ = 1 ∨ ξ = -1) :
-    uniformMean (rankKernel K D r ξ) = 1 := by
-  classical
-  have hs := (signedLayer_nonempty K D hr hrD hK hξ).card_pos
-  have hc := Fintype.card_pos (α := SymMatrix K D)
-  unfold uniformMean rankKernel
-  rw [Finset.sum_ite_mem]
-  simp only [Finset.univ_inter, Finset.sum_const, nsmul_eq_mul]
-  unfold layerMass
-  have hs' : ((signedLayer K D r ξ).card : ℝ) ≠ 0 := by exact_mod_cast hs.ne'
-  have hc' : (Fintype.card (SymMatrix K D) : ℝ) ≠ 0 := by exact_mod_cast hc.ne'
-  field_simp
 
 abbrev OddPrime := {q : ℕ // q.Prime ∧ q ≠ 2}
 instance (q : OddPrime) : Fact q.val.Prime := ⟨q.property.1⟩
@@ -1411,9 +1011,6 @@ theorem uniformMean_mono {f g : A → ℝ} (h : ∀ a, f a ≤ g a) :
   apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
   exact Finset.sum_le_sum fun a _ => h a
 
-theorem uniformMean_nonneg {f : A → ℝ} (h : ∀ a, 0 ≤ f a) : 0 ≤ uniformMean f :=
-  div_nonneg (Finset.sum_nonneg fun a _ => h a) (Nat.cast_nonneg _)
-
 theorem abs_uniformMean_le (f : A → ℝ) :
     |uniformMean f| ≤ uniformMean fun a => |f a| := by
   unfold uniformMean
@@ -1443,86 +1040,23 @@ namespace SidorenkoCounterexample
 open scoped BigOperators
 section Scalar
 variable {K : Type*} [Field K] [Fintype K] [DecidableEq K]
-noncomputable def characterSignIndicator (ξ : ℤ) (a : K) : ℝ :=
-  if quadraticChar K a = ξ then 1 else 0
-
- theorem characterSignIndicator_nonneg (ξ : ℤ) (a : K) : 0 ≤ characterSignIndicator ξ a := by
-  unfold characterSignIndicator; split <;> norm_num
- theorem characterSignIndicator_le_one (ξ : ℤ) (a : K) : characterSignIndicator ξ a ≤ 1 := by
-  unfold characterSignIndicator; split <;> norm_num
-
- theorem characterSignIndicator_formula {ξ : ℤ} (hξ : ξ = 1 ∨ ξ = -1) (a : K) :
-    2 * characterSignIndicator ξ a =
-      (if a = 0 then 0 else 1) + (ξ : ℝ) * (quadraticChar K a : ℝ) := by
-  by_cases ha : a = 0
-  · rcases hξ with rfl | rfl <;> simp [characterSignIndicator, ha]
-  · rcases quadraticChar_dichotomy ha with hc | hc <;>
-      rcases hξ with rfl | rfl <;> norm_num [characterSignIndicator, hc, ha]
-
 omit [Field K] in
  theorem uniformMean_singleton (b : K) :
     uniformMean (fun a : K => if a = b then 1 else 0) = 1 / (Fintype.card K : ℝ) := by
   simp [uniformMean]
 
- theorem uniformMean_nonzero :
-    uniformMean (fun a : K => if a = 0 then 0 else 1) = 1 - 1 / (Fintype.card K : ℝ) := by
-  have h := uniformMean_sub (fun _ : K => (1 : ℝ)) (fun a => if a = 0 then 1 else 0)
-  simp only [uniformMean_const, uniformMean_singleton] at h
-  rw [← h]
-  apply uniformMean_congr
-  intro a; split <;> simp_all
-
- theorem uniformMean_character (hK : ringChar K ≠ 2) :
-    uniformMean (fun a : K => (quadraticChar K a : ℝ)) = 0 := by
-  unfold uniformMean
-  have h : (∑ a : K, (quadraticChar K a : ℝ)) = 0 := by
-    exact_mod_cast quadraticChar_sum_zero hK
-  rw [h, zero_div]
-
- theorem uniformMean_characterSignIndicator (hK : ringChar K ≠ 2)
-    {ξ : ℤ} (hξ : ξ = 1 ∨ ξ = -1) :
-    uniformMean (characterSignIndicator (K := K) ξ) =
-      (1 - 1 / (Fintype.card K : ℝ)) / 2 := by
-  have h := uniformMean_congr (characterSignIndicator_formula (K := K) hξ)
-  rw [uniformMean_mul, uniformMean_add, uniformMean_nonzero,
-    uniformMean_mul, uniformMean_character hK, mul_zero, add_zero] at h
-  linarith
-
- def scalarAffineEquiv (c b : K) (hc : c ≠ 0) : K ≃ K where
-  toFun a := c * (a-b)
-  invFun t := t/c+b
-  left_inv a := by field_simp; ring
-  right_inv t := by field_simp; ring
-
-omit [DecidableEq K] in
- theorem uniformMean_affine (c b : K) (hc : c ≠ 0) (f : K → ℝ) :
-    uniformMean (fun a => f (c * (a-b))) = uniformMean f :=
-  uniformMean_equiv (scalarAffineEquiv c b hc) f
 end Scalar
 
 section MatrixSign
 variable {K : Type*} [Field K] [Fintype K] [DecidableEq K]
 noncomputable def symmetricSingularProb (n : ℕ) : ℝ :=
   uniformMean fun M : SymMatrix K n => if M.val.det = 0 then 1 else 0
-noncomputable def symmetricSignProb (n : ℕ) (ξ : ℤ) : ℝ :=
-  uniformMean fun M : SymMatrix K n => characterSignIndicator ξ M.val.det
-
  theorem border_singularMean {n : ℕ} (M : SymMatrix K n) (z : Fin n → K)
     (hM : M.val.det ≠ 0) :
     uniformMean (fun a => if (symmetricBorder M z a).val.det = 0 then 1 else 0) =
       1 / (Fintype.card K : ℝ) := by
   simp_rw [symmetricBorder_det M z _ hM, mul_eq_zero, hM, false_or, sub_eq_zero]
   exact uniformMean_singleton _
-
- theorem border_signMean {n : ℕ} (M : SymMatrix K n) (z : Fin n → K)
-    (hM : M.val.det ≠ 0) (hK : ringChar K ≠ 2) {ξ : ℤ} (hξ : ξ = 1 ∨ ξ = -1) :
-    uniformMean (fun a => characterSignIndicator ξ (symmetricBorder M z a).val.det) =
-      (1 - 1 / (Fintype.card K : ℝ)) / 2 := by
-  simp_rw [symmetricBorder_det M z _ hM]
-  rw [uniformMean_affine _ _ hM, uniformMean_characterSignIndicator hK hξ]
-
- theorem symmetricSingularProb_nonneg (n : ℕ) : 0 ≤ symmetricSingularProb (K := K) n := by
-  apply uniformMean_nonneg; intro M; split <;> norm_num
 
  theorem symmetricSingularProb_zero : symmetricSingularProb (K := K) 0 = 0 := by
   unfold symmetricSingularProb
@@ -1565,61 +1099,6 @@ noncomputable def symmetricSignProb (n : ℕ) (ξ : ℤ) : ℝ :=
       _ ≤ n / (Fintype.card K : ℝ) + 1 / (Fintype.card K : ℝ) := by linarith
       _ = _ := by push_cast; ring
 
- theorem symmetricSignProb_nonneg (n : ℕ) (ξ : ℤ) : 0 ≤ symmetricSignProb (K := K) n ξ :=
-  uniformMean_nonneg fun _ => characterSignIndicator_nonneg ..
-
- theorem symmetricSignProb_le_one (n : ℕ) (ξ : ℤ) : symmetricSignProb (K := K) n ξ ≤ 1 :=
-  uniformMean_bound fun _ => characterSignIndicator_le_one ..
-
- theorem symmetricSignProb_succ_error (n : ℕ) (hK : ringChar K ≠ 2)
-    {ξ : ℤ} (hξ : ξ = 1 ∨ ξ = -1) :
-    |symmetricSignProb (K := K) (n+1) ξ - 1/2| ≤
-      symmetricSingularProb (K := K) n + 1 / (Fintype.card K : ℝ) := by
-  classical
-  have hq : (0 : ℝ) ≤ 1 / (Fintype.card K : ℝ) := by positivity
-  unfold symmetricSignProb
-  rw [← uniformMean_equiv (symmetricBorderEquiv (K := K) n).symm, uniformMean_prod]
-  dsimp only [Function.comp_def, symmetricBorderEquiv, Equiv.coe_fn_symm_mk]
-  rw [← uniformMean_const (A := SymMatrix K n) (1/2), ← uniformMean_sub]
-  calc
-    _ ≤ uniformMean (fun M : SymMatrix K n =>
-      |uniformMean (fun za : (Fin n → K) × K =>
-        characterSignIndicator ξ (symmetricBorder M za.1 za.2).val.det) - 1/2|) :=
-      abs_uniformMean_le _
-    _ ≤ uniformMean (fun M : SymMatrix K n =>
-        (if M.val.det = 0 then 1 else 0) + 1 / (Fintype.card K : ℝ)) := by
-      apply uniformMean_mono
-      intro M
-      rw [uniformMean_prod]
-      by_cases hM : M.val.det = 0
-      · simp only [hM, ite_true]
-        have h0 := uniformMean_nonneg (fun z : Fin n → K =>
-          uniformMean_nonneg fun a => characterSignIndicator_nonneg ξ
-            (symmetricBorder M z a).val.det)
-        have h1 := uniformMean_bound (fun z : Fin n → K =>
-          uniformMean_bound fun a => characterSignIndicator_le_one ξ
-            (symmetricBorder M z a).val.det)
-        apply abs_le.mpr
-        constructor <;> linarith
-      · simp only [hM, ite_false, zero_add]
-        simp_rw [border_signMean M _ hM hK hξ]
-        rw [uniformMean_const]
-        apply abs_le.mpr
-        constructor <;> linarith
-    _ = _ := by rw [uniformMean_add, uniformMean_const]; rfl
-
- theorem symmetricSignProb_error (n : ℕ) (hn : 0 < n) (hK : ringChar K ≠ 2)
-    {ξ : ℤ} (hξ : ξ = 1 ∨ ξ = -1) :
-    |symmetricSignProb (K := K) n ξ - 1/2| ≤ n / (Fintype.card K : ℝ) := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
-  calc
-    _ ≤ symmetricSingularProb (K := K) m + 1 / (Fintype.card K : ℝ) :=
-      symmetricSignProb_succ_error m hK hξ
-    _ ≤ m / (Fintype.card K : ℝ) + 1 / (Fintype.card K : ℝ) := by
-      have := symmetricSingularProb_bound (K := K) m
-      linarith
-    _ = _ := by push_cast; ring
-
 end MatrixSign
 end SidorenkoCounterexample
 
@@ -1629,18 +1108,6 @@ section
 
 namespace SidorenkoCounterexample
 open Module LinearMap
-section NondegSign
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-variable [FiniteDimensional K V] [Fintype K] [DecidableEq K]
-
-theorem discriminantSign_nondegenerate (B : LinearMap.BilinForm K V)
-    (hBs : B.IsSymm) (hB : B.Nondegenerate)
-    {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Basis ι K V) :
-    discriminantSign B hBs = quadraticChar K (B.toMatrix b).det := by
-  simpa only [LinearMap.compl₁₂_id_id] using
-    discriminantSign_pullback B hBs hB LinearMap.id Function.surjective_id b
-
-end NondegSign
 section SumForms
 variable {K V W : Type*} [Field K] [AddCommGroup V] [Module K V]
   [AddCommGroup W] [Module K W]
@@ -1657,10 +1124,6 @@ def orthogonalSumForm (A : LinearMap.BilinForm K V) (B : LinearMap.BilinForm K W
 variable [FiniteDimensional K V] [Fintype K] [DecidableEq K]
 
 end SumForms
-section PairSign
-variable {K n : Type*} [Field K] [Fintype n] [DecidableEq n]
-variable [Fintype K] [DecidableEq K]
-end PairSign
 end SidorenkoCounterexample
 
 namespace SidorenkoCounterexample
@@ -1668,100 +1131,6 @@ open Module LinearMap
 section RadicalCount
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] [Fintype K] [DecidableEq K]
-
-omit [Fintype K] [DecidableEq K] in
- theorem symFormQuotient_nondegenerate_iff (U : Submodule K V) (C : SymForm K (V ⧸ U)) :
-    (C.val.compl₁₂ U.mkQ U.mkQ).ker = U ↔ C.val.Nondegenerate := by
-  constructor
-  · intro h
-    apply LinearMap.BilinForm.nondegenerate_iff_ker_eq_bot.mpr
-    apply bot_unique
-    intro x hx
-    obtain ⟨y, rfl⟩ := U.mkQ_surjective x
-    apply (Submodule.Quotient.mk_eq_zero U).mpr
-    rw [← h]
-    apply LinearMap.mem_ker.mpr
-    ext z
-    exact congrArg (fun f => f (U.mkQ z)) hx
-  · intro h
-    rw [pullback_ker C.val h U.mkQ U.mkQ_surjective, Submodule.ker_mkQ]
-
- theorem discriminantSign_pullback_nondegenerate (U : Submodule K V)
-    (C : SymForm K (V ⧸ U)) (hC : C.val.Nondegenerate) :
-    discriminantSign (C.val.compl₁₂ U.mkQ U.mkQ)
-      (pullback_isSymm C.val C.property U.mkQ) = discriminantSign C.val C.property := by
-  rw [discriminantSign_pullback C.val C.property hC U.mkQ U.mkQ_surjective
-    (Module.finBasis K (V ⧸ U)),
-    discriminantSign_nondegenerate C.val C.property hC (Module.finBasis K (V ⧸ U))]
-
-noncomputable def signedRadicalFiberEquiv (U : Submodule K V) (ξ : ℤ) :
-    {B : SymForm K V // B.val.ker = U ∧ discriminantSign B.val B.property = ξ} ≃
-      {C : SymForm K (V ⧸ U) // C.val.Nondegenerate ∧
-        discriminantSign C.val C.property = ξ} := by
-  let e : {B : SymForm K V // B.val.ker = U ∧ discriminantSign B.val B.property = ξ} ≃
-      {B : {B : SymForm K V // U ≤ B.val.ker} //
-        B.val.val.ker = U ∧ discriminantSign B.val.val B.val.property = ξ} :=
-    { toFun := fun B => ⟨⟨B.val, le_of_eq B.property.1.symm⟩, B.property⟩
-      invFun := fun B => ⟨B.val.val, B.property⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-  refine e.trans ((formRadicalEquiv U).subtypeEquiv ?_)
-  intro B
-  let C := formRadicalEquiv U B
-  have hback : C.val.compl₁₂ U.mkQ U.mkQ = B.val.val := rfl
-  have hn : B.val.val.ker = U ↔ C.val.Nondegenerate := by
-    rw [← hback]; exact symFormQuotient_nondegenerate_iff U C
-  constructor
-  · rintro ⟨hB,hξ⟩
-    have hC := hn.mp hB
-    refine ⟨hC, ?_⟩
-    have hs := discriminantSign_pullback_nondegenerate U C hC
-    change discriminantSign B.val.val B.val.property = discriminantSign C.val C.property at hs
-    exact hs.symm.trans hξ
-  · rintro ⟨hC,hξ⟩
-    refine ⟨hn.mpr hC, ?_⟩
-    have hs := discriminantSign_pullback_nondegenerate U C hC
-    change discriminantSign B.val.val B.val.property = discriminantSign C.val C.property at hs
-    exact hs.trans hξ
-
-noncomputable def nonsingularSignedMatrixEquiv (ξ : ℤ) :
-    {C : SymForm K V // C.val.Nondegenerate ∧ discriminantSign C.val C.property = ξ} ≃
-      {M : SymMatrix K (finrank K V) // quadraticChar K M.val.det = ξ ∧ M.val.det ≠ 0} := by
-  refine (symFormMatrix K V).subtypeEquiv ?_
-  intro C
-  have hn : C.val.Nondegenerate ↔ (C.val.toMatrix (Module.finBasis K V)).det ≠ 0 :=
-    LinearMap.BilinForm.nondegenerate_iff_det_ne_zero (Module.finBasis K V)
-  constructor
-  · rintro ⟨hC,hξ⟩
-    refine ⟨?_, hn.mp hC⟩
-    change quadraticChar K (C.val.toMatrix (Module.finBasis K V)).det = ξ
-    rw [← discriminantSign_nondegenerate C.val C.property hC (Module.finBasis K V)]
-    exact hξ
-  · rintro ⟨hξ,hC⟩
-    refine ⟨hn.mpr hC, ?_⟩
-    rw [discriminantSign_nondegenerate C.val C.property (hn.mpr hC) (Module.finBasis K V)]
-    exact hξ
-
- theorem nonsingularSignedForm_card {r : ℕ} (hV : finrank K V = r)
-    {ξ : ℤ} (hξ : ξ = 1 ∨ ξ = -1) :
-    Nat.card {C : SymForm K V // C.val.Nondegenerate ∧ discriminantSign C.val C.property = ξ} =
-      Nat.card {M : SymMatrix K r // quadraticChar K M.val.det = ξ} := by
-  rw [Nat.card_congr (nonsingularSignedMatrixEquiv (K := K) (V := V) ξ), hV]
-  apply Nat.card_congr
-  apply Equiv.subtypeEquiv (Equiv.refl _)
-  intro M
-  simp only [Equiv.refl_apply, and_iff_left_iff_imp]
-  intro h
-  apply mt quadraticChar_eq_zero_iff.mpr
-  rw [h]
-  rcases hξ with rfl | rfl <;> norm_num
-
- theorem signedRadicalFiber_card (U : Submodule K V) {r : ℕ}
-    (hU : finrank K (V ⧸ U) = r) {ξ : ℤ} (hξ : ξ = 1 ∨ ξ = -1) :
-    Nat.card {B : SymForm K V // B.val.ker = U ∧ discriminantSign B.val B.property = ξ} =
-      Nat.card {M : SymMatrix K r // quadraticChar K M.val.det = ξ} := by
-  rw [Nat.card_congr (signedRadicalFiberEquiv U ξ)]
-  exact nonsingularSignedForm_card hU hξ
 
 end RadicalCount
 end SidorenkoCounterexample
@@ -1773,38 +1142,6 @@ section RankCard
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] [Fintype K] [DecidableEq K]
 
-noncomputable def signedNullityFiberEquiv (k : ℕ) (ξ : ℤ) :
-    {B : SymForm K V // finrank K B.val.ker = k ∧ discriminantSign B.val B.property = ξ} ≃
-      Σ U : DimSubspace K V k,
-        {B : SymForm K V // B.val.ker = U.val ∧ discriminantSign B.val B.property = ξ} where
-  toFun B := ⟨⟨B.val.val.ker, B.property.1⟩, ⟨B.val, rfl, B.property.2⟩⟩
-  invFun UB := ⟨UB.2.val, by rw [UB.2.property.1]; exact UB.1.property, UB.2.property.2⟩
-  left_inv _ := rfl
-  right_inv := by
-    rintro ⟨⟨U,hU⟩,⟨B,hB,hξ⟩⟩
-    dsimp only
-    change B.val.ker = U at hB
-    subst U
-    rfl
-
- theorem signedNullityForm_card (k : ℕ) (_hk : k ≤ finrank K V)
-    {ξ : ℤ} (hξ : ξ = 1 ∨ ξ = -1) :
-    Nat.card {B : SymForm K V // finrank K B.val.ker = k ∧ discriminantSign B.val B.property = ξ} =
-      Nat.card (DimSubspace K V k) *
-        Nat.card {M : SymMatrix K (finrank K V - k) // quadraticChar K M.val.det = ξ} := by
-  classical
-  let : Finite V := Module.finite_of_finite K
-  let : Fintype (DimSubspace K V k) := Fintype.ofFinite _
-  rw [Nat.card_congr (signedNullityFiberEquiv k ξ), Nat.card_sigma]
-  have hf (U : DimSubspace K V k) :
-      Nat.card {B : SymForm K V // B.val.ker = U.val ∧ discriminantSign B.val B.property = ξ} =
-        Nat.card {M : SymMatrix K (finrank K V - k) // quadraticChar K M.val.det = ξ} := by
-    apply signedRadicalFiber_card U.val _ hξ
-    have := U.val.finrank_quotient_add_finrank
-    rw [U.property] at this
-    omega
-  simp only [hf, Finset.sum_const, nsmul_eq_mul, Finset.card_univ, Nat.card_eq_fintype_card, Nat.cast_id]
-
 end RankCard
 section LayerCard
 variable {K : Type*} [Field K] [Fintype K] [DecidableEq K]
@@ -1812,50 +1149,6 @@ variable {K : Type*} [Field K] [Fintype K] [DecidableEq K]
 noncomputable def matrixFormEquiv (D : ℕ) : SymMatrix K D ≃ SymForm K (Fin D → K) :=
   Equiv.subtypeEquiv Matrix.toBilin'.toEquiv
     (fun _M => Matrix.isSymm_toBilin'_iff_isSymm.symm)
-
- theorem signedLayer_card_exact (D r : ℕ) (hrD : r ≤ D) {ξ : ℤ} (hξ : ξ = 1 ∨ ξ = -1) :
-    (signedLayer K D r ξ).card =
-      Nat.card (DimSubspace K (Fin D → K) (D-r)) *
-        Nat.card {M : SymMatrix K r // quadraticChar K M.val.det = ξ} := by
-  classical
-  have e : {M : SymMatrix K D // M.val.rank = r ∧ matrixSign K D M = ξ} ≃
-      {B : SymForm K (Fin D → K) // finrank K B.val.ker = D-r ∧
-        discriminantSign B.val B.property = ξ} := by
-    apply (matrixFormEquiv D).subtypeEquiv
-    intro M
-    change (M.val.rank = r ∧ matrixSign K D M = ξ) ↔
-      (finrank K M.val.toBilin'.ker = D-r ∧ matrixSign K D M = ξ)
-    have h := M.val.toBilin'.ker.finrank_quotient_add_finrank
-    rw [matrix_radical_quotient_rank] at h
-    simp only [Module.finrank_pi, Fintype.card_fin] at h
-    omega
-  calc
-    _ = Nat.card {M : SymMatrix K D // M.val.rank = r ∧ matrixSign K D M = ξ} := by
-      simp only [signedLayer, Nat.card_eq_fintype_card, Fintype.card_subtype]
-    _ = _ := by
-      rw [Nat.card_congr e, signedNullityForm_card (D-r) (by simp) hξ]
-      have hd : finrank K (Fin D → K) = D := by simp
-      rw [hd, Nat.sub_sub_self hrD]
-
- theorem symmetricSignProb_card (r : ℕ) (ξ : ℤ) :
-    symmetricSignProb (K := K) r ξ =
-      (Nat.card {M : SymMatrix K r // quadraticChar K M.val.det = ξ} : ℝ) /
-        (Fintype.card K : ℝ)^((r+1).choose 2) := by
-  unfold symmetricSignProb characterSignIndicator
-  rw [uniformMean_indicator, ← Nat.card_eq_fintype_card (α := SymMatrix K r), symMatrix_card]
-  simp only [Nat.card_eq_fintype_card, Nat.cast_pow]
-
- theorem layerMass_exact (D r : ℕ) (hrD : r ≤ D) {ξ : ℤ} (hξ : ξ = 1 ∨ ξ = -1) :
-    layerMass K D r ξ =
-      (Nat.card (DimSubspace K (Fin D → K) (D-r)) : ℝ) *
-        (Fintype.card K : ℝ)^((r+1).choose 2) * symmetricSignProb (K := K) r ξ /
-        (Fintype.card K : ℝ)^((D+1).choose 2) := by
-  unfold layerMass
-  rw [signedLayer_card_exact D r hrD hξ, ← Nat.card_eq_fintype_card, symMatrix_card,
-    symmetricSignProb_card]
-  push_cast
-  have hq : (Fintype.card K : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
-  field_simp
 
 end LayerCard
 end SidorenkoCounterexample
@@ -1867,9 +1160,6 @@ section
 namespace SidorenkoCounterexample
 open Module LinearMap
 open scoped BigOperators
-section Binary
-variable {K : Type*} [Field K] [Fintype K]
-end Binary
 section Norms
 variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
   [FiniteDimensional K E]
@@ -1891,6 +1181,7 @@ section Classification
 variable {K E F : Type*} [Field K] [AddCommGroup E] [Module K E]
   [AddCommGroup F] [Module K F] [FiniteDimensional K E] [FiniteDimensional K F]
   [Fintype K] [DecidableEq K]
+
 end Classification
 end SidorenkoCounterexample
 
@@ -1928,7 +1219,6 @@ section Forms
 variable {K V : Type*} [Field K] [Fintype K] [DecidableEq K]
   [AddCommGroup V] [Module K V] [FiniteDimensional K V]
 noncomputable instance symForm_fintype : Fintype (SymForm K V) := Fintype.ofFinite _
-
 variable {W : Type*} [AddCommGroup W] [Module K W] [FiniteDimensional K W]
 end Forms
 end SidorenkoCounterexample
@@ -1943,11 +1233,6 @@ section
 
 namespace SidorenkoCounterexample
 open Module LinearMap
-section Projections
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-
-variable [FiniteDimensional K V]
-end Projections
 end SidorenkoCounterexample
 
 end
@@ -1962,6 +1247,7 @@ variable {K n : Type*} [Field K] [Fintype n] [DecidableEq n]
 
 def CenterProjection (Q : Matrix n n K) :=
   {A : Matrix n n K // A.IsSymm ∧ A*Q*A=A}
+
 end MatrixProjection
 end SidorenkoCounterexample
 
@@ -1972,11 +1258,6 @@ section
 namespace SidorenkoCounterexample
 open Module LinearMap
 open scoped Matrix
-section Range
-variable {K n : Type*} [Field K] [Fintype n] [DecidableEq n]
-
-variable [Fintype K] [DecidableEq K]
-end Range
 end SidorenkoCounterexample
 
 end
@@ -1989,13 +1270,8 @@ open scoped Matrix
 section FormSum
 variable {K V : Type*} [Field K] [Fintype K] [DecidableEq K]
   [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+
 end FormSum
-section Complement
-variable {K n : Type*} [Field K] [Fintype n] [DecidableEq n]
-end Complement
-section Signs
-variable {K n : Type*} [Field K] [Fintype K] [DecidableEq K] [Fintype n] [DecidableEq n]
-end Signs
 end SidorenkoCounterexample
 
 end
@@ -2028,10 +1304,6 @@ def rankOneForm (φ : V →ₗ[K] K) : SymForm K V :=
 @[simp] theorem rankOneForm_apply (φ : V →ₗ[K] K) (x y : V) :
     (rankOneForm φ).val x y = φ x * φ y := rfl
 
-theorem dualKer_finrank [FiniteDimensional K V] (φ : V →ₗ[K] K) (x : V) (hx : φ x=1) :
-    finrank K φ.ker+1=finrank K V := by
-  have h := (dualKerEquiv φ x hx).finrank_eq
-  simpa only [Module.finrank_prod,Module.finrank_self] using h
 end Split
 section Signs
 variable {K V : Type*} [Field K] [Fintype K] [DecidableEq K]
@@ -2048,6 +1320,7 @@ omit [Fintype K] [DecidableEq K] [FiniteDimensional K V] in
 @[simp] theorem dualKerBasis_inr (φ : V →ₗ[K] K) (x : V) (hx : φ x=1)
     {ι : Type*} (b : Basis ι K φ.ker) (i : PUnit.{1}) : dualKerBasis φ x hx b (.inr i) = x := by
   simp [dualKerBasis,Basis.prod_apply]
+
 end Signs
 end SidorenkoCounterexample
 
@@ -2077,13 +1350,12 @@ end Means
 section ShiftError
 variable {K U : Type*} [Field K] [Fintype K] [DecidableEq K]
   [AddCommGroup U] [Module K U] [FiniteDimensional K U]
+
 end ShiftError
-section Separate
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-end Separate
 section Covariance
 variable {K V : Type*} [Field K] [Fintype K] [DecidableEq K]
   [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+
 end Covariance
 end SidorenkoCounterexample
 
@@ -2094,12 +1366,10 @@ section
 namespace SidorenkoCounterexample
 open Module
 open scoped BigOperators
-section Variance
-variable {A I : Type*} [Fintype A] [Fintype I] [Nonempty I]
-end Variance
 section Restriction
 variable {K V I : Type*} [Field K] [Fintype K] [DecidableEq K]
   [AddCommGroup V] [Module K V] [FiniteDimensional K V] [Fintype I] [Nonempty I]
+
 end Restriction
 end SidorenkoCounterexample
 
@@ -2120,61 +1390,7 @@ instance altForm_finite [Finite K] [Finite V] : Finite (AltForm (K := K) (V := V
     ext x y
     exact congrFun (congrFun h x) y)
 
-def altFormToMap (B : AltForm (K := K) (V := V)) : V [⋀^Fin 2]→ₗ[K] K where
-  toFun v := B.val (v 0) (v 1)
-  map_update_add' v i x y := by
-    fin_cases i <;> simp
-  map_update_smul' v i c x := by
-    fin_cases i <;> simp
-  map_eq_zero_of_eq' v i j hij hne := by
-    fin_cases i <;> fin_cases j <;> simp_all
-    · exact B.property _
-    · exact B.property _
-
-omit [AddCommGroup V] in
-private theorem update_vec_zero (x y z : V) : Function.update ![x,y] (0 : Fin 2) z = ![z,y] := by
-  ext i
-  fin_cases i <;> simp
-omit [AddCommGroup V] in
-private theorem update_vec_one (x y z : V) : Function.update ![x,y] (1 : Fin 2) z = ![x,z] := by
-  ext i
-  fin_cases i <;> simp
-
-def mapToAltForm (f : V [⋀^Fin 2]→ₗ[K] K) : AltForm (K := K) (V := V) :=
-  ⟨{ toFun := fun x => {
-       toFun := fun y => f ![x,y]
-       map_add' := fun y z => by
-         simpa only [update_vec_zero, update_vec_one, smul_eq_mul, RingHom.id_apply] using f.map_update_add ![x,(0:V)] (1 : Fin 2) y z
-       map_smul' := fun c y => by
-         simpa only [update_vec_zero, update_vec_one, smul_eq_mul, RingHom.id_apply] using f.map_update_smul ![x,(0:V)] (1 : Fin 2) c y }
-     map_add' := fun x y => by
-       ext z
-       change f ![x+y,z] = f ![x,z]+f ![y,z]
-       simpa only [update_vec_zero, update_vec_one, smul_eq_mul, RingHom.id_apply] using f.map_update_add ![(0:V),z] (0 : Fin 2) x y
-     map_smul' := fun c x => by
-       ext z
-       change f ![c • x,z] = c * f ![x,z]
-       simpa only [update_vec_zero, update_vec_one, smul_eq_mul, RingHom.id_apply] using f.map_update_smul ![(0:V),z] (0 : Fin 2) c x },
-    fun x => f.map_eq_zero_of_eq ![x,x] (by simp : (![x,x] : Fin 2 → V) 0 = ![x,x] 1) (by decide : (0 : Fin 2) ≠ 1)⟩
-
-def altFormMapEquiv : AltForm (K := K) (V := V) ≃ (V [⋀^Fin 2]→ₗ[K] K) where
-  toFun := altFormToMap
-  invFun := mapToAltForm
-  left_inv B := by apply Subtype.ext; ext x y; rfl
-  right_inv f := by
-    ext v
-    change f ![v 0,v 1] = f v
-    congr 1
-    ext i
-    fin_cases i <;> rfl
-
 variable [FiniteDimensional K V] [Fintype K]
-theorem altForm_card : Nat.card (AltForm (K := K) (V := V)) =
-    Fintype.card K ^ (finrank K V).choose 2 := by
-  rw [Nat.card_congr (altFormMapEquiv (K := K) (V := V)),
-    Nat.card_congr (exteriorPower.alternatingMapLinearEquiv (R := K) (M := V) (N := K) (n := 2)).toEquiv]
-  rw [Module.natCard_eq_pow_finrank (K := K), Subspace.dual_finrank_eq, exteriorPower.finrank_eq,
-    Nat.card_eq_fintype_card]
 end AlternatingTwo
 end SidorenkoCounterexample
 
@@ -2221,11 +1437,6 @@ section
 
 namespace SidorenkoCounterexample
 open Module
-section SplitSign
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-
-variable [FiniteDimensional K V] [Fintype K] [DecidableEq K]
-end SplitSign
 end SidorenkoCounterexample
 
 end
@@ -2240,73 +1451,10 @@ namespace SidorenkoCounterexample
 open scoped BigOperators
 open Module Filter
 
-noncomputable def grassmannFactor (D k : ℕ) (q : ℝ) : ℝ :=
-  ∏ i : Fin k, (1 - 1 / q^(D-i.val)) / (1 - 1 / q^(k-i.val))
-
-theorem grassmann_single_factor (D k i : ℕ) (hik : i ≤ k) (hkD : k ≤ D)
-    (q : ℝ) (hq : q ≠ 0) :
-    (q^D - q^i)/(q^k-q^i) = q^(D-k) *
-      ((1 - 1/q^(D-i)) / (1 - 1/q^(k-i))) := by
-  have hf (n : ℕ) (hi : i ≤ n) : q^n-q^i=q^n*(1-1/q^(n-i)) := by
-    rw [mul_sub, mul_one, mul_one_div, div_eq_mul_inv,
-      ← pow_sub₀ q hq (Nat.sub_le n i), Nat.sub_sub_self hi]
-  rw [hf D (hik.trans hkD), hf k hik, mul_div_mul_comm,
-    div_eq_mul_inv (q^D), ← pow_sub₀ q hq hkD]
-
-theorem subspace_count_normalized {K V : Type*} [Field K] [AddCommGroup V]
-    [Module K V] [Fintype K] [Finite V] (k : ℕ) (hk : k ≤ finrank K V) :
-    (Nat.card (DimSubspace K V k) : ℝ) =
-      (Fintype.card K : ℝ)^(k*(finrank K V-k)) *
-        grassmannFactor (finrank K V) k (Fintype.card K) := by
-  rw [subspace_count_real k hk]
-  have hf (i : Fin k) := grassmann_single_factor (finrank K V) k i.val i.isLt.le hk
-    (Fintype.card K : ℝ) (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
-  simp_rw [hf]
-  rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
-    Fintype.card_fin, ← pow_mul, Nat.mul_comm (finrank K V-k) k]
-  rfl
-
-theorem inverse_power_tendsto_zero (n : ℕ) (hn : 0<n) :
+theorem inverse_power_tendsto_zero (n : ℕ) (hn : 0<n := by omega) :
     Tendsto (fun q : ℝ => 1/q^n) atTop (nhds 0) := by
   simpa only [one_div, inv_pow, zero_pow (Nat.ne_zero_of_lt hn)] using
     (tendsto_inv_atTop_zero (𝕜 := ℝ)).pow n
-
-theorem grassmannFactor_tendsto (D k : ℕ) (hk : k ≤ D) :
-    Tendsto (grassmannFactor D k) atTop (nhds 1) := by
-  unfold grassmannFactor
-  have h (i : Fin k) : Tendsto (fun q : ℝ =>
-      (1 - 1/q^(D-i.val))/(1-1/q^(k-i.val))) atTop (nhds 1) := by
-    have hD := inverse_power_tendsto_zero (D-i.val) (by omega)
-    have hk' := inverse_power_tendsto_zero (k-i.val) (by omega)
-    have ha : Tendsto (fun q : ℝ => 1-1/q^(D-i.val)) atTop (nhds (1-0:ℝ)) :=
-      tendsto_const_nhds.sub hD
-    have hb : Tendsto (fun q : ℝ => 1-1/q^(k-i.val)) atTop (nhds (1-0:ℝ)) :=
-      tendsto_const_nhds.sub hk'
-    have hc : Tendsto (fun q : ℝ =>
-        (1-1/q^(D-i.val))/(1-1/q^(k-i.val))) atTop (nhds ((1-0:ℝ)/(1-0))) :=
-      (ha.div hb (by norm_num)).congr (fun _ => rfl)
-    simpa only [sub_zero, div_self (one_ne_zero : (1:ℝ) ≠ 0)] using hc
-  simpa using tendsto_finsetProd Finset.univ (fun i _ => h i)
-
-theorem triangular_nat_add (r k : ℕ) :
-    (r+k+1).choose 2 = (r+1).choose 2 + (k+1).choose 2 + r*k := by
-  have h : (((r+k+1).choose 2 : ℕ) : ℚ) =
-      ((r+1).choose 2 : ℚ) + ((k+1).choose 2 : ℚ) + (r:ℚ)*k := by
-    simp only [Nat.cast_choose_two, Nat.cast_add, Nat.cast_one]
-    ring
-  exact_mod_cast h
-
-theorem layerMass_normalized {K : Type*} [Field K] [Fintype K] [DecidableEq K]
-    (D r : ℕ) (hrD : r ≤ D) {ξ : ℤ} (hξ : ξ = 1 ∨ ξ = -1) :
-    layerMass K D r ξ * (Fintype.card K : ℝ)^((D-r+1).choose 2) =
-      grassmannFactor D (D-r) (Fintype.card K) * symmetricSignProb (K := K) r ξ := by
-  rw [layerMass_exact D r hrD hξ, subspace_count_normalized _ (by simp)]
-  simp only [Module.finrank_pi, Fintype.card_fin, Nat.sub_sub_self hrD]
-  have he : (D+1).choose 2 = (r+1).choose 2 + (D-r+1).choose 2 + (D-r)*r := by
-    simpa only [Nat.add_sub_of_le hrD, Nat.mul_comm r (D-r)] using triangular_nat_add r (D-r)
-  rw [he, pow_add, pow_add]
-  have hq : (Fintype.card K : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
-  field_simp
 
 theorem primeInfinity_real_tendsto :
     Tendsto (fun q : OddPrime => (q.val : ℝ)) primeInfinity atTop :=
@@ -2325,6 +1473,7 @@ section CountDimension
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] [Fintype K] [Finite V]
 end CountDimension
+
 end SidorenkoCounterexample
 
 end
@@ -2334,12 +1483,6 @@ section
 namespace SidorenkoCounterexample
 open Module LinearMap
 open scoped Matrix BigOperators
-section PairSigns
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K] {D r : ℕ}
-end PairSigns
-section Equiv
-variable {K n : Type*} [Field K] [Fintype K] [DecidableEq K] [Fintype n] [DecidableEq n]
-end Equiv
 end SidorenkoCounterexample
 
 end
@@ -2355,6 +1498,7 @@ variable {K : Type*} [Field K] [Fintype K] [DecidableEq K] {D r : ℕ}
 def SignedProjector (Q : Matrix (Fin D) (Fin D) K) (r : ℕ) (ξ : ℤ) :=
   {A : CenterProjection Q // A.val.rank=r ∧
     discriminantSign A.val.toBilin' (Matrix.isSymm_toBilin'_iff_isSymm.mpr A.property.1)=ξ}
+
 end SignedProjector
 end SidorenkoCounterexample
 
@@ -2365,14 +1509,6 @@ section
 namespace SidorenkoCounterexample
 open Module LinearMap
 open scoped Matrix BigOperators
-section Isotropic
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-
-variable [FiniteDimensional K V]
-end Isotropic
-section Triple
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K] {D r : ℕ}
-end Triple
 end SidorenkoCounterexample
 
 end
@@ -2389,10 +1525,8 @@ open scoped Matrix BigOperators
 section Count
 variable {I K V : Type*} [Fintype I] [Field K] [Fintype K] [DecidableEq K]
   [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+
 end Count
-section Identities
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K] {D r : ℕ}
-end Identities
 end SidorenkoCounterexample
 
 end
@@ -2402,9 +1536,7 @@ section
 namespace SidorenkoCounterexample
 open Module Filter
 open scoped BigOperators
-section Coeff
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K]
-end Coeff
+
 end SidorenkoCounterexample
 
 end
@@ -2414,12 +1546,6 @@ section
 namespace SidorenkoCounterexample
 open Module
 open scoped BigOperators
-section Sizes
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K]
-end Sizes
-section Bounds
-variable {K I : Type*} [Field K] [Fintype K] [DecidableEq K] [Fintype I] {D r : ℕ}
-end Bounds
 end SidorenkoCounterexample
 
 end
@@ -2464,14 +1590,6 @@ theorem uniformMean_mul_right (f : A → ℝ) (c : ℝ) :
     uniformMean (fun a => f a*c)=uniformMean f*c := by
   simpa only [mul_comm] using uniformMean_mul c f
 
-theorem uniformMean_ite_le [Nonempty A] (P : A → Prop) [DecidablePred P]
-    (f : A → ℝ) (b : ℝ) (hf : ∀ a, P a → f a≤b) (hb : 0≤b) :
-    uniformMean (fun a => if P a then f a else 0)≤b := by
-  apply uniformMean_bound
-  intro a
-  split_ifs with h
-  · exact hf a h
-  · exact hb
 end Mean
 end SidorenkoCounterexample
 
@@ -2518,9 +1636,6 @@ section
 namespace SidorenkoCounterexample
 open Module Classical
 open scoped Matrix BigOperators
-section Center
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K]
-end Center
 end SidorenkoCounterexample
 
 end
@@ -2530,13 +1645,6 @@ section
 namespace SidorenkoCounterexample
 open Module Classical
 open scoped BigOperators
-section Means
-variable {A B : Type*} [Fintype A] [Fintype B]
-variable [AddCommGroup A]
-end Means
-section Range
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K] {D : ℕ}
-end Range
 end SidorenkoCounterexample
 
 end
@@ -2546,9 +1654,7 @@ section
 namespace SidorenkoCounterexample
 open Module Classical Filter
 open scoped BigOperators
-section Error
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K]
-end Error
+
 end SidorenkoCounterexample
 
 end
@@ -2558,9 +1664,7 @@ section
 namespace SidorenkoCounterexample
 open Module Classical Filter
 open scoped BigOperators
-section Bounds
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K]
-end Bounds
+
 end SidorenkoCounterexample
 
 end
@@ -3450,7 +2554,7 @@ end Moment
     simpa only [mul_zero,div_eq_mul_inv] using
       (tendsto_inv_atTop_zero (𝕜 := ℝ)).const_mul ((s : ℝ)*N)
   have hb : Tendsto (fun q : ℝ => q^s*(2^(N-s)/q^((N-s+1).choose 2))) atTop (nhds 0) := by
-    have ht := (inverse_power_tendsto_zero ((N-s+1).choose 2-s) (by omega)).const_mul ((2 : ℝ)^(N-s))
+    have ht := (inverse_power_tendsto_zero ((N-s+1).choose 2-s)).const_mul ((2 : ℝ)^(N-s))
     simp only [mul_zero] at ht
     apply ht.congr' (eventually_atTop.mpr ⟨1,fun q hq => ?_⟩)
     have hq0 : q≠0 := by linarith
@@ -3483,7 +2587,7 @@ theorem pairSign_moment_tendsto (D : ℕ) (hD : Even D) (hbig : 12≤D)
   have ht : Tendsto (fun q : OddPrime => Real.sqrt (1/(q.val : ℝ)) +
       minorBadBound (D-1) (selectedIncident F v).card q.val) primeInfinity (nhds 0) := by
     have ha := Real.continuous_sqrt.continuousAt.tendsto.comp
-      ((inverse_power_tendsto_zero 1 (by omega)).comp primeInfinity_real_tendsto)
+      ((inverse_power_tendsto_zero 1).comp primeInfinity_real_tendsto)
     simpa only [pow_one,Real.sqrt_zero,add_zero,Function.comp_def] using ha.add
       ((minorBadBound_tendsto (D-1) _ hc.2).comp primeInfinity_real_tendsto)
   apply squeeze_zero_norm (fun q => ?_) ht
@@ -3545,11 +2649,6 @@ theorem uniformMean_finset_sum (s : Finset I) (f : I → A → ℝ) :
   unfold uniformMean
   rw [Finset.sum_comm,Finset.sum_div]
 
-theorem uniformMean_pi_product (f : I → A → ℝ) :
-    uniformMean (fun x : I → A => ∏ i, f i (x i))=∏ i, uniformMean (f i) := by
-  unfold uniformMean
-  rw [←Fintype.prod_sum,Finset.prod_div_distrib,Finset.prod_const,Finset.card_univ,
-    Fintype.card_fun,Nat.cast_pow]
 end Mean
 end SidorenkoCounterexample
 
@@ -3582,40 +2681,12 @@ variable {K : Type*} [Field K] [Fintype K] [DecidableEq K] {D : ℕ}
 noncomputable def pairSingular (X : Fin 13 → SymMatrix K D) (e : Fin 33) : ℝ :=
   if (X (pairLeft e)-X (pairRight e)).val.det=0 then 1 else 0
 
-omit [Fintype K] in
-theorem pairSingular_nonneg (X : Fin 13 → SymMatrix K D) (e : Fin 33) : 0≤pairSingular X e := by
-  unfold pairSingular; split <;> norm_num
-
 theorem pairSingular_mean (e : Fin 33) :
     uniformMean (fun X : Fin 13 → SymMatrix K D => pairSingular X e)≤(D : ℝ)/Fintype.card K := by
   unfold pairSingular
   rw [uniformMean_point_difference (K := K) _ _ (pair_endpoints_ne e)
     (fun B : SymMatrix K D => if B.val.det=0 then 1 else 0)]
   exact symmetricSingularProb_bound D
-
-def fullTransverse (X : Fin 13 → SymMatrix K D) : Prop :=
-  ∀ e : Fin 33, (X (pairLeft e)-X (pairRight e)).val.det≠0
-
-omit [Fintype K] in
-theorem nonTransverse_pointwise (X : Fin 13 → SymMatrix K D) :
-    (if fullTransverse X then 0 else 1 : ℝ) ≤ ∑ e, pairSingular X e := by
-  by_cases h : fullTransverse X
-  · rw [if_pos h]; exact Finset.sum_nonneg fun e _ => pairSingular_nonneg X e
-  · rw [if_neg h]
-    obtain ⟨e,he⟩ := not_forall.mp h
-    have he := not_not.mp he
-    calc
-      (1 : ℝ) = pairSingular X e := by rw [pairSingular,if_pos he]
-      _ ≤ _ := Finset.single_le_sum (fun e _ => pairSingular_nonneg X e) (Finset.mem_univ e)
-
-theorem nonTransverse_mean :
-    uniformMean (fun X : Fin 13 → SymMatrix K D => if fullTransverse X then 0 else 1) ≤
-      33*((D : ℝ)/Fintype.card K) := by
-  apply (uniformMean_mono nonTransverse_pointwise).trans
-  rw [uniformMean_sum]
-  calc
-    _ ≤ ∑ _e : Fin 33, (D : ℝ)/Fintype.card K := Finset.sum_le_sum fun e _ => pairSingular_mean e
-    _ = _ := by simp
 
 noncomputable def pairBool (X : Fin 13 → SymMatrix K D) (e : Fin 33) : Bool :=
   decide (pairSign X e=1)
@@ -3676,9 +2747,6 @@ section
 namespace SidorenkoCounterexample
 open Module Classical
 open scoped BigOperators
-section Graph
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-end Graph
 end SidorenkoCounterexample
 
 end
@@ -3692,12 +2760,7 @@ section
 namespace SidorenkoCounterexample
 open Module Classical Filter
 open scoped BigOperators
-section Mean
-variable {A B : Type*} [Fintype A] [Fintype B] [Nonempty B]
-end Mean
-section Norm
-variable {K : Type*} [Field K] [Fintype K] [DecidableEq K]
-end Norm
+
 end SidorenkoCounterexample
 
 end
@@ -3715,6 +2778,7 @@ noncomputable def faceLocal (r : ℕ) (T : Finset (Fin 3)) (ξ : Fin 3 → ℤ)
 
 @[simp] theorem faceLocal_empty (r : ℕ) (ξ : Fin 3 → ℤ) (X : Fin 3 → SymMatrix K (2*r)) :
     faceLocal r ∅ ξ X=1 := by simp [faceLocal,uniformMean_const]
+
 end Face
 end SidorenkoCounterexample
 

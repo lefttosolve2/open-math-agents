@@ -712,11 +712,6 @@ lemma square_inverse_other {ι : Type*} [Fintype ι] [DecidableEq ι]
     (K Q : Matrix ι ι ℝ) (h : K*Q*Q=1) : Q*K*Q=1 := by
   have hh := mul_eq_one_comm.mp h
   simpa only [Matrix.mul_assoc] using hh
-lemma complexify_square_inverse {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (K Q : Matrix ι ι ℝ) (h : K*Q*Q=1) :
-    K.map Complex.ofRealHom * Q.map Complex.ofRealHom * Q.map Complex.ofRealHom = 1 := by
-  rw [← Matrix.map_mul,← Matrix.map_mul,h]
-  simp
 end OMA.GyroExchangePreparation
 
 namespace OMA.GyroModalPreparation
@@ -775,7 +770,6 @@ lemma exists_modal_skew_exchange_back {ι : Type*} [Fintype ι] [DecidableEq ι]
   rw [hPP,hDback] at hreturn
   exact ⟨P*H*P,OMA.GyroExchangePreparation.skew_congruence P H hPs hH,hreturn⟩
 end OMA.GyroModalPreparation
-
 
 namespace OMA.GyroWeightedPairsPreparation
 open scoped BigOperators
@@ -970,15 +964,6 @@ lemma exists_three_coordinate_null_path (d f g h e₀ e₁ : ℝ)
   intro t ht
   obtain ⟨hpos,heq⟩ := hroot t ht
   exact ⟨hpos,by nlinarith [heq]⟩
-
-lemma positive_quadratic_root_unique {d b c x y : ℝ}
-    (hd : 0 < d) (hc : c < 0) (hx : 0 < x) (hy : 0 < y)
-    (hrootx : d*x^2+2*b*x+c = 0) (hrooty : d*y^2+2*b*y+c = 0) : x = y := by
-  have hfactor : (x-y)*(d*(x+y)+2*b) = 0 := by nlinarith [hrootx,hrooty]
-  rcases mul_eq_zero.mp hfactor with hxy | hsum
-  · linarith
-  · have hxypos : 0 < d*x*y := mul_pos (mul_pos hd hx) hy
-    nlinarith [hrootx,hsum]
 
 lemma continuous_path_hits_trace_interval {q : ℝ → ℝ} {T : ℝ}
     (hq : ContinuousOn q (Set.Icc 0 1)) (hT : 0 ≤ T)
@@ -1530,19 +1515,6 @@ lemma complementary_inverse_trace
     _ = _ := by
       congr 1
       simpa only [Matrix.mul_assoc] using Matrix.trace_mul_comm (R*U) (Ainv*U.transpose*R*D)
-lemma inverse_compression
-    {ι κ ν : Type*} [Fintype ι] [DecidableEq ι]
-    [Fintype κ] [DecidableEq κ] [Fintype ν] [DecidableEq ν]
-    (K : Matrix ι ι ℝ) (U : Matrix ι κ ℝ) (W : Matrix ι ν ℝ)
-    (hUW : U.transpose*W = 0) (hcomplete : W*W.transpose+U*U.transpose = 1)
-    (hK : IsUnit K.det) (hA : IsUnit (U.transpose*K⁻¹*U).det)
-    (hC : IsUnit (W.transpose*K*W).det) :
-    W*(W.transpose*K*W)⁻¹*W.transpose =
-      K⁻¹-K⁻¹*U*(U.transpose*K⁻¹*U)⁻¹*U.transpose*K⁻¹ := by
-  exact complementary_inverse_compression K K⁻¹ U W _ _
-    (Matrix.nonsing_inv_mul K hK) hUW hcomplete
-    (Matrix.nonsing_inv_mul _ hA) (Matrix.mul_nonsing_inv _ hC)
-
 lemma complementary_inverse_trace_one
     {ι ν : Type*} [Fintype ι] [DecidableEq ι] [Fintype ν] [DecidableEq ν]
     (K R D : Matrix ι ι ℝ) (U : Matrix ι (Fin 1) ℝ) (W : Matrix ι ν ℝ)
@@ -1646,35 +1618,6 @@ lemma exists_zero_trace_compression {n : ℕ}
     exact ⟨sub_nonneg.mpr hq.2,sub_le_self _ hq.1⟩
 end OMA.GyroGeometryPreparation
 
-namespace OMA.GyroGeometryPreparation
-open Matrix
-lemma exists_zero_trace_codim_two_compression {n : ℕ}
-    (K D : Matrix (Fin (n+2)) (Fin (n+2)) ℝ) (hK : K.PosDef)
-    (hD : D.transpose=D) (htr : Matrix.trace D=0)
-    (hT : 0≤Matrix.trace (K⁻¹*D)) :
-    ∃W : Matrix (Fin (n+2)) (Fin n) ℝ,
-      W.transpose*W=1 ∧ Matrix.trace (W.transpose*D*W)=0 ∧
-      Matrix.trace ((W.transpose*K*W)⁻¹*(W.transpose*D*W))∈
-        Set.Icc 0 (Matrix.trace (K⁻¹*D)) := by
-  obtain ⟨u,A,hu,hA,huA,hcomplete,hDtr,hT1⟩ :=
-    exists_zero_trace_compression K D hK hD htr hT
-  have hK1 := OMA.GyroComplementPreparation.posDef_compression K hK A hA
-  have hD1 : (A.transpose*D*A).transpose=A.transpose*D*A := by
-    rw [Matrix.transpose_mul,Matrix.transpose_mul,Matrix.transpose_transpose,hD]
-    simp only [Matrix.mul_assoc]
-  obtain ⟨v,B,hv,hB,hvB,hcomplete2,hDtr2,hT2⟩ :=
-    exists_zero_trace_compression (A.transpose*K*A) (A.transpose*D*A) hK1 hD1 hDtr hT1.1
-  refine ⟨A*B,?_,?_,?_⟩
-  · rw [Matrix.transpose_mul]
-    calc
-      B.transpose*A.transpose*(A*B)=B.transpose*(A.transpose*A)*B := by simp only [Matrix.mul_assoc]
-      _=1 := by rw [hA,Matrix.mul_one,hB]
-  · simpa only [Matrix.transpose_mul,Matrix.mul_assoc] using hDtr2
-  · have ht : Matrix.trace (((A*B).transpose*K*(A*B))⁻¹*((A*B).transpose*D*(A*B)))∈
-        Set.Icc 0 (Matrix.trace ((A.transpose*K*A)⁻¹*(A.transpose*D*A))) := by
-      simpa only [Matrix.transpose_mul,Matrix.mul_assoc] using hT2
-    exact ⟨ht.1,ht.2.trans hT1.2⟩
-end OMA.GyroGeometryPreparation
 namespace OMA.GyroFramePreparation
 open Matrix
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
@@ -1842,100 +1785,7 @@ lemma trace_mul_pos {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
   simpa only [Matrix.trace,Matrix.diag,Matrix.diagonal_mul] using
     (Finset.sum_pos (s := Finset.univ) (f := fun i => r i*(U.transpose*B*U) i i)
       (fun i _ => mul_pos (hA.eigenvalues_pos i) hB'.diag_pos) Finset.univ_nonempty)
-lemma trace_mul_add_smul_pos {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (A B C : Matrix ι ι ℝ) (t : ℝ)
-    (hAB : 0≤Matrix.trace (A*B)) (hAC : 0<Matrix.trace (A*C)) (ht : 0<t) :
-    0<Matrix.trace (A*(B+t • C)) := by
-  rw [Matrix.mul_add,Matrix.mul_smul,Matrix.trace_add,Matrix.trace_smul]
-  exact add_pos_of_nonneg_of_pos hAB (mul_pos ht hAC)
-lemma compressed_square_posDef {ι κ : Type*} [Fintype ι] [DecidableEq ι]
-    [Fintype κ] [DecidableEq κ]
-    (R : Matrix ι ι ℝ) (hR : R.PosDef) (U : Matrix ι κ ℝ)
-    (hU : U.transpose*U=1) : (U.transpose*R*R*U).PosDef := by
-  have hRinj := Matrix.mulVec_injective_of_isUnit hR.isUnit
-  have hUinj : Function.Injective U.mulVec := by
-    intro v w h
-    have hh := congrArg (fun z => U.transpose *ᵥ z) h
-    simpa only [Matrix.mulVec_mulVec,hU,Matrix.one_mulVec] using hh
-  have hRUinj : Function.Injective (R*U).mulVec := by
-    intro v w h
-    apply hUinj
-    apply hRinj
-    simpa only [Matrix.mulVec_mulVec] using h
-  have hRs : R.transpose=R := by
-    simpa only [Matrix.IsHermitian,Matrix.conjTranspose_eq_transpose_of_trivial] using hR.isHermitian
-  simpa only [Matrix.conjTranspose_eq_transpose_of_trivial,Matrix.transpose_mul,hRs,
-    Matrix.mul_assoc] using Matrix.PosDef.conjTranspose_mul_self (R*U) hRUinj
-lemma compression_shift {ι κ : Type*} [Fintype ι] [DecidableEq ι]
-    [Fintype κ] (D : Matrix ι ι ℝ) (U : Matrix ι κ ℝ) (t : ℝ) :
-    U.transpose*(D+t • (1 : Matrix ι ι ℝ))*U=
-      U.transpose*D*U+t • (U.transpose*U) := by
-  simp only [Matrix.mul_add,Matrix.add_mul,Matrix.mul_smul,Matrix.smul_mul,
-    Matrix.mul_one,Matrix.one_mul]
-lemma weighted_compression_shift {ι κ : Type*} [Fintype ι] [DecidableEq ι]
-    [Fintype κ] (R D : Matrix ι ι ℝ) (U : Matrix ι κ ℝ) (t : ℝ) :
-    U.transpose*R*(D+t • (1 : Matrix ι ι ℝ))*R*U=
-      U.transpose*R*D*R*U+t • (U.transpose*R*R*U) := by
-  simp only [Matrix.mul_add,Matrix.add_mul,Matrix.mul_smul,Matrix.smul_mul,
-    Matrix.mul_one,Matrix.one_mul]
-lemma trace_weighted_shift_pos {ι κ : Type*} [Fintype ι] [DecidableEq ι]
-    [Fintype κ] [DecidableEq κ] [Nonempty κ]
-    (D : Matrix ι ι ℝ) (A : Matrix κ κ ℝ) (hA : A.PosDef)
-    (U : Matrix ι κ ℝ) (hU : U.transpose*U=1) (t : ℝ) (ht : 0<t)
-    (hbase : 0≤Matrix.trace (A*(U.transpose*D*U))) :
-    0<Matrix.trace (A*(U.transpose*(D+t • (1 : Matrix ι ι ℝ))*U)) := by
-  rw [compression_shift,hU]
-  apply trace_mul_add_smul_pos _ _ _ _ hbase _ ht
-  simpa only [Matrix.mul_one] using hA.trace_pos
-lemma fast_trace_shift_pos {ι κ : Type*} [Fintype ι] [DecidableEq ι]
-    [Fintype κ] [DecidableEq κ] [Nonempty κ]
-    (R D : Matrix ι ι ℝ) (hR : R.PosDef)
-    (U : Matrix ι κ ℝ) (hU : U.transpose*U=1) (t : ℝ) (ht : 0<t)
-    (hbase : 0≤Matrix.trace ((U.transpose*R*U)⁻¹*(U.transpose*R*D*R*U))) :
-    0<Matrix.trace ((U.transpose*R*U)⁻¹*
-      (U.transpose*R*(D+t • (1 : Matrix ι ι ℝ))*R*U)) := by
-  have hUinj : Function.Injective U.mulVec := by
-    intro v w h
-    have hh := congrArg (fun z => U.transpose *ᵥ z) h
-    simpa only [Matrix.mulVec_mulVec,hU,Matrix.one_mulVec] using hh
-  have hF : (U.transpose*R*U).PosDef := by
-    simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using hR.conjTranspose_mul_mul_same hUinj
-  rw [weighted_compression_shift]
-  exact trace_mul_add_smul_pos _ _ _ _ hbase
-    (trace_mul_pos _ _ hF.inv (compressed_square_posDef R hR U hU)) ht
 end OMA.GyroPositiveTracePreparation
-
-namespace OMA.GyroGeometryPreparation
-open Matrix
-lemma exists_strict_two_plane_of_shift {n : ℕ} (hn : 0<n)
-    (K D D₀ : Matrix (Fin (n+2)) (Fin (n+2)) ℝ) (hK : K.PosDef)
-    (t : ℝ) (ht : 0<t) (hshift : D=D₀+t • (1 : Matrix (Fin (n+2)) (Fin (n+2)) ℝ))
-    (hD₀ : D₀.transpose=D₀) (htr : Matrix.trace D₀=0)
-    (hT : 0≤Matrix.trace (K⁻¹*D₀)) :
-    ∃U : Matrix (Fin (n+2)) (Fin 2) ℝ,∃W : Matrix (Fin (n+2)) (Fin n) ℝ,
-      U.transpose*U=1 ∧ W.transpose*W=1 ∧ U.transpose*W=0 ∧
-      W*W.transpose+U*U.transpose=1 ∧
-      0<Matrix.trace (U.transpose*D*U) ∧ 0<Matrix.trace (W.transpose*D*W) ∧
-      0<Matrix.trace ((W.transpose*K*W)⁻¹*(W.transpose*D*W)) ∧
-      0<Matrix.trace ((U.transpose*K⁻¹*U)⁻¹*(U.transpose*K⁻¹*D*K⁻¹*U)) := by
-  letI : NeZero n := ⟨Nat.ne_of_gt hn⟩
-  obtain ⟨U,W,hU,hW,hUW,hcomplete,htrU,htrW,hTW,hTU⟩ :=
-    exists_zero_trace_two_plane K D₀ hK hD₀ htr hT
-  refine ⟨U,W,hU,hW,hUW,hcomplete,?_,?_,?_,?_⟩
-  · rw [hshift]
-    simpa only [Matrix.one_mul] using
-      OMA.GyroPositiveTracePreparation.trace_weighted_shift_pos D₀ 1 Matrix.PosDef.one U hU t ht
-        (by simpa only [Matrix.one_mul,htrU] using (le_refl (0 : ℝ)))
-  · rw [hshift]
-    simpa only [Matrix.one_mul] using
-      OMA.GyroPositiveTracePreparation.trace_weighted_shift_pos D₀ 1 Matrix.PosDef.one W hW t ht
-        (by simpa only [Matrix.one_mul,htrW] using (le_refl (0 : ℝ)))
-  · rw [hshift]
-    exact OMA.GyroPositiveTracePreparation.trace_weighted_shift_pos D₀ _
-      (OMA.GyroComplementPreparation.posDef_compression K hK W hW).inv W hW t ht hTW.1
-  · rw [hshift]
-    exact OMA.GyroPositiveTracePreparation.fast_trace_shift_pos K⁻¹ D₀ hK.inv U hU t ht hTU.1
-end OMA.GyroGeometryPreparation
 
 namespace OMA.GyroGeometryPreparation
 open Matrix

@@ -26,16 +26,16 @@ private theorem numeric_cast_ne_one {p c : ℕ} (h : c % p ≠ 1 % p) :
   intro he
   exact h ((ZMod.natCast_eq_natCast_iff' c 1 p).mp (by simpa using he))
 
-private theorem numeric_power_ne_one {p b e c : ℕ} (hc : c % p ≠ 1 % p)
-    (he : (b : ZMod p)^e = (c : ZMod p)) : (b : ZMod p)^e ≠ 1 := by
+private theorem numeric_power_ne_one {p b e c : ℕ} (hc : c % p ≠ 1 % p := by decide)
+    (he : (b : ZMod p)^e = (c : ZMod p) := by reduce_mod_char) : (b : ZMod p)^e ≠ 1 := by
   rw [he]
   exact numeric_cast_ne_one hc
 
 private theorem numeric_lucas (n b : ℕ) (fs : List (ℕ × ℕ))
-    (hfac : n - 1 = (fs.map (fun pe => pe.1 ^ pe.2)).prod)
+    
     (hp : ∀ pe ∈ fs, Nat.Prime pe.1)
     (hfull : (b : ZMod n)^(n-1) = 1)
-    (htests : ∀ pe ∈ fs, (b : ZMod n)^((n-1)/pe.1) ≠ 1) : n.Prime := by
+    (htests : ∀ pe ∈ fs, (b : ZMod n)^((n-1)/pe.1) ≠ 1) (hfac : n - 1 = (fs.map (fun pe => pe.1 ^ pe.2)).prod := by decide) : n.Prime := by
   refine lucas_primality n (b : ZMod n) hfull ?_
   intro q hq hd
   rw [hfac] at hd
@@ -46,9 +46,8 @@ private theorem numeric_lucas (n b : ℕ) (fs : List (ℕ × ℕ))
   subst q
   exact htests pe hpe
 
-
 private theorem prime_18885983617 : Nat.Prime 18885983617 := by
-  refine numeric_lucas 18885983617 15 [(2, 7), (3, 2), (401, 1), (40883, 1)] (by decide) ?_ ?_ ?_
+  refine numeric_lucas 18885983617 15 [(2, 7), (3, 2), (401, 1), (40883, 1)] ?_ ?_ ?_
   · intro pe hpe
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hpe
     rcases hpe with rfl | rfl | rfl | rfl <;> norm_num
@@ -57,13 +56,13 @@ private theorem prime_18885983617 : Nat.Prime 18885983617 := by
   · intro pe hpe
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hpe
     rcases hpe with rfl | rfl | rfl | rfl
-    · exact numeric_power_ne_one (c := 18885983616) (by decide) (by reduce_mod_char)
-    · exact numeric_power_ne_one (c := 55734618) (by decide) (by reduce_mod_char)
-    · exact numeric_power_ne_one (c := 4096) (by decide) (by reduce_mod_char)
-    · exact numeric_power_ne_one (c := 16030710709) (by decide) (by reduce_mod_char)
+    · exact numeric_power_ne_one (c := 18885983616)
+    · exact numeric_power_ne_one (c := 55734618)
+    · exact numeric_power_ne_one (c := 4096)
+    · exact numeric_power_ne_one (c := 16030710709)
 
 private theorem prime_304612639 : Nat.Prime 304612639 := by
-  refine numeric_lucas 304612639 7 [(2, 1), (3, 1), (11, 1), (37, 1), (124739, 1)] (by decide) ?_ ?_ ?_
+  refine numeric_lucas 304612639 7 [(2, 1), (3, 1), (11, 1), (37, 1), (124739, 1)] ?_ ?_ ?_
   · intro pe hpe
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hpe
     rcases hpe with rfl | rfl | rfl | rfl | rfl <;> norm_num
@@ -72,11 +71,11 @@ private theorem prime_304612639 : Nat.Prime 304612639 := by
   · intro pe hpe
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hpe
     rcases hpe with rfl | rfl | rfl | rfl | rfl
-    · exact numeric_power_ne_one (c := 304612638) (by decide) (by reduce_mod_char)
-    · exact numeric_power_ne_one (c := 238655598) (by decide) (by reduce_mod_char)
-    · exact numeric_power_ne_one (c := 207065366) (by decide) (by reduce_mod_char)
-    · exact numeric_power_ne_one (c := 217112755) (by decide) (by reduce_mod_char)
-    · exact numeric_power_ne_one (c := 241874646) (by decide) (by reduce_mod_char)
+    · exact numeric_power_ne_one (c := 304612638)
+    · exact numeric_power_ne_one (c := 238655598)
+    · exact numeric_power_ne_one (c := 207065366)
+    · exact numeric_power_ne_one (c := 217112755)
+    · exact numeric_power_ne_one (c := 241874646)
 
 private theorem impossible {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (E : (2^m + 1) * (1 + 3^11) * ∏ p ∈ P, (p+1) = 2^(m+1) * 3^11 * ∏ p ∈ P, p)

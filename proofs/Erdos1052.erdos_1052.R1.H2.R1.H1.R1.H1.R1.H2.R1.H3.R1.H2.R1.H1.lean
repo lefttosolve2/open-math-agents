@@ -6,8 +6,8 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 hiding H1 H2 H3 main
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 hiding H1 H2 H3 main
 
 private lemma pow_ne_one_of_dvd_pow {P : ℕ} (a : ZMod P) {q z k E R : ℕ} (hq : q.Prime)
-    (hz : z.Prime) (hqx : q ∣ z ^ k) (hE : (P - 1) / z = E) (hR : a ^ E = ((R : ℕ) : ZMod P))
-    (hne : ((R : ℕ) : ZMod P) ≠ 1) : a ^ ((P - 1) / q) ≠ 1 := by
+    (hqx : q ∣ z ^ k)
+    (hne : ((R : ℕ) : ZMod P) ≠ 1) (hz : z.Prime := by norm_num) (hE : (P - 1) / z = E := by norm_num) (hR : a ^ E = ((R : ℕ) : ZMod P) := by push_cast; reduce_mod_char) : a ^ ((P - 1) / q) ≠ 1 := by
   have h1 := (Nat.prime_dvd_prime_iff_eq hq hz).mp (hq.dvd_of_dvd_pow hqx)
   subst h1
   rw [hE, hR]
@@ -22,26 +22,26 @@ theorem prime_19602880710043505617 : Nat.Prime 19602880710043505617 := by
     obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
     rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact pow_ne_one_of_dvd_pow 11 (z := 2) (k := 4) hq (by norm_num) hqx
-        (E := 9801440355021752808) (R := 19602880710043505616) (by norm_num) (by push_cast; reduce_mod_char)
+    · exact pow_ne_one_of_dvd_pow 11 (z := 2) (k := 4) hq hqx
+        (E := 9801440355021752808) (R := 19602880710043505616)
         (zmod_ne_one (by norm_num))
-    · exact pow_ne_one_of_dvd_pow 11 (z := 3) (k := 3) hq (by norm_num) hqx
-        (E := 6534293570014501872) (R := 4941238039005650678) (by norm_num) (by push_cast; reduce_mod_char)
+    · exact pow_ne_one_of_dvd_pow 11 (z := 3) (k := 3) hq hqx
+        (E := 6534293570014501872) (R := 4941238039005650678)
         (zmod_ne_one (by norm_num))
-    · exact pow_ne_one_of_dvd_pow 11 (z := 7) (k := 1) hq (by norm_num) hqx
-        (E := 2800411530006215088) (R := 18155219356987506185) (by norm_num) (by push_cast; reduce_mod_char)
+    · exact pow_ne_one_of_dvd_pow 11 (z := 7) (k := 1) hq hqx
+        (E := 2800411530006215088) (R := 18155219356987506185)
         (zmod_ne_one (by norm_num))
-    · exact pow_ne_one_of_dvd_pow 11 (z := 73) (k := 1) hq (by norm_num) hqx
-        (E := 268532612466349392) (R := 15787037513506703924) (by norm_num) (by push_cast; reduce_mod_char)
+    · exact pow_ne_one_of_dvd_pow 11 (z := 73) (k := 1) hq hqx
+        (E := 268532612466349392) (R := 15787037513506703924)
         (zmod_ne_one (by norm_num))
-    · exact pow_ne_one_of_dvd_pow 11 (z := 2347) (k := 1) hq (by norm_num) hqx
-        (E := 8352313894351728) (R := 11069746094553276543) (by norm_num) (by push_cast; reduce_mod_char)
+    · exact pow_ne_one_of_dvd_pow 11 (z := 2347) (k := 1) hq hqx
+        (E := 8352313894351728) (R := 11069746094553276543)
         (zmod_ne_one (by norm_num))
-    · exact pow_ne_one_of_dvd_pow 11 (z := 26717) (k := 1) hq (by norm_num) hqx
-        (E := 733723124229648) (R := 15371605479806332038) (by norm_num) (by push_cast; reduce_mod_char)
+    · exact pow_ne_one_of_dvd_pow 11 (z := 26717) (k := 1) hq hqx
+        (E := 733723124229648) (R := 15371605479806332038)
         (zmod_ne_one (by norm_num))
-    · exact pow_ne_one_of_dvd_pow 11 (z := 1416167) (k := 1) hq (by norm_num) hqx
-        (E := 13842209788848) (R := 3416496384498556845) (by norm_num) (by push_cast; reduce_mod_char)
+    · exact pow_ne_one_of_dvd_pow 11 (z := 1416167) (k := 1) hq hqx
+        (E := 13842209788848) (R := 3416496384498556845)
         (zmod_ne_one (by norm_num))
 
 theorem no_mod_584_eq_292 {m : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)

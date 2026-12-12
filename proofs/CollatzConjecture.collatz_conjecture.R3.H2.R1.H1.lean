@@ -1,7 +1,6 @@
 import OMAReductions.R_CollatzConjecture_collatz_conjecture_R3_H2_R1
 
 -- Proof of CollatzConjecture.collatz_conjecture.R3.H2.R1.H1
--- Credit: @Twalways
 
 open CollatzConjecture
 
@@ -17,7 +16,7 @@ lemma T (a : ℕ) : ∀ k : ℕ, collatzStep^[k] (2 ^ k * a) = a
     rw [hstep]
     exact T a k
 
-lemma O {a b k : ℕ} (hb : b % 2 = 1) (h : 3 * b + 1 = 2 ^ k * a) :
+lemma O {a b k : ℕ} (hb : b % 2 = 1 := by omega) (h : 3 * b + 1 = 2 ^ k * a := by omega) :
     collatzStep^[k + 1] b = a := by
   rw [Function.iterate_succ_apply]
   have hne : ¬ Even b := by rw [Nat.even_iff]; omega
@@ -34,14 +33,14 @@ theorem OMA.solution : OMA.R_CollatzConjecture_collatz_conjecture_R3_H2_R1.H1 :=
     omega
   rcases hmod9 with h1 | h2 | h4 | h5 | h7 | h8
   · refine ⟨(16 * a - 1) / 3, 5, by omega, by omega, by omega, ?_⟩
-    exact O (k := 4) (by omega) (by omega)
+    exact O (k := 4)
   · refine ⟨(8 * a - 1) / 3, 4, by omega, by omega, by omega, ?_⟩
-    exact O (k := 3) (by omega) (by omega)
+    exact O (k := 3)
   · refine ⟨(4 * a - 1) / 3, 3, by omega, by omega, by omega, ?_⟩
-    exact O (k := 2) (by omega) (by omega)
+    exact O (k := 2)
   · refine ⟨(32 * a - 1) / 3, 6, by omega, by omega, by omega, ?_⟩
-    exact O (k := 5) (by omega) (by omega)
+    exact O (k := 5)
   · refine ⟨(64 * a - 1) / 3, 7, by omega, by omega, by omega, ?_⟩
-    exact O (k := 6) (by omega) (by omega)
+    exact O (k := 6)
   · refine ⟨(128 * a - 1) / 3, 8, by omega, by omega, by omega, ?_⟩
-    exact O (k := 7) (by omega) (by omega)
+    exact O (k := 7)

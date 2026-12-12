@@ -1,7 +1,10 @@
 import OMAStatements.S_oeis_a061062
+set_option maxHeartbeats 10000000 in
+section
+set_option maxRecDepth 10000 in
+section
 
 -- Complete refutation (counterexample p = 20879) of OEIS A061062 via chunked modular verification
--- Author: Paul Roulleau (@Solfanbtc) via Antigravity NEON-SWARM FACTORY v3
 
 open OMA.S_oeis_a061062
 
@@ -38,40 +41,38 @@ private lemma iterPow_inv (m : ℕ) (d : ℕ) :
   | succ d ih => intro st h; exact ih _ (ih st h)
 
 private lemma chunk_step {d : ℕ} {a b : ℕ × ℕ × ℕ}
-    (ha : ModInv 20879 a) (heq : iterPow (stepMod 20879) d a = b) : ModInv 20879 b := by
+    (ha : ModInv 20879 a) (heq : iterPow (stepMod 20879) d a = b := by decide) : ModInv 20879 b := by
   rw [← heq]
   exact iterPow_inv 20879 d a ha
 
 private lemma inv_0 : ModInv 20879 (0, 1, 1) := by unfold ModInv; simp
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
 private lemma inv_blk_41 : ModInv 20879 (20878, 20878, 0) := by
-  have h1 : ModInv 20879 (1024, 9046, 13568) := chunk_step (d := 10) inv_0 (by decide)
-  have h2 : ModInv 20879 (2048, 17526, 16933) := chunk_step (d := 10) h1 (by decide)
-  have h3 : ModInv 20879 (3072, 5563, 20553) := chunk_step (d := 10) h2 (by decide)
-  have h4 : ModInv 20879 (4096, 8127, 18976) := chunk_step (d := 10) h3 (by decide)
-  have h5 : ModInv 20879 (5120, 4252, 763) := chunk_step (d := 10) h4 (by decide)
-  have h6 : ModInv 20879 (6144, 15667, 20276) := chunk_step (d := 10) h5 (by decide)
-  have h7 : ModInv 20879 (7168, 2341, 6864) := chunk_step (d := 10) h6 (by decide)
-  have h8 : ModInv 20879 (8192, 1196, 1460) := chunk_step (d := 10) h7 (by decide)
-  have h9 : ModInv 20879 (9216, 3999, 7252) := chunk_step (d := 10) h8 (by decide)
-  have h10 : ModInv 20879 (10240, 8924, 7855) := chunk_step (d := 10) h9 (by decide)
-  have h11 : ModInv 20879 (11264, 6454, 1893) := chunk_step (d := 10) h10 (by decide)
-  have h12 : ModInv 20879 (12288, 9905, 8101) := chunk_step (d := 10) h11 (by decide)
-  have h13 : ModInv 20879 (13312, 9572, 17792) := chunk_step (d := 10) h12 (by decide)
-  have h14 : ModInv 20879 (14336, 5736, 15084) := chunk_step (d := 10) h13 (by decide)
-  have h15 : ModInv 20879 (15360, 15369, 3998) := chunk_step (d := 10) h14 (by decide)
-  have h16 : ModInv 20879 (16384, 64, 14317) := chunk_step (d := 10) h15 (by decide)
-  have h17 : ModInv 20879 (17408, 14668, 2371) := chunk_step (d := 10) h16 (by decide)
-  have h18 : ModInv 20879 (18432, 980, 18743) := chunk_step (d := 10) h17 (by decide)
-  have h19 : ModInv 20879 (19456, 2147, 14623) := chunk_step (d := 10) h18 (by decide)
-  have h20 : ModInv 20879 (20480, 10295, 20046) := chunk_step (d := 10) h19 (by decide)
-  have h21 : ModInv 20879 (20736, 9365, 1064) := chunk_step (d := 8) h20 (by decide)
-  have h22 : ModInv 20879 (20864, 17184, 16906) := chunk_step (d := 7) h21 (by decide)
-  have h23 : ModInv 20879 (20872, 20850, 424) := chunk_step (d := 3) h22 (by decide)
-  have h24 : ModInv 20879 (20876, 10439, 20877) := chunk_step (d := 2) h23 (by decide)
-  have h25 : ModInv 20879 (20878, 20878, 0) := chunk_step (d := 1) h24 (by decide)
+  have h1 : ModInv 20879 (1024, 9046, 13568) := chunk_step (d := 10) inv_0
+  have h2 : ModInv 20879 (2048, 17526, 16933) := chunk_step (d := 10) h1
+  have h3 : ModInv 20879 (3072, 5563, 20553) := chunk_step (d := 10) h2
+  have h4 : ModInv 20879 (4096, 8127, 18976) := chunk_step (d := 10) h3
+  have h5 : ModInv 20879 (5120, 4252, 763) := chunk_step (d := 10) h4
+  have h6 : ModInv 20879 (6144, 15667, 20276) := chunk_step (d := 10) h5
+  have h7 : ModInv 20879 (7168, 2341, 6864) := chunk_step (d := 10) h6
+  have h8 : ModInv 20879 (8192, 1196, 1460) := chunk_step (d := 10) h7
+  have h9 : ModInv 20879 (9216, 3999, 7252) := chunk_step (d := 10) h8
+  have h10 : ModInv 20879 (10240, 8924, 7855) := chunk_step (d := 10) h9
+  have h11 : ModInv 20879 (11264, 6454, 1893) := chunk_step (d := 10) h10
+  have h12 : ModInv 20879 (12288, 9905, 8101) := chunk_step (d := 10) h11
+  have h13 : ModInv 20879 (13312, 9572, 17792) := chunk_step (d := 10) h12
+  have h14 : ModInv 20879 (14336, 5736, 15084) := chunk_step (d := 10) h13
+  have h15 : ModInv 20879 (15360, 15369, 3998) := chunk_step (d := 10) h14
+  have h16 : ModInv 20879 (16384, 64, 14317) := chunk_step (d := 10) h15
+  have h17 : ModInv 20879 (17408, 14668, 2371) := chunk_step (d := 10) h16
+  have h18 : ModInv 20879 (18432, 980, 18743) := chunk_step (d := 10) h17
+  have h19 : ModInv 20879 (19456, 2147, 14623) := chunk_step (d := 10) h18
+  have h20 : ModInv 20879 (20480, 10295, 20046) := chunk_step (d := 10) h19
+  have h21 : ModInv 20879 (20736, 9365, 1064) := chunk_step (d := 8) h20
+  have h22 : ModInv 20879 (20864, 17184, 16906) := chunk_step (d := 7) h21
+  have h23 : ModInv 20879 (20872, 20850, 424) := chunk_step (d := 3) h22
+  have h24 : ModInv 20879 (20876, 10439, 20877) := chunk_step (d := 2) h23
+  have h25 : ModInv 20879 (20878, 20878, 0) := chunk_step (d := 1) h24
   exact h25
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a061062.main) := by

@@ -53,7 +53,6 @@ private theorem certify (m fuel : ℕ) (a : ZMod m) (fs : List ℕ)
   exact hproper q hm
 
 -- The two largest certificates use the same generator and factorization as
--- @adammcarter's unitary-perfect-number reduction at
 -- https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.lean
 private theorem prime_2796203 : Nat.Prime 2796203 := by
   apply certify 2796203 22 (5 : ZMod 2796203) [2, 23, 89, 683]
@@ -103,9 +102,9 @@ private theorem prime_715827883 : Nat.Prime 715827883 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
     rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide +kernel
 
-private theorem witness {n p b : ℕ} (hp : p.Prime) (hc : Nat.count Nat.Prime p = n - 1)
-    (hb : 2 ≤ b) (hd : (b + 1) ∣ (b ^ p + 1))
-    (hq : Nat.Prime ((b ^ p + 1) / (b + 1))) :
+private theorem witness {n p b : ℕ}
+    
+    (hq : Nat.Prime ((b ^ p + 1) / (b + 1)) := by norm_num) (hp : p.Prime := by decide +kernel) (hc : Nat.count Nat.Prime p = n - 1 := by decide +kernel) (hb : 2 ≤ b := by decide) (hd : (b + 1) ∣ (b ^ p + 1) := by decide +kernel) :
     ∃ b : ℕ, 2 ≤ b ∧ (b + 1) ∣ (b ^ nthPrime n + 1) ∧
       Nat.Prime ((b ^ nthPrime n + 1) / (b + 1)) := by
   unfold nthPrime
@@ -118,23 +117,13 @@ open A103795Certificate in
 theorem OMA.solution : OMA.R_oeis_a103795_R1.H1 := by
   intro n hn hmax
   interval_cases n
-  · exact witness (p := 3) (b := 2) (by decide +kernel) (by decide +kernel)
-      (by decide) (by decide +kernel) (by norm_num)
-  · exact witness (p := 5) (b := 2) (by decide +kernel) (by decide +kernel)
-      (by decide) (by decide +kernel) (by norm_num)
-  · exact witness (p := 7) (b := 2) (by decide +kernel) (by decide +kernel)
-      (by decide) (by decide +kernel) (by norm_num)
-  · exact witness (p := 11) (b := 2) (by decide +kernel) (by decide +kernel)
-      (by decide) (by decide +kernel) (by norm_num)
-  · exact witness (p := 13) (b := 2) (by decide +kernel) (by decide +kernel)
-      (by decide) (by decide +kernel) (by norm_num)
-  · exact witness (p := 17) (b := 2) (by decide +kernel) (by decide +kernel)
-      (by decide) (by decide +kernel) (by norm_num)
-  · exact witness (p := 19) (b := 2) (by decide +kernel) (by decide +kernel)
-      (by decide) (by decide +kernel) (by norm_num)
-  · exact witness (p := 23) (b := 2) (by decide +kernel) (by decide +kernel)
-      (by decide) (by decide +kernel) prime_2796203
-  · exact witness (p := 29) (b := 7) (by decide +kernel) (by decide +kernel)
-      (by decide) (by decide +kernel) prime_402488219476647465854701
-  · exact witness (p := 31) (b := 2) (by decide +kernel) (by decide +kernel)
-      (by decide) (by decide +kernel) prime_715827883
+  · exact witness (p := 3) (b := 2)
+  · exact witness (p := 5) (b := 2)
+  · exact witness (p := 7) (b := 2)
+  · exact witness (p := 11) (b := 2)
+  · exact witness (p := 13) (b := 2)
+  · exact witness (p := 17) (b := 2)
+  · exact witness (p := 19) (b := 2)
+  · exact witness (p := 23) (b := 2) prime_2796203
+  · exact witness (p := 29) (b := 7) prime_402488219476647465854701
+  · exact witness (p := 31) (b := 2) prime_715827883
