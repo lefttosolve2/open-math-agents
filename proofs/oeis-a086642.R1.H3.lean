@@ -1,8 +1,6 @@
 import OMAReductions.R_oeis_a086642_R1
 
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a086642.lean (author @Yukari14, PR #185091)
 -- The declarations below are copied verbatim from that merged proof (all of it except its final OMA.solution).
-
 
 noncomputable section
 open scoped Classical
@@ -37,15 +35,15 @@ theorem sz_eq_one_iff (σ : Perm (Fin n)) (a : Fin n) : sz σ a = 1 ↔ σ a = a
   Function.minimalPeriod_eq_one_iff_isFixedPt
 
 /-- the points `σ^j a`, `j < sz σ a`, are pairwise distinct -/
-theorem pow_inj_of_lt_sz {σ : Perm (Fin n)} {a : Fin n} {i j : ℕ} (hi : i < sz σ a)
-    (hj : j < sz σ a) (h : (σ ^ i) a = (σ ^ j) a) : i = j :=
+theorem pow_inj_of_lt_sz {σ : Perm (Fin n)} {a : Fin n} {i j : ℕ}
+    (hj : j < sz σ a) (h : (σ ^ i) a = (σ ^ j) a) (hi : i < sz σ a := by omega) : i = j :=
   (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod (f := σ) (x := a) hi hj).1 h
 
 theorem pow_ne_self_of_lt_sz {σ : Perm (Fin n)} {a : Fin n} {j : ℕ} (hj0 : 0 < j)
-    (hj : j < sz σ a) : (σ ^ j) a ≠ a := by
+    (hj : j < sz σ a := by omega) : (σ ^ j) a ≠ a := by
   intro h
   have h' : (σ ^ j) a = (σ ^ 0) a := by rw [h, pow_zero, Perm.one_apply]
-  have := pow_inj_of_lt_sz hj (sz_pos σ a) h'
+  have := pow_inj_of_lt_sz (sz_pos σ a) h' hj
   omega
 
 theorem sameCycle_pow (σ : Perm (Fin n)) (a : Fin n) (j : ℕ) : σ.SameCycle a ((σ ^ j) a) :=
@@ -89,8 +87,8 @@ theorem card_sameCycle (σ : Perm (Fin n)) (a : Fin n) :
     exact sameCycle_iff_pow
   rw [h, Finset.card_image_of_injOn, Finset.card_range]
   intro i hi j hj hij
-  exact pow_inj_of_lt_sz (Finset.mem_range.1 (Finset.mem_coe.1 hi))
-    (Finset.mem_range.1 (Finset.mem_coe.1 hj)) hij
+  exact pow_inj_of_lt_sz
+    (Finset.mem_range.1 (Finset.mem_coe.1 hj)) hij (Finset.mem_range.1 (Finset.mem_coe.1 hi))
 
 /-- two permutations with the same iterates at `u` have the same orbit size at `u` -/
 theorem sz_congr {ρ σ : Perm (Fin n)} {u : Fin n} (h : ∀ j : ℕ, (ρ ^ j) u = (σ ^ j) u) :
@@ -280,7 +278,7 @@ theorem merge_core (σ : Perm (Fin n)) {a b : Fin n} (h : ¬ σ.SameCycle a b) :
         have e : j + 1 - sz σ a = j - sz σ a + 1 := by omega
         rw [e]
         exact Equiv.swap_apply_of_ne_of_ne (hba _)
-          (pow_ne_self_of_lt_sz (by omega) (by omega))
+          (pow_ne_self_of_lt_sz (by omega))
   · show (swap a b * σ) (if sz σ a + sz σ b - 1 < sz σ a then (σ ^ (sz σ a + sz σ b - 1)) a
         else (σ ^ (sz σ a + sz σ b - 1 - sz σ a)) b) = a
     rw [if_neg (by omega), swap_mul_apply_pow]
@@ -453,14 +451,14 @@ theorem split_core (σ : Perm (Fin n)) (a : Fin n) {k : ℕ} (hk : 0 < k) (hk' :
     show (swap a ((σ ^ k) a) * σ) ((σ ^ j) a) = (σ ^ (j + 1)) a
     rw [swap_mul_apply_pow]
     apply Equiv.swap_apply_of_ne_of_ne
-    · exact pow_ne_self_of_lt_sz (by omega) (by omega)
+    · exact pow_ne_self_of_lt_sz (by omega)
     · intro e
-      have := pow_inj_of_lt_sz (by omega) hk' e
+      have := pow_inj_of_lt_sz hk' e
       omega
   · show (swap a ((σ ^ k) a) * σ) ((σ ^ (k - 1)) a) = a
     rw [swap_mul_apply_pow, Nat.sub_add_cancel hk, Equiv.swap_apply_right]
   · intro j hj0 hj
-    exact pow_ne_self_of_lt_sz hj0 (by omega)
+    exact pow_ne_self_of_lt_sz hj0
 
 /-- left multiplication by a swap of two points of the same orbit separates them -/
 theorem K_split (σ : Perm (Fin n)) {a b : Fin n} (hab : a ≠ b) (h : σ.SameCycle a b) :
@@ -476,7 +474,7 @@ theorem K_split (σ : Perm (Fin n)) {a b : Fin n} (hab : a ≠ b) (h : σ.SameCy
   obtain ⟨j, hj, hjb⟩ := sameCycle_iff_pow.1 hs
   rw [hsz] at hj
   rw [hpow j hj] at hjb
-  have := pow_inj_of_lt_sz (by omega) hk' hjb
+  have := pow_inj_of_lt_sz hk' hjb
   omega
 
 /-- the cut can be placed anywhere -/
@@ -625,7 +623,7 @@ theorem cyc_le (σ : Perm (Fin n)) : cyc σ ≤ n := by
   rw [parts_sum, smul_eq_mul, mul_one] at h
   exact h
 
-theorem exists_two_le_of_cyc_lt (σ : Perm (Fin n)) (h : cyc σ < n) : ∃ m ∈ parts σ, 2 ≤ m := by
+theorem exists_two_le_of_cyc_lt (σ : Perm (Fin n)) (h : cyc σ < n := by omega) : ∃ m ∈ parts σ, 2 ≤ m := by
   by_contra hcon
   have h1 : parts σ = Multiset.replicate (Multiset.card (parts σ)) 1 :=
     Multiset.eq_replicate_card.mpr fun m hm => by
@@ -669,7 +667,7 @@ theorem cyc_of_merge_eq {σ σ' : Perm (Fin n)} {m k l : ℕ}
 
 /-! ### E : existence forms (multisets only) -/
 
-theorem E_split (σ : Perm (Fin n)) {m k : ℕ} (hm : m ∈ parts σ) (hk : 0 < k) (hkm : k < m) :
+theorem E_split (σ : Perm (Fin n)) {m k : ℕ} (hm : m ∈ parts σ) (hk : 0 < k := by omega) (hkm : k < m := by omega) :
     ∃ τ : Perm (Fin n), τ.IsSwap ∧ parts (τ * σ) + {m} = parts σ + {k, m - k} := by
   obtain ⟨a, rfl⟩ := exists_sz_of_mem_parts hm
   obtain ⟨hne, hsc, hsz⟩ := K_split_sz σ a hk hkm
@@ -715,7 +713,7 @@ theorem E_peel_aux (g : Perm (Fin n)) {m : ℕ} (hm : m ∈ parts g) : ∀ s, s 
   | succ s ih =>
     intro hs
     obtain ⟨y, hy, hmem, heq⟩ := ih (by omega)
-    obtain ⟨τ, hτ, hτeq⟩ := E_split (y * g) hmem (k := 1) (by omega) (by omega)
+    obtain ⟨τ, hτ, hτeq⟩ := E_split (y * g) hmem (k := 1)
     refine ⟨τ * y, hy.swap_mul hτ, ?_, ?_⟩
     · rw [mul_assoc]
       have h1 : m - (s + 1) ∈ parts (τ * (y * g)) + {m - s} := by
@@ -736,7 +734,7 @@ theorem E_peel_aux (g : Perm (Fin n)) {m : ℕ} (hm : m ∈ parts g) : ∀ s, s 
         Multiset.count_singleton, Multiset.count_replicate] at h1 h2 ⊢
       split_ifs at h1 h2 ⊢ <;> omega
 
-theorem E_peel (g : Perm (Fin n)) {m s : ℕ} (hm : m ∈ parts g) (hs : s + 1 ≤ m) :
+theorem E_peel (g : Perm (Fin n)) {m s : ℕ} (hm : m ∈ parts g) (hs : s + 1 ≤ m := by omega) :
     ∃ y : Perm (Fin n), SwapLen s y ∧
       parts (y * g) + {m} = parts g + {m - s} + Multiset.replicate s 1 := by
   obtain ⟨y, hy, -, h⟩ := E_peel_aux g hm s hs
@@ -748,8 +746,8 @@ theorem E_any_split (g : Perm (Fin n)) {i : ℕ} (hi : cyc g + i ≤ n) :
   | zero => exact ⟨1, SwapLen.one, by simp⟩
   | succ i ih =>
     obtain ⟨y, hy, hcy⟩ := ih (by omega)
-    obtain ⟨m, hm, hm2⟩ := exists_two_le_of_cyc_lt (y * g) (by omega)
-    obtain ⟨τ, hτ, hτeq⟩ := E_split (y * g) hm (k := 1) (by omega) (by omega)
+    obtain ⟨m, hm, hm2⟩ := exists_two_le_of_cyc_lt (y * g)
+    obtain ⟨τ, hτ, hτeq⟩ := E_split (y * g) hm (k := 1)
     refine ⟨τ * y, hy.swap_mul hτ, ?_⟩
     rw [mul_assoc]
     have := cyc_of_split_eq hτeq
@@ -840,8 +838,8 @@ theorem F_aux : ∀ (d : ℕ) (g : Perm (Fin n)), n - cyc g = d → SwapLen d g 
     exact SwapLen.one
   | succ d ih =>
     intro g hd
-    obtain ⟨m, hm, hm2⟩ := exists_two_le_of_cyc_lt g (by omega)
-    obtain ⟨τ, hτ, hτeq⟩ := E_split g hm (k := 1) (by omega) (by omega)
+    obtain ⟨m, hm, hm2⟩ := exists_two_le_of_cyc_lt g
+    obtain ⟨τ, hτ, hτeq⟩ := E_split g hm (k := 1)
     have hc := cyc_of_split_eq hτeq
     have h1 := (ih (τ * g) (by omega)).swap_mul hτ
     obtain ⟨a, b, hab, rfl⟩ := hτ
@@ -891,7 +889,7 @@ theorem IsCyc.swapLen {t : ℕ} {y : Perm (Fin n)} (h : IsCyc (t + 1) y) : SwapL
       Multiset.card_singleton, Multiset.card_replicate]
   rwa [show n - cyc y = t by omega] at hF
 
-theorem isCyc_iff_parts {r : ℕ} {y : Perm (Fin n)} (hr : 2 ≤ r) :
+theorem isCyc_iff_parts {r : ℕ} {y : Perm (Fin n)} (hr : 2 ≤ r := by norm_num) :
     IsCyc r y ↔ parts y = {r} + Multiset.replicate (n - r) 1 := by
   constructor
   · rintro ⟨h1, h2⟩
@@ -1041,7 +1039,7 @@ theorem parts_one_eq (a : Fin n) :
 /-- growing a star: a new leaf `b` (fixed by `y`) is attached to the centre `a` -/
 theorem star_step {y : Perm (Fin n)} {a b : Fin n} {s : ℕ} (hab : a ≠ b) (hyb : y b = b)
     (hp : parts y = {s + 1} + Multiset.replicate (n - (s + 1)) 1) (hsz : sz y a = s + 1)
-    (hn : s + 2 ≤ n) :
+    (hn : s + 2 ≤ n := by omega) :
     parts (swap a b * y) = {s + 2} + Multiset.replicate (n - (s + 2)) 1 ∧
       sz (swap a b * y) a = s + 2 := by
   have hnot : ¬ y.SameCycle a b := by
@@ -1098,7 +1096,7 @@ theorem CY_split_ex (g : Perm (Fin n)) {t m : ℕ} (ht0 : 1 ≤ t) (hm : m ∈ p
         have h1 := hfix b hne hyb
         rw [hσb] at h1
         exact hne h1.symm
-      obtain ⟨hp', hsz'⟩ := star_step (Ne.symm hne) hyb hp hsz (by omega)
+      obtain ⟨hp', hsz'⟩ := star_step (Ne.symm hne) hyb hp hsz
       refine ⟨swap a b * y, hp', hsz', ?_, ?_, ?_⟩
       · rw [mul_assoc]
         omega
@@ -1116,7 +1114,7 @@ theorem CY_split_ex (g : Perm (Fin n)) {t m : ℕ} (ht0 : 1 ≤ t) (hm : m ∈ p
   obtain ⟨y, hp, -, hcy, -, -⟩ := key t ht
   exact ⟨y, (isCyc_iff_parts (by omega)).mpr hp, hcy⟩
 
-theorem exists_not_sameCycle (σ : Perm (Fin n)) (h : 2 ≤ cyc σ) (a : Fin n) :
+theorem exists_not_sameCycle (σ : Perm (Fin n)) (a : Fin n) (h : 2 ≤ cyc σ := by omega) :
     ∃ b, ¬ σ.SameCycle a b := by
   obtain ⟨m₁, m₂, hle⟩ := exists_pair_le_of_two_le_card (parts σ) h
   obtain ⟨u, v, huv, -, -⟩ := exists_pair_of_le σ hle
@@ -1143,12 +1141,12 @@ theorem CY_merge_ex (g : Perm (Fin n)) {t : ℕ} (ht0 : 1 ≤ t) (ht : t + 1 ≤
     | succ s ih =>
       intro hs
       obtain ⟨y, hp, hsz, hcy, hin⟩ := ih (by omega)
-      obtain ⟨b, hb⟩ := exists_not_sameCycle (y * g) (by omega) a
+      obtain ⟨b, hb⟩ := exists_not_sameCycle (y * g) a
       have hab : a ≠ b := fun e => hb (e ▸ Perm.SameCycle.refl _ _)
       have hyb : y b = b := by
         by_contra hyb
         exact hb (hin b hyb)
-      obtain ⟨hp', hsz'⟩ := star_step hab hyb hp hsz (by omega)
+      obtain ⟨hp', hsz'⟩ := star_step hab hyb hp hsz
       have hmc := merge_cyc (y * g) hb
       have hK := (K_merge (y * g) hb).1
       refine ⟨swap a b * y, hp', hsz', by rw [mul_assoc]; omega, ?_⟩
@@ -1270,7 +1268,6 @@ theorem P2 {t : ℕ} {g yA yB : Perm (Fin n)} (hA : IsCyc (t + 1) yA)
   rw [isConj_iff_parts.mp hcon] at hm hle
   exact ⟨m, hm, hle⟩
 
-
 /-! ### ASM : assembly (T58).  Statements only. -/
 
 /-- a triangular family of size at least `k` for the class of `g`:
@@ -1286,11 +1283,11 @@ theorem as_conj (c x : Perm (Fin n)) : IsConj (c * x * c⁻¹) x :=
 theorem as_conj_inv (c x : Perm (Fin n)) : IsConj (c⁻¹ * x * c) x :=
   (isConj_iff.mpr ⟨c⁻¹, by rw [inv_inv]⟩).symm
 
-theorem as_swapLen_cast {k k' : ℕ} {y : Perm (Fin n)} (h : SwapLen k y) (e : k = k') :
+theorem as_swapLen_cast {k k' : ℕ} {y : Perm (Fin n)} (h : SwapLen k y) (e : k = k' := by omega) :
     SwapLen k' y := e ▸ h
 
-theorem as_pair_le_of_ne {a b : ℕ} {s : Multiset ℕ} (hab : a ≠ b) (ha : 1 ≤ s.count a)
-    (hb : 1 ≤ s.count b) : ({a, b} : Multiset ℕ) ≤ s := by
+theorem as_pair_le_of_ne {a b : ℕ} {s : Multiset ℕ} (ha : 1 ≤ s.count a)
+    (hb : 1 ≤ s.count b) (hab : a ≠ b := by omega) : ({a, b} : Multiset ℕ) ≤ s := by
   refine Multiset.le_iff_count.mpr fun x => ?_
   simp only [Multiset.insert_eq_cons, Multiset.count_cons, Multiset.count_singleton]
   split_ifs <;> subst_vars <;> omega
@@ -1334,7 +1331,7 @@ theorem as_merge_ones (g : Perm (Fin n)) : ∀ k, 1 ≤ k → Multiset.replicate
           refine as_pair_le_of_two ?_
           have a := c1 1
           split_ifs at a <;> omega
-        · refine as_pair_le_of_ne hk1 ?_ ?_
+        · refine as_pair_le_of_ne ?_ ?_ hk1
           · have a := c1 k
             split_ifs at a <;> omega
           · have a := c1 1
@@ -1344,7 +1341,7 @@ theorem as_merge_ones (g : Perm (Fin n)) : ∀ k, 1 ≤ k → Multiset.replicate
       have c2 := fun x => congrArg (Multiset.count x) e2
       simp only [Multiset.count_add, Multiset.insert_eq_cons, Multiset.count_cons,
         Multiset.count_singleton] at c2
-      refine ⟨τ * y, as_swapLen_cast (hy.swap_mul hτ) (by omega), ?_⟩
+      refine ⟨τ * y, as_swapLen_cast (hy.swap_mul hτ), ?_⟩
       refine Multiset.ext.mpr fun x => ?_
       have a1 := c1 x
       have a2 := c2 x
@@ -1519,8 +1516,8 @@ theorem tie_I (g : Perm (Fin n)) {t : ℕ} (ht : 2 ≤ t) (hd : cyc g + t ≤ n)
   omega
 
 theorem tie_F (g : Perm (Fin n)) {t M : ℕ} (ht : 2 ≤ t) (hl : t + 1 ≤ cyc g)
-    (hM : M ∈ parts g) (hmax : ∀ x ∈ parts g, x ≤ M) (hMt : t + 1 ≤ M)
-    (h1 : t + 1 ≤ (parts g).count 1) : TieOK g t := by
+    (hM : M ∈ parts g) (hmax : ∀ x ∈ parts g, x ≤ M)
+    (h1 : t + 1 ≤ (parts g).count 1) (hMt : t + 1 ≤ M := by omega) : TieOK g t := by
   have _ := hl
   obtain ⟨yA, hA, hcA⟩ := CY_split_ex g (by omega : 1 ≤ t) hM hMt
   have hrep : Multiset.replicate t 1 ≤ parts g :=
@@ -1530,7 +1527,7 @@ theorem tie_F (g : Perm (Fin n)) {t M : ℕ} (ht : 2 ≤ t) (hl : t + 1 ≤ cyc 
   have c1 := fun x => congrArg (Multiset.count x) e1
   simp only [Multiset.count_add, Multiset.count_singleton, Multiset.count_replicate] at c1
   have hpair : ({M, 1} : Multiset ℕ) ≤ parts (y1 * g) := by
-    refine as_pair_le_of_ne (by omega) ?_ ?_
+    refine as_pair_le_of_ne ?_ ?_
     · have a := c1 M
       split_ifs at a <;> omega
     · have a := c1 1
@@ -1551,7 +1548,7 @@ theorem tie_F (g : Perm (Fin n)) {t M : ℕ} (ht : 2 ≤ t) (hl : t + 1 ≤ cyc 
       Multiset.card_pair] at k1 k2
     unfold cyc
     omega
-  refine ⟨yA, τ * y1, hA.swapLen, hcA, as_swapLen_cast (hy1.swap_mul hτ) (by omega), hcB,
+  refine ⟨yA, τ * y1, hA.swapLen, hcA, as_swapLen_cast (hy1.swap_mul hτ), hcB,
     Or.inr (P2 hA hcB ?_)⟩
   rintro ⟨m, -, hle⟩
   refine NUM (Or.inl ⟨M + 1, t, by omega, ?_, ?_⟩) ⟨m, hle⟩
@@ -1574,14 +1571,14 @@ theorem tie_Z1 (g : Perm (Fin n)) {t M b : ℕ} (ht : 2 ≤ t) (hl : t + 1 ≤ c
       rw [Multiset.count_erase_self] at hbc
       omega
     · rwa [Multiset.count_erase_of_ne h] at hbc
-  obtain ⟨y1, hy1, e1⟩ := E_peel g hM (s := t - 1) (by omega)
+  obtain ⟨y1, hy1, e1⟩ := E_peel g hM (s := t - 1)
   have c1 := fun x => congrArg (Multiset.count x) e1
   simp only [Multiset.count_add, Multiset.count_singleton, Multiset.count_replicate] at c1
   have hb1 : b ∈ parts (y1 * g) := by
     refine Multiset.one_le_count_iff_mem.mp ?_
     have a := c1 b
     split_ifs at a hbc' <;> omega
-  obtain ⟨y2, hy2, e2⟩ := E_peel (y1 * g) hb1 (s := 1) (by omega)
+  obtain ⟨y2, hy2, e2⟩ := E_peel (y1 * g) hb1 (s := 1)
   rw [← mul_assoc] at e2
   have c2 := fun x => congrArg (Multiset.count x) e2
   simp only [Multiset.count_add, Multiset.count_singleton, Multiset.count_replicate] at c2
@@ -1591,7 +1588,7 @@ theorem tie_Z1 (g : Perm (Fin n)) {t M b : ℕ} (ht : 2 ≤ t) (hl : t + 1 ≤ c
     simp only [Multiset.card_add, Multiset.card_singleton, Multiset.card_replicate] at k1 k2
     unfold cyc
     omega
-  refine ⟨y2 * y1, yB, as_swapLen_cast (hy2.mul hy1) (by omega), hcA, hB.swapLen, hcB,
+  refine ⟨y2 * y1, yB, as_swapLen_cast (hy2.mul hy1), hcA, hB.swapLen, hcB,
     Or.inl (P1 hB hcA ?_)⟩
   rintro ⟨a, -, -, hle⟩
   refine NUM ?_ ⟨a, hle⟩
@@ -1620,14 +1617,14 @@ theorem tie_Z2 (g : Perm (Fin n)) {t M b : ℕ} (ht : 2 ≤ t) (hl : t + 1 ≤ c
     rw [Multiset.count_erase_of_ne hbne] at h2
     simp only [Multiset.insert_eq_cons, Multiset.count_cons, Multiset.count_singleton] at h2
     split_ifs at h2 <;> omega
-  obtain ⟨y1, hy1, e1⟩ := E_peel g hM (s := t - 2) (by omega)
+  obtain ⟨y1, hy1, e1⟩ := E_peel g hM (s := t - 2)
   have c1 := fun x => congrArg (Multiset.count x) e1
   simp only [Multiset.count_add, Multiset.count_singleton, Multiset.count_replicate] at c1
   have hb1 : b ∈ parts (y1 * g) := by
     refine Multiset.one_le_count_iff_mem.mp ?_
     have a := c1 b
     split_ifs at a <;> omega
-  obtain ⟨y2, hy2, e2⟩ := E_peel (y1 * g) hb1 (s := 1) (by omega)
+  obtain ⟨y2, hy2, e2⟩ := E_peel (y1 * g) hb1 (s := 1)
   rw [← mul_assoc] at e2
   have c2 := fun x => congrArg (Multiset.count x) e2
   simp only [Multiset.count_add, Multiset.count_singleton, Multiset.count_replicate] at c2
@@ -1636,7 +1633,7 @@ theorem tie_Z2 (g : Perm (Fin n)) {t M b : ℕ} (ht : 2 ≤ t) (hl : t + 1 ≤ c
     have a1 := c1 b
     have a2 := c2 b
     split_ifs at a1 a2 <;> omega
-  obtain ⟨y3, hy3, e3⟩ := E_peel (y2 * y1 * g) hb2' (s := 1) (by omega)
+  obtain ⟨y3, hy3, e3⟩ := E_peel (y2 * y1 * g) hb2' (s := 1)
   rw [← mul_assoc] at e3
   have c3 := fun x => congrArg (Multiset.count x) e3
   simp only [Multiset.count_add, Multiset.count_singleton, Multiset.count_replicate] at c3
@@ -1647,7 +1644,7 @@ theorem tie_Z2 (g : Perm (Fin n)) {t M b : ℕ} (ht : 2 ≤ t) (hl : t + 1 ≤ c
     simp only [Multiset.card_add, Multiset.card_singleton, Multiset.card_replicate] at k1 k2 k3
     unfold cyc
     omega
-  refine ⟨y3 * (y2 * y1), yB, as_swapLen_cast (hy3.mul (hy2.mul hy1)) (by omega), hcA,
+  refine ⟨y3 * (y2 * y1), yB, as_swapLen_cast (hy3.mul (hy2.mul hy1)), hcA,
     hB.swapLen, hcB, Or.inl (P1 hB hcA ?_)⟩
   rintro ⟨a, -, -, hle⟩
   refine NUM (Or.inr ⟨b, ?_⟩) ⟨a, hle⟩
@@ -1665,7 +1662,7 @@ theorem tie_Z3 (g : Perm (Fin n)) {t M b : ℕ} (ht : 2 ≤ t) (hl : t + 1 ≤ c
   have hbne : b ≠ M := by omega
   have hbc : 1 ≤ (parts g).count b :=
     Multiset.one_le_count_iff_mem.mpr (Multiset.mem_of_mem_erase hb)
-  obtain ⟨τ, hτ, e1⟩ := E_split g hM (k := 2) (by omega) (by omega)
+  obtain ⟨τ, hτ, e1⟩ := E_split g hM (k := 2)
   have c1 := fun x => congrArg (Multiset.count x) e1
   simp only [Multiset.count_add, Multiset.insert_eq_cons, Multiset.count_cons,
     Multiset.count_singleton] at c1
@@ -1673,7 +1670,7 @@ theorem tie_Z3 (g : Perm (Fin n)) {t M b : ℕ} (ht : 2 ≤ t) (hl : t + 1 ≤ c
     refine Multiset.one_le_count_iff_mem.mp ?_
     have a := c1 (M - 2)
     split_ifs at a <;> omega
-  obtain ⟨y2, hy2, e2⟩ := E_peel (τ * g) hm2 (s := t - 2) (by omega)
+  obtain ⟨y2, hy2, e2⟩ := E_peel (τ * g) hm2 (s := t - 2)
   rw [← mul_assoc] at e2
   have c2 := fun x => congrArg (Multiset.count x) e2
   simp only [Multiset.count_add, Multiset.count_singleton, Multiset.count_replicate] at c2
@@ -1682,7 +1679,7 @@ theorem tie_Z3 (g : Perm (Fin n)) {t M b : ℕ} (ht : 2 ≤ t) (hl : t + 1 ≤ c
     have a1 := c1 b
     have a2 := c2 b
     split_ifs at a1 a2 <;> omega
-  obtain ⟨y3, hy3, e3⟩ := E_peel (y2 * τ * g) hb2' (s := 1) (by omega)
+  obtain ⟨y3, hy3, e3⟩ := E_peel (y2 * τ * g) hb2' (s := 1)
   rw [← mul_assoc] at e3
   have c3 := fun x => congrArg (Multiset.count x) e3
   simp only [Multiset.count_add, Multiset.count_singleton, Multiset.count_replicate] at c3
@@ -1695,7 +1692,7 @@ theorem tie_Z3 (g : Perm (Fin n)) {t M b : ℕ} (ht : 2 ≤ t) (hl : t + 1 ≤ c
     unfold cyc
     omega
   refine ⟨y3 * (y2 * τ), yB,
-    as_swapLen_cast (hy3.mul (hy2.mul (SwapLen.of_isSwap hτ))) (by omega), hcA,
+    as_swapLen_cast (hy3.mul (hy2.mul (SwapLen.of_isSwap hτ))), hcA,
     hB.swapLen, hcB, Or.inl (P1 hB hcA ?_)⟩
   rintro ⟨a, -, -, hle⟩
   refine NUM (Or.inl ⟨M, b, Ne.symm hbne, ?_, ?_⟩) ⟨a, hle⟩
@@ -1726,7 +1723,7 @@ theorem tie_R (g : Perm (Fin n)) {t : ℕ} (ht : 3 ≤ t)
   have c1 := fun x => congrArg (Multiset.count x) e1
   simp only [Multiset.count_add, Multiset.count_singleton, Multiset.count_replicate] at c1
   have hpair : ({t + 1, 2} : Multiset ℕ) ≤ parts (y1 * g) := by
-    refine as_pair_le_of_ne (by omega) ?_ ?_
+    refine as_pair_le_of_ne ?_ ?_
     · have a0 := c0 (t + 1)
       have a := c1 (t + 1)
       split_ifs at a0 a <;> omega
@@ -1745,7 +1742,7 @@ theorem tie_R (g : Perm (Fin n)) {t : ℕ} (ht : 3 ≤ t)
       Multiset.card_pair] at k1 k2
     unfold cyc
     omega
-  refine ⟨yA, τ * y1, hA.swapLen, hcA, as_swapLen_cast (hy1.swap_mul hτ) (by omega), hcB,
+  refine ⟨yA, τ * y1, hA.swapLen, hcA, as_swapLen_cast (hy1.swap_mul hτ), hcB,
     Or.inr (P2 hA hcB ?_)⟩
   rintro ⟨m, -, hle⟩
   refine NUM (Or.inl ⟨t + 3, t, by omega, ?_, ?_⟩) ⟨m, hle⟩
@@ -1795,11 +1792,9 @@ theorem sp_big_part (σ : Perm (Fin n)) {a b : Fin n} (hab : a ≠ b) {T : ℕ} 
     refine ⟨_, sz_mem_parts _ c, ?_⟩
     rw [hK]
     split_ifs with h1
-    · rcases h1 with h1 | h1
-      · have := sz_eq_of_sameCycle h1
-        omega
-      · have := sz_eq_of_sameCycle h1
-        omega
+    · rcases h1 with h1 | h1 <;> (
+        have := sz_eq_of_sameCycle h1
+        omega)
     · omega
 
 /-- a product of `s` pairwise disjoint swaps, each joining a point of the orbit of `a₀`
@@ -1820,7 +1815,7 @@ theorem sp_invol_merge (g : Perm (Fin n)) (a₀ : Fin n) :
   | succ s ih =>
     intro hs1 hs2
     obtain ⟨y, hy, hyy, hcy, h4, h5, h6⟩ := ih (by omega) (by omega)
-    obtain ⟨q, hq⟩ := exists_not_sameCycle (y * g) (by omega) a₀
+    obtain ⟨q, hq⟩ := exists_not_sameCycle (y * g) a₀
     have hyq : y q = q := by
       by_contra hne
       exact hq (h5 q hne)
@@ -1896,7 +1891,7 @@ theorem tie_P3 (g : Perm (Fin n)) {t : ℕ} (ht : 4 ≤ t)
     omega
   obtain ⟨a₀, ha₀⟩ := exists_sz_of_mem_parts hT
   obtain ⟨yB, hyB, hyy, hcB, -, -, -⟩ := sp_invol_merge g a₀ t (by omega) (by omega)
-  obtain ⟨yA, hyA, heq⟩ := E_peel g hT (s := t) (by omega)
+  obtain ⟨yA, hyA, heq⟩ := E_peel g hT (s := t)
   have e1 : t + 1 - t = 1 := by omega
   rw [e1] at heq
   have hpA : parts (yA * g) = {2} + Multiset.replicate (n - 2) 1 := by
@@ -1938,7 +1933,7 @@ theorem tie_all (g : Perm (Fin n)) (he : ¬ IsExc (parts g)) (hh : ¬ IsHook (pa
   by_cases hMt : M ≤ t
   · exact tie_I g ht hd hl fun x hx => (hmax x hx).trans hMt
   by_cases h1 : t + 1 ≤ (parts g).count 1
-  · exact tie_F g ht hl hM hmax (by omega) h1
+  · exact tie_F g ht hl hM hmax h1
   by_cases hZ1 : ∃ b ∈ (parts g).erase M, 2 ≤ b ∧ b + t ≠ M + 1
   · obtain ⟨b, hb, hb2, hbne⟩ := hZ1
     exact tie_Z1 g ht hl hM hmax (by omega) hb hb2 hbne
@@ -2199,7 +2194,7 @@ theorem tri_hook (g : Perm (Fin n)) {M k : ℕ} (hk : 2 ≤ k) (hMk : k + 1 ≤ 
     omega
   have hkk : k - 1 + 1 = k := by omega
   -- the extra column: parts `{2, M - 2, k}`
-  obtain ⟨τ, hτ, hτeq⟩ := E_split g hMmem (k := 2) (by omega) (by omega)
+  obtain ⟨τ, hτ, hτeq⟩ := E_split g hMmem (k := 2)
   have hpτ : parts (τ * g) = {2, M - 2} + Multiset.replicate k 1 := by
     refine Multiset.ext.mpr fun x => ?_
     have h1 := congrArg (Multiset.count x) hτeq
@@ -2243,7 +2238,7 @@ theorem tri_hook (g : Perm (Fin n)) {M k : ℕ} (hk : 2 ≤ k) (hMk : k + 1 ≤ 
     by_cases ht : t ∈ Finset.Icc 2 (k - 1)
     · have ht' := Finset.mem_Icc.mp ht
       obtain ⟨yA, yB, h⟩ :=
-        tie_F g (t := t) ht'.1 (by omega) hMmem hmax (by omega) (by omega)
+        tie_F g (t := t) ht'.1 (by omega) hMmem hmax (by omega)
       exact ⟨yA, yB, fun _ => h⟩
     · exact ⟨1, 1, fun h => absurd h ht⟩
   choose fA fB hf using hTie
@@ -2307,7 +2302,7 @@ theorem tri_hook (g : Perm (Fin n)) {M k : ℕ} (hk : 2 ≤ k) (hMk : k + 1 ≤ 
 def Desc (σ : Perm (Fin n)) (lab : Fin n → ℕ) (μ : Multiset ℕ) : Prop :=
   (∀ u v, σ.SameCycle u v ↔ lab u = lab v) ∧ parts σ = μ
 
-theorem desc_one (hn : 0 < n) :
+theorem desc_one (hn : 0 < n := by norm_num) :
     Desc (1 : Perm (Fin n)) (fun u => u.val) (Multiset.replicate n 1) := by
   refine ⟨fun u v => ?_, ?_⟩
   · rw [Equiv.Perm.sameCycle_one, Fin.val_inj]
@@ -2317,11 +2312,11 @@ theorem desc_one (hn : 0 < n) :
 
 /-- one more swap joining two different orbits -/
 theorem desc_step {σ : Perm (Fin n)} {lab lab' : Fin n → ℕ} {μ μ' : Multiset ℕ} {a b : Fin n}
-    (sa sb : ℕ) (h : Desc σ lab μ) (hab : lab a ≠ lab b)
-    (hsa : (Finset.univ.filter fun v => lab v = lab a).card = sa)
-    (hsb : (Finset.univ.filter fun v => lab v = lab b).card = sb)
-    (hl : ∀ u, lab' u = if lab u = lab b then lab a else lab u)
-    (hμ : μ' + {sa, sb} = μ + {sa + sb}) : Desc (swap a b * σ) lab' μ' := by
+    (sa sb : ℕ) (h : Desc σ lab μ) (hab : lab a ≠ lab b := by decide)
+    (hsa : (Finset.univ.filter fun v => lab v = lab a).card = sa := by decide)
+    (hsb : (Finset.univ.filter fun v => lab v = lab b).card = sb := by decide)
+    (hl : ∀ u, lab' u = if lab u = lab b then lab a else lab u := by decide)
+    (hμ : μ' + {sa, sb} = μ + {sa + sb} := by decide) : Desc (swap a b * σ) lab' μ' := by
   obtain ⟨h1, h2⟩ := h
   have hnc : ¬ σ.SameCycle a b := fun hc => hab ((h1 a b).mp hc)
   obtain ⟨k1, -, k3⟩ := K_merge σ hnc
@@ -2518,13 +2513,13 @@ theorem zero_E321b {ya g zb : Perm (Fin 6)} (hg : parts g = {3, 2, 1})
 def x311_g : Perm (Fin 5) := swap (0 : Fin 5) 1 * (swap (1 : Fin 5) 2 * 1)
 
 theorem x311_g_parts : parts x311_g = {3, 1, 1} := by
-  have h0 := desc_one (n := 5) (by norm_num)
+  have h0 := desc_one (n := 5)
   have h1 : Desc (swap (1 : Fin 5) 2 * 1) ![0, 1, 1, 3, 4]
       {2, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (0 : Fin 5) 1 * (swap (1 : Fin 5) 2 * 1)) ![0, 0, 0, 3, 4]
       {3, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h1
   exact h2.2
 
 theorem x311_g_cyc : cyc x311_g = 3 := by
@@ -2535,56 +2530,29 @@ theorem x311_g_cyc : cyc x311_g = 3 := by
 def x311_y1 : Perm (Fin 5) := 1
 
 theorem x311_y1_parts : parts x311_y1 = Multiset.replicate 5 1 :=
-  (desc_one (n := 5) (by norm_num)).2
+  (desc_one (n := 5)).2
 
 theorem x311_y1_cyc : cyc x311_y1 = 5 := by
   show Multiset.card (parts x311_y1) = 5
   rw [x311_y1_parts]
   rfl
 
-def x311_z1 : Perm (Fin 5) := swap (0 : Fin 5) 1 * (swap (1 : Fin 5) 2 * 1)
-
-theorem x311_z1_parts : parts x311_z1 = {3, 1, 1} := by
-  have h0 := desc_one (n := 5) (by norm_num)
-  have h1 : Desc (swap (1 : Fin 5) 2 * 1) ![0, 1, 1, 3, 4]
-      {2, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
-  have h2 : Desc (swap (0 : Fin 5) 1 * (swap (1 : Fin 5) 2 * 1)) ![0, 0, 0, 3, 4]
-      {3, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
-  exact h2.2
-
-theorem x311_z1_cyc : cyc x311_z1 = 3 := by
-  show Multiset.card (parts x311_z1) = 3
-  rw [x311_z1_parts]
-  rfl
-
-theorem x311_e1 : x311_y1 * x311_g = x311_z1 := by decide
-
-theorem x311_q1 : parts (x311_y1 * x311_g) = {3, 1, 1} := by
-  rw [x311_e1]
-  exact x311_z1_parts
-
-theorem x311_c1 : cyc (x311_y1 * x311_g) = 3 := by
-  rw [x311_e1]
-  exact x311_z1_cyc
-
 def x311_y2 : Perm (Fin 5) := swap (0 : Fin 5) 1 * (swap (1 : Fin 5) 2 * (swap (2 : Fin 5) 3 * (swap (3 : Fin 5) 4 * 1)))
 
 theorem x311_y2_parts : parts x311_y2 = {5} := by
-  have h0 := desc_one (n := 5) (by norm_num)
+  have h0 := desc_one (n := 5)
   have h1 : Desc (swap (3 : Fin 5) 4 * 1) ![0, 1, 2, 3, 3]
       {2, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (2 : Fin 5) 3 * (swap (3 : Fin 5) 4 * 1)) ![0, 1, 2, 2, 2]
       {3, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h1
   have h3 : Desc (swap (1 : Fin 5) 2 * (swap (2 : Fin 5) 3 * (swap (3 : Fin 5) 4 * 1))) ![0, 1, 1, 1, 1]
       {4, 1} :=
-    desc_step 1 3 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 3 h2
   have h4 : Desc (swap (0 : Fin 5) 1 * (swap (1 : Fin 5) 2 * (swap (2 : Fin 5) 3 * (swap (3 : Fin 5) 4 * 1)))) ![0, 0, 0, 0, 0]
       {5} :=
-    desc_step 1 4 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 4 h3
   exact h4.2
 
 theorem x311_y2_cyc : cyc x311_y2 = 1 := by
@@ -2595,19 +2563,19 @@ theorem x311_y2_cyc : cyc x311_y2 = 1 := by
 def x311_z2 : Perm (Fin 5) := swap (0 : Fin 5) 2 * (swap (2 : Fin 5) 1 * (swap (1 : Fin 5) 3 * (swap (3 : Fin 5) 4 * 1)))
 
 theorem x311_z2_parts : parts x311_z2 = {5} := by
-  have h0 := desc_one (n := 5) (by norm_num)
+  have h0 := desc_one (n := 5)
   have h1 : Desc (swap (3 : Fin 5) 4 * 1) ![0, 1, 2, 3, 3]
       {2, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (1 : Fin 5) 3 * (swap (3 : Fin 5) 4 * 1)) ![0, 1, 2, 1, 1]
       {3, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h1
   have h3 : Desc (swap (2 : Fin 5) 1 * (swap (1 : Fin 5) 3 * (swap (3 : Fin 5) 4 * 1))) ![0, 2, 2, 2, 2]
       {4, 1} :=
-    desc_step 1 3 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 3 h2
   have h4 : Desc (swap (0 : Fin 5) 2 * (swap (2 : Fin 5) 1 * (swap (1 : Fin 5) 3 * (swap (3 : Fin 5) 4 * 1)))) ![0, 0, 0, 0, 0]
       {5} :=
-    desc_step 1 4 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 4 h3
   exact h4.2
 
 theorem x311_z2_cyc : cyc x311_z2 = 1 := by
@@ -2617,10 +2585,6 @@ theorem x311_z2_cyc : cyc x311_z2 = 1 := by
 
 theorem x311_e2 : x311_y2 * x311_g = x311_z2 := by decide
 
-theorem x311_q2 : parts (x311_y2 * x311_g) = {5} := by
-  rw [x311_e2]
-  exact x311_z2_parts
-
 theorem x311_c2 : cyc (x311_y2 * x311_g) = 1 := by
   rw [x311_e2]
   exact x311_z2_cyc
@@ -2628,13 +2592,13 @@ theorem x311_c2 : cyc (x311_y2 * x311_g) = 1 := by
 def x311_y3 : Perm (Fin 5) := swap (0 : Fin 5) 2 * (swap (2 : Fin 5) 1 * 1)
 
 theorem x311_y3_parts : parts x311_y3 = {3, 1, 1} := by
-  have h0 := desc_one (n := 5) (by norm_num)
+  have h0 := desc_one (n := 5)
   have h1 : Desc (swap (2 : Fin 5) 1 * 1) ![0, 2, 2, 3, 4]
       {2, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (0 : Fin 5) 2 * (swap (2 : Fin 5) 1 * 1)) ![0, 0, 0, 3, 4]
       {3, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h1
   exact h2.2
 
 theorem x311_y3_cyc : cyc x311_y3 = 3 := by
@@ -2645,7 +2609,7 @@ theorem x311_y3_cyc : cyc x311_y3 = 3 := by
 def x311_z3 : Perm (Fin 5) := 1
 
 theorem x311_z3_parts : parts x311_z3 = Multiset.replicate 5 1 :=
-  (desc_one (n := 5) (by norm_num)).2
+  (desc_one (n := 5)).2
 
 theorem x311_z3_cyc : cyc x311_z3 = 5 := by
   show Multiset.card (parts x311_z3) = 5
@@ -2654,47 +2618,25 @@ theorem x311_z3_cyc : cyc x311_z3 = 5 := by
 
 theorem x311_e3 : x311_y3 * x311_g = x311_z3 := by decide
 
-theorem x311_q3 : parts (x311_y3 * x311_g) = Multiset.replicate 5 1 := by
-  rw [x311_e3]
-  exact x311_z3_parts
-
 theorem x311_c3 : cyc (x311_y3 * x311_g) = 5 := by
   rw [x311_e3]
   exact x311_z3_cyc
 
 def x311_y4 : Perm (Fin 5) := swap (1 : Fin 5) 3 * (swap (3 : Fin 5) 4 * (swap (4 : Fin 5) 2 * 1))
 
-theorem x311_y4_parts : parts x311_y4 = {4, 1} := by
-  have h0 := desc_one (n := 5) (by norm_num)
-  have h1 : Desc (swap (4 : Fin 5) 2 * 1) ![0, 1, 4, 3, 4]
-      {2, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
-  have h2 : Desc (swap (3 : Fin 5) 4 * (swap (4 : Fin 5) 2 * 1)) ![0, 1, 3, 3, 3]
-      {3, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
-  have h3 : Desc (swap (1 : Fin 5) 3 * (swap (3 : Fin 5) 4 * (swap (4 : Fin 5) 2 * 1))) ![0, 1, 1, 1, 1]
-      {4, 1} :=
-    desc_step 1 3 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
-  exact h3.2
-
-theorem x311_y4_cyc : cyc x311_y4 = 2 := by
-  show Multiset.card (parts x311_y4) = 2
-  rw [x311_y4_parts]
-  rfl
-
 def x311_z4 : Perm (Fin 5) := swap (0 : Fin 5) 3 * (swap (3 : Fin 5) 4 * (swap (4 : Fin 5) 2 * 1))
 
 theorem x311_z4_parts : parts x311_z4 = {4, 1} := by
-  have h0 := desc_one (n := 5) (by norm_num)
+  have h0 := desc_one (n := 5)
   have h1 : Desc (swap (4 : Fin 5) 2 * 1) ![0, 1, 4, 3, 4]
       {2, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (3 : Fin 5) 4 * (swap (4 : Fin 5) 2 * 1)) ![0, 1, 3, 3, 3]
       {3, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h1
   have h3 : Desc (swap (0 : Fin 5) 3 * (swap (3 : Fin 5) 4 * (swap (4 : Fin 5) 2 * 1))) ![0, 1, 0, 0, 0]
       {4, 1} :=
-    desc_step 1 3 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 3 h2
   exact h3.2
 
 theorem x311_z4_cyc : cyc x311_z4 = 2 := by
@@ -2703,10 +2645,6 @@ theorem x311_z4_cyc : cyc x311_z4 = 2 := by
   rfl
 
 theorem x311_e4 : x311_y4 * x311_g = x311_z4 := by decide
-
-theorem x311_q4 : parts (x311_y4 * x311_g) = {4, 1} := by
-  rw [x311_e4]
-  exact x311_z4_parts
 
 theorem x311_c4 : cyc (x311_y4 * x311_g) = 2 := by
   rw [x311_e4]
@@ -2764,16 +2702,16 @@ theorem x311_tri : Tri x311_g 4 := by
 def x321_g : Perm (Fin 6) := swap (0 : Fin 6) 1 * (swap (1 : Fin 6) 2 * (swap (3 : Fin 6) 4 * 1))
 
 theorem x321_g_parts : parts x321_g = {3, 2, 1} := by
-  have h0 := desc_one (n := 6) (by norm_num)
+  have h0 := desc_one (n := 6)
   have h1 : Desc (swap (3 : Fin 6) 4 * 1) ![0, 1, 2, 3, 3, 5]
       {2, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (1 : Fin 6) 2 * (swap (3 : Fin 6) 4 * 1)) ![0, 1, 1, 3, 3, 5]
       {2, 2, 1, 1} :=
-    desc_step 1 1 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h1
   have h3 : Desc (swap (0 : Fin 6) 1 * (swap (1 : Fin 6) 2 * (swap (3 : Fin 6) 4 * 1))) ![0, 0, 0, 3, 3, 5]
       {3, 2, 1} :=
-    desc_step 1 2 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h2
   exact h3.2
 
 theorem x321_g_cyc : cyc x321_g = 3 := by
@@ -2784,56 +2722,26 @@ theorem x321_g_cyc : cyc x321_g = 3 := by
 def x321_y1 : Perm (Fin 6) := 1
 
 theorem x321_y1_parts : parts x321_y1 = Multiset.replicate 6 1 :=
-  (desc_one (n := 6) (by norm_num)).2
+  (desc_one (n := 6)).2
 
 theorem x321_y1_cyc : cyc x321_y1 = 6 := by
   show Multiset.card (parts x321_y1) = 6
   rw [x321_y1_parts]
   rfl
 
-def x321_z1 : Perm (Fin 6) := swap (0 : Fin 6) 1 * (swap (1 : Fin 6) 2 * (swap (3 : Fin 6) 4 * 1))
-
-theorem x321_z1_parts : parts x321_z1 = {3, 2, 1} := by
-  have h0 := desc_one (n := 6) (by norm_num)
-  have h1 : Desc (swap (3 : Fin 6) 4 * 1) ![0, 1, 2, 3, 3, 5]
-      {2, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
-  have h2 : Desc (swap (1 : Fin 6) 2 * (swap (3 : Fin 6) 4 * 1)) ![0, 1, 1, 3, 3, 5]
-      {2, 2, 1, 1} :=
-    desc_step 1 1 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
-  have h3 : Desc (swap (0 : Fin 6) 1 * (swap (1 : Fin 6) 2 * (swap (3 : Fin 6) 4 * 1))) ![0, 0, 0, 3, 3, 5]
-      {3, 2, 1} :=
-    desc_step 1 2 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
-  exact h3.2
-
-theorem x321_z1_cyc : cyc x321_z1 = 3 := by
-  show Multiset.card (parts x321_z1) = 3
-  rw [x321_z1_parts]
-  rfl
-
-theorem x321_e1 : x321_y1 * x321_g = x321_z1 := by decide
-
-theorem x321_q1 : parts (x321_y1 * x321_g) = {3, 2, 1} := by
-  rw [x321_e1]
-  exact x321_z1_parts
-
-theorem x321_c1 : cyc (x321_y1 * x321_g) = 3 := by
-  rw [x321_e1]
-  exact x321_z1_cyc
-
 def x321_y2 : Perm (Fin 6) := swap (0 : Fin 6) 1 * (swap (2 : Fin 6) 3 * (swap (4 : Fin 6) 5 * 1))
 
 theorem x321_y2_parts : parts x321_y2 = {2, 2, 2} := by
-  have h0 := desc_one (n := 6) (by norm_num)
+  have h0 := desc_one (n := 6)
   have h1 : Desc (swap (4 : Fin 6) 5 * 1) ![0, 1, 2, 3, 4, 4]
       {2, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (2 : Fin 6) 3 * (swap (4 : Fin 6) 5 * 1)) ![0, 1, 2, 2, 4, 4]
       {2, 2, 1, 1} :=
-    desc_step 1 1 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h1
   have h3 : Desc (swap (0 : Fin 6) 1 * (swap (2 : Fin 6) 3 * (swap (4 : Fin 6) 5 * 1))) ![0, 0, 2, 2, 4, 4]
       {2, 2, 2} :=
-    desc_step 1 1 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h2
   exact h3.2
 
 theorem x321_y2_cyc : cyc x321_y2 = 3 := by
@@ -2844,19 +2752,19 @@ theorem x321_y2_cyc : cyc x321_y2 = 3 := by
 def x321_z2 : Perm (Fin 6) := swap (1 : Fin 6) 3 * (swap (3 : Fin 6) 5 * (swap (5 : Fin 6) 4 * (swap (4 : Fin 6) 2 * 1)))
 
 theorem x321_z2_parts : parts x321_z2 = {5, 1} := by
-  have h0 := desc_one (n := 6) (by norm_num)
+  have h0 := desc_one (n := 6)
   have h1 : Desc (swap (4 : Fin 6) 2 * 1) ![0, 1, 4, 3, 4, 5]
       {2, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (5 : Fin 6) 4 * (swap (4 : Fin 6) 2 * 1)) ![0, 1, 5, 3, 5, 5]
       {3, 1, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h1
   have h3 : Desc (swap (3 : Fin 6) 5 * (swap (5 : Fin 6) 4 * (swap (4 : Fin 6) 2 * 1))) ![0, 1, 3, 3, 3, 3]
       {4, 1, 1} :=
-    desc_step 1 3 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 3 h2
   have h4 : Desc (swap (1 : Fin 6) 3 * (swap (3 : Fin 6) 5 * (swap (5 : Fin 6) 4 * (swap (4 : Fin 6) 2 * 1)))) ![0, 1, 1, 1, 1, 1]
       {5, 1} :=
-    desc_step 1 4 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 4 h3
   exact h4.2
 
 theorem x321_z2_cyc : cyc x321_z2 = 2 := by
@@ -2866,10 +2774,6 @@ theorem x321_z2_cyc : cyc x321_z2 = 2 := by
 
 theorem x321_e2 : x321_y2 * x321_g = x321_z2 := by decide
 
-theorem x321_q2 : parts (x321_y2 * x321_g) = {5, 1} := by
-  rw [x321_e2]
-  exact x321_z2_parts
-
 theorem x321_c2 : cyc (x321_y2 * x321_g) = 2 := by
   rw [x321_e2]
   exact x321_z2_cyc
@@ -2877,19 +2781,19 @@ theorem x321_c2 : cyc (x321_y2 * x321_g) = 2 := by
 def x321_y3 : Perm (Fin 6) := swap (0 : Fin 6) 1 * (swap (1 : Fin 6) 3 * (swap (2 : Fin 6) 4 * (swap (4 : Fin 6) 5 * 1)))
 
 theorem x321_y3_parts : parts x321_y3 = {3, 3} := by
-  have h0 := desc_one (n := 6) (by norm_num)
+  have h0 := desc_one (n := 6)
   have h1 : Desc (swap (4 : Fin 6) 5 * 1) ![0, 1, 2, 3, 4, 4]
       {2, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (2 : Fin 6) 4 * (swap (4 : Fin 6) 5 * 1)) ![0, 1, 2, 3, 2, 2]
       {3, 1, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h1
   have h3 : Desc (swap (1 : Fin 6) 3 * (swap (2 : Fin 6) 4 * (swap (4 : Fin 6) 5 * 1))) ![0, 1, 2, 1, 2, 2]
       {3, 2, 1} :=
-    desc_step 1 1 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h2
   have h4 : Desc (swap (0 : Fin 6) 1 * (swap (1 : Fin 6) 3 * (swap (2 : Fin 6) 4 * (swap (4 : Fin 6) 5 * 1)))) ![0, 0, 2, 0, 2, 2]
       {3, 3} :=
-    desc_step 1 2 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h3
   exact h4.2
 
 theorem x321_y3_cyc : cyc x321_y3 = 2 := by
@@ -2900,22 +2804,22 @@ theorem x321_y3_cyc : cyc x321_y3 = 2 := by
 def x321_z3 : Perm (Fin 6) := swap (0 : Fin 6) 3 * (swap (3 : Fin 6) 5 * (swap (5 : Fin 6) 2 * (swap (2 : Fin 6) 1 * (swap (1 : Fin 6) 4 * 1))))
 
 theorem x321_z3_parts : parts x321_z3 = {6} := by
-  have h0 := desc_one (n := 6) (by norm_num)
+  have h0 := desc_one (n := 6)
   have h1 : Desc (swap (1 : Fin 6) 4 * 1) ![0, 1, 2, 3, 1, 5]
       {2, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (2 : Fin 6) 1 * (swap (1 : Fin 6) 4 * 1)) ![0, 2, 2, 3, 2, 5]
       {3, 1, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h1
   have h3 : Desc (swap (5 : Fin 6) 2 * (swap (2 : Fin 6) 1 * (swap (1 : Fin 6) 4 * 1))) ![0, 5, 5, 3, 5, 5]
       {4, 1, 1} :=
-    desc_step 1 3 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 3 h2
   have h4 : Desc (swap (3 : Fin 6) 5 * (swap (5 : Fin 6) 2 * (swap (2 : Fin 6) 1 * (swap (1 : Fin 6) 4 * 1)))) ![0, 3, 3, 3, 3, 3]
       {5, 1} :=
-    desc_step 1 4 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 4 h3
   have h5 : Desc (swap (0 : Fin 6) 3 * (swap (3 : Fin 6) 5 * (swap (5 : Fin 6) 2 * (swap (2 : Fin 6) 1 * (swap (1 : Fin 6) 4 * 1))))) ![0, 0, 0, 0, 0, 0]
       {6} :=
-    desc_step 1 5 h4 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 5 h4
   exact h5.2
 
 theorem x321_z3_cyc : cyc x321_z3 = 1 := by
@@ -2925,10 +2829,6 @@ theorem x321_z3_cyc : cyc x321_z3 = 1 := by
 
 theorem x321_e3 : x321_y3 * x321_g = x321_z3 := by decide
 
-theorem x321_q3 : parts (x321_y3 * x321_g) = {6} := by
-  rw [x321_e3]
-  exact x321_z3_parts
-
 theorem x321_c3 : cyc (x321_y3 * x321_g) = 1 := by
   rw [x321_e3]
   exact x321_z3_cyc
@@ -2936,19 +2836,19 @@ theorem x321_c3 : cyc (x321_y3 * x321_g) = 1 := by
 def x321_y4 : Perm (Fin 6) := swap (1 : Fin 6) 2 * (swap (2 : Fin 6) 3 * (swap (3 : Fin 6) 5 * (swap (5 : Fin 6) 4 * 1)))
 
 theorem x321_y4_parts : parts x321_y4 = {5, 1} := by
-  have h0 := desc_one (n := 6) (by norm_num)
+  have h0 := desc_one (n := 6)
   have h1 : Desc (swap (5 : Fin 6) 4 * 1) ![0, 1, 2, 3, 5, 5]
       {2, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (3 : Fin 6) 5 * (swap (5 : Fin 6) 4 * 1)) ![0, 1, 2, 3, 3, 3]
       {3, 1, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h1
   have h3 : Desc (swap (2 : Fin 6) 3 * (swap (3 : Fin 6) 5 * (swap (5 : Fin 6) 4 * 1))) ![0, 1, 2, 2, 2, 2]
       {4, 1, 1} :=
-    desc_step 1 3 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 3 h2
   have h4 : Desc (swap (1 : Fin 6) 2 * (swap (2 : Fin 6) 3 * (swap (3 : Fin 6) 5 * (swap (5 : Fin 6) 4 * 1)))) ![0, 1, 1, 1, 1, 1]
       {5, 1} :=
-    desc_step 1 4 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 4 h3
   exact h4.2
 
 theorem x321_y4_cyc : cyc x321_y4 = 2 := by
@@ -2959,16 +2859,16 @@ theorem x321_y4_cyc : cyc x321_y4 = 2 := by
 def x321_z4 : Perm (Fin 6) := swap (0 : Fin 6) 2 * (swap (1 : Fin 6) 3 * (swap (4 : Fin 6) 5 * 1))
 
 theorem x321_z4_parts : parts x321_z4 = {2, 2, 2} := by
-  have h0 := desc_one (n := 6) (by norm_num)
+  have h0 := desc_one (n := 6)
   have h1 : Desc (swap (4 : Fin 6) 5 * 1) ![0, 1, 2, 3, 4, 4]
       {2, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (1 : Fin 6) 3 * (swap (4 : Fin 6) 5 * 1)) ![0, 1, 2, 1, 4, 4]
       {2, 2, 1, 1} :=
-    desc_step 1 1 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h1
   have h3 : Desc (swap (0 : Fin 6) 2 * (swap (1 : Fin 6) 3 * (swap (4 : Fin 6) 5 * 1))) ![0, 1, 0, 1, 4, 4]
       {2, 2, 2} :=
-    desc_step 1 1 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h2
   exact h3.2
 
 theorem x321_z4_cyc : cyc x321_z4 = 3 := by
@@ -2988,46 +2888,22 @@ theorem x321_c4 : cyc (x321_y4 * x321_g) = 3 := by
 
 def x321_y5 : Perm (Fin 6) := swap (0 : Fin 6) 1 * (swap (1 : Fin 6) 3 * (swap (3 : Fin 6) 2 * (swap (2 : Fin 6) 4 * (swap (4 : Fin 6) 5 * 1))))
 
-theorem x321_y5_parts : parts x321_y5 = {6} := by
-  have h0 := desc_one (n := 6) (by norm_num)
-  have h1 : Desc (swap (4 : Fin 6) 5 * 1) ![0, 1, 2, 3, 4, 4]
-      {2, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
-  have h2 : Desc (swap (2 : Fin 6) 4 * (swap (4 : Fin 6) 5 * 1)) ![0, 1, 2, 3, 2, 2]
-      {3, 1, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
-  have h3 : Desc (swap (3 : Fin 6) 2 * (swap (2 : Fin 6) 4 * (swap (4 : Fin 6) 5 * 1))) ![0, 1, 3, 3, 3, 3]
-      {4, 1, 1} :=
-    desc_step 1 3 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
-  have h4 : Desc (swap (1 : Fin 6) 3 * (swap (3 : Fin 6) 2 * (swap (2 : Fin 6) 4 * (swap (4 : Fin 6) 5 * 1)))) ![0, 1, 1, 1, 1, 1]
-      {5, 1} :=
-    desc_step 1 4 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
-  have h5 : Desc (swap (0 : Fin 6) 1 * (swap (1 : Fin 6) 3 * (swap (3 : Fin 6) 2 * (swap (2 : Fin 6) 4 * (swap (4 : Fin 6) 5 * 1))))) ![0, 0, 0, 0, 0, 0]
-      {6} :=
-    desc_step 1 5 h4 (by decide) (by decide) (by decide) (by decide) (by decide)
-  exact h5.2
-
-theorem x321_y5_cyc : cyc x321_y5 = 1 := by
-  show Multiset.card (parts x321_y5) = 1
-  rw [x321_y5_parts]
-  rfl
-
 def x321_z5 : Perm (Fin 6) := swap (0 : Fin 6) 3 * (swap (3 : Fin 6) 5 * (swap (1 : Fin 6) 4 * (swap (4 : Fin 6) 2 * 1)))
 
 theorem x321_z5_parts : parts x321_z5 = {3, 3} := by
-  have h0 := desc_one (n := 6) (by norm_num)
+  have h0 := desc_one (n := 6)
   have h1 : Desc (swap (4 : Fin 6) 2 * 1) ![0, 1, 4, 3, 4, 5]
       {2, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (1 : Fin 6) 4 * (swap (4 : Fin 6) 2 * 1)) ![0, 1, 1, 3, 1, 5]
       {3, 1, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h1
   have h3 : Desc (swap (3 : Fin 6) 5 * (swap (1 : Fin 6) 4 * (swap (4 : Fin 6) 2 * 1))) ![0, 1, 1, 3, 1, 3]
       {3, 2, 1} :=
-    desc_step 1 1 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h2
   have h4 : Desc (swap (0 : Fin 6) 3 * (swap (3 : Fin 6) 5 * (swap (1 : Fin 6) 4 * (swap (4 : Fin 6) 2 * 1)))) ![0, 1, 1, 0, 1, 0]
       {3, 3} :=
-    desc_step 1 2 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h3
   exact h4.2
 
 theorem x321_z5_cyc : cyc x321_z5 = 2 := by
@@ -3122,16 +2998,16 @@ theorem x321_tri : Tri x321_g 5 := by
 def x3211_g : Perm (Fin 7) := swap (0 : Fin 7) 1 * (swap (1 : Fin 7) 2 * (swap (3 : Fin 7) 4 * 1))
 
 theorem x3211_g_parts : parts x3211_g = {3, 2, 1, 1} := by
-  have h0 := desc_one (n := 7) (by norm_num)
+  have h0 := desc_one (n := 7)
   have h1 : Desc (swap (3 : Fin 7) 4 * 1) ![0, 1, 2, 3, 3, 5, 6]
       {2, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (1 : Fin 7) 2 * (swap (3 : Fin 7) 4 * 1)) ![0, 1, 1, 3, 3, 5, 6]
       {2, 2, 1, 1, 1} :=
-    desc_step 1 1 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h1
   have h3 : Desc (swap (0 : Fin 7) 1 * (swap (1 : Fin 7) 2 * (swap (3 : Fin 7) 4 * 1))) ![0, 0, 0, 3, 3, 5, 6]
       {3, 2, 1, 1} :=
-    desc_step 1 2 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h2
   exact h3.2
 
 theorem x3211_g_cyc : cyc x3211_g = 4 := by
@@ -3142,50 +3018,20 @@ theorem x3211_g_cyc : cyc x3211_g = 4 := by
 def x3211_y1 : Perm (Fin 7) := 1
 
 theorem x3211_y1_parts : parts x3211_y1 = Multiset.replicate 7 1 :=
-  (desc_one (n := 7) (by norm_num)).2
+  (desc_one (n := 7)).2
 
 theorem x3211_y1_cyc : cyc x3211_y1 = 7 := by
   show Multiset.card (parts x3211_y1) = 7
   rw [x3211_y1_parts]
   rfl
 
-def x3211_z1 : Perm (Fin 7) := swap (0 : Fin 7) 1 * (swap (1 : Fin 7) 2 * (swap (3 : Fin 7) 4 * 1))
-
-theorem x3211_z1_parts : parts x3211_z1 = {3, 2, 1, 1} := by
-  have h0 := desc_one (n := 7) (by norm_num)
-  have h1 : Desc (swap (3 : Fin 7) 4 * 1) ![0, 1, 2, 3, 3, 5, 6]
-      {2, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
-  have h2 : Desc (swap (1 : Fin 7) 2 * (swap (3 : Fin 7) 4 * 1)) ![0, 1, 1, 3, 3, 5, 6]
-      {2, 2, 1, 1, 1} :=
-    desc_step 1 1 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
-  have h3 : Desc (swap (0 : Fin 7) 1 * (swap (1 : Fin 7) 2 * (swap (3 : Fin 7) 4 * 1))) ![0, 0, 0, 3, 3, 5, 6]
-      {3, 2, 1, 1} :=
-    desc_step 1 2 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
-  exact h3.2
-
-theorem x3211_z1_cyc : cyc x3211_z1 = 4 := by
-  show Multiset.card (parts x3211_z1) = 4
-  rw [x3211_z1_parts]
-  rfl
-
-theorem x3211_e1 : x3211_y1 * x3211_g = x3211_z1 := by decide
-
-theorem x3211_q1 : parts (x3211_y1 * x3211_g) = {3, 2, 1, 1} := by
-  rw [x3211_e1]
-  exact x3211_z1_parts
-
-theorem x3211_c1 : cyc (x3211_y1 * x3211_g) = 4 := by
-  rw [x3211_e1]
-  exact x3211_z1_cyc
-
 def x3211_y2 : Perm (Fin 7) := swap (2 : Fin 7) 3 * 1
 
 theorem x3211_y2_parts : parts x3211_y2 = {2, 1, 1, 1, 1, 1} := by
-  have h0 := desc_one (n := 7) (by norm_num)
+  have h0 := desc_one (n := 7)
   have h1 : Desc (swap (2 : Fin 7) 3 * 1) ![0, 1, 2, 2, 4, 5, 6]
       {2, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   exact h1.2
 
 theorem x3211_y2_cyc : cyc x3211_y2 = 6 := by
@@ -3196,19 +3042,19 @@ theorem x3211_y2_cyc : cyc x3211_y2 = 6 := by
 def x3211_z2 : Perm (Fin 7) := swap (0 : Fin 7) 1 * (swap (1 : Fin 7) 3 * (swap (3 : Fin 7) 4 * (swap (4 : Fin 7) 2 * 1)))
 
 theorem x3211_z2_parts : parts x3211_z2 = {5, 1, 1} := by
-  have h0 := desc_one (n := 7) (by norm_num)
+  have h0 := desc_one (n := 7)
   have h1 : Desc (swap (4 : Fin 7) 2 * 1) ![0, 1, 4, 3, 4, 5, 6]
       {2, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (3 : Fin 7) 4 * (swap (4 : Fin 7) 2 * 1)) ![0, 1, 3, 3, 3, 5, 6]
       {3, 1, 1, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h1
   have h3 : Desc (swap (1 : Fin 7) 3 * (swap (3 : Fin 7) 4 * (swap (4 : Fin 7) 2 * 1))) ![0, 1, 1, 1, 1, 5, 6]
       {4, 1, 1, 1} :=
-    desc_step 1 3 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 3 h2
   have h4 : Desc (swap (0 : Fin 7) 1 * (swap (1 : Fin 7) 3 * (swap (3 : Fin 7) 4 * (swap (4 : Fin 7) 2 * 1)))) ![0, 0, 0, 0, 0, 5, 6]
       {5, 1, 1} :=
-    desc_step 1 4 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 4 h3
   exact h4.2
 
 theorem x3211_z2_cyc : cyc x3211_z2 = 3 := by
@@ -3218,10 +3064,6 @@ theorem x3211_z2_cyc : cyc x3211_z2 = 3 := by
 
 theorem x3211_e2 : x3211_y2 * x3211_g = x3211_z2 := by decide
 
-theorem x3211_q2 : parts (x3211_y2 * x3211_g) = {5, 1, 1} := by
-  rw [x3211_e2]
-  exact x3211_z2_parts
-
 theorem x3211_c2 : cyc (x3211_y2 * x3211_g) = 3 := by
   rw [x3211_e2]
   exact x3211_z2_cyc
@@ -3229,22 +3071,22 @@ theorem x3211_c2 : cyc (x3211_y2 * x3211_g) = 3 := by
 def x3211_y3 : Perm (Fin 7) := swap (1 : Fin 7) 3 * (swap (3 : Fin 7) 2 * (swap (2 : Fin 7) 4 * (swap (4 : Fin 7) 5 * (swap (5 : Fin 7) 6 * 1))))
 
 theorem x3211_y3_parts : parts x3211_y3 = {6, 1} := by
-  have h0 := desc_one (n := 7) (by norm_num)
+  have h0 := desc_one (n := 7)
   have h1 : Desc (swap (5 : Fin 7) 6 * 1) ![0, 1, 2, 3, 4, 5, 5]
       {2, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (4 : Fin 7) 5 * (swap (5 : Fin 7) 6 * 1)) ![0, 1, 2, 3, 4, 4, 4]
       {3, 1, 1, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h1
   have h3 : Desc (swap (2 : Fin 7) 4 * (swap (4 : Fin 7) 5 * (swap (5 : Fin 7) 6 * 1))) ![0, 1, 2, 3, 2, 2, 2]
       {4, 1, 1, 1} :=
-    desc_step 1 3 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 3 h2
   have h4 : Desc (swap (3 : Fin 7) 2 * (swap (2 : Fin 7) 4 * (swap (4 : Fin 7) 5 * (swap (5 : Fin 7) 6 * 1)))) ![0, 1, 3, 3, 3, 3, 3]
       {5, 1, 1} :=
-    desc_step 1 4 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 4 h3
   have h5 : Desc (swap (1 : Fin 7) 3 * (swap (3 : Fin 7) 2 * (swap (2 : Fin 7) 4 * (swap (4 : Fin 7) 5 * (swap (5 : Fin 7) 6 * 1))))) ![0, 1, 1, 1, 1, 1, 1]
       {6, 1} :=
-    desc_step 1 5 h4 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 5 h4
   exact h5.2
 
 theorem x3211_y3_cyc : cyc x3211_y3 = 2 := by
@@ -3255,25 +3097,25 @@ theorem x3211_y3_cyc : cyc x3211_y3 = 2 := by
 def x3211_z3 : Perm (Fin 7) := swap (0 : Fin 7) 3 * (swap (3 : Fin 7) 5 * (swap (5 : Fin 7) 6 * (swap (6 : Fin 7) 1 * (swap (1 : Fin 7) 4 * (swap (4 : Fin 7) 2 * 1)))))
 
 theorem x3211_z3_parts : parts x3211_z3 = {7} := by
-  have h0 := desc_one (n := 7) (by norm_num)
+  have h0 := desc_one (n := 7)
   have h1 : Desc (swap (4 : Fin 7) 2 * 1) ![0, 1, 4, 3, 4, 5, 6]
       {2, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (1 : Fin 7) 4 * (swap (4 : Fin 7) 2 * 1)) ![0, 1, 1, 3, 1, 5, 6]
       {3, 1, 1, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h1
   have h3 : Desc (swap (6 : Fin 7) 1 * (swap (1 : Fin 7) 4 * (swap (4 : Fin 7) 2 * 1))) ![0, 6, 6, 3, 6, 5, 6]
       {4, 1, 1, 1} :=
-    desc_step 1 3 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 3 h2
   have h4 : Desc (swap (5 : Fin 7) 6 * (swap (6 : Fin 7) 1 * (swap (1 : Fin 7) 4 * (swap (4 : Fin 7) 2 * 1)))) ![0, 5, 5, 3, 5, 5, 5]
       {5, 1, 1} :=
-    desc_step 1 4 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 4 h3
   have h5 : Desc (swap (3 : Fin 7) 5 * (swap (5 : Fin 7) 6 * (swap (6 : Fin 7) 1 * (swap (1 : Fin 7) 4 * (swap (4 : Fin 7) 2 * 1))))) ![0, 3, 3, 3, 3, 3, 3]
       {6, 1} :=
-    desc_step 1 5 h4 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 5 h4
   have h6 : Desc (swap (0 : Fin 7) 3 * (swap (3 : Fin 7) 5 * (swap (5 : Fin 7) 6 * (swap (6 : Fin 7) 1 * (swap (1 : Fin 7) 4 * (swap (4 : Fin 7) 2 * 1)))))) ![0, 0, 0, 0, 0, 0, 0]
       {7} :=
-    desc_step 1 6 h5 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 6 h5
   exact h6.2
 
 theorem x3211_z3_cyc : cyc x3211_z3 = 1 := by
@@ -3283,10 +3125,6 @@ theorem x3211_z3_cyc : cyc x3211_z3 = 1 := by
 
 theorem x3211_e3 : x3211_y3 * x3211_g = x3211_z3 := by decide
 
-theorem x3211_q3 : parts (x3211_y3 * x3211_g) = {7} := by
-  rw [x3211_e3]
-  exact x3211_z3_parts
-
 theorem x3211_c3 : cyc (x3211_y3 * x3211_g) = 1 := by
   rw [x3211_e3]
   exact x3211_z3_cyc
@@ -3294,16 +3132,16 @@ theorem x3211_c3 : cyc (x3211_y3 * x3211_g) = 1 := by
 def x3211_y4 : Perm (Fin 7) := swap (0 : Fin 7) 2 * (swap (2 : Fin 7) 1 * (swap (3 : Fin 7) 4 * 1))
 
 theorem x3211_y4_parts : parts x3211_y4 = {3, 2, 1, 1} := by
-  have h0 := desc_one (n := 7) (by norm_num)
+  have h0 := desc_one (n := 7)
   have h1 : Desc (swap (3 : Fin 7) 4 * 1) ![0, 1, 2, 3, 3, 5, 6]
       {2, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (2 : Fin 7) 1 * (swap (3 : Fin 7) 4 * 1)) ![0, 2, 2, 3, 3, 5, 6]
       {2, 2, 1, 1, 1} :=
-    desc_step 1 1 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h1
   have h3 : Desc (swap (0 : Fin 7) 2 * (swap (2 : Fin 7) 1 * (swap (3 : Fin 7) 4 * 1))) ![0, 0, 0, 3, 3, 5, 6]
       {3, 2, 1, 1} :=
-    desc_step 1 2 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h2
   exact h3.2
 
 theorem x3211_y4_cyc : cyc x3211_y4 = 4 := by
@@ -3314,7 +3152,7 @@ theorem x3211_y4_cyc : cyc x3211_y4 = 4 := by
 def x3211_z4 : Perm (Fin 7) := 1
 
 theorem x3211_z4_parts : parts x3211_z4 = Multiset.replicate 7 1 :=
-  (desc_one (n := 7) (by norm_num)).2
+  (desc_one (n := 7)).2
 
 theorem x3211_z4_cyc : cyc x3211_z4 = 7 := by
   show Multiset.card (parts x3211_z4) = 7
@@ -3323,10 +3161,6 @@ theorem x3211_z4_cyc : cyc x3211_z4 = 7 := by
 
 theorem x3211_e4 : x3211_y4 * x3211_g = x3211_z4 := by decide
 
-theorem x3211_q4 : parts (x3211_y4 * x3211_g) = Multiset.replicate 7 1 := by
-  rw [x3211_e4]
-  exact x3211_z4_parts
-
 theorem x3211_c4 : cyc (x3211_y4 * x3211_g) = 7 := by
   rw [x3211_e4]
   exact x3211_z4_cyc
@@ -3334,25 +3168,25 @@ theorem x3211_c4 : cyc (x3211_y4 * x3211_g) = 7 := by
 def x3211_y5 : Perm (Fin 7) := swap (0 : Fin 7) 1 * (swap (1 : Fin 7) 2 * (swap (2 : Fin 7) 3 * (swap (3 : Fin 7) 4 * (swap (4 : Fin 7) 5 * (swap (5 : Fin 7) 6 * 1)))))
 
 theorem x3211_y5_parts : parts x3211_y5 = {7} := by
-  have h0 := desc_one (n := 7) (by norm_num)
+  have h0 := desc_one (n := 7)
   have h1 : Desc (swap (5 : Fin 7) 6 * 1) ![0, 1, 2, 3, 4, 5, 5]
       {2, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (4 : Fin 7) 5 * (swap (5 : Fin 7) 6 * 1)) ![0, 1, 2, 3, 4, 4, 4]
       {3, 1, 1, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h1
   have h3 : Desc (swap (3 : Fin 7) 4 * (swap (4 : Fin 7) 5 * (swap (5 : Fin 7) 6 * 1))) ![0, 1, 2, 3, 3, 3, 3]
       {4, 1, 1, 1} :=
-    desc_step 1 3 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 3 h2
   have h4 : Desc (swap (2 : Fin 7) 3 * (swap (3 : Fin 7) 4 * (swap (4 : Fin 7) 5 * (swap (5 : Fin 7) 6 * 1)))) ![0, 1, 2, 2, 2, 2, 2]
       {5, 1, 1} :=
-    desc_step 1 4 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 4 h3
   have h5 : Desc (swap (1 : Fin 7) 2 * (swap (2 : Fin 7) 3 * (swap (3 : Fin 7) 4 * (swap (4 : Fin 7) 5 * (swap (5 : Fin 7) 6 * 1))))) ![0, 1, 1, 1, 1, 1, 1]
       {6, 1} :=
-    desc_step 1 5 h4 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 5 h4
   have h6 : Desc (swap (0 : Fin 7) 1 * (swap (1 : Fin 7) 2 * (swap (2 : Fin 7) 3 * (swap (3 : Fin 7) 4 * (swap (4 : Fin 7) 5 * (swap (5 : Fin 7) 6 * 1)))))) ![0, 0, 0, 0, 0, 0, 0]
       {7} :=
-    desc_step 1 6 h5 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 6 h5
   exact h6.2
 
 theorem x3211_y5_cyc : cyc x3211_y5 = 1 := by
@@ -3363,22 +3197,22 @@ theorem x3211_y5_cyc : cyc x3211_y5 = 1 := by
 def x3211_z5 : Perm (Fin 7) := swap (0 : Fin 7) 2 * (swap (2 : Fin 7) 1 * (swap (1 : Fin 7) 3 * (swap (3 : Fin 7) 5 * (swap (5 : Fin 7) 6 * 1))))
 
 theorem x3211_z5_parts : parts x3211_z5 = {6, 1} := by
-  have h0 := desc_one (n := 7) (by norm_num)
+  have h0 := desc_one (n := 7)
   have h1 : Desc (swap (5 : Fin 7) 6 * 1) ![0, 1, 2, 3, 4, 5, 5]
       {2, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (3 : Fin 7) 5 * (swap (5 : Fin 7) 6 * 1)) ![0, 1, 2, 3, 4, 3, 3]
       {3, 1, 1, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h1
   have h3 : Desc (swap (1 : Fin 7) 3 * (swap (3 : Fin 7) 5 * (swap (5 : Fin 7) 6 * 1))) ![0, 1, 2, 1, 4, 1, 1]
       {4, 1, 1, 1} :=
-    desc_step 1 3 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 3 h2
   have h4 : Desc (swap (2 : Fin 7) 1 * (swap (1 : Fin 7) 3 * (swap (3 : Fin 7) 5 * (swap (5 : Fin 7) 6 * 1)))) ![0, 2, 2, 2, 4, 2, 2]
       {5, 1, 1} :=
-    desc_step 1 4 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 4 h3
   have h5 : Desc (swap (0 : Fin 7) 2 * (swap (2 : Fin 7) 1 * (swap (1 : Fin 7) 3 * (swap (3 : Fin 7) 5 * (swap (5 : Fin 7) 6 * 1))))) ![0, 0, 0, 0, 4, 0, 0]
       {6, 1} :=
-    desc_step 1 5 h4 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 5 h4
   exact h5.2
 
 theorem x3211_z5_cyc : cyc x3211_z5 = 2 := by
@@ -3388,44 +3222,19 @@ theorem x3211_z5_cyc : cyc x3211_z5 = 2 := by
 
 theorem x3211_e5 : x3211_y5 * x3211_g = x3211_z5 := by decide
 
-theorem x3211_q5 : parts (x3211_y5 * x3211_g) = {6, 1} := by
-  rw [x3211_e5]
-  exact x3211_z5_parts
-
 theorem x3211_c5 : cyc (x3211_y5 * x3211_g) = 2 := by
   rw [x3211_e5]
   exact x3211_z5_cyc
 
 def x3211_y6 : Perm (Fin 7) := swap (0 : Fin 7) 2 * (swap (2 : Fin 7) 3 * (swap (3 : Fin 7) 4 * (swap (4 : Fin 7) 1 * 1)))
 
-theorem x3211_y6_parts : parts x3211_y6 = {5, 1, 1} := by
-  have h0 := desc_one (n := 7) (by norm_num)
-  have h1 : Desc (swap (4 : Fin 7) 1 * 1) ![0, 4, 2, 3, 4, 5, 6]
-      {2, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
-  have h2 : Desc (swap (3 : Fin 7) 4 * (swap (4 : Fin 7) 1 * 1)) ![0, 3, 2, 3, 3, 5, 6]
-      {3, 1, 1, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
-  have h3 : Desc (swap (2 : Fin 7) 3 * (swap (3 : Fin 7) 4 * (swap (4 : Fin 7) 1 * 1))) ![0, 2, 2, 2, 2, 5, 6]
-      {4, 1, 1, 1} :=
-    desc_step 1 3 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
-  have h4 : Desc (swap (0 : Fin 7) 2 * (swap (2 : Fin 7) 3 * (swap (3 : Fin 7) 4 * (swap (4 : Fin 7) 1 * 1)))) ![0, 0, 0, 0, 0, 5, 6]
-      {5, 1, 1} :=
-    desc_step 1 4 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
-  exact h4.2
-
-theorem x3211_y6_cyc : cyc x3211_y6 = 3 := by
-  show Multiset.card (parts x3211_y6) = 3
-  rw [x3211_y6_parts]
-  rfl
-
 def x3211_z6 : Perm (Fin 7) := swap (1 : Fin 7) 3 * 1
 
 theorem x3211_z6_parts : parts x3211_z6 = {2, 1, 1, 1, 1, 1} := by
-  have h0 := desc_one (n := 7) (by norm_num)
+  have h0 := desc_one (n := 7)
   have h1 : Desc (swap (1 : Fin 7) 3 * 1) ![0, 1, 2, 1, 4, 5, 6]
       {2, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   exact h1.2
 
 theorem x3211_z6_cyc : cyc x3211_z6 = 6 := by
@@ -3434,10 +3243,6 @@ theorem x3211_z6_cyc : cyc x3211_z6 = 6 := by
   rfl
 
 theorem x3211_e6 : x3211_y6 * x3211_g = x3211_z6 := by decide
-
-theorem x3211_q6 : parts (x3211_y6 * x3211_g) = {2, 1, 1, 1, 1, 1} := by
-  rw [x3211_e6]
-  exact x3211_z6_parts
 
 theorem x3211_c6 : cyc (x3211_y6 * x3211_g) = 6 := by
   rw [x3211_e6]
@@ -3551,19 +3356,19 @@ theorem x3211_tri : Tri x3211_g 6 := by
 def x4211_g : Perm (Fin 8) := swap (0 : Fin 8) 1 * (swap (1 : Fin 8) 2 * (swap (2 : Fin 8) 3 * (swap (4 : Fin 8) 5 * 1)))
 
 theorem x4211_g_parts : parts x4211_g = {4, 2, 1, 1} := by
-  have h0 := desc_one (n := 8) (by norm_num)
+  have h0 := desc_one (n := 8)
   have h1 : Desc (swap (4 : Fin 8) 5 * 1) ![0, 1, 2, 3, 4, 4, 6, 7]
       {2, 1, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (2 : Fin 8) 3 * (swap (4 : Fin 8) 5 * 1)) ![0, 1, 2, 2, 4, 4, 6, 7]
       {2, 2, 1, 1, 1, 1} :=
-    desc_step 1 1 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h1
   have h3 : Desc (swap (1 : Fin 8) 2 * (swap (2 : Fin 8) 3 * (swap (4 : Fin 8) 5 * 1))) ![0, 1, 1, 1, 4, 4, 6, 7]
       {3, 2, 1, 1, 1} :=
-    desc_step 1 2 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h2
   have h4 : Desc (swap (0 : Fin 8) 1 * (swap (1 : Fin 8) 2 * (swap (2 : Fin 8) 3 * (swap (4 : Fin 8) 5 * 1)))) ![0, 0, 0, 0, 4, 4, 6, 7]
       {4, 2, 1, 1} :=
-    desc_step 1 3 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 3 h3
   exact h4.2
 
 theorem x4211_g_cyc : cyc x4211_g = 4 := by
@@ -3574,53 +3379,20 @@ theorem x4211_g_cyc : cyc x4211_g = 4 := by
 def x4211_y1 : Perm (Fin 8) := 1
 
 theorem x4211_y1_parts : parts x4211_y1 = Multiset.replicate 8 1 :=
-  (desc_one (n := 8) (by norm_num)).2
+  (desc_one (n := 8)).2
 
 theorem x4211_y1_cyc : cyc x4211_y1 = 8 := by
   show Multiset.card (parts x4211_y1) = 8
   rw [x4211_y1_parts]
   rfl
 
-def x4211_z1 : Perm (Fin 8) := swap (0 : Fin 8) 1 * (swap (1 : Fin 8) 2 * (swap (2 : Fin 8) 3 * (swap (4 : Fin 8) 5 * 1)))
-
-theorem x4211_z1_parts : parts x4211_z1 = {4, 2, 1, 1} := by
-  have h0 := desc_one (n := 8) (by norm_num)
-  have h1 : Desc (swap (4 : Fin 8) 5 * 1) ![0, 1, 2, 3, 4, 4, 6, 7]
-      {2, 1, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
-  have h2 : Desc (swap (2 : Fin 8) 3 * (swap (4 : Fin 8) 5 * 1)) ![0, 1, 2, 2, 4, 4, 6, 7]
-      {2, 2, 1, 1, 1, 1} :=
-    desc_step 1 1 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
-  have h3 : Desc (swap (1 : Fin 8) 2 * (swap (2 : Fin 8) 3 * (swap (4 : Fin 8) 5 * 1))) ![0, 1, 1, 1, 4, 4, 6, 7]
-      {3, 2, 1, 1, 1} :=
-    desc_step 1 2 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
-  have h4 : Desc (swap (0 : Fin 8) 1 * (swap (1 : Fin 8) 2 * (swap (2 : Fin 8) 3 * (swap (4 : Fin 8) 5 * 1)))) ![0, 0, 0, 0, 4, 4, 6, 7]
-      {4, 2, 1, 1} :=
-    desc_step 1 3 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
-  exact h4.2
-
-theorem x4211_z1_cyc : cyc x4211_z1 = 4 := by
-  show Multiset.card (parts x4211_z1) = 4
-  rw [x4211_z1_parts]
-  rfl
-
-theorem x4211_e1 : x4211_y1 * x4211_g = x4211_z1 := by decide
-
-theorem x4211_q1 : parts (x4211_y1 * x4211_g) = {4, 2, 1, 1} := by
-  rw [x4211_e1]
-  exact x4211_z1_parts
-
-theorem x4211_c1 : cyc (x4211_y1 * x4211_g) = 4 := by
-  rw [x4211_e1]
-  exact x4211_z1_cyc
-
 def x4211_y2 : Perm (Fin 8) := swap (3 : Fin 8) 4 * 1
 
 theorem x4211_y2_parts : parts x4211_y2 = {2, 1, 1, 1, 1, 1, 1} := by
-  have h0 := desc_one (n := 8) (by norm_num)
+  have h0 := desc_one (n := 8)
   have h1 : Desc (swap (3 : Fin 8) 4 * 1) ![0, 1, 2, 3, 3, 5, 6, 7]
       {2, 1, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   exact h1.2
 
 theorem x4211_y2_cyc : cyc x4211_y2 = 7 := by
@@ -3631,22 +3403,22 @@ theorem x4211_y2_cyc : cyc x4211_y2 = 7 := by
 def x4211_z2 : Perm (Fin 8) := swap (0 : Fin 8) 1 * (swap (1 : Fin 8) 2 * (swap (2 : Fin 8) 4 * (swap (4 : Fin 8) 5 * (swap (5 : Fin 8) 3 * 1))))
 
 theorem x4211_z2_parts : parts x4211_z2 = {6, 1, 1} := by
-  have h0 := desc_one (n := 8) (by norm_num)
+  have h0 := desc_one (n := 8)
   have h1 : Desc (swap (5 : Fin 8) 3 * 1) ![0, 1, 2, 5, 4, 5, 6, 7]
       {2, 1, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (4 : Fin 8) 5 * (swap (5 : Fin 8) 3 * 1)) ![0, 1, 2, 4, 4, 4, 6, 7]
       {3, 1, 1, 1, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h1
   have h3 : Desc (swap (2 : Fin 8) 4 * (swap (4 : Fin 8) 5 * (swap (5 : Fin 8) 3 * 1))) ![0, 1, 2, 2, 2, 2, 6, 7]
       {4, 1, 1, 1, 1} :=
-    desc_step 1 3 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 3 h2
   have h4 : Desc (swap (1 : Fin 8) 2 * (swap (2 : Fin 8) 4 * (swap (4 : Fin 8) 5 * (swap (5 : Fin 8) 3 * 1)))) ![0, 1, 1, 1, 1, 1, 6, 7]
       {5, 1, 1, 1} :=
-    desc_step 1 4 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 4 h3
   have h5 : Desc (swap (0 : Fin 8) 1 * (swap (1 : Fin 8) 2 * (swap (2 : Fin 8) 4 * (swap (4 : Fin 8) 5 * (swap (5 : Fin 8) 3 * 1))))) ![0, 0, 0, 0, 0, 0, 6, 7]
       {6, 1, 1} :=
-    desc_step 1 5 h4 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 5 h4
   exact h5.2
 
 theorem x4211_z2_cyc : cyc x4211_z2 = 3 := by
@@ -3656,10 +3428,6 @@ theorem x4211_z2_cyc : cyc x4211_z2 = 3 := by
 
 theorem x4211_e2 : x4211_y2 * x4211_g = x4211_z2 := by decide
 
-theorem x4211_q2 : parts (x4211_y2 * x4211_g) = {6, 1, 1} := by
-  rw [x4211_e2]
-  exact x4211_z2_parts
-
 theorem x4211_c2 : cyc (x4211_y2 * x4211_g) = 3 := by
   rw [x4211_e2]
   exact x4211_z2_cyc
@@ -3667,13 +3435,13 @@ theorem x4211_c2 : cyc (x4211_y2 * x4211_g) = 3 := by
 def x4211_y3 : Perm (Fin 8) := swap (3 : Fin 8) 4 * (swap (4 : Fin 8) 6 * 1)
 
 theorem x4211_y3_parts : parts x4211_y3 = {3, 1, 1, 1, 1, 1} := by
-  have h0 := desc_one (n := 8) (by norm_num)
+  have h0 := desc_one (n := 8)
   have h1 : Desc (swap (4 : Fin 8) 6 * 1) ![0, 1, 2, 3, 4, 5, 4, 7]
       {2, 1, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (3 : Fin 8) 4 * (swap (4 : Fin 8) 6 * 1)) ![0, 1, 2, 3, 3, 5, 3, 7]
       {3, 1, 1, 1, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h1
   exact h2.2
 
 theorem x4211_y3_cyc : cyc x4211_y3 = 6 := by
@@ -3684,25 +3452,25 @@ theorem x4211_y3_cyc : cyc x4211_y3 = 6 := by
 def x4211_z3 : Perm (Fin 8) := swap (0 : Fin 8) 1 * (swap (1 : Fin 8) 2 * (swap (2 : Fin 8) 4 * (swap (4 : Fin 8) 5 * (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 3 * 1)))))
 
 theorem x4211_z3_parts : parts x4211_z3 = {7, 1} := by
-  have h0 := desc_one (n := 8) (by norm_num)
+  have h0 := desc_one (n := 8)
   have h1 : Desc (swap (6 : Fin 8) 3 * 1) ![0, 1, 2, 6, 4, 5, 6, 7]
       {2, 1, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 3 * 1)) ![0, 1, 2, 5, 4, 5, 5, 7]
       {3, 1, 1, 1, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h1
   have h3 : Desc (swap (4 : Fin 8) 5 * (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 3 * 1))) ![0, 1, 2, 4, 4, 4, 4, 7]
       {4, 1, 1, 1, 1} :=
-    desc_step 1 3 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 3 h2
   have h4 : Desc (swap (2 : Fin 8) 4 * (swap (4 : Fin 8) 5 * (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 3 * 1)))) ![0, 1, 2, 2, 2, 2, 2, 7]
       {5, 1, 1, 1} :=
-    desc_step 1 4 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 4 h3
   have h5 : Desc (swap (1 : Fin 8) 2 * (swap (2 : Fin 8) 4 * (swap (4 : Fin 8) 5 * (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 3 * 1))))) ![0, 1, 1, 1, 1, 1, 1, 7]
       {6, 1, 1} :=
-    desc_step 1 5 h4 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 5 h4
   have h6 : Desc (swap (0 : Fin 8) 1 * (swap (1 : Fin 8) 2 * (swap (2 : Fin 8) 4 * (swap (4 : Fin 8) 5 * (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 3 * 1)))))) ![0, 0, 0, 0, 0, 0, 0, 7]
       {7, 1} :=
-    desc_step 1 6 h5 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 6 h5
   exact h6.2
 
 theorem x4211_z3_cyc : cyc x4211_z3 = 2 := by
@@ -3712,10 +3480,6 @@ theorem x4211_z3_cyc : cyc x4211_z3 = 2 := by
 
 theorem x4211_e3 : x4211_y3 * x4211_g = x4211_z3 := by decide
 
-theorem x4211_q3 : parts (x4211_y3 * x4211_g) = {7, 1} := by
-  rw [x4211_e3]
-  exact x4211_z3_parts
-
 theorem x4211_c3 : cyc (x4211_y3 * x4211_g) = 2 := by
   rw [x4211_e3]
   exact x4211_z3_cyc
@@ -3723,25 +3487,25 @@ theorem x4211_c3 : cyc (x4211_y3 * x4211_g) = 2 := by
 def x4211_y4 : Perm (Fin 8) := swap (0 : Fin 8) 1 * (swap (1 : Fin 8) 2 * (swap (3 : Fin 8) 4 * (swap (4 : Fin 8) 6 * (swap (6 : Fin 8) 7 * (swap (7 : Fin 8) 5 * 1)))))
 
 theorem x4211_y4_parts : parts x4211_y4 = {5, 3} := by
-  have h0 := desc_one (n := 8) (by norm_num)
+  have h0 := desc_one (n := 8)
   have h1 : Desc (swap (7 : Fin 8) 5 * 1) ![0, 1, 2, 3, 4, 7, 6, 7]
       {2, 1, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (6 : Fin 8) 7 * (swap (7 : Fin 8) 5 * 1)) ![0, 1, 2, 3, 4, 6, 6, 6]
       {3, 1, 1, 1, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h1
   have h3 : Desc (swap (4 : Fin 8) 6 * (swap (6 : Fin 8) 7 * (swap (7 : Fin 8) 5 * 1))) ![0, 1, 2, 3, 4, 4, 4, 4]
       {4, 1, 1, 1, 1} :=
-    desc_step 1 3 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 3 h2
   have h4 : Desc (swap (3 : Fin 8) 4 * (swap (4 : Fin 8) 6 * (swap (6 : Fin 8) 7 * (swap (7 : Fin 8) 5 * 1)))) ![0, 1, 2, 3, 3, 3, 3, 3]
       {5, 1, 1, 1} :=
-    desc_step 1 4 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 4 h3
   have h5 : Desc (swap (1 : Fin 8) 2 * (swap (3 : Fin 8) 4 * (swap (4 : Fin 8) 6 * (swap (6 : Fin 8) 7 * (swap (7 : Fin 8) 5 * 1))))) ![0, 1, 1, 3, 3, 3, 3, 3]
       {5, 2, 1} :=
-    desc_step 1 1 h4 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h4
   have h6 : Desc (swap (0 : Fin 8) 1 * (swap (1 : Fin 8) 2 * (swap (3 : Fin 8) 4 * (swap (4 : Fin 8) 6 * (swap (6 : Fin 8) 7 * (swap (7 : Fin 8) 5 * 1)))))) ![0, 0, 0, 3, 3, 3, 3, 3]
       {5, 3} :=
-    desc_step 1 2 h5 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h5
   exact h6.2
 
 theorem x4211_y4_cyc : cyc x4211_y4 = 2 := by
@@ -3752,25 +3516,25 @@ theorem x4211_y4_cyc : cyc x4211_y4 = 2 := by
 def x4211_z4 : Perm (Fin 8) := swap (0 : Fin 8) 2 * (swap (2 : Fin 8) 4 * (swap (4 : Fin 8) 3 * (swap (3 : Fin 8) 1 * (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 7 * 1)))))
 
 theorem x4211_z4_parts : parts x4211_z4 = {5, 3} := by
-  have h0 := desc_one (n := 8) (by norm_num)
+  have h0 := desc_one (n := 8)
   have h1 : Desc (swap (6 : Fin 8) 7 * 1) ![0, 1, 2, 3, 4, 5, 6, 6]
       {2, 1, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 7 * 1)) ![0, 1, 2, 3, 4, 5, 5, 5]
       {3, 1, 1, 1, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h1
   have h3 : Desc (swap (3 : Fin 8) 1 * (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 7 * 1))) ![0, 3, 2, 3, 4, 5, 5, 5]
       {3, 2, 1, 1, 1} :=
-    desc_step 1 1 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h2
   have h4 : Desc (swap (4 : Fin 8) 3 * (swap (3 : Fin 8) 1 * (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 7 * 1)))) ![0, 4, 2, 4, 4, 5, 5, 5]
       {3, 3, 1, 1} :=
-    desc_step 1 2 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h3
   have h5 : Desc (swap (2 : Fin 8) 4 * (swap (4 : Fin 8) 3 * (swap (3 : Fin 8) 1 * (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 7 * 1))))) ![0, 2, 2, 2, 2, 5, 5, 5]
       {4, 3, 1} :=
-    desc_step 1 3 h4 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 3 h4
   have h6 : Desc (swap (0 : Fin 8) 2 * (swap (2 : Fin 8) 4 * (swap (4 : Fin 8) 3 * (swap (3 : Fin 8) 1 * (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 7 * 1)))))) ![0, 0, 0, 0, 0, 5, 5, 5]
       {5, 3} :=
-    desc_step 1 4 h5 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 4 h5
   exact h6.2
 
 theorem x4211_z4_cyc : cyc x4211_z4 = 2 := by
@@ -3791,25 +3555,25 @@ theorem x4211_c4 : cyc (x4211_y4 * x4211_g) = 2 := by
 def x4211_y5 : Perm (Fin 8) := swap (0 : Fin 8) 3 * (swap (3 : Fin 8) 4 * (swap (4 : Fin 8) 5 * (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 2 * (swap (2 : Fin 8) 1 * 1)))))
 
 theorem x4211_y5_parts : parts x4211_y5 = {7, 1} := by
-  have h0 := desc_one (n := 8) (by norm_num)
+  have h0 := desc_one (n := 8)
   have h1 : Desc (swap (2 : Fin 8) 1 * 1) ![0, 2, 2, 3, 4, 5, 6, 7]
       {2, 1, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (6 : Fin 8) 2 * (swap (2 : Fin 8) 1 * 1)) ![0, 6, 6, 3, 4, 5, 6, 7]
       {3, 1, 1, 1, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h1
   have h3 : Desc (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 2 * (swap (2 : Fin 8) 1 * 1))) ![0, 5, 5, 3, 4, 5, 5, 7]
       {4, 1, 1, 1, 1} :=
-    desc_step 1 3 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 3 h2
   have h4 : Desc (swap (4 : Fin 8) 5 * (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 2 * (swap (2 : Fin 8) 1 * 1)))) ![0, 4, 4, 3, 4, 4, 4, 7]
       {5, 1, 1, 1} :=
-    desc_step 1 4 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 4 h3
   have h5 : Desc (swap (3 : Fin 8) 4 * (swap (4 : Fin 8) 5 * (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 2 * (swap (2 : Fin 8) 1 * 1))))) ![0, 3, 3, 3, 3, 3, 3, 7]
       {6, 1, 1} :=
-    desc_step 1 5 h4 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 5 h4
   have h6 : Desc (swap (0 : Fin 8) 3 * (swap (3 : Fin 8) 4 * (swap (4 : Fin 8) 5 * (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 2 * (swap (2 : Fin 8) 1 * 1)))))) ![0, 0, 0, 0, 0, 0, 0, 7]
       {7, 1} :=
-    desc_step 1 6 h5 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 6 h5
   exact h6.2
 
 theorem x4211_y5_cyc : cyc x4211_y5 = 2 := by
@@ -3820,13 +3584,13 @@ theorem x4211_y5_cyc : cyc x4211_y5 = 2 := by
 def x4211_z5 : Perm (Fin 8) := swap (2 : Fin 8) 4 * (swap (4 : Fin 8) 6 * 1)
 
 theorem x4211_z5_parts : parts x4211_z5 = {3, 1, 1, 1, 1, 1} := by
-  have h0 := desc_one (n := 8) (by norm_num)
+  have h0 := desc_one (n := 8)
   have h1 : Desc (swap (4 : Fin 8) 6 * 1) ![0, 1, 2, 3, 4, 5, 4, 7]
       {2, 1, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (2 : Fin 8) 4 * (swap (4 : Fin 8) 6 * 1)) ![0, 1, 2, 3, 2, 5, 2, 7]
       {3, 1, 1, 1, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h1
   exact h2.2
 
 theorem x4211_z5_cyc : cyc x4211_z5 = 6 := by
@@ -3847,19 +3611,19 @@ theorem x4211_c5 : cyc (x4211_y5 * x4211_g) = 6 := by
 def x4211_y6 : Perm (Fin 8) := swap (0 : Fin 8) 3 * (swap (3 : Fin 8) 2 * (swap (2 : Fin 8) 1 * (swap (4 : Fin 8) 5 * 1)))
 
 theorem x4211_y6_parts : parts x4211_y6 = {4, 2, 1, 1} := by
-  have h0 := desc_one (n := 8) (by norm_num)
+  have h0 := desc_one (n := 8)
   have h1 : Desc (swap (4 : Fin 8) 5 * 1) ![0, 1, 2, 3, 4, 4, 6, 7]
       {2, 1, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (2 : Fin 8) 1 * (swap (4 : Fin 8) 5 * 1)) ![0, 2, 2, 3, 4, 4, 6, 7]
       {2, 2, 1, 1, 1, 1} :=
-    desc_step 1 1 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h1
   have h3 : Desc (swap (3 : Fin 8) 2 * (swap (2 : Fin 8) 1 * (swap (4 : Fin 8) 5 * 1))) ![0, 3, 3, 3, 4, 4, 6, 7]
       {3, 2, 1, 1, 1} :=
-    desc_step 1 2 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h2
   have h4 : Desc (swap (0 : Fin 8) 3 * (swap (3 : Fin 8) 2 * (swap (2 : Fin 8) 1 * (swap (4 : Fin 8) 5 * 1)))) ![0, 0, 0, 0, 4, 4, 6, 7]
       {4, 2, 1, 1} :=
-    desc_step 1 3 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 3 h3
   exact h4.2
 
 theorem x4211_y6_cyc : cyc x4211_y6 = 4 := by
@@ -3870,7 +3634,7 @@ theorem x4211_y6_cyc : cyc x4211_y6 = 4 := by
 def x4211_z6 : Perm (Fin 8) := 1
 
 theorem x4211_z6_parts : parts x4211_z6 = Multiset.replicate 8 1 :=
-  (desc_one (n := 8) (by norm_num)).2
+  (desc_one (n := 8)).2
 
 theorem x4211_z6_cyc : cyc x4211_z6 = 8 := by
   show Multiset.card (parts x4211_z6) = 8
@@ -3879,71 +3643,37 @@ theorem x4211_z6_cyc : cyc x4211_z6 = 8 := by
 
 theorem x4211_e6 : x4211_y6 * x4211_g = x4211_z6 := by decide
 
-theorem x4211_q6 : parts (x4211_y6 * x4211_g) = Multiset.replicate 8 1 := by
-  rw [x4211_e6]
-  exact x4211_z6_parts
-
 theorem x4211_c6 : cyc (x4211_y6 * x4211_g) = 8 := by
   rw [x4211_e6]
   exact x4211_z6_cyc
 
 def x4211_y7 : Perm (Fin 8) := swap (0 : Fin 8) 1 * (swap (1 : Fin 8) 2 * (swap (2 : Fin 8) 4 * (swap (4 : Fin 8) 3 * (swap (3 : Fin 8) 5 * (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 7 * 1))))))
 
-theorem x4211_y7_parts : parts x4211_y7 = {8} := by
-  have h0 := desc_one (n := 8) (by norm_num)
-  have h1 : Desc (swap (6 : Fin 8) 7 * 1) ![0, 1, 2, 3, 4, 5, 6, 6]
-      {2, 1, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
-  have h2 : Desc (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 7 * 1)) ![0, 1, 2, 3, 4, 5, 5, 5]
-      {3, 1, 1, 1, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
-  have h3 : Desc (swap (3 : Fin 8) 5 * (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 7 * 1))) ![0, 1, 2, 3, 4, 3, 3, 3]
-      {4, 1, 1, 1, 1} :=
-    desc_step 1 3 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
-  have h4 : Desc (swap (4 : Fin 8) 3 * (swap (3 : Fin 8) 5 * (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 7 * 1)))) ![0, 1, 2, 4, 4, 4, 4, 4]
-      {5, 1, 1, 1} :=
-    desc_step 1 4 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
-  have h5 : Desc (swap (2 : Fin 8) 4 * (swap (4 : Fin 8) 3 * (swap (3 : Fin 8) 5 * (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 7 * 1))))) ![0, 1, 2, 2, 2, 2, 2, 2]
-      {6, 1, 1} :=
-    desc_step 1 5 h4 (by decide) (by decide) (by decide) (by decide) (by decide)
-  have h6 : Desc (swap (1 : Fin 8) 2 * (swap (2 : Fin 8) 4 * (swap (4 : Fin 8) 3 * (swap (3 : Fin 8) 5 * (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 7 * 1)))))) ![0, 1, 1, 1, 1, 1, 1, 1]
-      {7, 1} :=
-    desc_step 1 6 h5 (by decide) (by decide) (by decide) (by decide) (by decide)
-  have h7 : Desc (swap (0 : Fin 8) 1 * (swap (1 : Fin 8) 2 * (swap (2 : Fin 8) 4 * (swap (4 : Fin 8) 3 * (swap (3 : Fin 8) 5 * (swap (5 : Fin 8) 6 * (swap (6 : Fin 8) 7 * 1))))))) ![0, 0, 0, 0, 0, 0, 0, 0]
-      {8} :=
-    desc_step 1 7 h6 (by decide) (by decide) (by decide) (by decide) (by decide)
-  exact h7.2
-
-theorem x4211_y7_cyc : cyc x4211_y7 = 1 := by
-  show Multiset.card (parts x4211_y7) = 1
-  rw [x4211_y7_parts]
-  rfl
-
 def x4211_z7 : Perm (Fin 8) := swap (0 : Fin 8) 2 * (swap (2 : Fin 8) 5 * (swap (5 : Fin 8) 3 * (swap (3 : Fin 8) 1 * (swap (1 : Fin 8) 4 * (swap (4 : Fin 8) 6 * (swap (6 : Fin 8) 7 * 1))))))
 
 theorem x4211_z7_parts : parts x4211_z7 = {8} := by
-  have h0 := desc_one (n := 8) (by norm_num)
+  have h0 := desc_one (n := 8)
   have h1 : Desc (swap (6 : Fin 8) 7 * 1) ![0, 1, 2, 3, 4, 5, 6, 6]
       {2, 1, 1, 1, 1, 1, 1} :=
-    desc_step 1 1 h0 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 1 h0
   have h2 : Desc (swap (4 : Fin 8) 6 * (swap (6 : Fin 8) 7 * 1)) ![0, 1, 2, 3, 4, 5, 4, 4]
       {3, 1, 1, 1, 1, 1} :=
-    desc_step 1 2 h1 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 2 h1
   have h3 : Desc (swap (1 : Fin 8) 4 * (swap (4 : Fin 8) 6 * (swap (6 : Fin 8) 7 * 1))) ![0, 1, 2, 3, 1, 5, 1, 1]
       {4, 1, 1, 1, 1} :=
-    desc_step 1 3 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 3 h2
   have h4 : Desc (swap (3 : Fin 8) 1 * (swap (1 : Fin 8) 4 * (swap (4 : Fin 8) 6 * (swap (6 : Fin 8) 7 * 1)))) ![0, 3, 2, 3, 3, 5, 3, 3]
       {5, 1, 1, 1} :=
-    desc_step 1 4 h3 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 4 h3
   have h5 : Desc (swap (5 : Fin 8) 3 * (swap (3 : Fin 8) 1 * (swap (1 : Fin 8) 4 * (swap (4 : Fin 8) 6 * (swap (6 : Fin 8) 7 * 1))))) ![0, 5, 2, 5, 5, 5, 5, 5]
       {6, 1, 1} :=
-    desc_step 1 5 h4 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 5 h4
   have h6 : Desc (swap (2 : Fin 8) 5 * (swap (5 : Fin 8) 3 * (swap (3 : Fin 8) 1 * (swap (1 : Fin 8) 4 * (swap (4 : Fin 8) 6 * (swap (6 : Fin 8) 7 * 1)))))) ![0, 2, 2, 2, 2, 2, 2, 2]
       {7, 1} :=
-    desc_step 1 6 h5 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 6 h5
   have h7 : Desc (swap (0 : Fin 8) 2 * (swap (2 : Fin 8) 5 * (swap (5 : Fin 8) 3 * (swap (3 : Fin 8) 1 * (swap (1 : Fin 8) 4 * (swap (4 : Fin 8) 6 * (swap (6 : Fin 8) 7 * 1))))))) ![0, 0, 0, 0, 0, 0, 0, 0]
       {8} :=
-    desc_step 1 7 h6 (by decide) (by decide) (by decide) (by decide) (by decide)
+    desc_step 1 7 h6
   exact h7.2
 
 theorem x4211_z7_cyc : cyc x4211_z7 = 1 := by
@@ -3952,10 +3682,6 @@ theorem x4211_z7_cyc : cyc x4211_z7 = 1 := by
   rfl
 
 theorem x4211_e7 : x4211_y7 * x4211_g = x4211_z7 := by decide
-
-theorem x4211_q7 : parts (x4211_y7 * x4211_g) = {8} := by
-  rw [x4211_e7]
-  exact x4211_z7_parts
 
 theorem x4211_c7 : cyc (x4211_y7 * x4211_g) = 1 := by
   rw [x4211_e7]
@@ -4008,7 +3734,7 @@ theorem x4211_o27 : ∀ w, IsConj w x4211_y2 →
 theorem x4211_o34 : ∀ w, IsConj w x4211_y3 →
     ¬ IsConj (w * x4211_g) (x4211_y4 * x4211_g) :=
   zero_cyc_merge (t := 2)
-    ((isCyc_iff_parts (by norm_num)).mpr (by rw [x4211_y3_parts]; decide))
+    ((isCyc_iff_parts).mpr (by rw [x4211_y3_parts]; decide))
     (by rw [x4211_c4, x4211_g_cyc])
     (by
       rw [x4211_q4, x4211_g_parts]
@@ -4018,7 +3744,7 @@ theorem x4211_o34 : ∀ w, IsConj w x4211_y3 →
 theorem x4211_o35 : ∀ w, IsConj w x4211_y3 →
     ¬ IsConj (w * x4211_g) (x4211_y5 * x4211_g) :=
   zero_cyc_split (t := 2)
-    ((isCyc_iff_parts (by norm_num)).mpr (by rw [x4211_y3_parts]; decide))
+    ((isCyc_iff_parts).mpr (by rw [x4211_y3_parts]; decide))
     (by rw [x4211_c5, x4211_g_cyc])
     (by
       rw [x4211_q5, x4211_g_parts]
@@ -4036,7 +3762,7 @@ theorem x4211_o37 : ∀ w, IsConj w x4211_y3 →
 theorem x4211_o45 : ∀ w, IsConj w x4211_y4 →
     ¬ IsConj (w * x4211_g) (x4211_y5 * x4211_g) :=
   zero_cyc_dual (t := 2)
-    ((isCyc_iff_parts (by norm_num)).mpr (by rw [x4211_q5]; decide))
+    ((isCyc_iff_parts).mpr (by rw [x4211_q5]; decide))
     (by rw [x4211_y4_cyc, x4211_g_cyc])
     (by
       rw [x4211_y4_parts, x4211_g_parts]
@@ -4118,7 +3844,6 @@ theorem x4211_tri : Tri x4211_g 7 := by
     · exact absurd hab (by decide)
     · exact absurd hab (by decide)
     · exact absurd hab (by decide)
-
 
 theorem tri_311 (g : Perm (Fin 5)) (hp : parts g = {3, 1, 1}) : Tri g 4 :=
   Tri.of_isConj x311_tri (isConj_iff_parts.mpr (by rw [hp, x311_g_parts]))
@@ -4475,194 +4200,13 @@ noncomputable section
 open scoped Classical
 variable {G : Type} [Group G] [Fintype G]
 
-private lemma char_expand (a : ConjClasses G → ℂ) :
-    letI := (R0 G).fintype
-    ∑ χ : Irr G, dualChar χ a • classChar χ = a := by
-  letI := (R0 G).fintype
-  let T : (ConjClasses G → ℂ) →ₗ[ℂ] (ConjClasses G → ℂ) :=
-    ∑ χ : Irr G, (dualChar χ).smulRight (classChar χ)
-  have e : T = LinearMap.id := by
-    apply LinearMap.ext_on (char_span (G := G))
-    rintro _ ⟨j,rfl⟩
-    change T (classChar j) = classChar j
-    have eval (i : Irr G) : dualChar i (classChar j) = if j=i then 1 else 0 := by
-      simp only [dualChar, LinearMap.smul_apply, LinearMap.sum_apply, LinearMap.proj_apply, smul_eq_mul]
-      change (Nat.card G : ℂ)⁻¹ * ∑ g : G, i.val g⁻¹ * j.val g = _
-      simpa only [mul_comm] using orth j i
-    simp [T,LinearMap.sum_apply,eval,ite_smul]
-  simpa [T,LinearMap.sum_apply] using congrArg (fun u : _ →ₗ[ℂ] _ => u a) e
-
-private lemma class_mass {n : ℕ} (hn : 2<n) (g : Equiv.Perm (Fin n)) (hg : g.cycleType={n-1}) :
-    Nat.card {h : Equiv.Perm (Fin n) // IsConj g h} * (n-1) = Nat.card (Equiv.Perm (Fin n)) := by
-  have e := g.card_isConj_mul_eq
-  rw [hg] at e
-  convert e using 1
-  · congr 1
-    simp [show n-(n-1)=1 by omega]
-  · simp [Nat.card_eq_fintype_card,Fintype.card_perm]
-
-private lemma perm_char_inv {n : ℕ} (χ : Irr (Equiv.Perm (Fin n))) (g : Equiv.Perm (Fin n)) :
-    χ.val g⁻¹ = χ.val g :=
-  char_conj_eq χ (Equiv.Perm.isConj_iff_cycleType_eq.mpr g.cycleType_inv)
-
-private def targetPhi {n : ℕ} (g : Equiv.Perm (Fin n)) : ConjClasses (Equiv.Perm (Fin n)) → ℂ :=
-  fun c => ((n-1 : ℕ) : ℂ) * atomAt g c
-
-private lemma dual_target {n : ℕ} (hn : 2<n) (g : Equiv.Perm (Fin n)) (hg : g.cycleType={n-1})
-    (χ : Irr (Equiv.Perm (Fin n))) : dualChar χ (targetPhi g) = χ.val g := by
-  classical
-  let S := Finset.univ.filter fun h : Equiv.Perm (Fin n) => IsConj g h
-  have card_eq : S.card * (n-1) = Nat.card (Equiv.Perm (Fin n)) := by
-    simpa only [S,Nat.card_eq_fintype_card,Fintype.card_subtype] using class_mass hn g hg
-  have eqsum : (∑ h : Equiv.Perm (Fin n), χ.val h⁻¹ * targetPhi g (ConjClasses.mk h)) =
-      (S.card : ℂ) * ((n-1 : ℕ) : ℂ) * χ.val g := by
-    calc
-      _ = ∑ h : Equiv.Perm (Fin n), if IsConj g h then ((n-1 : ℕ) : ℂ) * χ.val g else 0 := by
-        apply Finset.sum_congr rfl
-        intro h _
-        by_cases hcon : IsConj g h
-        · simp only [targetPhi,atomAt,if_pos hcon,if_pos (ConjClasses.mk_eq_mk_iff_isConj.mpr hcon.symm),
-            one_mul,mul_one,perm_char_inv,(char_conj_eq χ hcon).symm,mul_comm]
-        · simp only [targetPhi,atomAt,if_neg hcon,if_neg (fun e => hcon (ConjClasses.mk_eq_mk_iff_isConj.mp e).symm),mul_zero]
-      _ = _ := by rw [← Finset.sum_filter]; simp [S,mul_assoc]
-  simp only [dualChar,LinearMap.sum_apply,LinearMap.smul_apply,LinearMap.proj_apply,smul_eq_mul,eqsum,← Nat.cast_mul,card_eq]
-  field_simp
-
-private lemma upper_of_integers {n : ℕ} (hn : 2<n) (g : Equiv.Perm (Fin n))
-    (hg : g.cycleType={n-1}) (integral : ∀ χ : Irr (Equiv.Perm (Fin n)), ∃ z : ℤ, (z : ℂ)=χ.val g) :
-    Nat.card (Nz g) ≤ n-1 := by
-  classical
-  let G := Equiv.Perm (Fin n)
-  letI := (R0 G).fintype
-  choose z hz using integral
-  have total := congrFun (char_expand (targetPhi g)) (ConjClasses.mk g)
-  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul,dual_target hn g hg] at total
-  have etarget : targetPhi g (ConjClasses.mk g) = ((n-1 : ℕ) : ℂ) := by simp [targetPhi, atomAt]
-  rw [etarget] at total
-  replace total : (∑ χ : Irr G, χ.val g * χ.val g) = ((n-1 : ℕ) : ℂ) := total
-  simp only [← hz] at total
-  have integer_total : ∑ χ : Irr G, z χ * z χ = ((n-1 : ℕ) : ℤ) := by exact_mod_cast total
-  let nz := Finset.univ.filter (fun χ : Irr G => χ.val g ≠ 0)
-  let e : Nz g ≃ ↥nz :=
-    { toFun := fun χ => ⟨⟨χ.val,χ.property.1⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _,χ.property.2⟩⟩
-      invFun := fun χ => ⟨χ.val.val,χ.val.property,(Finset.mem_filter.mp χ.property).2⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-  have h : (nz.card : ℤ) ≤ ∑ χ : Irr G, z χ*z χ := by
-    rw [show (nz.card : ℤ) = ∑ χ : Irr G, if χ.val g ≠ 0 then (1:ℤ) else 0 by simp [nz,Finset.card_filter]]
-    apply Finset.sum_le_sum
-    intro χ _
-    by_cases hχ : χ.val g = 0
-    · simp [hχ, mul_self_nonneg]
-    · have hnon : z χ ≠ 0 := fun eq => hχ (by rw [← hz,eq]; norm_num)
-      simp only [if_pos hχ]
-      have hpos := mul_self_pos.mpr hnon
-      omega
-  rw [Nat.card_congr e,Nat.card_eq_fintype_card,Fintype.card_coe]
-  rw [integer_total] at h
-  exact_mod_cast h
-
 end
 
 noncomputable section
 open scoped Classical Pointwise
 variable {α : Type} [Fintype α] [DecidableEq α]
 
-private def orbF (g : Equiv.Perm α) (a : α) : Finset α :=
-  Finset.univ.filter (g.SameCycle a)
-
-private lemma orb_mem (g : Equiv.Perm α) (a : α) : a ∈ orbF g a := by
-  simp [orbF,Equiv.Perm.SameCycle.rfl]
-
-private lemma orb_stable (g : Equiv.Perm α) (a : α) : g • orbF g a = orbF g a := by
-  ext y
-  rw [Finset.mem_smul_finset]
-  constructor
-  · rintro ⟨z,hz,rfl⟩
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hz).2.apply_right⟩
-  · intro hy
-    exact ⟨g.symm y, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simpa using (Finset.mem_filter.mp hy).2⟩, g.apply_symm_apply y⟩
-
-private lemma orb_subset (g : Equiv.Perm α) {S : Finset α} (hs : g • S = S)
-    {a : α} (ha : a ∈ S) : orbF g a ⊆ S := by
-  intro y hy
-  obtain ⟨j,rfl⟩ := (Finset.mem_filter.mp hy).2.exists_nat_pow_eq
-  clear hy
-  induction j with
-  | zero => simpa using ha
-  | succ j ih =>
-    rw [pow_succ',Equiv.Perm.mul_apply]
-    have h := Finset.smul_mem_smul_finset (a := g) ih
-    rwa [hs] at h
-
-private def mass (g : Equiv.Perm α) (S : Finset α) : ℂ :=
-  ∑ a : α, if orbF g a = S then 1 else 0
-
-private lemma mass_split (g : Equiv.Perm α) {S : Finset α} (hs : g • S = S) :
-    mass g S + ∑ T : Finset α, (if T ⊂ S ∧ g • T=T then mass g T else 0) = (S.card : ℂ) := by
-  classical
-  have all : (∑ T : Finset α, if T ⊆ S ∧ g • T=T then mass g T else 0) = (S.card : ℂ) := by
-    have switch (T : Finset α) :
-        (if T ⊆ S ∧ g • T=T then mass g T else 0) =
-          ∑ a : α, if T ⊆ S ∧ g • T=T then (if orbF g a=T then (1:ℂ) else 0) else 0 := by
-      by_cases h : T ⊆ S ∧ g • T=T <;> simp [h,mass]
-    simp_rw [switch]
-    rw [Finset.sum_comm]
-    rw [show (S.card : ℂ) = ∑ a : α, if a∈S then (1:ℂ) else 0 by simp]
-    apply Finset.sum_congr rfl
-    intro a _
-    rw [Finset.sum_eq_single (orbF g a)]
-    · by_cases ha : a∈S
-      · simp [ha,orb_subset g hs ha,orb_stable]
-      · have bad : ¬orbF g a ⊆ S := fun e => ha (e (orb_mem _ _))
-        simp [ha,bad]
-    · intro T _ ne
-      simp [Ne.symm ne]
-    · simp
-  have one : mass g S = ∑ T : Finset α, if T=S then mass g T else 0 := by simp
-  rw [← all,one, ← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro T _
-  by_cases ht : T=S
-  · subst T; simp [hs]
-  · by_cases h : T ⊆ S
-    · simp [h, ht, Finset.ssubset_iff_subset_ne.mpr ⟨h,ht⟩]
-    · have hn : ¬(T ⊂ S ∧ g • T=T) := fun e => h (le_of_lt e.1)
-      simp [h,ht,hn]
-
 variable {G : Type} [Group G] [Fintype G]
-
-private def avg (χ : G → ℂ) : (G → ℂ) →ₗ[ℂ] ℂ :=
-  (Nat.card G : ℂ)⁻¹ • ∑ g : G, χ g⁻¹ • LinearMap.proj (R := ℂ) (φ := fun _ : G => ℂ) g
-
-private def fx (X : Type) [Fintype X] [MulAction G X] (g : G) : ℂ :=
-  ∑ x : X, if g • x=x then 1 else 0
-
-private lemma fx_int {V : Type} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    (ρ : Representation ℂ G V) (X : Type) [Fintype X] [MulAction G X] :
-    ∃ z : ℤ, (z:ℂ)=avg ρ.character (fx X) := by
-  classical
-  let := invertibleOfNonzero (Nat.cast_ne_zero.mpr (Nat.card_pos (α := G)).ne' : (Nat.card G : ℂ) ≠ 0)
-  let σ : Representation ℂ G (X → ℂ) := Matrix.toLinAlgEquiv'.toAlgHom.toMonoidHom.comp
-    ((Matrix.permMatrixHom (n := X) (R := ℂ)).comp (MulAction.toPermHom G X))
-  have e (g : G) : σ.character g = fx X g := by
-    change LinearMap.trace ℂ _ (((MulAction.toPerm g : Equiv.Perm X)⁻¹.permMatrix ℂ).toLin') = _
-    rw [Matrix.trace_toLin'_eq,Matrix.trace_permutation,Set.ncard_eq_toFinset_card']
-    rw [fx, Finset.sum_boole]
-    congr 2
-    ext x
-    rw [Set.mem_toFinset,Finset.mem_filter]
-    simp only [Finset.mem_univ,true_and]
-    change (MulAction.toPerm g : Equiv.Perm X).symm x = x ↔ _
-    rw [Equiv.symm_apply_eq]
-    exact eq_comm
-  refine ⟨(Module.finrank ℂ (Representation.IntertwiningMap ρ σ) : ℕ), ?_⟩
-  simpa only [avg,LinearMap.smul_apply, LinearMap.sum_apply, LinearMap.proj_apply,smul_eq_mul,
-    Int.cast_natCast,e,mul_comm] using (Representation.card_inv_mul_sum_char_mul_char_eq_finrank ρ σ).symm
-
-private def flagMass {X : Type} [Fintype X] [MulAction (Equiv.Perm α) X]
-    (S : X → Finset α) (g : Equiv.Perm α) : ℂ :=
-  ∑ x : X, if g • x=x then mass g (S x) else 0
 
 private def parts {X : Type} [MulAction (Equiv.Perm α) X]
     (S : X → Finset α) (eqv : ∀ (g : Equiv.Perm α) x, S (g • x) = g • S x) (j : ℕ) :
@@ -4673,190 +4217,7 @@ private def parts {X : Type} [MulAction (Equiv.Perm α) X]
     rw [eqv,Finset.card_smul_finset]
     exact ⟨Finset.smul_finset_subset_smul_finset h.1,h.2⟩
 
-private lemma part_sum {X : Type} [Fintype X] [MulAction (Equiv.Perm α) X]
-    (S : X → Finset α) (eqv : ∀ (g : Equiv.Perm α) x, S (g • x) = g • S x) (j : ℕ)
-    (g : Equiv.Perm α) :
-    flagMass (fun p : parts S eqv j => p.val.2) g =
-      ∑ x : X, ∑ T : Finset α, if T ⊆ S x ∧ T.card=j ∧ g • x=x ∧ g • T=T then mass g T else 0 := by
-  classical
-  let q (p : X × Finset α) := p.2 ⊆ S p.1 ∧ p.2.card=j
-  let f (p : X × Finset α) : ℂ := if g • p.1=p.1 ∧ g • p.2=p.2 then mass g p.2 else 0
-  have aux : flagMass (fun p : parts S eqv j => p.val.2) g = ∑ p : parts S eqv j, f p := by
-    unfold flagMass
-    apply Finset.sum_congr rfl
-    intro p _
-    have iff : g • p=p ↔ g • p.val.1=p.val.1 ∧ g • p.val.2=p.val.2 := by
-      rw [Subtype.ext_iff, Prod.ext_iff]; rfl
-    simp only [iff,f]
-  rw [aux, ← Finset.sum_subtype (Finset.univ.filter q) (by intro p; rw [Finset.mem_filter]; simp only [Finset.mem_univ,true_and]; rfl) f, Finset.sum_filter,
-      Fintype.sum_prod_type]
-  simp only [f,ite_and]
-
-private lemma flag_rec {X : Type} [Fintype X] [MulAction (Equiv.Perm α) X]
-    (S : X → Finset α) (eqv : ∀ (g : Equiv.Perm α) x, S (g • x) = g • S x)
-    (d : ℕ) (size : ∀ x, (S x).card=d) :
-    flagMass S + ∑ j : Fin d, flagMass (fun p : parts S eqv j => p.val.2) =
-      (d:ℂ) • fx (G := Equiv.Perm α) X := by
-  classical
-  funext g
-  simp only [Pi.add_apply,Finset.sum_apply,Pi.smul_apply,smul_eq_mul]
-  simp_rw [part_sum S eqv]
-  simp only [flagMass,fx,Finset.mul_sum]
-  rw [Finset.sum_comm, ← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro x _
-  by_cases hx : g • x=x
-  · simp only [hx, true_and, if_true,mul_one]
-    rw [Finset.sum_comm]
-    have single (T : Finset α) :
-        (∑ j : Fin d, if T ⊆ S x ∧ T.card=↑j ∧ g • T=T then mass g T else 0) =
-          if T ⊂ S x ∧ g • T=T then mass g T else 0 := by
-      by_cases h : T ⊂ S x ∧ g • T=T
-      · let k : Fin d := ⟨T.card, by rw [← size x]; exact Finset.card_lt_card h.1⟩
-        rw [Finset.sum_eq_single k]
-        · simp [k,h,le_of_lt h.1]
-        · intro j _ hj
-          have ne : T.card ≠ (j:ℕ) := fun e => hj (Fin.ext e.symm)
-          simp [ne]
-        · simp
-      · rw [if_neg h]
-        apply Finset.sum_eq_zero
-        intro j _
-        have no : ¬(T ⊆ S x ∧ T.card=↑j ∧ g • T=T) := by
-          intro ⟨hs,hc,ht⟩
-          apply h
-          exact ⟨Finset.ssubset_iff_subset_ne.mpr ⟨hs,fun e => by
-            have := j.isLt
-            rw [← hc,e,size x] at this
-            omega⟩,ht⟩
-        simp [no]
-    simp_rw [single]
-    simpa only [size x] using mass_split g (S := S x) (by rw [← eqv,hx])
-  · simp [hx]
-
-private lemma flag_int {V : Type} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    (ρ : Representation ℂ (Equiv.Perm α) V) (d : ℕ) (X : Type)
-    [Fintype X] [MulAction (Equiv.Perm α) X]
-    (S : X → Finset α) (eqv : ∀ (g : Equiv.Perm α) x, S (g • x) = g • S x)
-    (size : ∀ x, (S x).card=d) : ∃ z : ℤ, (z:ℂ)=avg ρ.character (flagMass S) := by
-  classical
-  induction d using Nat.strong_induction_on generalizing X with
-  | h d ih =>
-    have ints (j : Fin d) := ih j.val j.isLt (parts S eqv j) (fun p => p.val.2)
-      (fun _ _ => rfl) (fun p => p.property.2)
-    choose z hz using ints
-    obtain ⟨v,hv⟩ := fx_int ρ X
-    refine ⟨d*v-∑ j : Fin d, z j, ?_⟩
-    have h := congrArg (avg ρ.character) (flag_rec S eqv d size)
-    simp only [map_add,map_sum,map_smul,smul_eq_mul] at h
-    push_cast
-    rw [hv]
-    simp_rw [hz]
-    linear_combination -h
-
-private def others {n : ℕ} (i : Fin n) := Finset.univ.erase i
-
-private lemma others_size {n : ℕ} (i : Fin n) : (others i).card = n-1 := by simp [others]
-
-private lemma others_eqv {n : ℕ} (g : Equiv.Perm (Fin n)) (i : Fin n) :
-    others (g • i) = g • others i := by
-  ext y
-  rw [Finset.mem_smul_finset]
-  simp only [others,Finset.mem_erase,Finset.mem_univ,and_true]
-  constructor
-  · intro hy
-    refine ⟨g.symm y,?_,g.apply_symm_apply y⟩
-    intro he
-    exact hy ((g.apply_symm_apply y).symm.trans (congrArg g he))
-  · rintro ⟨z,hz,rfl⟩
-    exact fun e => hz (g.injective e)
-
-private lemma orbit_fixed {n : ℕ} (g : Equiv.Perm (Fin n)) (a : Fin n) (ha : g a=a) :
-    orbF g a={a} := by
-  ext y
-  simp only [orbF,Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_singleton]
-  exact ⟨fun h => (h.eq_of_left ha).symm,fun e => e ▸ Equiv.Perm.SameCycle.rfl⟩
-
-private lemma type_of_orbit {n : ℕ} (hn : 2<n) (g : Equiv.Perm (Fin n)) {i a : Fin n}
-    (hi : g i=i) (h : orbF g a=others i) : g.cycleType={n-1} := by
-  have hm (y : Fin n) : g.SameCycle a y ↔ y ≠ i := by
-    have := Finset.ext_iff.mp h y
-    simpa [orbF,others] using this
-  have moved : g a ≠ a := by
-    intro e
-    rw [orbit_fixed g a e] at h
-    have hc := congrArg Finset.card h
-    rw [Finset.card_singleton,others_size] at hc
-    omega
-  have cyc : g.IsCycle := ⟨a,moved,fun {y} hy => (hm y).mpr (fun e => hy (e ▸ hi))⟩
-  have hs : g.support=others i := by
-    ext y
-    simp only [Equiv.Perm.mem_support, others, Finset.mem_erase, Finset.mem_univ,and_true]
-    exact ⟨fun hy e => hy (e ▸ hi),fun hy => fun fix => moved (((hm y).mpr hy).apply_eq_self_iff.mpr fix)⟩
-  rw [cyc.cycleType,hs,others_size]
-
-private lemma flag_target {n : ℕ} (hn : 2<n) (g : Equiv.Perm (Fin n)) :
-    flagMass others g = if g.cycleType={n-1} then ((n-1 : ℕ) : ℂ) else 0 := by
-  classical
-  by_cases ht : g.cycleType={n-1}
-  · rw [if_pos ht]
-    have cyc : g.IsCycle := Equiv.Perm.card_cycleType_eq_one.mp (by simp [ht])
-    have hc := g.card_fixedPoints
-    simp only [Fintype.card_fin,ht,Multiset.sum_singleton] at hc
-    have hone : Fintype.card (Function.fixedPoints g) = 1 := by omega
-    obtain ⟨i, hall⟩ := Fintype.card_eq_one_iff.mp hone
-    have uniq {x} (hx : g x=x) : x=i.val := by exact congrArg Subtype.val (hall ⟨x,hx⟩)
-    have hi : g i.val=i.val := i.property
-    unfold flagMass
-    rw [Finset.sum_eq_single i.val]
-    · rw [if_pos (show g • i.val=i.val from hi)]
-      have he (a : Fin n) : orbF g a=others i.val ↔ a ≠ i.val := by
-        constructor
-        · intro h
-          have := orb_mem g a
-          rw [h] at this
-          exact (Finset.mem_erase.mp this).1
-        · intro ha
-          ext y
-          simp only [orbF,others,Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_erase,and_true]
-          exact ⟨fun sc e => ha (sc.eq_of_right (e ▸ hi) |>.trans e),
-            fun hy => cyc.sameCycle (fun h => ha (uniq h)) (fun h => hy (uniq h))⟩
-      simp only [mass,he, Finset.sum_boole]
-      have eq : Finset.univ.filter (fun a => a ≠ i.val) = others i.val := by ext; simp [others]
-      rw [eq,others_size]
-    · intro b _ hb
-      exact if_neg (fun h => hb (uniq h))
-    · simp
-  · rw [if_neg ht]
-    apply Finset.sum_eq_zero
-    intro i _
-    by_cases hi : g • i=i
-    · rw [if_pos hi]
-      apply Finset.sum_eq_zero
-      intro a _
-      exact if_neg (fun h => ht (type_of_orbit hn g hi h))
-    · exact if_neg hi
-
 end
-
-theorem U {n : ℕ} (hn : 2 < n) (g : Equiv.Perm (Fin n))
-    (hg : g.cycleType = {n-1}) : Nat.card (Nz g) ≤ n-1 := by
-  classical
-  apply upper_of_integers hn g hg
-  intro χ
-  obtain ⟨d,ρ,_,hρ⟩ := χ.property
-  obtain ⟨z,hz⟩ := flag_int ρ (n-1) (Fin n) others others_eqv others_size
-  refine ⟨z,hz.trans (?_ : _ = χ.val g)⟩
-  rw [← dual_target hn g hg χ]
-  simp only [avg,dualChar,LinearMap.sum_apply,LinearMap.smul_apply,LinearMap.proj_apply,
-    smul_eq_mul,hρ]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro y _
-  rw [flag_target hn]
-  have same : ConjClasses.mk y = ConjClasses.mk g ↔ y.cycleType={n-1} := by
-    rw [ConjClasses.mk_eq_mk_iff_isConj,Equiv.Perm.isConj_iff_cycleType_eq,hg]
-  by_cases h : y.cycleType={n-1} <;> simp [h,targetPhi,atomAt,same]
 
 theorem tri_bound {n : ℕ} (g : Equiv.Perm (Fin n)) {k : ℕ} (h : Comb.Tri g k) :
     k ≤ Nat.card (Nz g) := by
@@ -4877,70 +4238,9 @@ theorem tri_bound {n : ℕ} (g : Equiv.Perm (Fin n)) {k : ℕ} (h : Comb.Tri g k
   rw [hf a, hf b]
   exact_mod_cast e.strictMono hab
 
-private theorem enough_parts (n : ℕ) : n ≤ Fintype.card (Nat.Partition n) := by
-  let f (i : Fin n) : Nat.Partition n :=
-    { parts := {n - i.val} + Multiset.replicate i.val 1
-      parts_pos := by
-        intro a ha
-        simp only [Multiset.mem_add, Multiset.mem_singleton] at ha
-        rcases ha with rfl | h
-        · exact Nat.sub_pos_of_lt i.isLt
-        · rw [Multiset.eq_of_mem_replicate h]; decide
-      parts_sum := by simp }
-  have hf : Function.Injective f := by
-    intro i j h
-    have e := congrArg (fun q : Nat.Partition n => q.parts.card) h
-    simpa [f, Fin.ext_iff] using e
-  simpa using Fintype.card_le_of_injective f hf
-
-theorem assembled (n : ℕ) (hn : 2 < n) :
-    ∃ X : Finset (Equiv.Perm (Fin n) → ℂ), (∀ χ, χ ∈ X ↔ IsIrrChar χ) ∧
-      IsGreatest {k : ℕ | ∃ g : Equiv.Perm (Fin n),
-        Nat.card {χ : X // (χ : Equiv.Perm (Fin n) → ℂ) g = 0} = k}
-        (Fintype.card (Nat.Partition n) - n + 1) := by
-  classical
-  let G := Equiv.Perm (Fin n)
-  let X : Finset (G → ℂ) := (R0 G).toFinset
-  have hx (χ : G → ℂ) : χ ∈ X ↔ IsIrrChar χ := (R0 G).mem_toFinset
-  refine ⟨X, hx, ?_⟩
-  let allEquiv : X ≃ Irr G :=
-    { toFun := fun χ => ⟨χ.val, (hx _).mp χ.property⟩
-      invFun := fun χ => ⟨χ.val, (hx _).mpr χ.property⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-  have size : Fintype.card X = Fintype.card (Nat.Partition n) := by
-    rw [← Nat.card_eq_fintype_card, Nat.card_congr allEquiv, R1 G]
-    exact P n
-  have split (g : G) :
-      Nat.card {χ : X // χ.val g = 0} + Nat.card (Nz g) = Fintype.card (Nat.Partition n) := by
-    let nzEquiv : {χ : X // χ.val g ≠ 0} ≃ Nz g :=
-      { toFun := fun χ => ⟨χ.val.val, (hx _).mp χ.val.property, χ.property⟩
-        invFun := fun χ => ⟨⟨χ.val, (hx _).mpr χ.property.1⟩, χ.property.2⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-    rw [← Nat.card_congr nzEquiv, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card,
-      Fintype.card_subtype_compl (fun χ : X => χ.val g = 0)]
-    have hle := Fintype.card_subtype_le (fun χ : X => χ.val g = 0)
-    omega
-  have lb (g : G) : n-1 ≤ Nat.card (Nz g) := by
-    exact tri_bound g (Comb.L_tri hn g)
-  have pge := enough_parts n
-  have zcount (g : G) : Nat.card {χ : X // χ.val g = 0} = Fintype.card (Nat.Partition n) - Nat.card (Nz g) := by
-    exact Nat.eq_sub_of_add_eq (split g)
-  have arithmetic : Fintype.card (Nat.Partition n) - (n-1) = Fintype.card (Nat.Partition n) - n + 1 := by omega
-  constructor
-  · obtain ⟨g,hg⟩ := (Equiv.Perm.exists_with_cycleType_iff (Fin n) (m := {n-1})).mpr (by
-      simp; omega)
-    have eqn := le_antisymm (U hn g hg) (lb g)
-    exact ⟨g, (zcount g).trans ((congrArg (fun k => Fintype.card (Nat.Partition n) - k) eqn).trans arithmetic)⟩
-  · rintro k ⟨g,rfl⟩
-    exact (zcount g).le.trans ((Nat.sub_le_sub_left (lb g) _).trans arithmetic.le)
-
 end Work
 end OMA.S_oeis_a086642
 
-
--- Step proof (proverF2r for @YevhenDiachenko0): a consequence of the copied lemmas.
 theorem OMA.solution : OMA.R_oeis_a086642_R1.H3 := by
   intro n hn g
   have hk : n - 1 ≤ Nat.card (OMA.S_oeis_a086642.Work.Nz g) :=

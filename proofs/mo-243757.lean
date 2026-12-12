@@ -1,7 +1,6 @@
 import OMAStatements.S_mo_243757
 
 /-! MO #243757. Refutation of logarithmic optimal sparsity.
-Original Lean statement: @masmt555.
 The proof is elementary and does not use the exact k=3 limiting value. -/
 
 namespace OMA.S_mo_243757
@@ -20,73 +19,6 @@ def OfficialGoal : Prop :=
 
 /- MO #243757: checked algebraic and logical interface for the proposed refutation.
 No asymptotic estimate is asserted here. -/
-
-def HasLogarithmicMinimizer : Prop :=
-  ∃ k : ℕ → ℕ,
-    (∀ n : ℕ, 0 < n → 1 ≤ k n ∧ k n ≤ n ∧
-      ∀ j : ℕ, 1 ≤ j → j ≤ n → mean n (k n) ≤ mean n j) ∧
-    (fun n => (k n : ℝ)) =Θ[atTop] (fun n : ℕ => Real.log n)
-
-/-- An eventual strict gap at k=3 excludes the official third clause. -/
-theorem no_log_minimizer_of_eventual_gap
-    (hgap : ∀ k : ℕ → ℕ,
-      (fun n => (k n : ℝ)) =Θ[atTop] (fun n : ℕ => Real.log n) →
-      ∀ᶠ n : ℕ in atTop, mean n 3 < mean n (k n)) :
-    ¬ HasLogarithmicMinimizer := by
-  rintro ⟨k, hmin, hlog⟩
-  have hn : ∀ᶠ n : ℕ in atTop, 2 < n := Filter.eventually_gt_atTop 2
-  obtain ⟨n, hg, hn⟩ := ((hgap k hlog).and hn).exists
-  exact (not_lt_of_ge ((hmin n (by omega)).2.2 3 (by omega) (by omega))) hg
-
-/-- The decimal margins used in the proof, as exact rationals in ℝ. -/
-theorem no_official_goal_of_bounds
-    (hfinite : ∀ᶠ n : ℕ in atTop, mean n 3 ≠ ⊤)
-    (hthree : ∀ᶠ n : ℕ in atTop, (mean n 3).toReal ≤ (997 / 1000 : ℝ) * n)
-    (hloglower : ∀ k : ℕ → ℕ,
-      (fun n => (k n : ℝ)) =Θ[atTop] (fun n : ℕ => Real.log n) →
-      ∀ᶠ n : ℕ in atTop, (999 / 1000 : ℝ) * n ≤ (mean n (k n)).toReal) :
-    ¬ OfficialGoal := by
-  intro hgoal
-  apply no_log_minimizer_of_eventual_gap
-  · intro k hk
-    filter_upwards [hfinite, hthree, hloglower k hk,
-      Filter.eventually_gt_atTop (0 : ℕ)] with n hfin ht hl hn
-    by_contra! hnot
-    have hreal := ENNReal.toReal_mono hfin hnot
-    have hpos : 0 < (n : ℝ) := Nat.cast_pos.mpr hn
-    linarith
-  · rcases hgoal.2.2 with ⟨k, hm, hl, _⟩
-    exact ⟨k, hm, hl⟩
-
-private theorem xor_self {n : ℕ} (x : Vec n) : x + x = 0 := by
-  ext i
-  change x i + x i = 0
-  have h : (2 : ZMod 2) = 0 := by decide
-  rw [← two_mul, h, zero_mul]
-
-/-- If three vectors occupy the same quotient class modulo W, adding their
-sum to W recovers that entire class. -/
-theorem same_class_triple_frozen
-    {n : ℕ} (W U : Submodule (ZMod 2) (Vec n)) (hle : W ≤ U)
-    {a b c x : Vec n} (hab : a + b ∈ W) (hac : a + c ∈ W)
-    (hax : a + x ∈ W) (hrow : a + b + c ∈ U) : x ∈ U := by
-  have hbc : b + c ∈ W := by
-    have h := W.add_mem hab hac
-    have he : (a + b) + (a + c) = b + c := by
-      calc
-        _ = (a + a) + (b + c) := by abel
-        _ = _ := by rw [xor_self, zero_add]
-    rwa [he] at h
-  have ha : a ∈ U := by
-    have h := U.add_mem hrow (hle hbc)
-    have he : (a + b + c) + (b + c) = a := by
-      calc
-        _ = a + ((b + c) + (b + c)) := by abel
-        _ = _ := by rw [xor_self, add_zero]
-    rwa [he] at h
-  have h := U.add_mem ha (hle hax)
-  have he : a + (a + x) = x := by rw [← add_assoc, xor_self, zero_add]
-  rwa [he] at h
 
 /-- The official Hamming ball includes the target for every permitted k. -/
 theorem target_mem_ball {n k : ℕ} (hn : 0 < n) (hk : 0 < k) :
@@ -135,7 +67,7 @@ theorem failure_le_avoid_target {n k : ℕ} (_hn : 0 < n) (_hk : 0 < k) (t : ℕ
   exact ENNReal.div_le_div_right (Nat.cast_le.mpr hc) _
 
 /-- Geometric domination makes the official expected waiting time finite. -/
-theorem mean_ne_top {n k : ℕ} (hn : 0 < n) (hk : 0 < k) : mean n k ≠ ⊤ := by
+theorem mean_ne_top {n k : ℕ} (hn : 0 < n) (hk : 0 < k := by decide) : mean n k ≠ ⊤ := by
   classical
   let a : ℝ≥0∞ := ((ball n k).erase (target n)).card
   let b : ℝ≥0∞ := (ball n k).card
@@ -176,19 +108,6 @@ theorem mem_span_range_iff_subset_xor {ι : Type*} [Fintype ι]
     · simp [h1]
   · rintro ⟨s, rfl⟩
     exact Submodule.sum_mem _ fun j _ => Submodule.subset_span ⟨j, rfl⟩
-
-
-/-- Refutation still awaits proofs of the two explicit asymptotic estimates. -/
-theorem no_official_goal_of_numeric_estimates
-    (hthree : ∀ᶠ n : ℕ in atTop, (mean n 3).toReal ≤ (997 / 1000 : ℝ) * n)
-    (hloglower : ∀ k : ℕ → ℕ,
-      (fun n => (k n : ℝ)) =Θ[atTop] (fun n : ℕ => Real.log n) →
-      ∀ᶠ n : ℕ in atTop, (999 / 1000 : ℝ) * n ≤ (mean n (k n)).toReal) :
-    ¬ OfficialGoal := by
-  apply no_official_goal_of_bounds _ hthree hloglower
-  filter_upwards [Filter.eventually_gt_atTop (0 : ℕ)] with n hn
-  exact mean_ne_top hn (by decide)
-
 
 end OMA.S_mo_243757
 
@@ -294,13 +213,6 @@ theorem failure_blocks (n k t r : ℕ) :
     rw [Nat.succ_mul, pow_succ]
     exact (failure_add_le_mul n k (r*t) t).trans (by gcongr)
 
-
-/-- Survival at one block length controls the tail at every time. -/
-theorem failure_le_block_tail (n k t u : ℕ) :
-    failure n k u ≤ (failure n k t) ^ (u/t) := by
-  have h : u/t*t ≤ u := by simpa only [Nat.mul_comm] using Nat.mul_div_le u t
-  exact (failure_antitone n k h).trans (failure_blocks n k t (u/t))
-
 private def consecutiveBlocks (t : ℕ) (ht : 0 < t) : (ℕ × Fin t) ≃ ℕ where
   toFun p := t * p.1 + p.2
   invFun a := (a/t, ⟨a%t, Nat.mod_lt a ht⟩)
@@ -315,72 +227,7 @@ private def consecutiveBlocks (t : ℕ) (ht : 0 < t) : (ℕ × Fin t) ≃ ℕ wh
       rw [Nat.mul_add_mod, Nat.mod_eq_of_lt hb]
   right_inv a := Nat.div_add_mod a t
 
-/-- Uniform integrability bridge: constant success per block gives a
-geometric bound on the whole expectation. -/
-theorem mean_le_block_geometric (n k t : ℕ) (ht : 0 < t) :
-    mean n k ≤ (t : ℝ≥0∞) * (1 - failure n k t)⁻¹ := by
-  let e := consecutiveBlocks t ht
-  unfold mean
-  rw [← e.tsum_eq (failure n k), ENNReal.tsum_prod']
-  have hp (r : ℕ) (s : Fin t) :
-      failure n k (e (r,s)) ≤ failure n k t ^ r := by
-    have h : r*t ≤ e (r,s) := by
-      change r*t ≤ t*r+(s : ℕ)
-      rw [Nat.mul_comm r t]
-      exact Nat.le_add_right _ _
-    exact (failure_antitone n k h).trans (failure_blocks n k t r)
-  calc
-    _ ≤ ∑' r : ℕ, ∑' _s : Fin t, failure n k t ^ r :=
-      ENNReal.tsum_le_tsum fun r => ENNReal.tsum_le_tsum (hp r)
-    _ = _ := by
-      simp only [tsum_fintype, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-      rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric]
-
-/-- Floor rounding and ENNReal conversion for the lower side of the gap. -/
-theorem numeric_lower_of_cutoff_survival (k : ℕ → ℕ)
-    (hk : ∀ᶠ n : ℕ in atTop, 0 < k n)
-    (hlim : Tendsto
-      (fun n : ℕ => (failure n (k n) (1999*n/2000)).toReal) atTop (nhds 1)) :
-    ∀ᶠ n : ℕ in atTop, (999 / 1000 : ℝ) * n ≤ (mean n (k n)).toReal := by
-  have he := (tendsto_order.mp hlim).1 (2499 / 2500 : ℝ) (by norm_num)
-  filter_upwards [he, hk, Filter.eventually_ge_atTop (20000 : ℕ)] with n hs hkn hn
-  let t := 1999*n/2000
-  have hn0 : 0 < n := by omega
-  have hh := ENNReal.toReal_mono (mean_ne_top hn0 hkn) (cutoff_mul_failure_le_mean n (k n) t)
-  rw [ENNReal.toReal_mul, ENNReal.toReal_natCast] at hh
-  have ht : 1999*n ≤ 2000*t + 1999 := by
-    dsimp [t]
-    omega
-  have htr : 1999 * (n : ℝ) ≤ 2000 * (t : ℝ) + 1999 := by exact_mod_cast ht
-  have hnr : (20000 : ℝ) ≤ n := by exact_mod_cast hn
-  have hmul : (t : ℝ) * (2499/2500 : ℝ) ≤
-      (t : ℝ) * (failure n (k n) t).toReal :=
-    mul_le_mul_of_nonneg_left hs.le (Nat.cast_nonneg _)
-  linarith
-
-
-/-- Minimal targets for the two remaining asymptotic proofs. -/
-theorem no_official_goal_of_cutoff_and_upper
-    (hthree : ∀ᶠ n : ℕ in atTop, (mean n 3).toReal ≤ (997 / 1000 : ℝ) * n)
-    (hcutoff : ∀ k : ℕ → ℕ,
-      (fun n => (k n : ℝ)) =Θ[atTop] (fun n : ℕ => Real.log n) →
-      Tendsto (fun n : ℕ => (failure n (k n) (1999*n/2000)).toReal) atTop (nhds 1)) :
-    ¬ OfficialGoal := by
-  intro ho
-  rcases ho.2.2 with ⟨k, hmin, hlog, _⟩
-  have hk : ∀ᶠ n : ℕ in atTop, 0 < k n := by
-    filter_upwards [Filter.eventually_gt_atTop (0 : ℕ)] with n hn
-    exact (hmin n hn).1
-  have hl := numeric_lower_of_cutoff_survival k hk (hcutoff k hlog)
-  obtain ⟨n, ⟨hL, hU⟩, hn⟩ := ((hl.and hthree).and (Filter.eventually_gt_atTop (2 : ℕ))).exists
-  have hM := ENNReal.toReal_mono (mean_ne_top (by omega) (by decide))
-      ((hmin n (by omega)).2.2 3 (by decide) (by omega))
-  have hpos : 0 < (n : ℝ) := Nat.cast_pos.mpr (by omega)
-  linarith
-
-
 end OMA.S_mo_243757
-
 
 namespace SparseVector.Upper
 open Finset
@@ -480,7 +327,6 @@ theorem card_zeroTriples_le (f : I → G) [DecidableEq G] (q : ℕ)
   have h' := Finset.card_union_le S T
   omega
 
-
 /-- A large quotient class cannot persist for many steps in expectation. This finite
 version turns a fourth-moment-type budget into a first-moment bound by truncation. -/
 theorem sum_nonzero_class_le (J : Finset ι) (q : ι → ℝ) (δ ε C : ℝ)
@@ -548,131 +394,13 @@ theorem isolated_fraction_contribution (p z : ℝ) (hp : 0 ≤ p) (hz : 0 ≤ z)
   have hb := mul_nonneg (sq_nonneg p) (sub_nonneg.mpr hp1)
   nlinarith
 
-
-/-- Exact rank budget for a uniformly chosen next row: summing all rank
-increments counts those rows lying outside the current span. -/
-theorem sum_rank_gain_eq_outside {K M : Type*} [Field K] [AddCommGroup M]
-    [Module K M] [Module.Finite K M] (W : Submodule K M) (B : Finset M) :
-    (∑ a ∈ B, (Module.finrank K (W ⊔ Submodule.span K {a} : Submodule K M) -
-      Module.finrank K W)) = (B.filter fun a => a ∉ W).card := by
-  classical
-  rw [Finset.card_filter]
-  apply Finset.sum_congr rfl
-  intro a _
-  by_cases ha : a ∈ W
-  · have hspan : Submodule.span K {a} ≤ W :=
-      Submodule.span_le.mpr (by simpa using ha)
-    rw [sup_eq_left.mpr hspan]
-    simp [ha]
-  · simp [Submodule.finrank_sup_span_singleton ha, ha]
-
 private def coord [DecidableEq I] (i : I) : I → ZMod 2 := Pi.single i 1
-
-/-- A vector supported on recovered coordinates is already in the span. -/
-theorem mem_of_recovered_support (W : Submodule (ZMod 2) (I → ZMod 2))
-    [DecidableEq I] (x : I → ZMod 2)
-    (h : ∀ i, x i ≠ 0 → coord i ∈ W) : x ∈ W := by
-  classical
-  have hx : (∑ i : I, x i • coord i) = x := by
-    ext j
-    rw [Finset.sum_apply, Finset.sum_eq_single j]
-    · simp [coord]
-    · intro b _ hbj
-      simp [coord, Pi.single_eq_of_ne hbj.symm]
-    · simp
-  rw [← hx]
-  apply Submodule.sum_mem
-  intro i _
-  by_cases hi : x i = 0
-  · rw [hi, zero_smul]
-    exact W.zero_mem
-  · exact W.smul_mem _ (h _ hi)
-
-/-- A next row can increase rank only by using an unrecovered coordinate.
-The bound is a direct finite union bound, prior to dividing by the sample size. -/
-theorem card_outside_le_unrecovered_mul (W : Submodule (ZMod 2) (I → ZMod 2))
-    [DecidableEq I] (B : Finset (I → ZMod 2)) (L : ℕ)
-    (hL : ∀ i, (B.filter fun x => x i ≠ 0).card ≤ L) :
-    (B.filter fun x => x ∉ W).card ≤
-      (Finset.univ.filter fun i => coord i ∉ W).card * L := by
-  let U := Finset.univ.filter fun i => coord i ∉ W
-  have hs : B.filter (fun x => x ∉ W) ⊆ U.biUnion (fun i => B.filter fun x => x i ≠ 0) := by
-    intro x hx
-    have h₀ := Finset.mem_filter.mp hx
-    have h₁ : ∃ i, x i ≠ 0 ∧ coord i ∉ W := by
-      by_contra hh
-      push Not at hh
-      exact h₀.2 (mem_of_recovered_support W x hh)
-    obtain ⟨i,hi,h'i⟩ := h₁
-    exact Finset.mem_biUnion.mpr ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _,h'i⟩,
-      Finset.mem_filter.mpr ⟨h₀.1,hi⟩⟩
-  calc
-    _ ≤ (U.biUnion fun i => B.filter fun x => x i ≠ 0).card := Finset.card_le_card hs
-    _ ≤ ∑ i ∈ U, (B.filter fun x => x i ≠ 0).card := Finset.card_biUnion_le
-    _ ≤ ∑ _i ∈ U, L := Finset.sum_le_sum fun i _ => hL i
-    _ = _ := by simp [U]
-
 
 private def supportFinset (x : I → ZMod 2) : Finset I :=
   Finset.univ.filter fun i => x i ≠ 0
 
 private def ballOn [DecidableEq I] (k : ℕ) : Finset (I → ZMod 2) :=
   Finset.univ.filter fun x => (supportFinset x).card ≤ k
-
-private theorem incident_swap_le [DecidableEq I] (k : ℕ) (i j : I) :
-    ((ballOn (I := I) k).filter fun x => x i ≠ 0).card ≤
-    ((ballOn (I := I) k).filter fun x => x j ≠ 0).card := by
-  let e := Equiv.swap i j
-  apply Finset.card_le_card_of_injOn (fun x => x ∘ e)
-  · intro x hx
-    have h₁ := Finset.mem_filter.mp hx
-    have h₂ := (Finset.mem_filter.mp h₁.1).2
-    have hpres : (supportFinset (x ∘ e)).card = (supportFinset x).card := by
-      simp only [supportFinset, Finset.card_filter, Function.comp_apply]
-      exact Equiv.sum_comp e (fun y => if x y ≠ 0 then 1 else 0)
-    have hs : (x ∘ e) j ≠ 0 := by simpa [e, Function.comp_def] using h₁.2
-    exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
-      ⟨Finset.mem_univ _, hpres.trans_le h₂⟩, hs⟩
-  · intro a _ b _ hab
-    funext y
-    have hx := congrFun hab (e.symm y)
-    simpa [Function.comp_apply] using hx
-
-/-- The actual uniformly sampled binary Hamming ball has matching coordinate
-incidence counts. Double-counting yields the exact support escape bound
-without a separate ball cardinality formula. -/
-theorem hamming_ball_outside_mul_card_le [DecidableEq I]
-    (W : Submodule (ZMod 2) (I → ZMod 2)) (k : ℕ) :
-    ((ballOn (I := I) k).filter fun x => x ∉ W).card * Fintype.card I ≤
-      (Finset.univ.filter fun i => coord i ∉ W).card * ((ballOn (I := I) k).card * k) := by
-  let B : Finset (I → ZMod 2) := ballOn k
-  let L (i : I) := (B.filter fun x => x i ≠ 0).card
-  cases isEmpty_or_nonempty I with
-  | inl h =>
-    have hd : Fintype.card I = 0 := Fintype.card_eq_zero_iff.mpr h
-    simp
-  | inr h =>
-    let i₀ : I := Classical.choice h
-    have hL (i : I) : L i = L i₀ :=
-      le_antisymm (incident_swap_le k i i₀) (incident_swap_le k i₀ i)
-    have hdouble : Fintype.card I * L i₀ = ∑ x ∈ B, (supportFinset x).card := by
-      calc
-        _ = ∑ i : I, L i := by simp [hL]
-        _ = ∑ x ∈ B, (supportFinset x).card := by
-          simp only [L, supportFinset, Finset.card_filter]
-          exact Finset.sum_comm
-    have hcap : Fintype.card I * L i₀ ≤ B.card * k := by
-      rw [hdouble]
-      calc
-        _ ≤ ∑ _x ∈ B, k := Finset.sum_le_sum fun x hx => (Finset.mem_filter.mp hx).2
-        _ = _ := by simp
-    have hout := card_outside_le_unrecovered_mul W B (L i₀) (fun i => (hL i).le)
-    calc
-      _ ≤ ((Finset.univ.filter fun i => coord i ∉ W).card * L i₀) * Fintype.card I :=
-        Nat.mul_le_mul_right _ hout
-      _ = (Finset.univ.filter fun i => coord i ∉ W).card * (Fintype.card I * L i₀) := by ring
-      _ ≤ _ := Nat.mul_le_mul_left _ hcap
-
 
 /-- Each zero-sum three-element support contributes its six orderings. -/
 theorem six_mul_card_supports_le_zeroTriples (f : I → G) [DecidableEq G]
@@ -731,7 +459,6 @@ theorem six_mul_card_supports_le_zeroTriples (f : I → G) [DecidableEq G]
     Fintype.card_coe] at hc
   norm_num [Nat.factorial, Nat.mul_comm] at hc ⊢
   exact hc
-
 
 private theorem zmod_two_cases (x : ZMod 2) : x = 0 ∨ x = 1 :=
   (show ∀ a : ZMod 2, a = 0 ∨ a = 1 by decide) x
@@ -816,7 +543,6 @@ theorem hamming_ball_three_dependence_numerator [DecidableEq I]
         6 * (1 + Fintype.card I + (Fintype.card I).choose 2)
   omega
 
-
 private def ofSupport [DecidableEq I] (S : Finset I) (i : I) : ZMod 2 :=
   if i ∈ S then 1 else 0
 
@@ -882,7 +608,6 @@ theorem six_mul_card_hamming_ball_three [DecidableEq I] :
     6 * (ballOn (I := I) 3).card = Fintype.card I ^ 3 + 5 * Fintype.card I + 6 := by
   rw [card_hamming_ball_three, six_mul_choose123]
 
-
 /-- Normalized conditional-dependence estimate for the full weight≤3 ball.
 The error term is the size of the lower-weight shells, divided by n³/6. -/
 theorem hamming_ball_three_dependence_le [DecidableEq I]
@@ -920,7 +645,6 @@ theorem hamming_ball_three_dependence_le [DecidableEq I]
       dsimp only [F,E,n]
       positivity
     _ = _ := by field_simp
-
 
 omit [Fintype I] in
 private theorem add_self_bin (x : I → ZMod 2) : x + x = 0 := by
@@ -1018,7 +742,6 @@ theorem class_capture_growth_numerator [DecidableEq I]
     _ ≤ ∑ x ∈ V, gain x := Finset.sum_le_sum hgain
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hV (by intros; omega)
 
-
 /-- The cubic combinatorial factor needed to turn the exact capture count into
 a fourth-moment budget. Valid uniformly, including classes of cardinality < 3. -/
 theorem cube_tsub_two_le_six_choose_three (m : ℕ) :
@@ -1038,7 +761,6 @@ theorem cube_tsub_two_le_six_choose_three (m : ℕ) :
       exact Nat.mul_le_mul (by omega) (by omega)
   simpa [pow_succ, mul_comm] using Nat.mul_le_mul_left m h₁
 
-
 /-- Unnormalized fourth-moment bound for one step in the actual draw model. -/
 theorem class_capture_fourth_numerator [DecidableEq I]
     (W : Submodule (ZMod 2) (I → ZMod 2)) (C : Finset I)
@@ -1052,7 +774,6 @@ theorem class_capture_fourth_numerator [DecidableEq I]
       Nat.mul_le_mul_left _ (cube_tsub_two_le_six_choose_three _)
     _ = 6*(C.card*C.card.choose 3) := by ring
     _ ≤ _ := Nat.mul_le_mul_left _ (class_capture_growth_numerator W C hnew hsame)
-
 
 /-- Choose a largest nonzero quotient class (or the empty set when all
 coordinates are already recovered). This same class supplies both one-step
@@ -1102,7 +823,6 @@ theorem exists_largest_nonzero_class [DecidableEq I]
       exact hn ⟨i,hiS⟩
     change (fiber f g).card ≤ 0
     simp [hE]
-
 
 /-! Finite iid trajectory averages for rank and recovery. -/
 
@@ -1245,7 +965,6 @@ theorem rankMean_succ {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
   unfold dependenceMean
   ring
 
-
 private theorem avgNext_mono {V : Type*} (B : Finset V)
     {f g : ↥B → ℝ} (h : ∀ x, f x ≤ g x) :
     avgNext B f ≤ avgNext B g := by
@@ -1313,7 +1032,6 @@ theorem dependenceMean_lower {K V : Type*} [Field K] [AddCommGroup V] [Module K 
   exact rank_budget_dependence_lower (dependenceMean (K := K) B) (rankMean (K := K) B)
     _ _ ht (rankMean_zero B) (rankMean_le B hB t) (rankMean_succ B hB)
     (dependenceMean_monotone B hB)
-
 
 /-! Actual iid class-budget recurrence. -/
 private def maxClass [DecidableEq I] (W : Submodule (ZMod 2) (I → ZMod 2)) : Finset I :=
@@ -1414,7 +1132,6 @@ theorem classCostMean_le_growth [DecidableEq I] (t : ℕ) :
   rw [he]
   exact hpoint _
 
-
 private theorem recoveredMean_bounds [DecidableEq I]
     (B : Finset (I → ZMod 2)) (hB : B.Nonempty) (t : ℕ) :
     0 ≤ recoveredMean B t ∧ recoveredMean B t ≤ Fintype.card I := by
@@ -1451,7 +1168,6 @@ theorem classCostMean_total_budget [DecidableEq I] (T : ℕ) :
     _ ≤ _ := by
       apply mul_le_mul_of_nonneg_left _ (by positivity)
       linarith [(recoveredMean_bounds B hB 0).1, (recoveredMean_bounds B hB T).2]
-
 
 private def classFrac [DecidableEq I] (W : Submodule (ZMod 2) (I → ZMod 2)) : ℝ :=
   ((maxClass W).card : ℝ) / Fintype.card I
@@ -1519,7 +1235,6 @@ theorem classFracMean_total_le [DecidableEq I] (hn : 0 < Fintype.card I)
       rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
         ← Finset.mul_sum]
     _ ≤ _ := add_le_add_right (mul_le_mul_of_nonneg_left (classCostMean_total_budget T) hc) _
-
 
 private def recoveredFrac [DecidableEq I] (W : Submodule (ZMod 2) (I → ZMod 2)) : ℝ :=
   ((recovered W).card : ℝ) / Fintype.card I
@@ -1590,7 +1305,6 @@ theorem dependenceMean_le_recovered_error [DecidableEq I]
   change dependence B W ≤ recoveredFrac W ^ 3 + 2*classFrac W + shellError _ at hstep
   linarith
 
-
 private theorem classFracMean_nonneg [DecidableEq I] (t : ℕ) :
     0 ≤ classFracMean (I := I) t := by
   unfold classFracMean
@@ -1640,7 +1354,6 @@ theorem recoveredFracMean_block_raw [DecidableEq I] (hn : 0 < Fintype.card I) :
       Finset.sum_le_sum_of_subset_of_nonneg hsub
         (fun t _ _ => mul_nonneg (by norm_num) (classFracMean_nonneg t))
     _ = _ := (Finset.mul_sum ..).symm
-
 
 private theorem shellError_mul_le (n : ℕ) (hn : 0 < n) :
     (n : ℝ) * shellError n ≤ 18 := by
@@ -1704,7 +1417,6 @@ theorem recoveredFracMean_ge_seven_tenths [DecidableEq I]
   have hdiv : 3/4 - P ≤ (1/20 : ℝ) :=
     le_of_mul_le_mul_left (hh.trans hh') hc'
   linarith
-
 
 private def untouched [DecidableEq I] {B : Finset (I → ZMod 2)} {t : ℕ}
     (xs : Fin t → ↥B) : Finset I :=
@@ -1843,7 +1555,6 @@ theorem partial_failure_sum_le_rank_sub_gain [DecidableEq I]
   change _ ≤ (n : ℝ) - _ + 2*(∑ t ∈ Finset.range L, q t) + L*shellError n
   linarith
 
-
 /-- Aggregate error at a horizon of at most A·n draws. Taking δ fixed and
 small, then n large, makes this error an arbitrarily small multiple of n. -/
 theorem finite_class_shell_total_error [DecidableEq I]
@@ -1890,7 +1601,6 @@ theorem finite_class_shell_total_error [DecidableEq I]
       add_le_add (mul_le_mul_of_nonneg_left hq' (by norm_num)) he'
     _ = _ := by ring
 
-
 /-- An isolation gain g across the n draws in [8n,9n) proves a g/2 saving
 in the partial mean at any later linear horizon An, once n makes the
 explicit finite error budget smaller than g/2. -/
@@ -1925,7 +1635,6 @@ theorem partial_gap_after_linear_horizon [DecidableEq I]
   change _ ≤ 22*(A:ℝ)+2*(A:ℝ)*n*δ+24/δ^3 at herror
   change 22*(A:ℝ)+24/δ^3 ≤ (n:ℝ)*g/4 at hlarge
   nlinarith
-
 
 private theorem bernoulli_one_sub (x : ℝ) (_hx : 0 ≤ x) (hx1 : x ≤ 1) :
     ∀ m : ℕ, 1-(m:ℝ)*x ≤ (1-x)^m := by
@@ -2017,7 +1726,6 @@ theorem deletion_iso_gain_lower (n t : ℕ) (hn : 24 ≤ n) (ht : t ≤ 9*n)
       exact mul_le_mul (mul_le_mul hr hpow (by positivity) h0) hp'
         (by norm_num) (mul_nonneg h0 h1)
 
-
 /-- Explicit specialization to a cutoff after 100 blocks; the hypothesized
 isolation identity is a finite averaging identity, not a limit statement. -/
 theorem partial_gap_with_deletion_identity
@@ -2052,72 +1760,18 @@ theorem partial_gap_with_deletion_identity
   rw [heq] at H'
   simpa using H'
 
-
 end
 end SparseVector.Upper
-
 
 namespace OMA.S_mo_243757
 namespace GrowingSparseLower
 
 open scoped BigOperators
 
-/-- An individual XOR event indexed by the subset of draws that are used. -/
-noncomputable def xorEvent (n k t : ℕ) (s : Finset (Fin t)) :
-    Finset (Fin t → ball n k) := by
-  classical
-  exact Finset.univ.filter fun f => (∑ j ∈ s, (f j : Vec n)) = target n
-
 noncomputable def success (n k t : ℕ) : Finset (Fin t → ball n k) := by
   classical
   exact Finset.univ.filter fun f =>
     target n ∈ Submodule.span (ZMod 2) (Set.range fun j => (f j : Vec n))
-
-theorem success_eq_biUnion (n k t : ℕ) :
-    success n k t = (Finset.univ : Finset (Finset (Fin t))).biUnion (xorEvent n k t) := by
-  classical
-  ext f
-  simp only [success, xorEvent, Finset.mem_biUnion, Finset.mem_filter,
-    Finset.mem_univ, true_and]
-  constructor
-  · intro h
-    obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun (ZMod 2)).mp h
-    refine ⟨Finset.univ.filter fun j => c j = 1, ?_⟩
-    rw [Finset.sum_filter, ← hc]
-    apply Finset.sum_congr rfl
-    intro j _
-    have h01 : c j = 0 ∨ c j = 1 := by
-      have hlt := ZMod.val_lt (c j)
-      have hv : (c j).val = 0 ∨ (c j).val = 1 := by omega
-      rcases hv with h | h
-      · exact Or.inl ((ZMod.val_eq_zero (a := c j)).mp h)
-      · exact Or.inr (by simpa [h] using (ZMod.natCast_zmod_val (c j)).symm)
-    rcases h01 with h0 | h1
-    · simp [h0]
-    · simp [h1]
-  · rintro ⟨s, hs⟩
-    rw [← hs]
-    exact Submodule.sum_mem _ fun j _ => Submodule.subset_span ⟨j, rfl⟩
-
-/-- Certified union bound grouping XOR witnesses by number of selected rows. -/
-theorem success_card_le_grouped (n k t : ℕ) (bound : ℕ → ℕ)
-    (hb : ∀ s : Finset (Fin t), (xorEvent n k t s).card ≤ bound s.card) :
-    (success n k t).card ≤ ∑ j ∈ Finset.range (t+1), t.choose j * bound j := by
-  classical
-  rw [success_eq_biUnion]
-  refine Finset.card_biUnion_le.trans ((Finset.sum_le_sum fun s _ => hb s).trans ?_)
-  rw [show (Finset.univ : Finset (Finset (Fin t))) =
-    (Finset.univ : Finset (Fin t)).powerset by ext s; simp]
-  rw [Finset.sum_powerset]
-  simp only [Finset.card_univ, Fintype.card_fin]
-  refine Finset.sum_le_sum fun j _ => le_of_eq ?_
-  calc
-    ∑ s ∈ (Finset.univ : Finset (Fin t)).powersetCard j, bound s.card =
-      ∑ _s ∈ (Finset.univ : Finset (Fin t)).powersetCard j, bound j := by
-        apply Finset.sum_congr rfl
-        intro s hs
-        rw [(Finset.mem_powersetCard.mp hs).2]
-    _ = t.choose j * bound j := by simp [Finset.card_powersetCard]
 
 noncomputable def bad (n k t : ℕ) : Finset (Fin t → ball n k) := by
   classical
@@ -2233,8 +1887,6 @@ theorem stubEvent_card_le (n L : ℕ) (hr : (L+1)/2 ≤ n) :
       simpa only [hu] using (supported_card_le (L := L) U)
     _ = _ := by simp [collections, r, Finset.card_powersetCard]
 
-
-
 end GrowingSparseLower
 
 namespace GrowingSparseLower
@@ -2335,7 +1987,6 @@ theorem stubEvent_card_le_fourier (n L : ℕ) :
   refine (le_abs_self _).trans ((Finset.abs_sum_le_sum_abs _ _).trans ?_)
   simp [abs_mul, abs_pow, abs_character]
 
-
 end Fourier
 end GrowingSparseLower
 
@@ -2404,7 +2055,6 @@ theorem stubEvent_card_le_binomial_fourier (n L : ℕ) :
         intro s hs
         rw [(Finset.mem_powersetCard.mp hs).2]
     _ = _ := by simp [Finset.card_powersetCard]
-
 
 end Fourier
 end GrowingSparseLower
@@ -2505,59 +2155,6 @@ theorem xor_eq_support_indicator {n k : ℕ} (f : Fin k ↪ Fin n) :
       ext j
       by_cases hj : j = i <;> simp [hj, hi]
     simp [hfilter]
-
-/-- Exact ensemble size for independent injective ordered rows. -/
-theorem ordered_rows_card (n : ℕ) {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (k : ι → ℕ) :
-    Fintype.card (∀ i, Fin (k i) ↪ Fin n) =
-      (∏ i, (k i).factorial) * ∏ i, n.choose (k i) := by
-  rw [Fintype.card_pi, ← Finset.prod_mul_distrib]
-  apply Finset.prod_congr rfl
-  intro i _
-  rw [Fintype.card_embedding_eq, Fintype.card_fin, Fintype.card_fin,
-    Nat.descFactorial_eq_factorial_mul_choose]
-
-/-- Normalizing the constant joint fiber yields exactly the product-uniform probability. -/
-theorem row_probability {n : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (k : ι → ℕ) (U : ι → Finset (Fin n)) (hU : ∀ i, (U i).card = k i) :
-    (Fintype.card {f : (∀ i, Fin (k i) ↪ Fin n) // ∀ i, stubSupport (f i) = U i} : ℚ) /
-        (Fintype.card (∀ i, Fin (k i) ↪ Fin n) : ℚ) =
-      1 / ((∏ i, n.choose (k i) : ℕ) : ℚ) := by
-  rw [row_fiber_card k U hU, ordered_rows_card]
-  push_cast
-  have hA : (∏ i : ι, ((k i).factorial : ℚ)) ≠ 0 :=
-    Finset.prod_ne_zero_iff.mpr (fun i _ => by exact_mod_cast Nat.factorial_ne_zero (k i))
-  have hk : ∀ i, k i ≤ n := by
-    intro i
-    simpa only [hU i, Fintype.card_fin] using Finset.card_le_univ (U i)
-  have hB : (∏ i : ι, (n.choose (k i) : ℚ)) ≠ 0 :=
-    Finset.prod_ne_zero_iff.mpr (fun i _ => by
-      exact_mod_cast (Nat.choose_pos (hk i)).ne')
-  field_simp
-
-/-- The collision-free event in the independent-stub experiment is exactly
-the ensemble of row embeddings. -/
-def injectiveRowsEquiv {n : ℕ} {ι : Type*} (k : ι → ℕ) :
-    {f : (∀ i, Fin (k i) → Fin n) // ∀ i, Function.Injective (f i)} ≃
-      (∀ i, Fin (k i) ↪ Fin n) where
-  toFun f i := ⟨f.val i, f.property i⟩
-  invFun f := ⟨fun i => f i, fun i => (f i).injective⟩
-  left_inv f := by
-    apply Subtype.ext
-    rfl
-  right_inv f := by
-    funext i
-    ext j
-    rfl
-
-theorem injective_rows_card (n : ℕ) {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (k : ι → ℕ) :
-    Fintype.card {f : (∀ i, Fin (k i) → Fin n) // ∀ i, Function.Injective (f i)} =
-      (∏ i, (k i).factorial) * ∏ i, n.choose (k i) := by
-  rw [Fintype.card_congr (injectiveRowsEquiv k), ordered_rows_card]
-
-
-
 
 end GrowingSparseTransfer
 namespace SparseVector.Conditioning
@@ -2692,7 +2289,6 @@ theorem prob_conditioned_rows_le (n k : ℕ) (s : I → ℕ)
         _ ≤ (a/A) * (Real.exp x * D) := mul_le_mul_of_nonneg_left hscale (by dsimp [a]; positivity)
         _ = _ := by ring
 
-
 end
 end SparseVector.Conditioning
 
@@ -2794,7 +2390,6 @@ theorem support_event_le_repeat_event (n k : ℕ) (s : I → ℕ)
   rw [hc]
   exact prob_conditioned_rows_le n k s hn hkn hs (fun a => E (rowVector a))
 
-
 end
 end SparseVector.Conditioning
 
@@ -2854,10 +2449,8 @@ theorem official_fixed_weights_event_le_repeat (n k : ℕ) (s : I → ℕ)
   rw [h, Fintype.card_congr e1]
   exact support_event_le_repeat_event n k s hn hkn hs E
 
-
 end
 end OMA.S_mo_243757
-
 
 namespace OMA.S_mo_243757.Recovery
 open scoped BigOperators ENNReal
@@ -2971,10 +2564,8 @@ theorem real_unrecovered_average_eq_failure (n k t : ℕ) (hn : 0 < n) :
   rw [failure_eq_missed n k t hn, ← Finset.sum_div, ← Nat.cast_sum,
     sum_unrecovered_eq n k t hn, Nat.cast_mul, mul_comm (n:ℝ), mul_div_cancel_right₀ _ hnR]
 
-
 end
 end OMA.S_mo_243757.Recovery
-
 
 namespace OMA.S_mo_243757
 open scoped BigOperators ENNReal
@@ -3045,9 +2636,7 @@ theorem mean_real_le_prefix_add_point3_tail (n k T r : ℕ) (hT : 0 < T)
     norm_num
   simpa [hqr,hsub,div_eq_mul_inv] using hr
 
-
 end OMA.S_mo_243757
-
 
 namespace SparseVector.Upper
 open OMA.S_mo_243757
@@ -3059,7 +2648,7 @@ private theorem core_coord_eq_unit {n : ℕ} (i : Fin n) :
   ext j
   by_cases h : i = j <;> simp [coord, Recovery.unit, h, eq_comm]
 
-theorem one_sub_recoveredFracMean_eq_failure (n t : ℕ) (hn : 0 < n) :
+theorem one_sub_recoveredFracMean_eq_failure (n t : ℕ) (hn : 0 < n := by omega) :
     1 - recoveredFracMean (I := Fin n) t = (failure n 3 t).toReal := by
   classical
   have hnR : (n:ℝ) ≠ 0 := by exact_mod_cast hn.ne'
@@ -3094,7 +2683,7 @@ theorem one_sub_recoveredFracMean_eq_failure (n t : ℕ) (hn : 0 < n) :
 
 theorem failure_eight_n_le_point3 (n : ℕ) (hn : 1000000000000 ≤ n) :
     (failure n 3 (8*n)).toReal ≤ (3/10 : ℝ) := by
-  rw [← one_sub_recoveredFracMean_eq_failure n _ (by omega)]
+  rw [← one_sub_recoveredFracMean_eq_failure n _]
   have hh := recoveredFracMean_ge_seven_tenths (I := Fin n)
     (by rwa [Fintype.card_fin])
   rw [Fintype.card_fin] at hh
@@ -3102,7 +2691,6 @@ theorem failure_eight_n_le_point3 (n : ℕ) (hn : 1000000000000 ≤ n) :
 
 end
 end SparseVector.Upper
-
 
 namespace OMA.S_mo_243757.Recovery
 open scoped BigOperators
@@ -3233,10 +2821,8 @@ theorem recoveredCount_permute {n k t : ℕ} (e : Equiv.Perm (Fin n)) (x : Fin t
   rw [← Equiv.sum_comp e.symm (fun i => if unit i ∈ spanRows (permuteRows e x) then (1:ℕ) else 0)]
   exact Finset.sum_congr rfl fun i _ => by simp only [unit_mem_permuted_rows]
 
-
 end
 end OMA.S_mo_243757.Recovery
-
 
 namespace OMA.S_mo_243757.Recovery
 open scoped BigOperators
@@ -3321,10 +2907,8 @@ theorem deletion_gain_identity (n k t : ℕ) (hn : 0 < n) (hk : 0 < k) :
   rw [hcast, div_pow]
   field_simp
 
-
 end
 end OMA.S_mo_243757.Recovery
-
 
 namespace SparseVector.Upper
 open OMA.S_mo_243757
@@ -3357,7 +2941,7 @@ theorem eventual_mean_gap_with_deletion_identity
   rw [hL] at htail
   have hprefix : (∑ t ∈ Finset.range (800*n), (failure n 3 t).toReal) ≤
       (1-(1/2:ℝ)^75)*n := by
-    simp_rw [← one_sub_recoveredFracMean_eq_failure n _ (by omega)]
+    simp_rw [← one_sub_recoveredFracMean_eq_failure n _]
     exact hpart
   have htailNum : (8:ℝ)*(3/10:ℝ)^100/(7/10:ℝ) ≤ (1/2:ℝ)^76 := by norm_num
   have htailNum' : ((8*n:ℕ):ℝ) * (3/10:ℝ)^100/(7/10:ℝ) ≤
@@ -3370,7 +2954,6 @@ theorem eventual_mean_gap_with_deletion_identity
 
 end
 end SparseVector.Upper
-
 
 namespace SparseVector.Upper
 open OMA.S_mo_243757
@@ -3439,7 +3022,6 @@ theorem eventual_mean_gap_three :
   apply eventual_mean_gap_with_deletion_identity
   intro n t hn _
   exact actual_iso_gain_deletion n t (by omega)
-
 
 end
 end SparseVector.Upper
@@ -3571,7 +3153,6 @@ theorem stub_prob_le_geometric_pair (n L : ℕ) (a z : ℝ)
   by_contra! hbad
   exact (not_lt_of_ge hm) (mul_lt_mul_of_pos_left hbad (pow_pos (by norm_num) _))
 
-
 end
 end OMA.S_mo_243757.GrowingSparseLower.Fourier
 namespace OMA.S_mo_243757.GrowingSparseLower.Fourier
@@ -3640,7 +3221,6 @@ theorem fixed_rows_given_weights_prob_le_fourier (n k : ℕ) (s : I → ℕ)
   exact h.trans (mul_le_mul_of_nonneg_left
     (stub_prob_le_geometric_pair n (∑ i,s i) a z hn ha ha1 hz hz1) (Real.exp_nonneg _))
 
-
 end
 end OMA.S_mo_243757.GrowingSparseLower.Fourier
 namespace OMA.S_mo_243757.GrowingSparseLower.Fourier
@@ -3704,7 +3284,6 @@ theorem fixed_rows_given_weights_prob_le_small (n k : ℕ) (s : I → ℕ)
   exact h.trans (mul_le_mul_of_nonneg_left
     (stub_prob_le_small_cover n (∑ i,s i) hn hL hr) (Real.exp_nonneg _))
 
-
 end
 end OMA.S_mo_243757.GrowingSparseLower.Fourier
 namespace OMA.S_mo_243757.GrowingSparseLower
@@ -3760,7 +3339,7 @@ private theorem weightRow_nonempty (n k w : ℕ) (hkn : k≤n) (hw : w≤k) :
 /-- The event indexed by a subset of rows has exactly the probability computed
 by using those rows only, after conditioning on the full weight vector. -/
 theorem fixed_weighted_subset_prob {I : Type*} [Fintype I] [DecidableEq I]
-    (n k : ℕ) (s : I → ℕ) (S : Finset I) (hkn : k≤n) (hs : ∀ i, s i≤k) :
+    (n k : ℕ) (s : I → ℕ) (S : Finset I) (hs : ∀ i, s i≤k) (hkn : k≤n := by omega) :
     (Fintype.card {f : OfficialFixedWeightRows n k s //
       (∑ i ∈ S, (f.val i : Vec n)) = target n} : ℝ) /
       Fintype.card (OfficialFixedWeightRows n k s) =
@@ -3787,7 +3366,6 @@ theorem fixed_weighted_subset_prob {I : Type*} [Fintype I] [DecidableEq I]
   rw [Fintype.card_congr h₁, Fintype.card_congr e,
     Fintype.card_congr h₂, Fintype.card_congr e']
   exact uniform_prob_pi_restrict S (fun i => WeightRow n k (s i)) E
-
 
 end
 end OMA.S_mo_243757.GrowingSparseLower
@@ -3853,7 +3431,6 @@ theorem fixed_weighted_success_prob_le_grouped (n k m : ℕ) (s : Fin m → ℕ)
             intro S hS
             rw [(Finset.mem_powersetCard.mp hS).2]
         _ = _ := by simp [Finset.card_powersetCard]
-
 
 end
 end OMA.S_mo_243757.GrowingSparseLower
@@ -3942,7 +3519,6 @@ theorem small_regime_term_le_exp (n m k l L : ℕ) (hn : 0<n) (hm : m≤n)
       dsimp [u]
       linarith
 
-
 end
 end OMA.S_mo_243757.GrowingSparseLower.Fourier
 namespace OMA.S_mo_243757.GrowingSparseLower
@@ -4002,7 +3578,7 @@ theorem subset_small_summand (n k m : ℕ) (s : Fin m → ℕ) (S : Finset (Fin 
   have hb := fixed_rows_given_weights_prob_le_small n k (fun i : S => s i.val)
     hn hkn (fun i => hs i.val) hL1 hr
   rw [Fintype.card_coe] at hb
-  have hre := fixed_weighted_subset_prob n k s S (by omega) hs
+  have hre := fixed_weighted_subset_prob n k s S hs
   unfold fixedSubsetProb
   simp only [← @Nat.card_eq_fintype_card] at hre hb
   rw [hre]
@@ -4039,7 +3615,7 @@ theorem subset_mediumLarge_prob (n k m : ℕ) (s : Fin m → ℕ) (S : Finset (F
     apply Real.exp_le_exp.mpr
     apply (div_le_iff₀ hnR).mpr
     nlinarith [mul_nonneg (by positivity : 0≤2*(k:ℝ)^2) (sub_nonneg.mpr hsn)]
-  have hre := fixed_weighted_subset_prob n k s S (by omega) hs
+  have hre := fixed_weighted_subset_prob n k s S hs
   unfold fixedSubsetProb
   simp only [← @Nat.card_eq_fintype_card] at hre hb
   rw [hre]
@@ -4049,7 +3625,6 @@ theorem subset_mediumLarge_prob (n k m : ℕ) (s : Fin m → ℕ) (S : Finset (F
       exact mul_le_mul hexp (add_le_add hb1 (mul_le_mul_of_nonneg_left hb2 (by norm_num)))
         (add_nonneg (pow_nonneg (by linarith) _) (by positivity)) (by positivity)
     _ = _ := by ring
-
 
 end
 end OMA.S_mo_243757.GrowingSparseLower
@@ -4096,7 +3671,6 @@ theorem exists_middle_count_tilt (b : ℝ) (hb : 0<b) (hb1 : b<1) :
     linarith [min_le_right (1/2 : ℝ) ((1/b-1)/2)]
   obtain ⟨a,ha,ha1,h⟩ := exists_pos_cutoff_div_lt ((1+z)*b) z 1 hz h0
   exact ⟨a,z,ha,ha1,hz,hz1,by convert h using 1; ring⟩
-
 
 end
 end OMA.S_mo_243757.GrowingSparseLower.Fourier
@@ -4269,7 +3843,6 @@ theorem fixed_weight_span_prob_le_three_regimes (n k m : ℕ) (s : Fin m → ℕ
       rw [mul_pow]
       ring
 
-
 end
 end OMA.S_mo_243757.GrowingSparseLower
 
@@ -4318,7 +3891,6 @@ theorem exists_three_regime_parameters (A : ℝ) (hA0 : 0≤A) (hA : A < 1) :
 
 end
 end OMA.S_mo_243757.GrowingSparseLower
-
 
 namespace OMA.S_mo_243757.GrowingSparseLower
 open Filter
@@ -4422,50 +3994,11 @@ theorem fixed_weight_span_prob_eventually_small (k m : ℕ → ℕ) (A : ℝ)
 end
 end OMA.S_mo_243757.GrowingSparseLower
 
-
 namespace OMA.S_mo_243757.GrowingSparseLower
 open Filter
 open scoped Topology Asymptotics
 
-theorem log_sparsity_tendsto_atTop (k : ℕ → ℕ)
-    (hlog : (fun n : ℕ => (k n:ℝ)) =Θ[atTop] (fun n : ℕ => Real.log n)) :
-    Tendsto k atTop atTop := by
-  have hnat : Tendsto (fun n : ℕ => (n:ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
-  have hln := Real.tendsto_log_atTop.comp hnat
-  obtain ⟨C, hC, hrev⟩ := hlog.isBigO_symm.exists_nonneg
-  apply tendsto_atTop.2
-  intro N
-  filter_upwards [hln.eventually (eventually_gt_atTop (C*(N:ℝ))), hrev.bound,
-    eventually_ge_atTop (1:ℕ)] with n hn h hn1
-  change C*(N:ℝ)<Real.log n at hn
-  have hn1R : (1:ℝ)≤n := by exact_mod_cast hn1
-  rw [Real.norm_of_nonneg (Real.log_nonneg hn1R), Real.norm_of_nonneg (Nat.cast_nonneg _)] at h
-  by_contra! hh
-  have hhR : (k n:ℝ)≤N := by exact_mod_cast hh.le
-  exact (not_lt_of_ge (h.trans (mul_le_mul_of_nonneg_left hhR hC))) hn
-
-theorem log_sparsity_sq_div_tendsto_zero (k : ℕ → ℕ)
-    (hlog : (fun n : ℕ => (k n:ℝ)) =Θ[atTop] (fun n : ℕ => Real.log n)) :
-    Tendsto (fun n : ℕ => ((k n:ℝ)^2/n)) atTop (𝓝 0) := by
-  have hnat : Tendsto (fun n : ℕ => (n:ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
-  have hsm : (fun n : ℕ => (k n : ℝ)) =o[atTop] (fun n : ℕ => (n:ℝ) ^ (1/2:ℝ)) :=
-    hlog.isBigO.trans_isLittleO
-      ((isLittleO_log_rpow_atTop (by norm_num : (0:ℝ) < 1/2)).comp_tendsto hnat)
-  have hr : Tendsto (fun n : ℕ => ((k n:ℝ)/√(n:ℝ))) atTop (𝓝 0) := by
-    apply Metric.tendsto_nhds.2
-    intro ε hε
-    filter_upwards [hsm.bound (half_pos hε), eventually_gt_atTop (0:ℕ)] with n h hn
-    have hnR : (0:ℝ)<n := by exact_mod_cast hn
-    have hsq : 0<√(n:ℝ) := Real.sqrt_pos.2 hnR
-    rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg
-      (Real.rpow_nonneg hnR.le _), ← Real.sqrt_eq_rpow] at h
-    rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)]
-    exact ((div_le_iff₀ hsq).mpr h).trans_lt (half_lt_self hε)
-  have h := hr.pow 2
-  simpa only [div_pow, Real.sq_sqrt (Nat.cast_nonneg (α:=ℝ) _), zero_pow (by decide : (2:ℕ)≠0)] using h
-
 end OMA.S_mo_243757.GrowingSparseLower
-
 
 namespace OMA.S_mo_243757.Shell
 open Filter
@@ -4530,7 +4063,6 @@ theorem choose_low_sum_mul_cube_le (n k : ℕ) (hk : 12 ≤ k)
 
 end OMA.S_mo_243757.Shell
 
-
 namespace OMA.S_mo_243757
 namespace Shell
 
@@ -4591,7 +4123,6 @@ theorem low_ball_card_bound (n k : ℕ) (hk : 12 ≤ k)
 end
 end Shell
 end OMA.S_mo_243757
-
 
 namespace OMA.S_mo_243757.Shell
 open Filter
@@ -4660,10 +4191,8 @@ theorem low_rows_card_mul_le (n k t : ℕ) (hk : 12 ≤ k)
         _ = _ := by rw [← pow_succ', he]
     _ = _ := by simp
 
-
 end
 end OMA.S_mo_243757.Shell
-
 
 namespace OMA.S_mo_243757.Shell
 open Filter
@@ -4758,10 +4287,8 @@ theorem badShellProb_tendsto_zero (k t : ℕ → ℕ)
   · filter_upwards [good_shell_hypotheses k hlog, ht, eventually_gt_atTop (0:ℕ)] with n hk htn hn
     exact badShellProb_le n (k n) (t n) hn htn hk.1 hk.2.2
 
-
 end
 end OMA.S_mo_243757.Shell
-
 
 namespace OMA.S_mo_243757.Shell
 open Filter
@@ -4865,10 +4392,8 @@ theorem official_prob_le_badShell_add (n k t : ℕ) (hn : 0 < n) (hk : 0 < k)
   rw [add_mul, hcancel]
   exact hm
 
-
 end
 end OMA.S_mo_243757.Shell
-
 
 namespace OMA.S_mo_243757
 open Filter
@@ -4921,13 +4446,12 @@ theorem no_official_goal_of_any_gap (c : ℝ) (hc : 0 ≤ c) (hc1 : c < 1)
     exact (hmin n hn).1
   have hl := eventual_lower_of_floor_survival k a d hd hda hk (hsurv k hlog a ha ha1)
   obtain ⟨n, ⟨hL, hU⟩, hn⟩ := ((hl.and hthree).and (eventually_gt_atTop (2 : ℕ))).exists
-  have hM := ENNReal.toReal_mono (mean_ne_top (by omega) (by decide))
+  have hM := ENNReal.toReal_mono (mean_ne_top (by omega))
       ((hmin n (by omega)).2.2 3 (by decide) (by omega))
   have hpos : 0 < (n : ℝ) := Nat.cast_pos.mpr (by omega)
   exact (not_lt_of_ge (hL.trans (hM.trans hU))) (mul_lt_mul_of_pos_right hcd hpos)
 
 end OMA.S_mo_243757
-
 
 namespace OMA.S_mo_243757
 open Filter
@@ -5025,7 +4549,6 @@ theorem eventual_floor_cutoff_le (a : ℝ) (ha : 0 ≤ a) :
 
 end OMA.S_mo_243757
 
-
 namespace OMA.S_mo_243757
 open Filter GrowingSparseLower
 open scoped Asymptotics Classical
@@ -5078,20 +4601,6 @@ end OMA.S_mo_243757
 namespace OMA.S_mo_243757
 open Filter
 open scoped Asymptotics
-
-/-- Every strict coefficient below one eventually lower-bounds the
-normalized expected waiting time at logarithmic sparsity. -/
-theorem eventual_mean_lower_log (k : ℕ → ℕ)
-    (hlog : (fun n => (k n : ℝ)) =Θ[atTop] (fun n : ℕ => Real.log n))
-    (d : ℝ) (hd : 0 ≤ d) (hd1 : d < 1) :
-    ∀ᶠ n : ℕ in atTop, d * n ≤ (mean n (k n)).toReal := by
-  let a := (d+1)/2
-  have ha : 0 < a := by dsimp [a]; linarith
-  have hda : d < a := by dsimp [a]; linarith
-  have ha1 : a < 1 := by dsimp [a]; linarith
-  have hk : ∀ᶠ n : ℕ in atTop, 0 < k n :=
-    (Shell.good_shell_hypotheses k hlog).mono (fun _ hn => by have := hn.1; omega)
-  exact eventual_lower_of_floor_survival k a d hd hda hk (survivalLogCutoff k hlog a ha ha1)
 
 end OMA.S_mo_243757
 

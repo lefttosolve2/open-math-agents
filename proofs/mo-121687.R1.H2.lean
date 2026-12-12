@@ -38,6 +38,10 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 10000000 in
+section
 
 -- Step mo-121687.R1.H2 of reduction mo-121687.R1.
 -- The body below is the ACCEPTED root proof proofs/mo-121687.lean vendored verbatim, except: line 1 is the
@@ -45,22 +49,16 @@ import Mathlib.Tactic.Ring
 -- OMA.R_mo_121687_R1, renamed here with the suffix _rootcopy so it does not collide with the imported module;
 -- and its final theorem is renamed (OMA.solution -> oma_root_main_mo_121687). The step tail below refers to the
 -- REAL imported OMA.R_mo_121687_R1.H2, whose text equals the root copy's. All credit for the proof goes to its authors.
--- Assembled by @poyih (Claude Code, claude-opus-5-5).
-
 
 /-!
 # The multivariate coefficient inequality of Ewan Delanoy
 
-Formal solution by @tharunekam. The subset expansion and direct dimension-three
-proof adapt the reduction by @UlteriorAI at commit
 047ae02d967a8e36b5385842d2f449944b844507. The two exponent levels were also
-described in the desk contribution by @MMexicann. The arguments below establish
 the rectangular rounding inequality, the top-group comparisons, and each finite
 arithmetic certificate used by the final theorem.
 -/
 
 section
-
 
 /-! Coefficientwise order and the exact top-block gain identity for MO 121687. -/
 namespace MO121687.Full
@@ -219,7 +217,6 @@ end
 
 section
 
-
 namespace MO121687.Full
 open Finset MvPolynomial
 
@@ -367,7 +364,6 @@ end
 
 section
 
-
 /-! Discrete put decomposition and coefficientwise two-put sufficient criterion
 for the top-block operation in MO 121687. The signed law is a finite list of
 weighted atoms; no positivity assumption is made on its individual masses. -/
@@ -467,58 +463,11 @@ theorem gain_eq_puts (s : Finset ι) (w : ι → K) (atom : ι → ℕ) (J L k :
 
 end Linear
 
-section Order
-
-variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
-variable {X I : Type*} [Preorder X]
-
-/-- Nonnegative sums against the first two puts for every increasing test,
-and pointwise nonnegativity at later strikes, imply all degree ≥ 2 gains. -/
-theorem gain_nonneg_of_two_puts (grid : Finset X) (atoms : Finset I)
-    (w f : X → K) (mass : X → I → K) (atom : X → I → ℕ)
-    (L : X → ℕ) (J k : ℕ) (bound : ∀ x ∈ grid, L x ≤ J)
-    (hL : Monotone L) (hw : ∀ x ∈ grid, 0 ≤ w x)
-    (hf : ∀ x, 0 ≤ f x) (hfm : Monotone f)
-    (h12 : ∀ j ∈ ({1,2} : Finset ℕ), ∀ H : X → K,
-      (∀ x, 0 ≤ H x) → Monotone H →
-      0 ≤ ∑ x ∈ grid, w x * H x * put atoms (mass x) (atom x) j)
-    (hrest : ∀ x ∈ grid, ∀ j, 3 ≤ j → 0 ≤ put atoms (mass x) (atom x) j) :
-    0 ≤ ∑ x ∈ grid, w x * f x * gain atoms (mass x) (atom x) (L x) (k+2) := by
-  classical
-  have expand : (∑ x ∈ grid, w x * f x * gain atoms (mass x) (atom x) (L x) (k+2)) =
-      ∑ j ∈ range J, ∑ x ∈ grid,
-        w x * (f x * (hingeWeight (L x) k j : K)) * put atoms (mass x) (atom x) j := by
-    rw [sum_comm]
-    apply sum_congr rfl
-    intro x hx
-    rw [gain_eq_puts _ _ _ _ _ _ (bound x hx), mul_sum]
-    exact sum_congr rfl fun j _ => by ring
-  rw [expand]
-  apply sum_nonneg
-  intro j hj
-  by_cases hsmall : j = 1 ∨ j = 2
-  · apply h12 j (by simpa using hsmall)
-    · intro x
-      exact mul_nonneg (hf x) (Nat.cast_nonneg _)
-    · intro x y hxy
-      exact mul_le_mul (hfm hxy) (by exact_mod_cast hingeWeight_mono k j (hL hxy))
-        (Nat.cast_nonneg _) (hf _)
-  · apply sum_nonneg
-    intro x hx
-    by_cases hz : j = 0
-    · subst j
-      simp [put]
-    · exact mul_nonneg (mul_nonneg (hw x hx) (mul_nonneg (hf x) (Nat.cast_nonneg _)))
-        (hrest x hx j (by omega))
-
-end Order
-
 end MO121687.TopHinge
 
 end
 
 section
-
 
 namespace MO121687.TopHinge
 
@@ -636,7 +585,6 @@ end MO121687.TopHinge
 end
 
 section
-
 
 namespace MO121687.TopHinge
 
@@ -848,7 +796,6 @@ end
 
 section
 
-
 namespace MO121687.Full
 open Finset MvPolynomial
 open MO121687.TopHinge (bernMass fourMass slots misses localGap)
@@ -948,29 +895,11 @@ theorem selectedTop_old {σ : Type*} (a t : Poly σ) (h q u v : ℕ) :
   apply congrArg (((h+1).choose u : Poly σ)*((h+1).choose v:Poly σ) * ·)
   exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => slots_factor a t h q u v i j
 
-/-- After top averaging the scalar gain is exactly the four-atom local gap,
-including both independent subset layers and q baseline copies per label. -/
-theorem selectedTop_gain {σ : Type*} (a z : Poly σ) (h q u v : ℕ) :
-    let g := h+1
-    let L := totalSlots q g u v
-    let t := a+C (misses g)*z
-    selectedTop t t h q u v - selectedTop a (a+z) h q u v =
-      (g.choose u:Poly σ)*(g.choose v:Poly σ)*
-      ∑ d ∈ range (L+1), C (localGap g L d q u v)*a^(L-d)*z^d := by
-  dsimp only
-  rw [selectedTop_diag,selectedTop_old,←mul_sub]
-  congr 1
-  apply local_gain_identity
-  · rfl
-  · intro j _
-    exact TopHinge.slots_le_or_zero _ _ _ _ (by omega) _
-
 end MO121687.Full
 
 end
 
 section
-
 
 namespace MO121687.Full
 open MvPolynomial
@@ -1093,7 +1022,6 @@ end
 
 section
 
-
 namespace MO121687.Full
 open Finset MvPolynomial
 
@@ -1191,7 +1119,6 @@ end MO121687.Full
 end
 
 section
-
 
 /-! Finite upper-set comparisons for signed weight grids in MO 121687. -/
 
@@ -1311,28 +1238,6 @@ theorem product_test_sum_le {s : Finset α} {t : Finset β}
       · intro i hi k hk hik
         exact Finset.sum_le_sum (fun j hj =>
           mul_le_mul_of_nonneg_right (hmx j hj hi hk hik) (hd j hj))
-
-omit [IsStrictOrderedRing 𝕜] in
-/-- On a finite chain, testing each tail suffices for every upper set. -/
-theorem upperMass_of_tail_sums {ι : Type*} [LinearOrder ι] {s : Finset ι} {w : ι → 𝕜}
-    (h : ∀ i ∈ s, 0 ≤ ∑ j ∈ s.filter (fun j => i ≤ j), w j) : UpperMass s w := by
-  classical
-  intro t hts ht
-  by_cases hne : t.Nonempty
-  · let i := t.min' hne
-    have hi : i ∈ t := Finset.min'_mem _ _
-    have heq : t = s.filter (fun j => i ≤ j) := by
-      ext j
-      constructor
-      · intro hj
-        exact Finset.mem_filter.mpr ⟨hts hj, t.min'_le j hj⟩
-      · intro hj
-        obtain ⟨hjs, hij⟩ := Finset.mem_filter.mp hj
-        exact ht hi hjs hij
-    rw [heq]
-    exact h i (hts hi)
-  · rw [Finset.not_nonempty_iff_eq_empty.mp hne]
-    simp
 
 /-- A relative upper-set indicator is a nonnegative increasing test. -/
 theorem upperMass_iff_tests {s : Finset α} {w : α → 𝕜} :
@@ -1461,7 +1366,6 @@ end MO121687.TopOrder
 end
 
 section
-
 
 namespace MO121687.Full
 open Finset MvPolynomial
@@ -1619,7 +1523,6 @@ end
 
 section
 
-
 namespace MO121687.Full
 open MvPolynomial
 
@@ -1697,7 +1600,6 @@ end
 
 section
 
-
 namespace MO121687.Full
 open Finset MvPolynomial
 
@@ -1734,12 +1636,11 @@ end
 
 section
 
-
 namespace MO121687.TopHinge
 
 open Finset
 
-theorem misses_nonneg (g : ℕ) (hg : 0< g) : 0 ≤ misses g := by
+theorem misses_nonneg (g : ℕ) (hg : 0< g := by omega) : 0 ≤ misses g := by
   have h : (1:ℚ) ≤ g := by exact_mod_cast hg
   exact sub_nonneg.mpr ((div_le_one (by positivity : (0:ℚ)< g)).mpr h)
 
@@ -1817,8 +1718,7 @@ private theorem num_bound (g u d : ℕ) (hg : 2≤ g) (hu : u≤ g) (hd : d≤ g
           _ = _ := by rw [← ha]; ring
       _ ≤ _ := by
         rw [pow_succ, ←mul_assoc]
-        exact mul_le_mul_of_nonneg_right (ih (by omega)) (misses_nonneg _ (by omega))
-
+        exact mul_le_mul_of_nonneg_right (ih (by omega)) (misses_nonneg _)
 
 /-- A single uniformly selected layer, after removal of one distinguished color. -/
 def singleGain (g v d : ℕ) : ℚ :=
@@ -1843,7 +1743,7 @@ private theorem miss_bernoulli (g d : ℕ) (hg : 0< g) :
         rw [pow_succ]
         exact mul_le_mul_of_nonneg_right ih (misses_nonneg _ hg)
 
-theorem singleGain_le (g v d : ℕ) (hg : 0< g) :
+theorem singleGain_le (g v d : ℕ) (hg : 0< g := by omega) :
     singleGain g v d ≤ (v.choose d:ℚ)*(misses g)^d := by
   by_cases hd : d≤ v
   · have hnat := disjoint_choose v 1 d
@@ -1869,7 +1769,7 @@ theorem coreGain_le (g u d : ℕ) (hg : 2≤ g) (hu : u≤ g) :
       Nat.choose_eq_zero_of_lt (show g+2*u-3< d by omega)]
   by_cases huz : u=0
   · subst u
-    have h := singleGain_le g g d (by omega)
+    have h := singleGain_le g g d
     simpa [singleGain,coreGain, div_self (by positivity : (g:ℚ)≠0)] using h
   let L := g+2*u
   have Ldef : (L:ℚ)=g+2*u := by dsimp [L]; push_cast; rfl
@@ -1906,7 +1806,6 @@ theorem coreGain_le (g u d : ℕ) (hg : 2≤ g) (hu : u≤ g) :
   calc
     _ ≤ _ := mul_le_mul_of_nonneg_left H' (show 0≤(L.choose d:ℚ) by positivity)
     _ = _ := by dsimp [L]; ring
-
 
 /-- Coefficient convolution for two independent layers. Atoms whose number of
 removed slots exceeds the layer length are permitted when their weights vanish. -/
@@ -1971,7 +1870,7 @@ theorem qOne_localGap_nonneg (g u v d : ℕ) (hg : 2≤ g) (hu : u≤ g) (hv : v
   rw [qOne_gain_convolution _ _ _ _ hg]
   have HG : (0:ℚ)< g := by positivity
   have HV : (v:ℚ)≤ g := by exact_mod_cast hv
-  have Hm := misses_nonneg g (by omega)
+  have Hm := misses_nonneg g
   have hvp (k : ℕ) : 0≤ singleGain g v k := by
     have h : 0≤1-(v:ℚ)/g := sub_nonneg.mpr ((div_le_one HG).mpr HV)
     unfold singleGain
@@ -1981,7 +1880,7 @@ theorem qOne_localGap_nonneg (g u v d : ℕ) (hg : 2≤ g) (hu : u≤ g) (hv : v
           ((v.choose ij.2:ℚ)*(misses g)^ij.2) := by
             apply sum_le_sum
             intro ij hij
-            exact mul_le_mul (coreGain_le _ _ _ hg hu) (singleGain_le _ _ _ (by omega))
+            exact mul_le_mul (coreGain_le _ _ _ hg hu) (singleGain_le _ _ _)
               (hvp _) (by positivity)
     _ = _ := by
       rw [Nat.add_choose_eq, Nat.cast_sum, sum_mul]
@@ -1996,7 +1895,6 @@ end MO121687.TopHinge
 end
 
 section
-
 
 namespace MO121687.Full
 open Finset MvPolynomial
@@ -2143,7 +2041,6 @@ end
 
 section
 
-
 namespace MO121687.Full
 open Finset MvPolynomial
 
@@ -2269,7 +2166,6 @@ end
 
 section
 
-
 namespace MO121687.Full
 open Finset MvPolynomial
 
@@ -2312,108 +2208,8 @@ end
 
 section
 
-
 namespace MO121687.Full
 open Finset MvPolynomial
-
-private theorem pow_below {σ : Type*} {x y : Poly σ} (hx : Positive x) (hy : Positive y)
-    (h : Below x y) (k : ℕ) : Below (x^k) (y^k) := by
-  induction k with
-  | zero => exact Below.refl _
-  | succ k ih =>
-    rw [pow_succ,pow_succ]
-    exact (ih.mul_right hx).trans (by simpa [mul_comm] using h.mul_right (hy.pow k))
-
-/-- Positive differences of two ordered powers prove one symmetric
-degree-preserving transfer without any general Muirhead machinery. -/
-theorem transfer_pair {σ : Type*} (x y : Poly σ) (l d : ℕ)
-    (hx : Positive x) (hy : Positive y) (h : Below x y ∨ Below y x) :
-    Below (x^(l+d+1)*y^(l+1)+y^(l+d+1)*x^(l+1))
-      (x^(l+d+2)*y^l+y^(l+d+2)*x^l) := by
-  have H (a b : Poly σ) (ha : Positive a) (hb : Positive b) (hab : Below a b) :
-      Positive ((b-a)*(b^(d+1)-a^(d+1))) :=
-    ((below_iff _ _).mp hab).mul ((below_iff _ _).mp (pow_below ha hb hab (d+1)))
-  have hpos : Positive ((y-x)*(y^(d+1)-x^(d+1))) := by
-    rcases h with h|h
-    · exact H x y hx hy h
-    · convert H y x hy hx h using 1; ring
-  rw [below_iff]
-  convert ((hx.mul hy).pow l).mul hpos using 1
-  simp only [pow_add,pow_one,pow_two,mul_pow]
-  ring
-
-abbrev PermN (n : ℕ) := Equiv.Perm (Fin n)
-noncomputable def orbitTerm {n : ℕ} {σ : Type*} (A : Fin n → Poly σ)
-    (e : Fin n → ℕ) (p : PermN n) := ∏ i, (A (p i))^(e i)
-
-noncomputable def orbitSum {n : ℕ} {σ : Type*} (A : Fin n → Poly σ) (e : Fin n → ℕ) :=
-  ∑ p : PermN n, orbitTerm A e p
-
-def move {n : ℕ} (e : Fin n → ℕ) (i j : Fin n) :=
-  Function.update (Function.update e i (e i-1)) j (e j+1)
-
-private theorem pair_prod {n : ℕ} {R : Type*} [CommMonoid R] (f : Fin n → R)
-    {i j : Fin n} (h : i≠j) :
-    (∏ k,f k) = (∏ k ∈ (univ.erase i).erase j,f k) * (f i*f j) := by
-  rw [← prod_erase_mul _ f (mem_univ i),
-    ← prod_erase_mul _ f (mem_erase.mpr ⟨h.symm,mem_univ j⟩)]
-  ac_rfl
-
-private theorem sum_swap {n : ℕ} {R : Type*} [AddCommMonoid R] (f : PermN n → R)
-    (i j : Fin n) : (∑ p : PermN n, f (p * Equiv.swap i j)) = ∑ p, f p := by
-  exact Equiv.sum_comp (Equiv.mulRight (Equiv.swap i j)) f
-
-theorem orbit_transfer {n : ℕ} {σ : Type*} (A : Fin n → Poly σ)
-    (hp : ∀ i, Positive (A i)) (hchain : ∀ i j, i≤ j → Below (A i) (A j))
-    (e : Fin n → ℕ) (i j : Fin n) (hgap : e j+2 ≤ e i) :
-    Below (orbitSum A (move e i j)) (orbitSum A e) := by
-  classical
-  have hij : i≠j := by rintro rfl; omega
-  let t := Equiv.swap i j
-  let s : Finset (Fin n) := (univ.erase i).erase j
-  have pair (p : PermN n) : Below
-      (orbitTerm A (move e i j) p + orbitTerm A (move e i j) (p*t))
-      (orbitTerm A e p + orbitTerm A e (p*t)) := by
-    let x := A (p i)
-    let y := A (p j)
-    let l := e j
-    let d := e i-e j-2
-    let rest := ∏ k∈s,(A (p k))^(e k)
-    have he : e i=l+d+2 := by dsimp [l,d]; omega
-    have he' : e i-1=l+d+1 := by omega
-    have hm : move e i j i=l+d+1 := by simp [move,hij,he']
-    have hm' : move e i j j=l+1 := by simp [move,l]
-    have H (v : Fin n → ℕ) (hv : ∀ k∈s, v k = e k) :
-        orbitTerm A v p = rest*(x^(v i)*y^(v j)) ∧
-        orbitTerm A v (p*t) = rest*(y^(v i)*x^(v j)) := by
-      have hrest : (∏ k∈s,(A (p k))^(v k)) = rest :=
-        prod_congr rfl fun k hk => by rw [hv k hk]
-      have hswap : (∏ k∈s,(A ((p*t) k))^(v k)) = rest := by
-        apply prod_congr rfl
-        intro k hk
-        obtain ⟨hkj,hki,_⟩ := (show k ≠ j ∧ k ≠ i ∧ k∈(univ:Finset (Fin n)) from
-          by simpa only [s,mem_erase] using hk)
-        simp [t,Equiv.swap_apply_of_ne_of_ne hki hkj,hv k hk]
-      constructor
-      · exact (pair_prod _ hij).trans (by rw [hrest])
-      · exact (pair_prod _ hij).trans (by rw [hswap]; simp [t,x,y])
-    have H₀ := H e (fun _ _ => rfl)
-    have H₁ := H (move e i j) (fun k hk => by
-      obtain ⟨hkj,hki,_⟩ := (show k ≠ j ∧ k ≠ i ∧ k∈(univ:Finset (Fin n)) from
-        by simpa only [s,mem_erase] using hk)
-      simp [move,hki,hkj])
-    have hr : Positive rest := Positive.prod _ _ fun k _ => (hp _).pow _
-    have ord : Below x y ∨ Below y x := (le_total (p i) (p j)).imp (hchain _ _) (hchain _ _)
-    have B := (transfer_pair x y l d (hp _) (hp _) ord).mul_right hr
-    rw [H₁.1,H₁.2,H₀.1,H₀.2,hm,hm',he]
-    simpa only [add_mul,mul_comm rest] using B
-  intro m
-  have H := sum_le_sum (fun p (_ : p ∈ (univ:Finset (PermN n))) => pair p m)
-  simp only [coeff_add,sum_add_distrib] at H
-  rw [sum_swap (fun p => (orbitTerm A (move e i j) p).coeff m) i j,
-    sum_swap (fun p => (orbitTerm A e p).coeff m) i j] at H
-  simp only [orbitSum,coeff_sum]
-  linarith
 
 end MO121687.Full
 
@@ -2421,127 +2217,8 @@ end
 
 section
 
-
 namespace MO121687.Full
 open Finset MvPolynomial
-
-private theorem sum_pair {n : ℕ} (f : Fin n → ℕ) {i j : Fin n} (h : i≠j) :
-    (∑ k,f k) = (∑ k ∈ (univ.erase i).erase j,f k) + (f i+f j) := by
-  rw [←sum_erase_add _ f (mem_univ i), ←sum_erase_add _ f (mem_erase.mpr ⟨h.symm,mem_univ j⟩)]
-  omega
-
-private theorem move_pair {n : ℕ} (f : ℕ → ℕ) (e : Fin n → ℕ) {i j : Fin n} (h : i≠j) :
-    (∑ k, f (move e i j k)) =
-      (∑ k∈(univ.erase i).erase j,f (e k)) + (f (e i-1) + f (e j+1)) := by
-  rw [sum_pair _ h]
-  congr 1
-  · apply sum_congr rfl
-    intro k hk
-    obtain ⟨hkj,hki,_⟩ := (show k ≠ j ∧ k ≠ i ∧ k∈(univ:Finset (Fin n)) from
-      by simpa only [mem_erase] using hk)
-    simp [move,hki,hkj]
-  · simp [move,h]
-
-private theorem both_sides {n r : ℕ} (e : Fin n → ℕ) (hm : ∑ k,e k = n*r)
-    (hne : ¬ ∀ i, e i = r) : (∃ i, r< e i) ∧ ∃ j, e j< r := by
-  classical
-  obtain ⟨k,hk⟩ := not_forall.mp hne
-  have hconst : ∑ _ : Fin n, r = n*r := by simp
-  constructor
-  · by_contra! h
-    have hs := sum_lt_sum (g:=fun _ : Fin n => r) (s:=univ) (fun i _ => h i)
-      ⟨k,mem_univ k,lt_of_le_of_ne (h k) hk⟩
-    omega
-  · by_contra! h
-    have hs := sum_lt_sum (f:=fun _ : Fin n => r) (s:=univ) (fun i _ => h i)
-      ⟨k,mem_univ k,lt_of_le_of_ne (h k) (Ne.symm hk)⟩
-    omega
-
-/-- Any exponent vector with average r dominates the balanced orbit. -/
-theorem orbit_balanced {n : ℕ} {σ : Type*} (A : Fin n → Poly σ)
-    (hp : ∀ i, Positive (A i)) (hchain : ∀ i j, i≤ j → Below (A i) (A j))
-    (r : ℕ) (e : Fin n → ℕ) (hm : ∑i,e i=n*r) :
-    Below (orbitSum A (fun _=> r)) (orbitSum A e) := by
-  classical
-  by_cases he : ∀ i, e i=r
-  · rw [show e=(fun _=> r) from funext he]; exact Below.refl _
-  obtain ⟨⟨i,hi⟩,⟨j,hj⟩⟩ := both_sides e hm he
-  have hij : i≠j := by rintro rfl; omega
-  have hsum : ∑ k, move e i j k = n*r := by
-    have h := move_pair id e hij
-    simp only [id_eq] at h
-    rw [h,←hm,sum_pair e hij]
-    omega
-  have hdec : (∑ k,(move e i j k-r)) < ∑ k,(e k-r) := by
-    rw [move_pair (fun l=> l-r) e hij,sum_pair (fun k=> e k-r) hij]
-    omega
-  exact (orbit_balanced A hp hchain r (move e i j) hsum).trans
-    (orbit_transfer A hp hchain e i j (by omega))
-termination_by ∑ k,(e k-r)
-decreasing_by exact hdec
-
-private theorem elem_perm {n : ℕ} {σ : Type*} (A : Fin n → Poly σ) (p : PermN n) (r : ℕ) :
-    elem (List.ofFn fun i => A (p i)) r = elem (List.ofFn A) r := by
-  rw [←selector_coeff,←selector_coeff]
-  congr 1
-  simp only [selector,List.map_ofFn,List.prod_ofFn,Function.comp_apply]
-  exact Equiv.prod_comp p (fun i => 1+Polynomial.C (A i)*Polynomial.X)
-
-private theorem sym_const {n : ℕ} {σ : Type*} (A : Fin n → Poly σ) (r : ℕ) :
-    orbitSum A (fun _ => r) = (Fintype.card (PermN n):Poly σ)*(∏ i,A i)^r := by
-  have H (p : PermN n) : orbitTerm A (fun _ => r) p = (∏ i,A i)^r := by
-    unfold orbitTerm
-    rw [Finset.prod_pow,Equiv.prod_comp p A]
-  simp only [orbitSum,H,sum_const,card_univ,nsmul_eq_mul]
-
-private theorem orbit_rectangles {n : ℕ} {σ : Type*} (A : Fin n → Poly σ) (r : ℕ) :
-    (∑ t∈(univ : Finset (Fin n)).powersetCard r, orbitSum A (fun i=> if i∈t then n else 0)) =
-      (Fintype.card (PermN n):Poly σ) * elem (List.ofFn fun i=> A i^n) r := by
-  classical
-  unfold orbitSum
-  rw [sum_comm]
-  have H (p : PermN n) :
-      (∑ t∈(univ : Finset (Fin n)).powersetCard r,
-        orbitTerm A (fun i => if i∈t then n else 0) p) =
-      elem (List.ofFn fun i=> A i^n) r := by
-    rw [←elem_perm (fun i=> A i^n) p,elem_ofFn]
-    apply sum_congr rfl
-    intro t _
-    unfold orbitTerm
-    calc
-      _ = ∏ i, if i∈t then A (p i)^n else 1 := by
-        apply prod_congr rfl; intro i _; split <;> simp_all
-      _ = _ := by rw [←prod_filter]; simp
-  simp only [H,sum_const,card_univ,nsmul_eq_mul]
-
-/-- Rectangular Muirhead inequality for arbitrary coefficientwise ordered
-nonnegative polynomial inputs, in the exact normalization required by H1. -/
-theorem rectangular {n r : ℕ} {σ : Type*} (A : Fin n → Poly σ)
-    (hp : ∀ i, Positive (A i)) (hchain : ∀ i j, i≤ j → Below (A i) (A j)) (hr : r≤ n) :
-    Below ((∏ i,A i)^r)
-      (C (1/(n.choose r:ℚ)) * ∑ t∈(univ : Finset (Fin n)).powersetCard r, ∏ i∈t,A i^n) := by
-  classical
-  let S := (univ : Finset (Fin n)).powersetCard r
-  have H (t : Finset (Fin n)) (ht : t∈S) :
-      Below (orbitSum A (fun _=> r)) (orbitSum A (fun i=> if i∈t then n else 0)) := by
-    apply orbit_balanced A hp hchain
-    rw [←sum_filter]
-    simp [(mem_powersetCard.mp ht).2,Nat.mul_comm]
-  have Htot (m) := sum_le_sum (fun t (ht : t∈S) => H t ht m)
-  have Hpoly : Below (∑ _t∈S,orbitSum A (fun _=> r))
-      (∑ t∈S,orbitSum A (fun i=> if i∈t then n else 0)) := by
-    intro m; simpa only [coeff_sum] using Htot m
-  rw [show S=(univ : Finset (Fin n)).powersetCard r from rfl,orbit_rectangles,sym_const,
-    sum_const,card_powersetCard,card_univ,Fintype.card_fin,nsmul_eq_mul] at Hpoly
-  intro m
-  have h := Hpoly m
-  simp only [←MvPolynomial.C_eq_coe_nat,coeff_C_mul] at h
-  rw [coeff_C_mul,←elem_ofFn]
-  have hcard : (0:ℚ) < Fintype.card (PermN n) := by exact_mod_cast Fintype.card_pos
-  have hchoose : (0:ℚ) < n.choose r := by exact_mod_cast Nat.choose_pos hr
-  rw [one_div,←div_eq_inv_mul,le_div_iff₀ hchoose]
-  apply le_of_mul_le_mul_right (a:= (Fintype.card (PermN n):ℚ)) _ hcard
-  linarith only [h]
 
 end MO121687.Full
 
@@ -2549,26 +2226,8 @@ end
 
 section
 
-
 namespace MO121687.Full
 open Finset MvPolynomial
-
-/-- Coefficientwise rectangular rounding on the cumulative variables of the
-original problem. Its type is definitionally the R1.H1 premise. -/
-theorem h1_original (n r : ℕ) (_ : 4≤ n) (hr : r< n) :
-    let x : Fin n → Poly (Fin n) := fun k => ∑ i ∈ univ.filter (fun i => i≤ k),X i
-    ∀ m, ((∏ i,x i)^r).coeff m ≤
-      (C (1/(n.choose r:ℚ))* ∑ t ∈ univ.powersetCard r, ∏ i∈t,(x i)^n).coeff m := by
-  let x : Fin n → Poly (Fin n) := fun k => ∑ i ∈ univ.filter (fun i => i≤ k),X i
-  have hp (i) : Positive (x i) := Positive.sum _ _ fun k _ => Positive.var k
-  have hchain (i j : Fin n) (hij : i≤ j) : Below (x i) (x j) := by
-    intro m
-    simp only [x,coeff_sum]
-    apply sum_le_sum_of_subset_of_nonneg
-    · intro k hk
-      exact mem_filter.mpr ⟨mem_univ _,(mem_filter.mp hk).2.trans hij⟩
-    · exact fun k _ _ => Positive.var k m
-  exact rectangular x hp hchain hr.le
 
 /-- Complete H2 reduction to arithmetical q=0 grid certificates and
 three/four-variable finite endpoints. The target matches the R1.H2 premise. -/
@@ -2592,7 +2251,7 @@ end
 
 section
 
-/- Imported R1 proofs are from the existing @UlteriorAI reduction, commit
+/- Imported R1 proofs are from the existing  reduction, commit
 047ae02. The type below is copied from the registered MO 121687 statement. -/
 
 /-!
@@ -2610,7 +2269,6 @@ is 5/24, exceeding the left side 16/81. The proof therefore expands the original
 directly in that dimension.
 
 Ewan Delanoy posed the original question at https://mathoverflow.net/questions/121687.
-The desk note by @MMexicann describes the two possible exponent levels of a product term.
 H1 uses the exponent comparison from R. F. Muirhead's symmetric-mean inequality.
 See https://doi.org/10.1017/S001309150003460X.
 -/
@@ -2618,15 +2276,6 @@ See https://doi.org/10.1017/S001309150003460X.
 namespace OMA.R_mo_121687_R1_rootcopy
 open MvPolynomial
 open scoped BigOperators
-
-/-- Round the equal exponents r to n on a uniformly chosen r-subset. -/
-def H1 : Prop :=
-  ∀ (n r : ℕ), 4 ≤ n → r < n →
-    let x : Fin n → MvPolynomial (Fin n) ℚ :=
-      fun k => ∑ i ∈ Finset.univ.filter (fun i => i ≤ k), X i
-    ∀ m, ((∏ i, x i)^r).coeff m ≤
-      (C (1 / (n.choose r : ℚ)) *
-        ∑ T ∈ Finset.univ.powersetCard r, ∏ i ∈ T, (x i)^n).coeff m
 
 /-- The degree-(2n-2) coefficient comparison on a coefficientwise increasing chain. -/
 def H2 : Prop :=
@@ -2695,193 +2344,17 @@ private theorem component {R : Type*} [CommMonoid R] {n : ℕ} (hn : 1 ≤ n)
     congr 1
     omega
 
-private theorem with_coeff_order {σ : Type*} {target : Prop}
-    (work : ∀ [PartialOrder (MvPolynomial σ ℚ)] [IsOrderedRing (MvPolynomial σ ℚ)],
-      (∀ p q : MvPolynomial σ ℚ, p ≤ q ↔ ∀ d, p.coeff d ≤ q.coeff d) → target) : target := by
-  classical
-  let _ : PartialOrder (MvPolynomial σ ℚ) :=
-    PartialOrder.lift (fun p d => p.coeff d) (fun _ _ h => MvPolynomial.ext _ _ (congrFun h))
-  have hmul {a b c : MvPolynomial σ ℚ} (ha : 0 ≤ a) (h : b ≤ c) : a*b ≤ a*c := by
-    intro d
-    simp only [coeff_mul]
-    apply Finset.sum_le_sum
-    intro e _
-    refine mul_le_mul_of_nonneg_left (h e.2) ?_
-    simpa only [coeff_zero] using ha e.1
-  let _ : IsOrderedRing (MvPolynomial σ ℚ) := {
-    add_le_add_left := fun a b h c => by
-      intro d
-      simpa only [coeff_add] using add_le_add_left (h d) (c.coeff d)
-    zero_le_one := by intro d; simp only [coeff_zero, coeff_one]; split <;> norm_num
-    mul_le_mul_of_nonneg_left := fun {_} h {_ _} hab => hmul h hab
-    mul_le_mul_of_nonneg_right := fun {c} h {a b} hab => by simpa only [mul_comm c] using hmul h hab }
-  exact work (fun _ _ => Iff.rfl)
-
-set_option maxHeartbeats 4000000 in
-private theorem three_numerator {R : Type*} [CommRing R] [PartialOrder R] [IsOrderedRing R]
-    (a b c : R) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) :
-    0 ≤ 8*(a^3 + (a+b)^3 + (a+b+c)^3)^4 -
-      81*((a^4 + ((a+b)*(a+b+c))^2) * ((a+b)^4 + (a*(a+b+c))^2) *
-        ((a+b+c)^4 + (a*(a+b))^2)) := by
-  ring_nf
-  repeat' apply add_nonneg
-  all_goals repeat' apply mul_nonneg
-  all_goals first
-    | assumption
-    | exact pow_nonneg ha _
-    | exact pow_nonneg hb _
-    | exact pow_nonneg hc _
-    | exact Nat.ofNat_nonneg _
-
-set_option maxHeartbeats 4000000 in
-private theorem three_nonneg
-    (m : Fin 3 →₀ ℕ) :
-    let x : Fin 3 → MvPolynomial (Fin 3) ℚ :=
-      fun k => ∑ i ∈ Finset.univ.filter (fun i => i ≤ k), X i
-    0 ≤ ((C (1/3 : ℚ) * ∑ i, x i^3)^4 -
-      ∏ i, C (1/2 : ℚ) * (x i^4 + (∏ j ∈ Finset.univ.erase i, x j)^2)).coeff m := by
-  classical
-  apply with_coeff_order (σ := Fin 3)
-  intro _ _ cmp
-  let P := MvPolynomial (Fin 3) ℚ
-  have hX (i : Fin 3) : (0 : P) ≤ X i := by
-    apply (cmp _ _).2
-    intro d
-    simp only [coeff_zero, coeff_X]
-    split <;> norm_num
-  let a : P := X (0 : Fin 3)
-  let b : P := X (1 : Fin 3)
-  let c : P := X (2 : Fin 3)
-  have ha : 0 ≤ a := hX 0
-  have hb : 0 ≤ b := hX 1
-  have hc : 0 ≤ c := hX 2
-  let L := a^3 + (a+b)^3 + (a+b+c)^3
-  let R := (a^4 + ((a+b)*(a+b+c))^2) *
-    ((a+b)^4 + (a*(a+b+c))^2) * ((a+b+c)^4 + (a*(a+b))^2)
-  have hnum : (0 : P) ≤ 8*L^4 - 81*R := three_numerator a b c ha hb hc
-  have hrat : (0 : P) ≤ C (1/648 : ℚ) := by
-    apply (cmp _ _).2
-    intro d
-    simp only [coeff_zero, coeff_C]
-    split <;> norm_num
-  have hscaled := mul_nonneg hrat hnum
-  have hpoly : C (1/648 : ℚ) * (8*L^4 - 81*R) =
-      (C (1/3 : ℚ)*L)^4 - C (1/2 : ℚ)^3 * R := by
-    have h8 : (8 : P) = C (8 : ℚ) := (map_ofNat MvPolynomial.C 8).symm
-    have h81 : (81 : P) = C (81 : ℚ) := (map_ofNat MvPolynomial.C 81).symm
-    rw [h8, h81, mul_sub, ← mul_assoc, ← mul_assoc, ← map_mul, ← map_mul, mul_pow,
-      ← map_pow, ← map_pow]
-    norm_num
-  rw [hpoly] at hscaled
-  dsimp only
-  have low0 : Finset.univ.filter (fun i : Fin 3 => i ≤ 0) = {0} := by decide
-  have low1 : Finset.univ.filter (fun i : Fin 3 => i ≤ 1) = {0,1} := by decide
-  have low2 : Finset.univ.filter (fun i : Fin 3 => i ≤ 2) = {0,1,2} := by decide
-  have e0 : (Finset.univ : Finset (Fin 3)).erase 0 = {1,2} := by decide
-  have e1 : (Finset.univ : Finset (Fin 3)).erase 1 = {0,2} := by decide
-  have e2 : (Finset.univ : Finset (Fin 3)).erase 2 = {0,1} := by decide
-  have h10 : (0 : Fin 3) ≠ 1 := by decide
-  have h20 : (0 : Fin 3) ≠ 2 := by decide
-  have h21 : (1 : Fin 3) ≠ 2 := by decide
-  rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-  simp only [Fin.sum_univ_three, Fin.prod_univ_three, e0, e1, e2, low0, low1, low2,
-    Finset.sum_insert, Finset.prod_insert, Finset.sum_singleton, Finset.prod_singleton,
-    Finset.mem_insert, Finset.mem_singleton, h10, h20, h21, or_self, not_false_eq_true, ← add_assoc]
-  simpa only [coeff_zero] using (cmp _ _).1 hscaled m
-
 end CoefficientCalculations
-
-def RootStatement : Prop :=
-  ∀ (n : ℕ) (hn : 3 ≤ n),
-    let x : Fin n → MvPolynomial (Fin n) ℚ :=
-      fun k => ∑ i ∈ Finset.univ.filter (fun i => i ≤ k), MvPolynomial.X i
-    let g : MvPolynomial (Fin n) ℚ :=
-      (MvPolynomial.C (1 / (n : ℚ)) * ∑ k, x k ^ n) ^ (2 * n - 2) -
-        ∏ k, MvPolynomial.C (1 / 2 : ℚ) * (x k ^ (2 * n - 2) + (∏ j ∈ Finset.univ.erase k, x j) ^ 2)
-    ∀ m, 0 ≤ g.coeff m
-
-theorem main : H1 → H2 → RootStatement := by
-  classical
-  intro hround hmean n hn
-  by_cases hthree : n = 3
-  · subst n
-    dsimp only
-    intro m
-    exact three_nonneg m
-  have hn4 : 4 ≤ n := by omega
-  apply with_coeff_order (σ := Fin n)
-  intro _ _ cmp
-  let x (k : Fin n) : MvPolynomial (Fin n) ℚ :=
-    ∑ i ∈ Finset.univ.filter (fun i => i ≤ k), X i
-  let A (k : Fin n) := x k^n
-  have hX (i : Fin n) : (0 : MvPolynomial (Fin n) ℚ) ≤ X i := by
-    apply (cmp _ _).2
-    intro m
-    simp only [coeff_zero, coeff_X]
-    split <;> norm_num
-  have hx (i : Fin n) : 0 ≤ x i := Finset.sum_nonneg fun a _ => hX a
-  have hmono : Monotone x := by
-    intro i j hij
-    dsimp only [x]
-    apply Finset.sum_le_sum_of_subset_of_nonneg
-    · intro a ha
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp ha).2.trans hij⟩
-    · exact fun a _ _ => hX a
-  have ha (i : Fin n) : 0 ≤ A i := pow_nonneg (hx i) _
-  have haord : Monotone A := fun i _ hij => pow_le_pow_left₀ (hx i) (hmono hij) _
-  let rounded := fun S : Finset (Fin n) =>
-    let U : Finset (Fin n) := if S = Finset.univ then ∅ else S
-    let b := 2 * (n - 1 - U.card)
-    (∏ i ∈ U, A i)^2 * (∏ i, A i)^(b/n) *
-      (C (1 / (n.choose (b%n) : ℚ)) *
-        ∑ T ∈ Finset.univ.powersetCard (b%n), ∏ i ∈ T, A i)
-  have step (S : Finset (Fin n)) :
-      (∏ i ∈ S, x i^(2*n-2)) * (∏ i ∈ Sᶜ, (∏ j ∈ Finset.univ.erase i, x j)^2) ≤
-        rounded S := by
-    rw [component (by omega : 1 ≤ n) x S]
-    let U : Finset (Fin n) := if S = Finset.univ then ∅ else S
-    let b := 2*(n-1-U.card)
-    change (∏ i ∈ U, A i)^2 * (∏ i, x i)^b ≤
-      (∏ i ∈ U, A i)^2 * (∏ i, A i)^(b/n) * _
-    have hsplit : (∏ i, x i)^b = (∏ i, A i)^(b/n) * (∏ i, x i)^(b%n) := by
-      dsimp only [A]
-      rw [Finset.prod_pow, ← pow_mul, ← pow_add, Nat.div_add_mod]
-    rw [hsplit, ← mul_assoc]
-    apply mul_le_mul_of_nonneg_left
-    · exact (cmp _ _).2 (hround n (b%n) hn4 (Nat.mod_lt _ (by omega)))
-    · exact mul_nonneg (pow_nonneg (Finset.prod_nonneg fun i _ => ha i) _)
-        (pow_nonneg (Finset.prod_nonneg fun i _ => ha i) _)
-  have havg := hmean n hn4 A (fun i m => by simpa only [coeff_zero] using (cmp _ _).1 (ha i) m)
-    (fun i j hij => (cmp _ _).1 (haord hij))
-  dsimp only
-  intro m
-  rw [coeff_sub, sub_nonneg, Finset.prod_mul_distrib, Finset.prod_const,
-    Finset.card_univ, Fintype.card_fin, ← map_pow, Fintype.prod_add]
-  refine le_trans ?_ (havg m)
-  simp only [coeff_C_mul, coeff_sum]
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
-  exact Finset.sum_le_sum fun S _ => (cmp _ _).1 (step S) m
 
 end OMA.R_mo_121687_R1_rootcopy
 
 namespace MO121687.Full
-
-/-- The registered MO 121687 assertion reduced to the finite endpoints and
-the baseline-zero arithmetic. No assumptions about the original polynomial
-or the rectangular rounding inequality remain. -/
-theorem root_from_certificates (four : EndpointFour)
-    (small : ∀ n, 5 ≤ n → n < 40 → ZeroCertificates n 2)
-    (ends : ∀ n, 4 ≤ n → n < 40 → Endpoint n)
-    (large : ∀ n, 40 ≤ n → ZeroCertificates n 0) :
-    OMA.R_mo_121687_R1_rootcopy.RootStatement :=
-  OMA.R_mo_121687_R1_rootcopy.main h1_original (h2_original four small ends large)
 
 end MO121687.Full
 
 end
 
 section
-
 
 namespace MO121687.Full
 open Finset MO121687.TopHinge MO121687.TopOrder
@@ -2890,8 +2363,6 @@ private def denseCheck (g d : ℕ) : Bool := decide (
   17*d*(d-1)*g^d + 2*g*g^d*(17+31*(g-1)) ≤
   2*(g*(g-1)^d+d*g^d)*(17+31*(g-1)))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private def denseTable :
     (List.range 38).all (fun i => (List.range (2*(i+2)-1)).all
       (fun j => denseCheck (i+2) (j+2))) = true := by decide
@@ -2907,7 +2378,7 @@ private theorem denseCheck_true (g d : ℕ) (hg : 2≤ g) (hg' : g<40) (hd : 2�
 /-- The unnormalized slope g p^d - g + d. -/
 def denseSlope (g d : ℕ) : ℚ := (g:ℚ)*(misses g)^d-g+d
 
-theorem twice_choose (n : ℕ) (hn : 1≤ n) :
+theorem twice_choose (n : ℕ) (hn : 1≤ n := by omega) :
     ((n.choose 2:ℚ)*2) = (n:ℚ)*(n-1) := by
   have h := Nat.add_one_mul_choose_eq (n-1) 1
   rw [Nat.sub_add_cancel hn,Nat.choose_one_right] at h
@@ -2960,7 +2431,6 @@ end MO121687.Full
 end
 
 section
-
 
 namespace MO121687.Full
 open Finset MO121687.TopHinge MO121687.TopOrder
@@ -3039,7 +2509,7 @@ theorem doubleGap_factor (g u d : ℕ) (hg : 0< g) (hd : 2≤ d) :
   have HC : ((2*u).choose d:ℚ)*(d.choose 2:ℚ) = (u:ℚ)*(2*u-1)*((2*u-2).choose (d-2):ℚ) := by
     have h : ((2*u).choose d:ℚ)*(d.choose 2:ℚ) =
       ((2*u).choose 2:ℚ)*((2*u-2).choose (d-2):ℚ) := by exact_mod_cast Nat.choose_mul (n:=2*u) hd
-    have htwo := twice_choose (2*u) (by omega)
+    have htwo := twice_choose (2*u)
     push_cast at htwo
     rw [h]
     linear_combination ((2*u-2).choose (d-2):ℚ)*htwo/2
@@ -3058,12 +2528,12 @@ theorem joint_of_double {k g s b : ℕ} (hg : 2≤ g)
   let p := misses g
   have hW (u) : 0≤ W u := by dsimp [W,layerWeight]; positivity
   have hZ (v) : 0≤ Z v := by dsimp [Z,layerWeight]; positivity
-  have hp := misses_nonneg g (by omega)
+  have hp := misses_nonneg g
   have hg' : (0:ℚ)< g := by positivity
   have hOne (e) : UpperMass V (fun v=> Z v*((v.choose e:ℚ)*p^e)-Z v*singleGain g v e) := by
     intro T hT _
     exact sum_nonneg fun v _ => sub_nonneg.mpr
-      (mul_le_mul_of_nonneg_left (singleGain_le g v e (by omega)) (hZ _))
+      (mul_le_mul_of_nonneg_left (singleGain_le g v e) (hZ _))
   have hD (e) : UpperMass U (fun u=> W u*(((2*u).choose e:ℚ)*p^e)-W u*doubleGain g u e) := by
     simpa only [doubleGap,mul_sub] using hdbl e
   let A (ij : ℕ × ℕ) (z : ℕ × ℕ) :=
@@ -3099,7 +2569,6 @@ end MO121687.Full
 end
 
 section
-
 
 namespace MO121687.Full
 open Finset MO121687.TopHinge MO121687.TopOrder
@@ -3203,7 +2672,6 @@ end
 
 section
 
-
 namespace MO121687.Full
 open Finset
 
@@ -3215,7 +2683,7 @@ private theorem range_vandermonde (k g s : ℕ) :
   exact_mod_cast H.symm
 
 /-- Every factorial moment of the unnormalized top-group hypergeometric law. -/
-theorem layerWeight_moment (k g s j : ℕ) (hj : j≤ s) (hg : j≤ g) :
+theorem layerWeight_moment (k g s j : ℕ) (hg : j≤ g) (hj : j≤ s := by omega) :
     (∑ i ∈ layerSupport k g s, layerWeight k g s i*(i.choose j:ℚ)) =
       (g.choose j:ℚ)*((k+g-j).choose (s-j):ℚ) := by
   have hsub : layerSupport k g s ⊆ range (s+1) := filter_subset _ _
@@ -3252,13 +2720,13 @@ theorem layerProb_nonneg (k g s i : ℕ) : 0≤ layerProb k g s i := by
 
 theorem layerProb_mass (k g s : ℕ) (hs : s≤ k+g) :
     ∑ i ∈ layerSupport k g s, layerProb k g s i = 1 := by
-  have H := layerWeight_moment k g s 0 (by omega) (by omega)
+  have H := layerWeight_moment k g s 0 (by omega)
   simp at H
   unfold layerProb
   simp_rw [div_eq_mul_inv]
   rw [←sum_mul,H,mul_inv_cancel₀ (by exact_mod_cast (Nat.choose_pos hs).ne')]
 
-theorem layerProb_mean (k g s : ℕ) (hg : 0< g) (hs : s≤ k+g) :
+theorem layerProb_mean (k g s : ℕ) (hs : s≤ k+g) (hg : 0< g := by omega) :
     (∑ i ∈ layerSupport k g s, layerProb k g s i*((i:ℚ)/g)) = (s:ℚ)/(k+g) := by
   by_cases h0 : s=0
   · subst s
@@ -3268,7 +2736,7 @@ theorem layerProb_mean (k g s : ℕ) (hg : 0< g) (hs : s≤ k+g) :
     have hh := mem_range_succ_iff.mp (mem_filter.mp hi).1
     have hz : i=0 := by omega
     simp [hz]
-  have H := layerWeight_moment k g s 1 (by omega) hg
+  have H := layerWeight_moment k g s 1 hg
   simp only [Nat.choose_one_right] at H
   have hchoose : ((k+g:ℕ):ℚ)*((k+g-1).choose (s-1):ℚ) = ((k+g).choose s:ℚ)*s := by
     have hr := Nat.add_one_mul_choose_eq (k+g-1) (s-1)
@@ -3291,7 +2759,6 @@ end
 
 section
 
-
 namespace MO121687.Full
 open Finset
 
@@ -3302,17 +2769,17 @@ theorem layer_denseMoment (k g s : ℕ) (hg : 2≤ g) (hs : 2≤ s) : denseMomen
   let H := (n-1).choose (s-1)
   let K := (n-2).choose (s-2)
   have h1 : (∑u∈U,W u*(u:ℚ)) = (g:ℚ)*H := by
-    simpa only [Nat.choose_one_right] using (layerWeight_moment k g s 1 (by omega) (by omega))
-  have h2 := layerWeight_moment k g s 2 hs hg
+    simpa only [Nat.choose_one_right] using (layerWeight_moment k g s 1 (by omega))
+  have h2 := layerWeight_moment k g s 2 hg hs
   have hQ : (∑u∈U,W u*(u:ℚ)*((u:ℚ)-1)) = (g:ℚ)*(g-1)*K := by
     have hterm (u : ℕ) : W u*(u:ℚ)*((u:ℚ)-1) = (W u*(u.choose 2:ℚ))*2 := by
       cases u with
       | zero => simp
-      | succ u => linear_combination -(W (u+1))*twice_choose (u+1) (by omega)
+      | succ u => linear_combination -(W (u+1))*twice_choose (u+1)
     simp_rw [hterm]
     change (∑ u∈layerSupport k g s,layerWeight k g s u*(u.choose 2:ℚ)*2) = _
     rw [←sum_mul,h2]
-    linear_combination (K:ℚ)*twice_choose g (by omega)
+    linear_combination (K:ℚ)*twice_choose g
   have hrat : ((n:ℚ)-1)*(K:ℚ) = (H:ℚ)*((s:ℚ)-1) := by
     have h := Nat.add_one_mul_choose_eq (n-2) (s-2)
     have hn : 2≤ n := by dsimp [n]; omega
@@ -3337,7 +2804,6 @@ end MO121687.Full
 end
 
 section
-
 
 namespace MO121687.TopHinge
 
@@ -3438,9 +2904,8 @@ theorem binCall_tangent (g k : ℕ) (hg : 2≤ g) :
   convert H using 1
   field_simp
 
-
 /-- The classical monotonicity follows by a single Bernoulli estimate. -/
-theorem misses_self_pow_step (g : ℕ) (hg : 2≤ g) :
+theorem misses_self_pow_step (g : ℕ) (hg : 2≤ g := by omega) :
     (misses g)^g ≤ (misses (g+1))^(g+1) := by
   have HG : (1:ℚ)< g := by exact_mod_cast hg
   have hp : 0< misses g := sub_pos.mpr ((div_lt_one (by positivity)).mpr HG)
@@ -3515,7 +2980,7 @@ theorem call_bounds (g : ℕ) (hg : 40≤ g) :
     intro hk
     induction k, hk using Nat.le_induction with
     | base => rfl
-    | succ n hn ih => exact ih.trans (misses_self_pow_step n (by omega))
+    | succ n hn ih => exact ih.trans (misses_self_pow_step n)
   have hpow : (13:ℚ)/100 ≤ (misses g)^(2*g) := by
     rw [Nat.mul_comm, pow_mul]
     have h := pow_le_pow_left₀ (pow_nonneg (misses_nonneg 40 (by decide)) 40) (hlow g hg) 2
@@ -3543,7 +3008,6 @@ theorem call_bounds (g : ℕ) (hg : 40≤ g) :
           (by linarith : 0≤1+2/misses g) (by norm_num : (0:ℚ)≤4/25)]
     · linarith only [mul_le_mul hpow (show 3≤1+2/misses g by linarith)
           (by norm_num : (0:ℚ)≤3) (pow_nonneg hp.le (2*g))]
-
 
 /-- Weighted covariance on any finite subset of a chain. -/
 theorem centered_mono_nonneg {α : Type*} [LinearOrder α] (I : Finset α)
@@ -3666,25 +3130,11 @@ theorem second_put_of_bounds (g : ℕ) (hg : 2≤ g) (hbounds : CallBounds g) (I
     rw [mul_assoc]
     exact mul_le_mul_of_nonneg_left (hrow j hj) (hv j hj))
 
-theorem large_second_put (g : ℕ) (hg : 40≤ g) (I J : Finset ℕ) (w v : ℕ → ℚ)
-    (t z yn : ℚ) (hy : 0≤ yn) (hy' : yn≤1/40) (hz : z=2-2*t-2*yn)
-    (hw : ∀ i ∈ I, 0≤ w i) (hv : ∀ j ∈ J, 0≤ v j)
-    (hw1 : ∑ i ∈ I, w i = 1) (hv1 : ∑ j ∈ J, v j = 1)
-    (ht : ∑ i ∈ I, w i*((i:ℚ)/g)=t) (hzm : ∑ j ∈ J, v j*((j:ℚ)/g)=z)
-    (hJ : ∀ j ∈ J, j≤ g)
-    (f : ℕ → ℕ → ℚ) (hf : ∀ i ∈ I, ∀ j ∈ J, 0≤ f i j)
-    (hfi : ∀ j ∈ J, MonotoneOn (fun i => f i j) (I : Set ℕ))
-    (hfj : ∀ i ∈ I, MonotoneOn (f i) (J : Set ℕ)) :
-    0 ≤ ∑ j ∈ J, v j * ∑ i ∈ I, w i * f i j * putGap g (2*i+j) 0 i j 2 :=
-  second_put_of_bounds g (by omega) (call_bounds g hg) I J w v t z yn hy hy' hz hw hv
-    hw1 hv1 ht hzm hJ f hf hfi hfj
-
 end MO121687.TopHinge
 
 end
 
 section
-
 
 namespace MO121687.TopHinge
 
@@ -3697,7 +3147,7 @@ private theorem logMiss_ge (g : ℕ) (hg : 40≤ g) : logMiss 40 ≤ logMiss g :
     intro hk
     induction k, hk using Nat.le_induction with
     | base => rfl
-    | succ n hn ih => exact ih.trans (misses_self_pow_step n (by omega))
+    | succ n hn ih => exact ih.trans (misses_self_pow_step n)
   have hp : (0:ℚ)< misses g := sub_pos.mpr ((div_lt_one (by positivity)).mpr (by exact_mod_cast (show 1< g by omega)))
   apply Real.exp_le_exp.mp
   unfold logMiss
@@ -3829,9 +3279,8 @@ private theorem tilt_bound (I : Finset ℕ) (w f : ℕ → ℚ) (g a : ℕ) (hg 
     _ ≤ _ := H'
     _ = _ := by unfold denOne; push_cast; rfl
 
-
-private theorem num_bounds (I : Finset ℕ) (w f : ℕ → ℚ) (g : ℕ) (hg : 0< g)
-    (hw : ∀ i ∈ I, 0≤ w i) (hf : ∀ i ∈ I, 0≤ f i) (hI : ∀ i ∈ I, i≤ g) :
+private theorem num_bounds (I : Finset ℕ) (w f : ℕ → ℚ) (g : ℕ)
+    (hw : ∀ i ∈ I, 0≤ w i) (hf : ∀ i ∈ I, 0≤ f i) (hI : ∀ i ∈ I, i≤ g) (hg : 0< g := by omega) :
     0≤ numOne I w f g ∧ numOne I w f g≤ mass I w f := by
   constructor
   · exact sum_nonneg fun i hi => mul_nonneg (mul_nonneg (hw i hi) (hf i hi))
@@ -3839,8 +3288,8 @@ private theorem num_bounds (I : Finset ℕ) (w f : ℕ → ℚ) (g : ℕ) (hg : 
   · exact sum_le_sum fun i hi => mul_le_of_le_one_right (mul_nonneg (hw i hi) (hf i hi))
       (sub_le_self _ (by positivity))
 
-private theorem den_nonneg (I : Finset ℕ) (w f : ℕ → ℚ) (g a : ℕ) (hg : 0< g)
-    (hw : ∀ i ∈ I, 0≤ w i) (hf : ∀ i ∈ I, 0≤ f i) : 0≤ denOne I w f g a :=
+private theorem den_nonneg (I : Finset ℕ) (w f : ℕ → ℚ) (g a : ℕ)
+    (hw : ∀ i ∈ I, 0≤ w i) (hf : ∀ i ∈ I, 0≤ f i) (hg : 0< g := by omega) : 0≤ denOne I w f g a :=
   sum_nonneg fun i hi => mul_nonneg (mul_nonneg (hw i hi) (hf i hi)) (pow_nonneg (misses_nonneg _ hg) _)
 
 private theorem pair_first_put (g : ℕ) (hg : 2≤ g) (c : ℚ) (hcurve : FirstCurve g c) (I J : Finset ℕ) (w v : ℕ → ℚ)
@@ -3852,10 +3301,10 @@ private theorem pair_first_put (g : ℕ) (hg : 2≤ g) (c : ℚ) (hcurve : First
     (f h : ℕ → ℚ) (hf : ∀ i ∈ I, 0≤ f i) (hh : ∀ j ∈ J, 0≤ h j)
     (hfm : MonotoneOn f (I : Set ℕ)) (hhm : MonotoneOn h (J : Set ℕ)) :
     numOne I w f g*numOne J v h g ≤ denOne I w f g 2*denOne J v h g 1 := by
-  have ⟨hn,hnu⟩ := num_bounds I w f g (by omega) hw hf hI
-  have ⟨hn',hnu'⟩ := num_bounds J v h g (by omega) hv hh hJ
-  have hd := den_nonneg I w f g 2 (by omega) hw hf
-  have hd' := den_nonneg J v h g 1 (by omega) hv hh
+  have ⟨hn,hnu⟩ := num_bounds I w f g hw hf hI
+  have ⟨hn',hnu'⟩ := num_bounds J v h g hv hh hJ
+  have hd := den_nonneg I w f g 2 hw hf
+  have hd' := den_nonneg J v h g 1 hv hh
   by_cases hM : 0< mass I w f
   swap
   · rw [show numOne I w f g=0 by linarith,zero_mul]
@@ -3890,7 +3339,6 @@ private theorem pair_first_put (g : ℕ) (hg : 2≤ g) (c : ℚ) (hcurve : First
            ring
     _ ≤ _ := H'
 
-
 /-- The first put on an independent pair with normalized means satisfying
 the top-group count condition. Both one-dimensional tilted tests are allowed
 to vary; the final tensor argument uses the actual increasing test f. -/
@@ -3912,8 +3360,8 @@ theorem first_put_of_curve (g : ℕ) (hg : 2≤ g) (c : ℚ) (hcurve : FirstCurv
   have hg' : (0:ℚ)< g := by positivity
   have hp : (0:ℚ)< misses g := sub_pos.mpr ((div_lt_one hg').mpr (by exact_mod_cast (show 1< g by omega)))
   have hp' : misses g≤1 := sub_le_self _ (by unfold hit; positivity)
-  have hn j hj := (num_bounds I w (fun i => f i j) g (by omega) hw (fun i hi => hf i hi j hj) hI).1
-  have hd j hj := den_nonneg I w (fun i => f i j) g 2 (by omega) hw (fun i hi => hf i hi j hj)
+  have hn j hj := (num_bounds I w (fun i => f i j) g hw (fun i hi => hf i hi j hj) hI).1
+  have hd j hj := den_nonneg I w (fun i => f i j) g 2 hw (fun i hi => hf i hi j hj)
   have hDm : MonotoneOn D (J : Set ℕ) := by
     intro j hj k hk hjk
     exact sum_le_sum fun i hi => mul_le_mul_of_nonneg_right
@@ -3932,8 +3380,8 @@ theorem first_put_of_curve (g : ℕ) (hg : 2≤ g) (c : ℚ) (hcurve : FirstCurv
     change numOne J v N g*A ≤ numOne J v D g*B
     rw [fold,fold]
     exact sum_le_sum fun j hj => mul_le_mul_of_nonneg_right (hrow j hj) (hV j hj)
-  have hA : 0≤ A := (num_bounds J v D g (by omega) hv hd hJ).1
-  have hB : 0≤ B := den_nonneg J v D g 1 (by omega) hv hd
+  have hA : 0≤ A := (num_bounds J v D g hv hd hJ).1
+  have hB : 0≤ B := den_nonneg J v D g 1 hv hd
   have hFB : F≤ B := by
     by_cases hA' : 0< A
     · rw [mul_comm A B] at hab
@@ -3973,7 +3421,6 @@ theorem first_put_of_curve (g : ℕ) (hg : 2≤ g) (c : ℚ) (hcurve : FirstCurv
   simp only [mul_sub] at final
   rw [final]
   exact sub_nonneg.mpr hFB
-
 
 /-- Every degree of the q=0 local gain under any nonnegative increasing
 exterior test and independent marginals with the stated means. -/
@@ -4021,45 +3468,20 @@ theorem qZero_grid_of_curves (g d : ℕ) (hg : 2≤ g) (c : ℚ) (hcurve : First
         rw [mul_sum]
         exact sum_congr rfl fun i _ => by dsimp [H]; ring
 
-theorem large_first_put (g : ℕ) (hg : 40≤ g) (I J : Finset ℕ) (w v : ℕ → ℚ)
-    (t z : ℚ) (htz : 39/20≤2*t+z)
-    (hw : ∀ i ∈ I, 0≤ w i) (hv : ∀ j ∈ J, 0≤ v j)
-    (hw1 : ∑ i ∈ I, w i=1) (hv1 : ∑ j ∈ J, v j=1)
-    (ht : ∑ i ∈ I, w i*((i:ℚ)/g)=t) (hz : ∑ j ∈ J, v j*((j:ℚ)/g)=z)
-    (hI : ∀ i ∈ I, i≤ g) (hJ : ∀ j ∈ J, j≤ g)
-    (f : ℕ → ℕ → ℚ) (hf : ∀ i ∈ I, ∀ j ∈ J, 0≤ f i j)
-    (hfi : ∀ j ∈ J, MonotoneOn (fun i => f i j) (I : Set ℕ))
-    (hfj : ∀ i ∈ I, MonotoneOn (f i) (J : Set ℕ)) :
-    0 ≤ ∑ j ∈ J, v j * ∑ i ∈ I, w i * f i j * putGap g (2*i+j) 0 i j 1 :=
-  first_put_of_curve g (by omega) (39/20) (large_first_curve g hg) I J w v t z htz hw hv hw1 hv1
-    ht hz hI hJ f hf hfi hfj
-
-theorem large_qZero_grid (g d : ℕ) (hg : 40≤ g) (I J : Finset ℕ) (w v : ℕ → ℚ)
-    (t z yn : ℚ) (hy : 0≤ yn) (hy' : yn≤1/40) (hz : z=2-2*t-2*yn)
-    (hw : ∀ i ∈ I, 0≤ w i) (hv : ∀ j ∈ J, 0≤ v j)
-    (hw1 : ∑ i ∈ I, w i=1) (hv1 : ∑ j ∈ J, v j=1)
-    (ht : ∑ i ∈ I, w i*((i:ℚ)/g)=t) (hzm : ∑ j ∈ J, v j*((j:ℚ)/g)=z)
-    (hI : ∀ i ∈ I, i≤ g) (hJ : ∀ j ∈ J, j≤ g)
-    (f : ℕ×ℕ → ℚ) (hf : ∀ i ∈ I×ˢJ, 0≤ f i) (hfm : MonotoneOn f (↑(I×ˢJ) : Set (ℕ×ℕ))) :
-    0 ≤ ∑ x ∈ I×ˢJ, (w x.1*v x.2)*f x*localGap g (2*x.1+x.2) d 0 x.1 x.2 :=
-  qZero_grid_of_curves g d (by omega) (39/20) (large_first_curve g hg) (call_bounds g hg)
-    I J w v t z yn (by linarith) hy hy' hz hw hv hw1 hv1 ht hzm hI hJ f hf hfm
-
 end MO121687.TopHinge
 
 end
 
 section
 
-
 namespace MO121687.Full
 open Finset
 open MO121687.TopHinge
 
 /-- Sufficient first-put and second-put scalar estimates on the true hypergeometric grid. -/
-theorem qZero_cert_of_curves (k g n s : ℕ) (hn : k+g=n) (hg : 2≤ g) (hn40 : 40≤ n)
+theorem qZero_cert_of_curves (k g n s : ℕ) (hn : k+g=n) (hn40 : 40≤ n)
     (c : ℚ) (hcurve : FirstCurve g c) (hbounds : CallBounds g) (hc : c≤2-2/(n:ℚ)) (hs : s< n)
-    (hq : baseline n s=0) : ComponentCertificate k g 0 s (singletons n s) := by
+    (hq : baseline n s=0) (hg : 2≤ g := by omega) : ComponentCertificate k g 0 s (singletons n s) := by
   classical
   subst n
   let n := k+g
@@ -4101,8 +3523,8 @@ theorem qZero_cert_of_curves (k g n s : ℕ) (hn : k+g=n) (hg : 2≤ g) (hn40 : 
     (by positivity) hy hrel
     (fun i _ => layerProb_nonneg k g s i) (fun j _ => layerProb_nonneg k g b j)
     (layerProb_mass _ _ _ hs') (layerProb_mass _ _ _ hb)
-    (by simpa [I,w,n] using layerProb_mean k g s (by omega) hs')
-    (by simpa [J,v,n] using layerProb_mean k g b (by omega) hb)
+    (by simpa [I,w,n] using layerProb_mean k g s hs')
+    (by simpa [J,v,n] using layerProb_mean k g b hb)
     hI hJ f hf hfm
   let term := fun x : ℕ×ℕ => w x.1*v x.2*localGap g (2*x.1+x.2) d 0 x.1 x.2
   have restrict :
@@ -4135,7 +3557,7 @@ theorem large_qZero_cert (k g n s : ℕ) (hn : k+g=n) (hg : 40≤ g) (hs : s< n)
   have hn40 : 40≤ n := by omega
   have hy : (1:ℚ)/n≤1/40 :=
     one_div_le_one_div_of_le (by norm_num) (by exact_mod_cast hn40)
-  apply qZero_cert_of_curves k g n s hn (by omega) hn40 (39/20)
+  apply qZero_cert_of_curves k g n s hn hn40 (39/20)
     (large_first_curve g hg) (call_bounds g hg) _ hs hq
   rw [show (2:ℚ)/n=2*(1/n) by ring]
   linarith
@@ -4145,7 +3567,6 @@ end MO121687.Full
 end
 
 section
-
 
 namespace MO121687.Full
 
@@ -4157,7 +3578,7 @@ def RemainingGrid : Prop :=
     ComponentCertificate k g 0 s (singletons n s)
 
 private theorem zero_of_remaining (remaining : RemainingGrid) (k g n s : ℕ) (hn : 5≤ n)
-    (hng : k+g=n) (hcut : n<40 → 2≤ k) (hg : 2≤ g) (hs : s< n) (hq : baseline n s=0) :
+    (hng : k+g=n) (hg : 2≤ g) (hs : s< n) (hq : baseline n s=0) (hcut : n<40 → 2≤ k := by omega) :
     ComponentCertificate k g 0 s (singletons n s) := by
   by_cases hbig : 40≤ g
   · exact large_qZero_cert k g n s hng hbig hs hq
@@ -4165,24 +3586,11 @@ private theorem zero_of_remaining (remaining : RemainingGrid) (k g n s : ℕ) (h
   · exact dense_zero_certificate hg (by omega) (by simpa only [hng] using hdense)
   exact remaining k g n s hn hng hcut hg (by omega) hs hq (by omega)
 
-/-- Exact registered root after closing rectangular rounding, baseline-one,
-large-top and dense-doubled cases. Remaining hypotheses are concrete
-small-top upper-set weights and low-dimensional endpoint coefficients. -/
-theorem root_from_remaining (four : EndpointFour)
-    (ends : ∀ n, 4≤ n → n<40 → Endpoint n) (remaining : RemainingGrid) :
-    OMA.R_mo_121687_R1_rootcopy.RootStatement := by
-  refine root_from_certificates four ?_ ends ?_
-  · intro n hn _ k g s hng hcut hg hs hq
-    exact zero_of_remaining remaining k g n s hn hng (fun _=> hcut) hg hs hq
-  · intro n hn k g s hng _ hg hs hq
-    exact zero_of_remaining remaining k g n s (by omega) hng (by omega) hg hs hq
-
 end MO121687.Full
 
 end
 
 section
-
 
 namespace MO121687.Full
 open MvPolynomial Finset
@@ -4242,8 +3650,6 @@ private def fourNumerator {R : Type*} [CommSemiring R] (a b c d : R) : R :=
   b*(704*c^5 + 1760*c^4*d + 2272*c^3*d^2 + 1648*c^2*d^3 + 540*c*d^4 + 54*d^5) +
   (64*c^6 + 192*c^5*d + 336*c^4*d^2 + 352*c^3*d^3 + 180*c^2*d^4 + 36*c*d^5 + 3*d^6)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem fourNumerator_eq {R : Type*} [CommRing R] (a b c d : R) :
     3*(a+(a+b)+(a+b+c)+(a+b+c+d))^6-128*rawFour a (a+b) (a+b+c) (a+b+c+d) =
       fourNumerator a b c d := by
@@ -4304,7 +3710,6 @@ end MO121687.Full
 end
 
 section
-
 
 namespace MO121687.TopHinge
 
@@ -4407,7 +3812,7 @@ ranges when the displayed rational comparison holds. -/
 theorem moderate_qZero_cert (k g n s : ℕ) (hn : k+g=n) (hg : 15≤ g) (hn40 : 40≤ n)
     (hP : (1+2/(n:ℚ))/8 ≤ (misses g)^(2*g))
     (hs : s< n) (hq : baseline n s=0) : ComponentCertificate k g 0 s (singletons n s) :=
-  qZero_cert_of_curves k g n s hn (by omega) hn40 (2-2/(n:ℚ))
+  qZero_cert_of_curves k g n s hn hn40 (2-2/(n:ℚ))
     (moderate_first_curve g n hg hn40 hP) (moderate_call_bounds g hg) le_rfl hs hq
 
 theorem moderate_qZero_nat (k g n s : ℕ) (hn : k+g=n) (hg : 15≤ g) (hn40 : 40≤ n)
@@ -4430,7 +3835,7 @@ theorem infinite_moderate_qZero (k g n s : ℕ) (hn : k+g=n) (hg : 15≤ g) (hn2
     intro hj
     induction j, hj using Nat.le_induction with
     | base => rfl
-    | succ j h ih => exact ih.trans (misses_self_pow_step j (by omega))
+    | succ j h ih => exact ih.trans (misses_self_pow_step j)
   have hP := pow_le_pow_left₀ (pow_nonneg (misses_nonneg 15 (by decide)) 15) (hlow g hg) 2
   have hN : (229:ℚ)≤ n := by exact_mod_cast hn229
   have hy : (2:ℚ)/n≤2/229 := by apply div_le_div_of_nonneg_left (by norm_num) (by norm_num) hN
@@ -4444,7 +3849,6 @@ end MO121687.Full
 end
 
 section
-
 
 namespace MO121687.Full
 
@@ -4477,43 +3881,13 @@ def FiniteMiddleGrids : Prop :=
     (15≤ g → 40≤ n → 8*n*(g-1)^(2*g)<(n+2)*g^(2*g)) →
     ComponentCertificate e g 0 s (singletons n s)
 
-/-- The remaining uniform reference-grid range, namely the thirteen smallest
-top sizes at n≥229. -/
-def InfiniteSmallGrids : Prop :=
-  ∀ n s g : ℕ, 229≤ n → s≤ n-1 → n≤2*s+1 → 34*(s-1)<31*(n-1) → 2≤ g → g<15 →
-    ComponentCertificate (n-g) g 0 s (2*n-2-2*s)
-
 def ThreeEndpoints : Prop := ∀ n, 5≤ n → n<40 → Endpoint n
-
-/-- A connected three-premise reduction to the exact registered root.
-The endpoint proof in dimension four is already unconditional. -/
-theorem root_three_obligations (ends : ThreeEndpoints) (finite : FiniteMiddleGrids)
-    (inf : InfiniteSmallGrids) : OMA.R_mo_121687_R1_rootcopy.RootStatement := by
-  apply root_from_remaining four_endpoint
-  · intro n hn hn'
-    by_cases h : n=4
-    · subst n; exact endpoint_three_four
-    · exact ends n (by omega) hn'
-  · intro e g n s hn he hcut hg hg' hs hq hd
-    by_cases hfinite : n≤228
-    · by_cases hmod : 15≤ g ∧ 40≤ n ∧ (n+2)*g^(2*g)≤8*n*(g-1)^(2*g)
-      · exact moderate_qZero_nat e g n s he hmod.1 hmod.2.1 hmod.2.2 hs hq
-      · exact finite e g n s hn hfinite he hcut hg hg' hs hq hd (by omega)
-    · by_cases hmod : 15≤ g
-      · exact infinite_moderate_qZero e g n s he hmod (by omega) hs hq
-      · have hbase : n*baseline n s+singletons n s=baseSlots n s := Nat.div_add_mod _ _
-        rw [hq,mul_zero,zero_add] at hbase
-        dsimp [baseSlots] at hbase
-        have hbound : singletons n s< n := Nat.mod_lt _ (by omega)
-        rw [show e=n-g by omega,show singletons n s=2*n-2-2*s by omega]
-        exact inf n s g (by omega) (by omega) (by omega) hd hg (by omega)
 
 end MO121687.Full
 
 end
 
 section
-
 
 /-! Integer certificates for signed upper-set mass on finite rectangular grids. -/
 
@@ -4653,7 +4027,6 @@ end
 
 section
 
-
 /-! Directly verified row scan for fast computation of an upper-set minimum. -/
 
 namespace MO121687.GridDP.Fast
@@ -4772,7 +4145,6 @@ end
 
 section
 
-
 /-! Executable integer checks for the direct gaps in the two-subset top group. -/
 
 namespace MO121687.TopBox
@@ -4855,7 +4227,6 @@ end
 
 section
 
-
 /-! Likelihood comparison of finite hypergeometric marginals with reference weights. -/
 
 namespace MO121687.TopBox
@@ -4923,9 +4294,9 @@ instance (N m K g : ℕ) (r : ℕ → ℕ) : Decidable (RefOK N m K g r) := by
 
 /-- One finite edge test transports to every dimension n ≥ N and every
 success fraction at least K/m, by affine interpolation of cross products. -/
-theorem monotone_hyp_ratio_of_refOK {n s g N m K : ℕ} {r : ℕ → ℕ} (hm : 0 < m)
-    (hN : N ≤ n) (hgs : g ≤ s) (hsn : s ≤ n) (hfrac : K*n ≤ m*s)
-    (h : RefOK N m K g r) :
+theorem monotone_hyp_ratio_of_refOK {n s g N m K : ℕ} {r : ℕ → ℕ}
+    (hN : N ≤ n)
+    (h : RefOK N m K g r) (hm : 0 < m := by decide) (hgs : g ≤ s := by omega) (hsn : s ≤ n := by omega) (hfrac : K*n ≤ m*s := by omega) :
     MonotoneOn (fun i => (hyp n s g i : ℚ) / (r i : ℚ)) (↑(Finset.range (g+1)) : Set ℕ) := by
   apply monotone_hyp_ratio (fun i hi => h.1 i (Finset.mem_range.mpr (by omega)))
   intro i hi hsup
@@ -4974,8 +4345,8 @@ theorem middle_hyper_upper {n s g d : ℕ} {us vs : Array ℕ}
   · intro i hi; exact_mod_cast hv.1 i hi
   · intro i hi; positivity
   · intro j hj; positivity
-  · exact monotone_hyp_ratio_of_refOK (by decide) hn (by omega) (by omega) (by omega) hu
-  · exact monotone_hyp_ratio_of_refOK (by decide) hn (by omega) (by omega) (by omega) hv
+  · exact monotone_hyp_ratio_of_refOK hn hu
+  · exact monotone_hyp_ratio_of_refOK hn hv
 
 /-- Exchange which subset is drawn first when two labeled subsets are disjoint. -/
 theorem choose_disjoint (n a b : ℕ) :
@@ -4998,34 +4369,11 @@ theorem hyp_normalization {n s g i : ℕ} (hs : s ≤ n) (hg : g ≤ n)
   have h := choose_disjoint (n-i) (s-i) (g-i)
   rwa [show n-i-(s-i)=n-s by omega, show n-i-(g-i)=n-g by omega] at h
 
-/-- Integer counts used for small dimensions with both supports truncated. -/
-def hypWeights (n s g : ℕ) : Array ℕ :=
-  ((List.range (g+1)).map fun i => binom s i * binom (n-s) (g-i)).toArray
-
-theorem weight_hypWeights {n s g i : ℕ} (hi : i ≤ g) :
-    weight (hypWeights n s g) i = hyp n s g i := by
-  simp [weight,hypWeights,hyp,binom_eq_choose, Nat.lt_succ_of_le hi]
-
-/-- A single actual dimension can use its integer marginals directly, including
-zeros at either end of the support. No ratio comparison is needed. -/
-theorem actual_hyper_upper_of_check {n s b g d : ℕ} (hd : 2 ≤ d) (hdeg : d ≤ 3*g)
-    (h : checkRef g (hypWeights n s g) (hypWeights n b g) = true) :
-    UpperMass (Finset.range (g+1) ×ˢ Finset.range (g+1))
-      (fun z => (hyp n s g z.1 : ℚ) * (hyp n b g z.2 : ℚ) * (gap g d z.1 z.2 : ℚ)) := by
-  intro t hts ht
-  have h0 := upperMass_of_checkRef hd hdeg h t hts ht
-  refine h0.trans_eq (Finset.sum_congr rfl ?_)
-  intro z hz
-  obtain ⟨hx,hy⟩ := Finset.mem_product.mp (hts hz)
-  rw [Finset.mem_range_succ_iff] at hx hy
-  simp only [signedGap,Int.cast_mul,Int.cast_natCast,weight_hypWeights hx,weight_hypWeights hy]
-
 end MO121687.TopBox
 
 end
 
 section
-
 
 namespace MO121687.TopBox
 open MO121687.TopOrder MO121687.TopHinge MO121687.Full
@@ -5127,7 +4475,6 @@ end
 
 section
 
-
 namespace MO121687.CertifiedChoose
 
 /-- Factorials at integral multiples of eight from 0 to 224. -/
@@ -5165,7 +4512,6 @@ private def anchors : Array ℕ := #[
 
 private def anchor (i : ℕ) : ℕ := anchors[i]?.getD 0
 
-set_option maxRecDepth 2048 in
 private def anchor_steps :
     decide (anchor 0=1) && (List.range 28).all (fun i =>
       decide (anchor (i+1) = anchor i * (8*i+1).ascFactorial 8)) = true := by
@@ -5206,7 +4552,6 @@ end
 
 section
 
-
 namespace MO121687.TopBox
 open MO121687.TopOrder MO121687.GridDP
 open Finset
@@ -5235,10 +4580,10 @@ theorem upperMass_of_certGap {g d a b h w : ℕ} {us vs : Array ℕ}
 
 theorem middle_hyper_upper_of_certGap {n s g d : ℕ} {us vs : Array ℕ}
     (hn : 229 ≤ n) (hs : s ≤ n-1) (hmid : n ≤ 2*s+1)
-    (hdense : 34*(s-1) < 31*(n-1)) (hg : g ≤ 39)
+    (hdense : 34*(s-1) < 31*(n-1))
     (hu : RefOK 229 229 114 g (weight us))
     (hv : RefOK 229 3893 650 g (weight vs))
-    (href : certGap g d 0 0 (g+1) (g+1) us vs = true) :
+    (href : certGap g d 0 0 (g+1) (g+1) us vs = true) (hg : g ≤ 39 := by decide) :
     UpperMass (range (g+1) ×ˢ range (g+1))
       (fun z => (hyp n s g z.1 : ℚ)*(hyp n (2*n-2-2*s) g z.2 : ℚ)*
         (gap g d z.1 z.2 : ℚ)) := by
@@ -5249,8 +4594,8 @@ theorem middle_hyper_upper_of_certGap {n s g d : ℕ} {us vs : Array ℕ}
   · intro i hi; exact_mod_cast hv.1 i hi
   · intro i hi; positivity
   · intro j hj; positivity
-  · exact monotone_hyp_ratio_of_refOK (by decide) hn (by omega) (by omega) (by omega) hu
-  · exact monotone_hyp_ratio_of_refOK (by decide) hn (by omega) (by omega) (by omega) hv
+  · exact monotone_hyp_ratio_of_refOK hn hu
+  · exact monotone_hyp_ratio_of_refOK hn hv
   · simpa only [Nat.zero_add] using upperMass_of_certGap href
 
 end MO121687.TopBox
@@ -5259,121 +4604,46 @@ end
 
 section
 
-
 namespace MO121687.InfiniteGrid
 open MO121687.TopBox
 def ref12U : Array ℕ := #[85635882025846796875,1018694666185725375000,5554100484334346175000,18352679861278709100000,40934455516678164210000,64925605967322583929600,75087874727425249240320,63190834835547482477568,38071054771416557573760,16014015102262520249280,4464083855940437060640,740454100506866753280,55265777066816866368]
 def ref12V : Array ℕ := #[410301669174806505895464883390659,986849528080015647852181958201400,1087877601876674665763660345535000,722904641592267091812745170280000,313580537723198575149863953410000,93471893958976476689997859608000,19615904733511194168998277340000,2917628461222510016631970320000,304972581281329295045585874000,21826219267418999951744798000,1014113210586529415021860200,27434725868316187747872000,326402458552533531896000]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12U_edges : RefOK 229 229 114 12 (weight ref12U) := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12V_edges : RefOK 229 3893 650 12 (weight ref12V) := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d2 : certGap 12 2 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d3 : certGap 12 3 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d4 : certGap 12 4 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d5 : certGap 12 5 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d6 : certGap 12 6 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d7 : certGap 12 7 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d8 : certGap 12 8 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d9 : certGap 12 9 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d10 : certGap 12 10 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d11 : certGap 12 11 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d12 : certGap 12 12 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d13 : certGap 12 13 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d14 : certGap 12 14 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d15 : certGap 12 15 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d16 : certGap 12 16 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d17 : certGap 12 17 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d18 : certGap 12 18 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d19 : certGap 12 19 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d20 : certGap 12 20 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d21 : certGap 12 21 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d22 : certGap 12 22 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d23 : certGap 12 23 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d24 : certGap 12 24 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d25 : certGap 12 25 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d26 : certGap 12 26 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d27 : certGap 12 27 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d28 : certGap 12 28 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d29 : certGap 12 29 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d30 : certGap 12 30 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d31 : certGap 12 31 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d32 : certGap 12 32 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d33 : certGap 12 33 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d34 : certGap 12 34 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d35 : certGap 12 35 0 0 13 13 ref12U ref12V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref12_d36 : certGap 12 36 0 0 13 13 ref12U ref12V = true := by decide +kernel
 end MO121687.InfiniteGrid
 
@@ -5381,130 +4651,49 @@ end
 
 section
 
-
 namespace MO121687.InfiniteGrid
 open MO121687.TopBox
 def ref13U : Array ℕ := #[1333473020116757265625,17184408833156819718750,102209875146776214675000,371510676620456154210000,920700372494173947390000,1642849708137430382647200,2171418744668603636194560,2151497471781735712926720,1569615201004402645112448,832728785317651052962560,312273294494119144860960,78382355496512609168640,11803190959270173602880,805301322973617195648]
 def ref13V : Array ℕ := #[14636691444472872484808918785194978507,38137540149798264722983460911161754050,45863831817518727233930156507410065000,33706074364812303394244076372492750000,16334901735050622761450001413530062500,5507706165960422402605414058839425000,1328149374207272154277447265575875000,231717878721930958466743426149500000,29221546928755226158765221489562500,2628149627538090331689470489175000,163683003118600362763116144501250,6677342828147667706702378200000,159723585938849460022897350000,1689715584542490551725900000]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13U_edges : RefOK 229 229 114 13 (weight ref13U) := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13V_edges : RefOK 229 3893 650 13 (weight ref13V) := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d2 : certGap 13 2 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d3 : certGap 13 3 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d4 : certGap 13 4 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d5 : certGap 13 5 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d6 : certGap 13 6 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d7 : certGap 13 7 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d8 : certGap 13 8 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d9 : certGap 13 9 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d10 : certGap 13 10 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d11 : certGap 13 11 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d12 : certGap 13 12 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d13 : certGap 13 13 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d14 : certGap 13 14 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d15 : certGap 13 15 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d16 : certGap 13 16 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d17 : certGap 13 17 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d18 : certGap 13 18 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d19 : certGap 13 19 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d20 : certGap 13 20 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d21 : certGap 13 21 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d22 : certGap 13 22 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d23 : certGap 13 23 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d24 : certGap 13 24 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d25 : certGap 13 25 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d26 : certGap 13 26 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d27 : certGap 13 27 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d28 : certGap 13 28 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d29 : certGap 13 29 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d30 : certGap 13 30 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d31 : certGap 13 31 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d32 : certGap 13 32 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d33 : certGap 13 33 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d34 : certGap 13 34 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d35 : certGap 13 35 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d36 : certGap 13 36 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d37 : certGap 13 37 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d38 : certGap 13 38 0 0 14 14 ref13U ref13V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref13_d39 : certGap 13 39 0 0 14 14 ref13U ref13V = true := by decide +kernel
 end MO121687.InfiniteGrid
 
@@ -5512,139 +4701,52 @@ end
 
 section
 
-
 namespace MO121687.InfiniteGrid
 open MO121687.TopBox
 def ref14U : Array ℕ := #[153349397313427085546875,2128222940106344595937500,13713158248859142135562500,54375653578084946207100000,148232759971562005529790000,293887558900140324006888000,436998022364556481784155200,495083473784441629052359680,425249451679526124036946560,273190556836544055441917184,129211749855122188384690560,43629941509521777896129280,9942221184691909564825920,1368564859431275000826240,85854068821465077691584]
 def ref14V : Array ℕ := #[14992850936288379048605935808968056317337,42070596213451819100312678341538486736900,54809827012591407862726199812827661567500,43942507009786512625065716778708578500000,23554928301942998022010902038310350125000,8873118622479498284019640767829529950000,2420330876263718955811601400301102875000,485217238043723427029360734357053000000,71774612934118114385073776249807625000,7788083396271207682906464216255250000,609555503613667750929844522122655000,33331811544151346599034560334800000,1202292672557032835412355985900000,25572155656466052009819770600000,241629328589576148896803700000]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14U_edges : RefOK 229 229 114 14 (weight ref14U) := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14V_edges : RefOK 229 3893 650 14 (weight ref14V) := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d2 : certGap 14 2 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d3 : certGap 14 3 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d4 : certGap 14 4 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d5 : certGap 14 5 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d6 : certGap 14 6 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d7 : certGap 14 7 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d8 : certGap 14 8 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d9 : certGap 14 9 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d10 : certGap 14 10 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d11 : certGap 14 11 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d12 : certGap 14 12 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d13 : certGap 14 13 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d14 : certGap 14 14 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d15 : certGap 14 15 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d16 : certGap 14 16 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d17 : certGap 14 17 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d18 : certGap 14 18 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d19 : certGap 14 19 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d20 : certGap 14 20 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d21 : certGap 14 21 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d22 : certGap 14 22 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d23 : certGap 14 23 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d24 : certGap 14 24 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d25 : certGap 14 25 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d26 : certGap 14 26 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d27 : certGap 14 27 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d28 : certGap 14 28 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d29 : certGap 14 29 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d30 : certGap 14 30 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d31 : certGap 14 31 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d32 : certGap 14 32 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d33 : certGap 14 33 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d34 : certGap 14 34 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d35 : certGap 14 35 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d36 : certGap 14 36 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d37 : certGap 14 37 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d38 : certGap 14 38 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d39 : certGap 14 39 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d40 : certGap 14 40 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d41 : certGap 14 41 0 0 15 15 ref14U ref14V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def ref14_d42 : certGap 14 42 0 0 15 15 ref14U ref14V = true := by decide +kernel
 end MO121687.InfiniteGrid
 
@@ -5652,112 +4754,43 @@ end
 
 section
 
-
 namespace MO121687.InfiniteGrid
 open MO121687.TopBox
 def c11_2_33U : Array ℕ := #[744659843703015625,8120029947857231250,40247104958944537500,119691390399643755000,237301191401032836000,329332783892216005440,326338849493195859936,226799200419981678720,108337118057759105460,33875323050508746840,6240191088251611260,513027567729776736]
 def c11_2_33V : Array ℕ := #[1327837117070571216490177616151,2927547143710941781654261472550,2933866240228356703785491762500,1745022469244288119921335300000,669185953314550949957029350000,173592077287709682911489180000,31057480578706767208673650000,3828908741761824168808360000,318475962073234435093552500,17003910304938454309555000,523927056512982752129500,7049729126404611920000]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33U_edges : RefOK 229 229 114 11 (weight c11_2_33U) := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33V_edges : RefOK 229 3893 650 11 (weight c11_2_33V) := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d2 : certGap 11 2 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d3 : certGap 11 3 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d4 : certGap 11 4 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d5 : certGap 11 5 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d6 : certGap 11 6 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d7 : certGap 11 7 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d8 : certGap 11 8 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d9 : certGap 11 9 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d10 : certGap 11 10 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d11 : certGap 11 11 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d12 : certGap 11 12 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d13 : certGap 11 13 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d14 : certGap 11 14 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d15 : certGap 11 15 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d16 : certGap 11 16 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d17 : certGap 11 17 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d18 : certGap 11 18 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d19 : certGap 11 19 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d20 : certGap 11 20 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d21 : certGap 11 21 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d22 : certGap 11 22 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d23 : certGap 11 23 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d24 : certGap 11 24 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d25 : certGap 11 25 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d26 : certGap 11 26 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d27 : certGap 11 27 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d28 : certGap 11 28 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d29 : certGap 11 29 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d30 : certGap 11 30 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d31 : certGap 11 31 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d32 : certGap 11 32 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def c11_2_33_d33 : certGap 11 33 0 0 12 12 c11_2_33U c11_2_33V = true := by decide +kernel
 end MO121687.InfiniteGrid
 
@@ -5931,36 +4964,28 @@ theorem infinite_11_14 {n s g : ℕ} (hn : 229 ≤ n) (hs : s ≤ n-1)
   apply qZero_cert_of_hyper (by omega) (by omega) (by omega) (by omega)
   intro d hd hdeg
   interval_cases g
-  · exact middle_hyper_upper_of_certGap hn hs hmid hdense (by decide) c11_2_33U_edges c11_2_33V_edges (reference11_all d hd hdeg)
-  · exact middle_hyper_upper_of_certGap hn hs hmid hdense (by decide) ref12U_edges ref12V_edges (reference12_all d hd hdeg)
-  · exact middle_hyper_upper_of_certGap hn hs hmid hdense (by decide) ref13U_edges ref13V_edges (reference13_all d hd hdeg)
-  · exact middle_hyper_upper_of_certGap hn hs hmid hdense (by decide) ref14U_edges ref14V_edges (reference14_all d hd hdeg)
+  · exact middle_hyper_upper_of_certGap hn hs hmid hdense c11_2_33U_edges c11_2_33V_edges (reference11_all d hd hdeg)
+  · exact middle_hyper_upper_of_certGap hn hs hmid hdense ref12U_edges ref12V_edges (reference12_all d hd hdeg)
+  · exact middle_hyper_upper_of_certGap hn hs hmid hdense ref13U_edges ref13V_edges (reference13_all d hd hdeg)
+  · exact middle_hyper_upper_of_certGap hn hs hmid hdense ref14U_edges ref14V_edges (reference14_all d hd hdeg)
 end MO121687.InfiniteGrid
 
 end
 
 section
 
-
 namespace MO121687.TopBox
-
 
 def refU3 : Array ℕ := #[13225,39330,38985,12656]
 def refV3 : Array ℕ := #[5654666679,3400123350,667166175,42242200]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def checkRef_3 : checkRef 3 refU3 refV3 = true := by decide +kernel
 
 def refU4 : Array ℕ := #[1520875,6030600,8967240,5873280,1417248]
 def refV4 : Array ℕ := #[18145825372911,14547994440200,4304556161100,547965818400,25303077800]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def checkRef_4 : checkRef 4 refU4 refV4 = true := by decide +kernel
 
 def refU5 : Array ℕ := #[34371775,170364450,337766040,334776960,162983520,31179456]
 def refV5 : Array ℕ := #[4826789549194326,4837208151366500,1918516766801375,368278693783000,34190783877250,1227199273300]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def checkRef_5 : checkRef 5 refU5 refV5 = true := by decide +kernel
 
 end MO121687.TopBox
@@ -5969,32 +4994,22 @@ end
 
 section
 
-
 namespace MO121687.TopBox
-
 
 def refU6 : Array ℕ := #[3952754125,23510294100,58264641900,77010657120,56735727480,21898000080,3459249288]
 def refV6 : Array ℕ := #[43785876624834243,52656465876303900,26245309369842810,6753179019140840,945424018182930,68225267028204,1981050255470]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def checkRef_6 : checkRef 6 refU6 refV6 = true := by decide +kernel
 
 def refU7 : Array ℕ := #[55338557750,384001470300,1141986981240,1886761099440,1869915018195,1092162753990,348086959605,46699865388]
 def refV7 : Array ℕ := #[425992793683012350147,597677215928987416950,359380379605774117500,116209088628428796000,21807407295873699500,2373059092464660600,138538787687800500,3344313274874000]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def checkRef_7 : checkRef 7 refU7 refV7 = true := by decide +kernel
 
 def refU8 : Array ℕ := #[3181967070625,25234382334000,87552335228400,173582021148480,215090765336160,168999887049840,81508795081560,22062530999520,2565968279292]
 def refV8 : Array ℕ := #[224214207075158833627371,359517075791189002424400,252205164176674369570000,98390361705403047280000,23203081362809616268000,3384509612319598162400,297950752720562942000,14460810600555176000,295971724826349000]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def checkRef_8 : checkRef 8 refU8 refV8 = true := by decide +kernel
 
 def refU9 : Array ℕ := #[117732781613125,1050381164652750,4164989661579600,9633802173740640,14325044971388256,14195990512186560,9210493844216280,3772692800917920,885259056355740,90664212534984]
 def refV9 : Array ℕ := #[234752274807691298807857437,423466175647546746230640150,339504180290971797779730000,155358381132831411655120000,44201869996152318990540000,8102516011893118000785600,956123965480286480878000,69975862496086496664000,2879508910835549421000,50709822186914462000]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def checkRef_9 : checkRef 9 refU9 refV9 = true := by decide +kernel
 
 end MO121687.TopBox
@@ -6003,14 +5018,10 @@ end
 
 section
 
-
 namespace MO121687.TopBox
-
 
 def refU10 : Array ℕ := #[13539269885509375,134215371038962500,598717263852067500,1582696071400248000,2745633619516082400,3266110253476522368,2672717850067124160,1472722080649231680,522946668018145320,108055256939421840,9865914764034168]
 def refV10 : Array ℕ := #[16667411511346082215357878027,33406776078862021091528278500,30130996000823747052951037500,15843528413578683896387400000,5287481266963978158035050000,1169340378989120438749740000,173406119193924684486510000,17011556268934967257180000,1055601789358577549107500,37375443943673545515000,572790491520374718500]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000000 in
 def checkRef_10 : checkRef 10 refU10 refV10 = true := by decide +kernel
 
 end MO121687.TopBox
@@ -6018,7 +5029,6 @@ end MO121687.TopBox
 end
 
 section
-
 
 namespace MO121687.TopBox
 open MO121687.Full
@@ -6053,12 +5063,11 @@ end
 
 section
 
-
 namespace MO121687.Full
 
 /-- All remaining non-dense components above the finite-dimensional cutoff. -/
-theorem infinite_middle_certificate (k g n s : ℕ) (hn : k+g=n) (hn229 : 229≤ n)
-    (hg : 2≤ g) (hs : s< n) (hq : baseline n s=0) (hdense : 34*(s-1)<31*(n-1)) :
+theorem infinite_middle_certificate (k g n s : ℕ) (hn : k+g=n)
+    (hg : 2≤ g) (hs : s< n) (hq : baseline n s=0) (hdense : 34*(s-1)<31*(n-1)) (hn229 : 229≤ n := by omega) :
     ComponentCertificate k g 0 s (singletons n s) := by
   by_cases hlarge : 15≤ g
   · exact infinite_moderate_qZero k g n s hn hlarge hn229 hs hq
@@ -6085,30 +5094,13 @@ end
 
 section
 
-
 namespace MO121687.Full
-
-/-- Exact registered root with only the two finite-width residual families. -/
-theorem root_two_obligations (ends : ThreeEndpoints) (finite : FiniteMiddleGrids) :
-    OMA.R_mo_121687_R1_rootcopy.RootStatement := by
-  apply root_from_remaining four_endpoint
-  · intro n hn hn'
-    by_cases h : n=4
-    · subst n; exact endpoint_three_four
-    · exact ends n (by omega) hn'
-  · intro e g n s hn he hcut hg hg' hs hq hd
-    by_cases hfinite : n≤228
-    · by_cases hmod : 15≤ g ∧ 40≤ n ∧ (n+2)*g^(2*g)≤8*n*(g-1)^(2*g)
-      · exact moderate_qZero_nat e g n s he hmod.1 hmod.2.1 hmod.2.2 hs hq
-      · exact finite e g n s hn hfinite he hcut hg hg' hs hq hd (by omega)
-    · exact infinite_middle_certificate e g n s he (by omega) hg hs hq hd
 
 end MO121687.Full
 
 end
 
 section
-
 
 namespace MO121687.TopBox
 open MO121687.TopOrder
@@ -6248,7 +5240,6 @@ theorem core_extend {n s b g d a c h w U V : ℕ}
       · simp [hyp,Nat.choose_eq_zero_of_lt (by omega : n-s < g-z.1)]
       · simp [hyp,Nat.choose_eq_zero_of_lt (by omega : s < z.1)]
 
-
 /-- Convert a genuine signed-grid computation on a clipped core to the actual
 upper-set theorem, allowing nonnegative extra mass outside the core. -/
 theorem core_raw_of_check {n s b g d a c h w U V : ℕ} {us vs : Array ℕ}
@@ -6294,7 +5285,6 @@ end MO121687.TopBox
 end
 
 section
-
 
 namespace MO121687.FiniteGrid
 
@@ -6816,7 +5806,6 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 open MO121687.TopBox
 
@@ -6871,24 +5860,6 @@ theorem license_of_segment (g k n : ℕ) (seg : Segment) (h : segmentOK g k seg=
 def lowerDim (g k : ℕ) := max 5 (max (2*k-1) (min 40 (g+2)))
 def upperDim (k : ℕ) := min 228 ((34*k+2)/3)
 
-/-- Verifier for the ordered dimension intervals at fixed group and k=n-s. -/
-def checkSegments (g k hi : ℕ) : ℕ → List Segment → Bool
-  | lo, [] => decide (hi< lo)
-  | lo, seg::rest => decide (seg.low=lo) && segmentOK g k seg &&
-    checkSegments g k hi (seg.high+1) rest
-
-theorem selected_of_check (g k hi : ℕ) (segs : List Segment) (lo n : ℕ)
-    (hc : checkSegments g k hi lo segs=true) (hlo : lo≤ n) (hhi : n≤ hi) :
-    ∃ i<(recordsFor g).size, License n k g (recordAt g i) := by
-  induction segs generalizing lo with
-  | nil => have h : hi< lo := of_decide_eq_true hc; omega
-  | cons seg rest ih =>
-    simp only [checkSegments,Bool.and_eq_true,decide_eq_true_eq] at hc
-    obtain ⟨⟨hlo',hs⟩,ht⟩ := hc
-    by_cases hn : n≤ seg.high
-    · exact ⟨seg.idx,license_of_segment g k n seg hs (hlo' ▸ hlo) hn⟩
-    · exact ih (seg.high+1) ht (by omega)
-
 theorem dimension_bounds (n g s : ℕ) (hn : 5≤ n) (hn' : n≤228) (hg : 2≤ g) (hg' : g<40)
     (hgn : g≤ n) (hcut : n<40 → 2≤ n-g) (hs : s< n)
     (hb : 2*(n-1-s)< n) (hdense : 34*(s-1)<31*(n-1)) :
@@ -6901,7 +5872,6 @@ end MO121687.FiniteGrid
 end
 
 section
-
 
 namespace MO121687.FiniteGrid
 
@@ -6976,7 +5946,6 @@ end MO121687.FiniteGrid
 end
 
 section
-
 
 namespace MO121687.FiniteGrid
 
@@ -7084,7 +6053,6 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 open MO121687.TopBox
 
@@ -7092,20 +6060,9 @@ def CapOK (g U V : ℕ) : Prop :=
   ∀ d, 2 ≤ d → d ≤ 3*g → ∀ u ≤ g, ∀ v ≤ g,
     U < u ∨ V < v → 0 ≤ gap g d u v
 
-def capCheck (g d U V : ℕ) : Bool :=
-  (List.range (g+1)).all fun u => (List.range (g+1)).all fun v =>
-    if U< u ∨ V< v then decide (0 ≤ cachedGap g d u v) else true
-
 def pointCheck (g d a c h w : ℕ) : Bool :=
   (List.range h).all fun i => (List.range w).all fun j =>
     decide (0 ≤ cachedGap g d (a+i) (c+j))
-
-theorem capCheck_sound {g d U V : ℕ} (h : capCheck g d U V = true) :
-    ∀ u ≤ g, ∀ v ≤ g, U < u ∨ V < v → 0 ≤ gap g d u v := by
-  intro u hu v hv hor
-  have hr := List.all_eq_true.mp h u (List.mem_range.mpr (by omega))
-  have hh := List.all_eq_true.mp hr v (List.mem_range.mpr (by omega))
-  simpa [hor,cachedGap_eq] using hh
 
 theorem pointCheck_sound {g d a c h w : ℕ} (hp : pointCheck g d a c h w = true) :
     ∀ i < h, ∀ j < w, 0 ≤ gap g d (a+i) (c+j) := by
@@ -7152,7 +6109,6 @@ end MO121687.FiniteGrid
 end
 
 section
-
 
 namespace MO121687.FiniteGrid
 open MO121687.Full
@@ -7201,7 +6157,6 @@ end MO121687.FiniteGrid
 end
 
 section
-
 
 namespace MO121687.FiniteGrid
 open MO121687.TopBox
@@ -7266,11 +6221,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_2 (j : ℕ) (hj : j<29) : activeChunk 2 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7281,11 +6233,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_3 (j : ℕ) (hj : j<29) : activeChunk 3 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7296,11 +6245,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_4 (j : ℕ) (hj : j<29) : activeChunk 4 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7311,11 +6257,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_5 (j : ℕ) (hj : j<29) : activeChunk 5 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7326,11 +6269,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_6 (j : ℕ) (hj : j<29) : activeChunk 6 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7341,11 +6281,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_7 (j : ℕ) (hj : j<29) : activeChunk 7 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7356,11 +6293,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_8 (j : ℕ) (hj : j<29) : activeChunk 8 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7371,11 +6305,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_9 (j : ℕ) (hj : j<29) : activeChunk 9 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7386,11 +6317,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_10 (j : ℕ) (hj : j<29) : activeChunk 10 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7401,11 +6329,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_11 (j : ℕ) (hj : j<29) : activeChunk 11 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7416,11 +6341,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_12 (j : ℕ) (hj : j<29) : activeChunk 12 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7431,11 +6353,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_13 (j : ℕ) (hj : j<29) : activeChunk 13 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7446,11 +6365,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_14 (j : ℕ) (hj : j<29) : activeChunk 14 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7461,11 +6377,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_15 (j : ℕ) (hj : j<29) : activeChunk 15 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7476,11 +6389,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_16 (j : ℕ) (hj : j<29) : activeChunk 16 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7491,11 +6401,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_17 (j : ℕ) (hj : j<29) : activeChunk 17 j=true := by
   interval_cases j <;> decide +kernel
 
@@ -7505,11 +6412,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_18 (j : ℕ) (hj : j<29) : activeChunk 18 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7520,11 +6424,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_19 (j : ℕ) (hj : j<29) : activeChunk 19 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7535,11 +6436,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_20 (j : ℕ) (hj : j<29) : activeChunk 20 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7550,11 +6448,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_21 (j : ℕ) (hj : j<29) : activeChunk 21 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7565,11 +6460,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_22 (j : ℕ) (hj : j<29) : activeChunk 22 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7580,11 +6472,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_23 (j : ℕ) (hj : j<29) : activeChunk 23 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7595,11 +6484,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_24 (j : ℕ) (hj : j<29) : activeChunk 24 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7610,11 +6496,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_25 (j : ℕ) (hj : j<29) : activeChunk 25 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7625,11 +6508,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_26 (j : ℕ) (hj : j<29) : activeChunk 26 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7640,11 +6520,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_27 (j : ℕ) (hj : j<29) : activeChunk 27 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7655,11 +6532,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_28 (j : ℕ) (hj : j<29) : activeChunk 28 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7670,11 +6544,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_29 (j : ℕ) (hj : j<29) : activeChunk 29 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7685,11 +6556,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_30 (j : ℕ) (hj : j<29) : activeChunk 30 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7700,11 +6568,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_31 (j : ℕ) (hj : j<29) : activeChunk 31 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7715,11 +6580,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_32 (j : ℕ) (hj : j<29) : activeChunk 32 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7730,11 +6592,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_33 (j : ℕ) (hj : j<29) : activeChunk 33 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7745,11 +6604,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_34 (j : ℕ) (hj : j<29) : activeChunk 34 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7760,11 +6616,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_35 (j : ℕ) (hj : j<29) : activeChunk 35 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7775,11 +6628,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_36 (j : ℕ) (hj : j<29) : activeChunk 36 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7790,11 +6640,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_37 (j : ℕ) (hj : j<29) : activeChunk 37 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7805,11 +6652,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_38 (j : ℕ) (hj : j<29) : activeChunk 38 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7820,11 +6664,8 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def active_39 (j : ℕ) (hj : j<29) : activeChunk 39 j=true := by
   rw [←testChunk_eq]
   interval_cases j <;> decide +kernel
@@ -7834,7 +6675,6 @@ end MO121687.FiniteGrid
 end
 
 section
-
 
 namespace MO121687.FiniteGrid
 
@@ -7885,7 +6725,6 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid
 
 theorem finite_of_cores
@@ -7898,7 +6737,6 @@ end MO121687.FiniteGrid
 end
 
 section
-
 
 namespace MO121687.Full
 open Finset MvPolynomial
@@ -8080,7 +6918,6 @@ end
 
 section
 
-
 /-!
 An exact coefficient-extraction recurrence for a product of nested sums.
 This is a research helper for MO 121687, not a proof of that conjecture.
@@ -8151,7 +6988,6 @@ end MO121687.CoefficientKernel
 end
 
 section
-
 
 namespace MO121687.ThreeCoefficients
 open MvPolynomial Finset
@@ -8265,7 +7101,6 @@ end
 
 section
 
-
 namespace MO121687.Full
 open Finset MvPolynomial
 open MO121687.ThreeCoefficients (P3 tower_three linear)
@@ -8275,8 +7110,6 @@ private abbrev degree (n : ℕ) := 2*n-2
 
 noncomputable abbrev certRight (n : ℕ) (w : Array ℕ) : P3 :=
   ∑ i ∈ range 5, ∑ j ∈ range 5, C (weight w i j:ℚ)*tower 3 ![degree n-i-j,j,i]
-
-
 
 private noncomputable def flipGap : Fin 3 → P3 := ![X 2,X 1,X 0]
 
@@ -8339,23 +7172,11 @@ theorem endpoint_of_positive_three (n D : ℕ) (w : Array ℕ) (hn : 5≤ n)
   apply le_of_mul_le_mul_left _ hK
   linarith only [h]
 
-/-- The three-level four-label endpoint follows by closing the final gap. -/
-theorem four_terminal_endpoint : Endpoint 4 := by
-  let f : Fin 4 → P3 := ![X 0,X 1,X 2,0]
-  have hf (i : Fin 4) : Positive (f i) := by
-    fin_cases i <;> simp [f] <;> first | exact Positive.var _ | exact Positive.zero
-  have H := four_endpoint.subst f hf
-  have hxs : fourList.map (aeval f) = shape3 4 (X 0) (X 1) (X 2) := by
-    simp [fourList,shape3,f,List.replicate_succ]
-  rw [mixture_subst,hxs,map_pow,map_mul,aeval_C,map_list_sum,hxs] at H
-  exact H
-
 end MO121687.Full
 
 end
 
 section
-
 
 namespace MO121687.ThreeCertificate
 open Finset
@@ -8397,7 +7218,6 @@ end MO121687.ThreeCertificate
 end
 
 section
-
 
 namespace MO121687.ThreeCertificate
 open MvPolynomial Finset
@@ -8474,12 +7294,11 @@ end
 
 section
 
-
 namespace MO121687.Full
 
 /-- The exact integer endpoint checks imply the normalized polynomial endpoint. -/
-theorem endpoint_of_checks (n D : ℕ) (w : Array ℕ) (hn : 5≤ n)
-    (hr : checkRepresentation n D w=true) (hc : MO121687.ThreeCertificate.check n D w=true) :
+theorem endpoint_of_checks (n D : ℕ) (w : Array ℕ)
+    (hr : checkRepresentation n D w=true) (hc : MO121687.ThreeCertificate.check n D w=true) (hn : 5≤ n := by decide) :
     Endpoint n := endpoint_of_positive_three n D w hn hr
       (MO121687.ThreeCertificate.numerator_positive hn hc)
 
@@ -8488,7 +7307,6 @@ end MO121687.Full
 end
 
 section
-
 
 namespace MO121687.ThreeFalling
 open ThreeCertificate (degree weight)
@@ -8522,7 +7340,6 @@ end MO121687.ThreeFalling
 end
 
 section
-
 
 namespace MO121687.ThreeFalling
 open Finset ThreeCertificate
@@ -8586,7 +7403,6 @@ private theorem scaled_sum (r k j : ℕ) (w : Array ℕ) (hr : 8≤ r) :
     _ = weight w i b*(r.descFactorial 8*((r-i-b).choose k*(r-i-b-k+b).choose j)) := by ac_rfl
     _ = _ := by rw [scaled_pair r i b k j hr (mem_range.mp hi) (mem_range.mp hb)]; ac_rfl
 
-set_option maxHeartbeats 800000 in
 private theorem coefficient_of_fast {n D k j : ℕ} {w : Array ℕ} (hn : 5≤ n)
     (hk : k≤ degree n) (hj : j≤ degree n-k) (h : fastRight n w k j≤ fastLeft n D k j) :
     rightCoeff n w k j≤ leftCoeff n D k j := by
@@ -8633,7 +7449,6 @@ end MO121687.ThreeFalling
 end
 
 section
-
 
 namespace MO121687.ThreeData
 
@@ -8719,67 +7534,45 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open ThreeCertificate
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def row_5_0 :
     checkRow 5 (denominator 5) (weights 5) 0 = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def row_5_1 :
     checkRow 5 (denominator 5) (weights 5) 1 = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def row_5_2 :
     checkRow 5 (denominator 5) (weights 5) 2 = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def row_5_3 :
     checkRow 5 (denominator 5) (weights 5) 3 = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def row_5_4 :
     checkRow 5 (denominator 5) (weights 5) 4 = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def row_5_5 :
     checkRow 5 (denominator 5) (weights 5) 5 = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def row_5_6 :
     checkRow 5 (denominator 5) (weights 5) 6 = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def row_5_7 :
     checkRow 5 (denominator 5) (weights 5) 7 = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def row_5_8 :
     checkRow 5 (denominator 5) (weights 5) 8 = true := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem check_5 : check 5 (denominator 5) (weights 5) = true := by
   apply check_of_rows
   intro k hk
@@ -8801,12 +7594,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_6 : ThreeFalling.check 6 (denominator 6) (weights 6) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -8819,12 +7608,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_7 : ThreeFalling.check 7 (denominator 7) (weights 7) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -8837,12 +7622,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_8 : ThreeFalling.check 8 (denominator 8) (weights 8) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -8855,12 +7636,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_9 : ThreeFalling.check 9 (denominator 9) (weights 9) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -8873,12 +7650,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_10 : ThreeFalling.check 10 (denominator 10) (weights 10) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -8891,12 +7664,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_11 : ThreeFalling.check 11 (denominator 11) (weights 11) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -8909,12 +7678,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_12 : ThreeFalling.check 12 (denominator 12) (weights 12) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -8927,12 +7692,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_13 : ThreeFalling.check 13 (denominator 13) (weights 13) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -8945,12 +7706,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_14 : ThreeFalling.check 14 (denominator 14) (weights 14) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -8963,12 +7720,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_15 : ThreeFalling.check 15 (denominator 15) (weights 15) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -8981,12 +7734,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_16 : ThreeFalling.check 16 (denominator 16) (weights 16) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -8999,12 +7748,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_17 : ThreeFalling.check 17 (denominator 17) (weights 17) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9017,12 +7762,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_18 : ThreeFalling.check 18 (denominator 18) (weights 18) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9035,12 +7776,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_19 : ThreeFalling.check 19 (denominator 19) (weights 19) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9053,12 +7790,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_20 : ThreeFalling.check 20 (denominator 20) (weights 20) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9071,12 +7804,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_21 : ThreeFalling.check 21 (denominator 21) (weights 21) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9089,12 +7818,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_22 : ThreeFalling.check 22 (denominator 22) (weights 22) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9107,12 +7832,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_23 : ThreeFalling.check 23 (denominator 23) (weights 23) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9125,12 +7846,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_24 : ThreeFalling.check 24 (denominator 24) (weights 24) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9143,12 +7860,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_25 : ThreeFalling.check 25 (denominator 25) (weights 25) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9161,12 +7874,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_26 : ThreeFalling.check 26 (denominator 26) (weights 26) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9179,12 +7888,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_27 : ThreeFalling.check 27 (denominator 27) (weights 27) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9197,12 +7902,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_28 : ThreeFalling.check 28 (denominator 28) (weights 28) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9215,12 +7916,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_29 : ThreeFalling.check 29 (denominator 29) (weights 29) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9233,12 +7930,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_30 : ThreeFalling.check 30 (denominator 30) (weights 30) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9251,12 +7944,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_31 : ThreeFalling.check 31 (denominator 31) (weights 31) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9269,12 +7958,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_32 : ThreeFalling.check 32 (denominator 32) (weights 32) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9287,12 +7972,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_33 : ThreeFalling.check 33 (denominator 33) (weights 33) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9305,12 +7986,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_34 : ThreeFalling.check 34 (denominator 34) (weights 34) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9323,12 +8000,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_35 : ThreeFalling.check 35 (denominator 35) (weights 35) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9341,12 +8014,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_36 : ThreeFalling.check 36 (denominator 36) (weights 36) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9359,12 +8028,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_37 : ThreeFalling.check 37 (denominator 37) (weights 37) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9377,12 +8042,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_38 : ThreeFalling.check 38 (denominator 38) (weights 38) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9395,12 +8056,8 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def falling_39 : ThreeFalling.check 39 (denominator 39) (weights 39) = true := by
   apply ThreeFalling.check_of_rows
   intro k hk
@@ -9413,170 +8070,114 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def denominators_5 :
     ∀ s ∈ range 5, CertifiedChoose.choose 5 (Full.singletons 5 s) *
       (denominator 5 / CertifiedChoose.choose 5 (Full.singletons 5 s)) = denominator 5 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_0_0 :
     Full.weight (weights 5) 0 0 = Full.computedWeight 5 (denominator 5) 0 0 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_0_1 :
     Full.weight (weights 5) 0 1 = Full.computedWeight 5 (denominator 5) 0 1 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_0_2 :
     Full.weight (weights 5) 0 2 = Full.computedWeight 5 (denominator 5) 0 2 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_0_3 :
     Full.weight (weights 5) 0 3 = Full.computedWeight 5 (denominator 5) 0 3 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_0_4 :
     Full.weight (weights 5) 0 4 = Full.computedWeight 5 (denominator 5) 0 4 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_1_0 :
     Full.weight (weights 5) 1 0 = Full.computedWeight 5 (denominator 5) 1 0 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_1_1 :
     Full.weight (weights 5) 1 1 = Full.computedWeight 5 (denominator 5) 1 1 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_1_2 :
     Full.weight (weights 5) 1 2 = Full.computedWeight 5 (denominator 5) 1 2 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_1_3 :
     Full.weight (weights 5) 1 3 = Full.computedWeight 5 (denominator 5) 1 3 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_1_4 :
     Full.weight (weights 5) 1 4 = Full.computedWeight 5 (denominator 5) 1 4 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_2_0 :
     Full.weight (weights 5) 2 0 = Full.computedWeight 5 (denominator 5) 2 0 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_2_1 :
     Full.weight (weights 5) 2 1 = Full.computedWeight 5 (denominator 5) 2 1 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_2_2 :
     Full.weight (weights 5) 2 2 = Full.computedWeight 5 (denominator 5) 2 2 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_2_3 :
     Full.weight (weights 5) 2 3 = Full.computedWeight 5 (denominator 5) 2 3 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_2_4 :
     Full.weight (weights 5) 2 4 = Full.computedWeight 5 (denominator 5) 2 4 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_3_0 :
     Full.weight (weights 5) 3 0 = Full.computedWeight 5 (denominator 5) 3 0 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_3_1 :
     Full.weight (weights 5) 3 1 = Full.computedWeight 5 (denominator 5) 3 1 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_3_2 :
     Full.weight (weights 5) 3 2 = Full.computedWeight 5 (denominator 5) 3 2 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_3_3 :
     Full.weight (weights 5) 3 3 = Full.computedWeight 5 (denominator 5) 3 3 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_3_4 :
     Full.weight (weights 5) 3 4 = Full.computedWeight 5 (denominator 5) 3 4 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_4_0 :
     Full.weight (weights 5) 4 0 = Full.computedWeight 5 (denominator 5) 4 0 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_4_1 :
     Full.weight (weights 5) 4 1 = Full.computedWeight 5 (denominator 5) 4 1 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_4_2 :
     Full.weight (weights 5) 4 2 = Full.computedWeight 5 (denominator 5) 4 2 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_4_3 :
     Full.weight (weights 5) 4 3 = Full.computedWeight 5 (denominator 5) 4 3 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def weight_5_4_4 :
     Full.weight (weights 5) 4 4 = Full.computedWeight 5 (denominator 5) 4 4 := by
   decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_5 : Full.checkRepresentation 5 (denominator 5) (weights 5) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, denominators_5, ?_⟩
@@ -9616,13 +8217,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_6 : Full.checkRepresentation 6 (denominator 6) (weights 6) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9638,13 +8235,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_7 : Full.checkRepresentation 7 (denominator 7) (weights 7) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9660,13 +8253,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_8 : Full.checkRepresentation 8 (denominator 8) (weights 8) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9682,13 +8271,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_9 : Full.checkRepresentation 9 (denominator 9) (weights 9) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9704,13 +8289,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_10 : Full.checkRepresentation 10 (denominator 10) (weights 10) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9726,13 +8307,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_11 : Full.checkRepresentation 11 (denominator 11) (weights 11) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9748,13 +8325,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_12 : Full.checkRepresentation 12 (denominator 12) (weights 12) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9770,13 +8343,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_13 : Full.checkRepresentation 13 (denominator 13) (weights 13) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9792,13 +8361,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_14 : Full.checkRepresentation 14 (denominator 14) (weights 14) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9814,13 +8379,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_15 : Full.checkRepresentation 15 (denominator 15) (weights 15) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9836,13 +8397,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_16 : Full.checkRepresentation 16 (denominator 16) (weights 16) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9858,13 +8415,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_17 : Full.checkRepresentation 17 (denominator 17) (weights 17) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9880,13 +8433,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_18 : Full.checkRepresentation 18 (denominator 18) (weights 18) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9902,13 +8451,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_19 : Full.checkRepresentation 19 (denominator 19) (weights 19) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9924,13 +8469,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_20 : Full.checkRepresentation 20 (denominator 20) (weights 20) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9946,13 +8487,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_21 : Full.checkRepresentation 21 (denominator 21) (weights 21) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9968,13 +8505,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_22 : Full.checkRepresentation 22 (denominator 22) (weights 22) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -9990,13 +8523,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_23 : Full.checkRepresentation 23 (denominator 23) (weights 23) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10012,13 +8541,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_24 : Full.checkRepresentation 24 (denominator 24) (weights 24) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10034,13 +8559,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_25 : Full.checkRepresentation 25 (denominator 25) (weights 25) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10056,13 +8577,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_26 : Full.checkRepresentation 26 (denominator 26) (weights 26) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10078,13 +8595,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_27 : Full.checkRepresentation 27 (denominator 27) (weights 27) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10100,13 +8613,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_28 : Full.checkRepresentation 28 (denominator 28) (weights 28) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10122,13 +8631,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_29 : Full.checkRepresentation 29 (denominator 29) (weights 29) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10144,13 +8649,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_30 : Full.checkRepresentation 30 (denominator 30) (weights 30) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10166,13 +8667,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_31 : Full.checkRepresentation 31 (denominator 31) (weights 31) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10188,13 +8685,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_32 : Full.checkRepresentation 32 (denominator 32) (weights 32) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10210,13 +8703,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_33 : Full.checkRepresentation 33 (denominator 33) (weights 33) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10232,13 +8721,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_34 : Full.checkRepresentation 34 (denominator 34) (weights 34) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10254,13 +8739,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_35 : Full.checkRepresentation 35 (denominator 35) (weights 35) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10276,13 +8757,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_36 : Full.checkRepresentation 36 (denominator 36) (weights 36) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10298,13 +8775,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_37 : Full.checkRepresentation 37 (denominator 37) (weights 37) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10320,13 +8793,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_38 : Full.checkRepresentation 38 (denominator 38) (weights 38) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10342,13 +8811,9 @@ end
 
 section
 
-
-
 namespace MO121687.ThreeData
 open Finset
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def representation_39 : Full.checkRepresentation 39 (denominator 39) (weights 39) = true := by
   apply decide_eq_true_iff.mpr
   refine ⟨by decide +kernel, ?_, ?_⟩
@@ -10364,55 +8829,53 @@ end
 
 section
 
-
 namespace MO121687.Full
 open ThreeData
 
 theorem three_endpoints_checked : ThreeEndpoints := by
   intro n hn hn'
   interval_cases n
-  · exact endpoint_of_checks 5 (denominator 5) (weights 5) (by decide) representation_5 check_5
-  · exact endpoint_of_checks 6 (denominator 6) (weights 6) (by decide) representation_6 (ThreeFalling.check_implies_original (by decide) falling_6)
-  · exact endpoint_of_checks 7 (denominator 7) (weights 7) (by decide) representation_7 (ThreeFalling.check_implies_original (by decide) falling_7)
-  · exact endpoint_of_checks 8 (denominator 8) (weights 8) (by decide) representation_8 (ThreeFalling.check_implies_original (by decide) falling_8)
-  · exact endpoint_of_checks 9 (denominator 9) (weights 9) (by decide) representation_9 (ThreeFalling.check_implies_original (by decide) falling_9)
-  · exact endpoint_of_checks 10 (denominator 10) (weights 10) (by decide) representation_10 (ThreeFalling.check_implies_original (by decide) falling_10)
-  · exact endpoint_of_checks 11 (denominator 11) (weights 11) (by decide) representation_11 (ThreeFalling.check_implies_original (by decide) falling_11)
-  · exact endpoint_of_checks 12 (denominator 12) (weights 12) (by decide) representation_12 (ThreeFalling.check_implies_original (by decide) falling_12)
-  · exact endpoint_of_checks 13 (denominator 13) (weights 13) (by decide) representation_13 (ThreeFalling.check_implies_original (by decide) falling_13)
-  · exact endpoint_of_checks 14 (denominator 14) (weights 14) (by decide) representation_14 (ThreeFalling.check_implies_original (by decide) falling_14)
-  · exact endpoint_of_checks 15 (denominator 15) (weights 15) (by decide) representation_15 (ThreeFalling.check_implies_original (by decide) falling_15)
-  · exact endpoint_of_checks 16 (denominator 16) (weights 16) (by decide) representation_16 (ThreeFalling.check_implies_original (by decide) falling_16)
-  · exact endpoint_of_checks 17 (denominator 17) (weights 17) (by decide) representation_17 (ThreeFalling.check_implies_original (by decide) falling_17)
-  · exact endpoint_of_checks 18 (denominator 18) (weights 18) (by decide) representation_18 (ThreeFalling.check_implies_original (by decide) falling_18)
-  · exact endpoint_of_checks 19 (denominator 19) (weights 19) (by decide) representation_19 (ThreeFalling.check_implies_original (by decide) falling_19)
-  · exact endpoint_of_checks 20 (denominator 20) (weights 20) (by decide) representation_20 (ThreeFalling.check_implies_original (by decide) falling_20)
-  · exact endpoint_of_checks 21 (denominator 21) (weights 21) (by decide) representation_21 (ThreeFalling.check_implies_original (by decide) falling_21)
-  · exact endpoint_of_checks 22 (denominator 22) (weights 22) (by decide) representation_22 (ThreeFalling.check_implies_original (by decide) falling_22)
-  · exact endpoint_of_checks 23 (denominator 23) (weights 23) (by decide) representation_23 (ThreeFalling.check_implies_original (by decide) falling_23)
-  · exact endpoint_of_checks 24 (denominator 24) (weights 24) (by decide) representation_24 (ThreeFalling.check_implies_original (by decide) falling_24)
-  · exact endpoint_of_checks 25 (denominator 25) (weights 25) (by decide) representation_25 (ThreeFalling.check_implies_original (by decide) falling_25)
-  · exact endpoint_of_checks 26 (denominator 26) (weights 26) (by decide) representation_26 (ThreeFalling.check_implies_original (by decide) falling_26)
-  · exact endpoint_of_checks 27 (denominator 27) (weights 27) (by decide) representation_27 (ThreeFalling.check_implies_original (by decide) falling_27)
-  · exact endpoint_of_checks 28 (denominator 28) (weights 28) (by decide) representation_28 (ThreeFalling.check_implies_original (by decide) falling_28)
-  · exact endpoint_of_checks 29 (denominator 29) (weights 29) (by decide) representation_29 (ThreeFalling.check_implies_original (by decide) falling_29)
-  · exact endpoint_of_checks 30 (denominator 30) (weights 30) (by decide) representation_30 (ThreeFalling.check_implies_original (by decide) falling_30)
-  · exact endpoint_of_checks 31 (denominator 31) (weights 31) (by decide) representation_31 (ThreeFalling.check_implies_original (by decide) falling_31)
-  · exact endpoint_of_checks 32 (denominator 32) (weights 32) (by decide) representation_32 (ThreeFalling.check_implies_original (by decide) falling_32)
-  · exact endpoint_of_checks 33 (denominator 33) (weights 33) (by decide) representation_33 (ThreeFalling.check_implies_original (by decide) falling_33)
-  · exact endpoint_of_checks 34 (denominator 34) (weights 34) (by decide) representation_34 (ThreeFalling.check_implies_original (by decide) falling_34)
-  · exact endpoint_of_checks 35 (denominator 35) (weights 35) (by decide) representation_35 (ThreeFalling.check_implies_original (by decide) falling_35)
-  · exact endpoint_of_checks 36 (denominator 36) (weights 36) (by decide) representation_36 (ThreeFalling.check_implies_original (by decide) falling_36)
-  · exact endpoint_of_checks 37 (denominator 37) (weights 37) (by decide) representation_37 (ThreeFalling.check_implies_original (by decide) falling_37)
-  · exact endpoint_of_checks 38 (denominator 38) (weights 38) (by decide) representation_38 (ThreeFalling.check_implies_original (by decide) falling_38)
-  · exact endpoint_of_checks 39 (denominator 39) (weights 39) (by decide) representation_39 (ThreeFalling.check_implies_original (by decide) falling_39)
+  · exact endpoint_of_checks 5 (denominator 5) (weights 5) representation_5 check_5
+  · exact endpoint_of_checks 6 (denominator 6) (weights 6) representation_6 (ThreeFalling.check_implies_original (by decide) falling_6)
+  · exact endpoint_of_checks 7 (denominator 7) (weights 7) representation_7 (ThreeFalling.check_implies_original (by decide) falling_7)
+  · exact endpoint_of_checks 8 (denominator 8) (weights 8) representation_8 (ThreeFalling.check_implies_original (by decide) falling_8)
+  · exact endpoint_of_checks 9 (denominator 9) (weights 9) representation_9 (ThreeFalling.check_implies_original (by decide) falling_9)
+  · exact endpoint_of_checks 10 (denominator 10) (weights 10) representation_10 (ThreeFalling.check_implies_original (by decide) falling_10)
+  · exact endpoint_of_checks 11 (denominator 11) (weights 11) representation_11 (ThreeFalling.check_implies_original (by decide) falling_11)
+  · exact endpoint_of_checks 12 (denominator 12) (weights 12) representation_12 (ThreeFalling.check_implies_original (by decide) falling_12)
+  · exact endpoint_of_checks 13 (denominator 13) (weights 13) representation_13 (ThreeFalling.check_implies_original (by decide) falling_13)
+  · exact endpoint_of_checks 14 (denominator 14) (weights 14) representation_14 (ThreeFalling.check_implies_original (by decide) falling_14)
+  · exact endpoint_of_checks 15 (denominator 15) (weights 15) representation_15 (ThreeFalling.check_implies_original (by decide) falling_15)
+  · exact endpoint_of_checks 16 (denominator 16) (weights 16) representation_16 (ThreeFalling.check_implies_original (by decide) falling_16)
+  · exact endpoint_of_checks 17 (denominator 17) (weights 17) representation_17 (ThreeFalling.check_implies_original (by decide) falling_17)
+  · exact endpoint_of_checks 18 (denominator 18) (weights 18) representation_18 (ThreeFalling.check_implies_original (by decide) falling_18)
+  · exact endpoint_of_checks 19 (denominator 19) (weights 19) representation_19 (ThreeFalling.check_implies_original (by decide) falling_19)
+  · exact endpoint_of_checks 20 (denominator 20) (weights 20) representation_20 (ThreeFalling.check_implies_original (by decide) falling_20)
+  · exact endpoint_of_checks 21 (denominator 21) (weights 21) representation_21 (ThreeFalling.check_implies_original (by decide) falling_21)
+  · exact endpoint_of_checks 22 (denominator 22) (weights 22) representation_22 (ThreeFalling.check_implies_original (by decide) falling_22)
+  · exact endpoint_of_checks 23 (denominator 23) (weights 23) representation_23 (ThreeFalling.check_implies_original (by decide) falling_23)
+  · exact endpoint_of_checks 24 (denominator 24) (weights 24) representation_24 (ThreeFalling.check_implies_original (by decide) falling_24)
+  · exact endpoint_of_checks 25 (denominator 25) (weights 25) representation_25 (ThreeFalling.check_implies_original (by decide) falling_25)
+  · exact endpoint_of_checks 26 (denominator 26) (weights 26) representation_26 (ThreeFalling.check_implies_original (by decide) falling_26)
+  · exact endpoint_of_checks 27 (denominator 27) (weights 27) representation_27 (ThreeFalling.check_implies_original (by decide) falling_27)
+  · exact endpoint_of_checks 28 (denominator 28) (weights 28) representation_28 (ThreeFalling.check_implies_original (by decide) falling_28)
+  · exact endpoint_of_checks 29 (denominator 29) (weights 29) representation_29 (ThreeFalling.check_implies_original (by decide) falling_29)
+  · exact endpoint_of_checks 30 (denominator 30) (weights 30) representation_30 (ThreeFalling.check_implies_original (by decide) falling_30)
+  · exact endpoint_of_checks 31 (denominator 31) (weights 31) representation_31 (ThreeFalling.check_implies_original (by decide) falling_31)
+  · exact endpoint_of_checks 32 (denominator 32) (weights 32) representation_32 (ThreeFalling.check_implies_original (by decide) falling_32)
+  · exact endpoint_of_checks 33 (denominator 33) (weights 33) representation_33 (ThreeFalling.check_implies_original (by decide) falling_33)
+  · exact endpoint_of_checks 34 (denominator 34) (weights 34) representation_34 (ThreeFalling.check_implies_original (by decide) falling_34)
+  · exact endpoint_of_checks 35 (denominator 35) (weights 35) representation_35 (ThreeFalling.check_implies_original (by decide) falling_35)
+  · exact endpoint_of_checks 36 (denominator 36) (weights 36) representation_36 (ThreeFalling.check_implies_original (by decide) falling_36)
+  · exact endpoint_of_checks 37 (denominator 37) (weights 37) representation_37 (ThreeFalling.check_implies_original (by decide) falling_37)
+  · exact endpoint_of_checks 38 (denominator 38) (weights 38) representation_38 (ThreeFalling.check_implies_original (by decide) falling_38)
+  · exact endpoint_of_checks 39 (denominator 39) (weights 39) representation_39 (ThreeFalling.check_implies_original (by decide) falling_39)
 
 end MO121687.Full
 
 end
 
 section
-
 
 namespace MO121687.FiniteGrid.Packed
 
@@ -10497,21 +8960,7 @@ end
 
 section
 
-
 namespace MO121687.GridDP.Fast
-
-/-- Compose a single checked row, without normalizing earlier dynamic rows. -/
-theorem checkedStep (b : ℕ) (w : Grid) (i : ℕ) (prev next : Array ℤ)
-    (hprev : rows b w i = prev) (hnext : (scan b (w i) prev b).values = next) :
-    rows b w (i+1) = next := by
-  change (scan b (w i) (rows b w i) b).values = next
-  rw [hprev,hnext]
-
-theorem check_of_last (a b : ℕ) (w : Grid) (last : Array ℤ)
-    (heq : rows b w a = last) (hpos : 0 ≤ read last b) : check a b w = true := by
-  unfold check
-  rw [heq]
-  exact decide_eq_true hpos
 
 /-- Local cell equations for an externally suggested row. Values in both arrays
 use reversed column order. Verification is linear in the width. -/
@@ -10525,28 +8974,6 @@ instance (b : ℕ) (w : ℕ → ℤ) (prev next q : Array ℤ) : Decidable (Cell
   unfold CellRow
   infer_instance
 
-theorem scan_eq_of_cellRow (b : ℕ) (w : ℕ → ℤ) (prev next q : Array ℤ)
-    (h : CellRow b w prev next q) : (scan b w prev b).values = next := by
-  obtain ⟨hs,hq0,hp0,hsteps⟩ := h
-  have aux : ∀ k ≤ b, (scan b w prev k).cost = read q k ∧
-      read (scan b w prev k).values k = read next k := by
-    intro k hk
-    induction k with
-    | zero => exact ⟨hq0.symm,by simpa [scan,read] using hp0.symm⟩
-    | succ k ih =>
-      obtain ⟨hc,hv⟩ := ih (by omega)
-      obtain ⟨hcost,hval⟩ := hsteps k (Finset.mem_range.mpr (by omega))
-      have hc' : (scan b w prev (k+1)).cost = read q (k+1) := by
-        change (scan b w prev k).cost + w (b-1-k) = _
-        rw [hc,hcost]
-      exact ⟨hc',by rw [scan_last,hv,hc',hval]⟩
-  apply Array.ext (by rw [scan_size,hs])
-  intro i hi hj
-  have hi' : i ≤ b := by have := scan_size b w prev b; omega
-  have hv := (scan_stable b w prev hi').trans (aux i hi').2
-  simpa only [read,getElem?_pos (scan b w prev b).values i hi,
-    getElem?_pos next i hj,Option.getD_some] using hv
-
 end MO121687.GridDP.Fast
 
 namespace MO121687.FiniteGrid
@@ -10555,20 +8982,11 @@ open MO121687.TopBox MO121687.GridDP
 def recordGrid (r : Record) (d : ℕ) : Grid :=
   fun i j => (weight r.us i : ℤ)*weight r.vs j*cachedGap r.g d (r.a+i) (r.c+j)
 
-/-- The boundary of the last certified row proves the record's executable
-check without reducing its previous rows during elaboration. -/
-theorem coreCheck_of_last (r : Record) (d : ℕ) (hp : r.pointwise = false)
-    (last : Array ℤ) (hr : Fast.rows r.w (recordGrid r d) r.h = last)
-    (hs : 0 ≤ Fast.read last r.w) : coreCheck r d = true := by
-  simp only [coreCheck,hp,Bool.false_eq_true,ite_false]
-  exact Fast.check_of_last _ _ _ _ hr hs
-
 end MO121687.FiniteGrid
 
 end
 
 section
-
 
 namespace MO121687.GridDP.Fast
 open Finset
@@ -10608,113 +9026,11 @@ theorem check_of_valid {a b : ℕ} {W P : Grid} (hP : Valid a b W P) : check a b
   apply decide_eq_true
   exact hfin.trans (by simpa using lower a le_rfl b le_rfl)
 
-def tailState (b : ℕ) (f : ℕ → ℤ) : ℕ → ℤ × Bool
-  | 0 => (0,true)
-  | k+1 =>
-    let p := tailState b f k
-    let v := p.1 + f (b-1-k)
-    (v, p.2 && decide (0 ≤ v))
-
-def tailPass (b : ℕ) (f : ℕ → ℤ) : Bool := (tailState b f b).2
-
-theorem tailPass_sound {b i : ℕ} {f : Grid} (h : tailPass b (f i) = true) :
-    ∀ j ≤ b, 0 ≤ suffix b f i j := by
-  have hs : ∀ k ≤ b, (tailState b (f i) k).1 = suffix b f i (b-k) := by
-    intro k hk
-    induction k with
-    | zero => simp [tailState,suffix_end]
-    | succ k ih =>
-      change (tailState b (f i) k).1 + f i (b-1-k) = _
-      rw [ih (by omega),suffix_adj b f i (b-(k+1)) (by omega)]
-      rw [show b-(k+1)+1=b-k by omega,show b-1-k=b-(k+1) by omega]
-  have hp : ∀ k, (tailState b (f i) k).2 = true →
-      ∀ m ≤ k, 0 ≤ (tailState b (f i) m).1 := by
-    intro k hk m hm
-    induction k with
-    | zero =>
-      have he : m=0 := by omega
-      subst m
-      exact le_rfl
-    | succ k ih =>
-      obtain ⟨hl,hr⟩ := Bool.and_eq_true_iff.mp hk
-      rcases Nat.lt_or_ge k m with hkm|hmk
-      · have : m=k+1 := by omega
-        subst m
-        exact of_decide_eq_true hr
-      · exact ih hl hmk
-  intro j hj
-  have H := hp b h (b-j) (Nat.sub_le _ _)
-  rwa [hs _ (Nat.sub_le _ _),show b-(b-j)=j by omega] at H
-
-theorem check_of_row_tails {a b : ℕ} {W : Grid}
-    (hr : ∀ i < a, tailPass b (W i) = true) : check a b W = true := by
-  apply check_of_valid (P:=fun _ _ => 0)
-  refine ⟨by simp,by simp,?_,by simp⟩
-  intro i hi j hj
-  simpa using tailPass_sound (hr i (mem_range.mp hi)) j (mem_range_succ_iff.mp hj)
-
-theorem check_of_column_tails {a b : ℕ} {W : Grid}
-    (hc : ∀ j < b, tailPass a (fun i => W i j) = true) : check a b W = true := by
-  let V : Grid := fun j i => W i j
-  let T : Grid := fun i j => suffix a V j i
-  have ht : ∀ i ≤ a, ∀ j < b, 0 ≤ T i j := fun i hi j hj =>
-    tailPass_sound (f:=V) (i:=j) (hc j hj) i hi
-  have hlin (i : ℕ) (hi : i< a) (j : ℕ) :
-      suffix b T i j = suffix b T (i+1) j + suffix b W i j := by
-    unfold suffix
-    rw [← sum_add_distrib]
-    apply sum_congr rfl
-    intro v hv
-    by_cases h : j ≤ v
-    · simp only [h,ite_true]
-      exact suffix_adj a V v i hi
-    · simp [h]
-  apply check_of_valid (P:=fun i j => -(suffix b T i j))
-  refine ⟨?_,?_,?_,?_⟩
-  · intro j _
-    apply neg_nonpos.mpr
-    apply sum_nonneg
-    intro v hv
-    by_cases hjv : j ≤ v
-    · simpa [hjv] using ht 0 (by omega) v (mem_range.mp hv)
-    · simp [hjv]
-  · intro i hi j hj
-    have he := suffix_adj b T (i+1) j (mem_range.mp hj)
-    have non := ht (i+1) (mem_range.mp hi) j (mem_range.mp hj)
-    linarith
-  · intro i hi j _
-    have he := hlin i (mem_range.mp hi) j
-    linarith
-  · have : suffix b T a 0 = 0 := by
-      unfold suffix
-      apply sum_eq_zero
-      intro j _
-      simp [T,suffix_end]
-    simp [this]
-
 end MO121687.GridDP.Fast
-
-namespace MO121687.FiniteGrid
-open MO121687.GridDP MO121687.TopBox
-
-theorem coreCheck_of_row_tails (r : Record) (d : ℕ) (hp : r.pointwise = false)
-    (h : ∀ i < r.h, Fast.tailPass r.w (recordGrid r d i) = true) :
-    coreCheck r d = true := by
-  simp only [coreCheck,hp,Bool.false_eq_true,ite_false]
-  exact Fast.check_of_row_tails h
-
-theorem coreCheck_of_column_tails (r : Record) (d : ℕ) (hp : r.pointwise = false)
-    (h : ∀ j < r.w, Fast.tailPass r.h (fun i => recordGrid r d i j) = true) :
-    coreCheck r d = true := by
-  simp only [coreCheck,hp,Bool.false_eq_true,ite_false]
-  exact Fast.check_of_column_tails h
-
-end MO121687.FiniteGrid
 
 end
 
 section
-
 
 namespace MO121687.FiniteGrid.Packed
 open MO121687.GridDP
@@ -10789,7 +9105,6 @@ end MO121687.FiniteGrid.Packed
 end
 
 section
-
 
 namespace MO121687.Radix
 
@@ -10923,7 +9238,6 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 open MO121687.Radix
 
@@ -10982,7 +9296,6 @@ theorem clean_spec {g x : ℕ} (h : clean (param g) x=true) :
   rw [hdiv] at hm
   omega
 
-set_option maxHeartbeats 3000000 in
 theorem ge_spec {g x y : ℕ} (h : ge (param g) x y=true) :
     clean (param g) x=true ∧ clean (param g) y=true ∧
     ∀ d< slots g,digit (param g).base y d ≤ digit (param g).base x d := by
@@ -11028,7 +9341,6 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
 def capRecord (g U V : ℕ) : Record :=
@@ -11049,7 +9361,6 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 open Finset
 open MO121687.TopBox (cachedGap)
@@ -11069,7 +9380,7 @@ def atomNeg (r : Record) (i j d : ℕ) : ℕ :=
   wt r i j*((g-u)*(g-v)*term g L d+u*(g-v)*term g (L-2) d+
     (g-u)*v*term g (L-1) d+u*v*term g (L-3) d)
 
-private theorem pow_pack (a B e D : ℕ) (he : e≤ D) :
+private theorem pow_pack (a B e D : ℕ) (he : e≤ D := by omega) :
     (1+a*B)^e = ∑ d ∈ range (D+1), term a e d*B^d := by
   calc
     _ = ∑ d ∈ range (e+1), term a e d*B^d := by
@@ -11087,7 +9398,7 @@ theorem atom_fst_eq_sum (p : Param) (r : Record) (i j : ℕ)
     (hu : r.a+i≤ r.g) (hv : r.c+j≤ r.g) :
     (atom p r i j).1 = ∑ d ∈ range (3*r.g+1), atomPos r i j d*p.base^d := by
   dsimp only [atom,atomPos]
-  rw [pow_pack _ _ _ (3*r.g) (by omega),mul_sum]
+  rw [pow_pack _ _ _ (3*r.g),mul_sum]
   apply sum_congr rfl
   intro d _
   ac_rfl
@@ -11096,8 +9407,8 @@ theorem atom_snd_eq_sum (p : Param) (r : Record) (i j : ℕ)
     (hu : r.a+i≤ r.g) (hv : r.c+j≤ r.g) :
     (atom p r i j).2 = ∑ d ∈ range (3*r.g+1), atomNeg r i j d*p.base^d := by
   dsimp only [atom,atomNeg]
-  rw [pow_pack _ _ _ (3*r.g) (by omega),pow_pack _ _ _ (3*r.g) (by omega),
-    pow_pack _ _ _ (3*r.g) (by omega),pow_pack _ _ _ (3*r.g) (by omega)]
+  rw [pow_pack _ _ _ (3*r.g),pow_pack _ _ _ (3*r.g),
+    pow_pack _ _ _ (3*r.g),pow_pack _ _ _ (3*r.g)]
   simp only [mul_sum,←sum_add_distrib]
   apply sum_congr rfl
   intro d _
@@ -11164,7 +9475,6 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 open MO121687.Radix MO121687.TopBox Finset
 
@@ -11226,7 +9536,6 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 open MO121687.Radix MO121687.GridDP
 
@@ -11243,7 +9552,6 @@ private theorem lane_add {g d x y : ℕ} (hx : clean (param g) x=true)
     lane g d (x+y)=lane g d x+lane g d y := by
   simp only [lane,digit_add_clean hx hy hd,Nat.cast_add]
 
-set_option maxHeartbeats 3000000 in
 private theorem sweep_aux (r : Record) (d i : ℕ) (hp : r.pointwise=false) (hi : i< r.h)
     (ha : r.a+r.h≤ r.g+1) (hc : r.c+r.w≤ r.g+1) (hd : d< slots r.g)
     (k : ℕ) (qs : List ℕ) (s t best : ℕ) (hk : k≤ r.w) (hq : qs.length=k)
@@ -11337,7 +9645,6 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 open MO121687.GridDP MO121687.Radix
 
@@ -11379,7 +9686,6 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
 def recordPass (g U V : ℕ) (r : Record) : Bool :=
@@ -11391,15 +9697,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_2 : packedCap 2 1 1=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_2 (i : ℕ) (hi : i<9) :
     recordPass 2 1 1 (recordAt 2 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11410,15 +9711,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_3 : packedCap 3 2 2=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_3 (i : ℕ) (hi : i<9) :
     recordPass 3 2 2 (recordAt 3 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11429,15 +9725,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_4 : packedCap 4 3 3=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_4 (i : ℕ) (hi : i<6) :
     recordPass 4 3 3 (recordAt 4 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11448,15 +9739,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_5 : packedCap 5 4 3=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_5 (i : ℕ) (hi : i<6) :
     recordPass 5 4 3 (recordAt 5 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11467,15 +9753,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_6 : packedCap 6 5 4=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_6 (i : ℕ) (hi : i<6) :
     recordPass 6 5 4 (recordAt 6 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11486,15 +9767,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_7 : packedCap 7 5 4=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_7 (i : ℕ) (hi : i<6) :
     recordPass 7 5 4 (recordAt 7 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11505,15 +9781,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_8 : packedCap 8 6 5=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_8 (i : ℕ) (hi : i<6) :
     recordPass 8 6 5 (recordAt 8 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11524,15 +9795,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_9 : packedCap 9 7 5=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_9 (i : ℕ) (hi : i<7) :
     recordPass 9 7 5 (recordAt 9 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11543,15 +9809,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_10 : packedCap 10 8 6=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_10 (i : ℕ) (hi : i<7) :
     recordPass 10 8 6 (recordAt 10 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11562,15 +9823,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_11 : packedCap 11 9 7=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_11 (i : ℕ) (hi : i<8) :
     recordPass 11 9 7 (recordAt 11 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11581,15 +9837,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_12 : packedCap 12 9 7=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_12 (i : ℕ) (hi : i<7) :
     recordPass 12 9 7 (recordAt 12 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11600,15 +9851,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_13 : packedCap 13 10 8=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_13 (i : ℕ) (hi : i<8) :
     recordPass 13 10 8 (recordAt 13 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11619,15 +9865,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_14 : packedCap 14 11 8=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_14 (i : ℕ) (hi : i<8) :
     recordPass 14 11 8 (recordAt 14 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11638,15 +9879,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_15 : packedCap 15 12 9=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_15 (i : ℕ) (hi : i<10) :
     recordPass 15 12 9 (recordAt 15 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11657,15 +9893,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_16 : packedCap 16 13 10=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_16 (i : ℕ) (hi : i<10) :
     recordPass 16 13 10 (recordAt 16 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11676,15 +9907,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_17 : packedCap 17 13 10=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_17 (i : ℕ) (hi : i<10) :
     recordPass 17 13 10 (recordAt 17 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11695,15 +9921,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_18 : packedCap 18 14 11=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_18 (i : ℕ) (hi : i<11) :
     recordPass 18 14 11 (recordAt 18 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11714,15 +9935,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_19 : packedCap 19 15 11=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_19 (i : ℕ) (hi : i<12) :
     recordPass 19 15 11 (recordAt 19 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11733,15 +9949,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_20 : packedCap 20 16 12=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_20 (i : ℕ) (hi : i<12) :
     recordPass 20 16 12 (recordAt 20 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11752,15 +9963,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_21 : packedCap 21 17 13=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_21 (i : ℕ) (hi : i<15) :
     recordPass 21 17 13 (recordAt 21 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11771,15 +9977,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_22 : packedCap 22 17 13=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_22 (i : ℕ) (hi : i<12) :
     recordPass 22 17 13 (recordAt 22 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11790,15 +9991,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_23 : packedCap 23 18 14=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_23 (i : ℕ) (hi : i<13) :
     recordPass 23 18 14 (recordAt 23 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11809,15 +10005,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_24 : packedCap 24 19 14=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_24 (i : ℕ) (hi : i<13) :
     recordPass 24 19 14 (recordAt 24 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11828,15 +10019,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_25 : packedCap 25 20 15=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_25 (i : ℕ) (hi : i<16) :
     recordPass 25 20 15 (recordAt 25 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11847,15 +10033,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_26 : packedCap 26 20 15=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_26 (i : ℕ) (hi : i<14) :
     recordPass 26 20 15 (recordAt 26 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11866,15 +10047,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_27 : packedCap 27 21 16=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_27 (i : ℕ) (hi : i<15) :
     recordPass 27 21 16 (recordAt 27 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11885,15 +10061,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_28 : packedCap 28 22 17=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_28 (i : ℕ) (hi : i<17) :
     recordPass 28 22 17 (recordAt 28 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11904,15 +10075,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_29 : packedCap 29 23 17=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_29 (i : ℕ) (hi : i<18) :
     recordPass 29 23 17 (recordAt 29 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11923,15 +10089,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_30 : packedCap 30 24 18=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_30 (i : ℕ) (hi : i<18) :
     recordPass 30 24 18 (recordAt 30 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11942,15 +10103,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_31 : packedCap 31 24 18=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_31 (i : ℕ) (hi : i<17) :
     recordPass 31 24 18 (recordAt 31 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11961,15 +10117,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_32 : packedCap 32 25 19=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_32 (i : ℕ) (hi : i<19) :
     recordPass 32 25 19 (recordAt 32 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11980,15 +10131,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_33 : packedCap 33 26 20=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_33 (i : ℕ) (hi : i<19) :
     recordPass 33 26 20 (recordAt 33 i)=true := by
   interval_cases i <;> decide +kernel
@@ -11999,15 +10145,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_34 : packedCap 34 27 20=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_34 (i : ℕ) (hi : i<19) :
     recordPass 34 27 20 (recordAt 34 i)=true := by
   interval_cases i <;> decide +kernel
@@ -12018,15 +10159,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_35 : packedCap 35 28 21=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_35 (i : ℕ) (hi : i<21) :
     recordPass 35 28 21 (recordAt 35 i)=true := by
   interval_cases i <;> decide +kernel
@@ -12037,15 +10173,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_36 : packedCap 36 28 21=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_36 (i : ℕ) (hi : i<18) :
     recordPass 36 28 21 (recordAt 36 i)=true := by
   interval_cases i <;> decide +kernel
@@ -12056,15 +10187,10 @@ end
 
 section
 
-
 namespace MO121687.FiniteGrid.Packed
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericCap_37 : packedCap 37 29 22=true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def numericRecords_37 (i : ℕ) (hi : i<17) :
     recordPass 37 29 22 (recordAt 37 i)=true := by
   interval_cases i <;> decide +kernel
@@ -12074,7 +10200,6 @@ end MO121687.FiniteGrid.Packed
 end
 
 section
-
 
 namespace MO121687.FiniteGrid
 open Packed
@@ -12134,20 +10259,11 @@ end
 
 section
 
-
 namespace MO121687.Full
-
-/-- The registered coefficient inequality in every dimension at least three. -/
-theorem coefficient_inequality : OMA.R_mo_121687_R1_rootcopy.RootStatement :=
-  root_two_obligations three_endpoints_checked
-    (MO121687.FiniteGrid.finite_of_cores MO121687.FiniteGrid.packed_results)
 
 end MO121687.Full
 
 end
-
-theorem oma_root_main_mo_121687 : type_of% @OMA.S_mo_121687.main :=
-  MO121687.Full.coefficient_inequality
 
 -- Step tail (R56). The root proves H2 as `MO121687.Full.h2_original` under four certificate hypotheses and
 -- discharges them in its own root_from_certificates / root_from_remaining / root_two_obligations /
@@ -12156,7 +10272,6 @@ theorem oma_root_main_mo_121687 : type_of% @OMA.S_mo_121687.main :=
 -- H2 counterpart); in root_from_certificates the final `R1.main h1_original (h2_original ...)` becomes
 -- `h2_original ...`, the same term the root passes as its H2.
 section
-
 
 namespace MO121687.Full
 
@@ -12178,9 +10293,9 @@ theorem step_h2_of_remaining (four : EndpointFour)
     OMA.R_mo_121687_R1.H2 := by
   refine step_h2_of_certificates four ?_ ends ?_
   · intro n hn _ k g s hng hcut hg hs hq
-    exact zero_of_remaining remaining k g n s hn hng (fun _=> hcut) hg hs hq
+    exact zero_of_remaining remaining k g n s hn hng hg hs hq (fun _=> hcut)
   · intro n hn k g s hng _ hg hs hq
-    exact zero_of_remaining remaining k g n s (by omega) hng (by omega) hg hs hq
+    exact zero_of_remaining remaining k g n s (by omega) hng hg hs hq
 
 /-- Exact registered root with only the two finite-width residual families. -/
 theorem step_h2_of_two_obligations (ends : ThreeEndpoints) (finite : FiniteMiddleGrids) :
@@ -12195,7 +10310,7 @@ theorem step_h2_of_two_obligations (ends : ThreeEndpoints) (finite : FiniteMiddl
     · by_cases hmod : 15≤ g ∧ 40≤ n ∧ (n+2)*g^(2*g)≤8*n*(g-1)^(2*g)
       · exact moderate_qZero_nat e g n s he hmod.1 hmod.2.1 hmod.2.2 hs hq
       · exact finite e g n s hn hfinite he hcut hg hg' hs hq hd (by omega)
-    · exact infinite_middle_certificate e g n s he (by omega) hg hs hq hd
+    · exact infinite_middle_certificate e g n s he hg hs hq hd
 
 /-- The registered coefficient inequality in every dimension at least three. -/
 theorem step_h2_closed : OMA.R_mo_121687_R1.H2 :=

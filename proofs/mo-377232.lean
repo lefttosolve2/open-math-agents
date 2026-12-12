@@ -1,4 +1,8 @@
 import OMAStatements.S_mo_377232
+set_option maxHeartbeats 900000 in
+section
+set_option maxRecDepth 3500 in
+section
 
 /-
 Crux. For every scheme X, effective Cartier divisor D with twist B and regular
@@ -47,21 +51,6 @@ private noncomputable def precomposePointEquiv {T : Scheme.{u}} {M N : T.Modules
     refine Quotient.inductionOn q (fun q ↦ Quotient.sound ⟨Iso.refl _, ?_⟩)
     change (e.inv ≫ e.hom ≫ q.hom) ≫ 𝟙 _ = q.hom
     simp
-
-noncomputable def projectiveIsoOfIso {X : Scheme.{u}} {M N : X.Modules} (e : M ≅ N) :
-    ProjectiveIso M N where
-  equiv f := precomposePointEquiv ((Scheme.Modules.pullback f).mapIso e)
-  naturality := by
-    intro T S f f' g w q
-    let h := (Scheme.Modules.pullbackCongr w.symm).hom ≫
-      (Scheme.Modules.pullbackComp g f).inv
-    refine Quotient.inductionOn q (fun q ↦ Quotient.sound ⟨Iso.refl _, ?_⟩)
-    change (((Scheme.Modules.pullback f').map e.inv ≫
-        h.app M ≫ (Scheme.Modules.pullback g).map q.hom) ≫ 𝟙 _) =
-      h.app N ≫ (Scheme.Modules.pullback g).map
-        ((Scheme.Modules.pullback f).map e.inv ≫ q.hom)
-    simp only [Category.comp_id, Functor.map_comp, ← Category.assoc]
-    exact congrArg (fun k ↦ k ≫ (Scheme.Modules.pullback g).map q.hom) (h.naturality e.inv)
 
 variable {X Y : Scheme.{u}}
 
@@ -221,79 +210,7 @@ private noncomputable def changePresentation
     · simp [triangularIso, hs]
     · simp [triangularIso])
 
-private lemma triangular_difference
-    (s t d : O ⟶ O) (g g' : O ≅ O) (h h' c : O ⟶ O)
-    (w : s ≫ g.hom + d ≫ h = t)
-    (hg : g'.hom = g.hom + c ≫ d) (hh : h' = h - c ≫ s)
-    (comm : ∀ a b : O ⟶ O, a ≫ b = b ≫ a) :
-    triangular g'.hom h' =
-      triangular g.hom h ≫ biprod.map (g.inv ≫ g'.hom) (g.inv ≫ g'.hom) +
-      biprod.snd ≫ (-(c ≫ g.inv)) ≫ biprod.lift t d := by
-  have r : g.inv ≫ g'.hom = 𝟙 _ + c ≫ g.inv ≫ d := by
-    rw [hg, Preadditive.comp_add, g.inv_hom_id, ← Category.assoc, comm g.inv c,
-      Category.assoc]
-  have ht : h' = h ≫ (g.inv ≫ g'.hom) + (-(c ≫ g.inv)) ≫ t := by
-    have h₁ : h ≫ c ≫ g.inv ≫ d = c ≫ g.inv ≫ d ≫ h := by
-      simpa only [Category.assoc] using comm h (c ≫ g.inv ≫ d)
-    have h₂ : c ≫ g.inv ≫ s ≫ g.hom = c ≫ s := by
-      rw [← Category.assoc g.inv s, comm g.inv s, Category.assoc, g.inv_hom_id,
-        Category.comp_id]
-    rw [hh, r, ← w]
-    simp only [Preadditive.comp_add, Preadditive.neg_comp, Category.assoc, Category.comp_id,
-      neg_add_rev, h₁, h₂]
-    abel
-  apply biprod.hom_ext
-  · apply biprod.hom_ext'
-    · simp [Preadditive.comp_add, Preadditive.add_comp, triangular]
-    · simpa [Preadditive.comp_add, Preadditive.add_comp, triangular] using ht
-  · apply biprod.hom_ext'
-    · simp [Preadditive.comp_add, Preadditive.add_comp, triangular]
-    · simp [Preadditive.comp_add, Preadditive.add_comp, triangular, r]
-
 end Matrix
-
-private lemma precomposePoint_scale {M N : X.Modules} (e e' : M ≅ N)
-    (r : Γ(X, ⊤)ˣ) (he : e'.hom = e.hom ≫ scale r N)
-    (f : Y ⟶ X) (q : projectivePoints f N) :
-    precomposePoint ((Scheme.Modules.pullback f).mapIso e') q =
-      precomposePoint ((Scheme.Modules.pullback f).mapIso e) q := by
-  refine Quotient.inductionOn q (fun q ↦ ?_)
-  let r' := Units.map f.appTop.hom.toMonoidHom r
-  symm
-  apply Quotient.sound
-  use scaleUnitIso r' q.line
-  change (((Scheme.Modules.pullback f).map e.hom ≫ q.hom) ≫ scale (f.appTop r) q.line) =
-    (Scheme.Modules.pullback f).map e'.hom ≫ q.hom
-  rw [he, Functor.map_comp, pullback_scale, Category.assoc, Category.assoc, scale_naturality]
-
-private lemma biprod_scale {M N : X.Modules} (r : Γ(X,⊤)) :
-    biprod.map (scale r M) (scale r N) = scale r (M ⊞ N) := by
-  apply biprod.hom_ext
-  · simp only [biprod.map_fst, scale_naturality]
-  · simp only [biprod.map_snd, scale_naturality]
-
-private lemma changePresentation_difference
-    (s t d : structureModule X ⟶ structureModule X)
-    (g g' : structureModule X ≅ structureModule X)
-    (h h' c : structureModule X ⟶ structureModule X)
-    (w : s ≫ g.hom + d ≫ h = t) (w' : s ≫ g'.hom + d ≫ h' = t)
-    (hg : g'.hom = g.hom + c ≫ d) (hh : h' = h - c ≫ s) :
-    ∃ r : Γ(X, ⊤)ˣ, (changePresentation s t d g' h' w').hom =
-      (changePresentation s t d g h w).hom ≫ scale r _ := by
-  obtain ⟨r, hr⟩ := isUnit_unitEndScalar (g.symm ≪≫ g')
-  refine ⟨r, ?_⟩
-  have rg : scale r (structureModule X) = g.inv ≫ g'.hom := by
-    rw [hr]
-    exact scale_unitEndScalar _
-  have wdiff := triangular_difference s t d g g' h h' c w hg hh unitEnd_comp_comm
-  rw [← rg, biprod_scale] at wdiff
-  apply (cancel_epi (cokernel.π (biprod.lift s d))).mp
-  unfold changePresentation
-  simp only [cokernel.mapIso_hom, cokernel.π_desc, ← Category.assoc]
-  change triangular g'.hom h' ≫ cokernel.π (biprod.lift t d) =
-    (triangular g.hom h ≫ cokernel.π (biprod.lift t d)) ≫ scale r _
-  rw [wdiff, Preadditive.add_comp]
-  simp only [Category.assoc, cokernel.condition, comp_zero, add_zero, scale_naturality]
 
 private noncomputable def eval (U : X.Opens) : X.Modules ⥤ ModuleCat Γ(X,U) :=
   SheafOfModules.evaluation X.ringCatSheaf (.op U)
@@ -598,37 +515,7 @@ universe v
 section
 variable {C : Type v} [Category C] [Abelian C] {O L L' B Z : C}
 
-private lemma liftCorrection
-    (s t g d : O ⟶ O) (k : O ⟶ Z) {w : d ≫ k = 0}
-    (hk : IsLimit (KernelFork.ofι d w))
-    (comm : ∀ a b : O ⟶ O, a ≫ b = b ≫ a)
-    (agree : (s ≫ g) ≫ k = t ≫ k) :
-    ∃ h : O ⟶ O, s ≫ g + d ≫ h = t := by
-  have hzero : (t - s ≫ g) ≫ k = 0 := by
-    rw [Preadditive.sub_comp, agree, sub_self]
-  let z := hk.lift (KernelFork.ofι _ hzero)
-  have hz : z ≫ d = t - s ≫ g :=
-    hk.fac (KernelFork.ofι _ hzero) WalkingParallelPair.zero
-  refine ⟨z, ?_⟩
-  rw [comm d z, hz]
-  abel
-
 end
-
-private lemma correction_difference {X : Scheme.{u}}
-    (s t d g g' h h' c : structureModule X ⟶ structureModule X) [Mono d]
-    (comm : ∀ a b : structureModule X ⟶ structureModule X, a ≫ b = b ≫ a)
-    (p : s ≫ g + d ≫ h = t) (p' : s ≫ g' + d ≫ h' = t)
-    (q : g' = g + c ≫ d) : h' = h - c ≫ s := by
-  apply (cancel_mono d).mp
-  rw [Preadditive.sub_comp, comm h' d, comm h d]
-  have aux : s ≫ c ≫ d = (c ≫ s) ≫ d := by
-    rw [← Category.assoc, comm s c]
-  rw [q, Preadditive.comp_add, aux] at p'
-  apply (eq_sub_iff_add_eq).mpr
-  apply add_left_cancel (a := s ≫ g)
-  rw [p, ← p']
-  abel
 
 private lemma mem_basicOpen_of_app_isUnit {X Y : Scheme.{u}} (f : Y ⟶ X)
     {U : X.Opens} {x : Y} (hx : f x ∈ U) (g : Γ(X,U))
@@ -641,21 +528,6 @@ private lemma mem_basicOpen_of_app_isUnit {X Y : Scheme.{u}} (f : Y ⟶ X)
 
 section
 variable {C : Type u} {E : Type v} [Category C] [Category E] [Abelian C] [Abelian E]
-
-private noncomputable def transportPresentation (F : C ⥤ E)
-    [PreservesFiniteColimits F] [F.Additive]
-    {O B L : C} {O' B' L' : E}
-    (s : O ⟶ L) (d : O ⟶ B)
-    (eO : F.obj O ≅ O') (eL : F.obj L ≅ L') (eB : F.obj B ≅ B') :
-    F.obj (cokernel (biprod.lift s d)) ≅
-      cokernel (biprod.lift (eO.inv ≫ F.map s ≫ eL.hom) (eO.inv ≫ F.map d ≫ eB.hom)) := by
-  letI := preservesBinaryBiproducts_of_preservesBinaryCoproducts F
-  refine (PreservesCokernel.iso F (biprod.lift s d)) ≪≫
-    cokernel.mapIso _ _ eO (F.mapBiprod L B ≪≫ biprod.mapIso eL eB) ?_
-  rw [Iso.trans_hom, ← Category.assoc, biprod.map_lift_mapBiprod]
-  apply biprod.hom_ext
-  · simp [Category.assoc]
-  · simp [Category.assoc]
 
 end
 
@@ -787,7 +659,6 @@ private lemma restrict_preservesKernel {A B C : X.Modules} {d : A ⟶ B} {k : B 
   intro W
   exact isKernelOnSections h (U.ι ''ᵁ W)
 
-
 private lemma localZeroScheme (D : CartierDivisor X) (U : X.Opens) :
     ∃ w : (Scheme.Modules.restrictFunctor U.ι).map D.sectionMap ≫
         (Scheme.Modules.pullbackPushforwardAdjunction (D.ι ∣_ U)).unit.app
@@ -810,7 +681,6 @@ private lemma localZeroScheme (D : CartierDivisor X) (U : X.Opens) :
     rw [← e, Category.assoc, a.hom_inv_id]
     exact Category.comp_id (R.map k)
   exact ⟨_, ⟨IsKernel.ofCompIso (R.map k) l (b ≪≫ a.symm) hl hi⟩⟩
-
 
 open Scheme.Modules hiding pullback
 section
@@ -893,7 +763,6 @@ theorem conjPB_comp {f : T ⟶ X} {g : S ⟶ T} {h : R ⟶ S}
       (pbComp b).inv.app ((PB f).obj N) = (PB hg).map e.hom
   rw [← (pbComp b).hom.naturality_assoc, Iso.hom_inv_id_app, Category.comp_id]
 
-
 noncomputable def reindexHom {f : T ⟶ X} {g : S ⟶ T} {fg : S ⟶ X} {M : X.Modules}
     (a : g ≫ f = fg) {Z : T.Modules} (m : (PB f).obj M ⟶ Z) :
     (PB fg).obj M ⟶ (PB g).obj Z :=
@@ -922,7 +791,6 @@ theorem pullbackPoint_comp {f : T ⟶ X} {g : S ⟶ T} {h : R ⟶ S}
     (pbComp b).inv.app q.line = (pbComp d).hom.app M ≫ (PB hg).map q.hom
   exact reindexHom_comp a b c d q.hom
 end
-
 
 private noncomputable def restrictionComp (U V : X.Opens) (h : V ≤ U) :
     restrictFunctor V.ι ≅ restrictFunctor U.ι ⋙ restrictFunctor (X.homOfLE h) :=
@@ -1147,7 +1015,6 @@ private lemma comp_localUnit_eq_zero_iff (f : Y ⟶ X) (U : X.Opens)
     apply (cancel_mono c).mp
     rw [Category.assoc, ← he, ← Category.assoc, h, zero_comp, zero_comp]
 
-
 private lemma eq_of_section_comp {O B N : X.Modules} (eO : O ≅ structureModule X)
     (eB : B ≅ structureModule X) (eN : N ≅ structureModule X)
     (d : O ⟶ B) [Mono d] {g h : B ⟶ N} (eq : d ≫ g = d ≫ h) : g = h := by
@@ -1341,7 +1208,6 @@ private lemma restrict_additive {X Y : Scheme.{u}} (f : Y ⟶ X) [IsOpenImmersio
   letI : PreservesBinaryBiproducts F := preservesBinaryBiproducts_of_preservesBinaryCoproducts F
   exact Functor.additive_of_preservesBinaryBiproducts F
 
-
 private noncomputable def natConj {C : Type u} {E : Type*} [Category C] [Category E]
     {F G : C ⥤ E} (e : F ≅ G) {A B : C} (f : G.obj A ⟶ G.obj B) : F.obj A ⟶ F.obj B :=
   e.hom.app A ≫ f ≫ e.inv.app B
@@ -1407,7 +1273,6 @@ private structure PresentationChart (D : CartierDivisor X) {L N : X.Modules}
     h ≫ (restrictFunctor U.ι).map (presentationInl t D.sectionMap) +
       (restrictFunctor U.ι).map (presentationInr t D.sectionMap)
 
-set_option maxHeartbeats 800000 in
 private lemma exists_presentationChart (D : CartierDivisor X) {L N : X.Modules}
     (hL : IsLineBundle L) (hN : IsLineBundle N)
     (s : structureModule X ⟶ L) (t : structureModule X ⟶ N)
@@ -1429,8 +1294,6 @@ private lemma exists_presentationChart (D : CartierDivisor X) {L N : X.Modules}
     localPresentationChange_inl R s t D.sectionMap g h hh,
     localPresentationChange_inr R s t D.sectionMap g h hh⟩⟩⟩
 
-set_option maxRecDepth 3500 in
-set_option maxHeartbeats 900000 in
 private noncomputable def PresentationChart.refine {D : CartierDivisor X} {L N : X.Modules}
     {s : structureModule X ⟶ L} {t : structureModule X ⟶ N}
     {φ : (Scheme.Modules.pullback D.ι).obj L ⟶ (Scheme.Modules.pullback D.ι).obj N}
@@ -1461,7 +1324,6 @@ private noncomputable def PresentationChart.refine {D : CartierDivisor X} {L N :
     simp only [Functor.map_add, Functor.map_comp, natConj_add, natConj_comp, mapC] at he
     exact he
 
-set_option maxHeartbeats 800000 in
 private lemma PresentationChart.compare {D : CartierDivisor X} {L N : X.Modules}
     {s : structureModule X ⟶ L} {t : structureModule X ⟶ N}
     {φ : (Scheme.Modules.pullback D.ι).obj L ⟶ (Scheme.Modules.pullback D.ι).obj N}
@@ -1683,7 +1545,6 @@ private lemma pullbackPoint_conj {S T X : Scheme.{u}} {f : T ⟶ X} {g : S ⟶ T
     (conjPB w e).hom ≫ (pbComp w).hom.app N ≫ (PB g).map q.hom
   simp [conjPB, isoConj, Functor.map_comp, Category.assoc]
 
-
 private lemma over_open {S T X : Scheme.{u}} {f : T ⟶ X} {g : S ⟶ T} {fg : S ⟶ X}
     (w : g ≫ f = fg) (U : X.Opens) : fg ⁻¹ᵁ U ≤ g ⁻¹ᵁ (f ⁻¹ᵁ U) := by
   subst fg
@@ -1802,7 +1663,6 @@ private noncomputable def LocalProjectiveEquiv.toProjectiveIso {X : Scheme.{u}} 
         simp only [Equiv.apply_symm_apply] }
   naturality w p := e.globalMap_natural cover w p
 
-
 private noncomputable def chartIso {X : Scheme.{u}} {M N : X.Modules} {U : X.Opens}
     (e : M.restrict U.ι ≅ N.restrict U.ι) : (PB U.ι).obj M ≅ (PB U.ι).obj N :=
   let r := restrictFunctorIsoPullback U.ι
@@ -1893,8 +1753,6 @@ private lemma chartAt_congr {T X : Scheme.{u}} {M N : X.Modules} {U : X.Opens}
   subst k
   rfl
 
-set_option maxRecDepth 3500 in
-set_option maxHeartbeats 900000 in
 private noncomputable def atlasOfCharts {X : Scheme.{u}} {D : CartierDivisor X} {L N : X.Modules}
     {s : structureModule X ⟶ L} {t : structureModule X ⟶ N}
     {φ : (PB D.ι).obj L ⟶ (PB D.ι).obj N} {I : Type u} {U : I → X.Opens}

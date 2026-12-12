@@ -1,6 +1,8 @@
 import OMAStatements.S_mo_248598
 import Mathlib.RingTheory.Ideal.UFD
 import Mathlib.RingTheory.Polynomial.UniqueFactorization
+set_option maxHeartbeats 1000000 in
+section
 
 /-
 Crux. For every field k, every irreducible scheme Y with a smooth, quasi-compact,
@@ -19,7 +21,6 @@ section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 open scoped AlgebraicGeometry TensorProduct
 open OMA.S_mo_248598
-
 
 private theorem etale_isReduced {R S : Type*} [CommRing R] [IsDomain R]
     [CommRing S] [Algebra R S] [Algebra.Etale R S] : IsReduced S := by
@@ -82,28 +83,6 @@ private theorem faceMap_surjective (n : ℕ) (i : Fin (n + 2)) :
         simp [faceSubstitution, hne, hnlt, coordinate]
     obtain ⟨l, hl⟩ := hj
     exact ⟨p' * MvPolynomial.X l, by simp [map_mul, faceMap, hl]⟩
-
-private theorem face_isClosedImmersion {Y : Scheme.{u}}
-    (f : Y ⟶ Spec (CommRingCat.of k)) (n : ℕ) (i : Fin (n + 2)) :
-    IsClosedImmersion (face f n i) := by
-  let g := Spec.map (CommRingCat.ofHom (faceMap (k := k) n i))
-  have hg : g ≫ simplexProjection k (n + 1) = simplexProjection k n := by
-    have h : (faceMap (k := k) n i).comp MvPolynomial.C = MvPolynomial.C :=
-      RingHom.ext fun c => MvPolynomial.eval₂Hom_C _ _ c
-    simp only [g, simplexProjection, ← Spec.map_comp, ← CommRingCat.ofHom_comp, h]
-  have hs : face f n i ≫ pullback.snd f (simplexProjection k (n + 1)) =
-      pullback.snd f (simplexProjection k n) ≫ g := by
-    simp only [face, pullback.map, pullback.lift_snd, g, faceMap]
-  have ht : face f n i ≫ pullback.fst f (simplexProjection k (n + 1)) =
-      pullback.fst f (simplexProjection k n) := by
-    simp only [face, pullback.map, pullback.lift_fst, Category.comp_id]
-  have pb : IsPullback (pullback.snd f (simplexProjection k n)) (face f n i)
-      g (pullback.snd f (simplexProjection k (n + 1))) :=
-    IsPullback.of_bot (by rw [ht, hg]; exact (IsPullback.of_hasPullback _ _).flip)
-      hs.symm (IsPullback.of_hasPullback _ _).flip
-  have hclosed : IsClosedImmersion g :=
-    IsClosedImmersion.spec_of_surjective _ (faceMap_surjective n i)
-  exact MorphismProperty.of_isPullback (P := @IsClosedImmersion) pb hclosed
 
 private noncomputable def edge (i : Fin 3) :
     MvPolynomial (Fin 2) k →+* k[X] :=
@@ -202,7 +181,6 @@ section
 open scoped nonZeroDivisors Polynomial AlgebraicGeometry
 open Function Polynomial
 open AlgebraicGeometry OMA.S_mo_248598
-
 
 private theorem quotient_length_map {R S : Type*} [CommRing R] [CommRing S]
     (g : R →+* S) (hg : Surjective g) (I : Ideal R) :
@@ -364,7 +342,6 @@ private theorem simplexSpecIso_snd (n : ℕ) :
   rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, h]
   exact pullbackSpecIso_hom_snd k A (MvPolynomial (Fin n) k)
 
-
 private noncomputable def simplexBaseMap {Y Z : Scheme.{u}}
     (f : Y ⟶ Spec (CommRingCat.of k)) (e : Z ⟶ Y) (n : ℕ) :
     simplexOver (e ≫ f) n ⟶ simplexOver f n :=
@@ -384,12 +361,6 @@ private theorem simplexBaseMap_isPullback {Y Z : Scheme.{u}}
   refine IsPullback.of_bot ?_ hfst.symm (IsPullback.of_hasPullback _ _)
   rw [hsnd]
   exact IsPullback.of_hasPullback _ _
-
-private theorem simplexBaseMap_isOpenImmersion {Y Z : Scheme.{u}}
-    (f : Y ⟶ Spec (CommRingCat.of k)) (e : Z ⟶ Y) [IsOpenImmersion e] (n : ℕ) :
-    IsOpenImmersion (simplexBaseMap f e n) :=
-  MorphismProperty.of_isPullback (P := @IsOpenImmersion) (simplexBaseMap_isPullback f e n) inferInstance
-
 
 private theorem simplexBaseMap_isPreimmersion {Y Z : Scheme.{u}}
     (f : Y ⟶ Spec (CommRingCat.of k)) (e : Z ⟶ Y) [IsPreimmersion e] (n : ℕ) :
@@ -606,7 +577,6 @@ section
 open AlgebraicGeometry CategoryTheory
 open scoped AlgebraicGeometry
 
-
 private theorem etale_at_height_one {R S : Type*} [CommRing R] [CommRing S] [IsDomain R]
     [IsDomain S] [UniqueFactorizationMonoid R] [IsNoetherianRing R] [IsNoetherianRing S] [Algebra R S]
     [Algebra.Etale R S] (P : Ideal S) [P.IsPrime] (hP : P.height = 1) :
@@ -705,7 +675,6 @@ end
 section
 open AlgebraicGeometry CategoryTheory OMA.S_mo_248598
 open scoped AlgebraicGeometry
-
 
 private abbrev specIdeal {R : CommRingCat.{u}} (x : Spec R) : Ideal R :=
   (show PrimeSpectrum R from x).asIdeal
@@ -921,7 +890,6 @@ end
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 open scoped AlgebraicGeometry
-
 
 section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
@@ -1170,85 +1138,6 @@ end
 section
 open scoped Polynomial nonZeroDivisors
 
-private theorem height_one_localization_generator {R S : Type*} [CommRing R] [CommRing S]
-    [IsDomain S] [UniqueFactorizationMonoid S] [Algebra R S]
-    (M : Submonoid R) [IsLocalization M S] (p : Ideal R) [p.IsPrime] (hp : p.height = 1)
-    (hd : Disjoint (M : Set R) (p : Set R)) :
-    ∃ q : S, Irreducible q ∧ Ideal.map (algebraMap R S) p = Ideal.span {q} ∧
-      p = Ideal.comap (algebraMap R S) (Ideal.span {q}) := by
-  let J := p.map (algebraMap R S)
-  haveI : J.IsPrime := IsLocalization.isPrime_of_isPrime_disjoint M S p ‹p.IsPrime› hd
-  have hj : J.height = 1 := (IsLocalization.height_map_of_disjoint M p hd).trans hp
-  haveI : J.IsPrincipal := UniqueFactorizationMonoid.isPrincipal_of_height_eq_one hj
-  let q := Submodule.IsPrincipal.generator J
-  have hq : Ideal.span {q} = J := Ideal.span_singleton_generator J
-  have hn : q ≠ 0 := by
-    intro h
-    have hz := hq.symm.trans (Ideal.span_singleton_eq_bot.mpr h)
-    exact J.ne_bot_of_height_eq_one hj hz
-  have hqp : Prime q := (Ideal.span_singleton_prime hn).mp (hq.symm ▸ ‹J.IsPrime›)
-  refine ⟨q, hqp.irreducible, hq.symm, ?_⟩
-  rw [hq]
-  exact (IsLocalization.under_map_of_isPrime_disjoint M S ‹p.IsPrime› hd).symm
-
-private theorem horizontal_prime_polynomial {R K : Type*} [CommRing R] [IsDomain R]
-    [Field K] [Algebra R K] [IsFractionRing R K]
-    (p : Ideal R[X]) [p.IsPrime] (hp : p.height = 1) (hc : p.comap Polynomial.C = ⊥) :
-    ∃ q : K[X], Irreducible q ∧
-      p.map (Polynomial.mapRingHom (algebraMap R K)) = Ideal.span {q} ∧
-      p = Ideal.comap (Polynomial.mapRingHom (algebraMap R K)) (Ideal.span {q}) := by
-  letI := Polynomial.algebra R K
-  let M : Submonoid R[X] := Submonoid.map Polynomial.C R⁰
-  haveI : IsLocalization M K[X] := Polynomial.isLocalization R⁰ K
-  apply height_one_localization_generator M p hp
-  rw [Set.disjoint_left]
-  intro x hx hp'
-  obtain ⟨a, ha, rfl⟩ := hx
-  have haz : a ∈ p.comap Polynomial.C := hp'
-  rw [hc] at haz
-  exact (mem_nonZeroDivisors_iff_ne_zero.mp ha) (Ideal.mem_bot.mp haz)
-
-private theorem horizontal_prime_le_eval_ker_iff {R K : Type*} [CommRing R] [IsDomain R]
-    [Field K] [Algebra R K] [IsFractionRing R K]
-    (p : Ideal R[X]) (q : K[X]) (h : p.map (Polynomial.mapRingHom (algebraMap R K)) = Ideal.span {q})
-    (a : R) : p ≤ RingHom.ker (Polynomial.evalRingHom a) ↔
-      q.eval (algebraMap R K a) = 0 := by
-  have hcomp : (Polynomial.evalRingHom (algebraMap R K a)).comp
-      (Polynomial.mapRingHom (algebraMap R K)) =
-        (algebraMap R K).comp (Polynomial.evalRingHom a) := by
-    apply Polynomial.ringHom_ext
-    · simp
-    · simp
-  have hker : RingHom.ker (Polynomial.evalRingHom a) =
-      Ideal.comap (Polynomial.mapRingHom (algebraMap R K))
-        (RingHom.ker (Polynomial.evalRingHom (algebraMap R K a))) := by
-    ext w
-    change w.eval a = 0 ↔ (w.map (algebraMap R K)).eval (algebraMap R K a) = 0
-    rw [show (w.map (algebraMap R K)).eval (algebraMap R K a) = algebraMap R K (w.eval a)
-      from DFunLike.congr_fun hcomp w]
-    exact (map_eq_zero_iff _ (IsFractionRing.injective R K)).symm
-  rw [hker, ← Ideal.map_le_iff_le_comap, h, Ideal.span_singleton_le_iff_mem]
-  rfl
-
-private theorem horizontal_prime_mvPolynomial {R K : Type*} [CommRing R] [IsDomain R]
-    [Field K] [Algebra R K] [IsFractionRing R K] (n : ℕ)
-    (p : Ideal (MvPolynomial (Fin n) R)) [p.IsPrime] (hp : p.height = 1)
-    (hc : p.comap MvPolynomial.C = ⊥) :
-    ∃ q : MvPolynomial (Fin n) K, Irreducible q ∧
-      p.map (MvPolynomial.map (algebraMap R K)) = Ideal.span {q} ∧
-      p = Ideal.comap (MvPolynomial.map (algebraMap R K)) (Ideal.span {q}) := by
-  letI : Algebra (MvPolynomial (Fin n) R) (MvPolynomial (Fin n) K) := MvPolynomial.algebraMvPolynomial
-  let M : Submonoid (MvPolynomial (Fin n) R) := Submonoid.map MvPolynomial.C R⁰
-  haveI : IsLocalization M (MvPolynomial (Fin n) K) := inferInstanceAs
-    (IsLocalization (R⁰.map MvPolynomial.C) (MvPolynomial (Fin n) K))
-  apply height_one_localization_generator M p hp
-  rw [Set.disjoint_left]
-  intro x hx hp'
-  obtain ⟨a, ha, rfl⟩ := hx
-  have haz : a ∈ p.comap MvPolynomial.C := hp'
-  rw [hc] at haz
-  exact (mem_nonZeroDivisors_iff_ne_zero.mp ha) (Ideal.mem_bot.mp haz)
-
 end
 
 section
@@ -1320,15 +1209,6 @@ private theorem fromSpecStalk_genericPoint {Y : Scheme.{u}} [IsIntegral Y] (y : 
     exact (genericPoint_specializes z).map (Y.fromSpecStalk y).continuous
   · exact genericPoint_specializes _
 
-private noncomputable def primeDivisors_fromSpecStalk {Y : Scheme.{u}} [IsIntegral Y]
-    {k : Type u} [Field k] (f : Y ⟶ Spec (CommRingCat.of k)) (y : Y) (n : ℕ) :
-    primeDivisors (Y.fromSpecStalk y ≫ f) n ≃
-      {x : primeDivisors f n // pullback.fst f (simplexProjection k n) x.val ⤳ y} := by
-  letI := fromSpecStalk_flat y
-  simpa only [Scheme.range_fromSpecStalk, Set.mem_setOf_eq] using
-    simplexBaseMap_primeDivisors f (Y.fromSpecStalk y) (fromSpecStalk_genericPoint y) n
-      (simplexBaseMap_stalkMap_isIso f (Y.fromSpecStalk y) n)
-
 end
 
 section
@@ -1383,7 +1263,6 @@ private theorem affine_edge_order {k A : Type u} [Field k] [Field A] [Algebra k 
 
 end
 
-
 section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 open scoped AlgebraicGeometry Polynomial
@@ -1425,54 +1304,7 @@ private theorem specIdeal_stalk_krullDim {R : CommRingCat.{u}} (x : Spec R) :
     (Spec.stalkIso R x).commRingCatIsoToRingEquiv]
   exact IsLocalization.AtPrime.ringKrullDim_eq_height (specIdeal x) _
 
-private theorem horizontal_affine_simplex_order {k R K : Type u} [Field k] [CommRing R]
-    [Algebra k R] [IsLocalRing R] [IsDomain R] [IsNoetherianRing R] [Ring.KrullDimLE 1 R]
-    [NormalizedGCDMonoid R] [Field K] [Algebra R K] [IsFractionRing R K]
-    (x : primeDivisors (Spec.map (CommRingCat.ofHom (algebraMap k R))) 1)
-    (hx : (specIdeal ((simplexOneSpecIso (k := k) (A := R)).hom x.val)).comap Polynomial.C = ⊥) :
-    ∃ P : K[X], Irreducible P ∧ P.eval 0 ≠ 0 ∧ P.eval 1 ≠ 0 ∧
-      (specIdeal ((simplexOneSpecIso (k := k) (A := R)).hom x.val)).map
-        (Polynomial.mapRingHom (algebraMap R K)) = Ideal.span {P} ∧
-      let f := Spec.map (CommRingCat.ofHom (algebraMap k R))
-      let a := vertex f 0 0 (IsLocalRing.closedPoint R)
-      let m (i : Fin 2) := intersectionMultiplicity (face f 0 i) x.val a
-      Ring.ordFrac R (K := K) (P.eval 1 / P.eval 0) =
-        ((Multiplicative.ofAdd (m 0 - m 1) : Multiplicative ℤ) : WithZero (Multiplicative ℤ)) := by
-  let f := Spec.map (CommRingCat.ofHom (algebraMap k R))
-  let g := (simplexOneSpecIso (k := k) (A := R)).hom
-  let p := specIdeal (g x.val)
-  have ht : p.height = 1 := by
-    have hd := (ringKrullDim_eq_of_ringEquiv (asIso (g.stalkMap x.val)).commRingCatIsoToRingEquiv)
-    have hh := (specIdeal_stalk_krullDim (g x.val)).symm.trans (hd.trans x.property.1)
-    exact WithBot.coe_inj.mp hh
-  obtain ⟨P, hPi, hm, hp⟩ := horizontal_prime_polynomial (K := K) p ht hx
-  have hne (i : Fin 2) : P.eval (if i = 0 then 1 else 0) ≠ 0 := by
-    intro h
-    have hle := (horizontal_prime_le_eval_ker_iff p P hm
-      (if i = 0 then (1 : R) else 0)).mpr (by simpa only [apply_ite, map_one, map_zero] using h)
-    apply x.property.2 (1 - i)
-    rintro _ ⟨y, rfl⟩
-    apply specializes_iff_mem_closure.mp
-    apply g.isEmbedding.isInducing.specializes_iff.mp
-    have he := congrArg (fun q : Spec (CommRingCat.of R) ⟶ Spec (CommRingCat.of R[X]) => q y)
-      (simplexOneSpecIso_vertex (k := k) (A := R) i)
-    rw [Scheme.Hom.comp_apply] at he
-    rw [he]
-    apply (PrimeSpectrum.le_iff_specializes _ _).mp
-    change p ≤ _
-    exact hle.trans (show RingHom.ker (Polynomial.evalRingHom _) ≤
-      specIdeal (Spec.map (CommRingCat.ofHom (Polynomial.evalRingHom _)) y) from
-      fun w hw => by
-        change (Polynomial.evalRingHom (if i = 0 then (1 : R) else 0)) w ∈ specIdeal y
-        change (Polynomial.evalRingHom (if i = 0 then (1 : R) else 0)) w = 0 at hw
-        rw [hw]
-        exact (specIdeal y).zero_mem)
-  have h0 : P.eval 0 ≠ 0 := by simpa using hne 1
-  have h1 : P.eval 1 ≠ 0 := by simpa using hne 0
-  exact ⟨P, hPi, h0, h1, hm, affine_simplex_endpoint_order P h0 h1 x.val hp⟩
-
 end
-
 
 section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
@@ -1582,20 +1414,6 @@ private noncomputable def oneCycleFromStalk :
     ext a
     simp [cycleFromStalk, Finsupp.comapDomain_apply]
 
-private theorem oneCycleFromStalk_boundary (z : oneCycles f) (hz : z ∈ oneBoundaries f) :
-    oneCycleFromStalk f y z ∈ oneBoundaries (Y.fromSpecStalk y ≫ f) := by
-  obtain ⟨w, hw⟩ : ∃ w, boundary f 1 w = (z.val : primeDivisors f 1 → ℤ) := hz
-  refine ⟨cycleFromStalk f y 2 w, ?_⟩
-  funext a
-  change boundary (Y.fromSpecStalk y ≫ f) 1 (cycleFromStalk f y 2 w) a =
-    cycleFromStalk f y 1 z.val a
-  rw [boundary_fromStalk, cycleFromStalk, Finsupp.comapDomain_apply]
-  exact congrFun hw (primeDivisorFromStalk f y 1 a)
-
-private noncomputable def chowOneFromStalk :
-    higherChowOne f →+ higherChowOne (Y.fromSpecStalk y ≫ f) :=
-  QuotientAddGroup.map _ _ (oneCycleFromStalk f y) (fun z hz => oneCycleFromStalk_boundary f y z hz)
-
 end
 
 /- BEGIN EPISODE 3 -/
@@ -1603,45 +1421,11 @@ end
 section
 open scoped Polynomial
 
-private theorem vertical_prime_mvPolynomial {R : Type*} [CommRing R] [IsDomain R]
-    [IsNoetherianRing R] (n : ℕ) (P : Ideal (MvPolynomial (Fin n) R)) [P.IsPrime]
-    (hP : P.height = 1) (hvertical : P.comap MvPolynomial.C ≠ ⊥) :
-    (P.comap MvPolynomial.C).height = 1 ∧ P = (P.comap MvPolynomial.C).map MvPolynomial.C := by
-  let p := P.under R
-  change p ≠ ⊥ at hvertical
-  haveI : p.IsPrime := ‹P.IsPrime›.under R
-  haveI : P.LiesOver p := ⟨rfl⟩
-  let I := p.map (algebraMap R (MvPolynomial (Fin n) R))
-  let J := P.map (Ideal.Quotient.mk I)
-  have heq : P.height = p.height + J.height :=
-    Ideal.height_eq_height_add_of_liesOver_of_hasGoingDown p P
-  have hle : p.height ≤ 1 := by
-    rw [← hP, heq]
-    exact self_le_add_right _ _
-  have hp : p.height = 1 := le_antisymm hle
-    (Order.one_le_iff_ne_zero.mpr (Ideal.height_eq_zero_iff_eq_bot.not.mpr hvertical))
-  rw [hP, hp] at heq
-  have hJ0 : J.height = 0 := by
-    apply ENat.add_right_injective_of_ne_top (by simp : (1 : ℕ∞) ≠ ⊤)
-    simpa only [add_zero] using heq.symm
-  haveI : I.IsPrime := by
-    apply (Ideal.Quotient.isDomain_iff_prime I).mp
-    let e : MvPolynomial (Fin n) (R ⧸ p) ≃+* MvPolynomial (Fin n) R ⧸ I :=
-      (MvPolynomial.quotientEquivQuotientMvPolynomial p).toRingEquiv
-    exact Function.Injective.isDomain e.symm.toRingHom e.symm.injective
-  have hJ : J = ⊥ := Ideal.height_eq_zero_iff_eq_bot.mp hJ0
-  have hIP : I ≤ P := Ideal.map_comap_le
-  change p.height = 1 ∧ P = I
-  refine ⟨hp, ?_⟩
-  simpa [J, Ideal.comap_map_mk hIP, ← RingHom.ker_eq_comap_bot, Ideal.mk_ker] using
-    congrArg (Ideal.comap (Ideal.Quotient.mk I)) hJ
-
 end
 
 section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits OMA.S_mo_248598
 open scoped AlgebraicGeometry Polynomial nonZeroDivisors Classical
-
 
 private theorem specGerm_injective {R : CommRingCat.{u}} [IsDomain R] (x : Spec R) :
     Function.Injective (specGerm x) :=
@@ -1798,7 +1582,6 @@ section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits OMA.S_mo_248598
 open scoped AlgebraicGeometry Polynomial nonZeroDivisors
 
-
 section
 
 variable {k A : Type u} [Field k] [Field A] [Algebra k A]
@@ -1841,7 +1624,6 @@ private theorem fieldOrder_mul (P Q : A[X]) (hP : P ≠ 0) (hQ : Q ≠ 0)
   rw [map_mul, Ring.ord_mul _ (hn Q hQ),
     ENat.toNat_add (Ring.ord_ne_top (hn P hP)) (Ring.ord_ne_top (hn Q hQ)), Nat.cast_add]
 
-set_option maxHeartbeats 1000000 in
 private theorem fieldPolynomialCycle (P : A[X]) (h0 : P.eval 0 ≠ 0) (h1 : P.eval 1 ≠ 0) :
     ∃ z : cycles (stdBase k A) 1, (∀ x, z x = fieldOrder P x) ∧
       ((Additive.toMul (fieldRatio z) : Aˣ) : A) = P.eval 1 / P.eval 0 := by
@@ -1902,7 +1684,6 @@ end
 section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits OMA.S_mo_248598
 open scoped AlgebraicGeometry Polynomial nonZeroDivisors
-
 
 private noncomputable def affineVertexEval (A : Type u) [CommRing A] (n : ℕ) (j : Fin (n + 1)) :
     MvPolynomial (Fin n) A →+* A :=
@@ -2066,7 +1847,6 @@ end
 section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits OMA.S_mo_248598
 open scoped AlgebraicGeometry Polynomial nonZeroDivisors
-
 
 section
 
@@ -2270,7 +2050,6 @@ section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits OMA.S_mo_248598
 open scoped AlgebraicGeometry
 
-
 private noncomputable def simplexAffineSpace {k : Type u} [Field k] {Y : Scheme.{u}}
     (f : Y ⟶ Spec (CommRingCat.of k)) (n : ℕ) :
     𝔸(ULift.{u} (Fin n); Y) ≅ simplexOver f n := by
@@ -2408,7 +2187,6 @@ section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits OMA.S_mo_248598
 open scoped AlgebraicGeometry Polynomial nonZeroDivisors
 
-
 section
 variable {k A : Type u} [Field k] [Field A]
 
@@ -2471,7 +2249,6 @@ end
 section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits OMA.S_mo_248598
 open scoped AlgebraicGeometry Polynomial nonZeroDivisors
-
 
 section
 
@@ -2675,7 +2452,6 @@ section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits OMA.S_mo_248598
 open scoped AlgebraicGeometry Polynomial nonZeroDivisors
 
-
 section
 variable {k : Type u} [Field k] {Y : Scheme.{u}} [IsIntegral Y]
 private theorem rational_section_locally (f : Y ⟶ Spec (CommRingCat.of k)) [Smooth f] (r : Y.functionField)
@@ -2819,7 +2595,6 @@ end
 section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits OMA.S_mo_248598
 open scoped AlgebraicGeometry Polynomial nonZeroDivisors
-
 
 section
 variable {k : Type u} [Field k] {Y : Scheme.{u}} [IsIntegral Y]
@@ -2995,11 +2770,9 @@ end
 
 end
 
-
 section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits OMA.S_mo_248598
 open scoped AlgebraicGeometry Polynomial nonZeroDivisors
-
 
 section
 variable {k A B : Type u} [Field k] [CommRing A] [CommRing B] [Algebra k A] [Algebra k B]
@@ -3237,7 +3010,6 @@ private theorem boundary_zero_single (x : primeDivisors f 1) (a : primeDivisors 
   change (∑ i : Fin 2, (-1 : ℤ) ^ i.val * m i) = m 0 - m 1
   simp [Fin.sum_univ_two, sub_eq_add_neg]
 
-set_option maxHeartbeats 800000 in
 private theorem raw_boundary_single_order [Smooth f] [IsLocallyNoetherian Y]
     (y : Y) (hy : ringKrullDim (Y.presheaf.stalk y) = 1)
     (x : primeDivisors f 1) :
@@ -3505,7 +3277,6 @@ private theorem affine_unitSection_transport (g : Spec (CommRingCat.of R) ⟶ Sp
   subst g
   exact affine_unitSection a
 
-set_option maxHeartbeats 800000 in
 private theorem stalk_unitDivisorCoefficient {Y : Scheme.{u}} (f : Y ⟶ Spec (CommRingCat.of k))
     [IsIntegral Y] (a : Γ(Y, ⊤)ˣ) (y : Y) :
     let R : Type u := Y.presheaf.stalk y
@@ -3654,7 +3425,6 @@ private theorem globalUnit_order [IsLocallyNoetherian Y]
     (show Ring.ord R (b : R) = ↑(0 : ℕ) from Ring.ord_of_isUnit b.isUnit)
   exact hz
 
-set_option maxHeartbeats 1000000 in
 private theorem globalUnit_cycle [Smooth f] [IsLocallyNoetherian Y] (a : Γ(Y, ⊤)ˣ) :
     ∃ z : oneCycles f, (∀ x, z.val x = unitDivisorCoefficient f a x) ∧
       genericCycleRatio f z = Additive.ofMul (globalUnitToFunctionField a) := by

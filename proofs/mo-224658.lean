@@ -3,9 +3,6 @@ import OMAStatements.S_mo_224658
 open OMA.S_mo_224658
 open CategoryTheory
 
-namespace OMA.P_mo_224658
-end OMA.P_mo_224658
-
 theorem OMA.solution : type_of% @OMA.S_mo_224658.main := by
   intro C D _ _ R f g e
   refine ⟨fun a => (e ≪≫ R.mapIso (a : g ≅ g) ≪≫ e.symm : f ≅ f), fun a => ⟨?_, ?_⟩, ?_, ?_⟩

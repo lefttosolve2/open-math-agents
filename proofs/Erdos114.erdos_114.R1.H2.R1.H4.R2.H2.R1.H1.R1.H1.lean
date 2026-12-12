@@ -1,5 +1,6 @@
 import OMAReductions.R_Erdos114_erdos_114_R1_H2_R1_H4_R2_H2_R1_H1_R1
 import Mathlib
+open OMA.R_Erdos114_erdos_114_R1_H2_R1_H4_R2_H2_R1 (monic_comp_translate natDegree_comp_translate nextCoeff_comp_translate)
 
 /-! Proof of OMA.R_Erdos114_erdos_114_R1_H2_R1_H4_R2_H2_R1_H1_R1.H1: the reversed holomorphic
 Moebius flow through a quartic. Port to Lean 4.33.1 of the global holomorphic ODE and Moebius
@@ -11,8 +12,6 @@ F(tau i) = G. -/
 noncomputable section
 
 -- ==== EHP.Deformation.Picard
-
-
 
 section
 
@@ -114,8 +113,6 @@ end EHP
 end
 
 -- ==== EHP.Deformation.HolomorphicODE
-
-
 
 section
 
@@ -235,8 +232,6 @@ end
 
 -- ==== EHP.Deformation.ODEUniqueness
 
-
-
 section
 
 open Metric Filter
@@ -334,8 +329,6 @@ end
 
 -- ==== EHP.Deformation.UniformExistence
 
-
-
 section
 
 open Metric
@@ -412,8 +405,6 @@ end EHP
 end
 
 -- ==== EHP.Deformation.Continuation
-
-
 
 section
 
@@ -546,8 +537,6 @@ end
 
 -- ==== EHP.Deformation.GlobalExistence
 
-
-
 section
 
 open Metric Set
@@ -647,7 +636,6 @@ end
 
 -- ==== EHP.Definitions
 
-
 /-!
 # The geometric statement of the EHP conjecture
 
@@ -655,7 +643,6 @@ Length is one-dimensional Hausdorff measure in the ordinary Euclidean
 metric on `ℂ`. It is kept in `ℝ≥0∞`, so infinite length is never silently
 converted to zero. The finiteness obligation is recorded explicitly.
 -/
-
 
 section
 
@@ -667,32 +654,11 @@ namespace EHP
 /-- The polynomial lemniscate, as a set without traversal multiplicities. -/
 def lemniscate (p : ℂ[X]) : Set ℂ := {z | ‖p.eval z‖ = 1}
 
-/-- Geometric length, including the possibility of infinity. -/
-def length (p : ℂ[X]) : ℝ≥0∞ := μH[1] (lemniscate p)
-
 /-- The model of degree `n` appearing in the manuscript. -/
 def model (n : ℕ) : ℂ[X] := X ^ n - 1
 
 /-- The proposed equality family, with its unit constant written explicitly. -/
 def extremalPolynomial (n : ℕ) (z₀ v : ℂ) : ℂ[X] := (X - C z₀) ^ n - C v
-
-/-- Exact algebraic description of the equality family. -/
-def IsExtremalForm (n : ℕ) (p : ℂ[X]) : Prop :=
-  ∃ z₀ v : ℂ, ‖v‖ = 1 ∧ p = extremalPolynomial n z₀ v
-
-/-- Finite length must be proved separately; it is not an implicit convention. -/
-def LengthFiniteness : Prop :=
-  ∀ p : ℂ[X], 1 ≤ p.natDegree → length p < ⊤
-
-/-- This definition records the open main inequality; it is not a proof. -/
-def MainInequality : Prop :=
-  ∀ (n : ℕ) (p : ℂ[X]), 1 ≤ n → p.Monic → p.natDegree = n →
-    length p ≤ length (model n)
-
-/-- This definition records the open equality classification. -/
-def EqualityClassification : Prop :=
-  ∀ (n : ℕ) (p : ℂ[X]), 1 ≤ n → p.Monic → p.natDegree = n →
-    (length p = length (model n) ↔ IsExtremalForm n p)
 
 @[simp] theorem mem_lemniscate (p : ℂ[X]) (z : ℂ) :
     z ∈ lemniscate p ↔ ‖p.eval z‖ = 1 := Iff.rfl
@@ -704,24 +670,10 @@ def EqualityClassification : Prop :=
     (extremalPolynomial n z₀ v).eval z = (z - z₀) ^ n - v := by
   simp [extremalPolynomial]
 
-/-- The unit-modulus formulation is exactly the exponential formulation
-in the paper; it does not enlarge the proposed equality family. -/
-theorem isExtremalForm_iff_exp (n : ℕ) (p : ℂ[X]) :
-    IsExtremalForm n p ↔
-      ∃ (z₀ : ℂ) (θ : ℝ), p = (X - C z₀) ^ n - C (Complex.exp (θ * Complex.I)) := by
-  constructor
-  · rintro ⟨z₀, v, hv, hp⟩
-    obtain ⟨θ, hθ⟩ := (Complex.norm_eq_one_iff v).mp hv
-    exact ⟨z₀, θ, by simpa [extremalPolynomial, hθ] using hp⟩
-  · rintro ⟨z₀, θ, hp⟩
-    exact ⟨z₀, Complex.exp (θ * Complex.I), Complex.norm_exp_ofReal_mul_I θ, hp⟩
-
 end EHP
 end
 
 -- ==== EHP.CriticalValues
-
-
 
 section
 
@@ -730,8 +682,6 @@ open Polynomial
 namespace EHP
 
 def IsCriticalPoint (p : ℂ[X]) (ζ : ℂ) : Prop := p.derivative.eval ζ = 0
-
-def criticalValues (p : ℂ[X]) : Set ℂ := p.eval '' {ζ | IsCriticalPoint p ζ}
 
 /-- Multiplicities are not discarded in the proof: the derivative roots,
 together with one copy of every distinct root, recover the entire root multiset. -/
@@ -805,8 +755,6 @@ end
 
 -- ==== EHP.Symmetries
 
-
-
 section
 
 open Polynomial
@@ -814,105 +762,10 @@ open scoped MeasureTheory
 
 namespace EHP
 
-theorem lemniscate_comp_affine (p : ℂ[X]) (u a : ℂ) :
-    lemniscate (p.comp (C u * X + C a)) =
-      (fun z : ℂ => u * z + a) ⁻¹' lemniscate p := by
-  ext z
-  simp [lemniscate, Polynomial.eval_comp]
-
-/-- Rotations and translations of the source preserve geometric length. -/
-theorem length_comp_affine (p : ℂ[X]) {u : ℂ} (hu : ‖u‖ = 1) (a : ℂ) :
-    length (p.comp (C u * X + C a)) = length p := by
-  have hu₀ : u ≠ 0 := by
-    intro h
-    simp [h] at hu
-  have hi : Isometry (fun z : ℂ => u * z + a) := by
-    apply isometry_iff_dist_eq.mpr
-    intro z w
-    simp only [dist_eq_norm]
-    calc
-      ‖u * z + a - (u * w + a)‖ = ‖u * (z - w)‖ := by congr 1; ring
-      _ = ‖z - w‖ := by rw [norm_mul, hu, one_mul]
-  have hs : Function.Surjective (fun z : ℂ => u * z + a) := by
-    intro w
-    refine ⟨(w - a) / u, ?_⟩
-    field_simp
-    ring
-  unfold length
-  rw [lemniscate_comp_affine, hi.hausdorffMeasure_preimage (Or.inr hs)]
-  simp [hs.range_eq]
-
-theorem length_comp_translate (p : ℂ[X]) (a : ℂ) :
-    length (p.comp (X + C a)) = length p := by
-  simpa using length_comp_affine p (u := 1) (by simp) a
-
-theorem lemniscate_mul_unit (p : ℂ[X]) {v : ℂ} (hv : ‖v‖ = 1) :
-    lemniscate (C v * p) = lemniscate p := by
-  ext z
-  simp [lemniscate, hv]
-
-/-- A rotation of the target does not change the lemniscate as a set. -/
-theorem length_mul_unit (p : ℂ[X]) {v : ℂ} (hv : ‖v‖ = 1) :
-    length (C v * p) = length p := by
-  unfold length
-  rw [lemniscate_mul_unit p hv]
-
-/-- Every monic linear polynomial has the model length. -/
-theorem length_eq_model_of_natDegree_one (p : ℂ[X]) (hp : p.Monic)
-    (hn : p.natDegree = 1) : length p = length (model 1) := by
-  have hpoly : (model 1).comp (X + C (p.coeff 0 + 1)) = p := by
-    rw [hp.eq_X_add_C hn]
-    simp [model]
-    ring
-  rw [← hpoly]
-  exact length_comp_translate (model 1) (p.coeff 0 + 1)
-
-/-- The equality classification has no exceptional linear case. -/
-theorem isExtremalForm_of_natDegree_one (p : ℂ[X]) (hp : p.Monic)
-    (hn : p.natDegree = 1) : IsExtremalForm 1 p := by
-  refine ⟨-(p.coeff 0 + 1), 1, by simp, ?_⟩
-  rw [hp.eq_X_add_C hn]
-  simp [extremalPolynomial]
-  ring
-
-/-- Each member of the proposed equality family has exactly the model length.
-This is the sufficiency direction, and uses no maximality assertion. -/
-theorem length_extremalPolynomial (n : ℕ) (hn : 0 < n) (z₀ v : ℂ)
-    (hv : ‖v‖ = 1) :
-    length (extremalPolynomial n z₀ v) = length (model n) := by
-  obtain ⟨u, hu⟩ := IsAlgClosed.exists_pow_nat_eq v hn
-  have hun : ‖u‖ ^ n = 1 := by
-    rw [← norm_pow, hu, hv]
-  have hu₁ : ‖u‖ = 1 := (pow_eq_one_iff_of_nonneg (norm_nonneg u) hn.ne').mp hun
-  have hpoly : (extremalPolynomial n z₀ v).comp (C u * X + C z₀) =
-      C v * model n := by
-    simp only [extremalPolynomial, sub_comp, pow_comp, X_comp, C_comp,
-      add_sub_cancel_right, mul_pow, ← map_pow, hu, model]
-    ring
-  calc
-    length (extremalPolynomial n z₀ v) =
-        length ((extremalPolynomial n z₀ v).comp (C u * X + C z₀)) :=
-      (length_comp_affine _ hu₁ _).symm
-    _ = length (C v * model n) := by rw [hpoly]
-    _ = length (model n) := length_mul_unit _ hv
-
-theorem length_eq_model_of_isExtremalForm {n : ℕ} (hn : 0 < n) {p : ℂ[X]}
-    (hp : IsExtremalForm n p) : length p = length (model n) := by
-  rcases hp with ⟨z₀, v, hv, rfl⟩
-  exact length_extremalPolynomial n hn z₀ v hv
-
-theorem degree_one_comparison (p : ℂ[X]) (hp : p.Monic) (hn : p.natDegree = 1) :
-    length p ≤ length (model 1) ∧
-      (length p = length (model 1) ↔ IsExtremalForm 1 p) := by
-  have h := length_eq_model_of_natDegree_one p hp hn
-  exact ⟨h.le, ⟨fun _ => isExtremalForm_of_natDegree_one p hp hn, fun _ => h⟩⟩
-
 end EHP
 end
 
 -- ==== EHP.Normalization
-
-
 
 section
 
@@ -922,60 +775,10 @@ namespace EHP
 
 def IsCentered (p : ℂ[X]) : Prop := p.coeff (p.natDegree - 1) = 0
 
-theorem isCentered_iff_sum_roots (p : ℂ[X]) (hp : p.Monic) (hn : 0 < p.natDegree) :
-    IsCentered p ↔ p.roots.sum = 0 := by
-  rw [IsCentered, ← nextCoeff_of_natDegree_pos hn,
-    (IsAlgClosed.splits p).nextCoeff_eq_neg_sum_roots_of_monic hp, neg_eq_zero]
-
-theorem monic_comp_translate (p : ℂ[X]) (hp : p.Monic) (a : ℂ) :
-    (p.comp (X + C a)).Monic := by
-  change (p.comp (X + C a)).leadingCoeff = 1
-  rw [← taylor_apply, leadingCoeff_taylor]
-  exact hp
-
-theorem natDegree_comp_translate (p : ℂ[X]) (a : ℂ) :
-    (p.comp (X + C a)).natDegree = p.natDegree := by
-  rw [← taylor_apply, natDegree_taylor]
-
-theorem nextCoeff_comp_translate (p : ℂ[X]) (hp : p.Monic) (a : ℂ) :
-    (p.comp (X + C a)).nextCoeff = p.nextCoeff + p.natDegree * a := by
-  have hr : (p.comp (X + C a)).roots = p.roots.map (fun z => z - a) := by
-    simpa using roots_comp_C_mul_X_add_C p 1 a isUnit_one
-  rw [(IsAlgClosed.splits _).nextCoeff_eq_neg_sum_roots_of_monic
-    (monic_comp_translate p hp a), hr,
-    (IsAlgClosed.splits p).nextCoeff_eq_neg_sum_roots_of_monic hp]
-  simp only [Multiset.sum_map_sub, Multiset.map_id', Multiset.map_const',
-    Multiset.sum_replicate, nsmul_eq_mul]
-  rw [← (IsAlgClosed.splits p).natDegree_eq_card_roots]
-  ring
-
-/-- The translation used to center a monic polynomial. -/
-def centeringShift (p : ℂ[X]) : ℂ := -p.nextCoeff / p.natDegree
-
-def centeredPolynomial (p : ℂ[X]) : ℂ[X] := p.comp (X + C (centeringShift p))
-
-/-- Centering is a translation, preserves the degree and monicity, and
-preserves the geometric length exactly. -/
-theorem centeredPolynomial_spec (p : ℂ[X]) (hp : p.Monic) (hn : 0 < p.natDegree) :
-    (centeredPolynomial p).Monic ∧
-      (centeredPolynomial p).natDegree = p.natDegree ∧
-      IsCentered (centeredPolynomial p) ∧
-      length (centeredPolynomial p) = length p := by
-  have hn₀ : (p.natDegree : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
-  refine ⟨monic_comp_translate p hp _, natDegree_comp_translate p _, ?_,
-    length_comp_translate p _⟩
-  unfold IsCentered
-  rw [← nextCoeff_of_natDegree_pos (by simpa [centeredPolynomial,
-    natDegree_comp_translate] using hn)]
-  rw [centeredPolynomial, nextCoeff_comp_translate p hp, centeringShift]
-  field_simp
-  ring
-
 end EHP
 end
 
 -- ==== EHP.Deformation.Algebra
-
 
 /-!
 # Polynomial division underlying the deformation
@@ -983,7 +786,6 @@ end
 This module proves only the algebraic assertions. Existence and continuation
 of the parameter-dependent polynomial and source flows are separate obligations.
 -/
-
 
 section
 
@@ -1004,60 +806,16 @@ theorem deformationRemainder_natDegree_lt (p : ℂ[X]) (hn : 2 ≤ p.natDegree) 
   have hd : p.derivative.natDegree ≠ 0 := by rw [natDegree_derivative]; omega
   simpa [deformationRemainder, natDegree_derivative] using natDegree_mod_lt (p ^ 2) hd
 
-theorem deformationRemainder_eval_critical (p : ℂ[X]) (ζ : ℂ)
-    (hζ : IsCriticalPoint p ζ) :
-    (deformationRemainder p).eval ζ = (p.eval ζ) ^ 2 := by
-  change p.derivative.eval ζ = 0 at hζ
-  have h := congrArg (fun q : ℂ[X] => q.eval ζ) (deformation_division p)
-  simpa [hζ] using h.symm
-
-/-- Adding any multiple of the remainder preserves the two highest
-coefficients. This is the infinitesimal algebra used by the polynomial flow. -/
-theorem deformation_step_spec (p : ℂ[X]) (hp : p.Monic) (hn : 2 ≤ p.natDegree) (t : ℂ) :
-    (p + C t * deformationRemainder p).Monic ∧
-      (p + C t * deformationRemainder p).natDegree = p.natDegree ∧
-      (p + C t * deformationRemainder p).coeff (p.natDegree - 1) =
-        p.coeff (p.natDegree - 1) := by
-  have hd : (C t * deformationRemainder p).natDegree < p.natDegree - 1 :=
-    (natDegree_C_mul_le t _).trans_lt (deformationRemainder_natDegree_lt p hn)
-  have hd' : (C t * deformationRemainder p).natDegree < p.natDegree := by omega
-  refine ⟨hp.add_of_left (degree_lt_degree hd'),
-    natDegree_add_eq_left_of_natDegree_lt hd', ?_⟩
-  rw [coeff_add, coeff_eq_zero_of_natDegree_lt hd, add_zero]
-
-theorem deformation_step_centered (p : ℂ[X]) (hp : p.Monic) (hn : 2 ≤ p.natDegree)
-    (hc : IsCentered p) (t : ℂ) : IsCentered (p + C t * deformationRemainder p) := by
-  obtain ⟨_, hd, hcoeff⟩ := deformation_step_spec p hp hn t
-  unfold IsCentered
-  rw [hd, hcoeff]
-  exact hc
-
 end EHP
 end
 
 -- ==== EHP.AlgebraicReduction
-
-
 
 section
 
 open Polynomial
 
 namespace EHP
-
-/-- A global maximizer, with the admissible degree and leading coefficient
-included in its definition. This predicate does not assert existence. -/
-def IsMaximizer (n : ℕ) (p : ℂ[X]) : Prop :=
-  p.Monic ∧ p.natDegree = n ∧
-    ∀ q : ℂ[X], q.Monic → q.natDegree = n → length q ≤ length p
-
-theorem isExtremalForm_of_single_unit_critical_value (p : ℂ[X]) (hp : p.Monic)
-    (hn : 0 < p.natDegree) (v : ℂ) (hv : ‖v‖ = 1)
-    (hc : ∀ ζ : ℂ, IsCriticalPoint p ζ → p.eval ζ = v) :
-    IsExtremalForm p.natDegree p := by
-  obtain ⟨z₀, hz₀⟩ := single_critical_value p hp hn v hc
-  refine ⟨z₀, -v, by simpa using hv, ?_⟩
-  simpa [extremalPolynomial] using hz₀
 
 theorem single_critical_value_centered (p : ℂ[X]) (hp : p.Monic)
     (hn : 2 ≤ p.natDegree) (hc : IsCentered p) (v : ℂ)
@@ -1080,34 +838,10 @@ theorem single_critical_value_centered (p : ℂ[X]) (hp : p.Monic)
     exact neg_eq_zero.mp ((mul_eq_zero.mp hmul).resolve_left hn₀)
   simpa [hz] using hz₀
 
-/-- The exact algebraic last step of the length comparison. Its hypothesis
-about a dominating polynomial is explicit and remains an analytic obligation. -/
-theorem comparison_of_dominating_single_critical_value
-    (n : ℕ) (hn : 0 < n) (p q : ℂ[X])
-    (hq : q.Monic) (hqn : q.natDegree = n) (hdom : length p ≤ length q)
-    (v : ℂ) (hv : ‖v‖ = 1)
-    (hc : ∀ ζ : ℂ, IsCriticalPoint q ζ → q.eval ζ = v) :
-    length p ≤ length (model n) := by
-  have hform := isExtremalForm_of_single_unit_critical_value q hq (by omega) v hv hc
-  rw [hqn] at hform
-  exact hdom.trans_eq (length_eq_model_of_isExtremalForm hn hform)
-
-/-- A polynomial attaining the model length is a maximizer once the
-global inequality has been established. The inequality is not assumed silently. -/
-theorem isMaximizer_of_model_equality
-    (hmain : MainInequality) (n : ℕ) (hn : 1 ≤ n) (p : ℂ[X])
-    (hp : p.Monic) (hpn : p.natDegree = n) (heq : length p = length (model n)) :
-    IsMaximizer n p := by
-  refine ⟨hp, hpn, fun q hq hqn => ?_⟩
-  rw [heq]
-  exact hmain n q hn hq hqn
-
 end EHP
 end
 
 -- ==== EHP.RootContinuity
-
-
 
 section
 
@@ -1225,20 +959,6 @@ theorem exists_tendsto_criticalPoints_of_coeff_tendsto (p : ℂ[X]) (P : ℕ →
   exact ⟨z, fun k => (normalizedDerivative_eval_zero_iff (P k) (hkn k) (z k)).mp (hz k),
     hlim⟩
 
-/-- The critical-value bound is sequentially closed in fixed monic degree;
-multiple critical points are included. -/
-theorem critical_value_bound_of_coeff_tendsto (p : ℂ[X]) (P : ℕ → ℂ[X])
-    (hp : p.Monic) (hn : 0 < p.natDegree) (hP : ∀ k, (P k).Monic)
-    (hd : ∀ k, (P k).natDegree = p.natDegree)
-    (hc : ∀ j, Tendsto (fun k => (P k).coeff j) atTop (𝓝 (p.coeff j)))
-    (M : ℝ) (hM : ∀ k ζ, IsCriticalPoint (P k) ζ → ‖(P k).eval ζ‖ ≤ M)
-    {ζ : ℂ} (hζ : IsCriticalPoint p ζ) : ‖p.eval ζ‖ ≤ M := by
-  obtain ⟨z, hz, hlim⟩ := exists_tendsto_criticalPoints_of_coeff_tendsto
-    p P hp hn hP hd hc hζ
-  have he := tendsto_eval_of_coeff_tendsto P p p.natDegree
-    (fun k => (hd k).le) le_rfl hc z ζ hlim
-  exact le_of_tendsto he.norm (Filter.Eventually.of_forall (fun k => hM k (z k) (hz k)))
-
 theorem critical_value_bound_of_coeff_tendsto_variable (p : ℂ[X]) (P : ℕ → ℂ[X])
     (hp : p.Monic) (hn : 0 < p.natDegree) (hP : ∀ k, (P k).Monic)
     (hd : ∀ k, (P k).natDegree = p.natDegree)
@@ -1274,8 +994,6 @@ end
 
 -- ==== EHP.CoefficientSpace
 
-
-
 section
 
 open Polynomial Filter
@@ -1304,7 +1022,7 @@ theorem monicFromCoefficients_coeff_low (n : ℕ) (a : Fin n → ℂ) (j : Fin n
   simp [monicFromCoefficients, coeff_X_pow, j.isLt.ne, Polynomial.ofFn_coeff_eq_val_of_lt a j.isLt]
 
 theorem monicFromCoefficients_coeff_high (n : ℕ) (a : Fin n → ℂ) (j : ℕ)
-    (hj : n ≤ j) :
+    (hj : n ≤ j := by omega) :
     (monicFromCoefficients n a).coeff j = if j = n then 1 else 0 := by
   simp [monicFromCoefficients, Polynomial.ofFn_coeff_eq_zero_of_ge a hj, coeff_X_pow]
 
@@ -1320,7 +1038,7 @@ theorem continuous_monicFromCoefficients_coeff (n j : ℕ) :
   · have he : (fun a : Fin n → ℂ => (monicFromCoefficients n a).coeff j) =
         fun _ => if j = n then 1 else 0 := by
       funext a
-      exact monicFromCoefficients_coeff_high n a j (by omega)
+      exact monicFromCoefficients_coeff_high n a j
     rw [he]
     exact continuous_const
 
@@ -1347,7 +1065,7 @@ theorem monicFromCoefficients_toFn (p : ℂ[X]) (hp : p.Monic) :
   by_cases hj : j < p.natDegree
   · rw [monicFromCoefficients_coeff_low _ _ ⟨j, hj⟩]
     rfl
-  · rw [monicFromCoefficients_coeff_high _ _ j (by omega)]
+  · rw [monicFromCoefficients_coeff_high _ _ j]
     by_cases h : j = p.natDegree
     · subst j
       simp [hp.coeff_natDegree]
@@ -1359,28 +1077,6 @@ def criticalBoundedCoefficients (n : ℕ) (M : ℝ) : Set (Fin n → ℂ) :=
   {a | IsCentered (monicFromCoefficients n a) ∧
     ∀ ζ, IsCriticalPoint (monicFromCoefficients n a) ζ →
       ‖(monicFromCoefficients n a).eval ζ‖ ≤ M}
-
-theorem isClosed_criticalBoundedCoefficients (n : ℕ) (hn : 0 < n) (M : ℝ) :
-    IsClosed (criticalBoundedCoefficients n M) := by
-  apply isSeqClosed_iff_isClosed.mp
-  intro a v hv hlim
-  have hc : ∀ j, Tendsto (fun k => (monicFromCoefficients n (a k)).coeff j) atTop
-      (𝓝 ((monicFromCoefficients n v).coeff j)) :=
-    fun j => (continuous_monicFromCoefficients_coeff n j).tendsto v |>.comp hlim
-  refine ⟨?_, ?_⟩
-  · change (monicFromCoefficients n v).coeff ((monicFromCoefficients n v).natDegree - 1) = 0
-    rw [monicFromCoefficients_natDegree]
-    have hz : ∀ k, (monicFromCoefficients n (a k)).coeff (n - 1) = 0 := by
-      intro k
-      simpa [IsCentered, monicFromCoefficients_natDegree] using (hv k).1
-    exact tendsto_nhds_unique (hc (n - 1))
-      (by simpa only [hz] using (tendsto_const_nhds (x := (0 : ℂ))))
-  · exact fun ζ hζ => critical_value_bound_of_coeff_tendsto
-      (monicFromCoefficients n v) (fun k => monicFromCoefficients n (a k))
-      (monicFromCoefficients_monic n v) (by rwa [monicFromCoefficients_natDegree])
-      (fun k => monicFromCoefficients_monic n (a k))
-      (fun k => by simp only [monicFromCoefficients_natDegree]) hc M
-      (fun k => (hv k).2) hζ
 
 /-- A uniform nonzero critical-value bound on the normalized coefficient
 sphere. This is the qualitative estimate needed for properness. -/
@@ -1429,8 +1125,6 @@ end EHP
 end
 
 -- ==== EHP.Deformation.Coefficients
-
-
 
 section
 
@@ -1525,8 +1219,6 @@ end
 
 -- ==== EHP.Deformation.PolynomialFlow
 
-
-
 section
 
 open Polynomial Metric
@@ -1542,7 +1234,7 @@ theorem analytic_targetVectorField (n : ℕ) (hn : 0 < n) (G : ℂ[X]) :
     AnalyticOnNhd ℂ (targetVectorField n G) Set.univ :=
   AnalyticOnNhd.pi (fun j : Fin n => analytic_targetRemainder_coeff n hn G j)
 
-theorem targetRemainder_natDegree_lt (G p : ℂ[X]) (hn : 2 ≤ p.natDegree) :
+theorem targetRemainder_natDegree_lt (G p : ℂ[X]) (hn : 2 ≤ p.natDegree := by simpa only [monicFromCoefficients_natDegree]) :
     (targetRemainder G p).natDegree < p.natDegree - 1 := by
   have hd : p.derivative.natDegree ≠ 0 := by rw [natDegree_derivative]; omega
   simpa only [targetRemainder, natDegree_derivative] using natDegree_mod_lt (G.comp p) hd
@@ -1551,7 +1243,7 @@ theorem targetVectorField_top (n : ℕ) (hn : 2 ≤ n) (G : ℂ[X]) (a : Fin n �
     targetVectorField n G a ⟨n - 1, by omega⟩ = 0 := by
   apply coeff_eq_zero_of_natDegree_lt
   simpa only [monicFromCoefficients_natDegree] using targetRemainder_natDegree_lt G
-    (monicFromCoefficients n a) (by simpa only [monicFromCoefficients_natDegree])
+    (monicFromCoefficients n a)
 
 /-- Local existence of the polynomial half of the target deformation.
 The source flow and global continuation are distinct obligations. -/
@@ -1594,18 +1286,15 @@ theorem exists_local_polynomial_flow (n : ℕ) (hn : 2 ≤ n) (G p : ℂ[X])
     · have hR : (targetRemainder G (monicFromCoefficients n (a β))).coeff j = 0 := by
         apply coeff_eq_zero_of_natDegree_lt
         have H := targetRemainder_natDegree_lt G (monicFromCoefficients n (a β))
-          (by simpa only [monicFromCoefficients_natDegree])
         rw [monicFromCoefficients_natDegree] at H
         omega
-      simp only [monicFromCoefficients_coeff_high n _ j (by omega), hR]
+      simp only [monicFromCoefficients_coeff_high n _ j, hR]
       exact hasDerivAt_const β _
 
 end EHP
 end
 
 -- ==== EHP.Deformation.CoefficientTrajectory
-
-
 
 section
 
@@ -1644,18 +1333,15 @@ theorem coefficient_trajectory_properties (n : ℕ) (hn : 2 ≤ n) (G : ℂ[X])
     · have hR : (targetRemainder G (monicFromCoefficients n (a β))).coeff j = 0 := by
         apply coeff_eq_zero_of_natDegree_lt
         have H := targetRemainder_natDegree_lt G (monicFromCoefficients n (a β))
-          (by simpa only [monicFromCoefficients_natDegree])
         rw [monicFromCoefficients_natDegree] at H
         omega
-      simp only [monicFromCoefficients_coeff_high n _ j (by omega), hR]
+      simp only [monicFromCoefficients_coeff_high n _ j, hR]
       exact hasDerivAt_const β _
 
 end EHP
 end
 
 -- ==== EHP.Deformation.Quotient
-
-
 
 section
 
@@ -1710,8 +1396,6 @@ end EHP
 end
 
 -- ==== EHP.Deformation.SourceFlow
-
-
 
 section
 
@@ -1793,8 +1477,6 @@ end
 
 -- ==== EHP.Deformation.Evaluation
 
-
-
 section
 
 open Polynomial Filter
@@ -1850,8 +1532,6 @@ end
 
 -- ==== EHP.Deformation.Mobius
 
-
-
 section
 
 namespace EHP
@@ -1877,21 +1557,6 @@ theorem mobius_inverse {β w : ℂ} (hw : 1 - β * w ≠ 0) :
     ring
   rw [mobius, hi, div_inv_eq_mul, mobius, div_mul_cancel₀ _ hw]
 
-theorem mobius_injOn (β : ℂ) :
-    Set.InjOn (mobius β) {w | 1 - β * w ≠ 0} := by
-  intro w hw v hv h
-  have := congrArg (mobius (-β)) h
-  simpa [mobius_inverse hw, mobius_inverse hv] using this
-
-theorem mobius_hasDerivAt {β w : ℂ} (hw : 1 - β * w ≠ 0) :
-    HasDerivAt (mobius β) (1 / (1 - β * w) ^ 2) w := by
-  have h := (hasDerivAt_id w).div
-    ((hasDerivAt_const w (1 : ℂ)).sub ((hasDerivAt_id w).const_mul β)) hw
-  refine (h.congr_deriv ?_).congr_of_eventuallyEq (Filter.Eventually.of_forall fun x => rfl)
-  simp only [Pi.sub_apply, Pi.div_apply, id_eq]
-  field_simp
-  ring
-
 theorem mobius_parameter_hasDerivAt {β w : ℂ} (hw : 1 - β * w ≠ 0) :
     HasDerivAt (fun t : ℂ => mobius t w) (mobius β w ^ 2) β := by
   have h := (hasDerivAt_const β w).div
@@ -1901,70 +1566,10 @@ theorem mobius_parameter_hasDerivAt {β w : ℂ} (hw : 1 - β * w ≠ 0) :
   field_simp
   ring
 
-/-- Applying the same Möbius map to the value and to the target circle
-does not move the original source points. -/
-theorem mem_mobius_unitCircle_iff {β w : ℂ} (hβ : ‖β‖ < 1)
-    (hw : 1 - β * w ≠ 0) :
-    mobius β w ∈ mobius β '' {v : ℂ | ‖v‖ = 1} ↔ ‖w‖ = 1 := by
-  constructor
-  · rintro ⟨v, hv, h⟩
-    have he := mobius_injOn β (mobius_denominator_ne_zero hβ hv.le) hw h
-    simpa [← he] using hv
-  · intro h
-    exact ⟨w, h, rfl⟩
-
-theorem norm_sq_one_add (z : ℂ) :
-    ‖1 + z‖ ^ 2 = 1 + 2 * z.re + ‖z‖ ^ 2 := by
-  simp only [← Complex.normSq_eq_norm_sq, Complex.normSq_apply,
-    Complex.add_re, Complex.add_im, Complex.one_re, Complex.one_im]
-  ring
-
-theorem norm_eq_norm_one_add_iff (β u : ℂ) :
-    ‖u‖ = ‖1 + β * u‖ ↔
-      (1 - ‖β‖ ^ 2) * ‖u‖ ^ 2 - 2 * (β * u).re = 1 := by
-  rw [← sq_eq_sq₀ (norm_nonneg u) (norm_nonneg (1 + β * u)),
-    norm_sq_one_add, norm_mul, mul_pow]
-  constructor <;> intro h <;> nlinarith
-
-theorem moving_circle_eq (β : ℂ) (hβ : ‖β‖ < 1) :
-    mobius β '' {w : ℂ | ‖w‖ = 1} =
-      {u : ℂ | (1 - ‖β‖ ^ 2) * ‖u‖ ^ 2 - 2 * (β * u).re = 1} := by
-  ext u
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    apply (norm_eq_norm_one_add_iff β (mobius β w)).mp
-    have hd := mobius_denominator_ne_zero hβ hw.le
-    have he : mobius β w = w * (1 + β * mobius β w) := by
-      have hcancel : mobius β w * (1 - β * w) = w := by
-        exact div_mul_cancel₀ w hd
-      linear_combination hcancel
-    calc
-      ‖mobius β w‖ = ‖w * (1 + β * mobius β w)‖ := congrArg norm he
-      _ = ‖1 + β * mobius β w‖ := by rw [norm_mul, hw, one_mul]
-  · intro h
-    have he := (norm_eq_norm_one_add_iff β u).mpr h
-    have hd : 1 + β * u ≠ 0 := by
-      intro hz
-      have hu : u = 0 := norm_eq_zero.mp (by simpa [hz] using he)
-      simp [hu] at hz
-    refine ⟨mobius (-β) u, ?_, ?_⟩
-    · dsimp [mobius]
-      rw [neg_mul, sub_neg_eq_add, norm_div, he, div_self (norm_ne_zero_iff.mpr hd)]
-    · simpa using mobius_inverse (β := -β) (w := u) (by simpa using hd)
-
-theorem limiting_circle_eq_line {β : ℂ} (hβ : ‖β‖ = 1) :
-    {u : ℂ | (1 - ‖β‖ ^ 2) * ‖u‖ ^ 2 - 2 * (β * u).re = 1} =
-      {u : ℂ | (β * u).re = -(1 / 2 : ℝ)} := by
-  ext u
-  simp only [Set.mem_ofPred_eq, hβ, one_pow, sub_self, zero_mul, zero_sub]
-  constructor <;> intro h <;> linarith
-
 end EHP
 end
 
 -- ==== EHP.Deformation.LocalLift
-
-
 
 section
 
@@ -2041,8 +1646,6 @@ end
 
 -- ==== EHP.Deformation.LinearODE
 
-
-
 section
 
 namespace EHP
@@ -2072,8 +1675,6 @@ end
 
 -- ==== EHP.Deformation.CriticalTrajectory
 
-
-
 section
 
 open Polynomial Filter
@@ -2081,15 +1682,7 @@ open scoped Topology
 
 namespace EHP
 
-theorem target_division_derivative (G p : ℂ[X]) :
-    (targetRemainder G p).derivative + p.derivative.derivative * (G.comp p / p.derivative) =
-      (G.derivative.comp p - (G.comp p / p.derivative).derivative) * p.derivative := by
-  have H := congrArg Polynomial.derivative (EuclideanDomain.div_add_mod (G.comp p) p.derivative)
-  simp only [derivative_add, derivative_mul, derivative_comp] at H
-  dsimp only [targetRemainder]
-  linear_combination H
-
-theorem analytic_targetQuotient_derivative_eval (n : ℕ) (hn : 0 < n) (G : ℂ[X]) :
+theorem analytic_targetQuotient_derivative_eval (n : ℕ) (G : ℂ[X]) (hn : 0 < n := by omega) :
     AnalyticOnNhd ℂ
       (fun x : (Fin n → ℂ) × ℂ =>
         (G.comp (monicFromCoefficients n x.1) /
@@ -2097,89 +1690,10 @@ theorem analytic_targetQuotient_derivative_eval (n : ℕ) (hn : 0 < n) (G : ℂ[
   have H := analytic_universal_eval n (universalTargetQuotient n G).derivative
   simpa only [← derivative_map, universalTargetQuotient_specialize n hn G] using H
 
-theorem polynomial_derivative_source_flow (n : ℕ) (hn : 2 ≤ n)
-    (F : ℂ → ℂ[X]) (φ : ℂ → ℂ) (G : ℂ[X]) (β : ℂ)
-    (hdegree : ∀ᶠ t in 𝓝 β, (F t).natDegree = n)
-    (hF : ∀ j, HasDerivAt (fun t => (F t).coeff j)
-      ((targetRemainder G (F β)).coeff j) β)
-    (hφ : HasDerivAt φ ((G.comp (F β) / (F β).derivative).eval (φ β)) β) :
-    HasDerivAt (fun t => (F t).derivative.eval (φ t))
-      ((G.derivative.eval ((F β).eval (φ β)) -
-        (G.comp (F β) / (F β).derivative).derivative.eval (φ β)) *
-        (F β).derivative.eval (φ β)) β := by
-  have hd : (F β).natDegree = n := hdegree.self_of_nhds
-  have hR : (targetRemainder G (F β)).derivative.natDegree < n + 1 := by
-    have H := targetRemainder_natDegree_lt G (F β) (by omega)
-    have H' := natDegree_derivative_le (targetRemainder G (F β))
-    omega
-  have hFd (j : ℕ) : HasDerivAt (fun t => (F t).derivative.coeff j)
-      ((targetRemainder G (F β)).derivative.coeff j) β := by
-    simpa only [coeff_derivative, Nat.cast_add, Nat.cast_one] using!
-      (hF (j + 1)).mul_const ((j + 1 : ℕ) : ℂ)
-  have H := polynomial_family_eval_hasDerivAt (fun t => (F t).derivative)
-    (targetRemainder G (F β)).derivative φ _ β (n + 1)
-    (hdegree.mono (fun t ht => by rw [natDegree_derivative, ht]; omega))
-    hR (fun j _ => hFd j) hφ
-  convert H using 1
-  have he := congrArg (fun p : ℂ[X] => p.eval (φ β)) (target_division_derivative G (F β))
-  simpa only [eval_add, eval_mul, eval_sub, eval_comp] using he.symm
-
-theorem critical_point_along_source_trajectory (n : ℕ) (hn : 2 ≤ n)
-    (F : ℂ → ℂ[X]) (φ : ℂ → ℂ) (G : ℂ[X]) (U : Set ℂ)
-    (hU : IsOpen U) (hUc : IsPreconnected U) (h0 : 0 ∈ U)
-    (hF : ∀ β ∈ U, (F β).Monic ∧ (F β).natDegree = n)
-    (hder : ∀ j β, β ∈ U → HasDerivAt (fun t => (F t).coeff j)
-      ((targetRemainder G (F β)).coeff j) β)
-    (hφ : ∀ β ∈ U, HasDerivAt φ ((G.comp (F β) / (F β).derivative).eval (φ β)) β)
-    (hcrit : IsCriticalPoint (F 0) (φ 0)) :
-    ∀ β ∈ U, IsCriticalPoint (F β) (φ β) := by
-  let a : ℂ → Fin n → ℂ := fun β => Polynomial.toFn n (F β)
-  have haeq (β : ℂ) (hβ : β ∈ U) : monicFromCoefficients n (a β) = F β :=
-    monicFromCoefficients_toFn_of_degree (F β) n (hF β hβ).1 (hF β hβ).2
-  have ha : AnalyticOnNhd ℂ a U := by
-    apply AnalyticOnNhd.pi
-    intro j
-    exact (show DifferentiableOn ℂ (fun t => a t j) U from
-      fun β hβ => (hder j β hβ).differentiableAt.differentiableWithinAt).analyticOnNhd hU
-  have hφa : AnalyticOnNhd ℂ φ U :=
-    (show DifferentiableOn ℂ φ U from
-      fun β hβ => (hφ β hβ).differentiableAt.differentiableWithinAt).analyticOnNhd hU
-  have heval : AnalyticOnNhd ℂ (fun β => (F β).eval (φ β)) U := by
-    have H := (analytic_universal_eval n (universalMonic n)).comp (ha.prod hφa)
-      (Set.mapsTo_univ _ _)
-    simp only [universalMonic_specialize] at H
-    apply AnalyticOnNhd.congr hU H
-    intro β hβ
-    change (monicFromCoefficients n (a β)).eval (φ β) = (F β).eval (φ β)
-    rw [haeq β hβ]
-  have hQ : AnalyticOnNhd ℂ
-      (fun β => (G.comp (F β) / (F β).derivative).derivative.eval (φ β)) U := by
-    have H := (analytic_targetQuotient_derivative_eval n (by omega) G).comp
-      (ha.prod hφa) (Set.mapsTo_univ _ _)
-    apply AnalyticOnNhd.congr hU H
-    intro β hβ
-    change (G.comp (monicFromCoefficients n (a β)) /
-      (monicFromCoefficients n (a β)).derivative).derivative.eval (φ β) = _
-    rw [haeq β hβ]
-  have hA : AnalyticAt ℂ
-      (fun β => G.derivative.eval ((F β).eval (φ β)) -
-        (G.comp (F β) / (F β).derivative).derivative.eval (φ β)) 0 :=
-    (((AnalyticOnNhd.eval_polynomial G.derivative).comp heval
-      (Set.mapsTo_univ _ _)).sub hQ) 0 h0
-  change ∀ β ∈ U, (F β).derivative.eval (φ β) = 0
-  apply holomorphic_linear_ode_zero _ (fun β => (F β).derivative.eval (φ β))
-    U hU hUc h0 hA _ hcrit
-  intro β hβ
-  exact polynomial_derivative_source_flow n hn F φ G β
-    (Filter.mem_of_superset (hU.mem_nhds hβ) (fun t ht => (hF t ht).2))
-    (fun j => hder j β hβ) (hφ β hβ)
-
 end EHP
 end
 
 -- ==== EHP.Deformation.JetAlgebra
-
-
 
 section
 
@@ -2269,8 +1783,6 @@ end
 
 -- ==== EHP.Deformation.JetTrajectory
 
-
-
 section
 
 open Polynomial Filter
@@ -2351,7 +1863,7 @@ theorem critical_jets_along_source_trajectory (n : ℕ) (hn : 2 ≤ n)
     rw [haeq β hβ]
   have hQ : AnalyticOnNhd ℂ
       (fun β => (deformationQuotient (F β)).derivative.eval (φ β)) U := by
-    have H := (analytic_targetQuotient_derivative_eval n (by omega) (X ^ 2)).comp
+    have H := (analytic_targetQuotient_derivative_eval n (X ^ 2)).comp
       (ha.prod hφa) (Set.mapsTo_univ _ _)
     apply AnalyticOnNhd.congr hU H
     intro β hβ
@@ -2377,8 +1889,6 @@ end EHP
 end
 
 -- ==== EHP.Deformation.CriticalMultiplicity
-
-
 
 section
 
@@ -2423,8 +1933,6 @@ end EHP
 end
 
 -- ==== EHP.Deformation.CriticalValuesFlow
-
-
 
 section
 
@@ -2513,8 +2021,6 @@ end
 
 -- ==== EHP.Deformation.CriticalResultant
 
-
-
 section
 
 open Polynomial
@@ -2577,8 +2083,6 @@ end
 
 -- ==== EHP.Deformation.FlowUniqueness
 
-
-
 section
 
 open Polynomial
@@ -2619,8 +2123,6 @@ end EHP
 end
 
 -- ==== EHP.Deformation.CriticalPropagation
-
-
 
 section
 
@@ -2732,8 +2234,6 @@ end
 
 -- ==== EHP.CriticalCompactness
 
-
-
 section
 
 open Polynomial Filter
@@ -2779,8 +2279,8 @@ theorem monicFromCoefficients_scaled (n : ℕ) (s : ℝ) (hs : s ≠ 0)
       monicFromCoefficients_coeff_low n a ⟨j, hj⟩]
     simp only [scaledCoefficients, pow_sub₀ _ hsc hj.le, inv_pow]
     ring
-  · rw [monicFromCoefficients_coeff_high n _ j (by omega),
-      monicFromCoefficients_coeff_high n _ j (by omega)]
+  · rw [monicFromCoefficients_coeff_high n _ j,
+      monicFromCoefficients_coeff_high n _ j]
     split_ifs with h
     · subst j
       simp [inv_pow, pow_ne_zero n hsc]
@@ -2849,21 +2349,10 @@ theorem exists_norm_bound_of_critical_values (n : ℕ) (hn : 2 ≤ n) (M : ℝ) 
     exact (norm_le_inv_pow_of_scaled_norm_one n s hs hs1 a hnorm).trans
       (hinv.trans (le_max_right _ _))
 
-/-- The critical-value compactness lemma, in the standard lower-coefficient
-coordinates for centered monic polynomials of fixed degree. -/
-theorem critical_value_compactness (n : ℕ) (hn : 2 ≤ n) (M : ℝ) :
-    IsCompact (criticalBoundedCoefficients n M) := by
-  obtain ⟨B, hB⟩ := exists_norm_bound_of_critical_values n hn M
-  exact (isCompact_closedBall (0 : Fin n → ℂ) B).of_isClosed_subset
-    (isClosed_criticalBoundedCoefficients n (by omega) M)
-    (fun a ha => by simpa [Metric.mem_closedBall, dist_zero_right] using hB a ha)
-
 end EHP
 end
 
 -- ==== EHP.Deformation.FlowBounds
-
-
 
 section
 
@@ -2938,8 +2427,6 @@ end
 
 -- ==== EHP.Deformation.GlobalPolynomialFlow
 
-
-
 section
 
 open Polynomial Metric Set
@@ -2948,9 +2435,9 @@ namespace EHP
 
 /-- The polynomial part of the Möbius deformation exists throughout the
 open parameter disk, including repeated critical points. -/
-theorem exists_global_mobius_polynomial_flow (n : ℕ) (hn : 2 ≤ n) (p : ℂ[X])
+theorem exists_global_mobius_polynomial_flow (n : ℕ) (p : ℂ[X])
     (hp : p.Monic) (hd : p.natDegree = n) (hc : IsCentered p)
-    (hcv : ∀ ζ, IsCriticalPoint p ζ → ‖p.eval ζ‖ ≤ 1) :
+    (hcv : ∀ ζ, IsCriticalPoint p ζ → ‖p.eval ζ‖ ≤ 1) (hn : 2 ≤ n := by norm_num) :
     ∃ F : ℂ → ℂ[X], F 0 = p ∧
       (∀ β ∈ ball (0 : ℂ) 1, (F β).Monic ∧ (F β).natDegree = n ∧ IsCentered (F β)) ∧
       (∀ j β, β ∈ ball (0 : ℂ) 1 → HasDerivAt (fun t => (F t).coeff j)
@@ -2994,8 +2481,6 @@ end
 
 -- ==== EHP.Deformation.FlowRestart
 
-
-
 section
 
 open Polynomial Complex Set Metric
@@ -3034,7 +2519,6 @@ theorem mobius_flow_restart (n : ℕ) (hn : 2 ≤ n) (F H : ℂ → ℂ[X])
 
 end EHP
 end
-
 
 -- ==== Final assembly: reversed holomorphic Möbius flow for the quartic
 
@@ -3095,7 +2579,7 @@ theorem reversed_quartic_flow (G : ℂ[X]) (hGm : G.Monic) (hGd : G.natDegree = 
     exact norm_mobius_real_le τ r hr
   -- forward flow from G
   obtain ⟨H, hH0, hHp, hHd⟩ :=
-    exists_global_mobius_polynomial_flow 4 (by norm_num) G hGm hGd hGc hGunit
+    exists_global_mobius_polynomial_flow 4 G hGm hGd hGc hGunit
   set p0 : ℂ[X] := H (-b) with hp0_def
   have hp0 := hHp (-b) hnbU
   have hHpole : ∀ β ∈ ball (0:ℂ) 1, ∀ z ∈ (H 0).derivative.roots, 1 - β * (H 0).eval z ≠ 0 := by
@@ -3124,7 +2608,7 @@ theorem reversed_quartic_flow (G : ℂ[X]) (hGm : G.Monic) (hGd : G.natDegree = 
     exact hr
   -- flow from p0
   obtain ⟨F, hF0, hFp, hFd⟩ :=
-    exists_global_mobius_polynomial_flow 4 (by norm_num) p0 hp0.1 hp0.2.1 hp0.2.2 hp0unit
+    exists_global_mobius_polynomial_flow 4 p0 hp0.1 hp0.2.1 hp0.2.2 hp0unit
   have hFb : F b = G := by
     have h := mobius_flow_restart 4 (by norm_num) F H
       (fun β hβ => ⟨(hFp β hβ).1, (hFp β hβ).2.1⟩)
