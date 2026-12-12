@@ -19,8 +19,7 @@ theorem N_succ (j m : ℕ) : N j (m + 1) * (m + 1) = N j m * (4 * (j + m) + 2) :
       = 2 * (2 * ((j:ℝ) + m) + 1) * (Nat.centralBinom (j + m) : ℝ) := by exact_mod_cast h1
   have h2' : ((Nat.choose (j + m) j : ℝ)) * ((j:ℝ) + m + 1)
       = (Nat.choose (j + m + 1) j : ℝ) * ((m:ℝ) + 1) := by exact_mod_cast h2
-  have hne : ((j:ℝ) + m + 1) ≠ 0 := by positivity
-  apply mul_left_cancel₀ hne
+  apply mul_left_cancel₀ (by positivity : (j + m + 1 : ℝ) ≠ 0)
   simp only [N, ← add_assoc]
   linear_combination ((Nat.choose (j + m + 1) j : ℝ) * ((m:ℝ) + 1)) * h1'
     - ((4 * ((j:ℝ) + m) + 2) * (Nat.centralBinom (j + m) : ℝ)) * h2'
@@ -33,8 +32,7 @@ theorem N_shift (j m : ℕ) : N (j + 1) m * ((j:ℝ) + 1) = (4 * ((j:ℝ) + m) +
   have h2' : ((j:ℝ) + m + 1) * ((Nat.choose (j + m) j : ℝ))
       = (Nat.choose (j + m + 1) (j + 1) : ℝ) * ((j:ℝ) + 1) := by exact_mod_cast h2
   have e : j + 1 + m = j + m + 1 := by omega
-  have hne : ((j:ℝ) + m + 1) ≠ 0 := by positivity
-  apply mul_left_cancel₀ hne
+  apply mul_left_cancel₀ (by positivity : (j + m + 1 : ℝ) ≠ 0)
   simp only [N, e]
   linear_combination ((Nat.centralBinom (j + m + 1) : ℝ) * ((j:ℝ) + m + 1)) * (-h2')
     + (((j:ℝ) + m + 1) * (Nat.choose (j + m) j : ℝ)) * h1'
@@ -45,9 +43,6 @@ theorem W_succ (j m : ℕ) : W j (m + 1) * (m + 1) = W j m * ((j:ℝ) + 1 / 2 + 
   have := cb_ne j
   field_simp
   ring
-
-theorem W_zero (j : ℕ) : W j 0 = 1 := by
-  simp [W, N, Nat.centralBinom_ne_zero]
 
 theorem W_nonneg (j m : ℕ) : 0 ≤ W j m := by
   unfold W N
@@ -68,7 +63,7 @@ theorem mc_succ (c : ℝ) (m : ℕ) :
 theorem W_eq (j m : ℕ) : W j m = Ring.choose ((j:ℝ) + 1 / 2 + m - 1) m := by
   rw [← Ring.multichoose_eq]
   induction m with
-  | zero => simp [W_zero]
+  | zero => simp [W, N, Nat.centralBinom_ne_zero]
   | succ m ih =>
     have hne : ((m:ℝ) + 1) ≠ 0 := by positivity
     apply mul_right_cancel₀ hne
@@ -91,27 +86,21 @@ theorem hasSum_W (j : ℕ) {v : ℝ} (hv : |v| < 1) :
   rw [e]
   exact h2
 
-theorem E_eq (j : ℕ) {u : ℝ} (hu : 0 < u) :
-    1 / u ^ ((j:ℝ) + 1 / 2) = (u ^ (1 / 2 : ℝ))⁻¹ * (u⁻¹) ^ j := by
-  have h1 : u ^ (1 / 2 : ℝ) ≠ 0 := (Real.rpow_pos_of_pos hu _).ne'
-  rw [Real.rpow_add hu, Real.rpow_natCast, inv_pow]
-  field_simp
-
 theorem hasSum_W' (j : ℕ) {v : ℝ} (hv0 : 0 ≤ v) (hv1 : v < 1) :
     HasSum (fun m => W j m * v ^ m) (((1 - v) ^ (1 / 2 : ℝ))⁻¹ * ((1 - v)⁻¹) ^ j) := by
-  rw [← E_eq j (by linarith)]
-  exact hasSum_W j (by rw [abs_lt]; constructor <;> linarith)
+  convert hasSum_W j (by rw [abs_lt]; constructor <;> linarith) using 1
+  rw [Real.rpow_add (by linarith), Real.rpow_natCast, inv_pow]
+  ring
 
 theorem W_shift (j m : ℕ) : ((m:ℝ) + 1) * W j (m + 1) = ((j:ℝ) + 1 / 2) * W (j + 1) m := by
   have hN := N_shift j m
-  have h1 := Nat.succ_mul_centralBinom_succ j
   have hc : ((j:ℝ) + 1) * (Nat.centralBinom (j + 1) : ℝ)
       = (4 * (j:ℝ) + 2) * (Nat.centralBinom j : ℝ) := by
     have : ((j:ℝ) + 1) * (Nat.centralBinom (j + 1) : ℝ)
-      = 2 * (2 * (j:ℝ) + 1) * (Nat.centralBinom j : ℝ) := by exact_mod_cast h1
+      = 2 * (2 * (j:ℝ) + 1) * (Nat.centralBinom j : ℝ) :=
+      by exact_mod_cast Nat.succ_mul_centralBinom_succ j
     linarith
   have hj : ((j:ℝ) + 1) ≠ 0 := by positivity
-  have hj2 : (4 * (j:ℝ) + 2) ≠ 0 := by positivity
   have e1 : N (j + 1) m = (4 * ((j:ℝ) + m) + 2) * N j m / ((j:ℝ) + 1) := by
     field_simp
     linarith
@@ -224,7 +213,7 @@ theorem summ_poly (a : ℕ → ℝ) (M : ℝ) (hM : ∀ j, |a j| ≤ M) {Y : ℝ
   have e1 : |c1 * (j:ℝ) + c2| ≤ |c1| * j + |c2| := by
     refine (abs_add_le _ _).trans ?_
     rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg j : (0:ℝ) ≤ (j:ℝ))]
-  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM 0)
+  have hM0 := (abs_nonneg _).trans (hM 0)
   have h2 := mul_le_mul e1 (hM j) (abs_nonneg _) (by positivity)
   have h3 := mul_le_mul_of_nonneg_right h2 (pow_nonneg hY0 j)
   calc _ ≤ (|c1| * j + |c2|) * M * Y ^ j := h3
@@ -239,12 +228,12 @@ theorem summ_f (a : ℕ → ℝ) (M : ℝ) (hM : ∀ j, |a j| ≤ M) {lz v : ℝ
   have hn : ‖lz * (1 - v)⁻¹‖ < 1 := by
     rw [Real.norm_of_nonneg hY0]
     exact hY1
-  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM 0)
+  have hM0 := (abs_nonneg _).trans (hM 0)
   have hg0 : (0 : ℕ × ℕ → ℝ) ≤ fun p : ℕ × ℕ => M * lz ^ p.1 * (W p.1 p.2 * v ^ p.2) *
       (|A| * ((p.1:ℝ) + p.2) + |B'|) := by
     intro p
-    exact mul_nonneg (mul_nonneg (mul_nonneg hM0 (pow_nonneg hlz _))
-      (mul_nonneg (W_nonneg _ _) (pow_nonneg hv0 _))) (by positivity)
+    unfold W N
+    positivity
   have hg : Summable (fun p : ℕ × ℕ => M * lz ^ p.1 * (W p.1 p.2 * v ^ p.2) *
       (|A| * ((p.1:ℝ) + p.2) + |B'|)) := by
     rw [summable_prod_of_nonneg hg0]
@@ -266,14 +255,12 @@ theorem summ_f (a : ℕ → ℝ) (M : ℝ) (hM : ∀ j, |a j| ≤ M) {lz v : ℝ
   refine Summable.of_norm_bounded hg (fun p => ?_)
   rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul, abs_of_nonneg (pow_nonneg hlz _),
     abs_of_nonneg (mul_nonneg (W_nonneg _ _) (pow_nonneg hv0 _))]
-  have e1 : |A * ((p.1:ℝ) + p.2) + B'| ≤ |A| * ((p.1:ℝ) + p.2) + |B'| := by
-    refine (abs_add_le _ _).trans ?_
-    rw [abs_mul, abs_of_nonneg (by positivity : (0:ℝ) ≤ (p.1:ℝ) + p.2)]
-  exact mul_le_mul (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (hM _)
-    (pow_nonneg hlz _)) (mul_nonneg (W_nonneg _ _) (pow_nonneg hv0 _))) e1 (abs_nonneg _)
-    (mul_nonneg (mul_nonneg hM0 (pow_nonneg hlz _))
-      (mul_nonneg (W_nonneg _ _) (pow_nonneg hv0 _)))
-
+  have e1 := abs_add_le (A * ((p.1:ℝ) + p.2)) B'
+  rw [abs_mul, abs_of_nonneg (by positivity : (0:ℝ) ≤ (p.1:ℝ) + p.2)] at e1
+  gcongr
+  · exact mul_nonneg (mul_nonneg hM0 (pow_nonneg hlz _)) (mul_nonneg (W_nonneg _ _) (pow_nonneg hv0 _))
+  · exact mul_nonneg (W_nonneg _ _) (pow_nonneg hv0 _)
+  · exact hM _
 theorem rearr (f : ℕ × ℕ → ℝ) (hf : Summable f) :
     ∑' k : ℕ, ∑ p ∈ antidiagonal k, f p = ∑' j : ℕ, ∑' m : ℕ, f (j, m) := by
   rw [← hf.tsum_prod]
@@ -328,22 +315,20 @@ theorem a_tendsto (a : ℕ → ℝ) (A B L1 : ℝ) (hAB : A ≠ 0 ∨ B ≠ 0)
         rcases hAB with h | h
         · exact absurd hA h
         · exact h
-      exact ⟨|B|, abs_pos.2 hB, Filter.Eventually.of_forall (fun j => by simp [hA])⟩
+      exact ⟨|B|, abs_pos.2 hB, Filter.Eventually.of_forall (by simp [hA])⟩
     · refine ⟨1, one_pos, ?_⟩
       filter_upwards [eventually_ge_atTop (⌈(|B| + 1) / |A|⌉₊)] with j hj
       have h1 : (|B| + 1) / |A| ≤ j := (Nat.le_ceil _).trans (by exact_mod_cast hj)
       rw [div_le_iff₀ (abs_pos.2 hA)] at h1
       have h2 : |A * (j:ℝ)| ≤ |A * j + B| + |B| := by
-        have := abs_sub (A * (j:ℝ) + B) B
-        simpa using this
+        simpa using abs_sub (A * (j:ℝ) + B) B
       rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg j : (0:ℝ) ≤ (j:ℝ))] at h2
       linarith
   refine squeeze_zero_norm' (a := fun j : ℕ => c⁻¹ * |(A * j + B) * a j|) ?_ ?_
   · filter_upwards [hev] with j hj
     rw [Real.norm_eq_abs, abs_mul, le_inv_mul_iff₀ hc]
     exact mul_le_mul_of_nonneg_right hj (abs_nonneg _)
-  · have := (hd.abs).const_mul c⁻¹
-    simpa using this
+  · simpa using (hd.abs).const_mul c⁻¹
 
 theorem alg (P s u z lam A B' jr : ℝ) (hu : u = 1 - (1 - lam) * z) (hune : u ≠ 0) :
     P * s * ((A * jr + B') + A * (jr + 1 / 2) * ((1 - lam) * z) * u⁻¹)
@@ -366,7 +351,7 @@ theorem core (a : ℕ → ℝ) (lam A B B' L1 L2 : ℝ) (h0 : 0 < lam) (h1 : lam
       ∑ j ∈ range (k + 1), a j * lam ^ j * (1 - lam) ^ (k - j) * W j (k - j)) atTop (𝓝 L2)) :
     L2 * (lam * lam ^ (1 / 2 : ℝ)) = L1 := by
   have ha0 := a_tendsto a A B L1 hAB hL1
-  obtain ⟨M, hM'⟩ := isBounded_iff_forall_norm_le.1 (Metric.isBounded_range_of_tendsto a ha0)
+  obtain ⟨M, hM'⟩ := isBounded_iff_forall_norm_le.1 (Metric.isBounded_range_of_tendsto _ ha0)
   have hM : ∀ j, |a j| ≤ M := fun j => hM' (a j) (Set.mem_range_self j)
   have hps : ∀ n : ℕ, ∑ j ∈ range (n + 1), (a j - if j = 0 then 0 else a (j - 1)) = a n := by
     intro n
@@ -505,18 +490,8 @@ theorem Tle (t : ℕ → ℝ) (A B C r L1 L2 : ℝ) (hC : 0 < C * (C + 4 * r))
   · obtain ⟨hA, hB⟩ := hAB
     subst hA
     subst hB
-    have e1 : (fun n : ℕ => ∑ k ∈ range n,
-        (Nat.centralBinom k : ℝ) * t k * (0 * (k:ℝ) + 0) / C ^ k) = fun _ => 0 := by
-      funext n
-      simp
-    have e2 : (fun n : ℕ => ∑ k ∈ range n,
-        ((Nat.centralBinom k : ℝ) * ∑ j ∈ range (k + 1), r ^ (k - j) * (Nat.choose k j : ℝ) * t j)
-          * (0 * (k:ℝ) + 0 - (2 * 0 - 4 * 0) / C * r) / (C + 4 * r) ^ k) = fun _ => 0 := by
-      funext n
-      simp
-    rw [e1] at hL1
-    rw [e2] at hL2
-    rw [tendsto_nhds_unique hL1 tendsto_const_nhds, tendsto_nhds_unique hL2 tendsto_const_nhds]
+    simp at hL1 hL2
+    rw [← hL1, ← hL2]
     simp
   · refine core (fun j => (Nat.centralBinom j : ℝ) * t j / C ^ j) (C / (C + 4 * r)) A B
       (B - (2 * A - 4 * B) / C * r) L1 L2 hl hlam ?_ (not_and_or.1 hAB) ?_ ?_
@@ -531,6 +506,7 @@ theorem Tle (t : ℕ → ℝ) (A B C r L1 L2 : ℝ) (hC : 0 < C * (C + 4 * r))
             / (C + 4 * r) ^ k := by
         intro j hj
         have hjk : j ≤ k := Nat.lt_succ_iff.1 (mem_range.1 hj)
+        have hcb := cb_ne j
         have e : 1 - C / (C + 4 * r) = 4 * r / (C + 4 * r) := by
           field_simp
           ring
@@ -538,7 +514,6 @@ theorem Tle (t : ℕ → ℝ) (A B C r L1 L2 : ℝ) (hC : 0 < C * (C + 4 * r))
           rw [← pow_add]
           congr 1
           omega
-        have hcb := cb_ne j
         rw [W_rel j k hjk, e, div_pow, div_pow, mul_pow, hk]
         field_simp
       rw [Finset.sum_congr rfl hterm, ← Finset.sum_div, ← Finset.mul_sum]
@@ -583,7 +558,6 @@ theorem T (t : ℕ → ℝ) (A B C r L1 L2 : ℝ) (hC : 0 < C * (C + 4 * r))
     rw [hCr, hinv, Real.inv_rpow hl.le] at h
     rw [← h]
     have hne : (C / (C + 4 * r)) ^ (1 / 2 : ℝ) ≠ 0 := (Real.rpow_pos_of_pos hl _).ne'
-    have hne2 : C / (C + 4 * r) ≠ 0 := hl.ne'
     field_simp
 
 noncomputable def tt (p : ℤ) (j : ℕ) : ℝ :=
@@ -650,24 +624,10 @@ end OMA.P_mo_339081
 
 theorem OMA.solution : type_of% @OMA.S_mo_339081.main := by
   intro p A B C r hC L₁ L₂ h1 h2
-  have hC0 : C ≠ 0 := by
-    intro h
-    rw [h] at hC
-    simp at hC
-  have hC4 : C + 4 * r ≠ 0 := by
-    intro h
-    rw [h] at hC
-    simp at hC
   have hl := OMA.P_mo_339081.lam_pos hC
-  have t1 : ∀ (k : ℕ) (X : ℂ), ((OMA.S_mo_339081.s1 p k : ℝ) : ℂ) * X / (C : ℂ) ^ k
-      = ((OMA.S_mo_339081.s1 p k / C ^ k : ℝ) : ℂ) * X := by
-    intro k X
-    push_cast
-    ring
-  have t2 : ∀ (k : ℕ) (X : ℂ),
-      ((OMA.S_mo_339081.s2 p r k : ℝ) : ℂ) * X / ((C + 4 * r : ℝ) : ℂ) ^ k
-      = ((OMA.S_mo_339081.s2 p r k / (C + 4 * r) ^ k : ℝ) : ℂ) * X := by
-    intro k X
+  have t : ∀ (n : ℝ) (d : ℝ) (X : ℂ) (k : ℕ), ((n : ℝ) : ℂ) * X / (d : ℂ) ^ k
+      = ((n / d ^ k : ℝ) : ℂ) * X := by
+    intro n d X k
     push_cast
     ring
   have hre := OMA.P_mo_339081.real_main p A.re B.re C r L₁.re L₂.re hC
@@ -675,14 +635,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_339081.main := by
       refine ((Complex.continuous_re.tendsto L₁).comp h1).congr (fun n => ?_)
       simp only [Function.comp_apply, Complex.re_sum]
       refine Finset.sum_congr rfl (fun k _ => ?_)
-      rw [t1, Complex.re_ofReal_mul]
+      rw [t, Complex.re_ofReal_mul]
       simp
       ring)
     (by
       refine ((Complex.continuous_re.tendsto L₂).comp h2).congr (fun n => ?_)
       simp only [Function.comp_apply, Complex.re_sum]
       refine Finset.sum_congr rfl (fun k _ => ?_)
-      rw [t2, Complex.re_ofReal_mul]
+      rw [t, Complex.re_ofReal_mul]
       simp
       ring)
   have him := OMA.P_mo_339081.real_main p A.im B.im C r L₁.im L₂.im hC
@@ -690,14 +650,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_339081.main := by
       refine ((Complex.continuous_im.tendsto L₁).comp h1).congr (fun n => ?_)
       simp only [Function.comp_apply, Complex.im_sum]
       refine Finset.sum_congr rfl (fun k _ => ?_)
-      rw [t1, Complex.im_ofReal_mul]
+      rw [t, Complex.im_ofReal_mul]
       simp
       ring)
     (by
       refine ((Complex.continuous_im.tendsto L₂).comp h2).congr (fun n => ?_)
       simp only [Function.comp_apply, Complex.im_sum]
       refine Finset.sum_congr rfl (fun k _ => ?_)
-      rw [t2, Complex.im_ofReal_mul]
+      rw [t, Complex.im_ofReal_mul]
       simp
       ring)
   have hL : L₂ * ((C / (C + 4 * r) * (C / (C + 4 * r)) ^ (1 / 2 : ℝ) : ℝ) : ℂ) = L₁ := by

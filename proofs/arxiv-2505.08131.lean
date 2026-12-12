@@ -182,19 +182,17 @@ lemma partition_cut (V B c r d z : ℝ)
     (hB : 2*r*B ≤ (2*r-2*c+1)*V) :
     (V-r)/r ≤ (2*V-z)/d := by
   apply (div_le_div_iff₀ hr hd).mpr
-  have hprod := mul_le_mul_of_nonneg_left hdc (sub_nonneg.mpr hV)
-  have hzmul := mul_le_mul_of_nonneg_left hz (le_of_lt hr)
-  nlinarith
+  nlinarith [mul_le_mul_of_nonneg_left hdc (sub_nonneg.mpr hV),
+    mul_le_mul_of_nonneg_left hz (le_of_lt hr)]
 
 lemma singleton_cut (V c r d z : ℝ)
     (hr : 0 < r) (hV : r ≤ V) (hcr : c ≤ r)
     (hd : 0 < d) (hdc : d ≤ 2*c) (hz : z ≤ 2*c) :
     (V-r)/r ≤ (2*V-z)/d := by
   apply (div_le_div_iff₀ hr hd).mpr
-  have hprod := mul_le_mul_of_nonneg_left hdc (sub_nonneg.mpr hV)
-  have hzmul := mul_le_mul_of_nonneg_left hz (le_of_lt hr)
-  have hvc := mul_nonneg (sub_nonneg.mpr hcr) (le_trans (le_of_lt hr) hV)
-  nlinarith
+  nlinarith [mul_le_mul_of_nonneg_left hdc (sub_nonneg.mpr hV),
+    mul_le_mul_of_nonneg_left hz (le_of_lt hr),
+    mul_nonneg (sub_nonneg.mpr hcr) (le_trans (le_of_lt hr) hV)]
 
 end ToughArith
 
@@ -471,20 +469,6 @@ lemma surviving_vertex_bound [Finite β] (H : SimpleGraph β) (P : Set (β × Fi
   have h := Nat.card_le_card_of_injective _ (projection_tag_injective H P)
   simpa only [Nat.card_prod, Nat.card_fin, Nat.mul_comm] using h
 
-lemma degree_twins [Fintype β] (H : SimpleGraph β) [DecidableRel H.Adj]
-    [DecidableRel (twins H).Adj] (v : β × Fin 2) :
-    (twins H).degree v = 2 * H.degree v.1 := by
-  classical
-  have heq : (twins H).neighborFinset v = H.neighborFinset v.1 ×ˢ Finset.univ := by
-    ext w
-    simp only [SimpleGraph.mem_neighborFinset,
-      Finset.mem_product, Finset.mem_univ, and_true]
-    change H.Adj v.1 w.1 ↔ H.Adj v.1 w.1
-    rfl
-  rw [← SimpleGraph.card_neighborFinset_eq_degree, heq, Finset.card_product,
-    Finset.card_univ, SimpleGraph.card_neighborFinset_eq_degree, Fintype.card_fin]
-  omega
-
 abbrev KSet (n k : ℕ) := {A : Finset (Fin n) // A.card = k}
 
 def baseGraph (n k : ℕ) : SimpleGraph (KSet n k) where
@@ -647,8 +631,7 @@ variable {α : Type*}
 
 lemma bot_components [Finite α] :
     Nat.card (⊥ : SimpleGraph α).ConnectedComponent = Nat.card α := by
-  apply Nat.card_congr
-  exact (Equiv.ofBijective (⊥ : SimpleGraph α).connectedComponentMk ⟨
+  exact Nat.card_congr (Equiv.ofBijective (⊥ : SimpleGraph α).connectedComponentMk ⟨
     fun a b h => SimpleGraph.reachable_bot.mp (SimpleGraph.ConnectedComponent.exact h),
     fun C => C.exists_rep⟩).symm
 
@@ -695,9 +678,8 @@ lemma single_edge_components [Fintype α] (G : SimpleGraph α) (a b : α) (hab :
       · exact ⟨⟨v, hva⟩, hv⟩
   have hc := Nat.card_congr (Equiv.ofBijective f hf)
   have hcomp := Fintype.card_subtype_compl (fun v : α => v = a)
-  have heq : Fintype.card {v : α // v = a} = 1 := by simp
   rw [Nat.card_eq_fintype_card] at hc
-  rw [← hc, hcomp, heq]
+  rw [← hc, hcomp, show Fintype.card {v : α // v = a} = 1 by simp]
   have hpos : 0 < Fintype.card α := Fintype.card_pos_iff.mpr ⟨a⟩
   omega
 
@@ -769,10 +751,8 @@ noncomputable def ratios (G : SimpleGraph α) : Set ℝ :=
 
 noncomputable def tau (G : SimpleGraph α) : ℝ := sInf (ratios G)
 
-lemma bdd_ratios (G : SimpleGraph α) : BddBelow (ratios G) := by
-  refine ⟨0, ?_⟩
-  rintro x ⟨P, hP, rfl⟩
-  positivity
+lemma bdd_ratios (G : SimpleGraph α) : BddBelow (ratios G) :=
+  ⟨0, by rintro x ⟨P, hP, rfl⟩; positivity⟩
 
 lemma tau_le (G : SimpleGraph α) (P : Finset α) (hP : 2 ≤ count G P) :
     tau G ≤ ((Fintype.card α - P.card : ℕ) : ℝ) / (count G P : ℝ) :=
@@ -781,9 +761,7 @@ lemma tau_le (G : SimpleGraph α) (P : Finset α) (hP : 2 ≤ count G P) :
 lemma le_tau (G : SimpleGraph α) (t : ℝ) (hne : (ratios G).Nonempty)
     (h : ∀ P : Finset α, 2 ≤ count G P →
       t ≤ ((Fintype.card α-P.card : ℕ):ℝ)/(count G P : ℝ)) : t ≤ tau G := by
-  apply le_csInf hne
-  rintro x ⟨P,hP,rfl⟩
-  exact h P hP
+  exact le_csInf hne (by rintro x ⟨P,hP,rfl⟩; exact h P hP)
 
 lemma count_iso {G : SimpleGraph α} {H : SimpleGraph β} [DecidableEq β] (e : G ≃g H) (P : Finset α) :
     count H (P.image e) = count G P := by
@@ -802,8 +780,7 @@ lemma ratios_subset {G : SimpleGraph α} {H : SimpleGraph β} (e : G ≃g H) :
   classical
   rintro x ⟨P,hP,rfl⟩
   refine ⟨P.image e, ?_, ?_⟩
-  · rw [count_iso e]
-    exact hP
+  · simpa only [count_iso e] using hP
   · rw [count_iso e, Finset.card_image_of_injective _ e.injective,
       Fintype.card_congr e.toEquiv]
 
@@ -812,52 +789,7 @@ lemma ratios_iso {G : SimpleGraph α} {H : SimpleGraph β} (e : G ≃g H) :
   Set.Subset.antisymm (ratios_subset e) (ratios_subset e.symm)
 
 lemma tau_iso {G : SimpleGraph α} {H : SimpleGraph β} (e : G ≃g H) : tau G = tau H := by
-  unfold tau
-  rw [ratios_iso e]
-
-lemma count_bot (P : Finset α) : count (⊥ : SimpleGraph α) P = P.card := by
-  classical
-  have heq : (⊥ : SimpleGraph α).induce (P:Set α) = ⊥ := by ext v w; rfl
-  unfold count
-  rw [heq, ToughSparse.bot_components, Nat.card_eq_fintype_card]
-  exact Fintype.card_coe P
-
-lemma canonical_eq (n : ℕ) (G : SimpleGraph (Fin n)) :
-    sInf {r : ℝ | ∃ S : Finset (Fin n),
-      2 ≤ Nat.card (G.induce ((S : Set (Fin n))ᶜ)).ConnectedComponent ∧
-      r = (S.card : ℝ)/(Nat.card (G.induce ((S : Set (Fin n))ᶜ)).ConnectedComponent : ℝ)} =
-      tau G := by
-  classical
-  have hset (S : Finset (Fin n)) :
-      ((Finset.univ \ S : Finset (Fin n)) : Set (Fin n))=(S : Set (Fin n))ᶜ := by
-    ext v
-    simp
-  have hcard (S : Finset (Fin n)) : (Finset.univ \ S).card=n-S.card := by
-    rw [Finset.card_sdiff_of_subset (Finset.subset_univ _),Finset.card_univ,Fintype.card_fin]
-  have hcount (S : Finset (Fin n)) : count G (Finset.univ \ S)=
-      Nat.card (G.induce ((S:Set (Fin n))ᶜ)).ConnectedComponent :=
-    congrArg (fun T : Set (Fin n) => Nat.card (G.induce T).ConnectedComponent) (hset S)
-  unfold tau ratios
-  congr 1
-  ext x
-  constructor
-  · rintro ⟨S,hS,rfl⟩
-    refine ⟨Finset.univ \ S, ?_, ?_⟩
-    · rw [hcount]
-      exact hS
-    · rw [hcount,hcard,Fintype.card_fin]
-      have hSle : S.card≤n := by simpa only [Fintype.card_fin] using S.card_le_univ
-      rw [show n-(n-S.card)=S.card by omega]
-  · rintro ⟨P,hP,rfl⟩
-    have hcompl : ((Finset.univ \ P : Finset (Fin n)) : Set (Fin n))ᶜ=(P:Set (Fin n)) := by
-      rw [hset,compl_compl]
-    have hcP : Nat.card (G.induce
-        (((Finset.univ \ P : Finset (Fin n)):Set (Fin n))ᶜ)).ConnectedComponent=count G P :=
-      congrArg (fun T : Set (Fin n) => Nat.card (G.induce T).ConnectedComponent) hcompl
-    refine ⟨Finset.univ \ P, ?_, ?_⟩
-    · rw [hcP]
-      exact hP
-    · rw [hcP,hcard,Fintype.card_fin]
+  simp [tau, ratios_iso e]
 
 end ToughMeasure
 
@@ -1122,25 +1054,16 @@ lemma star_deleted_count (H : SimpleGraph β) (I : Finset β) (a b : β)
     intro v w
     rcases Finset.mem_insert.mp v.prop with hv | hv <;>
       rcases Finset.mem_insert.mp w.prop with hw | hw
-    · rw [hv,hw]
-      change H.Adj b b ↔ (b=a ∧ (b,j)=(b,j)) ∨ ((b,j)=(b,j) ∧ b=a)
-      simp [hab.symm]
+    · rw [hv,hw]; simp [twins, hab.symm]
     · have hwI := (Finset.mem_product.mp hw).1
-      rw [hv]
-      change H.Adj b w.val.1 ↔ (b=a ∧ w.val=(b,j)) ∨ ((b,j)=(b,j) ∧ w.val.1=a)
-      simp only [hab.symm, false_and, true_and, false_or]
-      exact (H.adj_comm b w.val.1).trans (hB _ hwI)
+      rw [hv]; simp [twins, hab.symm, H.adj_comm b w.val.1, hB _ hwI]
     · have hvI := (Finset.mem_product.mp hv).1
-      rw [hw]
-      change H.Adj v.val.1 b ↔ (v.val.1=a ∧ (b,j)=(b,j)) ∨ (v.val=(b,j) ∧ b=a)
-      simp only [hab.symm, and_false, or_false, and_true]
-      exact hB _ hvI
+      rw [hw]; simp [twins, hab.symm, hB _ hvI]
     · have hvI := (Finset.mem_product.mp hv).1
       have hwI := (Finset.mem_product.mp hw).1
       have hvne : v.val ≠ (b,j) := fun he => hb (by simpa only [he] using hvI)
       have hwne : w.val ≠ (b,j) := fun he => hb (by simpa only [he] using hwI)
-      change H.Adj v.val.1 w.val.1 ↔ _
-      simp only [hvne,hwne,and_false,false_and,or_self,iff_false]
+      simp only [twins, hvne, hwne, and_false, false_and, or_self, iff_false]
       exact hI _ hvI _ hwI
   have hJ : ∀ v w : P, J.Adj v w ↔ (v=A ∧ w=B) ∨ (v=B ∧ w=A) := by
     intro v w
@@ -1160,12 +1083,8 @@ lemma star_deleted_count (H : SimpleGraph β) (I : Finset β) (a b : β)
           exact hne (by simp only [he,hv,Sym2.eq_swap,Set.mem_singleton_iff])
         exact Or.inr ⟨Subtype.ext hv,Subtype.ext (Prod.ext hw (htwo _ htag))⟩
     · rintro (⟨rfl,rfl⟩ | ⟨rfl,rfl⟩)
-      · refine ⟨Or.inl ⟨rfl,rfl⟩,?_⟩
-        simp only [A,B,Set.mem_singleton_iff,Sym2.eq_iff,Prod.mk.injEq]
-        tauto
-      · refine ⟨Or.inr ⟨rfl,rfl⟩,?_⟩
-        simp only [A,B,Set.mem_singleton_iff,Sym2.eq_iff,Prod.mk.injEq]
-        tauto
+      · simp only [A,B,Set.mem_singleton_iff,Sym2.eq_iff,Prod.mk.injEq]; tauto
+      · simp only [A,B,Set.mem_singleton_iff,Sym2.eq_iff,Prod.mk.injEq]; tauto
   have hc := ToughSparse.single_edge_components J A B hAB hJ
   have hnot : (b,j) ∉ I ×ˢ (Finset.univ : Finset (Fin 2)) := by simp [hb]
   have hcard : P.card=2*I.card+1 := by simp [P,hnot,Finset.card_product,Nat.mul_comm]
@@ -1299,17 +1218,15 @@ lemma tau_exact (k : ℕ) (hk : 6≤k) :
   have hd : count (family k) P=2*k := by
     exact (ToughWitness.independent_count (baseGraph (groundSize k) k) I hind).trans (by rw [hI])
   have hd2 : 2≤count (family k) P := by rw [hd]; omega
-  have hk0 : (k:ℝ) ≠ 0 := by exact_mod_cast (show k≠0 by omega)
-  have hratio : ((Fintype.card (KSet (groundSize k) k × Fin 2)-P.card:ℕ):ℝ)/
-      (count (family k) P : ℝ)=(((groundSize k).choose k : ℝ)-k)/k := by
+  have hk0 : (k:ℝ) ≠ 0 := by positivity
+  apply le_antisymm
+  · refine (tau_le (family k) P hd2).trans_eq ?_
     rw [family_vertex_card,hP,hd,Nat.cast_sub (by omega : 2*k≤2*(groundSize k).choose k)]
     push_cast
     field_simp
-  apply le_antisymm
-  · exact (tau_le (family k) P hd2).trans_eq hratio
   · apply le_tau (family k) _ ⟨_,P,hd2,rfl⟩
     intro Q hQ
-    exact ToughCut.family_cut k hk (Nat.le_of_lt hV) Q hQ
+    exact ToughCut.family_cut k hk (Nat.le_of_lt (ToughDegree.large_choose k (by omega))) Q hQ
 
 lemma edge_critical (k : ℕ) (hk : 6≤k)
     (v w : KSet (groundSize k) k × Fin 2) (hvw : (family k).Adj v w) :
@@ -1333,29 +1250,20 @@ lemma edge_critical (k : ℕ) (hk : 6≤k)
 
 lemma not_complete (k : ℕ) (hk : 6≤k) : family k ≠ ⊤ := by
   classical
-  have hcard : 0<Fintype.card (KSet (groundSize k) k) := by
+  obtain ⟨A⟩ : Nonempty (KSet (groundSize k) k) := Fintype.card_pos_iff.mp (by
     rw [card_KSet]
-    have h := ToughDegree.large_choose k (by omega)
-    omega
-  obtain ⟨A⟩ := Fintype.card_pos_iff.mp hcard
+    have := ToughDegree.large_choose k (by omega)
+    omega)
   intro htop
-  have h : (family k).Adj (A,0) (A,1) := by rw [htop]; simp
-  exact h.1 rfl
-
-lemma tau_pos (k : ℕ) (hk : 6≤k) : 0<tau (family k) := by
-  rw [tau_exact k hk]
-  apply div_pos
-  · exact sub_pos.mpr (by exact_mod_cast (ToughDegree.large_choose k (by omega)))
-  · exact_mod_cast (show 0<k by omega)
+  exact (show (family k).Adj (A,0) (A,1) by rw [htop]; simp).1 rfl
 
 lemma minDegree_lower (k : ℕ) (hk : 6≤k) [DecidableRel (family k).Adj] :
     (groundSize k).choose k-2 ≤ (family k).minDegree := by
   classical
-  have hcard : 0<Fintype.card (KSet (groundSize k) k) := by
+  letI : Nonempty (KSet (groundSize k) k) := Fintype.card_pos_iff.mp (by
     rw [card_KSet]
-    have h := ToughDegree.large_choose k (by omega)
-    omega
-  letI : Nonempty (KSet (groundSize k) k) := Fintype.card_pos_iff.mp hcard
+    have := ToughDegree.large_choose k (by omega)
+    omega)
   apply SimpleGraph.le_minDegree_of_forall_le_degree (family k) _
   intro v
   rw [← SimpleGraph.card_neighborSet_eq_degree, ← Nat.card_eq_fintype_card]
@@ -1385,35 +1293,40 @@ noncomputable def deleteIso (e : G ≃g H) (a b : α) :
     rw [SimpleGraph.deleteEdges_adj,SimpleGraph.deleteEdges_adj,
       e.map_adj_iff,Set.mem_singleton_iff,Set.mem_singleton_iff,hsym]
 
-lemma not_top (e : G ≃g H) (hG : G≠⊤) : H≠⊤ := by
-  intro hH
-  apply hG
-  ext v w
-  rw [SimpleGraph.top_adj]
-  constructor
-  · exact SimpleGraph.Adj.ne
-  · intro hvw
-    have htop : (⊤ : SimpleGraph β).Adj (e v) (e w) :=
-      fun he => hvw (e.injective he)
-    have heq := congrArg (fun J : SimpleGraph β => J.Adj (e v) (e w)) hH
-    exact e.map_adj_iff.mp (Eq.mpr heq htop)
-
 end ToughTransport
 
 
 -- Own source component: ToughRoot
 namespace ToughRoot
+open ToughMeasure
 
 noncomputable def finTau {n : ℕ} (G : SimpleGraph (Fin n)) : ℝ :=
-  sInf {r : ℝ | ∃ S : Finset (Fin n),
-    2 ≤ Nat.card (G.induce ((S : Set (Fin n))ᶜ)).ConnectedComponent ∧
-    r = (S.card : ℝ)/(Nat.card (G.induce ((S : Set (Fin n))ᶜ)).ConnectedComponent : ℝ)}
+  OMA.S_arxiv_2505_08131.toughness G
+
+lemma ceq (n : ℕ) (G : SimpleGraph (Fin n)) : finTau G = tau G := by
+  unfold finTau OMA.S_arxiv_2505_08131.toughness tau ratios
+  have hset (S : Finset (Fin n)) :
+      ((Finset.univ \ S : Finset (Fin n)) : Set (Fin n))=(S : Set (Fin n))ᶜ := by
+    ext v; simp
+  have hcard (S : Finset (Fin n)) : (Finset.univ \ S).card=n-S.card := by
+    rw [Finset.card_sdiff_of_subset (Finset.subset_univ _),Finset.card_univ,Fintype.card_fin]
+  congr 1
+  ext x
+  constructor
+  · rintro ⟨S,hS,rfl⟩
+    refine ⟨Finset.univ \ S, ?_, ?_⟩
+    · unfold count; rw [hset]; exact hS
+    · have hSle : S.card ≤ n := by simpa using S.card_le_univ
+      unfold count; rw [hset, hcard, Fintype.card_fin, show n-(n-S.card)=S.card by omega]
+  · rintro ⟨P,hP,rfl⟩
+    refine ⟨Finset.univ \ P, ?_, ?_⟩
+    · rw [hset, compl_compl]; exact hP
+    · unfold count; rw [hset, compl_compl, hcard, Fintype.card_fin]
+
 
 def Mini {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
   G≠⊤ ∧ 0<finTau G ∧ ∀ e∈G.edgeSet, finTau (G.deleteEdges {e})<finTau G
 
-lemma finTau_eq {n : ℕ} (G : SimpleGraph (Fin n)) : finTau G=ToughMeasure.tau G :=
-  ToughMeasure.canonical_eq n G
 
 lemma family_minimal (k : ℕ) (hk : 6≤k) :
     Mini ((ToughTwins.family k).overFin (rfl :
@@ -1423,19 +1336,28 @@ lemma family_minimal (k : ℕ) (hk : 6≤k) :
   let H := G.overFin (rfl : Fintype.card (ToughTwins.KSet (ToughTwins.groundSize k) k × Fin 2)=_)
   let e : G ≃g H := G.overFinIso rfl
   change Mini H
-  refine ⟨ToughTransport.not_top e (ToughFamily.not_complete k hk),?_,?_⟩
-  · rw [finTau_eq,← ToughMeasure.tau_iso e]
-    exact ToughFamily.tau_pos k hk
+  refine ⟨?_,?_,?_⟩
+  · intro hH
+    apply ToughFamily.not_complete k hk
+    ext v w
+    rw [SimpleGraph.top_adj]
+    constructor
+    · exact SimpleGraph.Adj.ne
+    · intro hvw
+      have htop : (⊤ : SimpleGraph (Fin _)).Adj (e v) (e w) := fun he => hvw (e.injective he)
+      have heq := congrArg (fun J => J.Adj (e v) (e w)) hH
+      exact e.map_adj_iff.mp (Eq.mpr heq htop)
+  · rw [ceq,← ToughMeasure.tau_iso e, ToughFamily.tau_exact k hk]
+    exact div_pos (sub_pos.mpr (by exact_mod_cast (ToughDegree.large_choose k (by omega))))
+      (by positivity)
   · intro edge
-    refine Sym2.inductionOn edge (fun v w => ?_)
-    intro hvw
-    have hvw' : H.Adj v w := by simpa only [SimpleGraph.mem_edgeSet] using hvw
+    refine Sym2.inductionOn edge fun v w hvw => ?_
     have hab : G.Adj (e.symm v) (e.symm w) := by
-      exact e.symm.map_adj_iff.mpr hvw'
+      simpa only [SimpleGraph.mem_edgeSet, e.symm.map_adj_iff] using hvw
     have hcrit := ToughFamily.edge_critical k hk (e.symm v) (e.symm w) hab
     have hdel := ToughMeasure.tau_iso (ToughTransport.deleteIso e (e.symm v) (e.symm w))
     simp only [e.apply_symm_apply] at hdel
-    rw [finTau_eq,finTau_eq,← ToughMeasure.tau_iso e,← hdel]
+    rw [ceq,ceq,← ToughMeasure.tau_iso e,← hdel]
     exact hcrit
 
 lemma no_constant : ¬∃ c : ℝ, ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
@@ -1449,17 +1371,16 @@ lemma no_constant : ¬∃ c : ℝ, ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [Deci
   let G := ToughTwins.family k
   let H := G.overFin (rfl : Fintype.card (ToughTwins.KSet (ToughTwins.groundSize k) k × Fin 2)=_)
   let e : G ≃g H := G.overFinIso rfl
-  have hmin : Mini H := family_minimal k hk
+  have hmin := family_minimal k hk
   have hbound := hc _ H hmin
   have ht : 0<finTau H := hmin.2.1
   have htau : finTau H=(((ToughTwins.groundSize k).choose k : ℝ)-k)/k := by
-    rw [finTau_eq,← ToughMeasure.tau_iso e]
+    rw [ceq,← ToughMeasure.tau_iso e]
     exact ToughFamily.tau_exact k hk
   let V := (ToughTwins.groundSize k).choose k
   have hdegree : V-2≤H.minDegree := by
     rw [← e.minDegree_eq]
     exact ToughFamily.minDegree_lower k hk
-  have hV : k<V := ToughDegree.large_choose k (by omega)
   have hdegreeR : (V:ℝ)≤(H.minDegree:ℝ)+2 := by
     exact_mod_cast (show V≤H.minDegree+2 by omega)
   have hkR : (6:ℝ)≤k := by exact_mod_cast hk
