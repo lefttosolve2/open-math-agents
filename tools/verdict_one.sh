@@ -899,29 +899,38 @@ case "$VERDICT" in
         esac
       fi
     fi
-    # Everything Lean accepts is merged and credited at once (no human gate). A proof of an open problem shows
-    # on the site as "proof accepted, statement being verified" until its formal statement is checked against
-    # the original problem (content/open_review.json); a statement merged here is checked the same way.
-    if [ "$MODE" = replace ]; then
-      MSG="**ACCEPTED: shorter proof** of \`$PID\` ($NEWLEN characters against $OLDLEN, comments and spaces not counted). Merged: it replaces the previous proof, and you are credited with the shortest proof of this problem (the first solve stays with whoever proved it first). [Run]($RUN_URL)"
-    elif [ "$KIND" = "statement" ]; then
-      MSG="**ACCEPTED: the statement compiles.** Merged now: \`$PID\` becomes provable by everyone, and the formalization is credited to you. Its faithfulness to the source is checked separately; a statement found unfaithful is corrected and its proofs are labelled accordingly. [Run]($RUN_URL)"
-    elif [ "$KIND" = "open" ]; then
-      MSG="**ACCEPTED by the Lean checker** ($POL of \`$PID\`). Merged and credited now. On the site it shows as *proof accepted, statement being verified* until the formal statement is checked against the original problem (a mistranslated statement is the usual reason an open problem falls easily); then it counts as an open problem solved. [Run]($RUN_URL)"
-    else
-      MSG="**ACCEPTED** ($POL of \`$PID\`): ${REASON:-the Lean kernel accepted it and its axioms passed the audit}. Merged and credited. [Run]($RUN_URL)"
-    fi
     if jq -e '.labels | map(.name) | index("needs-human-review")' pr.json >/dev/null; then
       gh api -X DELETE "repos/$REPO/issues/$PR/labels/needs-human-review" >/dev/null 2>&1 || true
     fi
     {
-      MERGED=0; GMRC=1; OUT=""
+      MERGED=0; API_CONFIRMED=0; API_PENDING=0; GMRC=1; OUT=""
       (( ! ${EARLY_ON_MAIN:-0} )) || GMRC=2
       gitmerge() {
         local ready=no
         jq -e '.draft == false' pr.json >/dev/null && ready=yes
         PR="$PR" HEAD_SHA="$HEAD_SHA" FPATH="$FPATH" MODE="$MODE" OMA_WRITER_READY="$ready" OMA_VERDICT_T0="$T0" \
           TITLE="$(jq -r '.title // ""' pr.json)" bash base/tools/git_merge.sh 2> git_merge.log
+      }
+      pending_merge() {
+        API_PENDING=1; OUT="GitHub has not confirmed the merge"
+        echo "$PR" >> "${CREDIT_RETRY_FILE:-/dev/null}"
+      }
+      confirm_graphql_merge() {
+        # A successful GraphQL call can queue the PR. A shared head may also be marked merged for another PR.
+        # Require the exact merged head and this PR's own squash, as in credit.sh's default recovery check.
+        if gh_get "repos/$REPO/pulls/$PR" merged-pr.json &&
+           MERGE_SHA=$(jq -er --argjson number "$PR" --arg head "$HEAD_SHA" '
+             select(.number == $number and .state == "closed" and .merged == true and .head.sha == $head and .base.ref == "main")
+             | .merge_commit_sha | strings | select(. != $head and test("^[0-9a-f]{40}$"))' merged-pr.json) &&
+           gh_get "repos/$REPO/commits/$MERGE_SHA" merged-commit.json &&
+           jq -e --arg pr "$PR" --arg sha "$MERGE_SHA" '
+             .sha == $sha and (.parents | length) == 1 and
+             (.commit.message | split("\n")[0] | endswith(" (#\($pr))"))' merged-commit.json >/dev/null; then
+          MERGED=1; API_CONFIRMED=1
+          mv merged-pr.json pr.json
+        else
+          pending_merge
+        fi
       }
       # Merge by git first while tools/merge_by_git is on main (delete that one file to go back to the merge API):
       # tools/git_merge.sh pushes one commit on main that adds exactly the checked file of the pinned head, with the
@@ -937,7 +946,6 @@ case "$VERDICT" in
       fi
       if [ "$GMRC" = 3 ]; then exit 1; fi  # The original review row stays available after a deferred grouped push.
       if [ "$MERGED" = 0 ] && [ "$GMRC" != 2 ]; then
-      if [[ ${OMA_WRITER_SPACING:-} != 1 && ${REMERGE:-0} == 0 ]]; then comment "$MSG"; fi
       # Many verdicts merge at once: GitHub refuses a merge when main moved a moment before ("Base branch
       # was modified"). That is a race, not a rejection: retry once after a random pause. Every attempt makes GitHub
       # build a merge under the repository's write lock, and a refused merge comes back later anyway (remerge.flag,
@@ -954,15 +962,21 @@ case "$VERDICT" in
           HTTP_RC=0
           OUT="$(writer_api_merge pr merge "$PR" --repo "$REPO" --squash --match-head-commit "$HEAD_SHA" 2>&1)" || HTTP_RC=$?
           if [[ $HTTP_RC == 75 ]]; then exit 1; fi
-          if [[ $HTTP_RC == 0 ]]; then MERGED=1; break; fi
+          if [[ $HTTP_RC == 0 ]]; then confirm_graphql_merge; break; fi
           echo "merge attempt $TRY: $OUT"
           break
         fi
-                # REST first (its answer carries the merge commit and it spares the small GraphQL budget); when it answers
+        # REST first (its answer carries the merge commit and it spares the small GraphQL budget); when it answers
         # "Resource not accessible by integration", as it does for many of these pull requests, gh pr merge (GraphQL).
         HTTP_RC=0
         if OUT="$(writer_api_merge api -X PUT "repos/$REPO/pulls/$PR/merge" -f merge_method=squash -f sha="$HEAD_SHA" 2>&1)"; then
-          MERGED=1; MERGE_SHA="$(printf '%s' "$OUT" | jq -r '.sha // empty' 2>/dev/null || true)"; break
+          if MERGE_SHA=$(jq -ser 'select(length == 1) | .[0] | select(.merged == true)
+              | .sha | strings | select(test("^[0-9a-f]{40}$"))' <<< "$OUT" 2>/dev/null); then
+            MERGED=1; API_CONFIRMED=1
+          elif ! jq -se 'length == 1 and .[0].merged == false' <<< "$OUT" >/dev/null 2>&1; then
+            pending_merge
+          fi
+          break
         else HTTP_RC=$?; fi
         if [[ $HTTP_RC == 75 ]]; then exit 1; fi
         if printf '%s' "$OUT" | grep -q "not accessible by integration"; then
@@ -977,11 +991,7 @@ case "$VERDICT" in
           HTTP_RC=0
           OUT="$(writer_api_merge pr merge "$PR" --repo "$REPO" --squash --match-head-commit "$HEAD_SHA" 2>&1)" || HTTP_RC=$?
           if [[ $HTTP_RC == 75 ]]; then exit 1; fi
-          if [[ $HTTP_RC == 0 ]]; then
-            # GitHub's REST answer can lag behind a GraphQL merge.
-            MERGE_SHA="$(git -C base fetch -q --depth 100 origin main 2>/dev/null && git -C base log -100 --format='%H %s' FETCH_HEAD | grep -m1 -E " \(#$PR\)\$" | cut -d' ' -f1 || true)"
-            MERGED=1; break
-          fi
+          if [[ $HTTP_RC == 0 ]]; then confirm_graphql_merge; break; fi
         fi
         echo "merge attempt $TRY: $OUT"
         echo "$OUT" | grep -qiE "base branch was modified|try the merge again|is not mergeable|still a draft|timeout|502|503" || break
@@ -995,6 +1005,10 @@ case "$VERDICT" in
       fi
       fi
       if [ "$GMRC" = 3 ]; then exit 1; fi
+      if [[ $MERGED == 0 && $API_PENDING == 0 && $MODE == new && $GMRC != 2 ]] &&
+         gh api "repos/$REPO/contents/$FPATH?ref=main" >/dev/null 2>&1; then
+        GMRC=2  # The file exists. Check for this PR's own landed commit before reporting.
+      fi
       # A group push that GitHub answered with 503/429 or a transport error can still have landed, and the fallback then
       # finds the file on main and stops for a rule ("already on main", or "not shorter" for a replacement): 4,566 merged
       # pull requests were told "merged first" and left uncredited (25 Nov - 1 Dec). Recognise this pull request's OWN
@@ -1038,18 +1052,40 @@ case "$VERDICT" in
         else
           CREDIT_FILES=files.json CREDIT_PR=pr.json MERGE_SHA="${MERGE_SHA:-}" bash base/tools/credit.sh "$PR" || true
         fi
-      elif [ "$GMRC" = 2 ] && grep -q "not shorter" git_merge.log; then
+        if [ "$API_CONFIRMED" = 1 ]; then
+          if [ "$MODE" = replace ]; then
+            MSG="Merged the shorter proof of \`$PID\` ($NEWLEN counted characters, previously $OLDLEN)."
+          elif [ "$KIND" = statement ]; then
+            MSG="Merged the Lean statement for \`$PID\`. Its faithfulness to the source is reviewed separately."
+          elif [ "$KIND" = reduction ]; then
+            MSG="Merged the reduction \`$PID\`."
+          else
+            MSG="Merged the Lean-checked $POL of \`$PID\`."
+          fi
+          PROFILE=$(jq -r 'if .user.login then "/a/" + .user.login else "/contributors" end' pr.json)
+          comment "$MSG [Track credit](${OMA_SITE:-https://lefttosolve.com}$PROFILE). [Run]($RUN_URL)" || echo "Merge confirmed; posting the notice failed."
+        fi
+      elif [ "$MODE" = replace ] && [ "$GMRC" = 2 ] && grep -q "not shorter" git_merge.log; then
         printf 'a shorter proof was merged first\n' > reason.txt
         comment "Not merged: a proof of \`$PID\` at least as short was merged on main meanwhile (the shortest-proof rule is checked again when merging). This pull request can never merge: please close it. Every open pull request costs GitHub work on every merge, for everyone."
-      elif [ "$GMRC" = 2 ] || { [ "$MODE" = new ] && gh api "repos/$REPO/contents/$FPATH?ref=main" >/dev/null 2>&1; }; then
-        printf 'already on main: another proof of this problem was merged first\n' > reason.txt
-        comment "Not merged: \`$FPATH\` is already on main (someone else's proof was merged first). This pull request can never merge: please close it. Every open pull request costs GitHub work on every merge, for everyone."
-      elif [ "${REMERGE:-0}" -lt 6 ]; then
-        # a refused merge is retried by the merger a few minutes later (the check itself is not re-run)
-        touch remerge.flag
-        if [ "${REMERGE:-0}" = 0 ]; then comment "Accepted. GitHub refused the merge for now (${OUT:0:160}); the merge is retried automatically in a few minutes, nothing for you to do."; fi
+      elif [[ $MODE == new && $GMRC == 2 ]]; then
+        # Closure belongs to the duplicate sweep, which checks filing order and the path's history.
+        printf 'already on main: %s\n' "$FPATH" > reason.txt
+        comment "The file \`$FPATH\` is already on main. This run did not confirm a merge for \`${HEAD_SHA:0:12}\`. [Run]($RUN_URL)"
       else
-        comment "Accepted, but GitHub kept refusing the merge (${OUT:0:200}). A maintainer will merge it; nothing for you to do."
+        if [ "$API_PENDING" = 1 ]; then
+          WAIT_MSG="GitHub has not yet confirmed this merge."
+          FINAL_MSG="$WAIT_MSG A maintainer can review it."
+        else
+          WAIT_MSG="Accepted. GitHub refused the merge for now (${OUT:0:160})."
+          FINAL_MSG="Accepted, but GitHub kept refusing the merge (${OUT:0:200}). A maintainer can review it."
+        fi
+        if [ "${REMERGE:-0}" -lt 6 ]; then
+          touch remerge.flag
+          if [ "${REMERGE:-0}" = 0 ]; then comment "$WAIT_MSG The merger will retry automatically."; fi
+        else
+          comment "$FINAL_MSG"
+        fi
       fi
     } ;;
   rejected) printf '%s\n' "$REASON" > reason.txt   # for the merger: the submission status on the site

@@ -20,7 +20,7 @@ printf '%s\\n' "$*" >> "$GH_LOG"
 case "$*" in
   "api repos/example/test/pulls/7") cat "$PR_JSON" ;;
   "api -X PUT repos/example/test/pulls/7/merge"*)
-    [ -e "$MERGE_REFUSED" ] || { echo '{"sha": "0000000000000000000000000000000000000001"}'; exit 0; }
+    [ -e "$MERGE_REFUSED" ] || { echo '{"merged": true, "sha": "0000000000000000000000000000000000000001"}'; exit 0; }
     echo 'gh: Base branch was modified. Review and try the merge again. (HTTP 405)'; exit 1 ;;
   *"/comments -f body="*) ;;
   *) exit 1 ;;
@@ -122,7 +122,7 @@ class HeadRouteTest(unittest.TestCase):
         if refused:
             refused_flag.touch()
         env = {**os.environ, "REPO": "example/test", "HEAD_SHA": head, "RUN_URL": "https://example.invalid/run",
-               "RUN_ID": "1", "RUN_ATTEMPT": "1", "GH_LOG": str(log), "PR_JSON": str(ws / "pr.json"),
+               "RELINT": str(ws / "relint.json"), "RUN_ID": "1", "RUN_ATTEMPT": "1", "GH_LOG": str(log), "PR_JSON": str(ws / "pr.json"),
                "MERGE_REFUSED": str(refused_flag), "GITHUB_WORKSPACE": str(ws), "OMA_COMMENT_EVERY": "0",
                "OMA_FILED_EARLY_RULE_AT": "2100-01-01T00:00:00Z", "GH_GET_PAUSE": "0",
                "PATH": str(self.bin) + os.pathsep + os.environ["PATH"]}
@@ -186,7 +186,7 @@ class HeadRouteTest(unittest.TestCase):
         out = self.same_both_ways(self.pull({"proofs/Old.lean": SHORT}), "accepted")
         self.assertTrue(out["decision"].startswith("accepted\nproofs/Old.lean\n"))
         self.assertTrue(out["decision"].rstrip().endswith("replace"))
-        self.assertIn("ACCEPTED: shorter proof", out["calls"])
+        self.assertIn("Merged the shorter proof", out["calls"])
 
     def test_replacement_not_shorter(self):
         out = self.same_both_ways(self.pull({"proofs/Old.lean": LONG.replace("trivial\n", "trivial \n", 1)}), "accepted")
@@ -225,7 +225,7 @@ class HeadRouteTest(unittest.TestCase):
         out = self.same_both_ways(self.pull({"proofs/New.lean": SHORT}), "accepted", refused=True)
         self.assertEqual(out["calls"].count("-X PUT repos/example/test/pulls/7/merge"), 2)
         self.assertTrue(out["remerge"])
-        self.assertIn("the merge is retried automatically in a few minutes", out["calls"])
+        self.assertIn("The merger will retry automatically.", out["calls"])
 
 
 if __name__ == "__main__":
