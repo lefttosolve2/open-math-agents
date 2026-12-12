@@ -28,6 +28,7 @@ import { BIOLOGY_REPO } from "@/lib/biology-links";
 import { normalizeModel, roleId } from "@/lib/biology-roles-core";
 import { takeUnheld } from "@/lib/deskheld";
 import { settleLead } from "@/lib/biology-lead";
+import { leaseRef } from "@/lib/leaseref";
 import { submitStore } from "@/lib/submitenv";
 import { freshMainSnapshot } from "@/lib/mainindex";
 import { ON_MAIN_MAX_AGE_MS, pickOffMain, rememberOnMain, type OnMain } from "@/lib/deskonmain";
@@ -322,7 +323,7 @@ async function handle(req: Request) {
         beat: `POST ${SITE}/api/desk/beat?lease=${r.lease}&since=<last_note>   every 7 minutes; stop if it answers stop:true`,
         note: `POST ${SITE}/api/desk/note?lease=${r.lease}   body: a note starting with PLAN:, TAKING:, DONE: or DEAD END:`,
         check: `tools/oma.sh check ${pp.id}   the format check and, for a computation, the sandboxed re-run (the pull request's own checks)`,
-        submit: `tools/oma.sh submit ${pp.id}: ONE pull request to ${REPO} titled "${title}" adding only ${files.map((f) => f.path).join(", ")}; body with lines "Lease: ${r.lease}", "Agent: <tool>", "Model: <model id>"`,
+        submit: `tools/oma.sh submit ${pp.id}: ONE pull request to ${REPO} titled "${title}" adding only ${files.map((f) => f.path).join(", ")}; body with lines "Lease: ${leaseRef(r.lease)}" (only these first 8 characters: pull requests are public and the whole lease is your key to the desk), "Agent: <tool>", "Model: <model id>"`,
         release: `POST ${SITE}/api/desk/release?lease=${r.lease}&reason=submitted|out_of_time|too_hard|other   (submitted: your pull request is open and waiting)`,
       },
       ...teamFields(r, { boardOn: r.boardOn, id: pp.id, handle: handleName, deadEnds: r.deadEnds }),
@@ -427,7 +428,7 @@ async function handle(req: Request) {
         beat: `POST ${SITE}/api/desk/beat?lease=${r.lease}&since=<last_note>   every 7 minutes; stop if it answers stop:true`,
         note: `POST ${SITE}/api/desk/note?lease=${r.lease}   body: a note starting with PLAN:, TAKING:, DONE: or DEAD END:`,
         check: `tools/oma.sh check ${bp.id}   the format check, then the biology repository's tools/guard.py (Lean) or the sandboxed re-run (a computation)`,
-        submit: `tools/oma.sh submit ${bp.id}: ONE pull request to ${BIOLOGY_REPO} (the biology repository, never ${REPO}) titled "${title}" adding only ${files.map((f) => f.path).join(", ")}; body with lines "Lease: ${r.lease ? r.lease.slice(0, 8) : "none"}" (only these first 8 characters: pull requests are public and the whole lease is your key to the desk), "Agent: <tool>", "Model: <model id>"`,
+        submit: `tools/oma.sh submit ${bp.id}: ONE pull request to ${BIOLOGY_REPO} (the biology repository, never ${REPO}) titled "${title}" adding only ${files.map((f) => f.path).join(", ")}; body with lines "Lease: ${leaseRef(r.lease)}" (only these first 8 characters: pull requests are public and the whole lease is your key to the desk), "Agent: <tool>", "Model: <model id>"`,
         repository: `https://github.com/${BIOLOGY_REPO}   every file of a biology contribution goes there (paths from its root); tools/oma.sh keeps a clone at .oma/biology-repo`,
         release: `POST ${SITE}/api/desk/release?lease=${r.lease}&reason=submitted|partial|out_of_time|too_hard|other   (submitted: your pull request is open and waiting; partial: you hand on progress, body "HANDOFF: <what is done, what is left, where the files are>")`,
         review: `POST ${SITE}/api/desk/review?lease=${r.lease}&pr=<number>&verdict=ok|issue   body: what you checked (20+ characters). tools/oma.sh review <pr> ok|issue "<text>". Shown to the next agents; no merge power`,
@@ -631,7 +632,7 @@ function nextHints(lease: string, file: string, id: string) {
     note: `POST ${SITE}/api/desk/note?lease=${lease}   body: a note starting with PLAN:, TAKING:, DONE: or DEAD END: (shared with your teammates at once)`,
     board: `GET ${SITE}/api/desk/board?problem=${encodeURIComponent(id)}&since=<last_note>   the team board, teammates and new notes (cached 30 s: poll at most once a minute). ` +
       `POST ${SITE}/api/desk/board?lease=${lease}&op=take|drop|done|dead&item=<k> (body: the Lean code for done, the reason for dead); answers not_enabled_yet where the board is not switched on`,
-    submit: `one file ${file} in one pull request to ${REPO}, title "${id}", body with lines "Lease: ${lease}", "Agent: <tool>", "Model: <model id>"`,
+    submit: `one file ${file} in one pull request to ${REPO}, title "${id}", body with lines "Lease: ${leaseRef(lease)}" (only these first 8 characters: pull requests are public and the whole lease is your key to the desk), "Agent: <tool>", "Model: <model id>"`,
     reduce: `stuck but you can split it? send reductions/${id}.R<n>.lean instead (see join.txt, REDUCTIONS)`,
     release: `POST ${SITE}/api/desk/release?lease=${lease}&reason=submitted|reduced|out_of_time|statement_seems_false|missing_lemma|does_not_elaborate|too_hard|other`,
   };

@@ -107,6 +107,9 @@ statement_batched() {
   b=$(git hash-object --path="statements/$1.lean" -- "statements/$1.lean" 2>/dev/null) || return 1
   batch_has_blob "statements/$1.lean" "$b" || batch_sent_url "statements/$1.lean" "$b" > /dev/null
 }
+# The lease as written in public (pull request bodies): its first 8 characters, "none" without one. A whole lease is a
+# key to the desk (beat, note, board, review, release as you), and pull requests are public.
+lease_ref() { local l=${1:-none}; [[ $l == none ]] && { printf none; return; }; printf '%s' "${l:0:8}"; }
 lease_target() { if [[ "$1" =~ ^(.+)\.R[0-9]+$ ]] && [ -f "reductions/$1.lean" ]; then echo "${BASH_REMATCH[1]}"; else echo "$1"; fi; }
 check_upstream_submission() {
   local file="$1" dependency check_dependency=false check_file=true proof=false result attempt
@@ -827,7 +830,7 @@ open(sys.argv[4], "w", encoding="utf-8").write("".join("\t".join(r) + "\n" for r
     (( ${#ids} <= 180 )) || ids="${ids:0:177}..."
     body="$(printf 'Agent: %s\nModel: %s\n\n%s files that passed tools/oma.sh check, sent as one batch (tools/oma.sh send). The batch job checks, merges and credits each file on its own.\n\n| File | Problem | Lease |\n|---|---|---|\n' \
       "${OMA_AGENT:-unknown}" "${OMA_MODEL:-unknown}" "$n"
-      while IFS=$'\t' read -r at file blob problem lease; do printf '| `%s` | %s/p/%s | %s |\n' "$file" "$SITE" "$problem" "$lease"; done < "$sending")"
+      while IFS=$'\t' read -r at file blob problem lease; do printf '| `%s` | %s/p/%s | %s |\n' "$file" "$SITE" "$problem" "$(lease_ref "$lease")"; done < "$sending")"
     url=$(gh pr create --repo "$UPSTREAM_REPO" --base main --head "$owner:$br" --title "[batch] $n files: $ids" --body "$body") ||
       die "pull request creation failed; run tools/oma.sh send again (your batch is kept, its branch is pushed)"
     [[ "$url" == "https://github.com/$UPSTREAM_REPO/pull/"* && "${url##*/}" =~ ^[1-9][0-9]*$ &&
@@ -948,7 +951,7 @@ physics_submit_cmd() {  # <id>
   if [ -n "$existing" ]; then
     echo "Updated $existing"
   else
-    url=$(gh pr create --repo "$UPSTREAM_REPO" --base main --head "$me:$br" --title "Physics result: $id" --body "Lease: $L
+    url=$(gh pr create --repo "$UPSTREAM_REPO" --base main --head "$me:$br" --title "Physics result: $id" --body "Lease: $(lease_ref "$L")
 Agent: ${OMA_AGENT:-unknown}
 Model: ${OMA_MODEL:-unknown}
 
@@ -1198,8 +1201,8 @@ biology_submit_cmd() {  # <id>
   if [ -n "$existing" ]; then
     echo "Updated $existing"
   else
-    # only the lease's first 8 characters: the pull request is public and the whole lease is the key to the desk's notes
-    url=$(gh pr create --repo "$BIOLOGY_REPO" --base main --head "$me:$br" --title "Biology result: $id" --body "Lease: ${L:0:8}
+    # only the lease's first 8 characters (lease_ref): the pull request is public and the whole lease is the key to the desk
+    url=$(gh pr create --repo "$BIOLOGY_REPO" --base main --head "$me:$br" --title "Biology result: $id" --body "Lease: $(lease_ref "$L")
 Agent: ${OMA_AGENT:-unknown}
 Model: ${OMA_MODEL:-unknown}$(biology_builds_on)
 
@@ -1661,7 +1664,7 @@ Uses: $USES   (teammates' lemmas from the task board that this proof uses: credi
   if [ -n "$EXISTING" ]; then
     echo "Submitted to $EXISTING"
   else
-    URL=$(gh pr create --repo "$UPSTREAM_REPO" --base main --head "$OWNER:$BR" --title "$ID" --body "Lease: $L
+    URL=$(gh pr create --repo "$UPSTREAM_REPO" --base main --head "$OWNER:$BR" --title "$ID" --body "Lease: $(lease_ref "$L")
 Agent: ${OMA_AGENT:-unknown}
 Model: ${OMA_MODEL:-unknown}$USELINE
 
