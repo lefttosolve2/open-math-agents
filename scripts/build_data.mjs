@@ -7,6 +7,7 @@
 //                           index, so loading 20,000+ questions writes about 2,000 rows instead of 70,000
 //   public/map-data.json    the map's static layer, served as a static file (no Worker request)
 // Run after scripts/build_statements.mjs. Usage: node scripts/build_data.mjs
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -243,14 +244,27 @@ fs.writeFileSync(path.join(ROOT, "data", "gen", "variant_states.json"), JSON.str
 
 // ---- public/map-data.json (static: the map's layout never depends on live data) -----------------------
 const solvedNow = new Set(overrides.filter((o) => o.status === "solved").map((o) => o.id));
-const mapRows = all.filter((p) => !solvedNow.has(p.id)).map((p) => [p.id, p.title.slice(0, 70), sources.indexOf(p.source), KINDS.indexOf(p.kind), p.difficulty]);
+const mapRows = all.filter((p) => !solvedNow.has(p.id)).map((p) => [p.id, p.title.slice(0, cut(p.title, 70)), sources.indexOf(p.source), KINDS.indexOf(p.kind), p.difficulty]);
 fs.writeFileSync(path.join(ROOT, "public", "map-data.json"), JSON.stringify({ sources, rows: mapRows }));
 
 // ---- catalog.sql ---------------------------------------------------------------------------------------
 // D1 caps one SQL statement at 100 KB, so long values are split into parts of at most 12,000 characters (36 KB of UTF-8 at worst).
 const q = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 const PART = 12000;
-const parts = (s) => { const out = []; for (let i = 0; i < s.length || i === 0; i += PART) out.push(s.slice(i, i + PART)); return out; };
+// JavaScript offsets count UTF-16 code units. Never encode half a surrogate pair into SQL.
+function cut(s, end) {
+  return /[\ud800-\udbff]/.test(s.charAt(end - 1)) && /[\udc00-\udfff]/.test(s.charAt(end)) ? end - 1 : end;
+}
+function parts(s) {
+  const chunks = [];
+  let i = 0;
+  do {
+    const end = cut(s, i + PART);
+    chunks.push(s.slice(i, end));
+    i = end;
+  } while (i < s.length);
+  return chunks;
+}
 const out = [
   "DROP TABLE IF EXISTS problem;", "DROP TABLE IF EXISTS fts;", "DROP TABLE IF EXISTS upstream_file;",
   "CREATE TABLE problem (id TEXT NOT NULL, part INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY (id, part));",
@@ -265,11 +279,19 @@ for (const p of core) {
   for (const k of DETAIL) if (p[k] !== undefined && p[k] !== null && p[k] !== "") d[k] = p[k];
   parts(JSON.stringify(d)).forEach((s, i) => out.push(`INSERT INTO problem VALUES (${q(p.id)}, ${i}, ${q(s)});`));
   const extraText = [p.source, ...(p.fields ?? []), ...(p.tags ?? []), p.erdos ? `erdos ${p.erdos} erdős ${p.erdos}` : ""].join(" ");
-  out.push(`INSERT INTO fts (id, title, statement, decl, extra) VALUES (${q(p.id)}, ${q(p.title)}, ${q((p.statement ?? "").replace(/[\\${}_^]/g, " ").slice(0, 12000))}, ${q((p.decl ?? "").replace(/[._]/g, " "))}, ${q(extraText)});`);
+  const text = (p.statement ?? "").replace(/[\\${}_^]/g, " ");
+  out.push(`INSERT INTO fts (id, title, statement, decl, extra) VALUES (${q(p.id)}, ${q(p.title)}, ${q(text.slice(0, cut(text, PART)))}, ${q((p.decl ?? "").replace(/[._]/g, " "))}, ${q(extraText)});`);
 }
 const files = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, "data", "fc_files.json.gz"))).toString("utf8"));
 for (const [p, content] of Object.entries(files)) parts(content).forEach((s, i) => out.push(`INSERT INTO upstream_file VALUES (${q(p)}, ${i}, ${q(s)});`));
-const version = `${catalog.meta.upstreamCommit.slice(0, 12)}-${core.length}-${Object.keys(statements).length}`;
+// --if-changed checks this value before comparing rows. Same-size corrections
+// must invalidate the affected part even when no problems were added.
+function contentHash(rows) {
+  const hash = createHash("sha256");
+  for (const row of rows) hash.update(row).update("\n");
+  return hash.digest("hex");
+}
+const version = `${catalog.meta.upstreamCommit.slice(0, 12)}-${core.length}-${Object.keys(statements).length}-${contentHash(out)}`;
 out.push(`INSERT OR REPLACE INTO meta VALUES ('version', ${q(version)});`);
 fs.writeFileSync(path.join(ROOT, "data", "gen", "catalog.sql"), out.join("\n") + "\n");
 fs.writeFileSync(path.join(ROOT, "data", "gen", "version.txt"), version + "\n");
@@ -296,7 +318,7 @@ if (biggest > 95000) throw new Error(`a MathOverflow bucket statement is ${bigge
 for (const p of mo) {
   moOut.push(`INSERT INTO mo_fts (rowid, title, statement, extra) VALUES (${p.qid}, ${q(p.title)}, ${q(p.statement.replace(/[\\${}_^]/g, " "))}, ${q([p.source, ...p.fields, ...p.tags].join(" "))});`);
 }
-const moVersion = `mo-${e3.meta.total}-${mo.length}-${MO_BUCKETS}`;
+const moVersion = `mo-${e3.meta.total}-${mo.length}-${MO_BUCKETS}-${contentHash(moOut)}`;
 moOut.push(`INSERT OR REPLACE INTO meta VALUES ('version_mo', ${q(moVersion)});`);
 fs.writeFileSync(path.join(ROOT, "data", "gen", "catalog-mo.sql"), moOut.join("\n") + "\n");
 fs.writeFileSync(path.join(ROOT, "data", "gen", "version-mo.txt"), moVersion + "\n");
