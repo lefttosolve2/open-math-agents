@@ -306,257 +306,260 @@ theorem chk_of_children (j u su : ℕ) (h0 : chk (j + 1) (5 * u) su = true)
   rw [chk]
   simp [h0, h1, h2, h3, h4]
 
+lemma bit (j u su : ℕ) (h : chk j u su = true := by decide +kernel) :
+    chk j u su = true := h
+
 set_option maxHeartbeats 0 in
 theorem cert : chk 14 0 0 = true := by
-  have c_6_0 : chk 6 0 0 = true := by decide +kernel
-  have c_6_1 : chk 6 1 1 = true := by decide +kernel
-  have c_6_2 : chk 6 2 2 = true := by decide +kernel
-  have c_6_3 : chk 6 3 3 = true := by decide +kernel
-  have c_6_4 : chk 6 4 4 = true := by decide +kernel
-  have c_7_1 : chk 7 1 1 = true := by decide +kernel
-  have c_7_2 : chk 7 2 2 = true := by decide +kernel
-  have c_7_3 : chk 7 3 3 = true := by decide +kernel
-  have c_7_4 : chk 7 4 4 = true := by decide +kernel
-  have c_7_20 : chk 7 20 4 = true := by decide +kernel
-  have c_7_21 : chk 7 21 5 = true := by decide +kernel
-  have c_7_22 : chk 7 22 6 = true := by decide +kernel
-  have c_7_23 : chk 7 23 7 = true := by decide +kernel
-  have c_7_24 : chk 7 24 8 = true := by decide +kernel
-  have c_8_1 : chk 8 1 1 = true := by decide +kernel
-  have c_8_2 : chk 8 2 2 = true := by decide +kernel
-  have c_8_3 : chk 8 3 3 = true := by decide +kernel
-  have c_8_5 : chk 8 5 1 = true := by decide +kernel
-  have c_8_6 : chk 8 6 2 = true := by decide +kernel
-  have c_8_7 : chk 8 7 3 = true := by decide +kernel
-  have c_8_8 : chk 8 8 4 = true := by decide +kernel
-  have c_8_9 : chk 8 9 5 = true := by decide +kernel
-  have c_8_10 : chk 8 10 2 = true := by decide +kernel
-  have c_8_11 : chk 8 11 3 = true := by decide +kernel
-  have c_8_12 : chk 8 12 4 = true := by decide +kernel
-  have c_8_13 : chk 8 13 5 = true := by decide +kernel
-  have c_8_14 : chk 8 14 6 = true := by decide +kernel
-  have c_8_20 : chk 8 20 4 = true := by decide +kernel
-  have c_8_21 : chk 8 21 5 = true := by decide +kernel
-  have c_8_22 : chk 8 22 6 = true := by decide +kernel
-  have c_8_23 : chk 8 23 7 = true := by decide +kernel
-  have c_8_24 : chk 8 24 8 = true := by decide +kernel
-  have c_8_45 : chk 8 45 5 = true := by decide +kernel
-  have c_8_46 : chk 8 46 6 = true := by decide +kernel
-  have c_8_47 : chk 8 47 7 = true := by decide +kernel
-  have c_8_48 : chk 8 48 8 = true := by decide +kernel
-  have c_8_49 : chk 8 49 9 = true := by decide +kernel
-  have c_8_120 : chk 8 120 8 = true := by decide +kernel
-  have c_8_121 : chk 8 121 9 = true := by decide +kernel
-  have c_8_122 : chk 8 122 10 = true := by decide +kernel
-  have c_8_123 : chk 8 123 11 = true := by decide +kernel
-  have c_8_124 : chk 8 124 12 = true := by decide +kernel
-  have c_8_595 : chk 8 595 11 = true := by decide +kernel
-  have c_8_596 : chk 8 596 12 = true := by decide +kernel
-  have c_8_597 : chk 8 597 13 = true := by decide +kernel
-  have c_8_598 : chk 8 598 14 = true := by decide +kernel
-  have c_8_599 : chk 8 599 15 = true := by decide +kernel
-  have c_9_3 : chk 9 3 3 = true := by decide +kernel
-  have c_9_5 : chk 9 5 1 = true := by decide +kernel
-  have c_9_6 : chk 9 6 2 = true := by decide +kernel
-  have c_9_7 : chk 9 7 3 = true := by decide +kernel
-  have c_9_8 : chk 9 8 4 = true := by decide +kernel
-  have c_9_10 : chk 9 10 2 = true := by decide +kernel
-  have c_9_11 : chk 9 11 3 = true := by decide +kernel
-  have c_9_12 : chk 9 12 4 = true := by decide +kernel
-  have c_9_13 : chk 9 13 5 = true := by decide +kernel
-  have c_9_14 : chk 9 14 6 = true := by decide +kernel
-  have c_9_15 : chk 9 15 3 = true := by decide +kernel
-  have c_9_16 : chk 9 16 4 = true := by decide +kernel
-  have c_9_17 : chk 9 17 5 = true := by decide +kernel
-  have c_9_18 : chk 9 18 6 = true := by decide +kernel
-  have c_9_19 : chk 9 19 7 = true := by decide +kernel
-  have c_9_20 : chk 9 20 4 = true := by decide +kernel
-  have c_9_21 : chk 9 21 5 = true := by decide +kernel
-  have c_9_22 : chk 9 22 6 = true := by decide +kernel
-  have c_9_23 : chk 9 23 7 = true := by decide +kernel
-  have c_9_25 : chk 9 25 1 = true := by decide +kernel
-  have c_9_26 : chk 9 26 2 = true := by decide +kernel
-  have c_9_27 : chk 9 27 3 = true := by decide +kernel
-  have c_9_28 : chk 9 28 4 = true := by decide +kernel
-  have c_9_29 : chk 9 29 5 = true := by decide +kernel
-  have c_9_30 : chk 9 30 2 = true := by decide +kernel
-  have c_9_31 : chk 9 31 3 = true := by decide +kernel
-  have c_9_32 : chk 9 32 4 = true := by decide +kernel
-  have c_9_33 : chk 9 33 5 = true := by decide +kernel
-  have c_9_34 : chk 9 34 6 = true := by decide +kernel
-  have c_9_45 : chk 9 45 5 = true := by decide +kernel
-  have c_9_46 : chk 9 46 6 = true := by decide +kernel
-  have c_9_47 : chk 9 47 7 = true := by decide +kernel
-  have c_9_48 : chk 9 48 8 = true := by decide +kernel
-  have c_9_49 : chk 9 49 9 = true := by decide +kernel
-  have c_9_50 : chk 9 50 2 = true := by decide +kernel
-  have c_9_51 : chk 9 51 3 = true := by decide +kernel
-  have c_9_52 : chk 9 52 4 = true := by decide +kernel
-  have c_9_53 : chk 9 53 5 = true := by decide +kernel
-  have c_9_54 : chk 9 54 6 = true := by decide +kernel
-  have c_9_60 : chk 9 60 4 = true := by decide +kernel
-  have c_9_61 : chk 9 61 5 = true := by decide +kernel
-  have c_9_62 : chk 9 62 6 = true := by decide +kernel
-  have c_9_63 : chk 9 63 7 = true := by decide +kernel
-  have c_9_64 : chk 9 64 8 = true := by decide +kernel
-  have c_9_70 : chk 9 70 6 = true := by decide +kernel
-  have c_9_71 : chk 9 71 7 = true := by decide +kernel
-  have c_9_72 : chk 9 72 8 = true := by decide +kernel
-  have c_9_73 : chk 9 73 9 = true := by decide +kernel
-  have c_9_74 : chk 9 74 10 = true := by decide +kernel
-  have c_9_95 : chk 9 95 7 = true := by decide +kernel
-  have c_9_96 : chk 9 96 8 = true := by decide +kernel
-  have c_9_97 : chk 9 97 9 = true := by decide +kernel
-  have c_9_98 : chk 9 98 10 = true := by decide +kernel
-  have c_9_99 : chk 9 99 11 = true := by decide +kernel
-  have c_9_115 : chk 9 115 7 = true := by decide +kernel
-  have c_9_116 : chk 9 116 8 = true := by decide +kernel
-  have c_9_117 : chk 9 117 9 = true := by decide +kernel
-  have c_9_118 : chk 9 118 10 = true := by decide +kernel
-  have c_9_120 : chk 9 120 8 = true := by decide +kernel
-  have c_9_121 : chk 9 121 9 = true := by decide +kernel
-  have c_9_122 : chk 9 122 10 = true := by decide +kernel
-  have c_9_123 : chk 9 123 11 = true := by decide +kernel
-  have c_9_124 : chk 9 124 12 = true := by decide +kernel
-  have c_9_165 : chk 9 165 5 = true := by decide +kernel
-  have c_9_166 : chk 9 166 6 = true := by decide +kernel
-  have c_9_167 : chk 9 167 7 = true := by decide +kernel
-  have c_9_168 : chk 9 168 8 = true := by decide +kernel
-  have c_9_169 : chk 9 169 9 = true := by decide +kernel
-  have c_9_190 : chk 9 190 6 = true := by decide +kernel
-  have c_9_191 : chk 9 191 7 = true := by decide +kernel
-  have c_9_192 : chk 9 192 8 = true := by decide +kernel
-  have c_9_193 : chk 9 193 9 = true := by decide +kernel
-  have c_9_194 : chk 9 194 10 = true := by decide +kernel
-  have c_9_210 : chk 9 210 6 = true := by decide +kernel
-  have c_9_211 : chk 9 211 7 = true := by decide +kernel
-  have c_9_212 : chk 9 212 8 = true := by decide +kernel
-  have c_9_213 : chk 9 213 9 = true := by decide +kernel
-  have c_9_214 : chk 9 214 10 = true := by decide +kernel
-  have c_9_215 : chk 9 215 7 = true := by decide +kernel
-  have c_9_216 : chk 9 216 8 = true := by decide +kernel
-  have c_9_217 : chk 9 217 9 = true := by decide +kernel
-  have c_9_218 : chk 9 218 10 = true := by decide +kernel
-  have c_9_219 : chk 9 219 11 = true := by decide +kernel
-  have c_9_240 : chk 9 240 8 = true := by decide +kernel
-  have c_9_241 : chk 9 241 9 = true := by decide +kernel
-  have c_9_242 : chk 9 242 10 = true := by decide +kernel
-  have c_9_243 : chk 9 243 11 = true := by decide +kernel
-  have c_9_244 : chk 9 244 12 = true := by decide +kernel
-  have c_9_360 : chk 9 360 8 = true := by decide +kernel
-  have c_9_361 : chk 9 361 9 = true := by decide +kernel
-  have c_9_362 : chk 9 362 10 = true := by decide +kernel
-  have c_9_363 : chk 9 363 11 = true := by decide +kernel
-  have c_9_364 : chk 9 364 12 = true := by decide +kernel
-  have c_9_365 : chk 9 365 9 = true := by decide +kernel
-  have c_9_366 : chk 9 366 10 = true := by decide +kernel
-  have c_9_367 : chk 9 367 11 = true := by decide +kernel
-  have c_9_368 : chk 9 368 12 = true := by decide +kernel
-  have c_9_369 : chk 9 369 13 = true := by decide +kernel
-  have c_10_7 : chk 10 7 3 = true := by decide +kernel
-  have c_10_8 : chk 10 8 4 = true := by decide +kernel
-  have c_10_11 : chk 10 11 3 = true := by decide +kernel
-  have c_10_13 : chk 10 13 5 = true := by decide +kernel
-  have c_10_15 : chk 10 15 3 = true := by decide +kernel
-  have c_10_16 : chk 10 16 4 = true := by decide +kernel
-  have c_10_17 : chk 10 17 5 = true := by decide +kernel
-  have c_10_18 : chk 10 18 6 = true := by decide +kernel
-  have c_10_20 : chk 10 20 4 = true := by decide +kernel
-  have c_10_21 : chk 10 21 5 = true := by decide +kernel
-  have c_10_22 : chk 10 22 6 = true := by decide +kernel
-  have c_10_25 : chk 10 25 1 = true := by decide +kernel
-  have c_10_26 : chk 10 26 2 = true := by decide +kernel
-  have c_10_27 : chk 10 27 3 = true := by decide +kernel
-  have c_10_28 : chk 10 28 4 = true := by decide +kernel
-  have c_10_29 : chk 10 29 5 = true := by decide +kernel
-  have c_10_30 : chk 10 30 2 = true := by decide +kernel
-  have c_10_31 : chk 10 31 3 = true := by decide +kernel
-  have c_10_32 : chk 10 32 4 = true := by decide +kernel
-  have c_10_34 : chk 10 34 6 = true := by decide +kernel
-  have c_10_35 : chk 10 35 3 = true := by decide +kernel
-  have c_10_36 : chk 10 36 4 = true := by decide +kernel
-  have c_10_37 : chk 10 37 5 = true := by decide +kernel
-  have c_10_39 : chk 10 39 7 = true := by decide +kernel
-  have c_10_40 : chk 10 40 4 = true := by decide +kernel
-  have c_10_41 : chk 10 41 5 = true := by decide +kernel
-  have c_10_44 : chk 10 44 8 = true := by decide +kernel
-  have c_10_45 : chk 10 45 5 = true := by decide +kernel
-  have c_10_46 : chk 10 46 6 = true := by decide +kernel
-  have c_10_47 : chk 10 47 7 = true := by decide +kernel
-  have c_10_49 : chk 10 49 9 = true := by decide +kernel
-  have c_10_50 : chk 10 50 2 = true := by decide +kernel
-  have c_10_51 : chk 10 51 3 = true := by decide +kernel
-  have c_10_52 : chk 10 52 4 = true := by decide +kernel
-  have c_10_53 : chk 10 53 5 = true := by decide +kernel
-  have c_10_54 : chk 10 54 6 = true := by decide +kernel
-  have c_10_55 : chk 10 55 3 = true := by decide +kernel
-  have c_10_56 : chk 10 56 4 = true := by decide +kernel
-  have c_10_57 : chk 10 57 5 = true := by decide +kernel
-  have c_10_58 : chk 10 58 6 = true := by decide +kernel
-  have c_10_59 : chk 10 59 7 = true := by decide +kernel
-  have c_10_60 : chk 10 60 4 = true := by decide +kernel
-  have c_10_61 : chk 10 61 5 = true := by decide +kernel
-  have c_10_62 : chk 10 62 6 = true := by decide +kernel
-  have c_10_63 : chk 10 63 7 = true := by decide +kernel
-  have c_10_64 : chk 10 64 8 = true := by decide +kernel
-  have c_10_70 : chk 10 70 6 = true := by decide +kernel
-  have c_10_71 : chk 10 71 7 = true := by decide +kernel
-  have c_10_74 : chk 10 74 10 = true := by decide +kernel
-  have c_10_75 : chk 10 75 3 = true := by decide +kernel
-  have c_10_76 : chk 10 76 4 = true := by decide +kernel
-  have c_10_77 : chk 10 77 5 = true := by decide +kernel
-  have c_10_78 : chk 10 78 6 = true := by decide +kernel
-  have c_10_79 : chk 10 79 7 = true := by decide +kernel
-  have c_10_80 : chk 10 80 4 = true := by decide +kernel
-  have c_10_81 : chk 10 81 5 = true := by decide +kernel
-  have c_10_82 : chk 10 82 6 = true := by decide +kernel
-  have c_10_83 : chk 10 83 7 = true := by decide +kernel
-  have c_10_84 : chk 10 84 8 = true := by decide +kernel
-  have c_10_85 : chk 10 85 5 = true := by decide +kernel
-  have c_10_86 : chk 10 86 6 = true := by decide +kernel
-  have c_10_87 : chk 10 87 7 = true := by decide +kernel
-  have c_10_88 : chk 10 88 8 = true := by decide +kernel
-  have c_10_89 : chk 10 89 9 = true := by decide +kernel
-  have c_10_95 : chk 10 95 7 = true := by decide +kernel
-  have c_10_96 : chk 10 96 8 = true := by decide +kernel
-  have c_10_97 : chk 10 97 9 = true := by decide +kernel
-  have c_10_98 : chk 10 98 10 = true := by decide +kernel
-  have c_10_99 : chk 10 99 11 = true := by decide +kernel
-  have c_10_100 : chk 10 100 4 = true := by decide +kernel
-  have c_10_101 : chk 10 101 5 = true := by decide +kernel
-  have c_10_102 : chk 10 102 6 = true := by decide +kernel
-  have c_10_103 : chk 10 103 7 = true := by decide +kernel
-  have c_10_104 : chk 10 104 8 = true := by decide +kernel
-  have c_10_110 : chk 10 110 6 = true := by decide +kernel
-  have c_10_111 : chk 10 111 7 = true := by decide +kernel
-  have c_10_112 : chk 10 112 8 = true := by decide +kernel
-  have c_10_113 : chk 10 113 9 = true := by decide +kernel
-  have c_10_114 : chk 10 114 10 = true := by decide +kernel
-  have c_10_120 : chk 10 120 8 = true := by decide +kernel
-  have c_10_121 : chk 10 121 9 = true := by decide +kernel
-  have c_10_122 : chk 10 122 10 = true := by decide +kernel
-  have c_10_123 : chk 10 123 11 = true := by decide +kernel
-  have c_10_124 : chk 10 124 12 = true := by decide +kernel
-  have c_11_13 : chk 11 13 5 = true := by decide +kernel
-  have c_11_18 : chk 11 18 6 = true := by decide +kernel
-  have c_11_21 : chk 11 21 5 = true := by decide +kernel
-  have c_11_23 : chk 11 23 7 = true := by decide +kernel
-  have c_11_25 : chk 11 25 1 = true := by decide +kernel
-  have c_11_26 : chk 11 26 2 = true := by decide +kernel
-  have c_11_27 : chk 11 27 3 = true := by decide +kernel
-  have c_11_28 : chk 11 28 4 = true := by decide +kernel
-  have c_11_29 : chk 11 29 5 = true := by decide +kernel
-  have c_11_30 : chk 11 30 2 = true := by decide +kernel
-  have c_11_31 : chk 11 31 3 = true := by decide +kernel
-  have c_11_32 : chk 11 32 4 = true := by decide +kernel
-  have c_11_33 : chk 11 33 5 = true := by decide +kernel
-  have c_11_34 : chk 11 34 6 = true := by decide +kernel
-  have c_12_7 : chk 12 7 3 = true := by decide +kernel
-  have c_12_8 : chk 12 8 4 = true := by decide +kernel
-  have c_12_9 : chk 12 9 5 = true := by decide +kernel
-  have c_13_2 : chk 13 2 2 = true := by decide +kernel
-  have c_13_3 : chk 13 3 3 = true := by decide +kernel
-  have c_13_4 : chk 13 4 4 = true := by decide +kernel
+  have c_6_0 := bit 6 0 0
+  have c_6_1 := bit 6 1 1
+  have c_6_2 := bit 6 2 2
+  have c_6_3 := bit 6 3 3
+  have c_6_4 := bit 6 4 4
+  have c_7_1 := bit 7 1 1
+  have c_7_2 := bit 7 2 2
+  have c_7_3 := bit 7 3 3
+  have c_7_4 := bit 7 4 4
+  have c_7_20 := bit 7 20 4
+  have c_7_21 := bit 7 21 5
+  have c_7_22 := bit 7 22 6
+  have c_7_23 := bit 7 23 7
+  have c_7_24 := bit 7 24 8
+  have c_8_1 := bit 8 1 1
+  have c_8_2 := bit 8 2 2
+  have c_8_3 := bit 8 3 3
+  have c_8_5 := bit 8 5 1
+  have c_8_6 := bit 8 6 2
+  have c_8_7 := bit 8 7 3
+  have c_8_8 := bit 8 8 4
+  have c_8_9 := bit 8 9 5
+  have c_8_10 := bit 8 10 2
+  have c_8_11 := bit 8 11 3
+  have c_8_12 := bit 8 12 4
+  have c_8_13 := bit 8 13 5
+  have c_8_14 := bit 8 14 6
+  have c_8_20 := bit 8 20 4
+  have c_8_21 := bit 8 21 5
+  have c_8_22 := bit 8 22 6
+  have c_8_23 := bit 8 23 7
+  have c_8_24 := bit 8 24 8
+  have c_8_45 := bit 8 45 5
+  have c_8_46 := bit 8 46 6
+  have c_8_47 := bit 8 47 7
+  have c_8_48 := bit 8 48 8
+  have c_8_49 := bit 8 49 9
+  have c_8_120 := bit 8 120 8
+  have c_8_121 := bit 8 121 9
+  have c_8_122 := bit 8 122 10
+  have c_8_123 := bit 8 123 11
+  have c_8_124 := bit 8 124 12
+  have c_8_595 := bit 8 595 11
+  have c_8_596 := bit 8 596 12
+  have c_8_597 := bit 8 597 13
+  have c_8_598 := bit 8 598 14
+  have c_8_599 := bit 8 599 15
+  have c_9_3 := bit 9 3 3
+  have c_9_5 := bit 9 5 1
+  have c_9_6 := bit 9 6 2
+  have c_9_7 := bit 9 7 3
+  have c_9_8 := bit 9 8 4
+  have c_9_10 := bit 9 10 2
+  have c_9_11 := bit 9 11 3
+  have c_9_12 := bit 9 12 4
+  have c_9_13 := bit 9 13 5
+  have c_9_14 := bit 9 14 6
+  have c_9_15 := bit 9 15 3
+  have c_9_16 := bit 9 16 4
+  have c_9_17 := bit 9 17 5
+  have c_9_18 := bit 9 18 6
+  have c_9_19 := bit 9 19 7
+  have c_9_20 := bit 9 20 4
+  have c_9_21 := bit 9 21 5
+  have c_9_22 := bit 9 22 6
+  have c_9_23 := bit 9 23 7
+  have c_9_25 := bit 9 25 1
+  have c_9_26 := bit 9 26 2
+  have c_9_27 := bit 9 27 3
+  have c_9_28 := bit 9 28 4
+  have c_9_29 := bit 9 29 5
+  have c_9_30 := bit 9 30 2
+  have c_9_31 := bit 9 31 3
+  have c_9_32 := bit 9 32 4
+  have c_9_33 := bit 9 33 5
+  have c_9_34 := bit 9 34 6
+  have c_9_45 := bit 9 45 5
+  have c_9_46 := bit 9 46 6
+  have c_9_47 := bit 9 47 7
+  have c_9_48 := bit 9 48 8
+  have c_9_49 := bit 9 49 9
+  have c_9_50 := bit 9 50 2
+  have c_9_51 := bit 9 51 3
+  have c_9_52 := bit 9 52 4
+  have c_9_53 := bit 9 53 5
+  have c_9_54 := bit 9 54 6
+  have c_9_60 := bit 9 60 4
+  have c_9_61 := bit 9 61 5
+  have c_9_62 := bit 9 62 6
+  have c_9_63 := bit 9 63 7
+  have c_9_64 := bit 9 64 8
+  have c_9_70 := bit 9 70 6
+  have c_9_71 := bit 9 71 7
+  have c_9_72 := bit 9 72 8
+  have c_9_73 := bit 9 73 9
+  have c_9_74 := bit 9 74 10
+  have c_9_95 := bit 9 95 7
+  have c_9_96 := bit 9 96 8
+  have c_9_97 := bit 9 97 9
+  have c_9_98 := bit 9 98 10
+  have c_9_99 := bit 9 99 11
+  have c_9_115 := bit 9 115 7
+  have c_9_116 := bit 9 116 8
+  have c_9_117 := bit 9 117 9
+  have c_9_118 := bit 9 118 10
+  have c_9_120 := bit 9 120 8
+  have c_9_121 := bit 9 121 9
+  have c_9_122 := bit 9 122 10
+  have c_9_123 := bit 9 123 11
+  have c_9_124 := bit 9 124 12
+  have c_9_165 := bit 9 165 5
+  have c_9_166 := bit 9 166 6
+  have c_9_167 := bit 9 167 7
+  have c_9_168 := bit 9 168 8
+  have c_9_169 := bit 9 169 9
+  have c_9_190 := bit 9 190 6
+  have c_9_191 := bit 9 191 7
+  have c_9_192 := bit 9 192 8
+  have c_9_193 := bit 9 193 9
+  have c_9_194 := bit 9 194 10
+  have c_9_210 := bit 9 210 6
+  have c_9_211 := bit 9 211 7
+  have c_9_212 := bit 9 212 8
+  have c_9_213 := bit 9 213 9
+  have c_9_214 := bit 9 214 10
+  have c_9_215 := bit 9 215 7
+  have c_9_216 := bit 9 216 8
+  have c_9_217 := bit 9 217 9
+  have c_9_218 := bit 9 218 10
+  have c_9_219 := bit 9 219 11
+  have c_9_240 := bit 9 240 8
+  have c_9_241 := bit 9 241 9
+  have c_9_242 := bit 9 242 10
+  have c_9_243 := bit 9 243 11
+  have c_9_244 := bit 9 244 12
+  have c_9_360 := bit 9 360 8
+  have c_9_361 := bit 9 361 9
+  have c_9_362 := bit 9 362 10
+  have c_9_363 := bit 9 363 11
+  have c_9_364 := bit 9 364 12
+  have c_9_365 := bit 9 365 9
+  have c_9_366 := bit 9 366 10
+  have c_9_367 := bit 9 367 11
+  have c_9_368 := bit 9 368 12
+  have c_9_369 := bit 9 369 13
+  have c_10_7 := bit 10 7 3
+  have c_10_8 := bit 10 8 4
+  have c_10_11 := bit 10 11 3
+  have c_10_13 := bit 10 13 5
+  have c_10_15 := bit 10 15 3
+  have c_10_16 := bit 10 16 4
+  have c_10_17 := bit 10 17 5
+  have c_10_18 := bit 10 18 6
+  have c_10_20 := bit 10 20 4
+  have c_10_21 := bit 10 21 5
+  have c_10_22 := bit 10 22 6
+  have c_10_25 := bit 10 25 1
+  have c_10_26 := bit 10 26 2
+  have c_10_27 := bit 10 27 3
+  have c_10_28 := bit 10 28 4
+  have c_10_29 := bit 10 29 5
+  have c_10_30 := bit 10 30 2
+  have c_10_31 := bit 10 31 3
+  have c_10_32 := bit 10 32 4
+  have c_10_34 := bit 10 34 6
+  have c_10_35 := bit 10 35 3
+  have c_10_36 := bit 10 36 4
+  have c_10_37 := bit 10 37 5
+  have c_10_39 := bit 10 39 7
+  have c_10_40 := bit 10 40 4
+  have c_10_41 := bit 10 41 5
+  have c_10_44 := bit 10 44 8
+  have c_10_45 := bit 10 45 5
+  have c_10_46 := bit 10 46 6
+  have c_10_47 := bit 10 47 7
+  have c_10_49 := bit 10 49 9
+  have c_10_50 := bit 10 50 2
+  have c_10_51 := bit 10 51 3
+  have c_10_52 := bit 10 52 4
+  have c_10_53 := bit 10 53 5
+  have c_10_54 := bit 10 54 6
+  have c_10_55 := bit 10 55 3
+  have c_10_56 := bit 10 56 4
+  have c_10_57 := bit 10 57 5
+  have c_10_58 := bit 10 58 6
+  have c_10_59 := bit 10 59 7
+  have c_10_60 := bit 10 60 4
+  have c_10_61 := bit 10 61 5
+  have c_10_62 := bit 10 62 6
+  have c_10_63 := bit 10 63 7
+  have c_10_64 := bit 10 64 8
+  have c_10_70 := bit 10 70 6
+  have c_10_71 := bit 10 71 7
+  have c_10_74 := bit 10 74 10
+  have c_10_75 := bit 10 75 3
+  have c_10_76 := bit 10 76 4
+  have c_10_77 := bit 10 77 5
+  have c_10_78 := bit 10 78 6
+  have c_10_79 := bit 10 79 7
+  have c_10_80 := bit 10 80 4
+  have c_10_81 := bit 10 81 5
+  have c_10_82 := bit 10 82 6
+  have c_10_83 := bit 10 83 7
+  have c_10_84 := bit 10 84 8
+  have c_10_85 := bit 10 85 5
+  have c_10_86 := bit 10 86 6
+  have c_10_87 := bit 10 87 7
+  have c_10_88 := bit 10 88 8
+  have c_10_89 := bit 10 89 9
+  have c_10_95 := bit 10 95 7
+  have c_10_96 := bit 10 96 8
+  have c_10_97 := bit 10 97 9
+  have c_10_98 := bit 10 98 10
+  have c_10_99 := bit 10 99 11
+  have c_10_100 := bit 10 100 4
+  have c_10_101 := bit 10 101 5
+  have c_10_102 := bit 10 102 6
+  have c_10_103 := bit 10 103 7
+  have c_10_104 := bit 10 104 8
+  have c_10_110 := bit 10 110 6
+  have c_10_111 := bit 10 111 7
+  have c_10_112 := bit 10 112 8
+  have c_10_113 := bit 10 113 9
+  have c_10_114 := bit 10 114 10
+  have c_10_120 := bit 10 120 8
+  have c_10_121 := bit 10 121 9
+  have c_10_122 := bit 10 122 10
+  have c_10_123 := bit 10 123 11
+  have c_10_124 := bit 10 124 12
+  have c_11_13 := bit 11 13 5
+  have c_11_18 := bit 11 18 6
+  have c_11_21 := bit 11 21 5
+  have c_11_23 := bit 11 23 7
+  have c_11_25 := bit 11 25 1
+  have c_11_26 := bit 11 26 2
+  have c_11_27 := bit 11 27 3
+  have c_11_28 := bit 11 28 4
+  have c_11_29 := bit 11 29 5
+  have c_11_30 := bit 11 30 2
+  have c_11_31 := bit 11 31 3
+  have c_11_32 := bit 11 32 4
+  have c_11_33 := bit 11 33 5
+  have c_11_34 := bit 11 34 6
+  have c_12_7 := bit 12 7 3
+  have c_12_8 := bit 12 8 4
+  have c_12_9 := bit 12 9 5
+  have c_13_2 := bit 13 2 2
+  have c_13_3 := bit 13 3 3
+  have c_13_4 := bit 13 4 4
   have c_7_0 : chk 7 0 0 = true := chk_of_children 5 0 0 c_6_0 c_6_1 c_6_2 c_6_3 c_6_4
   have c_8_0 : chk 8 0 0 = true := chk_of_children 6 0 0 c_7_0 c_7_1 c_7_2 c_7_3 c_7_4
   have c_8_4 : chk 8 4 4 = true := chk_of_children 6 4 4 c_7_20 c_7_21 c_7_22 c_7_23 c_7_24

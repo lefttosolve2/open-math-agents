@@ -58,108 +58,113 @@ theorem fib_eq_cases
     (n m : ℕ)
     (hm : Nat.fib m = n.factorial + n * (n + 1) / 2) : n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 4 := by
   by_cases hn : n ≤ 100
-  · interval_cases n
+  · have gap (k : ℕ)
+        (h1 : Nat.fib k < n.factorial + n * (n + 1) / 2 := by decide +kernel)
+        (h2 : n.factorial + n * (n + 1) / 2 < Nat.fib (k + 1) := by decide +kernel) :
+        n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 4 :=
+      absurd hm (not_fib_of_between h1 h2 m)
+    interval_cases n
     · decide
     · decide
     · decide
-    · exact absurd hm (not_fib_of_between (k := 6) (by decide +kernel) (by decide +kernel) m)
+    · exact gap 6
     · decide
-    · exact absurd hm (not_fib_of_between (k := 11) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 15) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 19) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 23) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 28) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 33) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 38) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 43) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 48) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 54) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 59) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 65) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 71) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 77) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 83) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 89) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 95) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 102) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 108) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 115) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 122) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 128) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 135) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 142) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 149) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 156) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 163) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 171) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 178) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 185) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 193) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 200) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 208) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 215) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 223) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 230) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 238) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 246) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 254) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 262) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 270) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 277) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 285) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 294) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 302) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 310) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 318) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 326) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 334) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 343) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 351) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 359) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 368) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 376) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 385) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 393) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 402) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 410) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 419) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 428) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 436) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 445) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 454) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 462) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 471) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 480) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 489) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 498) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 507) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 516) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 525) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 534) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 543) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 552) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 561) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 570) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 579) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 588) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 597) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 607) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 616) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 625) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 634) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 644) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 653) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 662) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 672) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 681) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 691) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 700) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 709) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 719) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 728) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 738) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 747) (by decide +kernel) (by decide +kernel) m)
-    · exact absurd hm (not_fib_of_between (k := 757) (by decide +kernel) (by decide +kernel) m)
+    · exact gap 11
+    · exact gap 15
+    · exact gap 19
+    · exact gap 23
+    · exact gap 28
+    · exact gap 33
+    · exact gap 38
+    · exact gap 43
+    · exact gap 48
+    · exact gap 54
+    · exact gap 59
+    · exact gap 65
+    · exact gap 71
+    · exact gap 77
+    · exact gap 83
+    · exact gap 89
+    · exact gap 95
+    · exact gap 102
+    · exact gap 108
+    · exact gap 115
+    · exact gap 122
+    · exact gap 128
+    · exact gap 135
+    · exact gap 142
+    · exact gap 149
+    · exact gap 156
+    · exact gap 163
+    · exact gap 171
+    · exact gap 178
+    · exact gap 185
+    · exact gap 193
+    · exact gap 200
+    · exact gap 208
+    · exact gap 215
+    · exact gap 223
+    · exact gap 230
+    · exact gap 238
+    · exact gap 246
+    · exact gap 254
+    · exact gap 262
+    · exact gap 270
+    · exact gap 277
+    · exact gap 285
+    · exact gap 294
+    · exact gap 302
+    · exact gap 310
+    · exact gap 318
+    · exact gap 326
+    · exact gap 334
+    · exact gap 343
+    · exact gap 351
+    · exact gap 359
+    · exact gap 368
+    · exact gap 376
+    · exact gap 385
+    · exact gap 393
+    · exact gap 402
+    · exact gap 410
+    · exact gap 419
+    · exact gap 428
+    · exact gap 436
+    · exact gap 445
+    · exact gap 454
+    · exact gap 462
+    · exact gap 471
+    · exact gap 480
+    · exact gap 489
+    · exact gap 498
+    · exact gap 507
+    · exact gap 516
+    · exact gap 525
+    · exact gap 534
+    · exact gap 543
+    · exact gap 552
+    · exact gap 561
+    · exact gap 570
+    · exact gap 579
+    · exact gap 588
+    · exact gap 597
+    · exact gap 607
+    · exact gap 616
+    · exact gap 625
+    · exact gap 634
+    · exact gap 644
+    · exact gap 653
+    · exact gap 662
+    · exact gap 672
+    · exact gap 681
+    · exact gap 691
+    · exact gap 700
+    · exact gap 709
+    · exact gap 719
+    · exact gap 728
+    · exact gap 738
+    · exact gap 747
+    · exact gap 757
   · exact absurd hm (h2 n m (by omega) (h1 n m (by omega) hm))
 
 /-- Analytic step (Gómez Ruiz–Luca, Lemma 1, via p-adic linear forms in two logarithms):
