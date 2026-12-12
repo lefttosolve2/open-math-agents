@@ -1,5 +1,5 @@
 import OMAStatements.S_mo_141516
-import Mathlib
+open Finset
 
 open OMA.S_mo_141516 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_141516.main) := by
@@ -13,39 +13,39 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_141516.main) := by
       rw [← hab]; simp [f]
     simp [f, Fin.succ_ne_zero] at h1
     exact h1
-  let E := Finset.univ.image f
+  let E := univ.image f
   have hE : E.card = 2*t := by
-    simp [E, Finset.card_image_of_injective _ finj]
+    simp [E, card_image_of_injective _ finj]
   have h2 : ∀ e ∈ E, e.card = 2 := by
     intro e he
-    obtain ⟨i, _, rfl⟩ := Finset.mem_image.1 he
-    exact Finset.card_pair (Fin.succ_ne_zero i).symm
+    obtain ⟨i, _, rfl⟩ := mem_image.1 he
+    exact card_pair (Fin.succ_ne_zero i).symm
   have hc : IsConnectedHypergraph E := by
     intro u v
     have a : ∀ u : Fin (2*t+1), Relation.ReflTransGen (fun x y => ∃ e ∈ E, x ∈ e ∧ y ∈ e) u 0 := by
       intro u
       refine Fin.cases ?_ (fun i => ?_) u
       · exact Relation.ReflTransGen.refl
-      · exact Relation.ReflTransGen.single ⟨f i, Finset.mem_image_of_mem _ (Finset.mem_univ _), by simp [f], by simp [f]⟩
+      · exact Relation.ReflTransGen.single ⟨f i, mem_image_of_mem _ (mem_univ _), by simp [f], by simp [f]⟩
     have b : ∀ v : Fin (2*t+1), Relation.ReflTransGen (fun x y => ∃ e ∈ E, x ∈ e ∧ y ∈ e) 0 v := by
       intro v
       refine Fin.cases ?_ (fun i => ?_) v
       · exact Relation.ReflTransGen.refl
-      · exact Relation.ReflTransGen.single ⟨f i, Finset.mem_image_of_mem _ (Finset.mem_univ _), by simp [f], by simp [f]⟩
+      · exact Relation.ReflTransGen.single ⟨f i, mem_image_of_mem _ (mem_univ _), by simp [f], by simp [f]⟩
     exact (a u).trans (b v)
   have key : ∀ F ⊆ E, ((F.biUnion id).card = t+1 ↔ F.card = t) := by
     intro F hF
-    obtain ⟨A, _, rfl⟩ := Finset.subset_image_iff.1 hF
-    rw [Finset.card_image_of_injective _ finj]
+    obtain ⟨A, _, rfl⟩ := subset_image_iff.1 hF
+    rw [card_image_of_injective _ finj]
     rcases A.eq_empty_or_nonempty with rfl | hA
     · simp
       omega
     · have : (A.image f).biUnion id = insert 0 (A.image Fin.succ) := by
         ext x
-        simp only [Finset.mem_biUnion, Finset.mem_image, id, Finset.mem_insert]
+        simp only [mem_biUnion, mem_image, id, mem_insert]
         constructor
         · rintro ⟨e, ⟨i, hi, rfl⟩, hx⟩
-          simp only [f, Finset.mem_insert, Finset.mem_singleton] at hx
+          simp only [f, mem_insert, mem_singleton] at hx
           rcases hx with hx | hx
           · exact Or.inl hx
           · exact Or.inr ⟨i, hi, hx.symm⟩
@@ -53,24 +53,24 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_141516.main) := by
           · obtain ⟨i, hi⟩ := hA
             exact ⟨f i, ⟨i, hi, rfl⟩, by simp [f]⟩
           · exact ⟨f i, ⟨i, hi, rfl⟩, by simp [f]⟩
-      rw [this, Finset.card_insert_of_notMem (by simp [Fin.succ_ne_zero]),
-        Finset.card_image_of_injective _ (Fin.succ_injective _)]
+      rw [this, card_insert_of_notMem (by simp [Fin.succ_ne_zero]),
+        card_image_of_injective _ (Fin.succ_injective _)]
       omega
   have hs : subgraphs E (t+1) = E.powersetCard t := by
     ext F
-    simp only [subgraphs, Finset.mem_filter, Finset.mem_powerset, Finset.mem_powersetCard]
+    simp only [subgraphs, mem_filter, mem_powerset, mem_powersetCard]
     exact and_congr_right (key F)
   have ho : oddCount E (t+1) = 0 := by
     unfold oddCount
-    rw [hs, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    rw [hs, card_eq_zero, filter_eq_empty_iff]
     intro F hF
-    rw [(Finset.mem_powersetCard.1 hF).2]
+    rw [(mem_powersetCard.1 hF).2]
     omega
   have he : evenCount E (t+1) = (2*t).choose t := by
     unfold evenCount
-    rw [hs, Finset.filter_true_of_mem, Finset.card_powersetCard, hE]
+    rw [hs, filter_true_of_mem, card_powersetCard, hE]
     intro F hF
-    rw [(Finset.mem_powersetCard.1 hF).2]
+    rw [(mem_powersetCard.1 hF).2]
     omega
   have hd : (delta E (t+1)).natAbs = (2*t).choose t := by
     unfold delta
@@ -90,7 +90,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_141516.main) := by
     have h1 : t < Nat.size (delta E (t+1)).natAbs := by
       rw [hd, Nat.lt_size]; exact hbig
     unfold bits
-    exact lt_of_lt_of_le h1 (Finset.le_sup (f := fun w => Nat.size (delta E w).natAbs) (Finset.mem_range.2 (by omega)))
+    exact lt_of_lt_of_le h1 (le_sup (f := fun w => Nat.size (delta E w).natAbs) (mem_range.2 (by omega)))
   have := hM _ E h2 hc (by omega)
   rw [hE] at this
   have hb' : (t:ℝ) < (bits E : ℝ) := by exact_mod_cast hb
