@@ -1,6 +1,5 @@
 import OMAStatements.S_mo_349754
-import Mathlib
-open CategoryTheory CategoryTheory.Limits OMA.S_mo_349754
+open CategoryTheory OMA.S_mo_349754
 
 theorem OMA.solution : type_of% @OMA.S_mo_349754.main := by
   intro C _ _ M _ hP h

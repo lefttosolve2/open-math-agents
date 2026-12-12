@@ -1,12 +1,11 @@
 import OMAStatements.S_mo_402045
-import Mathlib
 open OMA.S_mo_402045
 open scoped BigOperators ENNReal NNReal
-private theorem kills (G : Type*) [Group G] [Fintype G] : proj G (total G) = 0 := by
+theorem k (G : Type*) [Group G] [Fintype G] : proj G (total G) = 0 := by
   have h : Rel G (total G) 0 := ⟨rfl,rfl⟩
   simpa [proj] using RingQuot.mkAlgHom_rel ℂ h
-private theorem e_one (G : Type*) [Group G] [Fintype G] : basisElt G (1:G) = 1 := by rfl
-private theorem scalarBound {B : Type*} [Ring B] [Algebra ℂ B] (c : ℂ) : spectralRadius ℂ (algebraMap ℂ B c) ≤ ENNReal.ofReal ‖c‖ := by
+theorem eo (G : Type*) [Group G] [Fintype G] : basisElt G (1:G) = 1 := rfl
+theorem sb {B : Type*} [Ring B] [Algebra ℂ B] (c : ℂ) : spectralRadius ℂ (algebraMap ℂ B c) ≤ ENNReal.ofReal ‖c‖ := by
   apply iSup_le
   intro z
   apply iSup_le
@@ -33,18 +32,18 @@ theorem OMA.solution : type_of% @OMA.S_mo_402045.main := by
     apply sInf_le
     refine ⟨s, ?_, ?_, ?_⟩
     · simp [s,hc]; omega
-    · simp [s,Multiset.map_map,Multiset.map_const',hc,a,nsmul_eq_mul,hd.ne']
+    · simp [s,Multiset.map_map,hc,a,hd.ne']
     · have ht : (U.map (fun g => (a : ℂ) • basisElt G g)).sum = (a : ℂ) • total G := by
         change (∑ g, (a : ℂ) • basisElt G g) = _
         rw [total,Finset.smul_sum]
-      have hz : proj G ((U.map (fun g => (a : ℂ) • basisElt G g)).sum) = 0 := by rw [ht,map_smul,kills,smul_zero]
+      have hz : proj G ((U.map (fun g => (a : ℂ) • basisElt G g)).sum) = 0 := by rw [ht,map_smul,k,smul_zero]
       simpa [s,Multiset.map_map] using congrArg (spectralRadius ℂ) hz.symm
   · let q := n / d
     let r := n % d
     let s := q • U + Multiset.replicate r (1:G)
     have hc' : s.card = n := by simpa [s, hc, q, r,Nat.mul_comm,Nat.add_comm] using Nat.mod_add_div n d
     have ht : proj G ((s.map (basisElt G)).sum) = (r : Q G) := by
-      simp [s,Multiset.map_nsmul,Multiset.sum_nsmul,hs,kills,e_one]
+      simp [s,Multiset.map_nsmul,Multiset.sum_nsmul,hs,k,eo]
     calc
       equalWt G n ≤ spectralRadius ℂ ((n : ℂ)⁻¹ • proj G ((s.map (basisElt G)).sum)) := sInf_le ⟨s,hc',rfl⟩
       _ ≤ _ := by
@@ -52,4 +51,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_402045.main := by
         have he : (n : ℂ)⁻¹ • (r : Q G) = algebraMap ℂ (Q G) ((r : ℂ) / n) := by
           simp [Algebra.smul_def,div_eq_inv_mul]
         rw [he]
-        simpa [r,d] using scalarBound (B:=Q G) ((r : ℂ) / n)
+        simpa [r,d] using sb (B:=Q G) ((r : ℂ) / n)
