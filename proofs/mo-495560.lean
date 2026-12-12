@@ -1,29 +1,27 @@
 import OMAStatements.S_mo_495560
-
 namespace OMA.S_mo_495560
 
 open FirstOrder
 open FirstOrder.Language
 
-/-- The matrix is ∀ a, a = x → ((a = y → ⊤) → ¬ ∀ t, t ∈ a). -/
-private abbrev witness : CyclicMatrix 0 :=
+private abbrev q0 : CyclicMatrix 0 :=
   .quantified .all
     (.binary .imp (.equal (.inr 0) (.inl (.inr 0)))
       (.binary .imp
         (.binary .imp (.equal (.inr 0) (.inl (.inr 1))) (.neg .falsum))
         (.neg (.quantified .all (.member (.inr 1) (.inr 0))))))
 
-private abbrev xPosition : Occurrence witness := .inl true
+private abbrev q1 : Occurrence q0 := .inl true
 
-private abbrev yPosition : Occurrence witness := .inr (.inl (.inl true))
+private abbrev q2 : Occurrence q0 := .inr (.inl (.inl true))
 
-private theorem witnessLabels :
-    ∀ i : Occurrence witness,
-      (freeLabel witness i = some (.inr 0) → i = xPosition) ∧
-      (freeLabel witness i = some (.inr 1) → i = yPosition) := by
-  have noFreeLabel (i : Occurrence witness) (label : freeLabel witness i = none) :
-      (freeLabel witness i = some (.inr 0) → i = xPosition) ∧
-      (freeLabel witness i = some (.inr 1) → i = yPosition) := by
+private theorem q3 :
+    ∀ i : Occurrence q0,
+      (freeLabel q0 i = some (.inr 0) → i = q1) ∧
+      (freeLabel q0 i = some (.inr 1) → i = q2) := by
+  have noFreeLabel (i : Occurrence q0) (label : freeLabel q0 i = none) :
+      (freeLabel q0 i = some (.inr 0) → i = q1) ∧
+      (freeLabel q0 i = some (.inr 1) → i = q2) := by
     constructor <;> intro h <;> have impossible := label.symm.trans h <;> cases impossible
   intro i
   change Bool ⊕ ((Bool ⊕ Empty) ⊕ Fin 2) at i
@@ -44,10 +42,10 @@ private theorem witnessLabels :
   · apply noFreeLabel
     fin_cases i <;> rfl
 
-private def witnessTypes : Occurrence witness → ℕ :=
+private def q4 : Occurrence q0 → ℕ :=
   Sum.elim (fun _ => 1) (Sum.elim (fun _ => 1) Fin.val)
 
-private theorem witnessStratifies : Stratifies witness Fin.elim0 witnessTypes := by
+private theorem q5 : Stratifies q0 Fin.elim0 q4 := by
   refine ⟨1, ?_, ⟨?_, trivial⟩, ⟨0, ?_⟩⟩
   · exact ⟨rfl, trivial, rfl⟩
   · exact ⟨rfl, trivial, rfl⟩
@@ -55,41 +53,41 @@ private theorem witnessStratifies : Stratifies witness Fin.elim0 witnessTypes :=
     rw [Fin.forall_fin_two]
     exact ⟨⟨rfl, rfl⟩, fun _ => rfl⟩
 
-private theorem witnessVariables : HasDistinguishedVariables witness :=
-  ⟨⟨xPosition, rfl⟩, ⟨yPosition, rfl⟩⟩
+private theorem q6 : HasDistinguishedVariables q0 :=
+  ⟨⟨q1, rfl⟩, ⟨q2, rfl⟩⟩
 
-private theorem witnessForcedTypes (σ : Occurrence witness → ℕ)
-    (hσ : Stratifies witness Fin.elim0 σ) : σ xPosition = σ yPosition := by
+private theorem q7 (σ : Occurrence q0 → ℕ)
+    (hσ : Stratifies q0 Fin.elim0 σ) : σ q1 = σ q2 := by
   rcases hσ with ⟨_, hx, ⟨hy, _⟩, _⟩
   exact hx.2.2.symm.trans (hx.1.trans (hy.1.symm.trans hy.2.2))
 
-private theorem witnessAdmissibleOcc : CyclicAdmissibleOcc witness := by
-  refine ⟨witnessVariables, ⟨witnessTypes, witnessStratifies⟩, ?_⟩
+private theorem q8 : CyclicAdmissibleOcc q0 := by
+  refine ⟨q6, ⟨q4, q5⟩, ?_⟩
   intro σ hσ i j hi hj
-  rw [(witnessLabels i).1 hi, (witnessLabels j).2 hj]
-  exact witnessForcedTypes σ hσ
+  rw [(q3 i).1 hi, (q3 j).2 hj]
+  exact q7 σ hσ
 
-private theorem witnessAdmissibleSym : CyclicAdmissibleSym witness := by
-  refine ⟨witnessVariables, ⟨witnessTypes, fun _ => 1, witnessStratifies, ?_⟩, ?_⟩
+private theorem q9 : CyclicAdmissibleSym q0 := by
+  refine ⟨q6, ⟨q4, fun _ => 1, q5, ?_⟩, ?_⟩
   · intro i a hi
     rcases a with a | a
     · exact a.elim0
     · fin_cases a
-      · rw [(witnessLabels i).1 hi]
+      · rw [(q3 i).1 hi]
         rfl
-      · rw [(witnessLabels i).2 hi]
+      · rw [(q3 i).2 hi]
         rfl
   · intro σ types h
-    rw [← h.2 xPosition _ rfl, ← h.2 yPosition _ rfl]
-    exact witnessForcedTypes σ h.1
+    rw [← h.2 q1 _ rfl, ← h.2 q2 _ rfl]
+    exact q7 σ h.1
 
-private def HoldsMembership {M : Type} [membershipLanguage.Structure M] (y x : M) : Prop :=
+private def qa {M : Type} [membershipLanguage.Structure M] (y x : M) : Prop :=
   Structure.RelMap (L := membershipLanguage) SetRelation.mem ![y, x]
 
-private theorem realizeMember {M : Type} [membershipLanguage.Structure M] {α : Type} {n : ℕ}
+private theorem qb {M : Type} [membershipLanguage.Structure M] {α : Type} {n : ℕ}
     (left right : α ⊕ Fin n) (v : α → M) (xs : Fin n → M) :
     (member (urelements := false) left right).Realize v xs ↔
-      HoldsMembership (Sum.elim v xs left) (Sum.elim v xs right) := by
+      qa (Sum.elim v xs left) (Sum.elim v xs right) := by
   have evaluated :
       (fun i : Fin 2 => Sum.elim v xs (![left, right] i)) =
         ![Sum.elim v xs left, Sum.elim v xs right] := by
@@ -97,43 +95,43 @@ private theorem realizeMember {M : Type} [membershipLanguage.Structure M] {α : 
     fin_cases i <;> rfl
   change Structure.RelMap (L := membershipLanguage) SetRelation.mem
       (fun i => Sum.elim v xs (![left, right] i)) ↔ _
-  rw [evaluated, HoldsMembership]
+  rw [evaluated, qa]
 
-private theorem realizeWitness {M : Type} [membershipLanguage.Structure M]
+private theorem qc {M : Type} [membershipLanguage.Structure M]
     (v : Fin 0 ⊕ Fin 2 → M) (xs : Fin 0 → M) :
-    witness.toFormula.Realize v xs ↔ ¬ ∀ t : M, HoldsMembership t (v (.inr 0)) := by
+    q0.toFormula.Realize v xs ↔ ¬ ∀ t : M, qa t (v (.inr 0)) := by
   change
     (((Term.bdEqual (.var (.inr 0)) (.var (.inl (.inr 0)))).imp
       (((Term.bdEqual (.var (.inr 0)) (.var (.inl (.inr 1)))).imp ⊤).imp
         (member (urelements := false) (.inr 1) (.inr 0)).all.not)).all.Realize v xs) ↔ _
   simp only [BoundedFormula.realize_all, BoundedFormula.realize_imp,
     BoundedFormula.realize_not, BoundedFormula.realize_top, BoundedFormula.realize_bdEqual,
-    realizeMember, Term.realize_var, Sum.elim_inl, Sum.elim_inr]
+    qb, Term.realize_var, Sum.elim_inl, Sum.elim_inr]
   change (∀ a : M, a = v (.inr 0) → (a = v (.inr 1) → True) →
-    ¬ ∀ t : M, HoldsMembership t a) ↔ _
+    ¬ ∀ t : M, qa t a) ↔ _
   exact ⟨fun h => h _ rfl (fun _ => trivial), fun h _ e _ => e.symm ▸ h⟩
 
-private theorem noCyclicModel : ¬ cyclicTheory.IsSatisfiable := by
+private theorem qd : ¬ cyclicTheory.IsSatisfiable := by
   rintro ⟨M⟩
-  have h : M ⊨ cyclicSentence witness :=
+  have h : M ⊨ cyclicSentence q0 :=
     Theory.realize_sentence_of_mem (M := (M : Type)) (T := cyclicTheory)
-      ⟨0, witness, ⟨witnessAdmissibleOcc, witnessAdmissibleSym⟩, rfl⟩
-  change Formula.Realize (cyclicSentence witness) (default : Empty → M) at h
+      ⟨0, q0, ⟨q8, q9⟩, rfl⟩
+  change Formula.Realize (cyclicSentence q0) (default : Empty → M) at h
   rw [cyclicSentence, closeParameters, BoundedFormula.realize_alls] at h
   specialize h (Fin.elim0 : Fin 0 → M)
   rw [BoundedFormula.realize_relabel, BoundedFormula.realize_ex] at h
   obtain ⟨x, hx⟩ := h
   rw [BoundedFormula.realize_all] at hx
-  have toggle (y : M) : HoldsMembership y x ↔ ¬ ∀ t : M, HoldsMembership t x := by
+  have toggle (y : M) : qa y x ↔ ¬ ∀ t : M, qa t x := by
     specialize hx y
-    rw [BoundedFormula.realize_iff, realizeMember, BoundedFormula.realize_relabel,
-      realizeWitness] at hx
+    rw [BoundedFormula.realize_iff, qb, BoundedFormula.realize_relabel,
+      qc] at hx
     exact hx
-  have notUniversal (universal : ∀ t : M, HoldsMembership t x) : False :=
+  have notUniversal (universal : ∀ t : M, qa t x) : False :=
     (toggle x).mp (universal x) universal
   exact notUniversal (fun t => (toggle t).mpr notUniversal)
 
-private theorem commonSubset (reading : StratificationReading) :
+private theorem qe (reading : StratificationReading) :
     cyclicTheory ⊆ cyclicTheoryFor reading := by
   rintro s ⟨p, φ, ⟨hOcc, hSym⟩, rfl⟩
   refine ⟨p, φ, ?_, rfl⟩
@@ -147,7 +145,7 @@ open OMA.S_mo_495560 FirstOrder.Language in
 theorem OMA.solution : type_of% @OMA.S_mo_495560.main := by
   intro reading
   have noModel : ¬ (cyclicTheoryFor reading).IsSatisfiable :=
-    fun h => noCyclicModel (h.mono (commonSubset reading))
+    fun h => qd (h.mono (qe reading))
   refine ⟨noModel, ?_, ?_⟩
   · intro h
     exact noModel (h.mono Set.subset_union_right)
