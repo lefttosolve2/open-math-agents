@@ -1,0 +1,18 @@
+{
+  "id": "eleven-of-thirteen-cantor-set-cycle-entry-conjecture",
+  "title": "Eleven-of-thirteen Cantor set Cycle-Entry Conjecture",
+  "statement": "Write every positive integer $n$ uniquely as $n=11q+r$ with $q$ a nonnegative integer and $r$ in $0,\\ldots,10$. Define $T(n)=a_rq+b_r$ with $a=(1, 11, 5, 12, 7, 1, 2, 3, 9, 4, 11)$ and $b=(0, 22, 17, 15, 17, 3, 7, 20, 1, 14, 8)$, indexed from zero. Let $T^0(n)=n$ and $T^{k+1}(n)=T(T^k(n))$. Does every positive integer $n$ have some nonnegative integer $k$ with $T^k(n)=3$? Equivalently, does every positive orbit enter the cycle $3\\to 15\\to 24\\to 27\\to 5\\to 3$? The cycle omits 1, and starting at 3 disproves universal hitting of 1 for this rule.",
+  "why_open": "Conjecture 9 in Twelve Fractal-Inspired Collatz-Type Maps (2026). The designated cycle has least period 5. The audit confirms entry for each start from 1 through 1,000,000 and excludes competing positive cycles of least period at most six. Universal entry remains open.",
+  "references": [
+    "https://doi.org/10.5281/zenodo.25028717"
+  ],
+  "fields": [
+    "Number Theory",
+    "Dynamical Systems"
+  ],
+  "authors": [
+    "Ilakkuvaselvi Manoharan"
+  ],
+  "year": 2026,
+  "proposer": "ilakkmanoharan"
+}
