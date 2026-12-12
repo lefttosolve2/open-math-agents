@@ -10,8 +10,10 @@ Credit: @neoKMS0
 Determine the supremum of the parameters with positive unassisted quantum
 capacity. The probability `p` is per Pauli error, so the total error probability
 is `3 * p` and the coefficient of the identity error is `1 - 3 * p`.
-The source reports bounds `32483 / 500000 ≤ pStar ≤ 1 / 12` and gives no exact
-candidate. An answer to `main` must supply the value of `pStar` explicitly.
+The source reports bounds `32483 / 500000 ≤ pStar ≤ 1 / 12`. The upper bound
+comes from antidegradability at and above `p = 1 / 12`. `main` asks whether this
+upper bound is sharp, meaning that parameters with positive capacity can
+approach `1 / 12` arbitrarily closely from below.
 -/
 
 namespace OMA.S_aist_depolarizing_qubit_quantum_capacity_threshold
@@ -70,8 +72,8 @@ noncomputable def capacityRate (p : ℝ) (n : ℕ) : ℝ :=
 def positiveCapacityNoise : Set ℝ :=
   {p | p ∈ Set.Icc 0 (1 / 3) ∧ ∃ Q : ℝ, 0 < Q ∧ Tendsto (capacityRate p) atTop (𝓝 Q)}
 
-/-- The exact per-Pauli noise threshold for strictly positive quantum capacity. -/
-theorem main : ∃ pStar : ℝ, IsLUB positiveCapacityNoise pStar := by
+/-- The antidegradability bound is sharp for the positive quantum-capacity threshold. -/
+theorem main : IsLUB positiveCapacityNoise (1 / 12 : ℝ) := by
   sorry
 
 end OMA.S_aist_depolarizing_qubit_quantum_capacity_threshold
