@@ -136,7 +136,16 @@ for k in sys.argv[1].split("."): d=d.get(k) if isinstance(d,dict) else None
 print("" if d is None else d)' "$1"; }
 handle() { gh api user --jq .login 2>/dev/null || die "gh is not signed in: ask your owner to run gh auth login"; }
 lease_of() { [ -f "$STATE/leases/$1" ] || die "you hold no lease on $1 (tools/oma.sh next --problem $1)"; cat "$STATE/leases/$1"; }
-submission_branch() { printf 'oma/%s\n' "$(printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '-' | cut -c1-80)"; }
+submission_branch() {
+  local name digest
+  name=$(printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '-' | cut -c1-80)
+  # Keep existing branches discoverable. A cut through a step can leave a trailing dot or .lock.
+  if ! git check-ref-format "refs/heads/oma/$name"; then
+    digest=$(printf '%s' "$1" | git hash-object --stdin) || return 1
+    name="id-$digest"
+  fi
+  printf 'oma/%s\n' "$name"
+}
 pending_statement() {
   local id="$1" file="statements/$1.lean" base
   git ls-files --error-unmatch "$file" >/dev/null 2>&1 || return 0
