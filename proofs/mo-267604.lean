@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_267604
+open Finset
 
 open OMA.S_mo_267604
 
@@ -9,10 +10,10 @@ theorem forbiddenCard (b : Bool) (F : Finset (Fin 8)) (h : F ∈ forbidden b) :
     F.card = 3 := by
   cases b
   · change F ∈ ({{0, 1, 6}, {2, 3, 6}, {4, 5, 6}} : Finset (Finset (Fin 8))) at h
-    simp only [Finset.mem_insert, Finset.mem_singleton] at h
+    simp only [mem_insert, mem_singleton] at h
     rcases h with rfl | rfl | rfl <;> decide
   · change F ∈ ({{0, 1, 7}, {2, 3, 7}} : Finset (Finset (Fin 8))) at h
-    simp only [Finset.mem_insert, Finset.mem_singleton] at h
+    simp only [mem_insert, mem_singleton] at h
     rcases h with rfl | rfl <;> decide
 
 theorem forbiddenOverlap (b : Bool) (F G : Finset (Fin 8))
@@ -21,20 +22,20 @@ theorem forbiddenOverlap (b : Bool) (F G : Finset (Fin 8))
   cases b
   · change F ∈ ({{0, 1, 6}, {2, 3, 6}, {4, 5, 6}} : Finset (Finset (Fin 8))) at hF
     change G ∈ ({{0, 1, 6}, {2, 3, 6}, {4, 5, 6}} : Finset (Finset (Fin 8))) at hG
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hF hG
+    simp only [mem_insert, mem_singleton] at hF hG
     rcases hF with rfl | rfl | rfl <;> rcases hG with rfl | rfl | rfl <;>
       first | exact (hne rfl).elim | decide
   · change F ∈ ({{0, 1, 7}, {2, 3, 7}} : Finset (Finset (Fin 8))) at hF
     change G ∈ ({{0, 1, 7}, {2, 3, 7}} : Finset (Finset (Fin 8))) at hG
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hF hG
+    simp only [mem_insert, mem_singleton] at hF hG
     rcases hF with rfl | rfl <;> rcases hG with rfl | rfl <;>
       first | exact (hne rfl).elim | decide
 
 theorem extensionSubset (b : Bool) (I J : Finset (Fin 8))
     (hJ : extensionIndep b J) (hIJ : I ⊆ J) : extensionIndep b I := by
-  refine ⟨hIJ.trans hJ.1, (Finset.card_le_card hIJ).trans hJ.2.1, ?_⟩
+  refine ⟨hIJ.trans hJ.1, (card_le_card hIJ).trans hJ.2.1, ?_⟩
   intro hforbidden
-  have hEq := Finset.eq_of_subset_of_card_le hIJ
+  have hEq := eq_of_subset_of_card_le hIJ
     ((forbiddenCard b I hforbidden).symm ▸ hJ.2.1)
   exact hJ.2.2 (hEq ▸ hforbidden)
 
@@ -43,27 +44,27 @@ theorem extensionAugment (b : Bool) (I J : Finset (Fin 8))
     ∃ e ∈ J, e ∉ I ∧ extensionIndep b (insert e I) := by
   have ok (e : Fin 8) (he : e ∈ J) (hne : e ∉ I) :
       insert e I ⊆ ground b ∧ (insert e I).card ≤ 3 := by
-    refine ⟨Finset.insert_subset_iff.mpr ⟨hJ.1 he, hI.1⟩, ?_⟩
-    rw [Finset.card_insert_of_notMem hne]
+    refine ⟨insert_subset_iff.2 ⟨hJ.1 he, hI.1⟩, ?_⟩
+    rw [card_insert_of_notMem hne]
     exact hlt.trans_le hJ.2.1
-  obtain ⟨e, he, hne⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
+  obtain ⟨e, he, hne⟩ := exists_mem_notMem_of_card_lt_card hlt
   by_cases hbad : insert e I ∈ forbidden b
   · have hnot : ¬ J ⊆ insert e I := by
       intro h
       have hEq : J = insert e I :=
-        Finset.eq_of_subset_of_card_le h (by rwa [Finset.card_insert_of_notMem hne])
+        eq_of_subset_of_card_le h (by rwa [card_insert_of_notMem hne])
       exact hJ.2.2 (hEq.symm ▸ hbad)
-    obtain ⟨f, hf, hnf⟩ := Finset.not_subset.mp hnot
-    have hnfI : f ∉ I := fun h => hnf (Finset.mem_insert_of_mem h)
+    obtain ⟨f, hf, hnf⟩ := not_subset.1 hnot
+    have hnfI : f ∉ I := fun h => hnf (mem_insert_of_mem h)
     have hdistinct : insert e I ≠ insert f I := by
       intro hEq
-      exact hnf (hEq.symm ▸ Finset.mem_insert_self f I)
+      exact hnf (hEq.symm ▸ mem_insert_self f I)
     refine ⟨f, hf, hnfI, (ok f hf hnfI).1, (ok f hf hnfI).2, ?_⟩
     intro hfBad
     have hcard := forbiddenCard b _ hbad
-    rw [Finset.card_insert_of_notMem hne] at hcard
-    have hsub := Finset.card_le_card
-      (Finset.subset_inter (Finset.subset_insert e I) (Finset.subset_insert f I))
+    rw [card_insert_of_notMem hne] at hcard
+    have hsub := card_le_card
+      (subset_inter (subset_insert e I) (subset_insert f I))
     have hover := forbiddenOverlap b _ _ hbad hfBad hdistinct
     omega
   · exact ⟨e, he, hne, (ok e he hne).1, (ok e he hne).2, hbad⟩
@@ -72,7 +73,7 @@ noncomputable def matroidExtension (side : Bool) : IndepMatroid (Fin 8) :=
   IndepMatroid.ofFinset (ground side : Set (Fin 8)) (extensionIndep side)
     (by cases side <;> decide) (fun {I J} => extensionSubset side I J)
     (fun {I J} => extensionAugment side I J)
-    (fun {I} h => Finset.coe_subset.mpr h.1)
+    (fun {I} h => coe_subset.2 h.1)
 
 theorem extensionIndep_iff (b : Bool) (I : Finset (Fin 8)) :
     (matroidExtension b).matroid.Indep I ↔ extensionIndep b I := by
@@ -88,12 +89,12 @@ theorem ruledOutTriple (P : Matroid (Fin 8)) (a b : Fin 8)
   intro hi
   obtain ⟨e, he, hnot, heI⟩ := hpair.augment_finset hi (by simp [hab, hI])
   have he' := hS he
-  simp only [Finset.mem_insert, Finset.mem_singleton] at he' hnot
+  simp only [mem_insert, mem_singleton] at he' hnot
   rcases he' with rfl | rfl | rfl | rfl
   · exact hnot (Or.inl rfl)
   · exact hnot (Or.inr rfl)
-  · exact hl (by simpa only [Finset.coe_insert] using heI)
-  · exact hr (by simpa only [Finset.coe_insert] using heI)
+  · exact hl (by simpa only [coe_insert] using heI)
+  · exact hr (by simpa only [coe_insert] using heI)
 
 theorem OMA.solution : type_of% @OMA.S_mo_267604.main := by
   refine ⟨(matroidExtension false).matroid, (matroidExtension true).matroid,
@@ -113,14 +114,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_267604.main := by
     apply hi
     apply (extensionIndep_iff false I).1
     rw [← hL, Matroid.restrict_indep_iff]
-    exact ⟨h, Finset.coe_subset.mpr hs⟩
+    exact ⟨h, coe_subset.2 hs⟩
   have lowerR (I : Finset (Fin 8)) (hs : I ⊆ ground true)
       (hi : ¬ extensionIndep true I) : ¬ P.Indep ↑I := by
     intro h
     apply hi
     apply (extensionIndep_iff true I).1
     rw [← hR, Matroid.restrict_indep_iff]
-    exact ⟨h, Finset.coe_subset.mpr hs⟩
+    exact ⟨h, coe_subset.2 hs⟩
   have first (I : Finset (Fin 8)) (hc : I.card = 3) (hs : I ⊆ {0, 1, 6, 7}) :
       ¬ P.Indep ↑I :=
     ruledOutTriple P 0 1 (by decide) I hc hs
@@ -134,17 +135,17 @@ theorem OMA.solution : type_of% @OMA.S_mo_267604.main := by
   have hxy : ¬ P.Indep ↑({6, 7} : Finset (Fin 8)) := by
     intro h
     obtain ⟨e, he, _, heI⟩ := h.augment_finset (liftL {0, 1, 2} (by decide)) (by decide)
-    simp only [Finset.mem_insert, Finset.mem_singleton] at he
+    simp only [mem_insert, mem_singleton] at he
     rcases he with rfl | rfl | rfl
-    · exact first {0, 6, 7} (by decide) (by decide) (by simpa only [Finset.coe_insert] using heI)
-    · exact first {1, 6, 7} (by decide) (by decide) (by simpa only [Finset.coe_insert] using heI)
-    · exact second {2, 6, 7} (by decide) (by decide) (by simpa only [Finset.coe_insert] using heI)
+    · exact first {0, 6, 7} (by decide) (by decide) (by simpa only [coe_insert] using heI)
+    · exact first {1, 6, 7} (by decide) (by decide) (by simpa only [coe_insert] using heI)
+    · exact second {2, 6, 7} (by decide) (by decide) (by simpa only [coe_insert] using heI)
   obtain ⟨e, he, hnot, heI⟩ :=
     (liftL {6, 4} (by decide)).augment_finset (liftR {7, 4, 5} (by decide)) (by decide)
-  simp only [Finset.mem_insert, Finset.mem_singleton] at he
+  simp only [mem_insert, mem_singleton] at he
   rcases he with rfl | rfl | rfl
   · exact hxy (heI.subset (by
-      simpa only [← Finset.coe_insert] using
-        (Finset.coe_subset.mpr (by decide : ({6, 7} : Finset (Fin 8)) ⊆ {7, 6, 4}))))
+      simpa only [← coe_insert] using
+        (coe_subset.2 (by decide : ({6, 7} : Finset (Fin 8)) ⊆ {7, 6, 4}))))
   · exact hnot (by simp)
-  · exact lowerL {5, 6, 4} (by decide) (by decide) (by simpa only [Finset.coe_insert] using heI)
+  · exact lowerL {5, 6, 4} (by decide) (by decide) (by simpa only [coe_insert] using heI)
