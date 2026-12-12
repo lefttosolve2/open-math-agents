@@ -1,0 +1,7 @@
+import OMAStatements.S_mo_208743
+
+open OMA.S_mo_208743
+open MeasureTheory Set
+
+theorem OMA.solution : type_of% @OMA.S_mo_208743.main := by
+  simpa using integral_gaussian_Ioi (1 : ℝ)
