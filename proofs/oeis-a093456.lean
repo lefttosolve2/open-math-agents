@@ -12,14 +12,8 @@ open OMA.S_oeis_a093456 Finset
 private theorem bad_block (t : ℕ) (ht : 2 ≤ t) (hp : (8*t+1).Prime) :
     ¬ a093456 (4*t) ∣ a093456 (4*t+1) := by
   let p := 8*t+1
-  have mid : 4*t*(4*t+1)/2 = p*t+t := by
-    apply Nat.div_eq_of_eq_mul_right (by decide : 0 < 2)
-    dsimp [p]
-    ring
-  have top : (4*t+1)*(4*t+1+1)/2 = p*t+5*t+1 := by
-    apply Nat.div_eq_of_eq_mul_right (by decide : 0 < 2)
-    dsimp [p]
-    ring
+  have mid : 4*t*(4*t+1)/2 = p*t+t := by grind
+  have top : (4*t+1)*(4*t+1+1)/2 = p*t+5*t+1 := by grind
   have left : p ∣ a093456 (4*t) := by
     apply dvd_trans (dvd_mul_right p t)
     unfold a093456
@@ -27,8 +21,7 @@ private theorem bad_block (t : ℕ) (ht : 2 ≤ t) (hp : (8*t+1).Prime) :
     rw [mem_filter, mem_Icc, mid]
     have lo := Nat.mul_le_mul_left (4*t) (Nat.sub_le (4*t) 1)
     refine ⟨⟨?_, by omega⟩, ?_, Nat.not_prime_mul hp.ne_one (by omega)⟩
-    · dsimp [p]
-      nlinarith [Nat.div_mul_le_self (4*t*(4*t-1)) 2]
+    · grind
     · dsimp [p]
       nlinarith
   intro h
@@ -38,10 +31,7 @@ private theorem bad_block (t : ℕ) (ht : 2 ≤ t) (hp : (8*t+1).Prime) :
   obtain ⟨m, hm, u, hu⟩ := hnext
   rw [mem_filter, mem_Icc, Nat.add_sub_cancel, Nat.mul_comm (4*t+1) (4*t), mid, top] at hm
   have a : p*t < p*u := by omega
-  have b : p*u < p*(t+1) := by
-    rw [Nat.mul_succ]
-    dsimp [p] at *
-    omega
+  have b : p*u < p*(t+1) := by grind
   have := (Nat.mul_lt_mul_left hp.pos).mp a
   have := (Nat.mul_lt_mul_left hp.pos).mp b
   omega

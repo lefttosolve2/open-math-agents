@@ -8,10 +8,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a022917.main := by
     have h := Nat.prod_factorial_dvd_factorial_sum Finset.univ (fun i : Fin 4 => (N + i) / 4)
     simp only [Fin.prod_univ_four, Fin.sum_univ_four] at h
     change D N ∣ (N / 4 + (N + 1) / 4 + (N + 2) / 4 + (N + 3) / 4).factorial at h
-    rwa [show N / 4 + (N + 1) / 4 + (N + 2) / 4 + (N + 3) / 4 = N by omega] at h
+    grind
   have r (N : ℕ) : (a N : ℚ) = (N.factorial : ℚ) / D N := by
     change (((N.factorial / D N : ℕ) : ℤ) : ℚ) = _
-    rw [Int.cast_natCast, Nat.cast_div_charZero (d N)]
+    simp_all
   have t (N : ℕ) : (a (N + 1) : ℚ) = ((N + 1 : ℕ) : ℚ) * (a N : ℚ) / ((N / 4 + 1 : ℕ) : ℚ) := by
     have s : D (N + 1) = (N / 4 + 1) * D N := by
       unfold D
@@ -35,4 +35,3 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a022917.main := by
     push_cast
     field_simp
     ring
-

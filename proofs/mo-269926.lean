@@ -23,7 +23,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_269926.main := by
       funext i
       simp [Finset.sum_apply, pair, basis, Pi.single_apply, act, apply_ite, ite_smul]
     rw [hv, map_sum, map_sum]
-    exact Finset.sum_congr rfl (fun j _ => (hg _ _).trans (hF _ _).symm)
+    grind
   · intro s t a x m i
     conv_lhs => rw [decomp m]
     simp [pair, act, map_sum, Finset.sum_apply, Finset.sum_smul, basis, smul_smul]

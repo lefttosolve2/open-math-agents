@@ -43,14 +43,12 @@ private theorem good_division {r a g k v j c q : ℕ}
   have dk : d ∣ k := Nat.gcd_dvd_right _ _
   have dv : d ∣ v := Nat.gcd_dvd_left _ _
   have dpos : 0 < d := Nat.pos_of_dvd_of_pos dk (by omega)
-  have d2 : 2 ≤ d := by change Nat.gcd v k ≥ 2; omega
+  have d2 : 2 ≤ d := by omega
   have da : d ∣ a-c :=
     (Nat.dvd_add_iff_right (dvd_mul_of_dvd_right dk q)).mpr (hv ▸ dv)
   have he : k = g*(a-c)+(g*c+j) := by
     have h : a-c+c=a := by omega
-    calc
-      k = g*((a-c)+c)+j := by rw [h, ← hra, ← hk]
-      _ = _ := by ring
+    grind
   have dc : d ∣ g*c+j :=
     (Nat.dvd_add_iff_right (dvd_mul_of_dvd_right da g)).mpr (he ▸ dk)
   have low : 7*d ≤ k := by
@@ -89,16 +87,14 @@ private theorem next_good {r : ℕ} (hr : 280 ≤ r) (h : Good r) :
           omega
         refine ⟨r+4, by omega, by omega, ?_⟩
         apply good_division (j:=4) (c:=6) (q:=3) hr hra ha rfl (by decide) (by decide) (by decide) (by omega) h4
-        rw [hstep (r+3),b3,if_neg h4]
+        grind
       · refine ⟨r+3, by omega, by omega, ?_⟩
         apply good_division (j:=3) (c:=3) (q:=2) hr hra ha rfl (by decide) (by decide) (by decide) (by omega) h3
-        rw [hstep (r+2),b2,if_neg h3]
+        grind
     · refine ⟨r+2, by omega, by omega, ?_⟩
       apply good_division (j:=2) (c:=1) (q:=1) hr hra ha rfl (by decide) (by decide) (by decide) (by omega) h2
-      rw [hstep (r+1),b1,if_neg h2]
-  · refine ⟨r+1, by omega, by omega, ?_⟩
-    apply good_division (j:=1) (c:=0) (q:=0) hr hra ha rfl (by decide) (by decide) (by decide) (by omega) h1
-    rw [hstep,br,if_neg h1]
+      grind
+  · simp_all
 
 private theorem reach (l r : ℕ) (hr : 280 ≤ r) (h : Good r) (hle : r ≤ l+3) :
     ∃ s, l ≤ s ∧ s ≤ l+3 ∧ Good s := by
@@ -199,4 +195,4 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a389105.main) := by
   intro claim
   have bad := claim.2 214 A389105Certificate.witness (by decide) (by decide)
     A389105Certificate.witness_gcd
-  norm_num [A389105Certificate.witness] at bad
+  grind

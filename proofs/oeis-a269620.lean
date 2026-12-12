@@ -22,13 +22,6 @@ private def tuple {α : Type*} (a b c d : α) (i : Fin 4) : α :=
   | 2 => c
   | _ => d
 
-@[simp] private theorem cast0 : (0 : Fin 3).castSucc = (0 : Fin 4) := rfl
-@[simp] private theorem cast1 : (1 : Fin 3).castSucc = (1 : Fin 4) := rfl
-@[simp] private theorem cast2 : (2 : Fin 3).castSucc = (2 : Fin 4) := rfl
-@[simp] private theorem succ0 : (0 : Fin 3).succ = (1 : Fin 4) := rfl
-@[simp] private theorem succ1 : (1 : Fin 3).succ = (2 : Fin 4) := rfl
-@[simp] private theorem succ2 : (2 : Fin 3).succ = (3 : Fin 4) := rfl
-
 private theorem valid_iff {n : ℕ} (w : Word n) :
     valid w ↔ (pair w 0 → pair w 1 → allowed w 0 1) ∧
       (pair w 1 → pair w 2 → allowed w 1 2) ∧
@@ -38,22 +31,13 @@ private theorem valid_iff {n : ℕ} (w : Word n) :
     refine ⟨fun h0 h1 => h 0 1 (by decide) h0 h1 ?_,
       fun h1 h2 => h 1 2 (by decide) h1 h2 ?_,
       fun h0 h1 h2 => h 0 2 (by decide) h0 h2 ?_⟩
-    · intro k h0 h1
-      simp only [Fin.lt_def] at h0 h1
-      omega
-    · intro k h1 h2
-      simp only [Fin.lt_def] at h1 h2
-      omega
-    · intro k hk1 hk2
-      have h : k = 1 := by
-        apply Fin.ext
-        simp only [Fin.lt_def] at hk1 hk2
-        omega
-      rwa [h]
+    · omega
+    · omega
+    · grind
   · intro h i j hij hi hj hk
     fin_cases i <;> fin_cases j <;> try (norm_num [Fin.lt_def] at hij)
     · exact h.1 hi hj
-    · exact h.2.2 hi (hk 1 (by decide) (by decide)) hj
+    · grind
     · exact h.2.1 hi hj
 
 private noncomputable def ind (p : Prop) : ℤ := if p then 1 else 0

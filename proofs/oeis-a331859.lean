@@ -9,10 +9,7 @@ Apache License 2.0). -/
 open Real OMA.S_oeis_a331859 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a331859.main := by
   intro n hn hne k hk hkn
-  have tpos : ∀ m : ℕ, 1 ≤ m → 0 < arctan (√(1 / (m : ℝ))) := by
-    intro m hm
-    have : (1 : ℝ) ≤ m := by exact_mod_cast hm
-    exact arctan_pos.mpr (by positivity)
+  have tpos : ∀ m : ℕ, 1 ≤ m → 0 < arctan (√(1 / (m : ℝ))) := by aesop
   have mono : ∀ i j : ℕ, 1 ≤ i → i ≤ j → a i ≤ a j := by
     intro i j hi hij
     have hi' : (1 : ℝ) ≤ i := by exact_mod_cast hi
@@ -27,8 +24,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a331859.main := by
     have := Int.ceil_mono this
     omega
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have sq : √(1 / (n : ℝ)) = 1 / √(n : ℝ) := by
-    rw [Real.sqrt_div' 1 (by positivity), Real.sqrt_one]
+  have sq : √(1 / (n : ℝ)) = 1 / √(n : ℝ) := by simp
   have tlt : arctan (√(1 / (n : ℝ))) < √(1 / (n : ℝ)) := by
     have h1 := tpos n hn
     have h2 := arctan_lt_pi_div_two (√(1 / (n : ℝ)))
@@ -79,4 +75,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a331859.main := by
   have amn : a m < a (m + 1) := by
     have : (a m : ℝ) < (a (m + 1) : ℝ) := by linarith
     exact_mod_cast this
-  exact lt_of_le_of_lt (mono k m hk (by omega)) amn
+  grind

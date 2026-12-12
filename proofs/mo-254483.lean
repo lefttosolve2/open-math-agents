@@ -44,9 +44,9 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_254483.main) := by
       (f := fun a => (∑ n ∈ (Icc 1 k).filter (fun n => n % q = a),
         quasiLambda (1/2) n)^2)
       (fun a ha => sq_nonneg _) hm
-    simpa only [hfilter, sum_singleton, hLambda] using hs
+    grind
   have hstrict : C * (k : ℝ)^2 / (q : ℝ) < (Real.log 2)^2 := by
     apply (div_lt_iff₀ hqpos).2
     have hmul := (div_lt_iff₀ hlog2).1 hqC
-    simpa only [mul_comm (q : ℝ)] using hmul
-  exact (not_lt_of_ge (hlower.trans hu)) hstrict
+    grind
+  grind

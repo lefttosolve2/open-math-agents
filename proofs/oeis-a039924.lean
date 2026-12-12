@@ -42,12 +42,7 @@ lemma img_sub_add (S : Finset ℕ) (c : ℕ) (h : ∀ x ∈ S, c ≤ x) :
   have := h x hx
   omega
 
-lemma img_add_sub (T : Finset ℕ) (c : ℕ) : (T.image (· + c)).image (· - c) = T := by
-  rw [image_image]
-  conv_rhs => rw [← image_id (s := T)]
-  apply image_congr
-  intro x _
-  simp
+lemma img_add_sub (T : Finset ℕ) (c : ℕ) : (T.image (· + c)).image (· - c) = T := by aesop
 
 lemma card_not1 (m k : ℕ) : ((F (m + k) k).filter (fun S => 1 ∉ S)).card = (F m k).card := by
   apply card_nbij' (fun S => S.image (· - 1)) (fun T => T.image (· + 1))
@@ -58,41 +53,22 @@ lemma card_not1 (m k : ℕ) : ((F (m + k) k).filter (fun S => 1 ∉ S)).card = (
     have hS' := img_sub_add S 1 hge
     simp only [mem_coe, mem_F]
     set T := S.image (· - 1)
-    have hc : T.card = k := by rw [← hcard, ← hS', card_img]
+    have hc : T.card = k := by grind
     have hs : T.sum id + T.card * 1 = m + k := by rw [← sum_img, hS', hsum]
     refine ⟨⟨?_, ?_, ?_⟩, hc⟩
-    · intro x hx
-      obtain ⟨s, hs, rfl⟩ := mem_image.mp hx
-      have := h1 s hs
-      have : s ≠ 1 := fun h => hn1 (h ▸ hs)
-      omega
+    · grind
     · omega
-    · intro x hx y hy hxy
-      obtain ⟨a, ha, rfl⟩ := mem_image.mp hx
-      obtain ⟨b, hb, rfl⟩ := mem_image.mp hy
-      have := h1 a ha
-      have := h1 b hb
-      have := hgap a ha b hb (by omega)
-      omega
+    · grind
   · intro T hT
     simp only [mem_coe, mem_F] at hT
     obtain ⟨⟨h1, hsum, hgap⟩, hcard⟩ := hT
     simp only [coe_filter, Set.mem_setOf_eq, mem_F]
     refine ⟨⟨⟨?_, ?_, ?_⟩, ?_⟩, ?_⟩
-    · intro x hx
-      obtain ⟨s, _, rfl⟩ := mem_image.mp hx
-      omega
+    · simp
     · rw [sum_img, hsum, hcard]; ring
-    · intro x hx y hy hxy
-      obtain ⟨a, ha, rfl⟩ := mem_image.mp hx
-      obtain ⟨b, hb, rfl⟩ := mem_image.mp hy
-      have := hgap a ha b hb (by omega)
-      omega
+    · grind
     · rw [card_img, hcard]
-    · intro h
-      obtain ⟨s, hs, hs1⟩ := mem_image.mp h
-      have := h1 s hs
-      omega
+    · grind
   · intro S hS
     simp only [coe_filter, Set.mem_setOf_eq, mem_F] at hS
     exact img_sub_add S 1 hS.1.1.1
@@ -105,78 +81,37 @@ lemma card_1 (m j : ℕ) :
   · intro S hS
     simp only [coe_filter, Set.mem_setOf_eq, mem_F] at hS
     obtain ⟨⟨⟨h1, hsum, hgap⟩, hcard⟩, hn1⟩ := hS
-    have hge : ∀ x ∈ S.erase 1, 3 ≤ x := by
-      intro x hx
-      have hx1 := ne_of_mem_erase hx
-      have hxS := mem_of_mem_erase hx
-      have := h1 x hxS
-      have := hgap 1 hn1 x hxS (by omega)
-      omega
+    have hge : ∀ x ∈ S.erase 1, 3 ≤ x := by grind
     have hS' := img_sub_add (S.erase 1) 2 (fun x hx => le_trans (by norm_num) (hge x hx))
     simp only [mem_coe, mem_F]
     set T := (S.erase 1).image (· - 2)
-    have hc : T.card = j := by
-      rw [← card_img T 2, hS', card_erase_of_mem hn1, hcard]; rfl
+    have hc : T.card = j := by grind
     have hs : T.sum id + T.card * 2 + 1 = m + (2 * j + 1) := by
       rw [← sum_img, hS', ← hsum, ← sum_erase_add S id hn1]; rfl
     refine ⟨⟨?_, ?_, ?_⟩, hc⟩
-    · intro x hx
-      obtain ⟨s, hs, rfl⟩ := mem_image.mp hx
-      have := hge s hs
-      omega
+    · grind
     · rw [hc] at hs; omega
-    · intro x hx y hy hxy
-      obtain ⟨a, ha, rfl⟩ := mem_image.mp hx
-      obtain ⟨b, hb, rfl⟩ := mem_image.mp hy
-      have := hge a ha
-      have := hge b hb
-      have := hgap a (mem_of_mem_erase ha) b (mem_of_mem_erase hb) (by omega)
-      omega
+    · grind
   · intro T hT
     simp only [mem_coe, mem_F] at hT
     obtain ⟨⟨h1, hsum, hgap⟩, hcard⟩ := hT
-    have hn : (1 : ℕ) ∉ T.image (· + 2) := by
-      intro h
-      obtain ⟨s, _, hs1⟩ := mem_image.mp h
-      omega
+    have hn : (1 : ℕ) ∉ T.image (· + 2) := by simp
     simp only [coe_filter, Set.mem_setOf_eq, mem_F]
     refine ⟨⟨⟨?_, ?_, ?_⟩, ?_⟩, mem_insert_self _ _⟩
-    · intro x hx
-      rcases mem_insert.mp hx with rfl | hx
-      · exact le_refl _
-      obtain ⟨s, _, rfl⟩ := mem_image.mp hx
-      omega
+    · simp
     · rw [sum_insert hn, sum_img, hsum, hcard]; simp; ring
-    · intro x hx y hy hxy
-      rcases mem_insert.mp hx with rfl | hx <;> rcases mem_insert.mp hy with rfl | hy
-      · omega
-      · obtain ⟨b, hb, rfl⟩ := mem_image.mp hy
-        have := h1 b hb
-        omega
-      · obtain ⟨a, ha, rfl⟩ := mem_image.mp hx
-        omega
-      · obtain ⟨a, ha, rfl⟩ := mem_image.mp hx
-        obtain ⟨b, hb, rfl⟩ := mem_image.mp hy
-        have := hgap a ha b hb (by omega)
-        omega
+    · grind
     · rw [card_insert_of_notMem hn, card_img, hcard]
   · intro S hS
     simp only [coe_filter, Set.mem_setOf_eq, mem_F] at hS
     obtain ⟨⟨⟨h1, hsum, hgap⟩, hcard⟩, hn1⟩ := hS
-    have hge : ∀ x ∈ S.erase 1, 2 ≤ x := by
-      intro x hx
-      have hx1 := ne_of_mem_erase hx
-      have := h1 x (mem_of_mem_erase hx)
-      omega
+    have hge : ∀ x ∈ S.erase 1, 2 ≤ x := by grind
     simp only
     rw [img_sub_add _ 2 hge, insert_erase hn1]
   · intro T _
-    have hn : (1 : ℕ) ∉ T.image (· + 2) := by
-      intro h
-      obtain ⟨s, _, hs1⟩ := mem_image.mp h
-      omega
+    have hn : (1 : ℕ) ∉ T.image (· + 2) := by simp
     simp only
-    rw [erase_insert hn, img_add_sub]
+    aesop
 
 lemma bound_not1 {n k : ℕ} {S : Finset ℕ} (hS : S ∈ F n k) : k ≤ n := by
   rw [mem_F] at hS
@@ -188,11 +123,7 @@ lemma bound_not1 {n k : ℕ} {S : Finset ℕ} (hS : S ∈ F n k) : k ≤ n := by
 lemma bound_1 {n j : ℕ} {S : Finset ℕ} (hS : S ∈ F n (j + 1)) (h : 1 ∈ S) : 2 * j + 1 ≤ n := by
   rw [mem_F] at hS
   obtain ⟨⟨h1, hsum, _⟩, hcard⟩ := hS
-  have hge : ∀ x ∈ S.erase 1, 2 ≤ x := by
-    intro x hx
-    have hx1 := ne_of_mem_erase hx
-    have := h1 x (mem_of_mem_erase hx)
-    omega
+  have hge : ∀ x ∈ S.erase 1, 2 ≤ x := by grind
   have := card_nsmul_le_sum (S.erase 1) id 2 hge
   rw [card_erase_of_mem h, hcard] at this
   have h2 := sum_erase_add S id h
@@ -251,7 +182,7 @@ theorem key (G : ℕ → PowerSeries ℤ)
     have h1 := hG j
     have h2 := hG (j + 1)
     rw [prod_Icc_succ_top (by omega)] at h2
-    linear_combination ((1 - PowerSeries.X ^ (j + 1)) * G (j + 1)) * h1 - G j * h2
+    grind
   have hH : ∀ j, PowerSeries.X ^ ((j + 1) ^ 2) * G (j + 1) =
       PowerSeries.X ^ (2 * j + 1) * (PowerSeries.X ^ (j ^ 2) * G j) +
       PowerSeries.X ^ (j + 1) * (PowerSeries.X ^ ((j + 1) ^ 2) * G (j + 1)) := by
@@ -272,12 +203,8 @@ theorem key (G : ℕ → PowerSeries ℤ)
       rw [recF, hH j, map_add, PowerSeries.coeff_X_pow_mul' _ (2 * j + 1) n,
         PowerSeries.coeff_X_pow_mul' _ (j + 1) n, add_comm]
       congr 1
-      · split_ifs with h
-        · exact ih _ (by omega) _
-        · rfl
-      · split_ifs with h
-        · exact ih _ (by omega) _
-        · rfl
+      · grind
+      · grind
 
 end OMA.A039924Aux
 
@@ -304,19 +231,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a039924.main := by
       rw [sum_congr rfl (g := fun _ => (-1 : ℤ) ^ k)]
       · rw [sum_const, nsmul_eq_mul, mul_comm]
         rfl
-      · intro S hS
-        rw [(mem_filter.mp hS).2]
+      · grind
     · intro S hS
       rw [mem_range, Nat.lt_succ_iff]
       have := card_le_card (mem_powerset.mp (mem_filter.mp hS).1)
       simpa using this
   rw [e3, e1, e2, ← sum_filter_add_sum_filter_not P (fun S => Even S.card)]
-  have hev : ∀ S ∈ P.filter (fun S => Even S.card), (-1 : ℤ) ^ S.card = 1 := by
-    intro S hS
-    exact (mem_filter.mp hS).2.neg_one_pow
-  have hod : ∀ S ∈ P.filter (fun S => ¬ Even S.card), (-1 : ℤ) ^ S.card = -1 := by
-    intro S hS
-    exact (Nat.not_even_iff_odd.mp (mem_filter.mp hS).2).neg_one_pow
+  have hev : ∀ S ∈ P.filter (fun S => Even S.card), (-1 : ℤ) ^ S.card = 1 := by simp_all
+  have hod : ∀ S ∈ P.filter (fun S => ¬ Even S.card), (-1 : ℤ) ^ S.card = -1 := by simp_all
   rw [sum_congr rfl hev, sum_congr rfl hod]
   simp
   ring
