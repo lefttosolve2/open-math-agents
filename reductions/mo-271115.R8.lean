@@ -1,14 +1,14 @@
 import OMAStatements.S_mo_271115
 import Mathlib
 
-/-! One explicitly bounded finite test and a uniform tail cover all admissible sides.
+/-! Separate the prime case, bounded composite sides, the large-side bound and the diameter question.
 Credit: @Katsurado
 -/
 namespace OMA.R_mo_271115_R8
 open Finset OMA.S_mo_271115
 open scoped Classical
 
-/-- Check the admissible sides below one fixed integer. The two components of
+/-- Check the admissible composite sides below one fixed integer. The two components of
 `scale h` bound the population denominator and the required side length for a head of size h. -/
 def H1 : Prop := let scale (h:ℕ) : ℕ×ℕ :=
     let d:=h-1
@@ -33,7 +33,7 @@ def H1 : Prop := let scale (h:ℕ) : ℕ×ℕ :=
   let bands:ℕ:=10^22+1
   let N:=max (max (cut bands) ((Finset.range bands).sup (fun j=>
     max (scale (cut j)).2 (scale (cut j)).1))) 1
-  ∀ (i : Fin N), 34 < i.val → i.val ≠ 37 → hasColumnTransversal i.val
+  ∀ (i : Fin N), 34 < i.val → i.val ≠ 37 → ¬i.val.Prime → hasColumnTransversal i.val
 
 /-- At and above the same integer each board has a one-shuffle transversal. -/
 def H2 : Prop := let scale (h:ℕ) : ℕ×ℕ :=
@@ -64,12 +64,17 @@ def H2 : Prop := let scale (h:ℕ) : ℕ×ℕ :=
 /-- Balanced colorings are connected by at most 6n−3 whole shuffles. -/
 def H3 : Prop := ∀n:ℕ,35≤n → diameterAtMost n (6*n-3)
 
-theorem main : H1 → H2 → H3 → type_of% @OMA.S_mo_271115.main := by
-  intro finite tail diameter n large n37
-  have join {N:ℕ} (early:∀ (i : Fin N), 34 < i.val → i.val ≠ 37 → hasColumnTransversal i.val)
+/-- Every prime side admits a shuffle. -/
+def H4 : Prop := ∀ p : ℕ, p.Prime → hasColumnTransversal p
+
+theorem main : H1 → H2 → H3 → H4 → type_of% @OMA.S_mo_271115.main := by
+  intro finite tail diameter primes n large n37
+  have join {N:ℕ} (early:∀ (i : Fin N), 34 < i.val → i.val ≠ 37 → ¬i.val.Prime → hasColumnTransversal i.val)
       (late:∀j≥N,hasColumnTransversal j) : hasColumnTransversal n := by
+    by_cases prime : n.Prime
+    · exact primes n prime
     by_cases small : n < N
-    · exact early ⟨n,small⟩ large n37
+    · exact early ⟨n,small⟩ large n37 prime
     · exact late n (Nat.le_of_not_gt small)
   refine ⟨join finite tail,?_⟩
   have bound:=diameter n (by omega)

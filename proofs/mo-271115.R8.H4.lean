@@ -1,4 +1,4 @@
-import OMAReductions.R_mo_271115_R8_H1_R1
+import OMAReductions.R_mo_271115_R8
 import Mathlib
 
 /-! One shuffle on every prime-sized board, via a linear column shear and disjoint row translates.
@@ -821,5 +821,5 @@ theorem prime_transversal (p : ℕ) (hp : p.Prime) : hasColumnTransversal p := b
 
 end OMA.S_mo_271115
 
-theorem OMA.solution : OMA.R_mo_271115_R8_H1_R1.H3 :=
+theorem OMA.solution : OMA.R_mo_271115_R8.H4 :=
   OMA.S_mo_271115.prime_transversal
