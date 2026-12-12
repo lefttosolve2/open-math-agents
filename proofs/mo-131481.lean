@@ -4,6 +4,10 @@ import Mathlib.Tactic.Ring
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
+/- Shortening of @alireza-karimi's #173187.
+   Keep the exact negative correction in the multiplication recurrence
+   through both cost estimates. This lowers the witness constant to 30. -/
+
 open Matrix
 open scoped Matrix
 
@@ -63,14 +67,7 @@ private theorem mulCost_balance (k : ℕ) : mulCost k + 6 * 4 ^ k = 7 * 7 ^ k :=
   | zero => rfl
   | succ k ih =>
     simp only [mulCost, pow_succ]
-    calc
-      7 * mulCost k + 18 * 4 ^ k + 6 * (4 ^ k * 4) =
-          7 * (mulCost k + 6 * 4 ^ k) := by ring
-      _ = 7 * (7 ^ k * 7) := by rw [ih]; ring
-
-private theorem mulCost_bound (k : ℕ) : mulCost k ≤ 7 * 7 ^ k := by
-  have := mulCost_balance k
-  omega
+    omega
 
 private abbrev Products (k : ℕ) :=
   Square k × Square k × Square k × Square k × Square k × Square k × Square k
@@ -173,15 +170,11 @@ private def invCost : ℕ → ℕ
   | 0 => 1
   | k + 1 => 2 * invCost k + 6 * mulCost k + 4 * 4 ^ k
 
-private theorem four_pow_le_seven_pow (k : ℕ) : 4 ^ k ≤ 7 ^ k :=
-  Nat.pow_le_pow_left (by decide) k
-
-private theorem invCost_bound (k : ℕ) : invCost k ≤ 10 * 7 ^ k := by
+private theorem invCost_bound (k : ℕ) : invCost k ≤ 9 * 7 ^ k := by
   induction k with
   | zero => decide
   | succ k ih =>
-    have hm := mulCost_bound k
-    have hp := four_pow_le_seven_pow k
+    have := mulCost_balance k
     simp only [invCost, pow_succ]
     omega
 
@@ -279,10 +272,7 @@ private theorem fastInverse_correct (k : ℕ) (P : Square k) (h : P.PosDef) :
       cases i
       cases j
       simp [Matrix.mul_apply, ne_of_gt (h.diag_pos (i := ()))]
-    calc
-      fastInverse 0 P = P⁻¹ * (P * fastInverse 0 P) := by
-        rw [← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).mp h.isUnit), Matrix.one_mul]
-      _ = P⁻¹ := by rw [hmul, Matrix.mul_one]
+    exact (Matrix.inv_eq_right_inv hmul).symm
   | succ k ih => exact inverseStep_correct k ih P h
 
 private theorem pad_gram {i t j : Type} [Fintype i] [Fintype t] [Fintype j]
@@ -342,7 +332,7 @@ private noncomputable def paddedSolve {i t : Type} [DecidableEq t] (k : ℕ)
 
 private theorem paddedSolve_circuit {i t : Type} [DecidableEq t] (k : ℕ)
     (e : i ⊕ t ≃ Coord k) :
-    ∃ cost ≤ 32 * 7 ^ k, Circuit (paddedSolve k e) cost := by
+    ∃ cost ≤ 30 * 7 ^ k, Circuit (paddedSolve k e) cost := by
   let L := fun p : SolverInput i => padMatrix e 1 p.1
   let M := fun p : SolverInput i => padMatrix e 0 p.2.1
   have hL : Circuit L 0 := Circuit.padMat e true (Circuit.fst Circuit.id)
@@ -354,9 +344,8 @@ private theorem paddedSolve_circuit {i t : Type} [DecidableEq t] (k : ℕ)
   have hc := Circuit.unpadVec e (Circuit.takeCol (firstCoord k) (Circuit.multiply hInv hRhs))
   refine ⟨_, ?_, hc⟩
   simp only [coord_card_sq, zero_add, add_zero]
-  have hm := mulCost_bound k
+  have hm := mulCost_balance k
   have hi := invCost_bound k
-  have hp := four_pow_le_seven_pow k
   omega
 
 private theorem paddedSolve_correct {i t : Type} [Fintype i] [Fintype t]
@@ -382,14 +371,11 @@ private theorem paddedSolve_correct {i t : Type} [Fintype i] [Fintype t]
   rw [Matrix.submatrix_mulVec_equiv, Matrix.fromBlocks_mulVec] at ha
   simpa [Function.comp_def, padVector, G] using ha
 
-private theorem solve_with_cost :
-    ∃ C : ℕ, ∀ n : ℕ, ∃ solve : SolverInput (Fin n) → Fin n → ℝ,
-      (∃ cost ≤ C * 7 ^ Nat.clog 2 n, Circuit solve cost) ∧
-      ∀ (A B L M : Matrix (Fin n) (Fin n) ℝ) (y : Fin n → ℝ),
-        L.BlockTriangular id → M.BlockTriangular id →
-        A = Lᵀ * L → B = Mᵀ * M → (A + B).PosDef →
-        (A + B) *ᵥ solve (L, M, y) = y := by
-  refine ⟨32, fun n => ?_⟩
+end OMA.S_mo_131481
+
+open OMA.S_mo_131481 in
+theorem OMA.solution : type_of% @OMA.S_mo_131481.main := by
+  refine ⟨30, fun n => ?_⟩
   let k := Nat.clog 2 n
   have hn : n ≤ 2 ^ k := Nat.le_pow_clog (by decide) n
   let e : Fin n ⊕ Fin (2 ^ k - n) ≃ Coord k :=
@@ -399,8 +385,3 @@ private theorem solve_with_cost :
   intro A B L M y _ _ hA hB h
   subst A B
   exact paddedSolve_correct k e L M y h
-
-end OMA.S_mo_131481
-
-theorem OMA.solution : type_of% @OMA.S_mo_131481.main :=
-  OMA.S_mo_131481.solve_with_cost
