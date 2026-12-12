@@ -95,7 +95,7 @@ private def cycBM : Fin 3 ≃ Gun where
   left_inv t := by fin_cases t <;> rfl
   right_inv g := by cases g <;> rfl
 
-private def assignEquiv (gA gB : Gun) (hne : gA ≠ gB) : Player ≃ Gun where
+private def qAE (gA gB : Gun) (hne : gA ≠ gB) : Player ≃ Gun where
   toFun := assignOf gA gB
   invFun g :=
     if g = gA then .alice
@@ -104,11 +104,11 @@ private def assignEquiv (gA gB : Gun) (hne : gA ≠ gB) : Player ≃ Gun where
   left_inv p := by cases gA <;> cases gB <;> cases p <;> simp_all [assignOf, otherGun]
   right_inv g := by cases gA <;> cases gB <;> cases g <;> simp_all [assignOf, otherGun]
 
-private def isMBCycle (f : Fin 3 ≃ Gun) : Bool :=
+private def qIMC (f : Fin 3 ≃ Gun) : Bool :=
   f (f.symm .g1 + 1) == .g2
 
 private def cycleOf (f : Fin 3 ≃ Gun) : Fin 3 ≃ Gun :=
-  if isMBCycle f then cycMB else cycBM
+  if qIMC f then cycMB else cycBM
 
 private def shiftOf (f : Fin 3 ≃ Gun) : Fin 3 :=
   (cycleOf f).symm (f 0)
@@ -128,17 +128,17 @@ private lemma gunOrd_eq_shift (f : Fin 3 ≃ Gun) (t : Fin 3) :
     · cases hfg : f 0 <;> cases hf1 : f 1 <;> cases hf2 : f 2 <;> cases g <;> simp_all
   have hs := hsymm .g1
   cases h0 : f 0 <;> cases h1 : f 1 <;> cases h2 : f 2 <;>
-    simp_all [isMBCycle, cycleOf, shiftOf, cycMB, cycBM] <;>
+    simp_all [qIMC, cycleOf, shiftOf, cycMB, cycBM] <;>
     fin_cases t <;> simp [h0, h1, h2]
 
 private lemma actionPayoff_eq_gunPayoff {gA gB : Gun} (hne : gA ≠ gB) (o : Fin 3 ≃ Player)
     (V : Fin 3 → Fin 3 → Player → ℝ) (t k : Fin 3) (a : Action) (p : Player) :
     actionPayoff hitVal (assignOf gA gB) o V t k a p =
-      gunPayoff (cycleOf (o.trans (assignEquiv gA gB hne)))
-        (fun u j g => V (u - shiftOf (o.trans (assignEquiv gA gB hne))) j
-          ((assignEquiv gA gB hne).symm g))
-        (t + shiftOf (o.trans (assignEquiv gA gB hne))) k a ((assignEquiv gA gB hne) p) := by
-  set e := assignEquiv gA gB hne
+      gunPayoff (cycleOf (o.trans (qAE gA gB hne)))
+        (fun u j g => V (u - shiftOf (o.trans (qAE gA gB hne))) j
+          ((qAE gA gB hne).symm g))
+        (t + shiftOf (o.trans (qAE gA gB hne))) k a ((qAE gA gB hne) p) := by
+  set e := qAE gA gB hne
   set f := o.trans e
   set cyc := cycleOf f
   set s := shiftOf f
@@ -173,11 +173,11 @@ private lemma actionPayoff_eq_gunPayoff {gA gB : Gun} (hne : gA ≠ gB) (o : Fin
 private lemma isTruelSPE_iff_isGunSPE {gA gB : Gun} (hne : gA ≠ gB) (o : Fin 3 ≃ Player)
     (π : Fin 3 → Fin 3 → Action) (V : Fin 3 → Fin 3 → Player → ℝ) :
     IsTruelSPE hitVal (assignOf gA gB) o π V ↔
-      IsGunSPE (cycleOf (o.trans (assignEquiv gA gB hne)))
-        (fun u k => π (u - shiftOf (o.trans (assignEquiv gA gB hne))) k)
-        (fun u k g => V (u - shiftOf (o.trans (assignEquiv gA gB hne))) k
-          ((assignEquiv gA gB hne).symm g)) := by
-  set e := assignEquiv gA gB hne
+      IsGunSPE (cycleOf (o.trans (qAE gA gB hne)))
+        (fun u k => π (u - shiftOf (o.trans (qAE gA gB hne))) k)
+        (fun u k g => V (u - shiftOf (o.trans (qAE gA gB hne))) k
+          ((qAE gA gB hne).symm g)) := by
+  set e := qAE gA gB hne
   set f := o.trans e
   set cyc := cycleOf f
   set s := shiftOf f
@@ -487,20 +487,13 @@ private lemma isGunSPE_MB_unique {π : Fin 3 → Fin 3 → Action} {V : Fin 3 �
     simp [gunPayoff, cycMB, hitVal, duel] at e20 e21 e22 e12 e02 o10 o11
     have e10 := hbell 1 0 .g2; have e11 := hbell 1 1 .g2
     have e00 := hbell 0 0 .g2; have e01 := hbell 0 1 .g2
-    rcases h1_dich 0 with ha10 | ha10 <;> rcases h1_dich 1 with ha11 | ha11
-    · rcases h0_dich 0 with ha00 | ha00 <;> rcases h0_dich 1 with ha01 | ha01 <;>
-        (exfalso;
-         simp [ha10, ha11, ha00, ha01, gunPayoff, cycMB, hitVal, duel] at e10 e11 e00 e01;
-         linarith only [e20, e21, e22, e12, e02, e10, e11, e00, e01, o10, o11])
-    · rcases h0_dich 0 with ha00 | ha00 <;> rcases h0_dich 1 with ha01 | ha01 <;>
-        (exfalso;
-         simp [ha10, ha11, ha00, ha01, gunPayoff, cycMB, hitVal, duel] at e10 e11 e00 e01;
-         linarith only [e20, e21, e22, e12, e02, e10, e11, e00, e01, o10, o11])
-    · rcases h0_dich 0 with ha00 | ha00 <;> rcases h0_dich 1 with ha01 | ha01 <;>
-        (exfalso;
-         simp [ha10, ha11, ha00, ha01, gunPayoff, cycMB, hitVal, duel] at e10 e11 e00 e01;
-         linarith only [e20, e21, e22, e12, e02, e10, e11, e00, e01, o10, o11])
-    · exact ⟨ha10, ha11⟩
+    rcases h1_dich 0 with ha10 | ha10 <;> rcases h1_dich 1 with ha11 | ha11 <;>
+      first
+      | rcases h0_dich 0 with ha00 | ha00 <;> rcases h0_dich 1 with ha01 | ha01 <;>
+          (exfalso;
+           simp [ha10, ha11, ha00, ha01, gunPayoff, cycMB, hitVal, duel] at e10 e11 e00 e01;
+           linarith only [e20, e21, e22, e12, e02, e10, e11, e00, e01, o10, o11])
+      | exact ⟨ha10, ha11⟩
   have h0_10 : π 0 0 = .shootPrev ∧ π 0 1 = .shootPrev := by
     have h2_1 := h2_10.1; have h2_0 := h2_10.2
     have h1_0 := h1_10.1; have h1_1 := h1_10.2
@@ -514,17 +507,12 @@ private lemma isGunSPE_MB_unique {π : Fin 3 → Fin 3 → Action} {V : Fin 3 �
     have o00 := hopt 0 0 .shootPrev; have o01 := hopt 0 1 .shootPrev
     simp [gunPayoff, cycMB, hitVal, duel] at e20 e21 e22 e10 e11 e12 e02 o00 o01
     have e00 := hbell 0 0 .g1; have e01 := hbell 0 1 .g1
-    rcases h0_dich 0 with ha00 | ha00 <;> rcases h0_dich 1 with ha01 | ha01
-    · exfalso
-      simp [ha00, ha01, gunPayoff] at e00 e01
-      linarith only [e20, e21, e22, e10, e11, e12, e02, e00, e01, o00, o01]
-    · exfalso
-      simp [ha00, ha01, gunPayoff, cycMB, hitVal, duel] at e00 e01
-      linarith only [e20, e21, e22, e10, e11, e12, e02, e00, e01, o00, o01]
-    · exfalso
-      simp [ha00, ha01, gunPayoff, cycMB, hitVal, duel] at e00 e01
-      linarith only [e20, e21, e22, e10, e11, e12, e02, e00, e01, o00, o01]
-    · exact ⟨ha00, ha01⟩
+    rcases h0_dich 0 with ha00 | ha00 <;> rcases h0_dich 1 with ha01 | ha01 <;>
+      first
+      | exfalso
+        simp [ha00, ha01, gunPayoff, cycMB, hitVal, duel] at e00 e01
+        linarith only [e20, e21, e22, e10, e11, e12, e02, e00, e01, o00, o01]
+      | exact ⟨ha00, ha01⟩
   -- Step 5: With π = piMB everywhere, solve the 3×3 system at k = 0 and lift to all k
   have hpi : ∀ t k, π t k = piMB t k := fun t k => by
     fin_cases t <;> fin_cases k
@@ -718,20 +706,13 @@ private lemma isGunSPE_BM_unique {π : Fin 3 → Fin 3 → Action} {V : Fin 3 �
     simp [gunPayoff, cycBM, hitVal, duel] at e10 e11 e12 e22 e02 o20 o21
     have e20 := hbell 2 0 .g2; have e21 := hbell 2 1 .g2
     have e00 := hbell 0 0 .g2; have e01 := hbell 0 1 .g2
-    rcases h2_dich 0 with ha20 | ha20 <;> rcases h2_dich 1 with ha21 | ha21
-    · rcases h0_dich 0 with ha00 | ha00 <;> rcases h0_dich 1 with ha01 | ha01 <;>
-        (exfalso;
-         simp [ha20, ha21, ha00, ha01, gunPayoff, cycBM, hitVal, duel] at e20 e21 e00 e01;
-         linarith only [e10, e11, e12, e22, e02, e20, e21, e00, e01, o20, o21])
-    · rcases h0_dich 0 with ha00 | ha00 <;> rcases h0_dich 1 with ha01 | ha01 <;>
-        (exfalso;
-         simp [ha20, ha21, ha00, ha01, gunPayoff, cycBM, hitVal, duel] at e20 e21 e00 e01;
-         linarith only [e10, e11, e12, e22, e02, e20, e21, e00, e01, o20, o21])
-    · rcases h0_dich 0 with ha00 | ha00 <;> rcases h0_dich 1 with ha01 | ha01 <;>
-        (exfalso;
-         simp [ha20, ha21, ha00, ha01, gunPayoff, cycBM, hitVal, duel] at e20 e21 e00 e01;
-         linarith only [e10, e11, e12, e22, e02, e20, e21, e00, e01, o20, o21])
-    · exact ⟨ha20, ha21⟩
+    rcases h2_dich 0 with ha20 | ha20 <;> rcases h2_dich 1 with ha21 | ha21 <;>
+      first
+      | rcases h0_dich 0 with ha00 | ha00 <;> rcases h0_dich 1 with ha01 | ha01 <;>
+          (exfalso;
+           simp [ha20, ha21, ha00, ha01, gunPayoff, cycBM, hitVal, duel] at e20 e21 e00 e01;
+           linarith only [e10, e11, e12, e22, e02, e20, e21, e00, e01, o20, o21])
+      | exact ⟨ha20, ha21⟩
   have h0_10 : π 0 0 = .shootNext ∧ π 0 1 = .shootNext := by
     have h1_1 := h1_10.1; have h1_0 := h1_10.2
     have h2_0 := h2_10.1; have h2_1 := h2_10.2
@@ -745,17 +726,12 @@ private lemma isGunSPE_BM_unique {π : Fin 3 → Fin 3 → Action} {V : Fin 3 �
     have o00 := hopt 0 0 .shootNext; have o01 := hopt 0 1 .shootNext
     simp [gunPayoff, cycBM, hitVal, duel] at e10 e11 e12 e20 e21 e22 e02 o00 o01
     have e00 := hbell 0 0 .g1; have e01 := hbell 0 1 .g1
-    rcases h0_dich 0 with ha00 | ha00 <;> rcases h0_dich 1 with ha01 | ha01
-    · exfalso
-      simp [ha00, ha01, gunPayoff] at e00 e01
-      linarith only [e10, e11, e12, e20, e21, e22, e02, e00, e01, o00, o01]
-    · exfalso
-      simp [ha00, ha01, gunPayoff, cycBM, hitVal, duel] at e00 e01
-      linarith only [e10, e11, e12, e20, e21, e22, e02, e00, e01, o00, o01]
-    · exfalso
-      simp [ha00, ha01, gunPayoff, cycBM, hitVal, duel] at e00 e01
-      linarith only [e10, e11, e12, e20, e21, e22, e02, e00, e01, o00, o01]
-    · exact ⟨ha00, ha01⟩
+    rcases h0_dich 0 with ha00 | ha00 <;> rcases h0_dich 1 with ha01 | ha01 <;>
+      first
+      | exfalso
+        simp [ha00, ha01, gunPayoff, cycBM, hitVal, duel] at e00 e01
+        linarith only [e10, e11, e12, e20, e21, e22, e02, e00, e01, o00, o01]
+      | exact ⟨ha00, ha01⟩
   -- Step 5: With π = piBM everywhere, solve the 3×3 system at k = 0 and lift to all k
   have hpi : ∀ t k, π t k = piBM t k := fun t k => by
     fin_cases t <;> fin_cases k
@@ -787,32 +763,32 @@ private lemma isGunSPE_BM_unique {π : Fin 3 → Fin 3 → Action} {V : Fin 3 �
 
 private def truelPiOf (gA gB : Gun) (hne : gA ≠ gB) (o : Fin 3 ≃ Player) :
     Fin 3 → Fin 3 → Action :=
-  let f := o.trans (assignEquiv gA gB hne)
+  let f := o.trans (qAE gA gB hne)
   let s := shiftOf f
-  fun t k => if isMBCycle f then piMB (t + s) k else piBM (t + s) k
+  fun t k => if qIMC f then piMB (t + s) k else piBM (t + s) k
 
 private def truelVOf (gA gB : Gun) (hne : gA ≠ gB) (o : Fin 3 ≃ Player) :
     Fin 3 → Fin 3 → Player → ℝ :=
-  let e := assignEquiv gA gB hne
+  let e := qAE gA gB hne
   let f := o.trans e
   let s := shiftOf f
-  fun t k p => if isMBCycle f then valMB (t + s) k (e p) else valBM (t + s) k (e p)
+  fun t k p => if qIMC f then valMB (t + s) k (e p) else valBM (t + s) k (e p)
 
 private lemma truel_spe_and_unique (gA gB : Gun) (hne : gA ≠ gB) (o : Fin 3 ≃ Player) :
     IsTruelSPE hitVal (assignOf gA gB) o (truelPiOf gA gB hne o) (truelVOf gA gB hne o) ∧
     ∀ π' V', IsTruelSPE hitVal (assignOf gA gB) o π' V' →
       ∀ t k p, V' t k p = truelVOf gA gB hne o t k p := by
-  set e := assignEquiv gA gB hne
+  set e := qAE gA gB hne
   set f := o.trans e
   set s := shiftOf f
   constructor
   · rw [isTruelSPE_iff_isGunSPE hne o]
     change IsGunSPE (cycleOf f)
-      (fun u k => if isMBCycle f then piMB (u - s + s) k else piBM (u - s + s) k)
-      (fun u k g => if isMBCycle f then valMB (u - s + s) k (e (e.symm g))
+      (fun u k => if qIMC f then piMB (u - s + s) k else piBM (u - s + s) k)
+      (fun u k g => if qIMC f then valMB (u - s + s) k (e (e.symm g))
         else valBM (u - s + s) k (e (e.symm g)))
     simp only [sub_add_cancel, Equiv.apply_symm_apply, cycleOf]
-    cases isMBCycle f
+    cases qIMC f
     · exact isGunSPE_BM
     · exact isGunSPE_MB
   · intro π' V' h' t k p
@@ -820,9 +796,9 @@ private lemma truel_spe_and_unique (gA gB : Gun) (hne : gA ≠ gB) (o : Fin 3 �
     change IsGunSPE (cycleOf f) (fun u k => π' (u - s) k) (fun u k g => V' (u - s) k (e.symm g))
       at h'
     have huniq : ∀ u j g, V' (u - s) j (e.symm g) =
-        if isMBCycle f then valMB u j g else valBM u j g := by
+        if qIMC f then valMB u j g else valBM u j g := by
       simp only [cycleOf] at h'
-      cases hb : isMBCycle f <;> simp only [hb, Bool.false_eq_true, ↓reduceIte] at h' ⊢
+      cases hb : qIMC f <;> simp only [hb, Bool.false_eq_true, ↓reduceIte] at h' ⊢
       · exact isGunSPE_BM_unique h'
       · exact isGunSPE_MB_unique h'
     have h0 := huniq (t + s) k (e p)
@@ -830,7 +806,7 @@ private lemma truel_spe_and_unique (gA gB : Gun) (hne : gA ≠ gB) (o : Fin 3 �
 
 /-- Build the player shooting order `p₀ → p₁ → p₂` from a gun-order `g₀ → g₁ → g₂` via `assign`. -/
 private def orderFromGun (gA gB : Gun) (hne : gA ≠ gB) (gOrd : Fin 3 ≃ Gun) : Fin 3 ≃ Player :=
-  gOrd.trans (assignEquiv gA gB hne).symm
+  gOrd.trans (qAE gA gB hne).symm
 
 /-- Canonical shooting order `Carol → Alice → Bob`. -/
 private def orderCAB : Fin 3 ≃ Player where
@@ -878,9 +854,9 @@ private lemma bobChoice_ne (gA : Gun) : gA ≠ bobChoiceStrat gA := by
 
 private lemma truelVOf_zero_eq (gA gB : Gun) (hne : gA ≠ gB) (o : Fin 3 ≃ Player) (p : Player) :
     truelVOf gA gB hne o 0 0 p =
-      if isMBCycle (o.trans (assignEquiv gA gB hne))
-      then valMB (shiftOf (o.trans (assignEquiv gA gB hne))) 0 (assignOf gA gB p)
-      else valBM (shiftOf (o.trans (assignEquiv gA gB hne))) 0 (assignOf gA gB p) := by
+      if qIMC (o.trans (qAE gA gB hne))
+      then valMB (shiftOf (o.trans (qAE gA gB hne))) 0 (assignOf gA gB p)
+      else valBM (shiftOf (o.trans (qAE gA gB hne))) 0 (assignOf gA gB p) := by
   simp only [truelVOf, zero_add]
   rfl
 
@@ -902,7 +878,7 @@ private lemma carol_opt_val (gA gB : Gun) (hne : gA ≠ gB) :
   all_goals try exact (hne rfl).elim
   all_goals
     simp [truelVOf_zero_eq, carolOrderStrat, orderFromGun, orderCAB, gunOrdMWB, cycMB, cycBM,
-      assignEquiv, assignOf, otherGun, isMBCycle, cycleOf, shiftOf, valMB, valBM]
+      qAE, assignOf, otherGun, qIMC, cycleOf, shiftOf, valMB, valBM]
 
 private lemma carol_is_optimal (gA gB : Gun) (hne : gA ≠ gB) (o : Fin 3 ≃ Player) :
     truelVOf gA gB hne o 0 0 .carol ≤
@@ -918,7 +894,7 @@ private lemma bob_is_optimal (gA gB : Gun) (hne : gA ≠ gB) :
   all_goals try exact (hne rfl).elim
   all_goals
     simp [truelVOf_zero_eq, bobChoiceStrat, carolOrderStrat, orderFromGun, orderCAB, gunOrdMWB,
-      cycMB, cycBM, assignEquiv, assignOf, otherGun, isMBCycle, cycleOf, shiftOf, valMB, valBM]
+      cycMB, cycBM, qAE, assignOf, otherGun, qIMC, cycleOf, shiftOf, valMB, valBM]
   all_goals norm_num
 
 private lemma alice_is_optimal (gA : Gun) :
@@ -928,7 +904,7 @@ private lemma alice_is_optimal (gA : Gun) :
         (carolOrderStrat .g1 (bobChoiceStrat .g1) (bobChoice_ne .g1)) 0 0 .alice := by
   cases gA <;>
     simp [truelVOf_zero_eq, bobChoiceStrat, carolOrderStrat, orderFromGun, orderCAB, gunOrdMWB,
-      cycMB, cycBM, assignEquiv, assignOf, otherGun, isMBCycle, cycleOf, shiftOf, valMB, valBM] <;>
+      cycMB, cycBM, qAE, assignOf, otherGun, qIMC, cycleOf, shiftOf, valMB, valBM] <;>
     norm_num
 
 private lemma alice_lt_bob :
@@ -937,7 +913,7 @@ private lemma alice_lt_bob :
       truelVOf .g1 (bobChoiceStrat .g1) (bobChoice_ne .g1)
         (carolOrderStrat .g1 (bobChoiceStrat .g1) (bobChoice_ne .g1)) 0 0 .bob := by
   simp [truelVOf_zero_eq, bobChoiceStrat, carolOrderStrat, orderCAB, cycMB,
-    assignEquiv, assignOf, otherGun, isMBCycle, cycleOf, shiftOf, valMB]
+    qAE, assignOf, otherGun, qIMC, cycleOf, shiftOf, valMB]
   norm_num
 
 private lemma alice_lt_carol :
@@ -946,7 +922,7 @@ private lemma alice_lt_carol :
       truelVOf .g1 (bobChoiceStrat .g1) (bobChoice_ne .g1)
         (carolOrderStrat .g1 (bobChoiceStrat .g1) (bobChoice_ne .g1)) 0 0 .carol := by
   simp [truelVOf_zero_eq, bobChoiceStrat, carolOrderStrat, orderCAB, cycMB,
-    assignEquiv, assignOf, otherGun, isMBCycle, cycleOf, shiftOf, valMB]
+    qAE, assignOf, otherGun, qIMC, cycleOf, shiftOf, valMB]
   norm_num
 
 end OMA.Mo359628
@@ -961,7 +937,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_359628.main := by
     OMA.Mo359628.alice_is_optimal,
     OMA.Mo359628.alice_lt_bob,
     OMA.Mo359628.alice_lt_carol⟩
-  · simp [OMA.Mo359628.hitVal]
-  · simp [OMA.Mo359628.hitVal]; norm_num
-  · simp [OMA.Mo359628.hitVal]; norm_num
-  · simp [OMA.Mo359628.hitVal]; norm_num
+  all_goals simp [OMA.Mo359628.hitVal] <;> norm_num
