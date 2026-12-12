@@ -1,5 +1,6 @@
 import OMAStatements.S_wp_exponent_pair_conjecture
 import Mathlib
+open OMA.S_wp_exponent_pair_conjecture
 
 /-!
 # Exponent pair conjecture: the formalized statement is false
@@ -40,7 +41,7 @@ theorem key_deriv (m : ℕ) (hm : 1 ≤ m) (x : ℝ) (hx : 0 < x) (r : ℕ) :
 
 theorem disproof_aux :
     ¬ (∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 →
-      OMA.S_wp_exponent_pair_conjecture.IsExponentPair ε (1 / 2 + ε)) := by
+      IsExponentPair ε (1 / 2 + ε)) := by
   intro h
   obtain ⟨-, -, -, -, H⟩ := h (1 / 2) (by norm_num) le_rfl
   obtain ⟨δ, hδ, R, C, hC, H⟩ := H 2 (by norm_num)
@@ -56,7 +57,7 @@ theorem disproof_aux :
   have hm0 : (0 : ℝ) < m := by linarith
   set c : ℝ := -(((m : ℝ) + 1) / m) with hc
   set f : ℝ → ℝ := fun y : ℝ => c * y ^ (-(m : ℤ)) with hf
-  have hadm : OMA.S_wp_exponent_pair_conjecture.Admissible R ((m : ℝ) + 1) 1 δ N f := by
+  have hadm : Admissible R ((m : ℝ) + 1) 1 δ N f := by
     refine ⟨?_, ?_⟩
     · have hcd : ContDiffOn ℝ R (fun y : ℝ => c * (y ^ m)⁻¹) (Set.Icc (N : ℝ) (2 * N)) := by
         apply ContDiffOn.mul contDiffOn_const
@@ -70,7 +71,7 @@ theorem disproof_aux :
     · intro x hx r hr
       have hx0 : (0 : ℝ) < x := by linarith [hx.1]
       rw [hf, hc, key_deriv m hm1 x hx0 r]
-      unfold OMA.S_wp_exponent_pair_conjecture.rising
+      unfold rising
       rw [Finset.prod_range_succ]
       set P : ℝ := ∏ i ∈ Finset.range r, ((m : ℝ) + 1 + i) with hP
       set y : ℝ := x ^ (-((m : ℝ) + 1) - (r : ℝ)) with hy
@@ -97,7 +98,7 @@ theorem disproof_aux :
     field_simp
   rw [hrhs] at hb
   have hterm : ∀ n ∈ Finset.Icc (N : ℤ) (2 * (N : ℤ)),
-      (1 : ℝ) / 2 ≤ (OMA.S_wp_exponent_pair_conjecture.e (f n)).re := by
+      (1 : ℝ) / 2 ≤ (e (f n)).re := by
     intro n hn
     have hnN : (N : ℝ) ≤ (n : ℝ) := by exact_mod_cast (Finset.mem_Icc.mp hn).1
     have hn1 : (1 : ℝ) ≤ (n : ℝ) := by linarith
@@ -110,8 +111,8 @@ theorem disproof_aux :
     have hfn : |f n| ≤ 2 / 13 := by
       simpa only [hf, zpow_neg, zpow_natCast, abs_mul, abs_of_nonneg hinv0, div_eq_mul_inv] using
         mul_le_mul hcabs hinv hinv0 (by norm_num)
-    have hre : (OMA.S_wp_exponent_pair_conjecture.e (f n)).re = Real.cos (2 * Real.pi * f n) := by
-      unfold OMA.S_wp_exponent_pair_conjecture.e
+    have hre : (e (f n)).re = Real.cos (2 * Real.pi * f n) := by
+      unfold e
       rw [← Complex.exp_ofReal_mul_I_re]
       congr 2
       push_cast
@@ -130,13 +131,13 @@ theorem disproof_aux :
     rw [this]; push_cast; ring
   have hsum : ((N : ℝ) + 1) * (1 / 2) ≤
       (∑ n ∈ Finset.Icc (N : ℤ) (2 * (N : ℤ)),
-        OMA.S_wp_exponent_pair_conjecture.e (f n)).re := by
+        e (f n)).re := by
     rw [Complex.re_sum, ← hcard, ← nsmul_eq_mul]
     exact Finset.card_nsmul_le_sum _ _ _ hterm
   have hnorm := Complex.re_le_norm (∑ n ∈ Finset.Icc (N : ℤ) (2 * (N : ℤ)),
-        OMA.S_wp_exponent_pair_conjecture.e (f n))
+        e (f n))
   have hb' : ‖∑ n ∈ Finset.Icc (N : ℤ) (2 * (N : ℤ)),
-        OMA.S_wp_exponent_pair_conjecture.e (f n)‖ ≤ C := by
+        e (f n)‖ ≤ C := by
     convert hb using 3
   linarith
 

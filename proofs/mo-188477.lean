@@ -1,11 +1,12 @@
 import OMAStatements.S_mo_188477
 import Mathlib
+open OMA.S_mo_188477
 
 open Set Finset MeasureTheory
 
 theorem ip_bary {d n : ℕ} (p : Fin n → (Fin d → ℝ)) (w : Fin n → ℝ) :
-    OMA.S_mo_188477.barycenter p w = ∑ i, w i • p i := by
-  simp [OMA.S_mo_188477.barycenter]
+    barycenter p w = ∑ i, w i • p i := by
+  simp [barycenter]
 
 theorem ip_le_one {n : ℕ} {w : Fin n → ℝ} (hw : w ∈ stdSimplex ℝ (Fin n)) (i : Fin n) : w i ≤ 1 := by
   rw [← hw.2]
@@ -13,7 +14,7 @@ theorem ip_le_one {n : ℕ} {w : Fin n → ℝ} (hw : w ∈ stdSimplex ℝ (Fin 
 
 theorem ip_bdd {d n : ℕ} (p : Fin n → (Fin d → ℝ)) (f : (Fin d → ℝ) → ℝ) (x : Fin d → ℝ) :
     BddBelow ((fun w : Fin n → ℝ => ∑ i, w i * f (p i)) ''
-      (stdSimplex ℝ (Fin n) ∩ OMA.S_mo_188477.barycenter p ⁻¹' {x})) := by
+      (stdSimplex ℝ (Fin n) ∩ barycenter p ⁻¹' {x})) := by
   refine ⟨-∑ i, |f (p i)|, ?_⟩
   rintro _ ⟨w, ⟨hw, -⟩, rfl⟩
   rw [← Finset.sum_neg_distrib]
@@ -25,22 +26,22 @@ theorem ip_bdd {d n : ℕ} (p : Fin n → (Fin d → ℝ)) (f : (Fin d → ℝ) 
   nlinarith [abs_nonneg (f (p i))]
 
 theorem ip_ne {d n : ℕ} (p : Fin n → (Fin d → ℝ)) (f : (Fin d → ℝ) → ℝ) {x : Fin d → ℝ}
-    (hx : x ∈ OMA.S_mo_188477.sampleHull p) :
+    (hx : x ∈ sampleHull p) :
     ((fun w : Fin n → ℝ => ∑ i, w i * f (p i)) ''
-      (stdSimplex ℝ (Fin n) ∩ OMA.S_mo_188477.barycenter p ⁻¹' {x})).Nonempty := by
+      (stdSimplex ℝ (Fin n) ∩ barycenter p ⁻¹' {x})).Nonempty := by
   obtain ⟨w, hw, rfl⟩ := hx
   exact ⟨_, w, ⟨hw, rfl⟩, rfl⟩
 
 theorem ip_le {d n : ℕ} (p : Fin n → (Fin d → ℝ)) (f : (Fin d → ℝ) → ℝ) {x : Fin d → ℝ}
-    {w : Fin n → ℝ} (hw : w ∈ stdSimplex ℝ (Fin n)) (hwx : OMA.S_mo_188477.barycenter p w = x) :
-    OMA.S_mo_188477.interpolant p f x ≤ ∑ i, w i * f (p i) :=
+    {w : Fin n → ℝ} (hw : w ∈ stdSimplex ℝ (Fin n)) (hwx : barycenter p w = x) :
+    interpolant p f x ≤ ∑ i, w i * f (p i) :=
   csInf_le (ip_bdd p f x) ⟨w, ⟨hw, hwx⟩, rfl⟩
 
 theorem ip_diff {d n : ℕ} (p : Fin n → (Fin d → ℝ)) (f g : (Fin d → ℝ) → ℝ) (B : ℝ)
     (hB : ∀ i, |f (p i) - g (p i)| ≤ B) {x : Fin d → ℝ}
-    (hx : x ∈ OMA.S_mo_188477.sampleHull p) :
-    OMA.S_mo_188477.interpolant p f x ≤ OMA.S_mo_188477.interpolant p g x + B := by
-  have : OMA.S_mo_188477.interpolant p f x - B ≤ OMA.S_mo_188477.interpolant p g x := by
+    (hx : x ∈ sampleHull p) :
+    interpolant p f x ≤ interpolant p g x + B := by
+  have : interpolant p f x - B ≤ interpolant p g x := by
     refine le_csInf (ip_ne p g hx) ?_
     rintro _ ⟨w, ⟨hw, hwx⟩, rfl⟩
     have h1 := ip_le p f hw hwx
@@ -57,7 +58,7 @@ theorem ip_diff {d n : ℕ} (p : Fin n → (Fin d → ℝ)) (f g : (Fin d → �
   linarith
 
 theorem ip_convex {d n : ℕ} (p : Fin n → (Fin d → ℝ)) (f : (Fin d → ℝ) → ℝ) :
-    ConvexOn ℝ (OMA.S_mo_188477.sampleHull p) (OMA.S_mo_188477.interpolant p f) := by
+    ConvexOn ℝ (sampleHull p) (interpolant p f) := by
   refine ⟨(convex_stdSimplex ℝ (Fin n)).linear_image _, ?_⟩
   intro x hx y hy a b ha hb hab
   refine le_of_forall_pos_le_add fun e he => ?_
@@ -65,7 +66,7 @@ theorem ip_convex {d n : ℕ} (p : Fin n → (Fin d → ℝ)) (f : (Fin d → �
   obtain ⟨_, ⟨v, ⟨hv, hvy⟩, rfl⟩, hvlt⟩ := Real.lt_sInf_add_pos (ip_ne p f hy) he
   simp only [Set.mem_preimage, Set.mem_singleton_iff] at hwx hvy
   have hz : a • w + b • v ∈ stdSimplex ℝ (Fin n) := convex_stdSimplex ℝ (Fin n) hw hv ha hb hab
-  have hzx : OMA.S_mo_188477.barycenter p (a • w + b • v) = a • x + b • y := by
+  have hzx : barycenter p (a • w + b • v) = a • x + b • y := by
     rw [map_add, map_smul, map_smul, hwx, hvy]
   have h := ip_le p f hz hzx
   have hsum : ∑ i, (a • w + b • v) i * f (p i) =
@@ -74,16 +75,16 @@ theorem ip_convex {d n : ℕ} (p : Fin n → (Fin d → ℝ)) (f : (Fin d → �
     refine Finset.sum_congr rfl fun i _ => by ring
   rw [hsum] at h
   simp only [smul_eq_mul]
-  have e1 : a * ∑ i, w i * f (p i) ≤ a * (OMA.S_mo_188477.interpolant p f x + e) :=
+  have e1 : a * ∑ i, w i * f (p i) ≤ a * (interpolant p f x + e) :=
     mul_le_mul_of_nonneg_left hwlt.le ha
-  have e2 : b * ∑ i, v i * f (p i) ≤ b * (OMA.S_mo_188477.interpolant p f y + e) :=
+  have e2 : b * ∑ i, v i * f (p i) ≤ b * (interpolant p f y + e) :=
     mul_le_mul_of_nonneg_left hvlt.le hb
   have : a * e + b * e = e := by rw [← add_mul, hab, one_mul]
   nlinarith
 
 theorem OMA.solution : type_of% @OMA.S_mo_188477.main := by
   intro d n p f g c₁ c₂ B hdn hinj hp hf hg hK hB0 hB
-  set S := OMA.S_mo_188477.sampleHull p with hS
+  set S := sampleHull p with hS
   have hconv : Convex ℝ S := (convex_stdSimplex ℝ (Fin n)).linear_image _
   have hsub : S ⊆ Set.Icc 0 1 := by
     rintro _ ⟨w, hw, rfl⟩
@@ -94,7 +95,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_188477.main := by
   have hmeasS : MeasurableSet S := hcomp.isClosed.measurableSet
   have hfin : volume S < ⊤ := (measure_mono hsub).trans_lt measure_Icc_lt_top
   set F : (Fin d → ℝ) → ℝ := fun x =>
-    (OMA.S_mo_188477.interpolant p f x - OMA.S_mo_188477.interpolant p g x) ^ 2 with hF
+    (interpolant p f x - interpolant p g x) ^ 2 with hF
   have hFb : ∀ x ∈ S, ‖F x‖ ≤ B ^ 2 := by
     intro x hx
     have h1 := ip_diff p f g B hB hx
@@ -116,9 +117,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_188477.main := by
     refine ⟨Pi.single i 1, single_mem_stdSimplex ℝ i, ?_⟩
     rw [ip_bary]
     simp [Pi.single_apply]
-  have hcount : OMA.S_mo_188477.sampleCount p S = n := by
+  have hcount : sampleCount p S = n := by
     classical
-    unfold OMA.S_mo_188477.sampleCount
+    unfold sampleCount
     convert (Finset.card_univ (α := Fin n)).trans (Fintype.card_fin n)
     exact Finset.filter_true_of_mem (fun i _ => hmem i)
   have hvol : volume.real S ≤ c₂ := by

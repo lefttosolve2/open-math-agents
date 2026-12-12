@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_356787
+open OMA.S_mo_356787
 
 open MeasureTheory ProbabilityTheory
 
@@ -17,14 +18,14 @@ private lemma counterA_tA :
   fin_cases i <;> fin_cases j <;> simp [counterA] <;> norm_num
 
 private lemma counterA_gram_00 :
-    OMA.S_mo_356787.gram counterA 0 0 = 1 := by
-  simp only [OMA.S_mo_356787.gram, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two]
+    gram counterA 0 0 = 1 := by
+  simp only [gram, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two]
   simp [counterA]
 
 private lemma counterA_hasTwoEigenvalues :
-    OMA.S_mo_356787.hasTwoEigenvalues (OMA.S_mo_356787.gram counterA) 30 0 := by
+    hasTwoEigenvalues (gram counterA) 30 0 := by
   refine ⟨le_refl 0, by norm_num, ?_, ?_, ?_⟩
-  · simp only [OMA.S_mo_356787.gram, zero_smul, sub_zero, sub_mul, smul_mul_assoc, one_mul]
+  · simp only [gram, zero_smul, sub_zero, sub_mul, smul_mul_assoc, one_mul]
     calc
       counterA * counterA.transpose * (counterA * counterA.transpose) -
           (30 : ℝ) • (counterA * counterA.transpose)
@@ -45,18 +46,18 @@ private lemma counterA_hasTwoEigenvalues :
     rw [counterA_gram_00] at h00
     simp at h00
 
-private lemma counterEps_isSign : OMA.S_mo_356787.isSign counterEps := by
+private lemma counterEps_isSign : isSign counterEps := by
   intro i
   fin_cases i <;> simp [counterEps]
 
-private lemma counterEta_isSign : OMA.S_mo_356787.isSign counterEta := by
+private lemma counterEta_isSign : isSign counterEta := by
   intro i
   fin_cases i <;> simp [counterEta]
 
 private lemma counter_score_lt :
-    OMA.S_mo_356787.eigScore (OMA.S_mo_356787.gram counterA) counterEps <
-    OMA.S_mo_356787.eigScore (OMA.S_mo_356787.gram counterA) counterEta := by
-  simp only [OMA.S_mo_356787.eigScore, OMA.S_mo_356787.gram, Matrix.mul_apply,
+    eigScore (gram counterA) counterEps <
+    eigScore (gram counterA) counterEta := by
+  simp only [eigScore, gram, Matrix.mul_apply,
     Matrix.transpose_apply, Fin.sum_univ_four, Fin.sum_univ_two]
   simp [counterA, counterEps, counterEta]
   norm_num
@@ -80,8 +81,8 @@ private lemma gaussianReal_Ioo_pos {a b : ℝ} (hab : a < b) :
   exact ENNReal.ofReal_pos.mpr (sub_pos.mpr hab)
 
 private lemma counterEta_prob_zero :
-    OMA.S_mo_356787.orthantProbability counterA counterEta = 0 := by
-  unfold OMA.S_mo_356787.orthantProbability OMA.S_mo_356787.normalProduct
+    orthantProbability counterA counterEta = 0 := by
+  unfold orthantProbability normalProduct
   have hsub :
       {z : Fin 2 → ℝ | ∀ i : Fin 4, 0 ≤ counterEta i * (counterA.mulVec z) i} ⊆
         Set.univ.pi (fun _ : Fin 2 => ({0} : Set ℝ)) := by
@@ -102,8 +103,8 @@ private lemma counterEta_prob_zero :
   exact measure_mono_null hsub hzero
 
 private lemma counterEps_prob_pos :
-    0 < OMA.S_mo_356787.orthantProbability counterA counterEps := by
-  unfold OMA.S_mo_356787.orthantProbability OMA.S_mo_356787.normalProduct
+    0 < orthantProbability counterA counterEps := by
+  unfold orthantProbability normalProduct
   let box : Set (Fin 2 → ℝ) :=
     Set.univ.pi ![Set.Ioo (-5 / 2 : ℝ) (-2), Set.Ioo (-1 : ℝ) (-3 / 4)]
   have hsub :

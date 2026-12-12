@@ -1,5 +1,6 @@
 import OMAStatements.S_arxiv_2307_01356
 import Mathlib
+open OMA.S_arxiv_2307_01356
 
 namespace A2307P
 
@@ -83,9 +84,9 @@ lemma S_val {k : ℕ} (hk : 0 < k) (p : ℝ) (a : Fin k) :
 
 lemma key {n k : ℕ} {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (A : Finset (Fin n → Fin k)) :
     ∑ z ∈ A, ∏ i, ∑ T, g k p (z i) T ≤
-      OMA.S_arxiv_2307_01356.muP n k p
-        (OMA.S_arxiv_2307_01356.upClosure (OMA.S_arxiv_2307_01356.embed A)) := by
-  set B := OMA.S_arxiv_2307_01356.upClosure (OMA.S_arxiv_2307_01356.embed A)
+      muP n k p
+        (upClosure (embed A)) := by
+  set B := upClosure (embed A)
   have step1 : ∀ z : Fin n → Fin k, ∏ i, ∑ T, g k p (z i) T =
       ∑ x : Fin n → Finset (Fin k), ∏ i, g k p (z i) (x i) := by
     intro z
@@ -111,11 +112,11 @@ lemma key {n k : ℕ} {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (A : Finset (Fin
       by_cases hall : ∀ i, z i ∈ x i
       · exfalso
         apply hx
-        show x ∈ OMA.S_arxiv_2307_01356.upClosure (OMA.S_arxiv_2307_01356.embed A)
-        unfold OMA.S_arxiv_2307_01356.upClosure
+        show x ∈ upClosure (embed A)
+        unfold upClosure
         rw [Finset.mem_filter]
         refine ⟨Finset.mem_univ _, fun i => {z i}, ?_, fun i => ?_⟩
-        · unfold OMA.S_arxiv_2307_01356.embed
+        · unfold embed
           exact Finset.mem_image_of_mem _ hz
         · simpa using hall i
       · simp only [not_forall] at hall
@@ -127,13 +128,13 @@ lemma key {n k : ℕ} {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (A : Finset (Fin
         Finset.sum_le_sum (fun x _ => hpt x)
     _ = ∑ x ∈ B, ∏ i, h k p (x i) := by
         rw [Finset.sum_ite_mem, Finset.univ_inter]
-    _ = OMA.S_arxiv_2307_01356.muP n k p B := by
-        unfold OMA.S_arxiv_2307_01356.muP
+    _ = muP n k p B := by
+        unfold muP
         exact Finset.sum_congr rfl (fun x _ => (m_eq p x).symm)
 
 lemma muP_nonneg {n k : ℕ} {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
-    (B : Finset (Fin n → Finset (Fin k))) : 0 ≤ OMA.S_arxiv_2307_01356.muP n k p B := by
-  unfold OMA.S_arxiv_2307_01356.muP
+    (B : Finset (Fin n → Finset (Fin k))) : 0 ≤ muP n k p B := by
+  unfold muP
   exact Finset.sum_nonneg (fun x _ => mul_nonneg (pow_nonneg hp0 _) (pow_nonneg (by linarith) _))
 
 end A2307P

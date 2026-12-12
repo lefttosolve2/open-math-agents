@@ -1,16 +1,17 @@
 import OMAStatements.S_arxiv_2110_07001
 import Mathlib
+open OMA.S_arxiv_2110_07001
 
 open Polynomial
 
 theorem OMA.coeff_step (n m : ℕ) (hm : m ≤ n) :
-    (OMA.S_arxiv_2110_07001.numerator (n + 1)).coeff (m + 1) =
-      ((m + 1 : ℕ) : ℂ) * (OMA.S_arxiv_2110_07001.numerator n).coeff (m + 1) +
-      ((n + 2 - (m + 1) : ℕ) : ℂ) * (OMA.S_arxiv_2110_07001.numerator n).coeff m := by
-  set p := OMA.S_arxiv_2110_07001.numerator n with hp
-  have h : OMA.S_arxiv_2110_07001.numerator (n + 1) =
+    (numerator (n + 1)).coeff (m + 1) =
+      ((m + 1 : ℕ) : ℂ) * (numerator n).coeff (m + 1) +
+      ((n + 2 - (m + 1) : ℕ) : ℂ) * (numerator n).coeff m := by
+  set p := numerator n with hp
+  have h : numerator (n + 1) =
       C ((n : ℂ) + 1) * (X * p) + X * derivative p - X * (X * derivative p) := by
-    rw [OMA.S_arxiv_2110_07001.numerator, ← hp]
+    rw [numerator, ← hp]
     simp only [map_add, map_natCast, map_one]
     ring
   rw [h, coeff_sub, coeff_add, coeff_C_mul, coeff_X_mul, coeff_X_mul, coeff_X_mul,
@@ -30,12 +31,12 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2110_07001.main := by
   intro n
   refine ⟨?_, ?_, ?_⟩
   · induction n with
-    | zero => simp [OMA.S_arxiv_2110_07001.numerator]
+    | zero => simp [numerator]
     | succ k ih =>
-      rw [OMA.S_arxiv_2110_07001.numerator]
-      have hd : (derivative (OMA.S_arxiv_2110_07001.numerator k)).natDegree ≤ k :=
+      rw [numerator]
+      have hd : (derivative (numerator k)).natDegree ≤ k :=
         (natDegree_derivative_le _).trans (by omega)
-      have h1 : ((k + 1 : ℂ[X]) * X * OMA.S_arxiv_2110_07001.numerator k).natDegree ≤ k + 2 := by
+      have h1 : ((k + 1 : ℂ[X]) * X * numerator k).natDegree ≤ k + 2 := by
         refine (natDegree_mul_le).trans ?_
         have : ((k + 1 : ℂ[X]) * X).natDegree ≤ 1 := by
           refine (natDegree_mul_le).trans ?_
@@ -44,7 +45,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2110_07001.main := by
           have b : (X : ℂ[X]).natDegree ≤ 1 := natDegree_X_le
           omega
         omega
-      have h2 : ((X : ℂ[X]) * (1 - X) * derivative (OMA.S_arxiv_2110_07001.numerator k)).natDegree ≤ k + 2 := by
+      have h2 : ((X : ℂ[X]) * (1 - X) * derivative (numerator k)).natDegree ≤ k + 2 := by
         refine (natDegree_mul_le).trans ?_
         have : ((X : ℂ[X]) * (1 - X)).natDegree ≤ 2 := by
           refine (natDegree_mul_le).trans ?_
@@ -56,9 +57,9 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2110_07001.main := by
         omega
       exact (natDegree_add_le _ _).trans (max_le h1 h2)
   · cases n with
-    | zero => simp [OMA.S_arxiv_2110_07001.numerator]
+    | zero => simp [numerator]
     | succ k =>
-      rw [OMA.S_arxiv_2110_07001.numerator]
+      rw [numerator]
       simp
   · intro i hi1 hi2
     obtain ⟨m, rfl⟩ : ∃ m, i = m + 1 := ⟨i - 1, by omega⟩
