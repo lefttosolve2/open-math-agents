@@ -1,20 +1,14 @@
 import FormalConjectures.WrittenOnTheWallII.Test
 
-/-!
-Shortens the accepted C6 determinant proof by expanding its characteristic matrix directly.
-First-solve credit remains with the original solver.
--/
+/-! Short proof of `C6_cvetkovic` via direct characteristic polynomial expansion. -/
 
-open Polynomial SimpleGraph WrittenOnTheWallII.Test
+open Polynomial SimpleGraph Matrix Multiset
 
 set_option maxHeartbeats 0 in
 theorem OMA.solution : type_of% @WrittenOnTheWallII.Test.C6_cvetkovic := by
-  have e : ∀ i : Fin 6, -i = 1 ↔ i = 5 := by decide
-  have h : (C6.adjMatrix ℝ).charpoly =
-      (({2, -2, 1, 1, -1, -1} : Multiset ℝ).map (X - C ·)).prod := by
-    simp [Matrix.charpoly, Matrix.charmatrix, Matrix.det_succ_row_zero, cycleGraph_adj, e,
+  rw [cvetkovic, show charpoly _ = ((ofList [(2 : ℝ), -2, 1, 1, -1, -1]).map (X - C ·)).prod by
+    have e : ∀ i : Fin 6, -i = 1 ↔ i = 5 := by decide
+    simp [charpoly, charmatrix, det_succ_row_zero, cycleGraph_adj, e,
       Fin.sum_univ_succ, Fin.succAbove, map_ofNat]
-    ring
-  unfold cvetkovic
-  rw [h, roots_multiset_prod_X_sub_C]
-  simp [Multiset.countP_eq_card_filter, Multiset.filter_singleton]
+    ring, roots_multiset_prod_X_sub_C]
+  norm_num

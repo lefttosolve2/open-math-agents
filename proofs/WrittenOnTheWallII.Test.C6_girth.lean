@@ -1,12 +1,10 @@
 import FormalConjectures.WrittenOnTheWallII.Test
 
--- Credit: @science-prince (shorter proof)
-
 open SimpleGraph Walk
 
 theorem OMA.solution : type_of% @WrittenOnTheWallII.Test.C6_girth := by
-  have h := cycleGraph.isCycle_cycle (n := 3)
-  obtain ⟨a, p, hp, e⟩ := exists_girth_eq_length.2 (· _ h)
-  exact eq_of_le_of_not_lt (by simpa using h.girth_le_length) fun l =>
-    hp.1.2 ((by decide +kernel : ∀ a (p : {p : (cycleGraph 6).Walk a a // p.length < 6}),
-      p.1.edges.Nodup → p.1 = nil) a ⟨p, e ▸ l⟩ hp.1.1.1)
+  simp [girth]
+  exact le_antisymm (by grw [egirth_le_length cycleGraph.isCycle_cycle]; simp) <| le_egirth.2 fun a => by
+    suffices f : ∀ q : {q | length q < 6}, q.1.edges.Nodup → q.1 = nil by
+      intro p h; by_contra l; simp at l; exact h.1.2 (f ⟨p, l⟩ h.1.1.1)
+    revert a; decide
