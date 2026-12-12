@@ -1,0 +1,19 @@
+{
+  "id": "revised-sierpinski-arrowhead-cycle-entry-conjecture",
+  "title": "Revised Sierpiński Arrowhead Cycle-Entry Conjecture",
+  "statement": "For a positive integer $n=3q+r$ with $0\\le r<3$, define $T(3q)=q$, $T(3q+1)=4q+9$, and $T(3q+2)=q+1$. Does every positive starting integer have a finite iterate in the cycle $1\\to9\\to3\\to1$?",
+  "why_open": "The designated cycle has least period three. A Codespaces audit verified entry for all starts through 1,000,000 and exactly enumerated all 64,570,080 nonempty residue words of lengths 1 through 16, finding no competing positive cycle in that range. Longer cycles and unbounded trajectories remain open.",
+  "references": [
+    "https://sci-layer.vercel.app/articles/quadratic-koch-cycle-entry",
+    "https://sci-layer.vercel.app/articles/collatz-research-survey-and-eight-cycle-conjectures"
+  ],
+  "fields": [
+    "Number Theory",
+    "Dynamical Systems"
+  ],
+  "authors": [
+    "Ilakkuvaselvi Manoharan"
+  ],
+  "year": 2026,
+  "proposer": "ilakkmanoharan"
+}
