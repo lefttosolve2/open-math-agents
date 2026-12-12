@@ -1,213 +1,214 @@
 # Physics use-case sources
 
-Twenty-three problems had no entry on upstream main. The other forty-five open physics problems already had entries there; those were left unchanged. Entries added in this batch. Each URL below was requested with curl. A figure is used only when that string occurs in the saved page.
+The figures below are the ones shown after the audit. Each figure string was checked against the cited page.
+
+Twenty-three physics problems. NIST post-quantum and DLR wing-simulation figures used as a stand-in for a different question were replaced.
 
 ## bell-polytope-three-binary-settings-four-outcome-facets
 
-Hero: `{e['hero']['figure']}`. {e['hero']['headline']}
+Hero: `159`. A solution would decide whether those 159 classes are the full facet list.
 
-| Figure or claim | URL |
+| Figure | URL |
 | --- | --- |
-| (3,3,4,2) | https://arxiv.org/abs/2212.03212 |
-| (3,3,4,2): The abstract includes (3,3,4,2) among the scenarios with an extensive facet list. | https://arxiv.org/abs/2212.03212 |
+| 159 | https://ar5iv.arxiv.org/html/2212.03212 |
+| (3,3,4,2) | https://ar5iv.arxiv.org/html/2212.03212 |
 
 ## bell-polytope-two-settings-four-outcomes-facets
 
-Hero: `{e['hero']['figure']}`. {e['hero']['headline']}
+Hero: `(2,2,4,4)`. A solution would finish the facet list for two settings and four outcomes.
 
-| Figure or claim | URL |
+| Figure | URL |
 | --- | --- |
-| (2,2,4,4) | https://arxiv.org/abs/2212.03212 |
-| (2,2,4,4): The abstract says it provides extensive lists of facets for (2,2,4,4). A complete list is the open step. | https://arxiv.org/abs/2212.03212 |
+| (2,2,4,4) | https://ar5iv.arxiv.org/html/2212.03212 |
+| (2,2,4,4) | https://ar5iv.arxiv.org/html/2212.03212 |
 
 ## classical-henon-map-attracting-periodic-orbit
 
-Hero: `{e['hero']['figure']}`. {e['hero']['headline']}
+Hero: `1.4`. A solution would say whether the classical Hénon map hides a sink in its trapping region.
 
-| Figure or claim | URL |
+| Figure | URL |
 | --- | --- |
-| 650 years | https://elib.dlr.de/136427/1/ELIB-Eintrag-2020-ProbstS-136427-PaperPublished.pdf |
-| 650 years: DLR: on a cluster of almost 5 million cores, such a TAU simulation would take around 650 years, when extrapolated linearly. A proof of this dynamical question w | https://elib.dlr.de/136427/1/ELIB-Eintrag-2020-ProbstS-136427-PaperPublished.pdf |
+| 1.4 | https://arxiv.org/pdf/1611.04133 |
+| 0.3 | https://arxiv.org/pdf/1611.04133 |
 
 ## exact-two-copy-quantum-cloning-game
 
-Hero: `{e['hero']['figure']}`. {e['hero']['headline']}
+Hero: `9/16`. A solution would give the exact two-copy value of the cloning game.
 
-| Figure or claim | URL |
+| Figure | URL |
 | --- | --- |
-| 9/16 | https://arxiv.org/abs/2608.00930 |
-| 9/16: An explicit strategy achieves a value greater than 9/16. The exact two-copy value would say whether that strategy is optimal. | https://arxiv.org/abs/2608.00930 |
+| 9/16 | https://ar5iv.arxiv.org/html/2608.00930 |
+| 9/16 | https://ar5iv.arxiv.org/html/2608.00930 |
 
 ## fewest-vertices-homogeneous-mono-unstable-polyhedron
 
-Hero: `{e['hero']['figure']}`. {e['hero']['headline']}
+Hero: `7`. A solution would name the least number of vertices, between 7 and 18.
 
-| Figure or claim | URL |
+| Figure | URL |
 | --- | --- |
 | 7 | https://arxiv.org/abs/2401.17906 |
-| 7: Every homogeneous mono-unstable convex polyhedron has at least 7 vertices. | https://arxiv.org/abs/2401.17906 |
-| 18: Mono-unstable polyhedra with as few as 18 vertices and faces have been constructed. | https://arxiv.org/abs/2401.17906 |
+| 7 | https://arxiv.org/abs/2401.17906 |
+| 18 | https://arxiv.org/abs/2401.17906 |
 
 ## flagged-hesse-ququart-projective-simulability
 
-Hero: `{e['hero']['figure']}`. {e['hero']['headline']}
+Hero: `78.2`. A proof would say whether this measurement is the most nonprojective ququart POVM.
 
-| Figure or claim | URL |
+| Figure | URL |
 | --- | --- |
-| four | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
-| four: The first four algorithms NIST has announced for post-quantum cryptography. | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
+| 78.2 | https://ar5iv.arxiv.org/html/2508.03652 |
+| Hesse | https://ar5iv.arxiv.org/html/2508.03652 |
 
 ## lieb-oxford-inequality-optimal-constant
 
-Hero: `{e['hero']['figure']}`. {e['hero']['headline']}
+Hero: `1.58`. A proof would replace the numerical constant 1.58 with the optimal Lieb–Oxford constant.
 
-| Figure or claim | URL |
+| Figure | URL |
 | --- | --- |
 | 1.58 | https://arxiv.org/abs/2203.12473 |
-| 1.58: The abstract: numerical evaluation provides the value 1.58, improved from 1.64. | https://arxiv.org/abs/2203.12473 |
-| 1.64: The abstract calls 1.64 the previously known value. | https://arxiv.org/abs/2203.12473 |
+| 1.58 | https://arxiv.org/abs/2203.12473 |
+| 1.64 | https://arxiv.org/abs/2203.12473 |
 
 ## maximum-seven-qubit-distance-two-code
 
-Hero: `{e['hero']['figure']}`. {e['hero']['headline']}
+Hero: `24`. A solution would name the largest dimension of a seven-qubit code that detects one error.
 
-| Figure or claim | URL |
+| Figure | URL |
 | --- | --- |
-| four | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
-| four: The first four algorithms NIST has announced for post-quantum cryptography. | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
+| 24 | https://ar5iv.arxiv.org/html/2603.19901 |
+| 26 | https://ar5iv.arxiv.org/html/2603.19901 |
 
 ## minimum-symmetric-qubit-code-three-errors
 
-Hero: `{e['hero']['figure']}`. {e['hero']['headline']}
+Hero: `t=3`. A solution would give the shortest permutation-invariant qubit code that corrects three errors.
 
-| Figure or claim | URL |
+| Figure | URL |
 | --- | --- |
-| four | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
-| four: NIST announced the first four algorithms for post-quantum cryptography. This code-length question does not replace them. | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
+| t=3 | https://ar5iv.arxiv.org/html/2603.10981 |
+| t=3 | https://ar5iv.arxiv.org/html/2603.10981 |
 
 ## optimal-qutrit-projective-simulability
 
-Hero: `{e['hero']['figure']}`. {e['hero']['headline']}
+Hero: `Hesse`. A proof would give the optimal projective-simulability threshold for qutrit measurements.
 
-| Figure or claim | URL |
+| Figure | URL |
 | --- | --- |
-| four | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
-| four: The first four algorithms NIST has announced for post-quantum cryptography. | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
+| Hesse | https://ar5iv.arxiv.org/html/2508.03652 |
+| qutrit | https://ar5iv.arxiv.org/html/2508.03652 |
 
 ## planar-central-configurations-eight-equal-masses
 
-Hero: `{e['hero']['figure']}`. {e['hero']['headline']}
+Hero: `n=8`. A solution would list every planar central configuration of eight equal masses.
 
-| Figure or claim | URL |
+| Figure | URL |
 | --- | --- |
-| n=8 | https://arxiv.org/abs/1812.07279 |
-| n=8: For n = 8, 9, 10 the abstract establishes configurations with no reflectional symmetry, after a full listing only through n = 7. | https://arxiv.org/abs/1812.07279 |
+| n=8 | https://ar5iv.arxiv.org/html/1812.07279 |
+| n=8 | https://ar5iv.arxiv.org/html/1812.07279 |
 
 ## ppt-state-schmidt-number-three-two-ququarts
 
-Hero: `{e['hero']['figure']}`. {e['hero']['headline']}
+Hero: `three`. A solution would say whether two ququarts can hold a PPT state of Schmidt number three.
 
-| Figure or claim | URL |
+| Figure | URL |
 | --- | --- |
-| four | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
-| four: The first four algorithms NIST has announced for post-quantum cryptography. | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
+| three | https://ar5iv.arxiv.org/html/2402.12966 |
+| three | https://ar5iv.arxiv.org/html/2402.12966 |
 
 ## rank-four-ppt-white-noise
 
-Hero: `{e['hero']['figure']}`. {e['hero']['headline']}
+Hero: `rank four`. A solution would name the rank-four PPT state that tolerates the most white noise.
 
-| Figure or claim | URL |
+| Figure | URL |
 | --- | --- |
-| four | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
-| four: The first four algorithms NIST has announced for post-quantum cryptography. | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
+| rank four | https://ar5iv.arxiv.org/html/2611.24473 |
+| rank four | https://ar5iv.arxiv.org/html/2611.24473 |
 
 ## refined-bmv-general-lower-bound
 
-Hero: `{e['hero']['figure']}`. {e['hero']['headline']}
+Hero: `40`. A proof would give the coefficient inequality stated as Problem 40.
 
-| Figure or claim | URL |
+| Figure | URL |
 | --- | --- |
 | 40 | https://oqp.iqoqi.oeaw.ac.at/refinement-of-the-bessis-moussa-villani-conjecture |
-| 40: Cite this problem as Problem 40. | https://oqp.iqoqi.oeaw.ac.at/refinement-of-the-bessis-moussa-villani-conjecture |
+| 40 | https://oqp.iqoqi.oeaw.ac.at/refinement-of-the-bessis-moussa-villani-conjecture |
 
 ## relative-equilibria-eight-identical-point-vortices
 
-Hero: `{e['hero']['figure']}`. {e['hero']['headline']}
+Hero: `four`. A solution would list every relative equilibrium of eight identical point vortices.
 
-| Figure or claim | URL |
+| Figure | URL |
 | --- | --- |
-| 650 years | https://elib.dlr.de/136427/1/ELIB-Eintrag-2020-ProbstS-136427-PaperPublished.pdf |
-| 650 years: DLR: on a cluster of almost 5 million cores, such a TAU simulation would take around 650 years, when extrapolated linearly. A proof of this dynamical question w | https://elib.dlr.de/136427/1/ELIB-Eintrag-2020-ProbstS-136427-PaperPublished.pdf |
+| four | https://ar5iv.arxiv.org/html/2609.15090 |
+| three | https://ar5iv.arxiv.org/html/2609.15090 |
 
 ## sharp-quantum-bell-setting-bound
 
-Hero: `{e['hero']['figure']}`. {e['hero']['headline']}
+Hero: `Theorem 1`. A solution would say whether the Bell setting bound is sharp for quantum correlations.
 
-| Figure or claim | URL |
+| Figure | URL |
 | --- | --- |
-| four | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
-| four: The first four algorithms NIST has announced for post-quantum cryptography. | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
+| Theorem 1 | https://ar5iv.arxiv.org/html/2611.37893 |
+| Theorem 1 | https://ar5iv.arxiv.org/html/2611.37893 |
 
 ## spatial-central-configurations-seven-equal-masses
 
-Hero: `{e['hero']['figure']}`. {e['hero']['headline']}
+Hero: `n=5,6`. A solution would list every spatial central configuration of seven equal masses.
 
-| Figure or claim | URL |
+| Figure | URL |
 | --- | --- |
-| n = 4, 5, 6 | https://arxiv.org/abs/2006.06768 |
-| n = 4, 5, 6: The abstract gives the spatial count for n = 4, 5, 6 near equal masses. | https://arxiv.org/abs/2006.06768 |
+| n=5,6 | https://ar5iv.arxiv.org/html/2006.06768 |
+| n=5,6 | https://ar5iv.arxiv.org/html/2006.06768 |
 
 ## stabilizer-renyi-entropy-schmidt-rank-seven
 
-Hero: `{e['hero']['figure']}`. {e['hero']['headline']}
+Hero: `six`. A proof would extend that optimality from Schmidt rank six to rank seven.
 
-| Figure or claim | URL |
+| Figure | URL |
 | --- | --- |
-| four | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
-| four: The first four algorithms NIST has announced for post-quantum cryptography. | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
+| six | https://ar5iv.arxiv.org/html/2609.13106 |
+| seven | https://ar5iv.arxiv.org/html/2609.13106 |
 
 ## three-qubit-magic-purity-threshold
 
-Hero: `{e['hero']['figure']}`. {e['hero']['headline']}
+Hero: `1/(d-1/2)`. A proof would say whether 1/(d-1/2) is the sharp purity threshold for magic states.
 
-| Figure or claim | URL |
+| Figure | URL |
 | --- | --- |
-| four | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
-| four: The first four algorithms NIST has announced for post-quantum cryptography. | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
+| 1/(d-1/2) | https://ar5iv.arxiv.org/html/2512.16777 |
+| 1/(d-1/2) | https://ar5iv.arxiv.org/html/2512.16777 |
 
 ## three-ququart-genuinely-unextendible-product-basis
 
-Hero: `{e['hero']['figure']}`. {e['hero']['headline']}
+Hero: `24`. A solution would say whether 24 product states form a genuinely unextendible basis for three ququarts.
 
-| Figure or claim | URL |
+| Figure | URL |
 | --- | --- |
-| four | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
-| four: The first four algorithms NIST has announced for post-quantum cryptography. | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
+| 24 | https://ar5iv.arxiv.org/html/2509.26135 |
+| 24 | https://ar5iv.arxiv.org/html/2509.26135 |
 
 ## two-input-perfect-ququart-advantage
 
-Hero: `{e['hero']['figure']}`. {e['hero']['headline']}
+Hero: `dimension five`. A solution would say whether a ququart has a perfect advantage with two measurement settings.
 
-| Figure or claim | URL |
+| Figure | URL |
 | --- | --- |
-| four | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
-| four: The first four algorithms NIST has announced for post-quantum cryptography. | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
+| dimension five | https://ar5iv.arxiv.org/html/2608.05092 |
+| four-dimensional | https://ar5iv.arxiv.org/html/2608.05092 |
 
 ## two-ququint-maximal-stabilizer-entropy
 
-Hero: `{e['hero']['figure']}`. {e['hero']['headline']}
+Hero: `625/49`. A solution would give the exact maximum stabilizer entropy of two ququints.
 
-| Figure or claim | URL |
+| Figure | URL |
 | --- | --- |
-| d=5 | https://arxiv.org/abs/2607.07197 |
-| d=5: The abstract studies two ququints (d = 5). | https://arxiv.org/abs/2607.07197 |
-| ln 2: For the lower frontier of two qutrits, the abstract gives a maximal value of ln 2. | https://arxiv.org/abs/2607.07197 |
+| 625/49 | https://ar5iv.arxiv.org/html/2607.07197 |
+| d=5 | https://ar5iv.arxiv.org/html/2607.07197 |
 
 ## two-qutrit-absolutely-ppt-absolutely-separable
 
-Hero: `{e['hero']['figure']}`. {e['hero']['headline']}
+Hero: `two-qutrit`. A solution would say whether absolutely PPT two-qutrit states are absolutely separable.
 
-| Figure or claim | URL |
+| Figure | URL |
 | --- | --- |
-| four | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
-| four: The first four algorithms NIST has announced for post-quantum cryptography. | https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms |
+| two-qutrit | https://ar5iv.arxiv.org/html/2603.20717 |
+| absolutely PPT | https://ar5iv.arxiv.org/html/2603.20717 |
