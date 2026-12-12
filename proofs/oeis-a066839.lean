@@ -1,5 +1,5 @@
 import OMAStatements.S_oeis_a066839
-import Mathlib
+open Finset
 
 -- Problem: A066839: a(n) = sum of positive divisors k of n with k <= sqrt(n).
 -- Upstream: formal-conjectures statements/oeis-a066839.lean:0 (declaration OMA.S_oeis_a066839.main)
@@ -13,15 +13,15 @@ namespace A066839Aux
 
 open OMA.S_oeis_a066839
 
-theorem sum_ap (k m : ℕ) : ∑ i ∈ Finset.range k, (m + 2 * i) = k * m + k * (k - 1) := by
-  rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, smul_eq_mul, ← Finset.mul_sum,
-    mul_comm 2, Finset.sum_range_id_mul_two]
+theorem sum_ap (k m : ℕ) : ∑ i ∈ range k, (m + 2 * i) = k * m + k * (k - 1) := by
+  rw [sum_add_distrib, sum_const, card_range, smul_eq_mul, ← mul_sum,
+    mul_comm 2, sum_range_id_mul_two]
 
 theorem eq (n : ℕ) (hn : 1 ≤ n) : a n = totalParts n := by
   unfold a totalParts
-  refine Finset.sum_nbij' (fun k => (k, n / k + 1 - k)) (fun p => p.1) ?_ ?_ ?_ ?_ ?_
+  refine sum_nbij' (fun k => (k, n / k + 1 - k)) (fun p => p.1) ?_ ?_ ?_ ?_ ?_
   · intro k hk
-    simp only [Finset.mem_filter, Nat.mem_divisors] at hk
+    simp only [mem_filter, Nat.mem_divisors] at hk
     obtain ⟨⟨hdvd, _⟩, hsq⟩ := hk
     have hkpos : 0 < k := Nat.pos_of_dvd_of_pos hdvd (by omega)
     have hkn : k ≤ n := Nat.le_of_dvd (by omega) hdvd
@@ -29,7 +29,7 @@ theorem eq (n : ℕ) (hn : 1 ≤ n) : a n = totalParts n := by
     have hqn : n / k ≤ n := Nat.div_le_self n k
     obtain ⟨d, hd⟩ : ∃ d, n / k = k + d := ⟨n / k - k, by omega⟩
     have hm : n / k + 1 - k = d + 1 := by omega
-    simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]
+    simp only [mem_filter, mem_product, mem_Icc]
     refine ⟨⟨⟨hkpos, hkn⟩, by omega, by omega⟩, ?_⟩
     rw [sum_ap, hm]
     have hmul : k * (n / k) = n := Nat.mul_div_cancel' hdvd
@@ -37,10 +37,10 @@ theorem eq (n : ℕ) (hn : 1 ≤ n) : a n = totalParts n := by
     rw [← hmul, hd, Nat.add_sub_cancel]
     ring
   · intro p hp
-    simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp
+    simp only [mem_filter, mem_product, mem_Icc] at hp
     obtain ⟨⟨⟨hk1, hkn⟩, hm1, _⟩, hsum⟩ := hp
     rw [sum_ap] at hsum
-    simp only [Finset.mem_filter, Nat.mem_divisors]
+    simp only [mem_filter, Nat.mem_divisors]
     refine ⟨⟨⟨p.2 + (p.1 - 1), by rw [← hsum]; ring⟩, by omega⟩, ?_⟩
     have h1 : p.1 * 1 ≤ p.1 * p.2 := Nat.mul_le_mul_left _ hm1
     have h2 : p.1 * p.1 = p.1 * 1 + p.1 * (p.1 - 1) := by
@@ -51,7 +51,7 @@ theorem eq (n : ℕ) (hn : 1 ≤ n) : a n = totalParts n := by
   · intro k _
     rfl
   · intro p hp
-    simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp
+    simp only [mem_filter, mem_product, mem_Icc] at hp
     obtain ⟨⟨⟨hk1, _⟩, hm1, _⟩, hsum⟩ := hp
     rw [sum_ap] at hsum
     have hdiv : n / p.1 = p.2 + (p.1 - 1) := by
