@@ -589,34 +589,43 @@ def exp_upper_ticks(eta,cost,scale=10**18):
 
 def certify(W,eta):
     J,C=automaton(W);n=len(J);scale=10**18
-    weights=np.exp(-float(eta)*C/128)
-    # Only candidate selection is floating point; exact integers prove every row.
-    v=np.ones(n)
-    for _ in range(3000):
-        v=(weights*v[J]).sum(axis=1);v/=max(v)
-    V=[int(round(float(x)*10**15)) for x in v];assert min(V)>0
-    def ratio_upper(exponent):
+    def propose(exponent):
+        weights=np.exp(-float(exponent)*C/128)
+        v=np.ones(n)
+        for _ in range(3000):
+            v=(weights*v[J]).sum(axis=1)
+            v/=max(v)
+        return [int(round(float(x)*10**15)) for x in v]
+
+    def ratio_upper(exponent, vector):
         return max(
-            F(sum(exp_upper_ticks(exponent, int(C[i,b]), scale) * V[int(J[i,b])]
+            F(sum(exp_upper_ticks(exponent, int(C[i,b]), scale) * vector[int(J[i,b])]
                   for b in (0,1)), scale * vi)
-            for i, vi in enumerate(V)
+            for i, vi in enumerate(vector)
         )
 
-    base = eta
-    ratio = ratio_upper(base)
+    base, grid = eta, 10**13
+    V = propose(base)
+    assert min(V)>0
+    ratio = ratio_upper(base,V)
     assert ratio < 1
-    # The bound is monotone in the exponent. The fixed positive witness
-    # is shared by every trial and each accepted bound is checked exactly.
-    lo, hi = 0, 10**9
-    while hi-lo>1:
-        trial = (lo+hi)//2
-        exponent = base * F(trial,10**9)
-        candidate_ratio = ratio_upper(exponent)
-        if candidate_ratio < 1:
-            hi, ratio = trial, candidate_ratio
-        else:
-            lo = trial
-    eta = base * F(hi,10**9)
+    hi = grid
+    for iteration in range(3):
+        if iteration:
+            fitted = propose(base * F(hi,grid))
+            if min(fitted)>0:
+                candidate = ratio_upper(base * F(hi,grid),fitted)
+                if candidate<1:
+                    V, ratio = fitted, candidate
+        lo = 0
+        while hi-lo>1:
+            trial = (lo+hi)//2
+            candidate = ratio_upper(base * F(trial,grid),V)
+            if candidate < 1:
+                hi, ratio = trial, candidate
+            else:
+                lo = trial
+    eta = base * F(hi,grid)
     D=F(41,3);q=eta/(D+eta);plain=eta/D
     return dict(edges=int(np.sum(W<BIG)),states=n,eta=str(eta),exact_max_row_ratio=str(ratio),max_row_ratio=float(ratio),strict=True,entropy_pressure_upper=str(2+q),entropy_pressure_decimal=float(2+q),return_cover_upper=str(2+plain),return_cover_decimal=float(2+plain),vector_min=min(V),vector_max=max(V))
 

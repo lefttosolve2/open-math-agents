@@ -1,8 +1,8 @@
 # Hausdorff dimension of the classical Lorenz attractor
 
-The enclosure is [2.039039322305, 4525388576655701/2191796192218567]. The explicit lower certificate, return-time data, interval integration, weighted automaton, and analytic strip covering are from marchonmarchon's PR #220047 at commit `867320d125947705ac04c9e83ef513eb359202e4`. The derivations and third-party notices are retained below. [Original certificate and proof](https://github.com/lefttosolve2/open-math-agents/pull/220047)
+The enclosure is [2.039039322305, 45253747731987274487/21917915910662424829]. The explicit lower certificate, return-time data, interval integration, weighted automaton, and analytic strip covering are from marchonmarchon's PR #220047 at commit `867320d125947705ac04c9e83ef513eb359202e4`. The derivations and third-party notices are retained below. [Original certificate and proof](https://github.com/lefttosolve2/open-math-agents/pull/220047)
 
-The verifier computes a positive integer vector at the original pressure exponent. It searches for a smaller exponent while holding that vector fixed. Each accepted candidate uses the same rational upper approximation to the exponential edge weights and must pass the exact row inequality strictly. Monotonicity of those weights justifies bisection. One replay gave eta = 47265397406189/50000000000000. The rest of the return-map and covering verifier is unchanged.
+The verifier computes a positive integer vector at the original pressure exponent. It first searches for a smaller exponent with that vector. It then refits at the current verified exponent and keeps a new proposed vector only if the exact test passes there. Bisection with the new witness then starts from the verified upper bracket. Each accepted candidate uses the same rational upper approximation to the exponential edge weights and must pass the exact row inequality strictly. Monotonicity of those weights justifies bisection. One replay gave eta = 472638636887474943/500000000000000000. The rest of the return-map and covering verifier is unchanged.
 
 # Lower endpoint
 
@@ -207,7 +207,7 @@ For q>eta/(D+eta), the exponent qD/(1-q)>eta and the exact automaton pressure bo
 
 These finitely many closed strips cover every separatrix section hit except at most 2(m+n) initial hits without the specified number of predecessors. Cover those by balls with radii exp(-D a n). The finite union of closed strips and balls covers the closure K of the separatrix hits. Consequently dim_H K <= 1+eta/(D+eta). The saturation argument below covers Lambda by the unstable manifold and the countably many finite-time images of K times compact time intervals. Covering each time interval at the same scale as its corresponding section cover set proves dim_H Lambda <= dim_H K+1 for these covers. The resulting upper endpoint is
 
-    2+eta/(D+eta)=4525388576655701/2191796192218567 < 2.06469407 .
+    2+eta/(D+eta)=45253747731987274487/21917915910662424829 < 2.06469407 .
 
 The numerical replay checks the finite trapping, timing and pressure inequalities. The chart extension, exterior-cone comparison and matched strip construction above supply the analytical implications for the Hausdorff covers.
 
@@ -259,4 +259,4 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-The official compute-01 sandbox reproduced these exact endpoints in 365 seconds in job 835.
+The official compute-01 sandbox reproduced these exact endpoints in 366 seconds in job 893.
