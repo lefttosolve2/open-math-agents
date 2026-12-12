@@ -14,7 +14,7 @@
 // (the MathOverflow index is contentless: it can only forget a row given its exact text, so its rows also live in
 // mo_fts_src, whose triggers keep mo_fts in step within each statement; mo_fts itself and its ranking are unchanged),
 // each followed by the matching manifest upsert or delete, so a run that stops halfway leaves a manifest that a
-// later run corrects (every statement can be replayed). The schema hash (the DROP/CREATE statements of the file and
+// later run corrects by planning again from persisted state. The schema hash (the DROP/CREATE statements of the file and
 // IMPORTER) is stored in meta as sync_<part>. A missing or different hash means a full import, which also rebuilds
 // the manifest.
 import crypto from "node:crypto";
@@ -169,8 +169,8 @@ const whereKey = (t, kv) => t.spec.key.map((c, i) => `${t.col(c)} = ${kv[i]}`).j
 
 /**
  * The statements of an incremental import, in groups that travel in the same request (a data change, then its
- * manifest entry), plus the estimated D1 rows written. Every statement can be replayed: a run that stops between two
- * statements leaves a manifest that the next run's diff corrects. The trailer (version row) comes last.
+ * manifest entry), plus the estimated D1 rows written. Replan from the manifest after interruption. Never
+ * blindly repeat a request containing an explicit FTS rowid. The trailer (version row) comes last.
  *   rowids:    Map key -> rowid of the rows of byRowid tables, from the manifest
  *   nextRowid: the first free rowid of those tables (one counter is enough: only fts is byRowid)
  *   replay:    the last run stopped halfway: a new byRowid row may already be there under another rowid, delete it
@@ -373,7 +373,7 @@ export async function sync(db, part, sql, { full = false, ifChanged = false, dry
     throw new Error("incomplete manifest");
   // The manifest must describe the tables: compare row counts (a contentless index is counted by its source table).
   // Unless the last incremental import stopped halfway (it left its mark in meta): then the counts may differ, and
-  // replaying the diff, which every statement allows, is what puts the tables and the manifest back in step.
+  // planning a fresh diff puts the tables and the manifest back in step.
   const expect = manifestCounts(prev);
   const countable = [...new Set([...Object.keys(expect), ...[...cls.rows.values()].map((r) => r.table)])];
   const counts = await db.query(countable.map((t) => `SELECT '${t}' AS t, count(*) AS n FROM ${target(t).table}`).join(" UNION ALL "));
