@@ -465,6 +465,12 @@ class ProcessWithOneCatalogue(unittest.TestCase):
         with mock.patch.object(pv, "api", broken), self.assertRaises(RuntimeError):
             pv.write("repos/o/r/pulls/1/merge", "PUT", {}, reserved=True)
 
+    def test_maths_inequality_merges(self):
+        gh = FakeGitHub({1: ("open-sums.json", proposal_file("open-sums").replace("Let $r$ and $m$", "Let $r<m$"))})
+        with mock.patch.object(pv, "api", gh):
+            self.assertTrue(pv.process(1))
+        self.assertEqual(gh.merged, [1])
+
     def test_rules_unchanged_two_approvals_wait(self):
         gh = FakeGitHub({1: ("open-sums.json", proposal_file("open-sums"))}, approvers=("v1", "v2"))
         with mock.patch.object(pv, "api", gh):
@@ -699,6 +705,65 @@ class FakeDatetime(dt.datetime):
     def now(cls, tz=None):
         cls._t += dt.timedelta(seconds=1)
         return cls._t
+
+
+class MathsIsNotHtml(unittest.TestCase):
+    """12 Dec: "$r<m$" was refused as an HTML tag. The tag check skips the maths the site typesets (lib/render.ts),
+    and nothing else changes."""
+
+    def errs(self, **kw):
+        import json
+        obj = json.loads(proposal_file("open-sums"))
+        obj.update(kw)
+        return pv.proposal_check.check(obj, "open-sums.json", "alice")
+
+    def html(self, **kw):
+        return [e for e in self.errs(**kw) if "no HTML" in e or e.startswith("authors")]
+
+    def test_inequalities_in_maths_pass(self):
+        long = " Decide whether every such pair has the property, for all large enough values."
+        for field, text in (("statement", "Let $r<m$ and $0<x<1$." + long), ("statement", "Show $$a<b$$ always." + long),
+                            ("statement", r"Show \[ n<k \] for all such." + long), ("why_open", "Known for $r<m$ only; the survey says open."),
+                            ("title", "Sums with $r<m$ terms"), ("title", "Sums with $$r<m$$ terms")):
+            with self.subTest(field=field, text=text):
+                self.assertEqual(self.errs(**{field: text}), [])
+
+    def test_html_outside_maths_still_refused(self):
+        long = " Decide whether every such pair has the property, for all large enough values."
+        for field, text in (("statement", "Let r<m be integers." + long), ("statement", "Let $r$ <b>bold</b>." + long),
+                            ("statement", "Code `$` <img src=x> $x$." + long), ("statement", "Unclosed $r<m" + long),
+                            ("statement", r"Not maths on the site: \(r<m\)." + long),
+                            ("why_open", "See <a href=x>here</a> for the survey that says open."),
+                            ("title", r"Sums with \[r<m\] terms"), ("title", "Sums <script>")):
+            with self.subTest(field=field, text=text):
+                self.assertTrue(any("no HTML" in e for e in self.errs(**{field: text})))
+
+    def test_links_and_file_commands_refused_inside_maths_too(self):
+        long = " Decide whether every such pair has the property, for all large enough values."
+        for text in (r"Let $\href{https://x.y}{r}<m$." + long, "Let $javascript:r<m$." + long,
+                     r"Let $\input{x}$." + long, "Let $data:r$." + long):
+            with self.subTest(text=text):
+                self.assertTrue(any("no HTML" in e for e in self.errs(statement=text)))
+
+    def test_authors_keep_the_plain_rule(self):
+        self.assertTrue(self.html(authors=["$a<b$"]))
+        self.assertEqual(self.html(authors=["Ada Lovelace"]), [])
+
+    def test_bad_re_is_the_two_parts(self):
+        pc = pv.proposal_check
+        self.assertEqual(pc.BAD_RE.pattern, pc.TAG_RE.pattern + "|" + pc.REST_RE.pattern)
+        self.assertEqual(pc.BAD_RE.flags, pc.TAG_RE.flags)
+        self.assertEqual(pc.BAD_RE.flags, pc.REST_RE.flags)
+
+    def test_same_maths_as_the_site(self):
+        src = Path(__file__).resolve().parents[1].joinpath("lib", "render.ts")
+        if not src.exists():
+            self.skipTest("lib/render.ts not in this checkout")
+        text = src.read_text(encoding="utf-8")
+        self.assertIn("const re = /" + pv.proposal_check.STATEMENT_PARTS_RE.pattern + "/g;", text)
+        self.assertIn("const re = /" + pv.proposal_check.TITLE_MATH_RE.pattern + "/g;", text)
+        self.assertIn("trust: false", text)
+
 
 
 class Defaults(unittest.TestCase):

@@ -33,6 +33,26 @@ URL_RE = re.compile(r"^https://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(/[^\s<>\"'()\[\]`]*)
 LOGIN_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")
 # No raw HTML, no script-ish content: statements are markdown + TeX only.
 BAD_RE = re.compile(r"<\s*/?\s*[a-zA-Z!]|javascript:|data:|\\(?:href|url|includegraphics|input|include|write|def|catcode)\b", re.I)
+# In the title, statement and why_open, maths such as "$r<m$" is allowed (12 Dec: BAD_RE refused it as an HTML tag):
+# the tag pattern is looked for only outside the maths that the site hands to KaTeX, found exactly as lib/render.ts
+# does (renderTitle for the title; renderStatement, which also takes `code` out first, for the other two). The site
+# escapes every "<" outside KaTeX, and KaTeX runs with trust: false, so this filter is a second line of defence; the
+# links, javascript:/data: and TeX file commands are still refused everywhere, maths included.
+TAG_RE = re.compile(r"<\s*/?\s*[a-zA-Z!]", re.I)
+REST_RE = re.compile(r"javascript:|data:|\\(?:href|url|includegraphics|input|include|write|def|catcode)\b", re.I)
+STATEMENT_PARTS_RE = re.compile(r"\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\$([^$\n]+?)\$|`([^`\n]+)`")  # renderStatement
+TITLE_MATH_RE = re.compile(r"\$\$([^$]+?)\$\$|\$([^$\n]+?)\$")  # renderTitle
+
+
+def bad_text(v, title=False):
+    """BAD_RE, except that a "<" inside maths the site typesets is not taken for an HTML tag."""
+    if REST_RE.search(v):
+        return True
+    if title:
+        outside = TITLE_MATH_RE.sub(" ", v)
+    else:  # `code` is shown as text: it stays in, but its $ cannot open maths
+        outside = STATEMENT_PARTS_RE.sub(lambda m: m.group(0) if m.group(4) is not None else " ", v)
+    return bool(TAG_RE.search(outside))
 
 
 def norm_title(t):
@@ -145,7 +165,7 @@ def check(obj, filename, author=None, known=None):
         if not isinstance(v, str) or not (lo <= len(v.strip()) <= hi):
             errs.append(f"{k}: text of {lo} to {hi} characters")
             return ""
-        if BAD_RE.search(v):
+        if bad_text(v, title=k == "title"):
             errs.append(f"{k}: no HTML, links or TeX file commands; use markdown and math only")
         return v
 
