@@ -17,8 +17,7 @@ theorem OMA.solution : OMA.R_Erdos244_erdos_244_R1.H1 := by
       ↑((Finset.range b).filter (fun m : ℕ => ∃ p k : ℕ, p.Prime ∧ p + ⌊C ^ k⌋₊ = m)) := by
     intro b
     ext m
-    simp only [Set.mem_inter_iff, Set.mem_univ, and_true, Set.mem_Iio, Finset.coe_filter,
-      Finset.mem_range, Set.mem_setOf_eq, hmemS]
+    simp [and_true, hmemS]
     exact and_comm
   have hIio : ∀ b : ℕ, (Set.univ ∩ Set.Iio b).ncard = b := by
     intro b
