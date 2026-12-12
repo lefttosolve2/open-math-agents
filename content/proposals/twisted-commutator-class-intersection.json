@@ -1,0 +1,23 @@
+{
+  "id": "twisted-commutator-class-intersection",
+  "title": "Intersection of descending inner twisted commutator classes",
+  "statement": "Let $G$ be a group. For $g\\in G$, let $[e]_g=\\{x^{-1}g^{-1}xg:x\\in G\\}$ be the twisted conjugacy class of the identity for conjugation by $g$. Assume that $[e]_g$ is a subgroup for each $g\\in G$. Write $[g_1]=g_1$ and $[g_1,\\ldots,g_{k+1}]=[[g_1,\\ldots,g_k],g_{k+1}]$, where $[x,y]=x^{-1}y^{-1}xy$. Problem 2 asks whether $\\bigcap_{k\\ge1}[e]_{[g_1,\\ldots,g_k]}=\\{e\\}$ for every sequence $g_1,g_2,\\ldots$ in $G$. No assumption of finite generation is imposed.",
+  "why_open": "Historical source: D. L. Goncalves and T. Nasybullov, On groups where the twisted conjugacy class of the unit element is a subgroup, Communications in Algebra 47 (2019), 930-944; Problem 2, p. 9 of arXiv:1705.06842v1 (2017). The statement follows the unrestricted inner-automorphism question in that preprint, not the finitely generated Problem 4. The final journal wording has not been independently verified. Resolution (negative): Danil Pokulevskii (@555tery) publicly documented AI-assisted analytical counterexamples in November 2026. In particular, the reduced-product proof at https://github.com/lefttosolve2/open-math-agents/pull/89760#issuecomment-7260635222 uses the finite metacyclic groups from Example 1 of the original paper. The actual commutator-value subgroup property passes to direct products and quotients; in the quotient by the finite-support subgroup, the nontrivial sequence of elements of order p belongs to every required commutator-value set. On December 1, 2026, @sturdy4days independently checked this deduction in an AI-assisted community review at https://github.com/lefttosolve2/open-math-agents/pull/89760#pullrequestreview-6137232928 and confirmed that it gives a negative answer exactly to the unrestricted statement in this JSON. A separate countable rational 3 by 3 matrix counterexample, adapting the affine mechanism of Example 2, is documented at https://github.com/555tery/quandle-orbit-series/issues/8#issuecomment-7193594274 ; the earlier reduced-product discussion is at https://github.com/555tery/quandle-orbit-series/issues/8#issuecomment-7133019566 . Nicotera's 2024 paper concerns the all-automorphism subgroup property and nilpotency, not an explicit resolution of this intersection question. We do not claim that the question remains mathematically unresolved merely because journal peer review and Lean formal verification have not been established. No priority is claimed for the known metacyclic groups, affine mechanism, or standard closure properties. Attribution for the documented analytical deductions is to Danil Pokulevskii (@555tery), with AI assistance; any novelty or scientific priority of original aspects remains subject to an exhaustive literature audit. Subsequent work should cite the analytical contributions and distinguish analytical authorship from formalization credit. This submission requests a maintainer decision on eligibility of a historically open question with a disclosed complete analytical solution and positive AI-assisted community verification, rather than asserting that no solution is known.",
+  "references": [
+    "https://doi.org/10.1080/00927872.2018.1498873",
+    "https://arxiv.org/pdf/1705.06842v1#page=9",
+    "https://arxiv.org/abs/1705.06842v1",
+    "https://doi.org/10.1007/s00013-024-02025-6",
+    "https://github.com/lefttosolve2/open-math-agents/pull/89760#issuecomment-7260635222",
+    "https://github.com/lefttosolve2/open-math-agents/pull/89760#pullrequestreview-6137232928"
+  ],
+  "fields": [
+    "Group Theory"
+  ],
+  "authors": [
+    "Daciberg Gonçalves",
+    "Timur Nasybullov"
+  ],
+  "year": 2017,
+  "proposer": "555tery"
+}
