@@ -67,7 +67,7 @@ BEST_RANKS_H4 = (
     (0, 1, 4, 5, 2, 3), (2, 3, 4, 5, 0, 1), (4, 5, 0, 1, 2, 3), (2, 3, 4, 5, 0, 1),
 )
 
-P_LO_NUM, P_LO_DEN = 272979, 1000000
+P_LO_NUM, P_LO_DEN = 27297996, 100000000
 
 
 def pack_xyz(x, y, z):
@@ -485,7 +485,7 @@ def certify_lower_exact(p_frac, K=10):
     M_f = np.array([[float(M_exact[i][j]) for j in range(16)] for i in range(16)])
     vals, vecs = np.linalg.eig(M_f)
     v_f = np.abs(vecs[:, np.argmax(np.abs(vals))])
-    v_int = [max(1, int(round(10**6 * float(x) / float(np.max(v_f))))) for x in v_f]
+    v_int = [max(1, int(round(10**12 * float(x) / float(np.max(v_f))))) for x in v_f]
     assert all(v > 0 for v in v_int)
 
     max_ratio = Fraction(0)
@@ -1203,7 +1203,7 @@ def certify_upper_chain():
     assert isinstance(raw, list) and len(raw) >= 1
     ctx = build_exact_3x3x3_touch16()
     q_cur = Fraction(1, 2)  # Campanino & Russo (1985): p_c^site(Z^3) <= 1/2
-    for idx, link in enumerate(raw[:1]):
+    for idx, link in enumerate(raw[:3]):
         p_f = Fraction(int(link["p_num"]), int(link["p_den"]))
         q_f = Fraction(int(link["q_num"]), int(link["q_den"]))
         assert q_f == q_cur and Fraction(0) < p_f < q_f, f"Broken chain at link {idx}: {p_f} -> {q_f} vs {q_cur}"
