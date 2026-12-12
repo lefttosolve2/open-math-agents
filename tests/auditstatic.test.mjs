@@ -82,3 +82,10 @@ test("sorted by severity; summary line", () => {
   assert.match(summarize(c), /^1 high, 2 medium/);
   assert.equal(summarize([]), "");
 });
+
+test("number hints account for signed divisors and modulus zero", () => {
+  const msg = (src, id) => staticChecks(src).find(c => c.id === id).message;
+  assert.match(msg("theorem t (a b : ℤ) : a / b ≤ a := sorry", "division"), /negative divisor.*up/);
+  assert.match(msg("(1 : Float) / 0", "division"), /On ℕ, ℤ, ℚ, ℝ and ℂ/);
+  assert.match(msg("theorem t (a : ZMod 0) : a = a := sorry", "modular-wrap"), /ZMod 0.*integer/);
+});
