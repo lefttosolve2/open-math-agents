@@ -9,6 +9,7 @@ on:
       - tools/check_step_twin.py
       - tools/lint.py
       - tools/oma_stage.lean
+      - tools/oma_guard.lean
       - tools/proof_checkout.py
       - tests/test_check_staging.py
   pull_request:
@@ -30,6 +31,7 @@ jobs:
             /tools/check_step_twin.py
             /tools/lint.py
             /tools/oma_stage.lean
+            /tools/oma_guard.lean
             /tools/proof_checkout.py
             /tests/test_check_staging.py
       - name: Install the pinned Lean toolchain
