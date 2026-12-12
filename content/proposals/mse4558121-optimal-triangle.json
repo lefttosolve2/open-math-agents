@@ -1,0 +1,18 @@
+{
+  "id": "mse4558121-optimal-triangle",
+  "title": "The smallest outside-area fraction for a triangle at distance d from a square",
+  "statement": "Let \\(D=[0,1]^2\\), let \\(d>0\\), and let \\(\\mathcal T_d\\) be the nondegenerate triangles in the Euclidean plane with at least one vertex at Euclidean distance exactly \\(d\\) from \\(D\\). For a triangle \\(T\\), let \\(p(T)\\) be the fraction of its area outside \\(D\\).\n\nProve that \\(\\inf_{T\\in\\mathcal T_d}p(T)=\\bigl(d/(d+\\sqrt 2)\\bigr)^2\\).",
+  "why_open": "The source corrects the original proposed value and supplies an upper bound from thin triangles in the diagonal direction. It still asks for the infimum or a positive lower bound. A cut and homothety give the matching lower bound for every triangle.",
+  "references": [
+    "https://math.stackexchange.com/questions/4558121"
+  ],
+  "fields": [
+    "Geometry",
+    "Convex & Discrete Geometry"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Arin Chaudhuri"
+  ],
+  "year": 2022
+}
