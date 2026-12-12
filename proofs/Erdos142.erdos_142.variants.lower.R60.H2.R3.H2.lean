@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R60_H2_R3
+open Finset
 
 -- Step Erdos142.erdos_142.variants.lower.R60.H2.R3.H2: hypothesis H2 of reduction Erdos142.erdos_142.variants.lower.R60.H2.R3
 -- Credit: @josusanmartin
@@ -61,10 +62,10 @@ lemma oma_down (B : Set ℕ) (k c : ℕ) (h : ((· + c) '' B).IsAPOfLengthFree k
     · rintro ⟨n, hn, rfl⟩
       exact ⟨a + n • d, ⟨n, hn, rfl⟩, by ring⟩
 
-lemma oma_max (k N : ℕ) : ∃ A : Finset ℕ, A ⊆ Finset.Icc 1 N ∧ (A : Set ℕ).IsAPOfLengthFree k ∧
+lemma oma_max (k N : ℕ) : ∃ A : Finset ℕ, A ⊆ Icc 1 N ∧ (A : Set ℕ).IsAPOfLengthFree k ∧
     A.card = Set.IsAPOfLengthFree.maxCard k N := by
-  have hne : ({x | ∃ S : Finset ℕ, ∃ (_ : S ⊆ Finset.Icc 1 N) (_ : (S : Set ℕ).IsAPOfLengthFree k), S.card = x} : Set ℕ).Nonempty := by
-    refine ⟨0, ∅, Finset.empty_subset _, ?_, rfl⟩
+  have hne : ({x | ∃ S : Finset ℕ, ∃ (_ : S ⊆ Icc 1 N) (_ : (S : Set ℕ).IsAPOfLengthFree k), S.card = x} : Set ℕ).Nonempty := by
+    refine ⟨0, ∅, empty_subset _, ?_, rfl⟩
     intro t ht hap
     obtain ⟨a, d, hc, _⟩ := hap
     have h0 : t = ∅ := Set.subset_empty_iff.mp (by simpa using ht)
@@ -72,10 +73,10 @@ lemma oma_max (k N : ℕ) : ∃ A : Finset ℕ, A ⊆ Finset.Icc 1 N ∧ (A : Se
     simp at hc
     rw [← hc]
     simp
-  have hbdd : BddAbove ({x | ∃ S : Finset ℕ, ∃ (_ : S ⊆ Finset.Icc 1 N) (_ : (S : Set ℕ).IsAPOfLengthFree k), S.card = x} : Set ℕ) := by
+  have hbdd : BddAbove ({x | ∃ S : Finset ℕ, ∃ (_ : S ⊆ Icc 1 N) (_ : (S : Set ℕ).IsAPOfLengthFree k), S.card = x} : Set ℕ) := by
     refine ⟨N, ?_⟩
     rintro x ⟨S, hS, _, rfl⟩
-    simpa using Finset.card_le_card hS
+    simpa using card_le_card hS
   obtain ⟨A, hA1, hA2, hA3⟩ := Nat.sSup_mem hne hbdd
   exact ⟨A, hA1, hA2, hA3⟩
 
@@ -84,53 +85,53 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R60_H2_R3.H2 := b
   intro k N w C hN hC hw
   obtain ⟨A, hA1, hA2, hA3⟩ := oma_max k N
   have hr : r k N = A.card := hA3.symm
-  let B : ℕ → Finset ℕ := fun c => (Finset.Icc 1 N).filter (fun m => ∃ a ∈ A, m + N = a + c)
+  let B : ℕ → Finset ℕ := fun c => (Icc 1 N).filter (fun m => ∃ a ∈ A, m + N = a + c)
   have hB : ∀ c, ∑ m ∈ B c, w m ≤ C := by
     intro c
-    apply hw (B c) (Finset.filter_subset _ _)
+    apply hw (B c) (filter_subset _ _)
     apply oma_down _ k N
     have hsub : (· + N) '' (B c : Set ℕ) ⊆ (· + c) '' (A : Set ℕ) := by
       rintro x ⟨m, hm, rfl⟩
-      obtain ⟨_, a, ha, he⟩ := Finset.mem_filter.mp hm
+      obtain ⟨_, a, ha, he⟩ := mem_filter.mp hm
       exact ⟨a, ha, he.symm⟩
     exact fun t ht hap => oma_up _ k c hA2 t (ht.trans hsub) hap
-  have hcount : ∀ m ∈ Finset.Icc 1 N,
-      ((Finset.range (2 * N)).filter (fun c => ∃ a ∈ A, m + N = a + c)).card = A.card := by
+  have hcount : ∀ m ∈ Icc 1 N,
+      ((range (2 * N)).filter (fun c => ∃ a ∈ A, m + N = a + c)).card = A.card := by
     intro m hm
-    have hm' := Finset.mem_Icc.mp hm
+    have hm' := mem_Icc.mp hm
     symm
-    apply Finset.card_nbij' (fun a => m + N - a) (fun c => m + N - c)
+    apply card_nbij' (fun a => m + N - a) (fun c => m + N - c)
     · intro a ha
-      try simp only [Finset.mem_coe] at ha ⊢
-      have ha' := Finset.mem_Icc.mp (hA1 ha)
-      rw [Finset.mem_filter, Finset.mem_range]
+      try simp only [mem_coe] at ha ⊢
+      have ha' := mem_Icc.mp (hA1 ha)
+      rw [mem_filter, mem_range]
       exact ⟨by omega, a, ha, by omega⟩
     · intro c hc
-      try simp only [Finset.mem_coe] at hc ⊢
-      obtain ⟨_, a, ha, he⟩ := Finset.mem_filter.mp hc
+      try simp only [mem_coe] at hc ⊢
+      obtain ⟨_, a, ha, he⟩ := mem_filter.mp hc
       have : m + N - c = a := by omega
       rw [this]
       exact ha
     · intro a ha
-      try simp only [Finset.mem_coe] at ha
-      have ha' := Finset.mem_Icc.mp (hA1 ha)
+      try simp only [mem_coe] at ha
+      have ha' := mem_Icc.mp (hA1 ha)
       simp only
       omega
     · intro c hc
-      try simp only [Finset.mem_coe] at hc
-      obtain ⟨_, a, ha, he⟩ := Finset.mem_filter.mp hc
+      try simp only [mem_coe] at hc
+      obtain ⟨_, a, ha, he⟩ := mem_filter.mp hc
       simp only
       omega
-  have hswap : ∑ c ∈ Finset.range (2 * N), ∑ m ∈ B c, w m =
-      ∑ m ∈ Finset.Icc 1 N, (A.card : ℝ) * w m := by
-    simp only [B, Finset.sum_filter]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
+  have hswap : ∑ c ∈ range (2 * N), ∑ m ∈ B c, w m =
+      ∑ m ∈ Icc 1 N, (A.card : ℝ) * w m := by
+    simp only [B, sum_filter]
+    rw [sum_comm]
+    apply sum_congr rfl
     intro m hm
-    rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, hcount m hm]
-  have hle : ∑ c ∈ Finset.range (2 * N), ∑ m ∈ B c, w m ≤ ∑ c ∈ Finset.range (2 * N), C :=
-    Finset.sum_le_sum (fun c _ => hB c)
-  rw [hswap, Finset.sum_const, Finset.card_range, nsmul_eq_mul, ← Finset.mul_sum] at hle
+    rw [← sum_filter, sum_const, nsmul_eq_mul, hcount m hm]
+  have hle : ∑ c ∈ range (2 * N), ∑ m ∈ B c, w m ≤ ∑ c ∈ range (2 * N), C :=
+    sum_le_sum (fun c _ => hB c)
+  rw [hswap, sum_const, card_range, nsmul_eq_mul, ← mul_sum] at hle
   rw [hr]
   push_cast at hle
   linarith
