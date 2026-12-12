@@ -1,53 +1,48 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R2_H1_R2
-import Mathlib
 
-/-! Exact 2-adic Euler-product balance for unitary perfect numbers. -/
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/Erdos1052.erdos_1052.R1.H2.R2.H2.R2.H1.lean (via LTS Wiki)
+-- This step has word for word the same statement as step Erdos1052.erdos_1052.R1.H2.R2.H2.R2.H1,
+-- and that step has a shorter proof on main. The proof below is that proof, with only the target name changed.
 
--- Step Erdos1052.erdos_1052.R1.H2.R2.H1.R2.H1: hypothesis H1 of reduction Erdos1052.erdos_1052.R1.H2.R2.H1.R2
--- Credit: @jaredwilder
--- H1 := ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →     padicValNat 2 n + 1 =       ∑ p ∈ n.primeFactors.erase 2, (1 + p ^ n.factorization p).factorization 2 ∧     ∀ p ∈ n.primeFactors.erase 2, 1 ≤ (1 + p ^ n.factorization p).factorization 2
+-- Step Erdos1052.erdos_1052.R1.H2.R2.H2.R2.H1
+-- Uses helper lemmas declared in the merged reductions Erdos1052.erdos_1052.R1 and
+-- Erdos1052.erdos_1052.R1.H2.R2 (prod_eq_two_mul, card_primeFactors_le, two_dvd_of_isUnitaryPerfect, ...).
+
+open OMA.R_Erdos1052_erdos_1052_R1 OMA.R_Erdos1052_erdos_1052_R1_H2_R2
+
+namespace OMA.E1Aux
+
+lemma two_mem {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) : 2 ∈ n.primeFactors := by
+  have ha : 1 ≤ padicValNat 2 n := two_dvd_of_isUnitaryPerfect hn
+  have h2dvd : 2 ∣ n :=
+    (dvd_pow_self 2 (by omega)).trans (pow_padicValNat_dvd (p := 2) (n := n))
+  exact Nat.mem_primeFactors.mpr ⟨Nat.prime_two, h2dvd, hn.2.ne'⟩
+
+end OMA.E1Aux
+
+open OMA.E1Aux
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R2_H1_R2.H1 := by
   intro n hn
+  have ha : 1 ≤ padicValNat 2 n := two_dvd_of_isUnitaryPerfect hn
   have hn0 : n ≠ 0 := hn.2.ne'
-  have hprod := OMA.R_Erdos1052_erdos_1052_R1.prod_eq_two_mul hn
-  have h2val : (2 * n).factorization 2 = 1 + padicValNat 2 n := by
-    rw [Nat.factorization_mul (by norm_num) hn0, Finsupp.add_apply,
-      Nat.Prime.factorization_self Nat.prime_two, Nat.factorization_def n Nat.prime_two]
-  have hlhs_val : (∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p)).factorization 2 =
-      ∑ p ∈ n.primeFactors, (1 + p ^ n.factorization p).factorization 2 := by
-    rw [Nat.factorization_prod (fun p _ => by positivity), Finsupp.finsetSum_apply]
-  have hdrop : ∑ p ∈ n.primeFactors, (1 + p ^ n.factorization p).factorization 2 =
-      ∑ p ∈ n.primeFactors.erase 2, (1 + p ^ n.factorization p).factorization 2 := by
-    by_cases hmem : 2 ∈ n.primeFactors
-    · have he : 1 ≤ n.factorization 2 :=
-        (Nat.prime_two.dvd_iff_one_le_factorization hn0).mp
-          (Nat.dvd_of_mem_primeFactors hmem)
-      have hzero : (1 + 2 ^ n.factorization 2).factorization 2 = 0 := by
-        apply Nat.factorization_eq_zero_of_not_dvd
-        intro hd
-        have hpow : 2 ∣ 2 ^ n.factorization 2 := dvd_pow_self 2 (by omega)
-        have hsub : 2 ∣ (1 + 2 ^ n.factorization 2) - 2 ^ n.factorization 2 :=
-          Nat.dvd_sub hd hpow
-        simp at hsub
-      simpa [hzero] using
-        (Finset.sum_erase_add (n.primeFactors)
-          (fun p => (1 + p ^ n.factorization p).factorization 2) hmem).symm
-    · rw [Finset.erase_eq_self.mpr hmem]
-  constructor
-  · calc
-      padicValNat 2 n + 1 = (2 * n).factorization 2 := by omega
-      _ = (∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p)).factorization 2 := by rw [hprod]
-      _ = ∑ p ∈ n.primeFactors, (1 + p ^ n.factorization p).factorization 2 := hlhs_val
-      _ = _ := hdrop
-  · intro p hp
-    have hmem : p ∈ n.primeFactors := Finset.mem_of_mem_erase hp
-    have hpprime : p.Prime := Nat.prime_of_mem_primeFactors hmem
-    have hpne : p ≠ 2 := Finset.ne_of_mem_erase hp
-    have hodd : Odd p := hpprime.odd_of_ne_two hpne
-    have hpowodd : Odd (p ^ n.factorization p) := hodd.pow
-    have heven : 2 ∣ 1 + p ^ n.factorization p := by
-      rw [← even_iff_two_dvd]
-      simpa [add_comm] using hpowodd.add_one
-    exact (Nat.prime_two.dvd_iff_one_le_factorization (by positivity)).mp heven
-
+  have h2mem := two_mem hn
+  have hf2 : n.factorization 2 = padicValNat 2 n := Nat.factorization_def n Nat.prime_two
+  have hbal := prod_eq_two_mul hn
+  have hfac : (∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p)).factorization 2
+      = (2 * n).factorization 2 := by rw [hbal]
+  rw [Nat.factorization_prod (fun p _ => by positivity), Finsupp.finsetSum_apply,
+    Nat.factorization_mul two_ne_zero hn0, Finsupp.add_apply, Nat.prime_two.factorization_self,
+    ← Finset.add_sum_erase _ _ h2mem, hf2] at hfac
+  have hodd : ¬ 2 ∣ 1 + 2 ^ padicValNat 2 n := by
+    obtain ⟨b, hb⟩ := Nat.exists_eq_add_of_le' ha
+    rw [hb, pow_succ]; omega
+  rw [Nat.factorization_eq_zero_of_not_dvd hodd] at hfac
+  refine ⟨by omega, fun p hp => ?_⟩
+  obtain ⟨hp2, hpm⟩ := Finset.mem_erase.mp hp
+  have hpp : p.Prime := Nat.prime_of_mem_primeFactors hpm
+  have hpo : Odd p := hpp.odd_of_ne_two hp2
+  have hev : 2 ∣ 1 + p ^ n.factorization p := by
+    rw [add_comm, ← even_iff_two_dvd]
+    exact (hpo.pow).add_one
+  exact Nat.Prime.factorization_pos_of_dvd Nat.prime_two (by positivity) hev
