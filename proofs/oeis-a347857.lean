@@ -3,6 +3,9 @@ import Mathlib
 
 namespace OMA.P_oeis_a347857
 
+/-! Based on the Legendre formula and floor comparisons of the previous
+proof on main. Evaluate all integral gamma arguments by a single rule,
+and both odd double factorials by the same quotient identity. -/
 open Nat
 
 lemma K (a x q c d : ℕ) (h : c * d = 60 := by norm_num) (ha : a = c * x / 2 := by omega) :
@@ -48,22 +51,27 @@ lemma dvd_odd (k : ℕ) :
     have := K (10 * k + 5) (2 * k + 1) q 10 6; have := K (12 * k + 6) (2 * k + 1) q 12 5
     have := K (5 * k + 2) (2 * k + 1) q 5 12; omega
 
-lemma odd_fact (j : ℕ) : (2 * j + 1)! = (2 * j + 1)‼ * (2 ^ j * j !) := by
-  rw [Nat.factorial_eq_mul_doubleFactorial, Nat.doubleFactorial_two_mul]
+lemma odd_double (j n : ℕ) (h : 2 * j + 1 = n) :
+    ((2 * j + 1)‼ : ℝ) = (n ! : ℝ) / (2 ^ j * (j ! : ℝ)) := by
+  subst n
+  rw [factorial_eq_mul_doubleFactorial, doubleFactorial_two_mul]
+  push_cast
+  field_simp
+
+lemma gamma (x : ℝ) (n : ℕ) (h : x = n) : Real.Gamma (x + 1) = (n ! : ℝ) := by
+  rw [h, Real.Gamma_nat_eq_factorial]
+
+lemma half (x : ℝ) (n : ℕ) (h : x = n + 1 / 2) :
+    Real.Gamma (x + 1) = Real.Gamma (n + 1 + 1 / 2) := by rw [h]; ring_nf
 
 lemma a_even (m : ℕ) : ∃ z : ℤ, OMA.S_oeis_a347857.a (2 * m) = (z : ℝ) := by
   obtain ⟨c, hc⟩ := dvd_even m
   refine ⟨(c : ℤ), ?_⟩
   unfold OMA.S_oeis_a347857.a
-  have e0 : (6 * ((2 * m : ℕ) : ℝ) + 1) = ((12 * m : ℕ) : ℝ) + 1 := by push_cast; ring
-  have e1 : (3 * ((2 * m : ℕ) : ℝ) / 2 + 1) = ((3 * m : ℕ) : ℝ) + 1 := by push_cast; ring
-  have e2 : (3 * ((2 * m : ℕ) : ℝ) + 1) = ((6 * m : ℕ) : ℝ) + 1 := by push_cast; ring
-  have e3 : (2 * ((2 * m : ℕ) : ℝ) + 1) = ((4 * m : ℕ) : ℝ) + 1 := by push_cast; ring
-  have e4 : (5 * ((2 * m : ℕ) : ℝ) / 2 + 1) = ((5 * m : ℕ) : ℝ) + 1 := by push_cast; ring
-  rw [e0, e1, e2, e3, e4]
-  simp only [Real.Gamma_nat_eq_factorial]
-  have hc' : ((((12 * m)! * (3 * m)! : ℕ) : ℝ)) =
-      ((((6 * m)! * (4 * m)! * (5 * m)! * c : ℕ) : ℝ)) := by rw [hc]
+  rw [gamma _ (12*m) (by push_cast; ring), gamma _ (3*m) (by push_cast; ring),
+    gamma _ (6*m) (by push_cast; ring), gamma _ (4*m) (by push_cast; ring),
+    gamma _ (5*m) (by push_cast; ring)]
+  have hc' := congrArg (Nat.cast : ℕ → ℝ) hc
   rw [div_eq_iff (by positivity)]
   push_cast at hc' ⊢
   rw [hc']; ring
@@ -72,31 +80,11 @@ lemma a_odd (k : ℕ) : ∃ z : ℤ, OMA.S_oeis_a347857.a (2 * k + 1) = (z : ℝ
   obtain ⟨c, hc⟩ := dvd_odd k
   refine ⟨(2 ^ (4 * k + 2) * c : ℕ), ?_⟩
   unfold OMA.S_oeis_a347857.a
-  have e0 : (6 * ((2 * k + 1 : ℕ) : ℝ) + 1) = ((12 * k + 6 : ℕ) : ℝ) + 1 := by
-    push_cast; ring
-  have e1 : (3 * ((2 * k + 1 : ℕ) : ℝ) / 2 + 1) = ((3 * k + 1 : ℕ) : ℝ) + 1 + 1 / 2 := by
-    push_cast; ring
-  have e2 : (3 * ((2 * k + 1 : ℕ) : ℝ) + 1) = ((6 * k + 3 : ℕ) : ℝ) + 1 := by
-    push_cast; ring
-  have e3 : (2 * ((2 * k + 1 : ℕ) : ℝ) + 1) = ((4 * k + 2 : ℕ) : ℝ) + 1 := by
-    push_cast; ring
-  have e4 : (5 * ((2 * k + 1 : ℕ) : ℝ) / 2 + 1) = ((5 * k + 2 : ℕ) : ℝ) + 1 + 1 / 2 := by
-    push_cast; ring
-  rw [e0, e1, e2, e3, e4, Real.Gamma_nat_add_one_add_half, Real.Gamma_nat_add_one_add_half]
-  simp only [Real.Gamma_nat_eq_factorial]
-  have d3 : ((2 * (3 * k + 1) + 1 : ℕ)‼ : ℝ) =
-      (((6 * k + 3)! : ℕ) : ℝ) / (2 ^ (3 * k + 1) * (((3 * k + 1)! : ℕ) : ℝ)) := by
-    have h := odd_fact (3 * k + 1)
-    have h2 : 2 * (3 * k + 1) + 1 = 6 * k + 3 := by ring
-    rw [h2] at h ⊢
-    rw [h]; push_cast; field_simp
-  have d5 : ((2 * (5 * k + 2) + 1 : ℕ)‼ : ℝ) =
-      (((10 * k + 5)! : ℕ) : ℝ) / (2 ^ (5 * k + 2) * (((5 * k + 2)! : ℕ) : ℝ)) := by
-    have h := odd_fact (5 * k + 2)
-    have h2 : 2 * (5 * k + 2) + 1 = 10 * k + 5 := by ring
-    rw [h2] at h ⊢
-    rw [h]; push_cast; field_simp
-  rw [d3, d5]
+  rw [gamma _ (12*k+6) (by push_cast; ring), half _ (3*k+1) (by push_cast; ring),
+    Real.Gamma_nat_add_one_add_half, gamma _ (6*k+3) (by push_cast; ring),
+    gamma _ (4*k+2) (by push_cast; ring), half _ (5*k+2) (by push_cast; ring),
+    Real.Gamma_nat_add_one_add_half, odd_double _ (6*k+3) (by ring),
+    odd_double _ (10*k+5) (by ring)]
   have hcr : (c : ℝ) = ((((12 * k + 6)! * (5 * k + 2)! : ℕ) : ℝ)) /
       ((((3 * k + 1)! * (4 * k + 2)! * (10 * k + 5)! : ℕ) : ℝ)) := by
     rw [eq_div_iff (by positivity), hc]; push_cast; ring
