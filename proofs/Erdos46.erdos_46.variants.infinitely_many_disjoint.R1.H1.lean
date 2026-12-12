@@ -2,7 +2,7 @@ import OMAReductions.R_Erdos46_erdos_46_variants_infinitely_many_disjoint_R1
 import Mathlib
 
 /-!
-# Regular pools of squarefree denominators
+# q36 pools of squarefree denominators
 
 Choose one prime from each of a collection of disjoint blocks. Sixteen
 fixed power bands control the product size. A growing number of small
@@ -17,7 +17,7 @@ open Finset
 
 namespace RegularReciprocalPool
 
-private theorem small_block {α : Type} [DecidableEq α] (U : Finset α) (w : α → ℝ)
+private theorem q25 {α : Type} [DecidableEq α] (U : Finset α) (w : α → ℝ)
     {cap target : ℝ} (target_pos : 0 < target)
     (weights : ∀ x ∈ U, 0 ≤ w x ∧ w x ≤ cap) (total : target ≤ ∑ x ∈ U, w x) :
     ∃ S ⊆ U, target ≤ (∑ x ∈ S, w x) ∧ (∑ x ∈ S, w x) ≤ target + cap := by
@@ -39,7 +39,7 @@ private theorem small_block {α : Type} [DecidableEq α] (U : Finset α) (w : α
     ⟨mem_powerset.mpr erase_sub, by linarith⟩
   exact (not_lt_of_ge (minimal _ smaller_win)) (card_erase_lt_of_mem hx)
 
-theorem split_into_blocks {α : Type} [DecidableEq α] (U : Finset α) (w : α → ℝ)
+theorem q7 {α : Type} [DecidableEq α] (U : Finset α) (w : α → ℝ)
     {cap target : ℝ} (cap_nonneg : 0 ≤ cap) (target_pos : 0 < target)
     (weights : ∀ x ∈ U, 0 ≤ w x ∧ w x ≤ cap)
     (k : ℕ) (total : (k : ℝ) * (target + cap) ≤ ∑ x ∈ U, w x) :
@@ -52,7 +52,7 @@ theorem split_into_blocks {α : Type} [DecidableEq α] (U : Finset α) (w : α �
       have hx : (0 : ℝ) ≤ k * (target + cap) := mul_nonneg (Nat.cast_nonneg _) (by positivity)
       push_cast at total
       nlinarith
-    obtain ⟨B, sub, lo, hi⟩ := small_block U w target_pos weights enough
+    obtain ⟨B, sub, lo, hi⟩ := q25 U w target_pos weights enough
     have remainder : (k : ℝ) * (target + cap) ≤ ∑ x ∈ U \ B, w x := by
       have split := sum_sdiff (f := w) sub
       push_cast at total
@@ -79,7 +79,7 @@ theorem split_into_blocks {α : Type} [DecidableEq α] (U : Finset α) (w : α �
       | zero => simpa using And.intro sub lo
       | succ j => simpa using And.intro ((within j).1.trans sdiff_subset) (within j).2
 
-theorem pool_from_primes {ι : Type} [Fintype ι] [DecidableEq ι] (blocks : ι → Finset ℕ)
+theorem q12 {ι : Type} [Fintype ι] [DecidableEq ι] (blocks : ι → Finset ℕ)
     (sep : Pairwise fun i j => Disjoint (blocks i) (blocks j))
     (prime : ∀ i p, p ∈ blocks i → Nat.Prime p) :
     ∃ P : Finset ℕ,
@@ -148,7 +148,7 @@ open Finset
 
 namespace RegularReciprocalPool
 
-private theorem harmonic_le_euler (N : ℕ) :
+private theorem q8 (N : ℕ) :
     (harmonic N : ℝ) ≤ ∏ p ∈ Nat.primesLE N, (1 - (p : ℝ)⁻¹)⁻¹ := by
   let P := range (N + 1)
   let invNat : ℕ → ℝ := fun n => (n : ℝ)⁻¹
@@ -185,7 +185,7 @@ private theorem harmonic_le_euler (N : ℕ) :
       simp only [invNat, Nat.cast_pow, ← inv_pow]
       exact tsum_geometric_of_lt_one (by positivity) (geoBound prime)
 
-private theorem log_eulerFactor_le {x : ℝ} (hx : 2 ≤ x) :
+private theorem q4 {x : ℝ} (hx : 2 ≤ x) :
     Real.log (1 - x⁻¹)⁻¹ ≤ x⁻¹ + 2 * (x ^ 2)⁻¹ := by
   have x0 : 0 < x := by linarith
   have x1 : 0 < x - 1 := by linarith
@@ -204,7 +204,7 @@ private theorem log_eulerFactor_le {x : ℝ} (hx : 2 ≤ x) :
   rw [change_factor] at bound
   linarith
 
-theorem prime_recip_lower :
+theorem q9 :
     ∃ C : ℝ, ∀ N : ℕ, 1 ≤ N →
       Real.log (Real.log ((N : ℝ) + 1)) - C ≤ ∑ p ∈ Nat.primesLE N, (p : ℝ)⁻¹ := by
   let C := 2 * ∑' n : ℕ, ((n : ℝ) ^ 2)⁻¹
@@ -213,11 +213,11 @@ theorem prime_recip_lower :
   have log_pos : 0 < Real.log ((N : ℝ) + 1) := Real.log_pos (by linarith)
   have harm := log_add_one_le_harmonic N
   push_cast at harm
-  have log_le := Real.log_le_log log_pos (harm.trans (harmonic_le_euler N))
+  have log_le := Real.log_le_log log_pos (harm.trans (q8 N))
   rw [Real.log_prod] at log_le
   · have point (p : ℕ) (hp : p ∈ Nat.primesLE N) :
         Real.log (1 - (p : ℝ)⁻¹)⁻¹ ≤ (p : ℝ)⁻¹ + 2 * ((p : ℝ) ^ 2)⁻¹ :=
-      log_eulerFactor_le (by exact_mod_cast Nat.two_le_of_mem_primesLE hp)
+      q4 (by exact_mod_cast Nat.two_le_of_mem_primesLE hp)
     have hsum := sum_le_sum point
     rw [sum_add_distrib, ← mul_sum] at hsum
     have tail : (∑ p ∈ Nat.primesLE N, ((p : ℝ) ^ 2)⁻¹) ≤ ∑' n : ℕ, ((n : ℝ) ^ 2)⁻¹ :=
@@ -236,11 +236,11 @@ open scoped Topology
 
 namespace RegularReciprocalPool
 
-noncomputable def primeBand (a b : ℝ) : Finset ℕ :=
+noncomputable def q32 (a b : ℝ) : Finset ℕ :=
   Nat.primesLE ⌊b⌋₊ \ Nat.primesLE ⌊a⌋₊
 
-theorem mem_primeBand {a b : ℝ} {p : ℕ} :
-    p ∈ primeBand a b ↔ p.Prime ∧ a < (p : ℝ) ∧ (p : ℝ) ≤ b := by
+theorem q19 {a b : ℝ} {p : ℕ} :
+    p ∈ q32 a b ↔ p.Prime ∧ a < (p : ℝ) ∧ (p : ℝ) ≤ b := by
   constructor
   · intro h
     obtain ⟨hi, lo⟩ := mem_sdiff.mp h
@@ -252,32 +252,32 @@ theorem mem_primeBand {a b : ℝ} {p : ℕ} :
     intro h
     exact lo.not_ge ((Nat.le_floor_iff' hp.ne_zero).1 (Nat.le_of_mem_primesLE h))
 
-noncomputable def bandMass (a b : ℝ) : ℝ :=
-  ∑ p ∈ primeBand a b, (p : ℝ)⁻¹
+noncomputable def q34 (a b : ℝ) : ℝ :=
+  ∑ p ∈ q32 a b, (p : ℝ)⁻¹
 
-private theorem bandMass_eq_sub {a b : ℝ} (hab : a ≤ b) :
-    bandMass a b =
+private theorem q16 {a b : ℝ} (hab : a ≤ b) :
+    q34 a b =
       (∑ p ∈ Nat.primesLE ⌊b⌋₊, (p : ℝ)⁻¹) - ∑ p ∈ Nat.primesLE ⌊a⌋₊, (p : ℝ)⁻¹ := by
   have h := sum_sdiff (f := fun p : ℕ => (p : ℝ)⁻¹)
     (Nat.primesLE_mono (Nat.floor_mono hab))
-  unfold bandMass primeBand
+  unfold q34 q32
   linarith
 
-theorem bandMass_add {a b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c) :
-    bandMass a b + bandMass b c = bandMass a c := by
-  rw [bandMass_eq_sub hab, bandMass_eq_sub hbc, bandMass_eq_sub (hab.trans hbc)]
+theorem q22 {a b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c) :
+    q34 a b + q34 b c = q34 a c := by
+  rw [q16 hab, q16 hbc, q16 (hab.trans hbc)]
   ring
 
-theorem bandMass_mono {a b c : ℝ} (hbc : b ≤ c) :
-    bandMass a b ≤ bandMass a c := by
+theorem q20 {a b c : ℝ} (hbc : b ≤ c) :
+    q34 a b ≤ q34 a c := by
   apply sum_le_sum_of_subset_of_nonneg
   · intro p hp
-    rcases mem_primeBand.mp hp with ⟨pprime, ha, hb⟩
-    exact mem_primeBand.mpr ⟨pprime, ha, hb.trans hbc⟩
+    rcases q19.mp hp with ⟨pprime, ha, hb⟩
+    exact q19.mpr ⟨pprime, ha, hb.trans hbc⟩
   · intro p _ _
     positivity
 
-private theorem theta_eventually_lower :
+private theorem q0 :
     ∀ᶠ x : ℝ in atTop, (Real.log 2 / 2) * x ≤ Chebyshev.theta x := by
   have log_two : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have scale := (isLittleO_log_rpow_atTop (by norm_num : 0 < (1/2 : ℝ))).def
@@ -301,10 +301,10 @@ private theorem theta_eventually_lower :
   have e := mul_le_mul_of_nonneg_right hx (Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 2))
   nlinarith only [a, b, c, d, e, log_two]
 
-private theorem one_band {X : ℝ}
+private theorem q35 {X : ℝ}
     (lower : ∀ t ≥ X, (Real.log 2 / 2) * t ≤ Chebyshev.theta t)
     {x : ℝ} (hx : X ≤ x) (hx1 : 1 < x) :
-    Real.log 2 / (4 * Real.log (8 * x)) ≤ bandMass x (8 * x) := by
+    Real.log 2 / (4 * Real.log (8 * x)) ≤ q34 x (8 * x) := by
   have x0 : 0 < x := by linarith
   have hx8 : x ≤ 8 * x := by linarith
   have log_pos : 0 < Real.log (8 * x) := Real.log_pos (by linarith)
@@ -317,20 +317,20 @@ private theorem one_band {X : ℝ}
       norm_num
     rw [eq] at hhi
     linarith
-  have thetaEq : (∑ p ∈ primeBand x (8 * x), Real.log (p : ℝ)) =
+  have thetaEq : (∑ p ∈ q32 x (8 * x), Real.log (p : ℝ)) =
       Chebyshev.theta (8 * x) - Chebyshev.theta x := by
     rw [Chebyshev.theta_eq_sum_primesLE, Chebyshev.theta_eq_sum_primesLE]
     have h := sum_sdiff (f := fun p : ℕ => Real.log (p : ℝ))
       (Nat.primesLE_mono (Nat.floor_mono hx8))
-    unfold primeBand
+    unfold q32
     linarith
-  have compare : (∑ p ∈ primeBand x (8 * x), Real.log (p : ℝ)) ≤
-      (8 * x * Real.log (8 * x)) * bandMass x (8 * x) := by
-    unfold bandMass
+  have compare : (∑ p ∈ q32 x (8 * x), Real.log (p : ℝ)) ≤
+      (8 * x * Real.log (8 * x)) * q34 x (8 * x) := by
+    unfold q34
     rw [mul_sum]
     apply sum_le_sum
     intro p hp
-    have ⟨pprime, _, hp8⟩ := mem_primeBand.mp hp
+    have ⟨pprime, _, hp8⟩ := q19.mp hp
     have ppos : 0 < (p : ℝ) := by exact_mod_cast pprime.pos
     rw [← div_eq_mul_inv, le_div_iff₀ ppos]
     have log_le := Real.log_le_log ppos hp8
@@ -344,17 +344,17 @@ private theorem one_band {X : ℝ}
   apply (div_le_iff₀ (by positivity : 0 < 4 * Real.log (8 * x))).2
   have h := theta_gap.trans compare
   apply (mul_le_mul_iff_right₀ (show 0 < 2 * x by positivity)).1
-  rw [show 2 * x * (bandMass x (8 * x) * (4 * Real.log (8 * x))) =
-      (8 * x * Real.log (8 * x)) * bandMass x (8 * x) by ring]
+  rw [show 2 * x * (q34 x (8 * x) * (4 * Real.log (8 * x))) =
+      (8 * x * Real.log (8 * x)) * q34 x (8 * x) by ring]
   linarith
 
-private theorem repeat_band {X : ℝ}
+private theorem q26 {X : ℝ}
     (lower : ∀ t ≥ X, (Real.log 2 / 2) * t ≤ Chebyshev.theta t)
     {x y : ℝ} (hx : X ≤ x) (hx1 : 1 < x) (m : ℕ)
     (hEnd : x * 8 ^ m ≤ y) :
-    (m : ℝ) * (Real.log 2 / (4 * Real.log y)) ≤ bandMass x (x * 8 ^ m) := by
+    (m : ℝ) * (Real.log 2 / (4 * Real.log y)) ≤ q34 x (x * 8 ^ m) := by
   induction m with
-  | zero => simp [bandMass, primeBand]
+  | zero => simp [q34, q32]
   | succ m ih =>
     let z := x * (8 : ℝ) ^ m
     have xz : x ≤ z := le_mul_of_one_le_right (by linarith)
@@ -366,25 +366,25 @@ private theorem repeat_band {X : ℝ}
       ring
     rw [next] at hEnd ⊢
     have less := ih (z8.trans hEnd)
-    have k := one_band lower (hx.trans xz) z1
+    have k := q35 lower (hx.trans xz) z1
     have scale : Real.log 2 / (4 * Real.log y) ≤ Real.log 2 / (4 * Real.log (8 * z)) := by
       have log8 : 0 < Real.log (8 * z) := Real.log_pos (by linarith)
       apply div_le_div_of_nonneg_left (Real.log_nonneg (by norm_num)) (by positivity)
       exact mul_le_mul_of_nonneg_left (Real.log_le_log (by linarith) hEnd) (by norm_num)
-    have join := bandMass_add xz z8
+    have join := q22 xz z8
     push_cast
-    change ((m : ℝ) + 1) * (Real.log 2 / (4 * Real.log y)) ≤ bandMass x (8 * z)
-    change (m : ℝ) * (Real.log 2 / (4 * Real.log y)) ≤ bandMass x z at less
+    change ((m : ℝ) + 1) * (Real.log 2 / (4 * Real.log y)) ≤ q34 x (8 * z)
+    change (m : ℝ) * (Real.log 2 / (4 * Real.log y)) ≤ q34 x z at less
     linarith only [less, scale, k, join]
 
-theorem prime_band_lower {a b : ℝ} (ha : 0 < a) (hab : a < b) :
-    ∃ c > (0 : ℝ), ∀ᶠ T : ℝ in atTop, c ≤ bandMass (T ^ a) (T ^ b) := by
+theorem q13 {a b : ℝ} (ha : 0 < a) (hab : a < b) :
+    ∃ c > (0 : ℝ), ∀ᶠ T : ℝ in atTop, c ≤ q34 (T ^ a) (T ^ b) := by
   have hb : 0 < b := ha.trans hab
   have d0 : 0 < b - a := sub_pos.mpr hab
   have l2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have l8 : 0 < Real.log 8 := Real.log_pos (by norm_num)
   refine ⟨(b-a) * Real.log 2 / (8 * b * Real.log 8), by positivity, ?_⟩
-  obtain ⟨X, thetaLower⟩ := eventually_atTop.mp theta_eventually_lower
+  obtain ⟨X, thetaLower⟩ := eventually_atTop.mp q0
   have hcut := (tendsto_rpow_atTop ha).eventually_ge_atTop (max X 2)
   have hsize := Real.tendsto_log_atTop.eventually_ge_atTop (2 * Real.log 8 / (b-a))
   filter_upwards [hcut, hsize, eventually_ge_atTop (2 : ℝ)] with T hcut hsize hT
@@ -405,10 +405,10 @@ theorem prime_band_lower {a b : ℝ} (ha : 0 < a) (hab : a < b) :
     rw [Real.log_mul (by positivity) (by positivity), Real.log_rpow T0, Real.log_pow]
     have h := (le_div_iff₀ l8).1 m_hi
     linarith
-  have each := repeat_band thetaLower
+  have each := q26 thetaLower
     ((le_max_left X 2).trans hcut)
     (lt_of_lt_of_le (by norm_num : (1 : ℝ) < 2) ((le_max_right X 2).trans hcut)) m end_le
-  have compare := bandMass_mono (a := T ^ a) end_le
+  have compare := q20 (a := T ^ a) end_le
   have logTb : 0 < Real.log (T ^ b) := by rw [Real.log_rpow T0]; positivity
   calc
     _ = t / 2 * (Real.log 2 / (4 * Real.log (T ^ b))) := by
@@ -418,7 +418,7 @@ theorem prime_band_lower {a b : ℝ} (ha : 0 < a) (hab : a < b) :
       ring
     _ ≤ (m : ℝ) * (Real.log 2 / (4 * Real.log (T ^ b))) :=
       mul_le_mul_of_nonneg_right m_lo (by positivity)
-    _ ≤ bandMass (T ^ a) (T ^ a * 8 ^ m) := each
+    _ ≤ q34 (T ^ a) (T ^ a * 8 ^ m) := each
     _ ≤ _ := compare
 
 end RegularReciprocalPool
@@ -428,15 +428,15 @@ open scoped Topology
 
 namespace RegularReciprocalPool
 
-noncomputable def smallCount (L : ℝ) : ℕ := ⌊L - √L⌋₊
+noncomputable def q30 (L : ℝ) : ℕ := ⌊L - √L⌋₊
 
-noncomputable def smallWeight (L : ℝ) : ℝ := 1 + (4 * √L)⁻¹
+noncomputable def q27 (L : ℝ) : ℝ := 1 + (4 * √L)⁻¹
 
-noncomputable def smallExponent (L : ℝ) : ℝ := (32 * L)⁻¹
+noncomputable def q21 (L : ℝ) : ℝ := (32 * L)⁻¹
 
-theorem small_count_bounds {L : ℝ} (hL : 1024 ≤ L) :
-    (32 : ℝ) ≤ √L ∧ L / 2 ≤ (smallCount L : ℝ) ∧
-      (smallCount L : ℝ) ≤ L - √L ∧ L - √L - 1 ≤ (smallCount L : ℝ) := by
+theorem q5 {L : ℝ} (hL : 1024 ≤ L) :
+    (32 : ℝ) ≤ √L ∧ L / 2 ≤ (q30 L : ℝ) ∧
+      (q30 L : ℝ) ≤ L - √L ∧ L - √L - 1 ≤ (q30 L : ℝ) := by
   have root0 := Real.sqrt_nonneg L
   have sq := Real.sq_sqrt (by linarith : 0 ≤ L)
   have root32 : (32 : ℝ) ≤ √L := by
@@ -444,40 +444,40 @@ theorem small_count_bounds {L : ℝ} (hL : 1024 ≤ L) :
     nlinarith [mul_pos (sub_pos.mpr h) (show 0 < 32 + √L by linarith)]
   have root4 : √L ≤ L / 4 := by
     nlinarith [mul_nonneg root0 (show 0 ≤ √L - 4 by linarith)]
-  have fhi : (smallCount L : ℝ) ≤ L - √L := Nat.floor_le (by linarith)
+  have fhi : (q30 L : ℝ) ≤ L - √L := Nat.floor_le (by linarith)
   have flo := Nat.lt_floor_add_one (L - √L)
-  change L - √L < (smallCount L : ℝ) + 1 at flo
+  change L - √L < (q30 L : ℝ) + 1 at flo
   exact ⟨root32, by linarith, fhi, by linarith⟩
 
-theorem small_budget {L : ℝ} (hL : 1024 ≤ L) :
-    (smallCount L : ℝ) * (smallWeight L + L⁻¹) ≤ L - √L / 4 := by
-  obtain ⟨root32, _, k_hi, _⟩ := small_count_bounds hL
+theorem q23 {L : ℝ} (hL : 1024 ≤ L) :
+    (q30 L : ℝ) * (q27 L + L⁻¹) ≤ L - √L / 4 := by
+  obtain ⟨root32, _, k_hi, _⟩ := q5 hL
   have L0 : 0 < L := by linarith
   have root0 : 0 < √L := by linarith
-  have kL : (smallCount L : ℝ) ≤ L := by linarith
-  have part1 : (smallCount L : ℝ) * (4 * √L)⁻¹ ≤ √L / 4 := by
+  have kL : (q30 L : ℝ) ≤ L := by linarith
+  have part1 : (q30 L : ℝ) * (4 * √L)⁻¹ ≤ √L / 4 := by
     calc
       _ ≤ L * (4 * √L)⁻¹ := mul_le_mul_of_nonneg_right kL (by positivity)
       _ = _ := by
         rw [← Real.sq_sqrt L0.le]
         rw [Real.sqrt_sq_eq_abs, abs_of_pos root0]
         field_simp
-  have part2 : (smallCount L : ℝ) * L⁻¹ ≤ 1 := by
+  have part2 : (q30 L : ℝ) * L⁻¹ ≤ 1 := by
     rw [← div_eq_mul_inv, div_le_one L0]
     exact kL
-  unfold smallWeight
+  unfold q27
   rw [mul_add, mul_add, mul_one]
   linarith
 
-theorem small_weight_pow {L : ℝ} (hL : 1024 ≤ L) :
-    1 + √L / 8 ≤ smallWeight L ^ smallCount L := by
-  obtain ⟨root32, k_lo, _, _⟩ := small_count_bounds hL
+theorem q14 {L : ℝ} (hL : 1024 ≤ L) :
+    1 + √L / 8 ≤ q27 L ^ q30 L := by
+  obtain ⟨root32, k_lo, _, _⟩ := q5 hL
   have L0 : 0 < L := by linarith
   have root0 : 0 < √L := by linarith
   have w0 : 0 ≤ (4 * √L)⁻¹ := by positivity
   have w2 : (-2 : ℝ) ≤ (4 * √L)⁻¹ := by linarith only [w0]
-  have main := one_add_mul_le_pow w2 (smallCount L)
-  unfold smallWeight
+  have main := one_add_mul_le_pow w2 (q30 L)
+  unfold q27
   apply le_trans _ main
   gcongr
   calc
@@ -488,7 +488,7 @@ theorem small_weight_pow {L : ℝ} (hL : 1024 ≤ L) :
       ring
     _ ≤ _ := mul_le_mul_of_nonneg_right k_lo (by positivity)
 
-theorem eventual_log_loss (C : ℝ) :
+theorem q10 (C : ℝ) :
     ∀ᶠ L : ℝ in atTop, 2 * Real.log L + C ≤ √L / 4 := by
   have est := (isLittleO_log_rpow_atTop (by norm_num : 0 < (1 / 2 : ℝ))).def
     (by norm_num : 0 < (1 / 16 : ℝ))
@@ -501,7 +501,7 @@ theorem eventual_log_loss (C : ℝ) :
     linarith
   linarith
 
-theorem eventual_exp_dom :
+theorem q15 :
     ∀ᶠ L : ℝ in atTop, 32 * L^2 ≤ Real.exp L := by
   have h := (tendsto_exp_div_rpow_atTop 2).eventually_ge_atTop 32
   filter_upwards [h, eventually_ge_atTop (1 : ℝ)] with L h hL
@@ -515,10 +515,10 @@ namespace RegularReciprocalPool
 
 open Filter Finset
 
-theorem general_band_lower :
+theorem q6 :
     ∃ C : ℝ, ∀ {x y : ℝ}, 1 ≤ x → x ≤ y → 1 < y →
-      Real.log (Real.log y) - Real.log x - C ≤ bandMass x y := by
-  obtain ⟨C, lower⟩ := prime_recip_lower
+      Real.log (Real.log y) - Real.log x - C ≤ q34 x y := by
+  obtain ⟨C, lower⟩ := q9
   refine ⟨C + 1, ?_⟩
   intro x y x1 xy y1
   have nh : 1 ≤ ⌊y⌋₊ := (Nat.one_le_floor_iff y).2 y1.le
@@ -533,18 +533,18 @@ theorem general_band_lower :
     positivity
   have huh := hupper.trans (harmonic_floor_le_one_add_log x x1)
   have hlo := lower ⌊y⌋₊ nh
-  rw [bandMass_eq_sub xy]
+  rw [q16 xy]
   linarith
 
-theorem small_band_eventually :
+theorem q1 :
     ∀ᶠ T : ℝ in atTop,
       let L := Real.log (Real.log T)
-      1024 ≤ L ∧ L ≤ T ^ smallExponent L ∧
-        L - √L / 4 ≤ bandMass L (T ^ smallExponent L) := by
-  obtain ⟨C, lower⟩ := general_band_lower
+      1024 ≤ L ∧ L ≤ T ^ q21 L ∧
+        L - √L / 4 ≤ q34 L (T ^ q21 L) := by
+  obtain ⟨C, lower⟩ := q6
   have tendsto_L := Real.tendsto_log_atTop.comp Real.tendsto_log_atTop
-  have eloss := tendsto_L.eventually (eventual_log_loss (C + Real.log 32))
-  have edom := tendsto_L.eventually eventual_exp_dom
+  have eloss := tendsto_L.eventually (q10 (C + Real.log 32))
+  have edom := tendsto_L.eventually q15
   have big := tendsto_L.eventually_ge_atTop 1024
   filter_upwards [eloss, edom, big, eventually_ge_atTop (2 : ℝ)] with T loss expo big T2
   let L := Real.log (Real.log T)
@@ -554,17 +554,17 @@ theorem small_band_eventually :
   have T0 : 0 < T := by linarith
   have logT : 0 < Real.log T := Real.log_pos (by linarith)
   have eL : Real.exp L = Real.log T := Real.exp_log logT
-  have y_bound : L ≤ T ^ smallExponent L := by
+  have y_bound : L ≤ T ^ q21 L := by
     apply (Real.le_rpow_iff_log_le L0 T0).2
     apply (Real.log_le_self L0.le).trans
-    unfold smallExponent
+    unfold q21
     rw [inv_mul_eq_div, le_div_iff₀ (by positivity : 0 < 32 * L)]
     change 32 * L^2 ≤ Real.exp L at expo
     rw [eL] at expo
     nlinarith only [expo]
-  have loglog : Real.log (Real.log (T ^ smallExponent L)) = L - Real.log 32 - Real.log L := by
-    rw [Real.log_rpow T0, Real.log_mul (by unfold smallExponent; positivity) logT.ne']
-    unfold smallExponent
+  have loglog : Real.log (Real.log (T ^ q21 L)) = L - Real.log 32 - Real.log L := by
+    rw [Real.log_rpow T0, Real.log_mul (by unfold q21; positivity) logT.ne']
+    unfold q21
     rw [Real.log_inv, Real.log_mul (by norm_num : (32 : ℝ) ≠ 0) L0.ne']
     change -(Real.log 32 + Real.log L) + L = L - Real.log 32 - Real.log L
     ring
@@ -580,77 +580,77 @@ namespace RegularReciprocalPool
 
 open Filter Finset
 
-noncomputable def largeLeft (i : Fin 16) : ℝ := 1 / 16 + i.val / 8192
+noncomputable def q33 (i : Fin 16) : ℝ := 1 / 16 + i.val / 8192
 
-noncomputable def largeRight (i : Fin 16) : ℝ := 1 / 16 + (i.val + 1) / 8192
+noncomputable def q31 (i : Fin 16) : ℝ := 1 / 16 + (i.val + 1) / 8192
 
-noncomputable def largeBlocks (T : ℝ) (i : Fin 16) : Finset ℕ :=
-  primeBand (T ^ largeLeft i) (T ^ largeRight i)
+noncomputable def q28 (T : ℝ) (i : Fin 16) : Finset ℕ :=
+  q32 (T ^ q33 i) (T ^ q31 i)
 
-theorem large_bounds {T : ℝ} (T1 : 1 ≤ T) {i : Fin 16} {p : ℕ}
-    (hp : p ∈ largeBlocks T i) :
+theorem q24 {T : ℝ} (T1 : 1 ≤ T) {i : Fin 16} {p : ℕ}
+    (hp : p ∈ q28 T i) :
     p.Prime ∧ T ^ (1 / 16 : ℝ) < (p : ℝ) ∧ (p : ℝ) ≤ T ^ (33 / 512 : ℝ) := by
-  obtain ⟨hp', hlo, hhi⟩ := mem_primeBand.mp hp
+  obtain ⟨hp', hlo, hhi⟩ := q19.mp hp
   have ile : (i.val : ℝ) ≤ 15 := by exact_mod_cast (show i.val ≤ 15 by omega)
-  have a : (1 / 16 : ℝ) ≤ largeLeft i := by
-    unfold largeLeft
+  have a : (1 / 16 : ℝ) ≤ q33 i := by
+    unfold q33
     exact le_add_of_nonneg_right (by positivity)
-  have b : largeRight i ≤ 33 / 512 := by unfold largeRight; linarith
+  have b : q31 i ≤ 33 / 512 := by unfold q31; linarith
   exact ⟨hp', (Real.rpow_le_rpow_of_exponent_le T1 a).trans_lt hlo,
     hhi.trans (Real.rpow_le_rpow_of_exponent_le T1 b)⟩
 
-private theorem large_order {T : ℝ} (T1 : 1 ≤ T) {i j : Fin 16} (ij : i < j) :
-    Disjoint (largeBlocks T i) (largeBlocks T j) := by
+private theorem q29 {T : ℝ} (T1 : 1 ≤ T) {i j : Fin 16} (ij : i < j) :
+    Disjoint (q28 T i) (q28 T j) := by
   apply Finset.disjoint_left.mpr
   intro p hi hj
   have h : ((i.val : ℝ) + 1) ≤ j.val := by
     exact_mod_cast Nat.succ_le_of_lt ij
-  have h' : largeRight i ≤ largeLeft j := by
-    unfold largeRight largeLeft
+  have h' : q31 i ≤ q33 j := by
+    unfold q31 q33
     linarith
-  exact ((mem_primeBand.mp hj).2.1.not_ge)
-    ((mem_primeBand.mp hi).2.2.trans (Real.rpow_le_rpow_of_exponent_le T1 h'))
+  exact ((q19.mp hj).2.1.not_ge)
+    ((q19.mp hi).2.2.trans (Real.rpow_le_rpow_of_exponent_le T1 h'))
 
-theorem large_disjoint {T : ℝ} (T1 : 1 ≤ T) :
-    Pairwise fun i j => Disjoint (largeBlocks T i) (largeBlocks T j) := by
+theorem q17 {T : ℝ} (T1 : 1 ≤ T) :
+    Pairwise fun i j => Disjoint (q28 T i) (q28 T j) := by
   intro i j ne
   rcases lt_or_gt_of_ne ne with ij | ji
-  · exact large_order T1 ij
-  · exact (large_order T1 ji).symm
+  · exact q29 T1 ij
+  · exact (q29 T1 ji).symm
 
-theorem eventual_large_mass :
+theorem q3 :
     ∃ b > (0 : ℝ), ∀ᶠ T : ℝ in atTop,
-      b ≤ ∏ i : Fin 16, ∑ p ∈ largeBlocks T i, (p : ℝ)⁻¹ := by
+      b ≤ ∏ i : Fin 16, ∑ p ∈ q28 T i, (p : ℝ)⁻¹ := by
   have each (i : Fin 16) : ∃ b > (0 : ℝ),
-      ∀ᶠ T : ℝ in atTop, b ≤ ∑ p ∈ largeBlocks T i, (p : ℝ)⁻¹ :=
-    prime_band_lower (a := largeLeft i) (b := largeRight i)
-      (by unfold largeLeft; positivity) (by unfold largeLeft largeRight; linarith)
+      ∀ᶠ T : ℝ in atTop, b ≤ ∑ p ∈ q28 T i, (p : ℝ)⁻¹ :=
+    q13 (a := q33 i) (b := q31 i)
+      (by unfold q33; positivity) (by unfold q33 q31; linarith)
   choose c cpos hev using each
   refine ⟨∏ i, c i, prod_pos (fun i _ => cpos i), ?_⟩
   filter_upwards [Filter.eventually_all.mpr hev] with T hT
   exact prod_le_prod (fun i _ => (cpos i).le) (fun i _ => hT i)
 
-private theorem real_prod_const_rpow {ι : Type*} [Fintype ι] {T : ℝ} (hT : 0 ≤ T) (s : ℝ) :
+private theorem q2 {ι : Type*} [Fintype ι] {T : ℝ} (hT : 0 ≤ T) (s : ℝ) :
     (∏ _ : ι, T ^ s) = T ^ (s * Fintype.card ι) := by
   rw [Finset.prod_const, Finset.card_univ, Real.rpow_mul hT, Real.rpow_natCast]
 
-theorem large_products {T : ℝ} (T1 : 1 ≤ T) {x : Fin 16 → ℕ}
-    (hx : ∀ i, x i ∈ largeBlocks T i) :
+theorem q18 {T : ℝ} (T1 : 1 ≤ T) {x : Fin 16 → ℕ}
+    (hx : ∀ i, x i ∈ q28 T i) :
     T ≤ (∏ i, x i : ℕ) ∧ (∏ i, x i : ℕ) ≤ T ^ (33 / 32 : ℝ) := by
   have T0 : 0 ≤ T := by linarith
   push_cast
   constructor
   · calc
       T = ∏ _ : Fin 16, T ^ (1 / 16 : ℝ) := by
-        rw [real_prod_const_rpow T0]
+        rw [q2 T0]
         norm_num
       _ ≤ ∏ i, (x i : ℝ) :=
-        prod_le_prod (fun _ _ => by positivity) (fun i _ => (large_bounds T1 (hx i)).2.1.le)
+        prod_le_prod (fun _ _ => by positivity) (fun i _ => (q24 T1 (hx i)).2.1.le)
   · calc
       _ ≤ ∏ _ : Fin 16, T ^ (33 / 512 : ℝ) :=
-        prod_le_prod (fun _ _ => by positivity) (fun i _ => (large_bounds T1 (hx i)).2.2)
+        prod_le_prod (fun _ _ => by positivity) (fun i _ => (q24 T1 (hx i)).2.2)
       _ = _ := by
-        rw [real_prod_const_rpow T0]
+        rw [q2 T0]
         norm_num
 
 end RegularReciprocalPool
@@ -659,7 +659,7 @@ namespace RegularReciprocalPool
 
 open Filter Finset
 
-def Regular (N n : ℕ) : Prop :=
+def q36 (N n : ℕ) : Prop :=
   N ≤ n ∧ (n : ℝ) ≤ (N : ℝ) ^ (1 + (1 / 16 : ℝ)) ∧
   (∀ q ∈ n.divisors, IsPrimePow q → (q : ℝ) ≤ (N : ℝ) ^ (1 / 8 : ℝ)) ∧
   |(n.primeFactors.card : ℝ) - Real.log (Real.log n)| ≤
@@ -667,12 +667,12 @@ def Regular (N n : ℕ) : Prop :=
   |(n.primeFactorsList.length : ℝ) - Real.log (Real.log n)| ≤
     (Real.log (Real.log n)) ^ (3 / 4 : ℝ)
 
-private theorem regular_of_bounds {N n : ℕ} (hN : 2 ≤ N)
+private theorem q11 {N n : ℕ} (hN : 2 ≤ N)
     (hlo : (N : ℝ) ≤ n) (hhi : (n : ℝ) ≤ (N : ℝ) ^ (17 / 16 : ℝ))
     (hPrime : ∀ q ∈ n.primeFactors, (q : ℝ) ≤ (N : ℝ) ^ (1 / 8 : ℝ))
-    (hf : Squarefree n) (hcount : n.primeFactors.card = 16 + smallCount (Real.log (Real.log N)))
+    (hf : Squarefree n) (hcount : n.primeFactors.card = 16 + q30 (Real.log (Real.log N)))
     (hL : 1024 ≤ Real.log (Real.log N)) (quarter : 2 ≤ (Real.log (Real.log N)) ^ (1 / 4 : ℝ)) :
-    Regular N n := by
+    q36 N n := by
   let L := Real.log (Real.log N)
   have N2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
   have N0 : 0 < (N : ℝ) := by linarith
@@ -688,8 +688,8 @@ private theorem regular_of_bounds {N n : ℕ} (hN : 2 ≤ N)
     change Real.log (Real.log n) ≤ L + 1
     change Real.log (Real.log n) ≤ Real.log (17/16 : ℝ) + L at h
     linarith
-  obtain ⟨sqrt32, _, khi, klo⟩ := small_count_bounds hL
-  have cardR : (n.primeFactors.card : ℝ) = 16 + (smallCount L : ℝ) := by exact_mod_cast hcount
+  obtain ⟨sqrt32, _, khi, klo⟩ := q5 hL
+  have cardR : (n.primeFactors.card : ℝ) = 16 + (q30 L : ℝ) := by exact_mod_cast hcount
   have main : |(n.primeFactors.card : ℝ) - Real.log (Real.log n)| ≤
       (Real.log (Real.log n)) ^ (3/4 : ℝ) := by
     have prev : L ≤ Real.log (Real.log n) := Llo
@@ -716,23 +716,23 @@ private theorem regular_of_bounds {N n : ℕ} (hN : 2 ≤ N)
     rwa [eq]
 
 set_option maxHeartbeats 2500000 in
-private theorem pool_at {N : ℕ} {c : ℝ} (hN : 2 ≤ N) (hc : 0 < c)
-    (mass_big : c ≤ ∏ i : Fin 16, ∑ p ∈ largeBlocks N i, (p : ℝ)⁻¹)
+private theorem q37 {N : ℕ} {c : ℝ} (hN : 2 ≤ N) (hc : 0 < c)
+    (mass_big : c ≤ ∏ i : Fin 16, ∑ p ∈ q28 N i, (p : ℝ)⁻¹)
     (hL : 1024 ≤ Real.log (Real.log N))
     (quarter : 2 ≤ (Real.log (Real.log N)) ^ (1 / 4 : ℝ))
     (mass_small : Real.log (Real.log N) - √(Real.log (Real.log N)) / 4 ≤
-      bandMass (Real.log (Real.log N)) ((N : ℝ) ^ smallExponent (Real.log (Real.log N)))) :
-    ∃ P : Finset ℕ, (∀ n ∈ P, Regular N n) ∧
+      q34 (Real.log (Real.log N)) ((N : ℝ) ^ q21 (Real.log (Real.log N)))) :
+    ∃ P : Finset ℕ, (∀ n ∈ P, q36 N n) ∧
       c * (1 + √(Real.log (Real.log N)) / 8) ≤ ∑ n ∈ P, (n : ℝ)⁻¹ := by
   let T := (N : ℝ)
   let L := Real.log (Real.log T)
-  obtain ⟨k, hk⟩ : ∃ j : ℕ, j = smallCount L := ⟨_, rfl⟩
-  let Y := T ^ smallExponent L
-  let M := primeBand L Y
+  obtain ⟨k, hk⟩ : ∃ j : ℕ, j = q30 L := ⟨_, rfl⟩
+  let Y := T ^ q21 L
+  let M := q32 L Y
   have T1 : 1 ≤ T := by dsimp [T]; exact_mod_cast (show 1 ≤ N by omega)
   have T0 : 0 < T := by linarith
   have L0 : 0 < L := by linarith
-  have tinyExp : smallExponent L ≤ 1 / 32 := by
+  have tinyExp : q21 L ≤ 1 / 32 := by
     rw [one_div]
     change (32 * L)⁻¹ ≤ (32 : ℝ)⁻¹
     apply (inv_le_inv₀ (by positivity : 0 < 32 * L) (by norm_num)).2
@@ -741,39 +741,39 @@ private theorem pool_at {N : ℕ} {c : ℝ} (hN : 2 ≤ N) (hc : 0 < c)
   have tiny_upper : Y ≤ T ^ (1 / 16 : ℝ) :=
     Real.rpow_le_rpow_of_exponent_le T1 (tinyExp.trans (by norm_num))
   have weight_cap (p : ℕ) (hp : p ∈ M) : 0 ≤ (p : ℝ)⁻¹ ∧ (p : ℝ)⁻¹ ≤ L⁻¹ := by
-    have h := (mem_primeBand.mp hp).2.1
+    have h := (q19.mp hp).2.1
     exact ⟨by positivity, (inv_le_inv₀ (L0.trans h) L0).2 h.le⟩
-  have budget : (k : ℝ) * (smallWeight L + L⁻¹) ≤ bandMass L Y := by
+  have budget : (k : ℝ) * (q27 L + L⁻¹) ≤ q34 L Y := by
     rw [hk]
-    exact (small_budget hL).trans mass_small
-  obtain ⟨small, disj, small_spec⟩ := split_into_blocks M (fun p => (p : ℝ)⁻¹)
-    (by positivity : 0 ≤ L⁻¹) (by unfold smallWeight; positivity : 0 < smallWeight L)
+    exact (q23 hL).trans mass_small
+  obtain ⟨small, disj, small_spec⟩ := q7 M (fun p => (p : ℝ)⁻¹)
+    (by positivity : 0 ≤ L⁻¹) (by unfold q27; positivity : 0 < q27 L)
     weight_cap k budget
-  let blocks : Fin 16 ⊕ Fin k → Finset ℕ := Sum.elim (largeBlocks T) small
+  let blocks : Fin 16 ⊕ Fin k → Finset ℕ := Sum.elim (q28 T) small
   have separated : Pairwise fun i j => Disjoint (blocks i) (blocks j) := by
     intro i j hij
     rcases i with i | i <;> rcases j with j | j
-    · exact large_disjoint T1 (fun e => hij (congrArg Sum.inl e))
+    · exact q17 T1 (fun e => hij (congrArg Sum.inl e))
     · apply Finset.disjoint_left.mpr
       intro p hi hj
-      have x := (large_bounds T1 hi).2.1
-      have y := (mem_primeBand.mp ((small_spec j).1 hj)).2.2
+      have x := (q24 T1 hi).2.1
+      have y := (q19.mp ((small_spec j).1 hj)).2.2
       exact x.not_ge (y.trans tiny_upper)
     · apply Finset.disjoint_left.mpr
       intro p hi hj
-      have x := (large_bounds T1 hj).2.1
-      have y := (mem_primeBand.mp ((small_spec i).1 hi)).2.2
+      have x := (q24 T1 hj).2.1
+      have y := (q19.mp ((small_spec i).1 hi)).2.2
       exact x.not_ge (y.trans tiny_upper)
     · exact disj (fun e => hij (congrArg Sum.inr e))
   have pprime (i) (p) (hp : p ∈ blocks i) : Nat.Prime p := by
     rcases i with i | i
-    · exact (large_bounds T1 hp).1
-    · exact (mem_primeBand.mp ((small_spec i).1 hp)).1
-  obtain ⟨P, hP, mass⟩ := pool_from_primes blocks separated pprime
+    · exact (q24 T1 hp).1
+    · exact (q19.mp ((small_spec i).1 hp)).1
+  obtain ⟨P, hP, mass⟩ := q12 blocks separated pprime
   refine ⟨P, ?_, ?_⟩
   · intro n hn
     obtain ⟨sq, count, values, vm, nv⟩ := hP n hn
-    have big := large_products T1 (fun i => vm (Sum.inl i))
+    have big := q18 T1 (fun i => vm (Sum.inl i))
     push_cast at big
     have tiny_ge : 1 ≤ ∏ i : Fin k, (values (Sum.inr i) : ℝ) := by
       calc
@@ -784,20 +784,20 @@ private theorem pool_at {N : ℕ} {c : ℝ} (hN : 2 ≤ N) (hc : 0 < c)
     have tiny_le : (∏ i : Fin k, (values (Sum.inr i) : ℝ)) ≤ T ^ (1/32 : ℝ) := by
       have kL : (k : ℝ) ≤ L := by
         rw [hk]
-        have hb := (small_count_bounds hL).2.2.1
+        have hb := (q5 hL).2.2.1
         linarith only [hb, Real.sqrt_nonneg L]
       have each (i : Fin k) : (values (Sum.inr i) : ℝ) ≤ Y := by
         have hi : values (Sum.inr i) ∈ small i := vm (Sum.inr i)
-        exact (mem_primeBand.mp ((small_spec i).1 hi)).2.2
+        exact (q19.mp ((small_spec i).1 hi)).2.2
       calc
         _ ≤ ∏ _ : Fin k, Y := prod_le_prod (fun _ _ => Nat.cast_nonneg _)
           (fun i _ => each i)
-        _ = T ^ (smallExponent L * k) := by
+        _ = T ^ (q21 L * k) := by
           simpa only [Fintype.card_fin] using
-            (real_prod_const_rpow (ι := Fin k) T0.le (smallExponent L))
+            (q2 (ι := Fin k) T0.le (q21 L))
         _ ≤ T ^ (1/32 : ℝ) := by
-          have expo : smallExponent L * (k : ℝ) ≤ (1/32 : ℝ) := by
-            unfold smallExponent
+          have expo : q21 L * (k : ℝ) ≤ (1/32 : ℝ) := by
+            unfold q21
             rw [inv_mul_eq_div]
             apply (div_le_iff₀ (by positivity : 0 < 32 * L)).2
             nlinarith only [kL]
@@ -814,7 +814,7 @@ private theorem pool_at {N : ℕ} {c : ℝ} (hN : 2 ≤ N) (hc : 0 < c)
         _ ≤ T ^ (33 / 32 : ℝ) * T ^ (1 / 32 : ℝ) :=
           mul_le_mul big.2 tiny_le (zero_le_one.trans tiny_ge) (Real.rpow_nonneg T0.le _)
         _ = _ := by rw [← Real.rpow_add T0]; norm_num
-    refine regular_of_bounds hN lo hi ?_ sq ?_ hL quarter
+    refine q11 hN lo hi ?_ sq ?_ hL quarter
     · intro q hq
       have hqp := Nat.prime_of_mem_primeFactors hq
       have dvd := Nat.dvd_of_mem_primeFactors hq
@@ -822,9 +822,9 @@ private theorem pool_at {N : ℕ} {c : ℝ} (hN : 2 ≤ N) (hc : 0 < c)
       obtain ⟨i, _, hd⟩ := (hqp.prime.dvd_finsetProd_iff values).1 dvd
       rw [(Nat.prime_dvd_prime_iff_eq hqp (pprime i _ (vm i))).1 hd]
       rcases i with i | i
-      · exact ((large_bounds T1 (vm (Sum.inl i))).2.2).trans
+      · exact ((q24 T1 (vm (Sum.inl i))).2.2).trans
           (Real.rpow_le_rpow_of_exponent_le T1 (by norm_num))
-      · exact ((mem_primeBand.mp ((small_spec i).1 (vm (Sum.inr i)))).2.2).trans
+      · exact ((q19.mp ((small_spec i).1 (vm (Sum.inr i)))).2.2).trans
           (tiny_upper.trans (Real.rpow_le_rpow_of_exponent_le T1 (by norm_num)))
     · simpa [Fintype.card_sum, hk] using count
   · rw [mass, Fintype.prod_sum_type]
@@ -832,10 +832,10 @@ private theorem pool_at {N : ℕ} {c : ℝ} (hN : 2 ≤ N) (hc : 0 < c)
     apply mul_le_mul mass_big _ sm (hc.le.trans mass_big)
     unfold blocks
     calc
-      _ ≤ smallWeight L ^ k := by rw [hk]; exact small_weight_pow hL
-      _ = ∏ _ : Fin k, smallWeight L := by simp
+      _ ≤ q27 L ^ k := by rw [hk]; exact q14 hL
+      _ = ∏ _ : Fin k, q27 L := by simp
       _ ≤ ∏ i : Fin k, ∑ p ∈ small i, (p : ℝ)⁻¹ :=
-        prod_le_prod (fun _ _ => by unfold smallWeight; positivity) (fun i _ => (small_spec i).2)
+        prod_le_prod (fun _ _ => by unfold q27; positivity) (fun i _ => (small_spec i).2)
 
 end RegularReciprocalPool
 
@@ -845,8 +845,8 @@ open Filter Finset
 
 theorem arbitrarily_large_pool (r B : ℕ) :
     ∃ N ≥ max 2 B, ∃ P : Finset ℕ,
-      (∀ n ∈ P, Regular N n) ∧ 6 * (r : ℚ) < ∑ n ∈ P, (1 / n : ℚ) := by
-  obtain ⟨c, cpos, big⟩ := eventual_large_mass
+      (∀ n ∈ P, q36 N n) ∧ 6 * (r : ℚ) < ∑ n ∈ P, (1 / n : ℚ) := by
+  obtain ⟨c, cpos, big⟩ := q3
   have tendsto_L := Real.tendsto_log_atTop.comp Real.tendsto_log_atTop
   have quarter : ∀ᶠ T : ℝ in atTop, 2 ≤ (Real.log (Real.log T)) ^ (1 / 4 : ℝ) :=
     ((tendsto_rpow_atTop (by norm_num : 0 < (1/4 : ℝ))).comp tendsto_L).eventually_ge_atTop 2
@@ -857,11 +857,11 @@ theorem arbitrarily_large_pool (r B : ℕ) :
   have hnat : Tendsto (fun N : ℕ => (N : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
   have ev : ∀ᶠ N : ℕ in atTop,
       N ≥ max 2 B ∧ ∃ P : Finset ℕ,
-        (∀ n ∈ P, Regular N n) ∧ 6 * (r : ℚ) < ∑ n ∈ P, (1 / n : ℚ) := by
-    filter_upwards [eventually_ge_atTop (max 2 B), hnat.eventually big, hnat.eventually small_band_eventually,
+        (∀ n ∈ P, q36 N n) ∧ 6 * (r : ℚ) < ∑ n ∈ P, (1 / n : ℚ) := by
+    filter_upwards [eventually_ge_atTop (max 2 B), hnat.eventually big, hnat.eventually q1,
       hnat.eventually quarter, hnat.eventually mass_need] with N hn hb hs hq hm
     obtain ⟨L, _, low⟩ := hs
-    obtain ⟨P, reg, mass⟩ := pool_at ((le_max_left 2 B).trans hn) cpos hb L hq low
+    obtain ⟨P, reg, mass⟩ := q37 ((le_max_left 2 B).trans hn) cpos hb L hq low
     refine ⟨hn, P, reg, ?_⟩
     have hm' := (div_le_iff₀ cpos).1 hm
     have strict : 6 * (r : ℝ) < c * (1 + √(Real.log (Real.log N)) / 8) := by
