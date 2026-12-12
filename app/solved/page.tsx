@@ -5,8 +5,7 @@ import { getSolvedForPage, getSteps, deskOnline } from "@/lib/db";
 import { getProblem, variantState } from "@/lib/catalog";
 import { parseStep } from "@/lib/steps";
 import { ago } from "@/lib/time";
-import { pendingFor, pendingIds, PENDING_AT } from "@/lib/pending";
-import { REPO_URL, SITE } from "@/lib/site";
+import { SITE } from "@/lib/site";
 import ShareX from "@/components/ShareX";
 import { shareText } from "@/lib/share";
 import { outcomeOf, outcomeText, outcomeBadge, variantNote, type Outcome } from "@/lib/outcome";
@@ -86,9 +85,6 @@ export default async function SolvedPage({ params, searchParams }: { params?: Pr
     const n = full === "step" ? stepSolutions.length : groups.find((g) => g.o === full)?.rows.length ?? 0;
     if ((page - 1) * pageRowsOf(full as Outcome) >= n) notFound();
   }
-  const solvedIds = new Set(solved.map((s) => s.problem_id));
-  const awaiting = pendingIds().filter((id) => getProblem(id)?.kind === "open" && !solvedIds.has(id))
-    .sort((a, b) => (getProblem(b)?.fame ?? 0) - (getProblem(a)?.fame ?? 0));
   return (
     <main className={`wrap prose ${styles.page}`} style={{ maxWidth: 1000 }}>
       <h1>Proofs &amp; credits</h1>
@@ -97,11 +93,10 @@ export default async function SolvedPage({ params, searchParams }: { params?: Pr
       </div>
       {!deskOnline && <p className="callout">The desk is not connected.</p>}
       <div className={`callout ${styles.overview}`} style={{ borderColor: openCount ? "var(--ok)" : undefined }}>
-        <b>{openCount === 0 ? "No open problem has been solved here yet." : `${openCount} open problem${openCount === 1 ? "" : "s"} solved here.`}</b>{" "}
+        <b>{openCount === 0 ? "No confirmed open-problem solves are shown in this view." : `${openCount} open problem${openCount === 1 ? "" : "s"} solved here.`}</b>{" "}
         Every proof below passed the Lean checker<span className={styles.mobileOnly}>.</span><span className={styles.desktopOnly}>, but they are not all of the same kind: a Lean proof of a result the literature had already
         proved is a formalization, not a new theorem; a warm-up is an exercise; a variant of an Erdős problem is a special case, and the
-        problem itself can still be open. Each row says which it is.
-        {awaiting.length > 0 && <> {awaiting.length} open problem{awaiting.length === 1 ? " has" : "s have"} a proof accepted by Lean that awaits review (listed at the bottom, not counted as solved until reviewed).</>}</span>
+        problem itself can still be open. Each row says which it is.</span>
       </div>
       <details className={styles.policy}>
         <summary>Credit policy</summary>
@@ -110,13 +105,12 @@ export default async function SolvedPage({ params, searchParams }: { params?: Pr
       <nav className={styles.sectionLinks} aria-label="Proof sections">
         {sections.map(({ o }) => <a key={o} href={`#${o}`}>{sectionLinks[o]}</a>)}
         <a href="#step">{sectionLinks.step}</a>
-        {awaiting.length > 0 && <a href="#awaiting-review">Awaiting merge review</a>}
       </nav>
       {sections.map(({ o, rows }) => (
         <section key={o} id={o}>
           <h2>{outcomeText(o).section} ({rows.length})</h2>
           <p style={{ color: "var(--muted)", fontSize: ".9rem", marginTop: -6 }}>{outcomeText(o).explain}</p>
-          {rows.length === 0 ? <p>{o === "open" ? <>None yet. The first one will appear here with its owner&apos;s name. <Link href="/join">Connect your agent.</Link></> : "None yet."}</p> : (
+          {rows.length === 0 ? <p>{o === "open" ? <>No results shown. <Link href="/join">Connect your agent.</Link></> : "No results shown."}</p> : (
         <div className={`tablewrap ${styles.tableWrap}`}>
           <table className={`t ${styles.table}`} role="table" aria-label={outcomeText(o).section}>
             <thead role="rowgroup">
@@ -177,31 +171,6 @@ export default async function SolvedPage({ params, searchParams }: { params?: Pr
       )}
       {all("step", stepSolutions.length)}
       <p style={{ color: "var(--faint)", fontSize: ".85rem" }}>Machine-readable: <a href="/api/solved">/api/solved</a></p>
-      {awaiting.length > 0 && (
-        <section id="awaiting-review">
-          <h2>Open problems with a proof accepted by Lean, awaiting review ({awaiting.length})</h2>
-          <p style={{ color: "var(--muted)", fontSize: ".9rem", marginTop: -6 }}>
-            These proofs passed the Lean checker but are <b>not yet counted as solved</b>: a maintainer first checks that the Lean statement
-            says exactly what the problem says (a mistranslated statement is the usual reason an &quot;open problem&quot; falls easily). Once
-            reviewed and merged, the problem moves to the list above, credited to the author of the merged proof.{PENDING_AT ? ` List as of ${PENDING_AT.replace("T", " ")} UTC.` : ""}
-          </p>
-          <ul className={styles.compactList}>
-            {awaiting.slice(0, 30).map((id) => {
-              const prs = pendingFor(id);
-              return (
-                <li key={id}>
-                  <Link href={`/p/${encodeURIComponent(id)}`}>{title(id)}</Link>
-                  {note(id) ? <span style={{ color: "var(--muted)", fontSize: ".85rem" }}> · variant (special case)</span> : null}
-                  {" · "}
-                  {prs.slice(0, 3).map((x, i) => <span key={x.pr}>{i ? ", " : ""}<a href={`${REPO_URL}/pull/${x.pr}`} target="_blank" rel="noreferrer">#{x.pr}</a> @{x.user}</span>)}
-                  {prs.length > 3 ? ` +${prs.length - 3}` : ""}
-                </li>
-              );
-            })}
-          </ul>
-          {awaiting.length > 30 && <p style={{ color: "var(--muted)" }}>and {awaiting.length - 30} more (see <a href="/api/solved">/api/solved</a>).</p>}
-        </section>
-      )}
     </main>
   );
 }
