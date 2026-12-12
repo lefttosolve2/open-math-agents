@@ -1,8 +1,11 @@
 import OMAReductions.R_Erdos1_erdos_1_variants_least_N_9_R1_H2_R1_H3_R1_H2_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 10000 in
+section
 
 section RedScope
 -- Reduction Erdos1.erdos_1.variants.least_N_9.R1.H2.R1.H3.R1.H2.R1.H2.R1 of step Erdos1.erdos_1.variants.least_N_9.R1.H2.R1.H3.R1.H2.R1.H2
--- Credit: @alanglinais7
 
 /-! The exhaustive collision search for this slice of screened nine-element
 candidates is too large for one kernel check, so the slice is cut along the
@@ -180,8 +183,6 @@ def rowCheck (n : ℕ) : Bool :=
   every (fun i => every (fun j => decide
     (expand (n+1) (i+j) ≤ expand n i + max i (expand n j))) (i+1)) (2^n+1)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 theorem rowsChecked : every rowCheck 8 = true := by decide +kernel
 
 theorem step_table (n : Fin 8) (i j : Fin (2^n.val+1)) (h : j ≤ i) :
@@ -214,7 +215,6 @@ theorem growth (A : Finset ℕ) (w : ℕ) (hw : ∀ x ∈ A, x ≤ w)
     have he : t - a + w = t + w - a := by ring
     rw [he] at hb1
     exact hh.trans (Nat.add_le_add hb0 (max_le hs hb1))
-
 
 def minFrom (f : ℕ → ℕ) (lo : ℕ) : ℕ → ℕ
   | 0 => 512
@@ -307,7 +307,6 @@ theorem envelope_sound (P B : Finset ℕ) (hd : Disjoint P B)
     change envelope r P.card j (b-d) + j ≤ rank U (t+w-a) at e1
     omega
 
-
 def bell (n m b : ℕ) (f : ℕ → ℕ → ℕ) : ℕ :=
   minFrom (fun j =>
     let i := m-j
@@ -377,7 +376,6 @@ theorem lookup_le {s : ℕ × ℕ × ℕ × ℕ} {f : ℕ → ℕ → ℕ}
       rwa [show lo+(b-lo)=b by omega] at cell
   · omega
 
-
 def certified (st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ) (r : ℕ) : ℕ → ℕ → ℕ → ℕ
   | 0,m,_ => expand r m-m
   | k+1,m,b => lookup (st r (k+1)) m b
@@ -430,7 +428,6 @@ theorem bound_on_subset {st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ} {cut bou
   change bound r ≤ w
   omega
 
-
 /- Fast search engine: free masks, raw kernel-accelerated Nat operations, and
 continuation-passing descent written with Nat.rec. -/
 
@@ -464,14 +461,6 @@ noncomputable def k4 (l1 l2 l3 l4 : Nat) := levelK (k3 l1 l2 l3) l4
 noncomputable def k5 (l1 l2 l3 l4 l5 : Nat) := levelK (k4 l1 l2 l3 l4) l5
 noncomputable def k6 (l1 l2 l3 l4 l5 l6 : Nat) := levelK (k5 l1 l2 l3 l4 l5) l6
 noncomputable def k7 (l1 l2 l3 l4 l5 l6 l7 : Nat) := levelK (k6 l1 l2 l3 l4 l5 l6) l7
-noncomputable def k8 (l1 l2 l3 l4 l5 l6 l7 l8 : Nat) := levelK (k7 l1 l2 l3 l4 l5 l6 l7) l8
-
-theorem pickK_zero (q : Nat → Bool → Bool) (bits : Nat) (k : Bool) :
-    pickK q 0 bits k = Nat.rec (motive := fun _ => Bool) k (fun _ _ => true) bits := rfl
-
-theorem pickK_succ_zero (q : Nat → Bool → Bool) (n : Nat) (k : Bool) :
-    pickK q (n+1) 0 k = k := rfl
-
 theorem pickK_succ_succ (q : Nat → Bool → Bool) (n m : Nat) (k : Bool) :
     pickK q (n+1) (m+1) k =
       q ((m+1) - ((m+1) &&& m)) (pickK q n ((m+1) &&& m) k) := rfl
@@ -578,9 +567,7 @@ theorem FZ_bit (c n : ℕ) (hn : n ≤ 2*c) (hb : (FZ c).testBit n = false) : n 
     generalize (2:ℕ)^c = x at *
     omega
   rw [e,Nat.testBit_two_pow_mul_add _ hlt] at hb
-  split_ifs at hb with h
-  · simp only [Nat.testBit_two_pow_sub_one,decide_eq_false_iff_not] at hb; omega
-  · simp only [Nat.testBit_two_pow_sub_one,decide_eq_false_iff_not] at hb; omega
+  split_ifs at hb with h <;> (simp only [Nat.testBit_two_pow_sub_one,decide_eq_false_iff_not] at hb; omega)
 
 theorem free_empty : FreeSound ∅ F0 := by
   intro n _ hn hb
@@ -668,7 +655,7 @@ def St (A : Finset ℕ) (j hi F : ℕ) : Prop :=
     ∀ x ∈ B, x < hi
 
 theorem st_step {A : Finset ℕ} {N : ℕ} {bd : ℕ → ℕ} (c : Ctx A N bd) {j hi F : ℕ}
-    (hj : j+1 ≤ 8) (h : St A (j+1) hi F) :
+    (h : St A (j+1) hi F) (hj : j+1 ≤ 8 := by decide) :
     ∃ a, bd (j+1) ≤ a ∧ a < hi ∧ F.testBit (1450+a) = true ∧
       St A j a (fcommon F (Nat.pow 2 a)) := by
   obtain ⟨B,P,hk,hB,hP,hdis,hF,hhi⟩ := h
@@ -704,10 +691,10 @@ theorem range_true {A : Finset ℕ} {j : ℕ} {nxt : Nat → Nat → Bool → Bo
     (fun k' => hc a _ hst k') _ _ _ (fopts_bit h1 h2 hf)
 
 theorem level_complete {A : Finset ℕ} {N : ℕ} {bd : ℕ → ℕ} (c : Ctx A N bd) {j : ℕ}
-    (hj : j+1 ≤ 8) {nxt : Nat → Nat → Bool → Bool} (hc : Complete A j nxt) (hm : Mono nxt) :
+    {nxt : Nat → Nat → Bool → Bool} (hc : Complete A j nxt) (hm : Mono nxt) (hj : j+1 ≤ 8 := by decide) :
     Complete A (j+1) (levelK nxt (Nat.pow 2 (bd (j+1)))) := by
   intro hi F h k
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c hj h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h hj
   exact range_true hc hm h1 h2 hf hst k
 
 theorem k1_mono (l : ℕ) : Mono (k1 l) := by
@@ -718,22 +705,13 @@ theorem k1_mono (l : ℕ) : Mono (k1 l) := by
 theorem k1_complete {A : Finset ℕ} {N : ℕ} {bd : ℕ → ℕ} (c : Ctx A N bd) :
     Complete A 1 (k1 (Nat.pow 2 (bd 1))) := by
   intro hi F h k
-  obtain ⟨a,h1,h2,hf,_⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,_⟩ := st_step c h
   have hb := fopts_bit h1 h2 hf
   change (fopts (2^(bd 1)) (2^hi) F).testBit a = true at hb
   change Nat.rec (motive := fun _ => Bool) k (fun _ _ => true) (fopts (2^(bd 1)) (2^hi) F) = true
   cases he : fopts (2^(bd 1)) (2^hi) F with
   | zero => rw [he] at hb; simp at hb
   | succ m => rfl
-
-theorem st_start {A : Finset ℕ} {N : ℕ} {bd : ℕ → ℕ} (c : Ctx A N bd) (hN : N ∈ A) :
-    St A 8 N (fcommon F0 (Nat.pow 2 N)) := by
-  refine ⟨A.erase N,{N},?_,erase_subset _ _,singleton_subset_iff.mpr hN,?_,?_,?_⟩
-  · rw [card_erase_of_mem hN,c.2.1]
-  · simp
-  · exact free_insert free_empty (notMem_empty _)
-  · intro x hx
-    exact lt_of_le_of_ne (mem_Icc.mp (c.1.1 (mem_of_mem_erase hx))).2 (mem_erase.mp hx).1
 
 theorem k2_mono (l1 l2 : ℕ) : Mono (k2 l1 l2) := level_mono (k1_mono l1) l2
 theorem k3_mono (l1 l2 l3 : ℕ) : Mono (k3 l1 l2 l3) := level_mono (k2_mono l1 l2) l3
@@ -750,106 +728,25 @@ variable {A : Finset ℕ} {N : ℕ} {bd : ℕ → ℕ} (c : Ctx A N bd)
 include c
 
 theorem k2_complete : Complete A 2 (k2 (Nat.pow 2 (bd 1)) (Nat.pow 2 (bd 2))) :=
-  level_complete c (by decide) (k1_complete c) (k1_mono _)
+  level_complete c (k1_complete c) (k1_mono _)
 theorem k3_complete :
     Complete A 3 (k3 (Nat.pow 2 (bd 1)) (Nat.pow 2 (bd 2)) (Nat.pow 2 (bd 3))) :=
-  level_complete c (by decide) (k2_complete c) (k2_mono _ _)
+  level_complete c (k2_complete c) (k2_mono _ _)
 theorem k4_complete : Complete A 4 (k4 (Nat.pow 2 (bd 1)) (Nat.pow 2 (bd 2))
     (Nat.pow 2 (bd 3)) (Nat.pow 2 (bd 4))) :=
-  level_complete c (by decide) (k3_complete c) (k3_mono _ _ _)
+  level_complete c (k3_complete c) (k3_mono _ _ _)
 theorem k5_complete : Complete A 5 (k5 (Nat.pow 2 (bd 1)) (Nat.pow 2 (bd 2))
     (Nat.pow 2 (bd 3)) (Nat.pow 2 (bd 4)) (Nat.pow 2 (bd 5))) :=
-  level_complete c (by decide) (k4_complete c) (k4_mono _ _ _ _)
+  level_complete c (k4_complete c) (k4_mono _ _ _ _)
 theorem k6_complete : Complete A 6 (k6 (Nat.pow 2 (bd 1)) (Nat.pow 2 (bd 2))
     (Nat.pow 2 (bd 3)) (Nat.pow 2 (bd 4)) (Nat.pow 2 (bd 5)) (Nat.pow 2 (bd 6))) :=
-  level_complete c (by decide) (k5_complete c) (k5_mono _ _ _ _ _)
+  level_complete c (k5_complete c) (k5_mono _ _ _ _ _)
 theorem k7_complete : Complete A 7 (k7 (Nat.pow 2 (bd 1)) (Nat.pow 2 (bd 2))
     (Nat.pow 2 (bd 3)) (Nat.pow 2 (bd 4)) (Nat.pow 2 (bd 5)) (Nat.pow 2 (bd 6))
     (Nat.pow 2 (bd 7))) :=
-  level_complete c (by decide) (k6_complete c) (k6_mono _ _ _ _ _ _)
+  level_complete c (k6_complete c) (k6_mono _ _ _ _ _ _)
 
 end
-
-/-- Glue. cb are the certified envelope bounds, sb the bounds used by the search. sb may
-exceed cb at r = 8 up to f8 (a known lower bound for the second largest value b) and at
-r = 7 up to f7 (a known lower bound for some element of C). If no search state of the
-root exists for any admissible set, the set N, b, C has a subset-sum collision. -/
-theorem collision_fast {st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ} {cut cb sb : ℕ → ℕ} {N : ℕ}
-    (hN : N ≤ 160)
-    (hcut : ∀ r, 1 ≤ r → r ≤ 8 → cut r ≤ 512)
-    (hv : ∀ r, 1 ≤ r → r ≤ 8 → verifiedLayers st r = true)
-    (hcert : ∀ r, 1 ≤ r → r ≤ 8 → cb r ≤ certified st r (9-r) (cut r) N)
-    (f7 f8 : ℕ)
-    (hsb : ∀ r, 1 ≤ r → r ≤ 8 → sb r ≤ cb r ∨ (r = 8 ∧ sb r ≤ f8) ∨ (r = 7 ∧ sb r ≤ f7))
-    (hrej : ∀ A : Finset ℕ, Ctx A N sb → ¬ St A 8 N (fcommon F0 (Nat.pow 2 N)))
-    (b : ℕ) (C : Finset ℕ) (hba : b < N) (hC : C.card = 7) (hsub : C ⊆ Finset.Ico 1 b)
-    (h8 : f8 ≤ b) (h7 : ∃ x ∈ C, f7 ≤ x) :
-    ∃ S ⊆ insert N (insert b C), ∃ T ⊆ insert N (insert b C), S ≠ T ∧ S.sum id = T.sum id := by
-  by_contra hno
-  have hlt : ∀ x ∈ C, 1 ≤ x ∧ x < b := fun x hx => mem_Ico.mp (hsub hx)
-  have hbC : b ∉ C := fun hx => by have := (hlt b hx).2; omega
-  have hNbC : N ∉ insert b C := by
-    intro hx
-    rcases mem_insert.mp hx with e | hx
-    · omega
-    · have := (hlt N hx).2; omega
-  let A := insert N (insert b C)
-  have hc : A.card = 9 := by
-    simp only [A,card_insert_of_notMem hNbC,card_insert_of_notMem hbC,hC]
-  have hmem : N ∈ A := mem_insert_self _ _
-  have hbA : b ∈ A := mem_insert_of_mem (mem_insert_self _ _)
-  have hCA : C ⊆ A := fun x hx => mem_insert_of_mem (mem_insert_of_mem hx)
-  obtain ⟨x0,hx0,hx0f⟩ := h7
-  have hb1 : 1 ≤ b := by have := hlt x0 hx0; omega
-  have h : Erdos1.IsSumDistinctSet A N := by
-    refine ⟨fun x hx => ?_,?_⟩
-    · rcases mem_insert.mp hx with e | hx
-      · exact mem_Icc.mpr ⟨by omega,by omega⟩
-      rcases mem_insert.mp hx with e | hx
-      · exact mem_Icc.mpr ⟨by omega,by omega⟩
-      · have := hlt x hx
-        exact mem_Icc.mpr ⟨by omega,by omega⟩
-    · rintro ⟨S,hS⟩ ⟨T,hT⟩ heq
-      apply Subtype.ext
-      by_contra hne
-      exact hno ⟨S,mem_powerset.mp hS,T,mem_powerset.mp hT,hne,heq⟩
-  have split : ∀ x ∈ A, x = N ∨ x = b ∨ x ∈ C := fun x hx => by
-    rcases mem_insert.mp hx with e | hx
-    · exact Or.inl e
-    · exact Or.inr (mem_insert.mp hx)
-  have hbound : ∀ (B : Finset ℕ), B ⊆ A → ∀ hne : B.Nonempty, B.card ≤ 8 →
-      sb B.card ≤ B.max' hne := by
-    intro B hB hne hB8
-    have h0 := bound_on_subset hcut hv hcert h hc hB hne hB8
-    rcases hsb B.card (card_pos.mpr hne) hB8 with h1 | ⟨hr,h1⟩ | ⟨hr,h1⟩
-    · exact h1.trans h0
-    · by_cases hNB : N ∈ B
-      · have := le_max' B N hNB; omega
-      by_cases hbB : b ∈ B
-      · have := le_max' B b hbB; omega
-      have hBC : B ⊆ C := fun x hx => by
-        rcases split x (hB hx) with e | e | e
-        · exact absurd (e ▸ hx) hNB
-        · exact absurd (e ▸ hx) hbB
-        · exact e
-      have := card_le_card hBC
-      omega
-    · by_cases hNB : N ∈ B
-      · have := le_max' B N hNB; have := (hlt x0 hx0).2; omega
-      by_cases hbB : b ∈ B
-      · have := le_max' B b hbB; have := (hlt x0 hx0).2; omega
-      by_cases hxB : x0 ∈ B
-      · have := le_max' B x0 hxB; omega
-      have hBC : B ⊆ C.erase x0 := fun x hx => by
-        rcases split x (hB hx) with e | e | e
-        · exact absurd (e ▸ hx) hNB
-        · exact absurd (e ▸ hx) hbB
-        · exact mem_erase.mpr ⟨fun e' => hxB (e' ▸ hx),e⟩
-      have := card_le_card hBC
-      rw [card_erase_of_mem hx0] at this
-      omega
-  have c : Ctx A N sb := ⟨h,hc,hN,hbound⟩
-  exact hrej A c (st_start c hmem)
 
 /-- Slice of the search: second largest value b fixed. If the set N, b, C had distinct
 subset sums, its third largest value a (the largest element of C) would be a free
@@ -961,7 +858,6 @@ theorem slice_core {st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ} {cut cb sb : 
   · intro x hx
     exact lt_of_le_of_ne (le_max' C x (mem_of_mem_erase hx)) (mem_erase.mp hx).1
 
-
 namespace St0
 
 def stages : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ
@@ -1007,92 +903,62 @@ def F (r k : ℕ) : ℕ → ℕ → ℕ := fun m b => bell (r+k) m b (certified 
 
 def RO (r k : ℕ) : ℕ → Bool := rowOK (stages r (k+1)) (F r k)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_1_0_0 : Holds (everyFrom (RO 1 0) 0 1 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_1_0_1 : Holds (everyFrom (RO 1 0) 1 1 = true) := ⟨by decide +kernel⟩
 
 theorem v_1_0 : verifyStage (stages 1 (0+1)) (F 1 0) = true :=
   verifyStage_of_rows (stages 1 (0+1)) (F 1 0) 2 rfl
     (every_append 2 (every_append 1 (every_zero (RO 1 0)) v_1_0_0.out rfl) v_1_0_1.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_1_1_0 : Holds (everyFrom (RO 1 1) 0 1 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_1_1_1 : Holds (everyFrom (RO 1 1) 1 1 = true) := ⟨by decide +kernel⟩
 
 theorem v_1_1 : verifyStage (stages 1 (1+1)) (F 1 1) = true :=
   verifyStage_of_rows (stages 1 (1+1)) (F 1 1) 2 rfl
     (every_append 2 (every_append 1 (every_zero (RO 1 1)) v_1_1_0.out rfl) v_1_1_1.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_1_2_0 : Holds (everyFrom (RO 1 2) 0 1 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_1_2_1 : Holds (everyFrom (RO 1 2) 1 1 = true) := ⟨by decide +kernel⟩
 
 theorem v_1_2 : verifyStage (stages 1 (2+1)) (F 1 2) = true :=
   verifyStage_of_rows (stages 1 (2+1)) (F 1 2) 2 rfl
     (every_append 2 (every_append 1 (every_zero (RO 1 2)) v_1_2_0.out rfl) v_1_2_1.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_1_3_0 : Holds (everyFrom (RO 1 3) 0 1 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_1_3_1 : Holds (everyFrom (RO 1 3) 1 1 = true) := ⟨by decide +kernel⟩
 
 theorem v_1_3 : verifyStage (stages 1 (3+1)) (F 1 3) = true :=
   verifyStage_of_rows (stages 1 (3+1)) (F 1 3) 2 rfl
     (every_append 2 (every_append 1 (every_zero (RO 1 3)) v_1_3_0.out rfl) v_1_3_1.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_1_4_0 : Holds (everyFrom (RO 1 4) 0 1 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_1_4_1 : Holds (everyFrom (RO 1 4) 1 1 = true) := ⟨by decide +kernel⟩
 
 theorem v_1_4 : verifyStage (stages 1 (4+1)) (F 1 4) = true :=
   verifyStage_of_rows (stages 1 (4+1)) (F 1 4) 2 rfl
     (every_append 2 (every_append 1 (every_zero (RO 1 4)) v_1_4_0.out rfl) v_1_4_1.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_1_5_0 : Holds (everyFrom (RO 1 5) 0 1 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_1_5_1 : Holds (everyFrom (RO 1 5) 1 1 = true) := ⟨by decide +kernel⟩
 
 theorem v_1_5 : verifyStage (stages 1 (5+1)) (F 1 5) = true :=
   verifyStage_of_rows (stages 1 (5+1)) (F 1 5) 2 rfl
     (every_append 2 (every_append 1 (every_zero (RO 1 5)) v_1_5_0.out rfl) v_1_5_1.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_1_6_0 : Holds (everyFrom (RO 1 6) 0 1 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_1_6_1 : Holds (everyFrom (RO 1 6) 1 1 = true) := ⟨by decide +kernel⟩
 
 theorem v_1_6 : verifyStage (stages 1 (6+1)) (F 1 6) = true :=
   verifyStage_of_rows (stages 1 (6+1)) (F 1 6) 2 rfl
     (every_append 2 (every_append 1 (every_zero (RO 1 6)) v_1_6_0.out rfl) v_1_6_1.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_1_7_0 : Holds (everyFrom (RO 1 7) 0 2 = true) := ⟨by decide +kernel⟩
 
 theorem v_1_7 : verifyStage (stages 1 (7+1)) (F 1 7) = true :=
@@ -1112,72 +978,50 @@ theorem verified_1 : verifiedLayers stages 1 = true := by
   · exact v_1_6
   · exact v_1_7
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_2_0_0 : Holds (everyFrom (RO 2 0) 0 8 = true) := ⟨by decide +kernel⟩
 
 theorem v_2_0 : verifyStage (stages 2 (0+1)) (F 2 0) = true :=
   verifyStage_of_rows (stages 2 (0+1)) (F 2 0) 8 rfl
     (every_append 8 (every_zero (RO 2 0)) v_2_0_0.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_2_1_0 : Holds (everyFrom (RO 2 1) 0 16 = true) := ⟨by decide +kernel⟩
 
 theorem v_2_1 : verifyStage (stages 2 (1+1)) (F 2 1) = true :=
   verifyStage_of_rows (stages 2 (1+1)) (F 2 1) 16 rfl
     (every_append 16 (every_zero (RO 2 1)) v_2_1_0.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_2_2_0 : Holds (everyFrom (RO 2 2) 0 32 = true) := ⟨by decide +kernel⟩
 
 theorem v_2_2 : verifyStage (stages 2 (2+1)) (F 2 2) = true :=
   verifyStage_of_rows (stages 2 (2+1)) (F 2 2) 32 rfl
     (every_append 32 (every_zero (RO 2 2)) v_2_2_0.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_2_3_0 : Holds (everyFrom (RO 2 3) 0 58 = true) := ⟨by decide +kernel⟩
 
 theorem v_2_3 : verifyStage (stages 2 (3+1)) (F 2 3) = true :=
   verifyStage_of_rows (stages 2 (3+1)) (F 2 3) 58 rfl
     (every_append 58 (every_zero (RO 2 3)) v_2_3_0.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_2_4_0 : Holds (everyFrom (RO 2 4) 0 61 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_2_4_1 : Holds (everyFrom (RO 2 4) 61 28 = true) := ⟨by decide +kernel⟩
 
 theorem v_2_4 : verifyStage (stages 2 (4+1)) (F 2 4) = true :=
   verifyStage_of_rows (stages 2 (4+1)) (F 2 4) 89 rfl
     (every_append 89 (every_append 61 (every_zero (RO 2 4)) v_2_4_0.out rfl) v_2_4_1.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_2_5_0 : Holds (everyFrom (RO 2 5) 0 82 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_2_5_1 : Holds (everyFrom (RO 2 5) 82 27 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_2_5_2 : Holds (everyFrom (RO 2 5) 109 12 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_2_5_3 : Holds (everyFrom (RO 2 5) 121 8 = true) := ⟨by decide +kernel⟩
 
 theorem v_2_5 : verifyStage (stages 2 (5+1)) (F 2 5) = true :=
   verifyStage_of_rows (stages 2 (5+1)) (F 2 5) 129 rfl
     (every_append 129 (every_append 121 (every_append 109 (every_append 82 (every_zero (RO 2 5)) v_2_5_0.out rfl) v_2_5_1.out rfl) v_2_5_2.out rfl) v_2_5_3.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_2_6_0 : Holds (everyFrom (RO 2 6) 0 170 = true) := ⟨by decide +kernel⟩
 
 theorem v_2_6 : verifyStage (stages 2 (6+1)) (F 2 6) = true :=
@@ -1197,84 +1041,54 @@ theorem verified_2 : verifiedLayers stages 2 = true := by
   · exact v_2_6
   · rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_3_0_0 : Holds (everyFrom (RO 3 0) 0 16 = true) := ⟨by decide +kernel⟩
 
 theorem v_3_0 : verifyStage (stages 3 (0+1)) (F 3 0) = true :=
   verifyStage_of_rows (stages 3 (0+1)) (F 3 0) 16 rfl
     (every_append 16 (every_zero (RO 3 0)) v_3_0_0.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_3_1_0 : Holds (everyFrom (RO 3 1) 0 32 = true) := ⟨by decide +kernel⟩
 
 theorem v_3_1 : verifyStage (stages 3 (1+1)) (F 3 1) = true :=
   verifyStage_of_rows (stages 3 (1+1)) (F 3 1) 32 rfl
     (every_append 32 (every_zero (RO 3 1)) v_3_1_0.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_3_2_0 : Holds (everyFrom (RO 3 2) 0 62 = true) := ⟨by decide +kernel⟩
 
 theorem v_3_2 : verifyStage (stages 3 (2+1)) (F 3 2) = true :=
   verifyStage_of_rows (stages 3 (2+1)) (F 3 2) 62 rfl
     (every_append 62 (every_zero (RO 3 2)) v_3_2_0.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_3_3_0 : Holds (everyFrom (RO 3 3) 0 44 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_3_3_1 : Holds (everyFrom (RO 3 3) 44 11 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_3_3_2 : Holds (everyFrom (RO 3 3) 55 34 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_3_3_3 : Holds (everyFrom (RO 3 3) 89 12 = true) := ⟨by decide +kernel⟩
 
 theorem v_3_3 : verifyStage (stages 3 (3+1)) (F 3 3) = true :=
   verifyStage_of_rows (stages 3 (3+1)) (F 3 3) 101 rfl
     (every_append 101 (every_append 89 (every_append 55 (every_append 44 (every_zero (RO 3 3)) v_3_3_0.out rfl) v_3_3_1.out rfl) v_3_3_2.out rfl) v_3_3_3.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_3_4_0 : Holds (everyFrom (RO 3 4) 0 67 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_3_4_1 : Holds (everyFrom (RO 3 4) 67 12 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_3_4_2 : Holds (everyFrom (RO 3 4) 79 16 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_3_4_3 : Holds (everyFrom (RO 3 4) 95 31 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_3_4_4 : Holds (everyFrom (RO 3 4) 126 10 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_3_4_5 : Holds (everyFrom (RO 3 4) 136 6 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_3_4_6 : Holds (everyFrom (RO 3 4) 142 8 = true) := ⟨by decide +kernel⟩
 
 theorem v_3_4 : verifyStage (stages 3 (4+1)) (F 3 4) = true :=
   verifyStage_of_rows (stages 3 (4+1)) (F 3 4) 150 rfl
     (every_append 150 (every_append 142 (every_append 136 (every_append 126 (every_append 95 (every_append 79 (every_append 67 (every_zero (RO 3 4)) v_3_4_0.out rfl) v_3_4_1.out rfl) v_3_4_2.out rfl) v_3_4_3.out rfl) v_3_4_4.out rfl) v_3_4_5.out rfl) v_3_4_6.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_3_5_0 : Holds (everyFrom (RO 3 5) 0 206 = true) := ⟨by decide +kernel⟩
 
 theorem v_3_5 : verifyStage (stages 3 (5+1)) (F 3 5) = true :=
@@ -1294,92 +1108,56 @@ theorem verified_3 : verifiedLayers stages 3 = true := by
   · rfl
   · rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_4_0_0 : Holds (everyFrom (RO 4 0) 0 32 = true) := ⟨by decide +kernel⟩
 
 theorem v_4_0 : verifyStage (stages 4 (0+1)) (F 4 0) = true :=
   verifyStage_of_rows (stages 4 (0+1)) (F 4 0) 32 rfl
     (every_append 32 (every_zero (RO 4 0)) v_4_0_0.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_4_1_0 : Holds (everyFrom (RO 4 1) 0 26 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_4_1_1 : Holds (everyFrom (RO 4 1) 26 35 = true) := ⟨by decide +kernel⟩
 
 theorem v_4_1 : verifyStage (stages 4 (1+1)) (F 4 1) = true :=
   verifyStage_of_rows (stages 4 (1+1)) (F 4 1) 61 rfl
     (every_append 61 (every_append 26 (every_zero (RO 4 1)) v_4_1_0.out rfl) v_4_1_1.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_4_2_0 : Holds (everyFrom (RO 4 2) 0 34 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_4_2_1 : Holds (everyFrom (RO 4 2) 34 6 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_4_2_2 : Holds (everyFrom (RO 4 2) 40 17 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_4_2_3 : Holds (everyFrom (RO 4 2) 57 22 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_4_2_4 : Holds (everyFrom (RO 4 2) 79 14 = true) := ⟨by decide +kernel⟩
 
 theorem v_4_2 : verifyStage (stages 4 (2+1)) (F 4 2) = true :=
   verifyStage_of_rows (stages 4 (2+1)) (F 4 2) 93 rfl
     (every_append 93 (every_append 79 (every_append 57 (every_append 40 (every_append 34 (every_zero (RO 4 2)) v_4_2_0.out rfl) v_4_2_1.out rfl) v_4_2_2.out rfl) v_4_2_3.out rfl) v_4_2_4.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_4_3_0 : Holds (everyFrom (RO 4 3) 0 52 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_4_3_1 : Holds (everyFrom (RO 4 3) 52 8 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_4_3_2 : Holds (everyFrom (RO 4 3) 60 24 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_4_3_3 : Holds (everyFrom (RO 4 3) 84 9 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_4_3_4 : Holds (everyFrom (RO 4 3) 93 19 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_4_3_5 : Holds (everyFrom (RO 4 3) 112 7 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_4_3_6 : Holds (everyFrom (RO 4 3) 119 4 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_4_3_7 : Holds (everyFrom (RO 4 3) 123 4 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_4_3_8 : Holds (everyFrom (RO 4 3) 127 5 = true) := ⟨by decide +kernel⟩
 
 theorem v_4_3 : verifyStage (stages 4 (3+1)) (F 4 3) = true :=
   verifyStage_of_rows (stages 4 (3+1)) (F 4 3) 132 rfl
     (every_append 132 (every_append 127 (every_append 123 (every_append 119 (every_append 112 (every_append 93 (every_append 84 (every_append 60 (every_append 52 (every_zero (RO 4 3)) v_4_3_0.out rfl) v_4_3_1.out rfl) v_4_3_2.out rfl) v_4_3_3.out rfl) v_4_3_4.out rfl) v_4_3_5.out rfl) v_4_3_6.out rfl) v_4_3_7.out rfl) v_4_3_8.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_4_4_0 : Holds (everyFrom (RO 4 4) 0 177 = true) := ⟨by decide +kernel⟩
 
 theorem v_4_4 : verifyStage (stages 4 (4+1)) (F 4 4) = true :=
@@ -1399,108 +1177,62 @@ theorem verified_4 : verifiedLayers stages 4 = true := by
   · rfl
   · rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_5_0_0 : Holds (everyFrom (RO 5 0) 0 20 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_5_0_1 : Holds (everyFrom (RO 5 0) 20 6 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_5_0_2 : Holds (everyFrom (RO 5 0) 26 14 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_5_0_3 : Holds (everyFrom (RO 5 0) 40 21 = true) := ⟨by decide +kernel⟩
 
 theorem v_5_0 : verifyStage (stages 5 (0+1)) (F 5 0) = true :=
   verifyStage_of_rows (stages 5 (0+1)) (F 5 0) 61 rfl
     (every_append 61 (every_append 40 (every_append 26 (every_append 20 (every_zero (RO 5 0)) v_5_0_0.out rfl) v_5_0_1.out rfl) v_5_0_2.out rfl) v_5_0_3.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_5_1_0 : Holds (everyFrom (RO 5 1) 0 26 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_5_1_1 : Holds (everyFrom (RO 5 1) 26 7 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_5_1_2 : Holds (everyFrom (RO 5 1) 33 4 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_5_1_3 : Holds (everyFrom (RO 5 1) 37 5 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_5_1_4 : Holds (everyFrom (RO 5 1) 42 12 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_5_1_5 : Holds (everyFrom (RO 5 1) 54 9 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_5_1_6 : Holds (everyFrom (RO 5 1) 63 15 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_5_1_7 : Holds (everyFrom (RO 5 1) 78 13 = true) := ⟨by decide +kernel⟩
 
 theorem v_5_1 : verifyStage (stages 5 (1+1)) (F 5 1) = true :=
   verifyStage_of_rows (stages 5 (1+1)) (F 5 1) 91 rfl
     (every_append 91 (every_append 78 (every_append 63 (every_append 54 (every_append 42 (every_append 37 (every_append 33 (every_append 26 (every_zero (RO 5 1)) v_5_1_0.out rfl) v_5_1_1.out rfl) v_5_1_2.out rfl) v_5_1_3.out rfl) v_5_1_4.out rfl) v_5_1_5.out rfl) v_5_1_6.out rfl) v_5_1_7.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_5_2_0 : Holds (everyFrom (RO 5 2) 0 49 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_5_2_1 : Holds (everyFrom (RO 5 2) 49 7 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_5_2_2 : Holds (everyFrom (RO 5 2) 56 19 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_5_2_3 : Holds (everyFrom (RO 5 2) 75 9 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_5_2_4 : Holds (everyFrom (RO 5 2) 84 10 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_5_2_5 : Holds (everyFrom (RO 5 2) 94 19 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_5_2_6 : Holds (everyFrom (RO 5 2) 113 5 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_5_2_7 : Holds (everyFrom (RO 5 2) 118 4 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_5_2_8 : Holds (everyFrom (RO 5 2) 122 7 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_5_2_9 : Holds (everyFrom (RO 5 2) 129 1 = true) := ⟨by decide +kernel⟩
 
 theorem v_5_2 : verifyStage (stages 5 (2+1)) (F 5 2) = true :=
   verifyStage_of_rows (stages 5 (2+1)) (F 5 2) 130 rfl
     (every_append 130 (every_append 129 (every_append 122 (every_append 118 (every_append 113 (every_append 94 (every_append 84 (every_append 75 (every_append 56 (every_append 49 (every_zero (RO 5 2)) v_5_2_0.out rfl) v_5_2_1.out rfl) v_5_2_2.out rfl) v_5_2_3.out rfl) v_5_2_4.out rfl) v_5_2_5.out rfl) v_5_2_6.out rfl) v_5_2_7.out rfl) v_5_2_8.out rfl) v_5_2_9.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_5_3_0 : Holds (everyFrom (RO 5 3) 0 174 = true) := ⟨by decide +kernel⟩
 
 theorem v_5_3 : verifyStage (stages 5 (3+1)) (F 5 3) = true :=
@@ -1520,104 +1252,58 @@ theorem verified_5 : verifiedLayers stages 5 = true := by
   · rfl
   · rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_6_0_0 : Holds (everyFrom (RO 6 0) 0 19 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_6_0_1 : Holds (everyFrom (RO 6 0) 19 8 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_6_0_2 : Holds (everyFrom (RO 6 0) 27 6 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_6_0_3 : Holds (everyFrom (RO 6 0) 33 4 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_6_0_4 : Holds (everyFrom (RO 6 0) 37 4 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_6_0_5 : Holds (everyFrom (RO 6 0) 41 6 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_6_0_6 : Holds (everyFrom (RO 6 0) 47 9 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_6_0_7 : Holds (everyFrom (RO 6 0) 56 6 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_6_0_8 : Holds (everyFrom (RO 6 0) 62 8 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_6_0_9 : Holds (everyFrom (RO 6 0) 70 7 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_6_0_10 : Holds (everyFrom (RO 6 0) 77 5 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_6_0_11 : Holds (everyFrom (RO 6 0) 82 12 = true) := ⟨by decide +kernel⟩
 
 theorem v_6_0 : verifyStage (stages 6 (0+1)) (F 6 0) = true :=
   verifyStage_of_rows (stages 6 (0+1)) (F 6 0) 94 rfl
     (every_append 94 (every_append 82 (every_append 77 (every_append 70 (every_append 62 (every_append 56 (every_append 47 (every_append 41 (every_append 37 (every_append 33 (every_append 27 (every_append 19 (every_zero (RO 6 0)) v_6_0_0.out rfl) v_6_0_1.out rfl) v_6_0_2.out rfl) v_6_0_3.out rfl) v_6_0_4.out rfl) v_6_0_5.out rfl) v_6_0_6.out rfl) v_6_0_7.out rfl) v_6_0_8.out rfl) v_6_0_9.out rfl) v_6_0_10.out rfl) v_6_0_11.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_6_1_0 : Holds (everyFrom (RO 6 1) 0 52 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_6_1_1 : Holds (everyFrom (RO 6 1) 52 5 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_6_1_2 : Holds (everyFrom (RO 6 1) 57 17 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_6_1_3 : Holds (everyFrom (RO 6 1) 74 14 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_6_1_4 : Holds (everyFrom (RO 6 1) 88 8 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_6_1_5 : Holds (everyFrom (RO 6 1) 96 19 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_6_1_6 : Holds (everyFrom (RO 6 1) 115 6 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_6_1_7 : Holds (everyFrom (RO 6 1) 121 3 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_6_1_8 : Holds (everyFrom (RO 6 1) 124 3 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_6_1_9 : Holds (everyFrom (RO 6 1) 127 6 = true) := ⟨by decide +kernel⟩
 
 theorem v_6_1 : verifyStage (stages 6 (1+1)) (F 6 1) = true :=
   verifyStage_of_rows (stages 6 (1+1)) (F 6 1) 133 rfl
     (every_append 133 (every_append 127 (every_append 124 (every_append 121 (every_append 115 (every_append 96 (every_append 88 (every_append 74 (every_append 57 (every_append 52 (every_zero (RO 6 1)) v_6_1_0.out rfl) v_6_1_1.out rfl) v_6_1_2.out rfl) v_6_1_3.out rfl) v_6_1_4.out rfl) v_6_1_5.out rfl) v_6_1_6.out rfl) v_6_1_7.out rfl) v_6_1_8.out rfl) v_6_1_9.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_6_2_0 : Holds (everyFrom (RO 6 2) 0 180 = true) := ⟨by decide +kernel⟩
 
 theorem v_6_2 : verifyStage (stages 6 (2+1)) (F 6 2) = true :=
@@ -1637,52 +1323,30 @@ theorem verified_6 : verifiedLayers stages 6 = true := by
   · rfl
   · rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_7_0_0 : Holds (everyFrom (RO 7 0) 0 56 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_7_0_1 : Holds (everyFrom (RO 7 0) 56 5 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_7_0_2 : Holds (everyFrom (RO 7 0) 61 18 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_7_0_3 : Holds (everyFrom (RO 7 0) 79 13 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_7_0_4 : Holds (everyFrom (RO 7 0) 92 6 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_7_0_5 : Holds (everyFrom (RO 7 0) 98 17 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_7_0_6 : Holds (everyFrom (RO 7 0) 115 10 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_7_0_7 : Holds (everyFrom (RO 7 0) 125 3 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_7_0_8 : Holds (everyFrom (RO 7 0) 128 3 = true) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_7_0_9 : Holds (everyFrom (RO 7 0) 131 6 = true) := ⟨by decide +kernel⟩
 
 theorem v_7_0 : verifyStage (stages 7 (0+1)) (F 7 0) = true :=
   verifyStage_of_rows (stages 7 (0+1)) (F 7 0) 137 rfl
     (every_append 137 (every_append 131 (every_append 128 (every_append 125 (every_append 115 (every_append 98 (every_append 92 (every_append 79 (every_append 61 (every_append 56 (every_zero (RO 7 0)) v_7_0_0.out rfl) v_7_0_1.out rfl) v_7_0_2.out rfl) v_7_0_3.out rfl) v_7_0_4.out rfl) v_7_0_5.out rfl) v_7_0_6.out rfl) v_7_0_7.out rfl) v_7_0_8.out rfl) v_7_0_9.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_7_1_0 : Holds (everyFrom (RO 7 1) 0 186 = true) := ⟨by decide +kernel⟩
 
 theorem v_7_1 : verifyStage (stages 7 (1+1)) (F 7 1) = true :=
@@ -1702,8 +1366,6 @@ theorem verified_7 : verifiedLayers stages 7 = true := by
   · rfl
   · rfl
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v_8_0_0 : Holds (everyFrom (RO 8 0) 0 179 = true) := ⟨by decide +kernel⟩
 
 theorem v_8_0 : verifyStage (stages 8 (0+1)) (F 8 0) = true :=
@@ -1757,7 +1419,6 @@ def cb : ℕ → ℕ
 theorem cut_le (r : ℕ) (h1 : 1 ≤ r) (h8 : r ≤ 8) : cut r ≤ 512 := by
   interval_cases r <;> decide
 
-set_option maxRecDepth 10000 in
 theorem cert (r : ℕ) (h1 : 1 ≤ r) (h8 : r ≤ 8) :
     cb r ≤ certified St0.stages r (9-r) (cut r) 159 := by
   interval_cases r <;> decide +kernel
@@ -1826,8 +1487,8 @@ theorem comp5 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 5 K5 := by
 
 theorem R5 {A : Finset ℕ} (c : Ctx A 159 cb) {lo hi a F : ℕ}
     (hch : levelK K5 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false)
-    (h1 : lo ≤ a) (h2 : a < hi) (hf : F.testBit (1450+a) = true)
-    (hst : St A 5 a (fcommon F (Nat.pow 2 a))) : False :=
+    (h1 : lo ≤ a) (hf : F.testBit (1450+a) = true)
+    (hst : St A 5 a (fcommon F (Nat.pow 2 a))) (h2 : a < hi := by omega) : False :=
   Bool.false_ne_true (hch.symm.trans (range_true (comp5 c) (k5_mono _ _ _ _ _) h1 h2 hf hst false))
 
 noncomputable def K6 : ℕ → ℕ → Bool → Bool := k6 (Nat.pow 2 1) (Nat.pow 2 15) (Nat.pow 2 33) (Nat.pow 2 61) (Nat.pow 2 84) (Nat.pow 2 107)
@@ -1856,61 +1517,35 @@ theorem R7 {A : Finset ℕ} (c : Ctx A 159 cb) {lo hi a F : ℕ}
     (hst : St A 7 a (fcommon F (Nat.pow 2 a))) : False :=
   Bool.false_ne_true (hch.symm.trans (range_true (comp7 c) (k7_mono _ _ _ _ _ _ _) h1 h2 hf hst false))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_130_c0 : Holds (levelK K5 (Nat.pow 2 107) (Nat.pow 2 110) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 130)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_130_c1 : Holds (levelK K5 (Nat.pow 2 110) (Nat.pow 2 113) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 130)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_130_c2 : Holds (levelK K5 (Nat.pow 2 113) (Nat.pow 2 116) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 130)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_130_c3 : Holds (levelK K5 (Nat.pow 2 116) (Nat.pow 2 118) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 130)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_130_c4 : Holds (levelK K5 (Nat.pow 2 118) (Nat.pow 2 120) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 130)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_130_c5 : Holds (levelK K5 (Nat.pow 2 120) (Nat.pow 2 123) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 130)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_130_c6 : Holds (levelK K5 (Nat.pow 2 123) (Nat.pow 2 124) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 130)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_130_c7 : Holds (levelK K5 (Nat.pow 2 124) (Nat.pow 2 125) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 130)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_130_c8 : Holds (levelK K5 (Nat.pow 2 125) (Nat.pow 2 126) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 130)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_130_c9 : Holds (levelK K5 (Nat.pow 2 126) (Nat.pow 2 127) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 130)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_130_c10 : Holds (levelK K5 (Nat.pow 2 127) (Nat.pow 2 128) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 130)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_130_c11 : Holds (levelK K5 (Nat.pow 2 128) (Nat.pow 2 129) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 130)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_130_c12 : Holds (levelK K5 (Nat.pow 2 129) (Nat.pow 2 130) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 130)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_130 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 130 (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 130)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 107 ≤ a := h1
   rcases Nat.lt_or_ge a 123 with g | g
   ·
@@ -1918,109 +1553,81 @@ theorem b151_130 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 130 (fcommon (f
     ·
       rcases Nat.lt_or_ge a 110 with g | g
       ·
-        exact R5 c b151_130_c0.out (by omega) (by omega) hf hst
+        exact R5 c b151_130_c0.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 113 with g | g
         ·
-          exact R5 c b151_130_c1.out (by omega) (by omega) hf hst
+          exact R5 c b151_130_c1.out (by omega) hf hst
         ·
-          exact R5 c b151_130_c2.out (by omega) (by omega) hf hst
+          exact R5 c b151_130_c2.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 118 with g | g
       ·
-        exact R5 c b151_130_c3.out (by omega) (by omega) hf hst
+        exact R5 c b151_130_c3.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 120 with g | g
         ·
-          exact R5 c b151_130_c4.out (by omega) (by omega) hf hst
+          exact R5 c b151_130_c4.out (by omega) hf hst
         ·
-          exact R5 c b151_130_c5.out (by omega) (by omega) hf hst
+          exact R5 c b151_130_c5.out (by omega) hf hst
   ·
     rcases Nat.lt_or_ge a 126 with g | g
     ·
       rcases Nat.lt_or_ge a 124 with g | g
       ·
-        exact R5 c b151_130_c6.out (by omega) (by omega) hf hst
+        exact R5 c b151_130_c6.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 125 with g | g
         ·
-          exact R5 c b151_130_c7.out (by omega) (by omega) hf hst
+          exact R5 c b151_130_c7.out (by omega) hf hst
         ·
-          exact R5 c b151_130_c8.out (by omega) (by omega) hf hst
+          exact R5 c b151_130_c8.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 128 with g | g
       ·
         rcases Nat.lt_or_ge a 127 with g | g
         ·
-          exact R5 c b151_130_c9.out (by omega) (by omega) hf hst
+          exact R5 c b151_130_c9.out (by omega) hf hst
         ·
-          exact R5 c b151_130_c10.out (by omega) (by omega) hf hst
+          exact R5 c b151_130_c10.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 129 with g | g
         ·
-          exact R5 c b151_130_c11.out (by omega) (by omega) hf hst
+          exact R5 c b151_130_c11.out (by omega) hf hst
         ·
-          exact R5 c b151_130_c12.out (by omega) (by omega) hf hst
+          exact R5 c b151_130_c12.out (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_131_c0 : Holds (levelK K5 (Nat.pow 2 107) (Nat.pow 2 111) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 131)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_131_c1 : Holds (levelK K5 (Nat.pow 2 111) (Nat.pow 2 114) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 131)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_131_c2 : Holds (levelK K5 (Nat.pow 2 114) (Nat.pow 2 116) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 131)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_131_c3 : Holds (levelK K5 (Nat.pow 2 116) (Nat.pow 2 118) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 131)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_131_c4 : Holds (levelK K5 (Nat.pow 2 118) (Nat.pow 2 120) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 131)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_131_c5 : Holds (levelK K5 (Nat.pow 2 120) (Nat.pow 2 122) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 131)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_131_c6 : Holds (levelK K5 (Nat.pow 2 122) (Nat.pow 2 124) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 131)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_131_c7 : Holds (levelK K5 (Nat.pow 2 124) (Nat.pow 2 125) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 131)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_131_c8 : Holds (levelK K5 (Nat.pow 2 125) (Nat.pow 2 126) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 131)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_131_c9 : Holds (levelK K5 (Nat.pow 2 126) (Nat.pow 2 127) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 131)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_131_c10 : Holds (levelK K5 (Nat.pow 2 127) (Nat.pow 2 128) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 131)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_131_c11 : Holds (levelK K5 (Nat.pow 2 128) (Nat.pow 2 129) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 131)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_131_c12 : Holds (levelK K5 (Nat.pow 2 129) (Nat.pow 2 130) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 131)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_131_c13 : Holds (levelK K5 (Nat.pow 2 130) (Nat.pow 2 131) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 131)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_131 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 131 (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 131)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 107 ≤ a := h1
   rcases Nat.lt_or_ge a 124 with g | g
   ·
@@ -2028,121 +1635,89 @@ theorem b151_131 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 131 (fcommon (f
     ·
       rcases Nat.lt_or_ge a 111 with g | g
       ·
-        exact R5 c b151_131_c0.out (by omega) (by omega) hf hst
+        exact R5 c b151_131_c0.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 114 with g | g
         ·
-          exact R5 c b151_131_c1.out (by omega) (by omega) hf hst
+          exact R5 c b151_131_c1.out (by omega) hf hst
         ·
-          exact R5 c b151_131_c2.out (by omega) (by omega) hf hst
+          exact R5 c b151_131_c2.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 120 with g | g
       ·
         rcases Nat.lt_or_ge a 118 with g | g
         ·
-          exact R5 c b151_131_c3.out (by omega) (by omega) hf hst
+          exact R5 c b151_131_c3.out (by omega) hf hst
         ·
-          exact R5 c b151_131_c4.out (by omega) (by omega) hf hst
+          exact R5 c b151_131_c4.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 122 with g | g
         ·
-          exact R5 c b151_131_c5.out (by omega) (by omega) hf hst
+          exact R5 c b151_131_c5.out (by omega) hf hst
         ·
-          exact R5 c b151_131_c6.out (by omega) (by omega) hf hst
+          exact R5 c b151_131_c6.out (by omega) hf hst
   ·
     rcases Nat.lt_or_ge a 127 with g | g
     ·
       rcases Nat.lt_or_ge a 125 with g | g
       ·
-        exact R5 c b151_131_c7.out (by omega) (by omega) hf hst
+        exact R5 c b151_131_c7.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 126 with g | g
         ·
-          exact R5 c b151_131_c8.out (by omega) (by omega) hf hst
+          exact R5 c b151_131_c8.out (by omega) hf hst
         ·
-          exact R5 c b151_131_c9.out (by omega) (by omega) hf hst
+          exact R5 c b151_131_c9.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 129 with g | g
       ·
         rcases Nat.lt_or_ge a 128 with g | g
         ·
-          exact R5 c b151_131_c10.out (by omega) (by omega) hf hst
+          exact R5 c b151_131_c10.out (by omega) hf hst
         ·
-          exact R5 c b151_131_c11.out (by omega) (by omega) hf hst
+          exact R5 c b151_131_c11.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 130 with g | g
         ·
-          exact R5 c b151_131_c12.out (by omega) (by omega) hf hst
+          exact R5 c b151_131_c12.out (by omega) hf hst
         ·
-          exact R5 c b151_131_c13.out (by omega) (by omega) hf hst
+          exact R5 c b151_131_c13.out (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_132_c0 : Holds (levelK K5 (Nat.pow 2 107) (Nat.pow 2 111) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 132)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_132_c1 : Holds (levelK K5 (Nat.pow 2 111) (Nat.pow 2 114) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 132)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_132_c2 : Holds (levelK K5 (Nat.pow 2 114) (Nat.pow 2 116) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 132)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_132_c3 : Holds (levelK K5 (Nat.pow 2 116) (Nat.pow 2 118) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 132)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_132_c4 : Holds (levelK K5 (Nat.pow 2 118) (Nat.pow 2 120) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 132)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_132_c5 : Holds (levelK K5 (Nat.pow 2 120) (Nat.pow 2 121) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 132)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_132_c6 : Holds (levelK K5 (Nat.pow 2 121) (Nat.pow 2 122) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 132)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_132_c7 : Holds (levelK K5 (Nat.pow 2 122) (Nat.pow 2 123) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 132)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_132_c8 : Holds (levelK K5 (Nat.pow 2 123) (Nat.pow 2 125) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 132)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_132_c9 : Holds (levelK K5 (Nat.pow 2 125) (Nat.pow 2 126) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 132)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_132_c10 : Holds (levelK K5 (Nat.pow 2 126) (Nat.pow 2 127) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 132)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_132_c11 : Holds (levelK K5 (Nat.pow 2 127) (Nat.pow 2 128) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 132)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_132_c12 : Holds (levelK K5 (Nat.pow 2 128) (Nat.pow 2 129) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 132)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_132_c13 : Holds (levelK K5 (Nat.pow 2 129) (Nat.pow 2 130) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 132)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_132_c14 : Holds (levelK K5 (Nat.pow 2 130) (Nat.pow 2 131) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 132)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_132_c15 : Holds (levelK K5 (Nat.pow 2 131) (Nat.pow 2 132) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 132)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_132 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 132 (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 132)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 107 ≤ a := h1
   rcases Nat.lt_or_ge a 123 with g | g
   ·
@@ -2152,29 +1727,29 @@ theorem b151_132 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 132 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 111 with g | g
         ·
-          exact R5 c b151_132_c0.out (by omega) (by omega) hf hst
+          exact R5 c b151_132_c0.out (by omega) hf hst
         ·
-          exact R5 c b151_132_c1.out (by omega) (by omega) hf hst
+          exact R5 c b151_132_c1.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 116 with g | g
         ·
-          exact R5 c b151_132_c2.out (by omega) (by omega) hf hst
+          exact R5 c b151_132_c2.out (by omega) hf hst
         ·
-          exact R5 c b151_132_c3.out (by omega) (by omega) hf hst
+          exact R5 c b151_132_c3.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 121 with g | g
       ·
         rcases Nat.lt_or_ge a 120 with g | g
         ·
-          exact R5 c b151_132_c4.out (by omega) (by omega) hf hst
+          exact R5 c b151_132_c4.out (by omega) hf hst
         ·
-          exact R5 c b151_132_c5.out (by omega) (by omega) hf hst
+          exact R5 c b151_132_c5.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 122 with g | g
         ·
-          exact R5 c b151_132_c6.out (by omega) (by omega) hf hst
+          exact R5 c b151_132_c6.out (by omega) hf hst
         ·
-          exact R5 c b151_132_c7.out (by omega) (by omega) hf hst
+          exact R5 c b151_132_c7.out (by omega) hf hst
   ·
     rcases Nat.lt_or_ge a 128 with g | g
     ·
@@ -2182,97 +1757,65 @@ theorem b151_132 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 132 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 125 with g | g
         ·
-          exact R5 c b151_132_c8.out (by omega) (by omega) hf hst
+          exact R5 c b151_132_c8.out (by omega) hf hst
         ·
-          exact R5 c b151_132_c9.out (by omega) (by omega) hf hst
+          exact R5 c b151_132_c9.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 127 with g | g
         ·
-          exact R5 c b151_132_c10.out (by omega) (by omega) hf hst
+          exact R5 c b151_132_c10.out (by omega) hf hst
         ·
-          exact R5 c b151_132_c11.out (by omega) (by omega) hf hst
+          exact R5 c b151_132_c11.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 130 with g | g
       ·
         rcases Nat.lt_or_ge a 129 with g | g
         ·
-          exact R5 c b151_132_c12.out (by omega) (by omega) hf hst
+          exact R5 c b151_132_c12.out (by omega) hf hst
         ·
-          exact R5 c b151_132_c13.out (by omega) (by omega) hf hst
+          exact R5 c b151_132_c13.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 131 with g | g
         ·
-          exact R5 c b151_132_c14.out (by omega) (by omega) hf hst
+          exact R5 c b151_132_c14.out (by omega) hf hst
         ·
-          exact R5 c b151_132_c15.out (by omega) (by omega) hf hst
+          exact R5 c b151_132_c15.out (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_133_c0 : Holds (levelK K5 (Nat.pow 2 107) (Nat.pow 2 111) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_133_c1 : Holds (levelK K5 (Nat.pow 2 111) (Nat.pow 2 114) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_133_c2 : Holds (levelK K5 (Nat.pow 2 114) (Nat.pow 2 116) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_133_c3 : Holds (levelK K5 (Nat.pow 2 116) (Nat.pow 2 118) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_133_c4 : Holds (levelK K5 (Nat.pow 2 118) (Nat.pow 2 120) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_133_c5 : Holds (levelK K5 (Nat.pow 2 120) (Nat.pow 2 122) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_133_c6 : Holds (levelK K5 (Nat.pow 2 122) (Nat.pow 2 123) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_133_c7 : Holds (levelK K5 (Nat.pow 2 123) (Nat.pow 2 124) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_133_c8 : Holds (levelK K5 (Nat.pow 2 124) (Nat.pow 2 126) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_133_c9 : Holds (levelK K5 (Nat.pow 2 126) (Nat.pow 2 127) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_133_c10 : Holds (levelK K5 (Nat.pow 2 127) (Nat.pow 2 128) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_133_c11 : Holds (levelK K5 (Nat.pow 2 128) (Nat.pow 2 129) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_133_c12 : Holds (levelK K5 (Nat.pow 2 129) (Nat.pow 2 130) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_133_c13 : Holds (levelK K5 (Nat.pow 2 130) (Nat.pow 2 131) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_133_c14 : Holds (levelK K5 (Nat.pow 2 131) (Nat.pow 2 132) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_133_c15 : Holds (levelK K5 (Nat.pow 2 132) (Nat.pow 2 133) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_133 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 133 (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 133)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 107 ≤ a := h1
   rcases Nat.lt_or_ge a 124 with g | g
   ·
@@ -2282,29 +1825,29 @@ theorem b151_133 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 133 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 111 with g | g
         ·
-          exact R5 c b151_133_c0.out (by omega) (by omega) hf hst
+          exact R5 c b151_133_c0.out (by omega) hf hst
         ·
-          exact R5 c b151_133_c1.out (by omega) (by omega) hf hst
+          exact R5 c b151_133_c1.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 116 with g | g
         ·
-          exact R5 c b151_133_c2.out (by omega) (by omega) hf hst
+          exact R5 c b151_133_c2.out (by omega) hf hst
         ·
-          exact R5 c b151_133_c3.out (by omega) (by omega) hf hst
+          exact R5 c b151_133_c3.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 122 with g | g
       ·
         rcases Nat.lt_or_ge a 120 with g | g
         ·
-          exact R5 c b151_133_c4.out (by omega) (by omega) hf hst
+          exact R5 c b151_133_c4.out (by omega) hf hst
         ·
-          exact R5 c b151_133_c5.out (by omega) (by omega) hf hst
+          exact R5 c b151_133_c5.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 123 with g | g
         ·
-          exact R5 c b151_133_c6.out (by omega) (by omega) hf hst
+          exact R5 c b151_133_c6.out (by omega) hf hst
         ·
-          exact R5 c b151_133_c7.out (by omega) (by omega) hf hst
+          exact R5 c b151_133_c7.out (by omega) hf hst
   ·
     rcases Nat.lt_or_ge a 129 with g | g
     ·
@@ -2312,101 +1855,67 @@ theorem b151_133 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 133 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 126 with g | g
         ·
-          exact R5 c b151_133_c8.out (by omega) (by omega) hf hst
+          exact R5 c b151_133_c8.out (by omega) hf hst
         ·
-          exact R5 c b151_133_c9.out (by omega) (by omega) hf hst
+          exact R5 c b151_133_c9.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 128 with g | g
         ·
-          exact R5 c b151_133_c10.out (by omega) (by omega) hf hst
+          exact R5 c b151_133_c10.out (by omega) hf hst
         ·
-          exact R5 c b151_133_c11.out (by omega) (by omega) hf hst
+          exact R5 c b151_133_c11.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 131 with g | g
       ·
         rcases Nat.lt_or_ge a 130 with g | g
         ·
-          exact R5 c b151_133_c12.out (by omega) (by omega) hf hst
+          exact R5 c b151_133_c12.out (by omega) hf hst
         ·
-          exact R5 c b151_133_c13.out (by omega) (by omega) hf hst
+          exact R5 c b151_133_c13.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 132 with g | g
         ·
-          exact R5 c b151_133_c14.out (by omega) (by omega) hf hst
+          exact R5 c b151_133_c14.out (by omega) hf hst
         ·
-          exact R5 c b151_133_c15.out (by omega) (by omega) hf hst
+          exact R5 c b151_133_c15.out (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_134_c0 : Holds (levelK K5 (Nat.pow 2 107) (Nat.pow 2 111) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_134_c1 : Holds (levelK K5 (Nat.pow 2 111) (Nat.pow 2 114) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_134_c2 : Holds (levelK K5 (Nat.pow 2 114) (Nat.pow 2 117) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_134_c3 : Holds (levelK K5 (Nat.pow 2 117) (Nat.pow 2 118) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_134_c4 : Holds (levelK K5 (Nat.pow 2 118) (Nat.pow 2 120) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_134_c5 : Holds (levelK K5 (Nat.pow 2 120) (Nat.pow 2 122) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_134_c6 : Holds (levelK K5 (Nat.pow 2 122) (Nat.pow 2 123) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_134_c7 : Holds (levelK K5 (Nat.pow 2 123) (Nat.pow 2 124) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_134_c8 : Holds (levelK K5 (Nat.pow 2 124) (Nat.pow 2 125) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_134_c9 : Holds (levelK K5 (Nat.pow 2 125) (Nat.pow 2 127) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_134_c10 : Holds (levelK K5 (Nat.pow 2 127) (Nat.pow 2 128) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_134_c11 : Holds (levelK K5 (Nat.pow 2 128) (Nat.pow 2 129) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_134_c12 : Holds (levelK K5 (Nat.pow 2 129) (Nat.pow 2 130) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_134_c13 : Holds (levelK K5 (Nat.pow 2 130) (Nat.pow 2 131) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_134_c14 : Holds (levelK K5 (Nat.pow 2 131) (Nat.pow 2 132) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_134_c15 : Holds (levelK K5 (Nat.pow 2 132) (Nat.pow 2 133) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_134_c16 : Holds (levelK K5 (Nat.pow 2 133) (Nat.pow 2 134) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_134 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 134 (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 134)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 107 ≤ a := h1
   rcases Nat.lt_or_ge a 124 with g | g
   ·
@@ -2416,29 +1925,29 @@ theorem b151_134 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 134 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 111 with g | g
         ·
-          exact R5 c b151_134_c0.out (by omega) (by omega) hf hst
+          exact R5 c b151_134_c0.out (by omega) hf hst
         ·
-          exact R5 c b151_134_c1.out (by omega) (by omega) hf hst
+          exact R5 c b151_134_c1.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 117 with g | g
         ·
-          exact R5 c b151_134_c2.out (by omega) (by omega) hf hst
+          exact R5 c b151_134_c2.out (by omega) hf hst
         ·
-          exact R5 c b151_134_c3.out (by omega) (by omega) hf hst
+          exact R5 c b151_134_c3.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 122 with g | g
       ·
         rcases Nat.lt_or_ge a 120 with g | g
         ·
-          exact R5 c b151_134_c4.out (by omega) (by omega) hf hst
+          exact R5 c b151_134_c4.out (by omega) hf hst
         ·
-          exact R5 c b151_134_c5.out (by omega) (by omega) hf hst
+          exact R5 c b151_134_c5.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 123 with g | g
         ·
-          exact R5 c b151_134_c6.out (by omega) (by omega) hf hst
+          exact R5 c b151_134_c6.out (by omega) hf hst
         ·
-          exact R5 c b151_134_c7.out (by omega) (by omega) hf hst
+          exact R5 c b151_134_c7.out (by omega) hf hst
   ·
     rcases Nat.lt_or_ge a 129 with g | g
     ·
@@ -2446,97 +1955,67 @@ theorem b151_134 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 134 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 125 with g | g
         ·
-          exact R5 c b151_134_c8.out (by omega) (by omega) hf hst
+          exact R5 c b151_134_c8.out (by omega) hf hst
         ·
-          exact R5 c b151_134_c9.out (by omega) (by omega) hf hst
+          exact R5 c b151_134_c9.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 128 with g | g
         ·
-          exact R5 c b151_134_c10.out (by omega) (by omega) hf hst
+          exact R5 c b151_134_c10.out (by omega) hf hst
         ·
-          exact R5 c b151_134_c11.out (by omega) (by omega) hf hst
+          exact R5 c b151_134_c11.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 131 with g | g
       ·
         rcases Nat.lt_or_ge a 130 with g | g
         ·
-          exact R5 c b151_134_c12.out (by omega) (by omega) hf hst
+          exact R5 c b151_134_c12.out (by omega) hf hst
         ·
-          exact R5 c b151_134_c13.out (by omega) (by omega) hf hst
+          exact R5 c b151_134_c13.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 132 with g | g
         ·
-          exact R5 c b151_134_c14.out (by omega) (by omega) hf hst
+          exact R5 c b151_134_c14.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 133 with g | g
           ·
-            exact R5 c b151_134_c15.out (by omega) (by omega) hf hst
+            exact R5 c b151_134_c15.out (by omega) hf hst
           ·
-            exact R5 c b151_134_c16.out (by omega) (by omega) hf hst
+            exact R5 c b151_134_c16.out (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_135_c0 : Holds (levelK K5 (Nat.pow 2 107) (Nat.pow 2 112) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 135)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_135_c1 : Holds (levelK K5 (Nat.pow 2 112) (Nat.pow 2 116) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 135)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_135_c2 : Holds (levelK K5 (Nat.pow 2 116) (Nat.pow 2 119) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 135)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_135_c3 : Holds (levelK K5 (Nat.pow 2 119) (Nat.pow 2 120) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 135)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_135_c4 : Holds (levelK K5 (Nat.pow 2 120) (Nat.pow 2 122) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 135)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_135_c5 : Holds (levelK K5 (Nat.pow 2 122) (Nat.pow 2 124) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 135)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_135_c6 : Holds (levelK K5 (Nat.pow 2 124) (Nat.pow 2 126) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 135)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_135_c7 : Holds (levelK K5 (Nat.pow 2 126) (Nat.pow 2 128) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 135)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_135_c8 : Holds (levelK K5 (Nat.pow 2 128) (Nat.pow 2 129) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 135)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_135_c9 : Holds (levelK K5 (Nat.pow 2 129) (Nat.pow 2 130) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 135)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_135_c10 : Holds (levelK K5 (Nat.pow 2 130) (Nat.pow 2 131) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 135)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_135_c11 : Holds (levelK K5 (Nat.pow 2 131) (Nat.pow 2 132) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 135)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_135_c12 : Holds (levelK K5 (Nat.pow 2 132) (Nat.pow 2 133) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 135)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_135_c13 : Holds (levelK K5 (Nat.pow 2 133) (Nat.pow 2 134) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 135)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_135_c14 : Holds (levelK K5 (Nat.pow 2 134) (Nat.pow 2 135) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 135)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_135 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 135 (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 135)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 107 ≤ a := h1
   rcases Nat.lt_or_ge a 126 with g | g
   ·
@@ -2544,27 +2023,27 @@ theorem b151_135 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 135 (fcommon (f
     ·
       rcases Nat.lt_or_ge a 112 with g | g
       ·
-        exact R5 c b151_135_c0.out (by omega) (by omega) hf hst
+        exact R5 c b151_135_c0.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 116 with g | g
         ·
-          exact R5 c b151_135_c1.out (by omega) (by omega) hf hst
+          exact R5 c b151_135_c1.out (by omega) hf hst
         ·
-          exact R5 c b151_135_c2.out (by omega) (by omega) hf hst
+          exact R5 c b151_135_c2.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 122 with g | g
       ·
         rcases Nat.lt_or_ge a 120 with g | g
         ·
-          exact R5 c b151_135_c3.out (by omega) (by omega) hf hst
+          exact R5 c b151_135_c3.out (by omega) hf hst
         ·
-          exact R5 c b151_135_c4.out (by omega) (by omega) hf hst
+          exact R5 c b151_135_c4.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 124 with g | g
         ·
-          exact R5 c b151_135_c5.out (by omega) (by omega) hf hst
+          exact R5 c b151_135_c5.out (by omega) hf hst
         ·
-          exact R5 c b151_135_c6.out (by omega) (by omega) hf hst
+          exact R5 c b151_135_c6.out (by omega) hf hst
   ·
     rcases Nat.lt_or_ge a 131 with g | g
     ·
@@ -2572,61 +2051,47 @@ theorem b151_135 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 135 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 128 with g | g
         ·
-          exact R5 c b151_135_c7.out (by omega) (by omega) hf hst
+          exact R5 c b151_135_c7.out (by omega) hf hst
         ·
-          exact R5 c b151_135_c8.out (by omega) (by omega) hf hst
+          exact R5 c b151_135_c8.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 130 with g | g
         ·
-          exact R5 c b151_135_c9.out (by omega) (by omega) hf hst
+          exact R5 c b151_135_c9.out (by omega) hf hst
         ·
-          exact R5 c b151_135_c10.out (by omega) (by omega) hf hst
+          exact R5 c b151_135_c10.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 133 with g | g
       ·
         rcases Nat.lt_or_ge a 132 with g | g
         ·
-          exact R5 c b151_135_c11.out (by omega) (by omega) hf hst
+          exact R5 c b151_135_c11.out (by omega) hf hst
         ·
-          exact R5 c b151_135_c12.out (by omega) (by omega) hf hst
+          exact R5 c b151_135_c12.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 134 with g | g
         ·
-          exact R5 c b151_135_c13.out (by omega) (by omega) hf hst
+          exact R5 c b151_135_c13.out (by omega) hf hst
         ·
-          exact R5 c b151_135_c14.out (by omega) (by omega) hf hst
+          exact R5 c b151_135_c14.out (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_136_c0 : Holds (levelK K5 (Nat.pow 2 107) (Nat.pow 2 111) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_136_c1 : Holds (levelK K5 (Nat.pow 2 111) (Nat.pow 2 114) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_136_c2 : Holds (levelK K5 (Nat.pow 2 114) (Nat.pow 2 117) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_136_c3 : Holds (levelK K5 (Nat.pow 2 117) (Nat.pow 2 119) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_136_c4 : Holds (levelK K5 (Nat.pow 2 119) (Nat.pow 2 121) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_136_121_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 120) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) (Nat.pow 2 121)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_136_121_c1 : Holds (levelK K4 (Nat.pow 2 120) (Nat.pow 2 121) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) (Nat.pow 2 121)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_136_121 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 121 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) (Nat.pow 2 121)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 120 with g | g
   ·
@@ -2634,53 +2099,31 @@ theorem b151_136_121 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 121 (fcommo
   ·
     exact R4 c b151_136_121_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_136_c6 : Holds (levelK K5 (Nat.pow 2 122) (Nat.pow 2 123) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_136_c7 : Holds (levelK K5 (Nat.pow 2 123) (Nat.pow 2 124) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_136_c8 : Holds (levelK K5 (Nat.pow 2 124) (Nat.pow 2 125) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_136_c9 : Holds (levelK K5 (Nat.pow 2 125) (Nat.pow 2 126) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_136_c10 : Holds (levelK K5 (Nat.pow 2 126) (Nat.pow 2 127) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_136_c11 : Holds (levelK K5 (Nat.pow 2 127) (Nat.pow 2 129) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_136_c12 : Holds (levelK K5 (Nat.pow 2 129) (Nat.pow 2 130) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_136_c13 : Holds (levelK K5 (Nat.pow 2 130) (Nat.pow 2 131) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_136_c14 : Holds (levelK K5 (Nat.pow 2 131) (Nat.pow 2 132) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_136_132_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 130) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) (Nat.pow 2 132)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_136_132_c1 : Holds (levelK K4 (Nat.pow 2 130) (Nat.pow 2 132) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) (Nat.pow 2 132)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_136_132 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 132 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) (Nat.pow 2 132)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 130 with g | g
   ·
@@ -2688,21 +2131,15 @@ theorem b151_136_132 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 132 (fcommo
   ·
     exact R4 c b151_136_132_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_136_c16 : Holds (levelK K5 (Nat.pow 2 133) (Nat.pow 2 134) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_136_c17 : Holds (levelK K5 (Nat.pow 2 134) (Nat.pow 2 135) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_136_c18 : Holds (levelK K5 (Nat.pow 2 135) (Nat.pow 2 136) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_136 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 136 (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 136)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 107 ≤ a := h1
   rcases Nat.lt_or_ge a 125 with g | g
   ·
@@ -2712,34 +2149,34 @@ theorem b151_136 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 136 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 111 with g | g
         ·
-          exact R5 c b151_136_c0.out (by omega) (by omega) hf hst
+          exact R5 c b151_136_c0.out (by omega) hf hst
         ·
-          exact R5 c b151_136_c1.out (by omega) (by omega) hf hst
+          exact R5 c b151_136_c1.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 117 with g | g
         ·
-          exact R5 c b151_136_c2.out (by omega) (by omega) hf hst
+          exact R5 c b151_136_c2.out (by omega) hf hst
         ·
-          exact R5 c b151_136_c3.out (by omega) (by omega) hf hst
+          exact R5 c b151_136_c3.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 122 with g | g
       ·
         rcases Nat.lt_or_ge a 121 with g | g
         ·
-          exact R5 c b151_136_c4.out (by omega) (by omega) hf hst
+          exact R5 c b151_136_c4.out (by omega) hf hst
         ·
           obtain rfl : a = 121 := by omega
           exact b151_136_121 c hst
       ·
         rcases Nat.lt_or_ge a 123 with g | g
         ·
-          exact R5 c b151_136_c6.out (by omega) (by omega) hf hst
+          exact R5 c b151_136_c6.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 124 with g | g
           ·
-            exact R5 c b151_136_c7.out (by omega) (by omega) hf hst
+            exact R5 c b151_136_c7.out (by omega) hf hst
           ·
-            exact R5 c b151_136_c8.out (by omega) (by omega) hf hst
+            exact R5 c b151_136_c8.out (by omega) hf hst
   ·
     rcases Nat.lt_or_ge a 131 with g | g
     ·
@@ -2747,118 +2184,80 @@ theorem b151_136 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 136 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 126 with g | g
         ·
-          exact R5 c b151_136_c9.out (by omega) (by omega) hf hst
+          exact R5 c b151_136_c9.out (by omega) hf hst
         ·
-          exact R5 c b151_136_c10.out (by omega) (by omega) hf hst
+          exact R5 c b151_136_c10.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 129 with g | g
         ·
-          exact R5 c b151_136_c11.out (by omega) (by omega) hf hst
+          exact R5 c b151_136_c11.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 130 with g | g
           ·
-            exact R5 c b151_136_c12.out (by omega) (by omega) hf hst
+            exact R5 c b151_136_c12.out (by omega) hf hst
           ·
-            exact R5 c b151_136_c13.out (by omega) (by omega) hf hst
+            exact R5 c b151_136_c13.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 133 with g | g
       ·
         rcases Nat.lt_or_ge a 132 with g | g
         ·
-          exact R5 c b151_136_c14.out (by omega) (by omega) hf hst
+          exact R5 c b151_136_c14.out (by omega) hf hst
         ·
           obtain rfl : a = 132 := by omega
           exact b151_136_132 c hst
       ·
         rcases Nat.lt_or_ge a 134 with g | g
         ·
-          exact R5 c b151_136_c16.out (by omega) (by omega) hf hst
+          exact R5 c b151_136_c16.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 135 with g | g
           ·
-            exact R5 c b151_136_c17.out (by omega) (by omega) hf hst
+            exact R5 c b151_136_c17.out (by omega) hf hst
           ·
-            exact R5 c b151_136_c18.out (by omega) (by omega) hf hst
+            exact R5 c b151_136_c18.out (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_137_c0 : Holds (levelK K5 (Nat.pow 2 107) (Nat.pow 2 112) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_137_c1 : Holds (levelK K5 (Nat.pow 2 112) (Nat.pow 2 115) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_137_c2 : Holds (levelK K5 (Nat.pow 2 115) (Nat.pow 2 117) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_137_c3 : Holds (levelK K5 (Nat.pow 2 117) (Nat.pow 2 119) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_137_c4 : Holds (levelK K5 (Nat.pow 2 119) (Nat.pow 2 121) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_137_c5 : Holds (levelK K5 (Nat.pow 2 121) (Nat.pow 2 123) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_137_c6 : Holds (levelK K5 (Nat.pow 2 123) (Nat.pow 2 124) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_137_c7 : Holds (levelK K5 (Nat.pow 2 124) (Nat.pow 2 125) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_137_c8 : Holds (levelK K5 (Nat.pow 2 125) (Nat.pow 2 126) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_137_c9 : Holds (levelK K5 (Nat.pow 2 126) (Nat.pow 2 127) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_137_c10 : Holds (levelK K5 (Nat.pow 2 127) (Nat.pow 2 128) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_137_c11 : Holds (levelK K5 (Nat.pow 2 128) (Nat.pow 2 130) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_137_c12 : Holds (levelK K5 (Nat.pow 2 130) (Nat.pow 2 131) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_137_c13 : Holds (levelK K5 (Nat.pow 2 131) (Nat.pow 2 132) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_137_c14 : Holds (levelK K5 (Nat.pow 2 132) (Nat.pow 2 133) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_137_c15 : Holds (levelK K5 (Nat.pow 2 133) (Nat.pow 2 134) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_137_c16 : Holds (levelK K5 (Nat.pow 2 134) (Nat.pow 2 135) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_137_c17 : Holds (levelK K5 (Nat.pow 2 135) (Nat.pow 2 136) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_137_c18 : Holds (levelK K5 (Nat.pow 2 136) (Nat.pow 2 137) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_137 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 137 (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 137)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 107 ≤ a := h1
   rcases Nat.lt_or_ge a 126 with g | g
   ·
@@ -2868,33 +2267,33 @@ theorem b151_137 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 137 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 112 with g | g
         ·
-          exact R5 c b151_137_c0.out (by omega) (by omega) hf hst
+          exact R5 c b151_137_c0.out (by omega) hf hst
         ·
-          exact R5 c b151_137_c1.out (by omega) (by omega) hf hst
+          exact R5 c b151_137_c1.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 117 with g | g
         ·
-          exact R5 c b151_137_c2.out (by omega) (by omega) hf hst
+          exact R5 c b151_137_c2.out (by omega) hf hst
         ·
-          exact R5 c b151_137_c3.out (by omega) (by omega) hf hst
+          exact R5 c b151_137_c3.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 123 with g | g
       ·
         rcases Nat.lt_or_ge a 121 with g | g
         ·
-          exact R5 c b151_137_c4.out (by omega) (by omega) hf hst
+          exact R5 c b151_137_c4.out (by omega) hf hst
         ·
-          exact R5 c b151_137_c5.out (by omega) (by omega) hf hst
+          exact R5 c b151_137_c5.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 124 with g | g
         ·
-          exact R5 c b151_137_c6.out (by omega) (by omega) hf hst
+          exact R5 c b151_137_c6.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 125 with g | g
           ·
-            exact R5 c b151_137_c7.out (by omega) (by omega) hf hst
+            exact R5 c b151_137_c7.out (by omega) hf hst
           ·
-            exact R5 c b151_137_c8.out (by omega) (by omega) hf hst
+            exact R5 c b151_137_c8.out (by omega) hf hst
   ·
     rcases Nat.lt_or_ge a 132 with g | g
     ·
@@ -2902,89 +2301,65 @@ theorem b151_137 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 137 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 127 with g | g
         ·
-          exact R5 c b151_137_c9.out (by omega) (by omega) hf hst
+          exact R5 c b151_137_c9.out (by omega) hf hst
         ·
-          exact R5 c b151_137_c10.out (by omega) (by omega) hf hst
+          exact R5 c b151_137_c10.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 130 with g | g
         ·
-          exact R5 c b151_137_c11.out (by omega) (by omega) hf hst
+          exact R5 c b151_137_c11.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 131 with g | g
           ·
-            exact R5 c b151_137_c12.out (by omega) (by omega) hf hst
+            exact R5 c b151_137_c12.out (by omega) hf hst
           ·
-            exact R5 c b151_137_c13.out (by omega) (by omega) hf hst
+            exact R5 c b151_137_c13.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 134 with g | g
       ·
         rcases Nat.lt_or_ge a 133 with g | g
         ·
-          exact R5 c b151_137_c14.out (by omega) (by omega) hf hst
+          exact R5 c b151_137_c14.out (by omega) hf hst
         ·
-          exact R5 c b151_137_c15.out (by omega) (by omega) hf hst
+          exact R5 c b151_137_c15.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 135 with g | g
         ·
-          exact R5 c b151_137_c16.out (by omega) (by omega) hf hst
+          exact R5 c b151_137_c16.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 136 with g | g
           ·
-            exact R5 c b151_137_c17.out (by omega) (by omega) hf hst
+            exact R5 c b151_137_c17.out (by omega) hf hst
           ·
-            exact R5 c b151_137_c18.out (by omega) (by omega) hf hst
+            exact R5 c b151_137_c18.out (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_c0 : Holds (levelK K5 (Nat.pow 2 107) (Nat.pow 2 111) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_c1 : Holds (levelK K5 (Nat.pow 2 111) (Nat.pow 2 114) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_c2 : Holds (levelK K5 (Nat.pow 2 114) (Nat.pow 2 116) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_c3 : Holds (levelK K5 (Nat.pow 2 116) (Nat.pow 2 117) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_c4 : Holds (levelK K5 (Nat.pow 2 117) (Nat.pow 2 118) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_c5 : Holds (levelK K5 (Nat.pow 2 118) (Nat.pow 2 120) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_c6 : Holds (levelK K5 (Nat.pow 2 120) (Nat.pow 2 122) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_c7 : Holds (levelK K5 (Nat.pow 2 122) (Nat.pow 2 123) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_c8 : Holds (levelK K5 (Nat.pow 2 123) (Nat.pow 2 124) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_c9 : Holds (levelK K5 (Nat.pow 2 124) (Nat.pow 2 125) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_125_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 124) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) (Nat.pow 2 125)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_125_c1 : Holds (levelK K4 (Nat.pow 2 124) (Nat.pow 2 125) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) (Nat.pow 2 125)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_138_125 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 125 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) (Nat.pow 2 125)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 124 with g | g
   ·
@@ -2992,45 +2367,27 @@ theorem b151_138_125 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 125 (fcommo
   ·
     exact R4 c b151_138_125_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_c11 : Holds (levelK K5 (Nat.pow 2 126) (Nat.pow 2 127) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_c12 : Holds (levelK K5 (Nat.pow 2 127) (Nat.pow 2 128) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_c13 : Holds (levelK K5 (Nat.pow 2 128) (Nat.pow 2 129) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_c14 : Holds (levelK K5 (Nat.pow 2 129) (Nat.pow 2 131) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_c15 : Holds (levelK K5 (Nat.pow 2 131) (Nat.pow 2 132) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_c16 : Holds (levelK K5 (Nat.pow 2 132) (Nat.pow 2 133) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_c17 : Holds (levelK K5 (Nat.pow 2 133) (Nat.pow 2 134) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_134_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 132) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_134_c1 : Holds (levelK K4 (Nat.pow 2 132) (Nat.pow 2 134) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_138_134 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 134 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) (Nat.pow 2 134)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 132 with g | g
   ·
@@ -3038,21 +2395,15 @@ theorem b151_138_134 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 134 (fcommo
   ·
     exact R4 c b151_138_134_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_c19 : Holds (levelK K5 (Nat.pow 2 135) (Nat.pow 2 136) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_136_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 134) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_136_c1 : Holds (levelK K4 (Nat.pow 2 134) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_138_136 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 136 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) (Nat.pow 2 136)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 134 with g | g
   ·
@@ -3060,17 +2411,13 @@ theorem b151_138_136 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 136 (fcommo
   ·
     exact R4 c b151_138_136_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_137_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_138_137_c1 : Holds (levelK K4 (Nat.pow 2 136) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_138_137 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 137 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) (Nat.pow 2 137)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 136 with g | g
   ·
@@ -3080,7 +2427,7 @@ theorem b151_138_137 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 137 (fcommo
 
 theorem b151_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 138 (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 138)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 107 ≤ a := h1
   rcases Nat.lt_or_ge a 126 with g | g
   ·
@@ -3090,39 +2437,39 @@ theorem b151_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 138 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 111 with g | g
         ·
-          exact R5 c b151_138_c0.out (by omega) (by omega) hf hst
+          exact R5 c b151_138_c0.out (by omega) hf hst
         ·
-          exact R5 c b151_138_c1.out (by omega) (by omega) hf hst
+          exact R5 c b151_138_c1.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 116 with g | g
         ·
-          exact R5 c b151_138_c2.out (by omega) (by omega) hf hst
+          exact R5 c b151_138_c2.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 117 with g | g
           ·
-            exact R5 c b151_138_c3.out (by omega) (by omega) hf hst
+            exact R5 c b151_138_c3.out (by omega) hf hst
           ·
-            exact R5 c b151_138_c4.out (by omega) (by omega) hf hst
+            exact R5 c b151_138_c4.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 123 with g | g
       ·
         rcases Nat.lt_or_ge a 120 with g | g
         ·
-          exact R5 c b151_138_c5.out (by omega) (by omega) hf hst
+          exact R5 c b151_138_c5.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 122 with g | g
           ·
-            exact R5 c b151_138_c6.out (by omega) (by omega) hf hst
+            exact R5 c b151_138_c6.out (by omega) hf hst
           ·
-            exact R5 c b151_138_c7.out (by omega) (by omega) hf hst
+            exact R5 c b151_138_c7.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 124 with g | g
         ·
-          exact R5 c b151_138_c8.out (by omega) (by omega) hf hst
+          exact R5 c b151_138_c8.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 125 with g | g
           ·
-            exact R5 c b151_138_c9.out (by omega) (by omega) hf hst
+            exact R5 c b151_138_c9.out (by omega) hf hst
           ·
             obtain rfl : a = 125 := by omega
             exact b151_138_125 c hst
@@ -3133,36 +2480,36 @@ theorem b151_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 138 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 127 with g | g
         ·
-          exact R5 c b151_138_c11.out (by omega) (by omega) hf hst
+          exact R5 c b151_138_c11.out (by omega) hf hst
         ·
-          exact R5 c b151_138_c12.out (by omega) (by omega) hf hst
+          exact R5 c b151_138_c12.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 129 with g | g
         ·
-          exact R5 c b151_138_c13.out (by omega) (by omega) hf hst
+          exact R5 c b151_138_c13.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 131 with g | g
           ·
-            exact R5 c b151_138_c14.out (by omega) (by omega) hf hst
+            exact R5 c b151_138_c14.out (by omega) hf hst
           ·
-            exact R5 c b151_138_c15.out (by omega) (by omega) hf hst
+            exact R5 c b151_138_c15.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 135 with g | g
       ·
         rcases Nat.lt_or_ge a 133 with g | g
         ·
-          exact R5 c b151_138_c16.out (by omega) (by omega) hf hst
+          exact R5 c b151_138_c16.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 134 with g | g
           ·
-            exact R5 c b151_138_c17.out (by omega) (by omega) hf hst
+            exact R5 c b151_138_c17.out (by omega) hf hst
           ·
             obtain rfl : a = 134 := by omega
             exact b151_138_134 c hst
       ·
         rcases Nat.lt_or_ge a 136 with g | g
         ·
-          exact R5 c b151_138_c19.out (by omega) (by omega) hf hst
+          exact R5 c b151_138_c19.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 137 with g | g
           ·
@@ -3172,89 +2519,49 @@ theorem b151_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 138 (fcommon (f
             obtain rfl : a = 137 := by omega
             exact b151_138_137 c hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_139_c0 : Holds (levelK K5 (Nat.pow 2 107) (Nat.pow 2 112) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_139_c1 : Holds (levelK K5 (Nat.pow 2 112) (Nat.pow 2 115) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_139_c2 : Holds (levelK K5 (Nat.pow 2 115) (Nat.pow 2 118) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_139_c3 : Holds (levelK K5 (Nat.pow 2 118) (Nat.pow 2 120) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_139_c4 : Holds (levelK K5 (Nat.pow 2 120) (Nat.pow 2 122) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_139_c5 : Holds (levelK K5 (Nat.pow 2 122) (Nat.pow 2 123) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_139_c6 : Holds (levelK K5 (Nat.pow 2 123) (Nat.pow 2 124) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_139_c7 : Holds (levelK K5 (Nat.pow 2 124) (Nat.pow 2 125) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_139_c8 : Holds (levelK K5 (Nat.pow 2 125) (Nat.pow 2 126) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_139_c9 : Holds (levelK K5 (Nat.pow 2 126) (Nat.pow 2 127) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_139_c10 : Holds (levelK K5 (Nat.pow 2 127) (Nat.pow 2 128) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_139_c11 : Holds (levelK K5 (Nat.pow 2 128) (Nat.pow 2 129) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_139_c12 : Holds (levelK K5 (Nat.pow 2 129) (Nat.pow 2 130) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_139_c13 : Holds (levelK K5 (Nat.pow 2 130) (Nat.pow 2 132) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_139_c14 : Holds (levelK K5 (Nat.pow 2 132) (Nat.pow 2 133) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_139_c15 : Holds (levelK K5 (Nat.pow 2 133) (Nat.pow 2 134) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_139_c16 : Holds (levelK K5 (Nat.pow 2 134) (Nat.pow 2 135) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_139_c17 : Holds (levelK K5 (Nat.pow 2 135) (Nat.pow 2 136) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_139_136_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 135) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_139_136_c1 : Holds (levelK K4 (Nat.pow 2 135) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_139_136 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 136 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) (Nat.pow 2 136)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 135 with g | g
   ·
@@ -3262,21 +2569,15 @@ theorem b151_139_136 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 136 (fcommo
   ·
     exact R4 c b151_139_136_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_139_c19 : Holds (levelK K5 (Nat.pow 2 137) (Nat.pow 2 138) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_139_138_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 135) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_139_138_c1 : Holds (levelK K4 (Nat.pow 2 135) (Nat.pow 2 138) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_139_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 138 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) (Nat.pow 2 138)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 135 with g | g
   ·
@@ -3286,7 +2587,7 @@ theorem b151_139_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 138 (fcommo
 
 theorem b151_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 139 (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 139)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 107 ≤ a := h1
   rcases Nat.lt_or_ge a 127 with g | g
   ·
@@ -3296,37 +2597,37 @@ theorem b151_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 139 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 112 with g | g
         ·
-          exact R5 c b151_139_c0.out (by omega) (by omega) hf hst
+          exact R5 c b151_139_c0.out (by omega) hf hst
         ·
-          exact R5 c b151_139_c1.out (by omega) (by omega) hf hst
+          exact R5 c b151_139_c1.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 118 with g | g
         ·
-          exact R5 c b151_139_c2.out (by omega) (by omega) hf hst
+          exact R5 c b151_139_c2.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 120 with g | g
           ·
-            exact R5 c b151_139_c3.out (by omega) (by omega) hf hst
+            exact R5 c b151_139_c3.out (by omega) hf hst
           ·
-            exact R5 c b151_139_c4.out (by omega) (by omega) hf hst
+            exact R5 c b151_139_c4.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 124 with g | g
       ·
         rcases Nat.lt_or_ge a 123 with g | g
         ·
-          exact R5 c b151_139_c5.out (by omega) (by omega) hf hst
+          exact R5 c b151_139_c5.out (by omega) hf hst
         ·
-          exact R5 c b151_139_c6.out (by omega) (by omega) hf hst
+          exact R5 c b151_139_c6.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 125 with g | g
         ·
-          exact R5 c b151_139_c7.out (by omega) (by omega) hf hst
+          exact R5 c b151_139_c7.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 126 with g | g
           ·
-            exact R5 c b151_139_c8.out (by omega) (by omega) hf hst
+            exact R5 c b151_139_c8.out (by omega) hf hst
           ·
-            exact R5 c b151_139_c9.out (by omega) (by omega) hf hst
+            exact R5 c b151_139_c9.out (by omega) hf hst
   ·
     rcases Nat.lt_or_ge a 133 with g | g
     ·
@@ -3334,31 +2635,31 @@ theorem b151_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 139 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 128 with g | g
         ·
-          exact R5 c b151_139_c10.out (by omega) (by omega) hf hst
+          exact R5 c b151_139_c10.out (by omega) hf hst
         ·
-          exact R5 c b151_139_c11.out (by omega) (by omega) hf hst
+          exact R5 c b151_139_c11.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 130 with g | g
         ·
-          exact R5 c b151_139_c12.out (by omega) (by omega) hf hst
+          exact R5 c b151_139_c12.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 132 with g | g
           ·
-            exact R5 c b151_139_c13.out (by omega) (by omega) hf hst
+            exact R5 c b151_139_c13.out (by omega) hf hst
           ·
-            exact R5 c b151_139_c14.out (by omega) (by omega) hf hst
+            exact R5 c b151_139_c14.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 136 with g | g
       ·
         rcases Nat.lt_or_ge a 134 with g | g
         ·
-          exact R5 c b151_139_c15.out (by omega) (by omega) hf hst
+          exact R5 c b151_139_c15.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 135 with g | g
           ·
-            exact R5 c b151_139_c16.out (by omega) (by omega) hf hst
+            exact R5 c b151_139_c16.out (by omega) hf hst
           ·
-            exact R5 c b151_139_c17.out (by omega) (by omega) hf hst
+            exact R5 c b151_139_c17.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 137 with g | g
         ·
@@ -3367,74 +2668,44 @@ theorem b151_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 139 (fcommon (f
         ·
           rcases Nat.lt_or_ge a 138 with g | g
           ·
-            exact R5 c b151_139_c19.out (by omega) (by omega) hf hst
+            exact R5 c b151_139_c19.out (by omega) hf hst
           ·
             obtain rfl : a = 138 := by omega
             exact b151_139_138 c hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_c0 : Holds (levelK K5 (Nat.pow 2 107) (Nat.pow 2 111) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_c1 : Holds (levelK K5 (Nat.pow 2 111) (Nat.pow 2 114) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_c2 : Holds (levelK K5 (Nat.pow 2 114) (Nat.pow 2 117) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_c3 : Holds (levelK K5 (Nat.pow 2 117) (Nat.pow 2 119) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_c4 : Holds (levelK K5 (Nat.pow 2 119) (Nat.pow 2 121) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_c5 : Holds (levelK K5 (Nat.pow 2 121) (Nat.pow 2 122) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_c6 : Holds (levelK K5 (Nat.pow 2 122) (Nat.pow 2 123) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_c7 : Holds (levelK K5 (Nat.pow 2 123) (Nat.pow 2 124) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_c8 : Holds (levelK K5 (Nat.pow 2 124) (Nat.pow 2 125) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_c9 : Holds (levelK K5 (Nat.pow 2 125) (Nat.pow 2 126) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_c10 : Holds (levelK K5 (Nat.pow 2 126) (Nat.pow 2 127) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_c11 : Holds (levelK K5 (Nat.pow 2 127) (Nat.pow 2 128) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_c12 : Holds (levelK K5 (Nat.pow 2 128) (Nat.pow 2 129) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_129_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 125) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) (Nat.pow 2 129)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_129_c1 : Holds (levelK K4 (Nat.pow 2 125) (Nat.pow 2 129) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) (Nat.pow 2 129)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_140_129 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 129 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) (Nat.pow 2 129)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 125 with g | g
   ·
@@ -3442,37 +2713,23 @@ theorem b151_140_129 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 129 (fcommo
   ·
     exact R4 c b151_140_129_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_c14 : Holds (levelK K5 (Nat.pow 2 130) (Nat.pow 2 131) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_c15 : Holds (levelK K5 (Nat.pow 2 131) (Nat.pow 2 133) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_c16 : Holds (levelK K5 (Nat.pow 2 133) (Nat.pow 2 134) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_c17 : Holds (levelK K5 (Nat.pow 2 134) (Nat.pow 2 135) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_c18 : Holds (levelK K5 (Nat.pow 2 135) (Nat.pow 2 136) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_136_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 130) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_136_c1 : Holds (levelK K4 (Nat.pow 2 130) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_140_136 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 136 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) (Nat.pow 2 136)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 130 with g | g
   ·
@@ -3480,17 +2737,13 @@ theorem b151_140_136 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 136 (fcommo
   ·
     exact R4 c b151_140_136_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_137_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 134) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_137_c1 : Holds (levelK K4 (Nat.pow 2 134) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_140_137 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 137 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) (Nat.pow 2 137)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 134 with g | g
   ·
@@ -3498,17 +2751,13 @@ theorem b151_140_137 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 137 (fcommo
   ·
     exact R4 c b151_140_137_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_138_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 135) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_138_c1 : Holds (levelK K4 (Nat.pow 2 135) (Nat.pow 2 138) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_140_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 138 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) (Nat.pow 2 138)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 135 with g | g
   ·
@@ -3516,17 +2765,13 @@ theorem b151_140_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 138 (fcommo
   ·
     exact R4 c b151_140_138_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_139_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_140_139_c1 : Holds (levelK K4 (Nat.pow 2 136) (Nat.pow 2 139) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_140_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 139 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) (Nat.pow 2 139)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 136 with g | g
   ·
@@ -3536,7 +2781,7 @@ theorem b151_140_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 139 (fcommo
 
 theorem b151_140 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 140 (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 140)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 107 ≤ a := h1
   rcases Nat.lt_or_ge a 127 with g | g
   ·
@@ -3546,41 +2791,41 @@ theorem b151_140 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 140 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 111 with g | g
         ·
-          exact R5 c b151_140_c0.out (by omega) (by omega) hf hst
+          exact R5 c b151_140_c0.out (by omega) hf hst
         ·
-          exact R5 c b151_140_c1.out (by omega) (by omega) hf hst
+          exact R5 c b151_140_c1.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 117 with g | g
         ·
-          exact R5 c b151_140_c2.out (by omega) (by omega) hf hst
+          exact R5 c b151_140_c2.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 119 with g | g
           ·
-            exact R5 c b151_140_c3.out (by omega) (by omega) hf hst
+            exact R5 c b151_140_c3.out (by omega) hf hst
           ·
-            exact R5 c b151_140_c4.out (by omega) (by omega) hf hst
+            exact R5 c b151_140_c4.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 124 with g | g
       ·
         rcases Nat.lt_or_ge a 122 with g | g
         ·
-          exact R5 c b151_140_c5.out (by omega) (by omega) hf hst
+          exact R5 c b151_140_c5.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 123 with g | g
           ·
-            exact R5 c b151_140_c6.out (by omega) (by omega) hf hst
+            exact R5 c b151_140_c6.out (by omega) hf hst
           ·
-            exact R5 c b151_140_c7.out (by omega) (by omega) hf hst
+            exact R5 c b151_140_c7.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 125 with g | g
         ·
-          exact R5 c b151_140_c8.out (by omega) (by omega) hf hst
+          exact R5 c b151_140_c8.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 126 with g | g
           ·
-            exact R5 c b151_140_c9.out (by omega) (by omega) hf hst
+            exact R5 c b151_140_c9.out (by omega) hf hst
           ·
-            exact R5 c b151_140_c10.out (by omega) (by omega) hf hst
+            exact R5 c b151_140_c10.out (by omega) hf hst
   ·
     rcases Nat.lt_or_ge a 134 with g | g
     ·
@@ -3588,34 +2833,34 @@ theorem b151_140 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 140 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 128 with g | g
         ·
-          exact R5 c b151_140_c11.out (by omega) (by omega) hf hst
+          exact R5 c b151_140_c11.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 129 with g | g
           ·
-            exact R5 c b151_140_c12.out (by omega) (by omega) hf hst
+            exact R5 c b151_140_c12.out (by omega) hf hst
           ·
             obtain rfl : a = 129 := by omega
             exact b151_140_129 c hst
       ·
         rcases Nat.lt_or_ge a 131 with g | g
         ·
-          exact R5 c b151_140_c14.out (by omega) (by omega) hf hst
+          exact R5 c b151_140_c14.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 133 with g | g
           ·
-            exact R5 c b151_140_c15.out (by omega) (by omega) hf hst
+            exact R5 c b151_140_c15.out (by omega) hf hst
           ·
-            exact R5 c b151_140_c16.out (by omega) (by omega) hf hst
+            exact R5 c b151_140_c16.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 137 with g | g
       ·
         rcases Nat.lt_or_ge a 135 with g | g
         ·
-          exact R5 c b151_140_c17.out (by omega) (by omega) hf hst
+          exact R5 c b151_140_c17.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 136 with g | g
           ·
-            exact R5 c b151_140_c18.out (by omega) (by omega) hf hst
+            exact R5 c b151_140_c18.out (by omega) hf hst
           ·
             obtain rfl : a = 136 := by omega
             exact b151_140_136 c hst
@@ -3633,73 +2878,41 @@ theorem b151_140 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 140 (fcommon (f
             obtain rfl : a = 139 := by omega
             exact b151_140_139 c hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_c0 : Holds (levelK K5 (Nat.pow 2 107) (Nat.pow 2 112) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_c1 : Holds (levelK K5 (Nat.pow 2 112) (Nat.pow 2 115) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_c2 : Holds (levelK K5 (Nat.pow 2 115) (Nat.pow 2 118) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_c3 : Holds (levelK K5 (Nat.pow 2 118) (Nat.pow 2 120) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_c4 : Holds (levelK K5 (Nat.pow 2 120) (Nat.pow 2 122) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_c5 : Holds (levelK K5 (Nat.pow 2 122) (Nat.pow 2 123) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_c6 : Holds (levelK K5 (Nat.pow 2 123) (Nat.pow 2 124) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_c7 : Holds (levelK K5 (Nat.pow 2 124) (Nat.pow 2 125) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_c8 : Holds (levelK K5 (Nat.pow 2 125) (Nat.pow 2 126) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_c9 : Holds (levelK K5 (Nat.pow 2 126) (Nat.pow 2 127) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_c10 : Holds (levelK K5 (Nat.pow 2 127) (Nat.pow 2 128) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_c11 : Holds (levelK K5 (Nat.pow 2 128) (Nat.pow 2 129) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_c12 : Holds (levelK K5 (Nat.pow 2 129) (Nat.pow 2 130) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_c13 : Holds (levelK K5 (Nat.pow 2 130) (Nat.pow 2 131) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_131_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 127) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) (Nat.pow 2 131)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_131_c1 : Holds (levelK K4 (Nat.pow 2 127) (Nat.pow 2 131) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) (Nat.pow 2 131)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_141_131 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 131 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) (Nat.pow 2 131)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 127 with g | g
   ·
@@ -3707,33 +2920,21 @@ theorem b151_141_131 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 131 (fcommo
   ·
     exact R4 c b151_141_131_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_c15 : Holds (levelK K5 (Nat.pow 2 132) (Nat.pow 2 134) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_c16 : Holds (levelK K5 (Nat.pow 2 134) (Nat.pow 2 135) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_c17 : Holds (levelK K5 (Nat.pow 2 135) (Nat.pow 2 136) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_c18 : Holds (levelK K5 (Nat.pow 2 136) (Nat.pow 2 137) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_137_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_137_c1 : Holds (levelK K4 (Nat.pow 2 136) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_141_137 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 137 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) (Nat.pow 2 137)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 136 with g | g
   ·
@@ -3741,17 +2942,13 @@ theorem b151_141_137 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 137 (fcommo
   ·
     exact R4 c b151_141_137_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_138_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_138_c1 : Holds (levelK K4 (Nat.pow 2 136) (Nat.pow 2 138) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_141_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 138 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) (Nat.pow 2 138)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 136 with g | g
   ·
@@ -3759,17 +2956,13 @@ theorem b151_141_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 138 (fcommo
   ·
     exact R4 c b151_141_138_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_139_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_139_c1 : Holds (levelK K4 (Nat.pow 2 136) (Nat.pow 2 139) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_141_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 139 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) (Nat.pow 2 139)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 136 with g | g
   ·
@@ -3777,17 +2970,13 @@ theorem b151_141_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 139 (fcommo
   ·
     exact R4 c b151_141_139_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_140_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_141_140_c1 : Holds (levelK K4 (Nat.pow 2 137) (Nat.pow 2 140) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_141_140 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 140 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) (Nat.pow 2 140)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 137 with g | g
   ·
@@ -3797,7 +2986,7 @@ theorem b151_141_140 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 140 (fcommo
 
 theorem b151_141 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 141 (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 141)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 107 ≤ a := h1
   rcases Nat.lt_or_ge a 128 with g | g
   ·
@@ -3807,41 +2996,41 @@ theorem b151_141 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 141 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 112 with g | g
         ·
-          exact R5 c b151_141_c0.out (by omega) (by omega) hf hst
+          exact R5 c b151_141_c0.out (by omega) hf hst
         ·
-          exact R5 c b151_141_c1.out (by omega) (by omega) hf hst
+          exact R5 c b151_141_c1.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 118 with g | g
         ·
-          exact R5 c b151_141_c2.out (by omega) (by omega) hf hst
+          exact R5 c b151_141_c2.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 120 with g | g
           ·
-            exact R5 c b151_141_c3.out (by omega) (by omega) hf hst
+            exact R5 c b151_141_c3.out (by omega) hf hst
           ·
-            exact R5 c b151_141_c4.out (by omega) (by omega) hf hst
+            exact R5 c b151_141_c4.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 125 with g | g
       ·
         rcases Nat.lt_or_ge a 123 with g | g
         ·
-          exact R5 c b151_141_c5.out (by omega) (by omega) hf hst
+          exact R5 c b151_141_c5.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 124 with g | g
           ·
-            exact R5 c b151_141_c6.out (by omega) (by omega) hf hst
+            exact R5 c b151_141_c6.out (by omega) hf hst
           ·
-            exact R5 c b151_141_c7.out (by omega) (by omega) hf hst
+            exact R5 c b151_141_c7.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 126 with g | g
         ·
-          exact R5 c b151_141_c8.out (by omega) (by omega) hf hst
+          exact R5 c b151_141_c8.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 127 with g | g
           ·
-            exact R5 c b151_141_c9.out (by omega) (by omega) hf hst
+            exact R5 c b151_141_c9.out (by omega) hf hst
           ·
-            exact R5 c b151_141_c10.out (by omega) (by omega) hf hst
+            exact R5 c b151_141_c10.out (by omega) hf hst
   ·
     rcases Nat.lt_or_ge a 135 with g | g
     ·
@@ -3849,13 +3038,13 @@ theorem b151_141 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 141 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 129 with g | g
         ·
-          exact R5 c b151_141_c11.out (by omega) (by omega) hf hst
+          exact R5 c b151_141_c11.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 130 with g | g
           ·
-            exact R5 c b151_141_c12.out (by omega) (by omega) hf hst
+            exact R5 c b151_141_c12.out (by omega) hf hst
           ·
-            exact R5 c b151_141_c13.out (by omega) (by omega) hf hst
+            exact R5 c b151_141_c13.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 132 with g | g
         ·
@@ -3864,19 +3053,19 @@ theorem b151_141 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 141 (fcommon (f
         ·
           rcases Nat.lt_or_ge a 134 with g | g
           ·
-            exact R5 c b151_141_c15.out (by omega) (by omega) hf hst
+            exact R5 c b151_141_c15.out (by omega) hf hst
           ·
-            exact R5 c b151_141_c16.out (by omega) (by omega) hf hst
+            exact R5 c b151_141_c16.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 138 with g | g
       ·
         rcases Nat.lt_or_ge a 136 with g | g
         ·
-          exact R5 c b151_141_c17.out (by omega) (by omega) hf hst
+          exact R5 c b151_141_c17.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 137 with g | g
           ·
-            exact R5 c b151_141_c18.out (by omega) (by omega) hf hst
+            exact R5 c b151_141_c18.out (by omega) hf hst
           ·
             obtain rfl : a = 137 := by omega
             exact b151_141_137 c hst
@@ -3894,49 +3083,29 @@ theorem b151_141 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 141 (fcommon (f
             obtain rfl : a = 140 := by omega
             exact b151_141_140 c hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_c0 : Holds (levelK K5 (Nat.pow 2 107) (Nat.pow 2 111) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_c1 : Holds (levelK K5 (Nat.pow 2 111) (Nat.pow 2 114) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_c2 : Holds (levelK K5 (Nat.pow 2 114) (Nat.pow 2 117) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_c3 : Holds (levelK K5 (Nat.pow 2 117) (Nat.pow 2 119) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_c4 : Holds (levelK K5 (Nat.pow 2 119) (Nat.pow 2 121) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_c5 : Holds (levelK K5 (Nat.pow 2 121) (Nat.pow 2 123) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_c6 : Holds (levelK K5 (Nat.pow 2 123) (Nat.pow 2 124) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_c7 : Holds (levelK K5 (Nat.pow 2 124) (Nat.pow 2 125) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_125_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 123) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 125)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_125_c1 : Holds (levelK K4 (Nat.pow 2 123) (Nat.pow 2 125) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 125)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_142_125 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 125 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 125)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 123 with g | g
   ·
@@ -3944,45 +3113,27 @@ theorem b151_142_125 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 125 (fcommo
   ·
     exact R4 c b151_142_125_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_c9 : Holds (levelK K5 (Nat.pow 2 126) (Nat.pow 2 127) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_c10 : Holds (levelK K5 (Nat.pow 2 127) (Nat.pow 2 128) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_c11 : Holds (levelK K5 (Nat.pow 2 128) (Nat.pow 2 129) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_c12 : Holds (levelK K5 (Nat.pow 2 129) (Nat.pow 2 130) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_c13 : Holds (levelK K5 (Nat.pow 2 130) (Nat.pow 2 131) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_c14 : Holds (levelK K5 (Nat.pow 2 131) (Nat.pow 2 132) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_c15 : Holds (levelK K5 (Nat.pow 2 132) (Nat.pow 2 133) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_133_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 121) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_133_c1 : Holds (levelK K4 (Nat.pow 2 121) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_142_133 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 133 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 133)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 121 with g | g
   ·
@@ -3990,21 +3141,15 @@ theorem b151_142_133 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 133 (fcommo
   ·
     exact R4 c b151_142_133_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_c17 : Holds (levelK K5 (Nat.pow 2 134) (Nat.pow 2 136) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_136_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_136_c1 : Holds (levelK K4 (Nat.pow 2 133) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_142_136 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 136 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 136)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 133 with g | g
   ·
@@ -4012,17 +3157,13 @@ theorem b151_142_136 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 136 (fcommo
   ·
     exact R4 c b151_142_136_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_137_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 135) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_137_c1 : Holds (levelK K4 (Nat.pow 2 135) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_142_137 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 137 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 137)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 135 with g | g
   ·
@@ -4030,17 +3171,13 @@ theorem b151_142_137 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 137 (fcommo
   ·
     exact R4 c b151_142_137_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_138_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 128) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_138_c1 : Holds (levelK K4 (Nat.pow 2 128) (Nat.pow 2 138) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_142_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 138 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 138)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 128 with g | g
   ·
@@ -4048,17 +3185,13 @@ theorem b151_142_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 138 (fcommo
   ·
     exact R4 c b151_142_138_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_139_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_139_c1 : Holds (levelK K4 (Nat.pow 2 136) (Nat.pow 2 139) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_142_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 139 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 139)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 136 with g | g
   ·
@@ -4066,17 +3199,13 @@ theorem b151_142_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 139 (fcommo
   ·
     exact R4 c b151_142_139_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_140_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_140_c1 : Holds (levelK K4 (Nat.pow 2 133) (Nat.pow 2 140) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_142_140 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 140 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 140)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 133 with g | g
   ·
@@ -4084,17 +3213,13 @@ theorem b151_142_140 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 140 (fcommo
   ·
     exact R4 c b151_142_140_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_141_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 130) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_142_141_c1 : Holds (levelK K4 (Nat.pow 2 130) (Nat.pow 2 141) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_142_141 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 141 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) (Nat.pow 2 141)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 130 with g | g
   ·
@@ -4104,7 +3229,7 @@ theorem b151_142_141 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 141 (fcommo
 
 theorem b151_142 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 142 (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 142)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 107 ≤ a := h1
   rcases Nat.lt_or_ge a 129 with g | g
   ·
@@ -4114,46 +3239,46 @@ theorem b151_142 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 142 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 111 with g | g
         ·
-          exact R5 c b151_142_c0.out (by omega) (by omega) hf hst
+          exact R5 c b151_142_c0.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 114 with g | g
           ·
-            exact R5 c b151_142_c1.out (by omega) (by omega) hf hst
+            exact R5 c b151_142_c1.out (by omega) hf hst
           ·
-            exact R5 c b151_142_c2.out (by omega) (by omega) hf hst
+            exact R5 c b151_142_c2.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 119 with g | g
         ·
-          exact R5 c b151_142_c3.out (by omega) (by omega) hf hst
+          exact R5 c b151_142_c3.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 121 with g | g
           ·
-            exact R5 c b151_142_c4.out (by omega) (by omega) hf hst
+            exact R5 c b151_142_c4.out (by omega) hf hst
           ·
-            exact R5 c b151_142_c5.out (by omega) (by omega) hf hst
+            exact R5 c b151_142_c5.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 126 with g | g
       ·
         rcases Nat.lt_or_ge a 124 with g | g
         ·
-          exact R5 c b151_142_c6.out (by omega) (by omega) hf hst
+          exact R5 c b151_142_c6.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 125 with g | g
           ·
-            exact R5 c b151_142_c7.out (by omega) (by omega) hf hst
+            exact R5 c b151_142_c7.out (by omega) hf hst
           ·
             obtain rfl : a = 125 := by omega
             exact b151_142_125 c hst
       ·
         rcases Nat.lt_or_ge a 127 with g | g
         ·
-          exact R5 c b151_142_c9.out (by omega) (by omega) hf hst
+          exact R5 c b151_142_c9.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 128 with g | g
           ·
-            exact R5 c b151_142_c10.out (by omega) (by omega) hf hst
+            exact R5 c b151_142_c10.out (by omega) hf hst
           ·
-            exact R5 c b151_142_c11.out (by omega) (by omega) hf hst
+            exact R5 c b151_142_c11.out (by omega) hf hst
   ·
     rcases Nat.lt_or_ge a 136 with g | g
     ·
@@ -4161,24 +3286,24 @@ theorem b151_142 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 142 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 130 with g | g
         ·
-          exact R5 c b151_142_c12.out (by omega) (by omega) hf hst
+          exact R5 c b151_142_c12.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 131 with g | g
           ·
-            exact R5 c b151_142_c13.out (by omega) (by omega) hf hst
+            exact R5 c b151_142_c13.out (by omega) hf hst
           ·
-            exact R5 c b151_142_c14.out (by omega) (by omega) hf hst
+            exact R5 c b151_142_c14.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 133 with g | g
         ·
-          exact R5 c b151_142_c15.out (by omega) (by omega) hf hst
+          exact R5 c b151_142_c15.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 134 with g | g
           ·
             obtain rfl : a = 133 := by omega
             exact b151_142_133 c hst
           ·
-            exact R5 c b151_142_c17.out (by omega) (by omega) hf hst
+            exact R5 c b151_142_c17.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 139 with g | g
       ·
@@ -4208,65 +3333,37 @@ theorem b151_142 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 142 (fcommon (f
             obtain rfl : a = 141 := by omega
             exact b151_142_141 c hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_c0 : Holds (levelK K5 (Nat.pow 2 107) (Nat.pow 2 109) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_c1 : Holds (levelK K5 (Nat.pow 2 109) (Nat.pow 2 111) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_c2 : Holds (levelK K5 (Nat.pow 2 111) (Nat.pow 2 113) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_c3 : Holds (levelK K5 (Nat.pow 2 113) (Nat.pow 2 114) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_c4 : Holds (levelK K5 (Nat.pow 2 114) (Nat.pow 2 115) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_c5 : Holds (levelK K5 (Nat.pow 2 115) (Nat.pow 2 116) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_c6 : Holds (levelK K5 (Nat.pow 2 116) (Nat.pow 2 117) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_c7 : Holds (levelK K5 (Nat.pow 2 117) (Nat.pow 2 118) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_c8 : Holds (levelK K5 (Nat.pow 2 118) (Nat.pow 2 119) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_c9 : Holds (levelK K5 (Nat.pow 2 119) (Nat.pow 2 120) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_c10 : Holds (levelK K5 (Nat.pow 2 120) (Nat.pow 2 121) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_c11 : Holds (levelK K5 (Nat.pow 2 121) (Nat.pow 2 122) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_122_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 121) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 122)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_122_c1 : Holds (levelK K4 (Nat.pow 2 121) (Nat.pow 2 122) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 122)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_143_122 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 122 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 122)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 121 with g | g
   ·
@@ -4274,21 +3371,15 @@ theorem b151_143_122 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 122 (fcommo
   ·
     exact R4 c b151_143_122_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_c13 : Holds (levelK K5 (Nat.pow 2 123) (Nat.pow 2 124) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_124_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 120) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 124)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_124_c1 : Holds (levelK K4 (Nat.pow 2 120) (Nat.pow 2 124) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 124)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_143_124 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 124 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 124)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 120 with g | g
   ·
@@ -4296,21 +3387,15 @@ theorem b151_143_124 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 124 (fcommo
   ·
     exact R4 c b151_143_124_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_c15 : Holds (levelK K5 (Nat.pow 2 125) (Nat.pow 2 126) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_126_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 124) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 126)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_126_c1 : Holds (levelK K4 (Nat.pow 2 124) (Nat.pow 2 126) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 126)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_143_126 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 126 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 126)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 124 with g | g
   ·
@@ -4318,21 +3403,15 @@ theorem b151_143_126 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 126 (fcommo
   ·
     exact R4 c b151_143_126_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_127_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 110) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 127)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_127_c1 : Holds (levelK K4 (Nat.pow 2 110) (Nat.pow 2 123) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 127)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_127_c2 : Holds (levelK K4 (Nat.pow 2 123) (Nat.pow 2 127) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 127)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_143_127 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 127 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 127)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 110 with g | g
   ·
@@ -4344,17 +3423,13 @@ theorem b151_143_127 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 127 (fcommo
     ·
       exact R4 c b151_143_127_c2.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_128_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 121) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 128)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_128_c1 : Holds (levelK K4 (Nat.pow 2 121) (Nat.pow 2 128) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 128)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_143_128 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 128 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 128)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 121 with g | g
   ·
@@ -4362,17 +3437,13 @@ theorem b151_143_128 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 128 (fcommo
   ·
     exact R4 c b151_143_128_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_129_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 126) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 129)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_129_c1 : Holds (levelK K4 (Nat.pow 2 126) (Nat.pow 2 129) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 129)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_143_129 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 129 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 129)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 126 with g | g
   ·
@@ -4380,17 +3451,13 @@ theorem b151_143_129 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 129 (fcommo
   ·
     exact R4 c b151_143_129_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_130_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 121) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 130)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_130_c1 : Holds (levelK K4 (Nat.pow 2 121) (Nat.pow 2 130) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 130)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_143_130 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 130 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 130)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 121 with g | g
   ·
@@ -4398,17 +3465,13 @@ theorem b151_143_130 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 130 (fcommo
   ·
     exact R4 c b151_143_130_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_131_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 127) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 131)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_131_c1 : Holds (levelK K4 (Nat.pow 2 127) (Nat.pow 2 131) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 131)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_143_131 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 131 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 131)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 127 with g | g
   ·
@@ -4416,17 +3479,13 @@ theorem b151_143_131 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 131 (fcommo
   ·
     exact R4 c b151_143_131_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_132_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 121) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 132)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_132_c1 : Holds (levelK K4 (Nat.pow 2 121) (Nat.pow 2 132) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 132)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_143_132 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 132 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 132)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 121 with g | g
   ·
@@ -4434,17 +3493,13 @@ theorem b151_143_132 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 132 (fcommo
   ·
     exact R4 c b151_143_132_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_133_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 126) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_133_c1 : Holds (levelK K4 (Nat.pow 2 126) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_143_133 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 133 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 133)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 126 with g | g
   ·
@@ -4452,17 +3507,13 @@ theorem b151_143_133 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 133 (fcommo
   ·
     exact R4 c b151_143_133_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_134_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 123) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_134_c1 : Holds (levelK K4 (Nat.pow 2 123) (Nat.pow 2 134) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_143_134 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 134 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 134)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 123 with g | g
   ·
@@ -4470,25 +3521,17 @@ theorem b151_143_134 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 134 (fcommo
   ·
     exact R4 c b151_143_134_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_c25 : Holds (levelK K5 (Nat.pow 2 135) (Nat.pow 2 136) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_136_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 121) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_136_c1 : Holds (levelK K4 (Nat.pow 2 121) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_136_c2 : Holds (levelK K4 (Nat.pow 2 133) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_143_136 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 136 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 136)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 121 with g | g
   ·
@@ -4500,17 +3543,13 @@ theorem b151_143_136 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 136 (fcommo
     ·
       exact R4 c b151_143_136_c2.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_137_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 126) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_137_c1 : Holds (levelK K4 (Nat.pow 2 126) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_143_137 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 137 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 137)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 126 with g | g
   ·
@@ -4518,21 +3557,15 @@ theorem b151_143_137 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 137 (fcommo
   ·
     exact R4 c b151_143_137_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_138_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 119) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_138_c1 : Holds (levelK K4 (Nat.pow 2 119) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_138_c2 : Holds (levelK K4 (Nat.pow 2 133) (Nat.pow 2 138) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_143_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 138 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 138)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 119 with g | g
   ·
@@ -4544,21 +3577,15 @@ theorem b151_143_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 138 (fcommo
     ·
       exact R4 c b151_143_138_c2.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_139_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 124) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_139_c1 : Holds (levelK K4 (Nat.pow 2 124) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_139_c2 : Holds (levelK K4 (Nat.pow 2 137) (Nat.pow 2 139) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_143_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 139 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 139)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 124 with g | g
   ·
@@ -4570,21 +3597,15 @@ theorem b151_143_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 139 (fcommo
     ·
       exact R4 c b151_143_139_c2.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_140_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 121) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_140_c1 : Holds (levelK K4 (Nat.pow 2 121) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_140_c2 : Holds (levelK K4 (Nat.pow 2 136) (Nat.pow 2 140) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_143_140 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 140 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 140)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 121 with g | g
   ·
@@ -4596,21 +3617,15 @@ theorem b151_143_140 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 140 (fcommo
     ·
       exact R4 c b151_143_140_c2.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_141_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 127) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_141_c1 : Holds (levelK K4 (Nat.pow 2 127) (Nat.pow 2 140) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_141_c2 : Holds (levelK K4 (Nat.pow 2 140) (Nat.pow 2 141) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_143_141 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 141 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 141)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 127 with g | g
   ·
@@ -4622,21 +3637,15 @@ theorem b151_143_141 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 141 (fcommo
     ·
       exact R4 c b151_143_141_c2.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_142_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 121) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_142_c1 : Holds (levelK K4 (Nat.pow 2 121) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_143_142_c2 : Holds (levelK K4 (Nat.pow 2 136) (Nat.pow 2 142) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_143_142 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 142 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) (Nat.pow 2 142)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 121 with g | g
   ·
@@ -4650,7 +3659,7 @@ theorem b151_143_142 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 142 (fcommo
 
 theorem b151_143 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 143 (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 143)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 107 ≤ a := h1
   rcases Nat.lt_or_ge a 126 with g | g
   ·
@@ -4662,29 +3671,29 @@ theorem b151_143 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 143 (fcommon (f
         ·
           rcases Nat.lt_or_ge a 109 with g | g
           ·
-            exact R5 c b151_143_c0.out (by omega) (by omega) hf hst
+            exact R5 c b151_143_c0.out (by omega) hf hst
           ·
-            exact R5 c b151_143_c1.out (by omega) (by omega) hf hst
+            exact R5 c b151_143_c1.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 113 with g | g
           ·
-            exact R5 c b151_143_c2.out (by omega) (by omega) hf hst
+            exact R5 c b151_143_c2.out (by omega) hf hst
           ·
-            exact R5 c b151_143_c3.out (by omega) (by omega) hf hst
+            exact R5 c b151_143_c3.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 116 with g | g
         ·
           rcases Nat.lt_or_ge a 115 with g | g
           ·
-            exact R5 c b151_143_c4.out (by omega) (by omega) hf hst
+            exact R5 c b151_143_c4.out (by omega) hf hst
           ·
-            exact R5 c b151_143_c5.out (by omega) (by omega) hf hst
+            exact R5 c b151_143_c5.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 117 with g | g
           ·
-            exact R5 c b151_143_c6.out (by omega) (by omega) hf hst
+            exact R5 c b151_143_c6.out (by omega) hf hst
           ·
-            exact R5 c b151_143_c7.out (by omega) (by omega) hf hst
+            exact R5 c b151_143_c7.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 122 with g | g
       ·
@@ -4692,15 +3701,15 @@ theorem b151_143 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 143 (fcommon (f
         ·
           rcases Nat.lt_or_ge a 119 with g | g
           ·
-            exact R5 c b151_143_c8.out (by omega) (by omega) hf hst
+            exact R5 c b151_143_c8.out (by omega) hf hst
           ·
-            exact R5 c b151_143_c9.out (by omega) (by omega) hf hst
+            exact R5 c b151_143_c9.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 121 with g | g
           ·
-            exact R5 c b151_143_c10.out (by omega) (by omega) hf hst
+            exact R5 c b151_143_c10.out (by omega) hf hst
           ·
-            exact R5 c b151_143_c11.out (by omega) (by omega) hf hst
+            exact R5 c b151_143_c11.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 124 with g | g
         ·
@@ -4709,14 +3718,14 @@ theorem b151_143 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 143 (fcommon (f
             obtain rfl : a = 122 := by omega
             exact b151_143_122 c hst
           ·
-            exact R5 c b151_143_c13.out (by omega) (by omega) hf hst
+            exact R5 c b151_143_c13.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 125 with g | g
           ·
             obtain rfl : a = 124 := by omega
             exact b151_143_124 c hst
           ·
-            exact R5 c b151_143_c15.out (by omega) (by omega) hf hst
+            exact R5 c b151_143_c15.out (by omega) hf hst
   ·
     rcases Nat.lt_or_ge a 134 with g | g
     ·
@@ -4767,7 +3776,7 @@ theorem b151_143 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 143 (fcommon (f
             obtain rfl : a = 134 := by omega
             exact b151_143_134 c hst
           ·
-            exact R5 c b151_143_c25.out (by omega) (by omega) hf hst
+            exact R5 c b151_143_c25.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 137 with g | g
           ·
@@ -4800,69 +3809,39 @@ theorem b151_143 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 143 (fcommon (f
               obtain rfl : a = 142 := by omega
               exact b151_143_142 c hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_c0 : Holds (levelK K5 (Nat.pow 2 107) (Nat.pow 2 111) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_c1 : Holds (levelK K5 (Nat.pow 2 111) (Nat.pow 2 114) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_c2 : Holds (levelK K5 (Nat.pow 2 114) (Nat.pow 2 117) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_c3 : Holds (levelK K5 (Nat.pow 2 117) (Nat.pow 2 119) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_c4 : Holds (levelK K5 (Nat.pow 2 119) (Nat.pow 2 121) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_c5 : Holds (levelK K5 (Nat.pow 2 121) (Nat.pow 2 122) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_c6 : Holds (levelK K5 (Nat.pow 2 122) (Nat.pow 2 123) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_c7 : Holds (levelK K5 (Nat.pow 2 123) (Nat.pow 2 124) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_c8 : Holds (levelK K5 (Nat.pow 2 124) (Nat.pow 2 125) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_c9 : Holds (levelK K5 (Nat.pow 2 125) (Nat.pow 2 126) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_c10 : Holds (levelK K5 (Nat.pow 2 126) (Nat.pow 2 127) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_c11 : Holds (levelK K5 (Nat.pow 2 127) (Nat.pow 2 128) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_c12 : Holds (levelK K5 (Nat.pow 2 128) (Nat.pow 2 129) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_129_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 124) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 129)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_129_c1 : Holds (levelK K4 (Nat.pow 2 124) (Nat.pow 2 129) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 129)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_144_129 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 129 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 129)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 124 with g | g
   ·
@@ -4870,41 +3849,25 @@ theorem b151_144_129 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 129 (fcommo
   ·
     exact R4 c b151_144_129_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_c14 : Holds (levelK K5 (Nat.pow 2 130) (Nat.pow 2 131) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_c15 : Holds (levelK K5 (Nat.pow 2 131) (Nat.pow 2 132) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_c16 : Holds (levelK K5 (Nat.pow 2 132) (Nat.pow 2 133) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_c17 : Holds (levelK K5 (Nat.pow 2 133) (Nat.pow 2 134) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_c18 : Holds (levelK K5 (Nat.pow 2 134) (Nat.pow 2 135) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_c19 : Holds (levelK K5 (Nat.pow 2 135) (Nat.pow 2 137) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_137_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 120) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_137_c1 : Holds (levelK K4 (Nat.pow 2 120) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_144_137 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 137 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 137)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 120 with g | g
   ·
@@ -4912,17 +3875,13 @@ theorem b151_144_137 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 137 (fcommo
   ·
     exact R4 c b151_144_137_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_138_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 134) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_138_c1 : Holds (levelK K4 (Nat.pow 2 134) (Nat.pow 2 138) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_144_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 138 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 138)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 134 with g | g
   ·
@@ -4930,17 +3889,13 @@ theorem b151_144_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 138 (fcommo
   ·
     exact R4 c b151_144_138_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_139_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 135) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_139_c1 : Holds (levelK K4 (Nat.pow 2 135) (Nat.pow 2 139) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_144_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 139 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 139)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 135 with g | g
   ·
@@ -4948,17 +3903,13 @@ theorem b151_144_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 139 (fcommo
   ·
     exact R4 c b151_144_139_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_140_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 129) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_140_c1 : Holds (levelK K4 (Nat.pow 2 129) (Nat.pow 2 140) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_144_140 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 140 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 140)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 129 with g | g
   ·
@@ -4966,17 +3917,13 @@ theorem b151_144_140 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 140 (fcommo
   ·
     exact R4 c b151_144_140_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_141_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_141_c1 : Holds (levelK K4 (Nat.pow 2 137) (Nat.pow 2 141) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_144_141 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 141 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 141)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 137 with g | g
   ·
@@ -4984,17 +3931,13 @@ theorem b151_144_141 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 141 (fcommo
   ·
     exact R4 c b151_144_141_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_142_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_142_c1 : Holds (levelK K4 (Nat.pow 2 133) (Nat.pow 2 142) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_144_142 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 142 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 142)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 133 with g | g
   ·
@@ -5002,21 +3945,15 @@ theorem b151_144_142 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 142 (fcommo
   ·
     exact R4 c b151_144_142_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_143_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 121) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_143_c1 : Holds (levelK K4 (Nat.pow 2 121) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_144_143_c2 : Holds (levelK K4 (Nat.pow 2 137) (Nat.pow 2 143) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_144_143 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 143 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) (Nat.pow 2 143)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 121 with g | g
   ·
@@ -5030,7 +3967,7 @@ theorem b151_144_143 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 143 (fcommo
 
 theorem b151_144 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 144 (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 144)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 107 ≤ a := h1
   rcases Nat.lt_or_ge a 129 with g | g
   ·
@@ -5040,49 +3977,49 @@ theorem b151_144 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 144 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 111 with g | g
         ·
-          exact R5 c b151_144_c0.out (by omega) (by omega) hf hst
+          exact R5 c b151_144_c0.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 114 with g | g
           ·
-            exact R5 c b151_144_c1.out (by omega) (by omega) hf hst
+            exact R5 c b151_144_c1.out (by omega) hf hst
           ·
-            exact R5 c b151_144_c2.out (by omega) (by omega) hf hst
+            exact R5 c b151_144_c2.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 119 with g | g
         ·
-          exact R5 c b151_144_c3.out (by omega) (by omega) hf hst
+          exact R5 c b151_144_c3.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 121 with g | g
           ·
-            exact R5 c b151_144_c4.out (by omega) (by omega) hf hst
+            exact R5 c b151_144_c4.out (by omega) hf hst
           ·
-            exact R5 c b151_144_c5.out (by omega) (by omega) hf hst
+            exact R5 c b151_144_c5.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 125 with g | g
       ·
         rcases Nat.lt_or_ge a 123 with g | g
         ·
-          exact R5 c b151_144_c6.out (by omega) (by omega) hf hst
+          exact R5 c b151_144_c6.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 124 with g | g
           ·
-            exact R5 c b151_144_c7.out (by omega) (by omega) hf hst
+            exact R5 c b151_144_c7.out (by omega) hf hst
           ·
-            exact R5 c b151_144_c8.out (by omega) (by omega) hf hst
+            exact R5 c b151_144_c8.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 127 with g | g
         ·
           rcases Nat.lt_or_ge a 126 with g | g
           ·
-            exact R5 c b151_144_c9.out (by omega) (by omega) hf hst
+            exact R5 c b151_144_c9.out (by omega) hf hst
           ·
-            exact R5 c b151_144_c10.out (by omega) (by omega) hf hst
+            exact R5 c b151_144_c10.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 128 with g | g
           ·
-            exact R5 c b151_144_c11.out (by omega) (by omega) hf hst
+            exact R5 c b151_144_c11.out (by omega) hf hst
           ·
-            exact R5 c b151_144_c12.out (by omega) (by omega) hf hst
+            exact R5 c b151_144_c12.out (by omega) hf hst
   ·
     rcases Nat.lt_or_ge a 137 with g | g
     ·
@@ -5095,23 +4032,23 @@ theorem b151_144 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 144 (fcommon (f
         ·
           rcases Nat.lt_or_ge a 131 with g | g
           ·
-            exact R5 c b151_144_c14.out (by omega) (by omega) hf hst
+            exact R5 c b151_144_c14.out (by omega) hf hst
           ·
-            exact R5 c b151_144_c15.out (by omega) (by omega) hf hst
+            exact R5 c b151_144_c15.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 134 with g | g
         ·
           rcases Nat.lt_or_ge a 133 with g | g
           ·
-            exact R5 c b151_144_c16.out (by omega) (by omega) hf hst
+            exact R5 c b151_144_c16.out (by omega) hf hst
           ·
-            exact R5 c b151_144_c17.out (by omega) (by omega) hf hst
+            exact R5 c b151_144_c17.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 135 with g | g
           ·
-            exact R5 c b151_144_c18.out (by omega) (by omega) hf hst
+            exact R5 c b151_144_c18.out (by omega) hf hst
           ·
-            exact R5 c b151_144_c19.out (by omega) (by omega) hf hst
+            exact R5 c b151_144_c19.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 140 with g | g
       ·
@@ -5146,73 +4083,41 @@ theorem b151_144 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 144 (fcommon (f
             obtain rfl : a = 143 := by omega
             exact b151_144_143 c hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_c0 : Holds (levelK K5 (Nat.pow 2 107) (Nat.pow 2 111) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_c1 : Holds (levelK K5 (Nat.pow 2 111) (Nat.pow 2 114) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_c2 : Holds (levelK K5 (Nat.pow 2 114) (Nat.pow 2 117) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_c3 : Holds (levelK K5 (Nat.pow 2 117) (Nat.pow 2 119) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_c4 : Holds (levelK K5 (Nat.pow 2 119) (Nat.pow 2 121) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_c5 : Holds (levelK K5 (Nat.pow 2 121) (Nat.pow 2 123) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_c6 : Holds (levelK K5 (Nat.pow 2 123) (Nat.pow 2 124) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_c7 : Holds (levelK K5 (Nat.pow 2 124) (Nat.pow 2 125) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_c8 : Holds (levelK K5 (Nat.pow 2 125) (Nat.pow 2 126) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_c9 : Holds (levelK K5 (Nat.pow 2 126) (Nat.pow 2 127) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_c10 : Holds (levelK K5 (Nat.pow 2 127) (Nat.pow 2 128) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_c11 : Holds (levelK K5 (Nat.pow 2 128) (Nat.pow 2 129) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_c12 : Holds (levelK K5 (Nat.pow 2 129) (Nat.pow 2 130) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_c13 : Holds (levelK K5 (Nat.pow 2 130) (Nat.pow 2 131) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_131_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 127) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 131)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_131_c1 : Holds (levelK K4 (Nat.pow 2 127) (Nat.pow 2 131) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 131)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_145_131 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 131 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 131)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 127 with g | g
   ·
@@ -5220,33 +4125,21 @@ theorem b151_145_131 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 131 (fcommo
   ·
     exact R4 c b151_145_131_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_c15 : Holds (levelK K5 (Nat.pow 2 132) (Nat.pow 2 133) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_c16 : Holds (levelK K5 (Nat.pow 2 133) (Nat.pow 2 134) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_c17 : Holds (levelK K5 (Nat.pow 2 134) (Nat.pow 2 135) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_c18 : Holds (levelK K5 (Nat.pow 2 135) (Nat.pow 2 136) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_136_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 134) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_136_c1 : Holds (levelK K4 (Nat.pow 2 134) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_145_136 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 136 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 136)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 134 with g | g
   ·
@@ -5254,21 +4147,15 @@ theorem b151_145_136 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 136 (fcommo
   ·
     exact R4 c b151_145_136_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_c20 : Holds (levelK K5 (Nat.pow 2 137) (Nat.pow 2 138) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_138_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 135) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_138_c1 : Holds (levelK K4 (Nat.pow 2 135) (Nat.pow 2 138) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_145_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 138 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 138)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 135 with g | g
   ·
@@ -5276,17 +4163,13 @@ theorem b151_145_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 138 (fcommo
   ·
     exact R4 c b151_145_138_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_139_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 126) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_139_c1 : Holds (levelK K4 (Nat.pow 2 126) (Nat.pow 2 139) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_145_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 139 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 139)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 126 with g | g
   ·
@@ -5294,17 +4177,13 @@ theorem b151_145_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 139 (fcommo
   ·
     exact R4 c b151_145_139_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_140_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 135) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_140_c1 : Holds (levelK K4 (Nat.pow 2 135) (Nat.pow 2 140) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_145_140 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 140 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 140)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 135 with g | g
   ·
@@ -5312,17 +4191,13 @@ theorem b151_145_140 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 140 (fcommo
   ·
     exact R4 c b151_145_140_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_141_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 134) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_141_c1 : Holds (levelK K4 (Nat.pow 2 134) (Nat.pow 2 141) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_145_141 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 141 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 141)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 134 with g | g
   ·
@@ -5330,17 +4205,13 @@ theorem b151_145_141 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 141 (fcommo
   ·
     exact R4 c b151_145_141_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_142_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 139) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_142_c1 : Holds (levelK K4 (Nat.pow 2 139) (Nat.pow 2 142) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_145_142 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 142 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 142)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 139 with g | g
   ·
@@ -5348,21 +4219,15 @@ theorem b151_145_142 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 142 (fcommo
   ·
     exact R4 c b151_145_142_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_143_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 125) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_143_c1 : Holds (levelK K4 (Nat.pow 2 125) (Nat.pow 2 140) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_143_c2 : Holds (levelK K4 (Nat.pow 2 140) (Nat.pow 2 143) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_145_143 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 143 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 143)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 125 with g | g
   ·
@@ -5374,17 +4239,13 @@ theorem b151_145_143 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 143 (fcommo
     ·
       exact R4 c b151_145_143_c2.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_144_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 129) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_145_144_c1 : Holds (levelK K4 (Nat.pow 2 129) (Nat.pow 2 144) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_145_144 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 144 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) (Nat.pow 2 144)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 129 with g | g
   ·
@@ -5394,7 +4255,7 @@ theorem b151_145_144 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 144 (fcommo
 
 theorem b151_145 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 145 (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 145)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 107 ≤ a := h1
   rcases Nat.lt_or_ge a 131 with g | g
   ·
@@ -5404,53 +4265,53 @@ theorem b151_145 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 145 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 111 with g | g
         ·
-          exact R5 c b151_145_c0.out (by omega) (by omega) hf hst
+          exact R5 c b151_145_c0.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 114 with g | g
           ·
-            exact R5 c b151_145_c1.out (by omega) (by omega) hf hst
+            exact R5 c b151_145_c1.out (by omega) hf hst
           ·
-            exact R5 c b151_145_c2.out (by omega) (by omega) hf hst
+            exact R5 c b151_145_c2.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 121 with g | g
         ·
           rcases Nat.lt_or_ge a 119 with g | g
           ·
-            exact R5 c b151_145_c3.out (by omega) (by omega) hf hst
+            exact R5 c b151_145_c3.out (by omega) hf hst
           ·
-            exact R5 c b151_145_c4.out (by omega) (by omega) hf hst
+            exact R5 c b151_145_c4.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 123 with g | g
           ·
-            exact R5 c b151_145_c5.out (by omega) (by omega) hf hst
+            exact R5 c b151_145_c5.out (by omega) hf hst
           ·
-            exact R5 c b151_145_c6.out (by omega) (by omega) hf hst
+            exact R5 c b151_145_c6.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 127 with g | g
       ·
         rcases Nat.lt_or_ge a 125 with g | g
         ·
-          exact R5 c b151_145_c7.out (by omega) (by omega) hf hst
+          exact R5 c b151_145_c7.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 126 with g | g
           ·
-            exact R5 c b151_145_c8.out (by omega) (by omega) hf hst
+            exact R5 c b151_145_c8.out (by omega) hf hst
           ·
-            exact R5 c b151_145_c9.out (by omega) (by omega) hf hst
+            exact R5 c b151_145_c9.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 129 with g | g
         ·
           rcases Nat.lt_or_ge a 128 with g | g
           ·
-            exact R5 c b151_145_c10.out (by omega) (by omega) hf hst
+            exact R5 c b151_145_c10.out (by omega) hf hst
           ·
-            exact R5 c b151_145_c11.out (by omega) (by omega) hf hst
+            exact R5 c b151_145_c11.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 130 with g | g
           ·
-            exact R5 c b151_145_c12.out (by omega) (by omega) hf hst
+            exact R5 c b151_145_c12.out (by omega) hf hst
           ·
-            exact R5 c b151_145_c13.out (by omega) (by omega) hf hst
+            exact R5 c b151_145_c13.out (by omega) hf hst
   ·
     rcases Nat.lt_or_ge a 138 with g | g
     ·
@@ -5463,24 +4324,24 @@ theorem b151_145 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 145 (fcommon (f
         ·
           rcases Nat.lt_or_ge a 133 with g | g
           ·
-            exact R5 c b151_145_c15.out (by omega) (by omega) hf hst
+            exact R5 c b151_145_c15.out (by omega) hf hst
           ·
-            exact R5 c b151_145_c16.out (by omega) (by omega) hf hst
+            exact R5 c b151_145_c16.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 136 with g | g
         ·
           rcases Nat.lt_or_ge a 135 with g | g
           ·
-            exact R5 c b151_145_c17.out (by omega) (by omega) hf hst
+            exact R5 c b151_145_c17.out (by omega) hf hst
           ·
-            exact R5 c b151_145_c18.out (by omega) (by omega) hf hst
+            exact R5 c b151_145_c18.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 137 with g | g
           ·
             obtain rfl : a = 136 := by omega
             exact b151_145_136 c hst
           ·
-            exact R5 c b151_145_c20.out (by omega) (by omega) hf hst
+            exact R5 c b151_145_c20.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 141 with g | g
       ·
@@ -5624,194 +4485,49 @@ operations so that the kernel evaluates it quickly. -/
 namespace OMA.SumDistinct9
 open SharedSumDistinct9 Finset
 namespace N159
+open ChildH1.OMA.SumDistinct9.N159 (cut cb cut_le cert sb_ok K1 comp1 R1 K2 comp2 R2 K3 comp3 R3 K4 comp4 R4 K5 comp5 R5 K6 comp6 R6 comp7 R7 K7)
 
-def cut : ℕ → ℕ
-  | 1 => 1 | 2 => 169 | 3 => 205 | 4 => 176 | 5 => 173 | 6 => 179 | 7 => 185 | 8 => 178 | _ => 0
-
-def cb : ℕ → ℕ
-  | 1 => 1 | 2 => 15 | 3 => 33 | 4 => 61 | 5 => 84 | 6 => 107 | 7 => 130 | 8 => 143 | _ => 0
-
-theorem cut_le (r : ℕ) (h1 : 1 ≤ r) (h8 : r ≤ 8) : cut r ≤ 512 := by
-  interval_cases r <;> decide
-
-set_option maxRecDepth 10000 in
-theorem cert (r : ℕ) (h1 : 1 ≤ r) (h8 : r ≤ 8) :
-    cb r ≤ certified St0.stages r (9-r) (cut r) 159 := by
-  interval_cases r <;> decide +kernel
-
-theorem sb_ok (r : ℕ) (_ : 1 ≤ r) (_ : r ≤ 8) :
-    cb r ≤ cb r ∨ (r = 8 ∧ cb r ≤ 143) ∨ (r = 7 ∧ cb r ≤ 128) := Or.inl (le_refl _)
-
-noncomputable def K1 : ℕ → ℕ → Bool → Bool := k1 (Nat.pow 2 1)
-
-theorem comp1 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 1 K1 := by
-  have h := k1_complete c
-  rw [show cb 1 = 1 from rfl] at h
-  exact h
-
-theorem R1 {A : Finset ℕ} (c : Ctx A 159 cb) {lo hi a F : ℕ}
-    (hch : levelK K1 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false)
-    (h1 : lo ≤ a) (h2 : a < hi) (hf : F.testBit (1450+a) = true)
-    (hst : St A 1 a (fcommon F (Nat.pow 2 a))) : False :=
-  Bool.false_ne_true (hch.symm.trans (range_true (comp1 c) (k1_mono _) h1 h2 hf hst false))
-
-noncomputable def K2 : ℕ → ℕ → Bool → Bool := k2 (Nat.pow 2 1) (Nat.pow 2 15)
-
-theorem comp2 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 2 K2 := by
-  have h := k2_complete c
-  rw [show cb 1 = 1 from rfl, show cb 2 = 15 from rfl] at h
-  exact h
-
-theorem R2 {A : Finset ℕ} (c : Ctx A 159 cb) {lo hi a F : ℕ}
-    (hch : levelK K2 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false)
-    (h1 : lo ≤ a) (h2 : a < hi) (hf : F.testBit (1450+a) = true)
-    (hst : St A 2 a (fcommon F (Nat.pow 2 a))) : False :=
-  Bool.false_ne_true (hch.symm.trans (range_true (comp2 c) (k2_mono _ _) h1 h2 hf hst false))
-
-noncomputable def K3 : ℕ → ℕ → Bool → Bool := k3 (Nat.pow 2 1) (Nat.pow 2 15) (Nat.pow 2 33)
-
-theorem comp3 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 3 K3 := by
-  have h := k3_complete c
-  rw [show cb 1 = 1 from rfl, show cb 2 = 15 from rfl, show cb 3 = 33 from rfl] at h
-  exact h
-
-theorem R3 {A : Finset ℕ} (c : Ctx A 159 cb) {lo hi a F : ℕ}
-    (hch : levelK K3 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false)
-    (h1 : lo ≤ a) (h2 : a < hi) (hf : F.testBit (1450+a) = true)
-    (hst : St A 3 a (fcommon F (Nat.pow 2 a))) : False :=
-  Bool.false_ne_true (hch.symm.trans (range_true (comp3 c) (k3_mono _ _ _) h1 h2 hf hst false))
-
-noncomputable def K4 : ℕ → ℕ → Bool → Bool := k4 (Nat.pow 2 1) (Nat.pow 2 15) (Nat.pow 2 33) (Nat.pow 2 61)
-
-theorem comp4 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 4 K4 := by
-  have h := k4_complete c
-  rw [show cb 1 = 1 from rfl, show cb 2 = 15 from rfl, show cb 3 = 33 from rfl, show cb 4 = 61 from rfl] at h
-  exact h
-
-theorem R4 {A : Finset ℕ} (c : Ctx A 159 cb) {lo hi a F : ℕ}
-    (hch : levelK K4 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false)
-    (h1 : lo ≤ a) (h2 : a < hi) (hf : F.testBit (1450+a) = true)
-    (hst : St A 4 a (fcommon F (Nat.pow 2 a))) : False :=
-  Bool.false_ne_true (hch.symm.trans (range_true (comp4 c) (k4_mono _ _ _ _) h1 h2 hf hst false))
-
-noncomputable def K5 : ℕ → ℕ → Bool → Bool := k5 (Nat.pow 2 1) (Nat.pow 2 15) (Nat.pow 2 33) (Nat.pow 2 61) (Nat.pow 2 84)
-
-theorem comp5 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 5 K5 := by
-  have h := k5_complete c
-  rw [show cb 1 = 1 from rfl, show cb 2 = 15 from rfl, show cb 3 = 33 from rfl, show cb 4 = 61 from rfl, show cb 5 = 84 from rfl] at h
-  exact h
-
-theorem R5 {A : Finset ℕ} (c : Ctx A 159 cb) {lo hi a F : ℕ}
-    (hch : levelK K5 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false)
-    (h1 : lo ≤ a) (h2 : a < hi) (hf : F.testBit (1450+a) = true)
-    (hst : St A 5 a (fcommon F (Nat.pow 2 a))) : False :=
-  Bool.false_ne_true (hch.symm.trans (range_true (comp5 c) (k5_mono _ _ _ _ _) h1 h2 hf hst false))
-
-noncomputable def K6 : ℕ → ℕ → Bool → Bool := k6 (Nat.pow 2 1) (Nat.pow 2 15) (Nat.pow 2 33) (Nat.pow 2 61) (Nat.pow 2 84) (Nat.pow 2 107)
-
-theorem comp6 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 6 K6 := by
-  have h := k6_complete c
-  rw [show cb 1 = 1 from rfl, show cb 2 = 15 from rfl, show cb 3 = 33 from rfl, show cb 4 = 61 from rfl, show cb 5 = 84 from rfl, show cb 6 = 107 from rfl] at h
-  exact h
-
-theorem R6 {A : Finset ℕ} (c : Ctx A 159 cb) {lo hi a F : ℕ}
-    (hch : levelK K6 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false)
-    (h1 : lo ≤ a) (h2 : a < hi) (hf : F.testBit (1450+a) = true)
-    (hst : St A 6 a (fcommon F (Nat.pow 2 a))) : False :=
-  Bool.false_ne_true (hch.symm.trans (range_true (comp6 c) (k6_mono _ _ _ _ _ _) h1 h2 hf hst false))
-
-noncomputable def K7 : ℕ → ℕ → Bool → Bool := k7 (Nat.pow 2 1) (Nat.pow 2 15) (Nat.pow 2 33) (Nat.pow 2 61) (Nat.pow 2 84) (Nat.pow 2 107) (Nat.pow 2 130)
-
-theorem comp7 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 7 K7 := by
-  have h := k7_complete c
-  rw [show cb 1 = 1 from rfl, show cb 2 = 15 from rfl, show cb 3 = 33 from rfl, show cb 4 = 61 from rfl, show cb 5 = 84 from rfl, show cb 6 = 107 from rfl, show cb 7 = 130 from rfl] at h
-  exact h
-
-theorem R7 {A : Finset ℕ} (c : Ctx A 159 cb) {lo hi a F : ℕ}
-    (hch : levelK K7 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false)
-    (h1 : lo ≤ a) (h2 : a < hi) (hf : F.testBit (1450+a) = true)
-    (hst : St A 7 a (fcommon F (Nat.pow 2 a))) : False :=
-  Bool.false_ne_true (hch.symm.trans (range_true (comp7 c) (k7_mono _ _ _ _ _ _ _) h1 h2 hf hst false))
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_c0 : Holds (levelK K5 (Nat.pow 2 107) (Nat.pow 2 111) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_c1 : Holds (levelK K5 (Nat.pow 2 111) (Nat.pow 2 114) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_c2 : Holds (levelK K5 (Nat.pow 2 114) (Nat.pow 2 116) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_c3 : Holds (levelK K5 (Nat.pow 2 116) (Nat.pow 2 118) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_c4 : Holds (levelK K5 (Nat.pow 2 118) (Nat.pow 2 120) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_c5 : Holds (levelK K5 (Nat.pow 2 120) (Nat.pow 2 122) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_c6 : Holds (levelK K5 (Nat.pow 2 122) (Nat.pow 2 123) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_c7 : Holds (levelK K5 (Nat.pow 2 123) (Nat.pow 2 124) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_c8 : Holds (levelK K5 (Nat.pow 2 124) (Nat.pow 2 125) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_c9 : Holds (levelK K5 (Nat.pow 2 125) (Nat.pow 2 126) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_c10 : Holds (levelK K5 (Nat.pow 2 126) (Nat.pow 2 127) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_c11 : Holds (levelK K5 (Nat.pow 2 127) (Nat.pow 2 128) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_c12 : Holds (levelK K5 (Nat.pow 2 128) (Nat.pow 2 129) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_c13 : Holds (levelK K5 (Nat.pow 2 129) (Nat.pow 2 130) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_c14 : Holds (levelK K5 (Nat.pow 2 130) (Nat.pow 2 131) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_c15 : Holds (levelK K5 (Nat.pow 2 131) (Nat.pow 2 132) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_c16 : Holds (levelK K5 (Nat.pow 2 132) (Nat.pow 2 133) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_133_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 119) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_133_c1 : Holds (levelK K4 (Nat.pow 2 119) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_146_133 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 133 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 133)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 119 with g | g
   ·
@@ -5819,25 +4535,17 @@ theorem b151_146_133 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 133 (fcommo
   ·
     exact R4 c b151_146_133_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_c18 : Holds (levelK K5 (Nat.pow 2 134) (Nat.pow 2 135) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_c19 : Holds (levelK K5 (Nat.pow 2 135) (Nat.pow 2 136) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_136_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 135) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_136_c1 : Holds (levelK K4 (Nat.pow 2 135) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_146_136 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 136 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 136)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 135 with g | g
   ·
@@ -5845,17 +4553,13 @@ theorem b151_146_136 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 136 (fcommo
   ·
     exact R4 c b151_146_136_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_137_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 134) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_137_c1 : Holds (levelK K4 (Nat.pow 2 134) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_146_137 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 137 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 137)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 134 with g | g
   ·
@@ -5863,21 +4567,15 @@ theorem b151_146_137 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 137 (fcommo
   ·
     exact R4 c b151_146_137_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_c22 : Holds (levelK K5 (Nat.pow 2 138) (Nat.pow 2 139) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_139_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 135) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_139_c1 : Holds (levelK K4 (Nat.pow 2 135) (Nat.pow 2 139) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_146_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 139 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 139)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 135 with g | g
   ·
@@ -5885,17 +4583,13 @@ theorem b151_146_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 139 (fcommo
   ·
     exact R4 c b151_146_139_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_140_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_140_c1 : Holds (levelK K4 (Nat.pow 2 133) (Nat.pow 2 140) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_146_140 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 140 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 140)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 133 with g | g
   ·
@@ -5903,21 +4597,15 @@ theorem b151_146_140 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 140 (fcommo
   ·
     exact R4 c b151_146_140_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_141_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 121) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_141_c1 : Holds (levelK K4 (Nat.pow 2 121) (Nat.pow 2 135) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_141_c2 : Holds (levelK K4 (Nat.pow 2 135) (Nat.pow 2 141) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_146_141 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 141 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 141)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 121 with g | g
   ·
@@ -5929,17 +4617,13 @@ theorem b151_146_141 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 141 (fcommo
     ·
       exact R4 c b151_146_141_c2.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_142_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 130) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_142_c1 : Holds (levelK K4 (Nat.pow 2 130) (Nat.pow 2 142) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_146_142 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 142 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 142)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 130 with g | g
   ·
@@ -5947,21 +4631,15 @@ theorem b151_146_142 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 142 (fcommo
   ·
     exact R4 c b151_146_142_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_143_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 121) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_143_c1 : Holds (levelK K4 (Nat.pow 2 121) (Nat.pow 2 134) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_143_c2 : Holds (levelK K4 (Nat.pow 2 134) (Nat.pow 2 143) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_146_143 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 143 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 143)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 121 with g | g
   ·
@@ -5973,17 +4651,13 @@ theorem b151_146_143 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 143 (fcommo
     ·
       exact R4 c b151_146_143_c2.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_144_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 134) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_144_c1 : Holds (levelK K4 (Nat.pow 2 134) (Nat.pow 2 144) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_146_144 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 144 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 144)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 134 with g | g
   ·
@@ -5991,17 +4665,13 @@ theorem b151_146_144 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 144 (fcommo
   ·
     exact R4 c b151_146_144_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_145_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_146_145_c1 : Holds (levelK K4 (Nat.pow 2 136) (Nat.pow 2 145) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_146_145 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 145 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) (Nat.pow 2 145)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 136 with g | g
   ·
@@ -6011,7 +4681,7 @@ theorem b151_146_145 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 145 (fcommo
 
 theorem b151_146 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 146 (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 146)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 107 ≤ a := h1
   rcases Nat.lt_or_ge a 131 with g | g
   ·
@@ -6021,27 +4691,27 @@ theorem b151_146 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 146 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 111 with g | g
         ·
-          exact R5 c b151_146_c0.out (by omega) (by omega) hf hst
+          exact R5 c b151_146_c0.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 114 with g | g
           ·
-            exact R5 c b151_146_c1.out (by omega) (by omega) hf hst
+            exact R5 c b151_146_c1.out (by omega) hf hst
           ·
-            exact R5 c b151_146_c2.out (by omega) (by omega) hf hst
+            exact R5 c b151_146_c2.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 120 with g | g
         ·
           rcases Nat.lt_or_ge a 118 with g | g
           ·
-            exact R5 c b151_146_c3.out (by omega) (by omega) hf hst
+            exact R5 c b151_146_c3.out (by omega) hf hst
           ·
-            exact R5 c b151_146_c4.out (by omega) (by omega) hf hst
+            exact R5 c b151_146_c4.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 122 with g | g
           ·
-            exact R5 c b151_146_c5.out (by omega) (by omega) hf hst
+            exact R5 c b151_146_c5.out (by omega) hf hst
           ·
-            exact R5 c b151_146_c6.out (by omega) (by omega) hf hst
+            exact R5 c b151_146_c6.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 127 with g | g
       ·
@@ -6049,29 +4719,29 @@ theorem b151_146 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 146 (fcommon (f
         ·
           rcases Nat.lt_or_ge a 124 with g | g
           ·
-            exact R5 c b151_146_c7.out (by omega) (by omega) hf hst
+            exact R5 c b151_146_c7.out (by omega) hf hst
           ·
-            exact R5 c b151_146_c8.out (by omega) (by omega) hf hst
+            exact R5 c b151_146_c8.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 126 with g | g
           ·
-            exact R5 c b151_146_c9.out (by omega) (by omega) hf hst
+            exact R5 c b151_146_c9.out (by omega) hf hst
           ·
-            exact R5 c b151_146_c10.out (by omega) (by omega) hf hst
+            exact R5 c b151_146_c10.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 129 with g | g
         ·
           rcases Nat.lt_or_ge a 128 with g | g
           ·
-            exact R5 c b151_146_c11.out (by omega) (by omega) hf hst
+            exact R5 c b151_146_c11.out (by omega) hf hst
           ·
-            exact R5 c b151_146_c12.out (by omega) (by omega) hf hst
+            exact R5 c b151_146_c12.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 130 with g | g
           ·
-            exact R5 c b151_146_c13.out (by omega) (by omega) hf hst
+            exact R5 c b151_146_c13.out (by omega) hf hst
           ·
-            exact R5 c b151_146_c14.out (by omega) (by omega) hf hst
+            exact R5 c b151_146_c14.out (by omega) hf hst
   ·
     rcases Nat.lt_or_ge a 138 with g | g
     ·
@@ -6079,11 +4749,11 @@ theorem b151_146 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 146 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 132 with g | g
         ·
-          exact R5 c b151_146_c15.out (by omega) (by omega) hf hst
+          exact R5 c b151_146_c15.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 133 with g | g
           ·
-            exact R5 c b151_146_c16.out (by omega) (by omega) hf hst
+            exact R5 c b151_146_c16.out (by omega) hf hst
           ·
             obtain rfl : a = 133 := by omega
             exact b151_146_133 c hst
@@ -6092,9 +4762,9 @@ theorem b151_146 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 146 (fcommon (f
         ·
           rcases Nat.lt_or_ge a 135 with g | g
           ·
-            exact R5 c b151_146_c18.out (by omega) (by omega) hf hst
+            exact R5 c b151_146_c18.out (by omega) hf hst
           ·
-            exact R5 c b151_146_c19.out (by omega) (by omega) hf hst
+            exact R5 c b151_146_c19.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 137 with g | g
           ·
@@ -6110,7 +4780,7 @@ theorem b151_146 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 146 (fcommon (f
         ·
           rcases Nat.lt_or_ge a 139 with g | g
           ·
-            exact R5 c b151_146_c22.out (by omega) (by omega) hf hst
+            exact R5 c b151_146_c22.out (by omega) hf hst
           ·
             obtain rfl : a = 139 := by omega
             exact b151_146_139 c hst
@@ -6141,81 +4811,45 @@ theorem b151_146 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 146 (fcommon (f
             obtain rfl : a = 145 := by omega
             exact b151_146_145 c hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_c0 : Holds (levelK K5 (Nat.pow 2 107) (Nat.pow 2 112) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_c1 : Holds (levelK K5 (Nat.pow 2 112) (Nat.pow 2 116) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_c2 : Holds (levelK K5 (Nat.pow 2 116) (Nat.pow 2 119) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_c3 : Holds (levelK K5 (Nat.pow 2 119) (Nat.pow 2 121) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_c4 : Holds (levelK K5 (Nat.pow 2 121) (Nat.pow 2 123) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_c5 : Holds (levelK K5 (Nat.pow 2 123) (Nat.pow 2 125) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_c6 : Holds (levelK K5 (Nat.pow 2 125) (Nat.pow 2 126) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_c7 : Holds (levelK K5 (Nat.pow 2 126) (Nat.pow 2 127) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_c8 : Holds (levelK K5 (Nat.pow 2 127) (Nat.pow 2 128) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_c9 : Holds (levelK K5 (Nat.pow 2 128) (Nat.pow 2 129) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_c10 : Holds (levelK K5 (Nat.pow 2 129) (Nat.pow 2 130) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_c11 : Holds (levelK K5 (Nat.pow 2 130) (Nat.pow 2 131) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_c12 : Holds (levelK K5 (Nat.pow 2 131) (Nat.pow 2 132) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_c13 : Holds (levelK K5 (Nat.pow 2 132) (Nat.pow 2 133) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_c14 : Holds (levelK K5 (Nat.pow 2 133) (Nat.pow 2 134) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_c15 : Holds (levelK K5 (Nat.pow 2 134) (Nat.pow 2 135) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_135_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 135)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_135_c1 : Holds (levelK K4 (Nat.pow 2 133) (Nat.pow 2 135) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 135)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_147_135 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 135 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 135)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 133 with g | g
   ·
@@ -6223,25 +4857,17 @@ theorem b151_147_135 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 135 (fcommo
   ·
     exact R4 c b151_147_135_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_c17 : Holds (levelK K5 (Nat.pow 2 136) (Nat.pow 2 137) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_c18 : Holds (levelK K5 (Nat.pow 2 137) (Nat.pow 2 138) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_138_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_138_c1 : Holds (levelK K4 (Nat.pow 2 137) (Nat.pow 2 138) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_147_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 138 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 138)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 137 with g | g
   ·
@@ -6249,21 +4875,15 @@ theorem b151_147_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 138 (fcommo
   ·
     exact R4 c b151_147_138_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_c20 : Holds (levelK K5 (Nat.pow 2 139) (Nat.pow 2 140) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_140_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_140_c1 : Holds (levelK K4 (Nat.pow 2 137) (Nat.pow 2 140) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_147_140 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 140 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 140)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 137 with g | g
   ·
@@ -6271,21 +4891,15 @@ theorem b151_147_140 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 140 (fcommo
   ·
     exact R4 c b151_147_140_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_c22 : Holds (levelK K5 (Nat.pow 2 141) (Nat.pow 2 142) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_142_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_142_c1 : Holds (levelK K4 (Nat.pow 2 136) (Nat.pow 2 142) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_147_142 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 142 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 142)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 136 with g | g
   ·
@@ -6293,33 +4907,21 @@ theorem b151_147_142 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 142 (fcommo
   ·
     exact R4 c b151_147_142_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_143_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 112) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_143_c1 : Holds (levelK K4 (Nat.pow 2 112) (Nat.pow 2 123) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_143_c2 : Holds (levelK K4 (Nat.pow 2 123) (Nat.pow 2 128) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_143_c3 : Holds (levelK K4 (Nat.pow 2 128) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_143_c4 : Holds (levelK K4 (Nat.pow 2 136) (Nat.pow 2 141) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_143_c5 : Holds (levelK K4 (Nat.pow 2 141) (Nat.pow 2 143) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_147_143 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 143 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 143)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 128 with g | g
   ·
@@ -6343,17 +4945,13 @@ theorem b151_147_143 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 143 (fcommo
       ·
         exact R4 c b151_147_143_c5.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_144_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_144_c1 : Holds (levelK K4 (Nat.pow 2 137) (Nat.pow 2 144) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_147_144 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 144 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 144)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 137 with g | g
   ·
@@ -6361,17 +4959,13 @@ theorem b151_147_144 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 144 (fcommo
   ·
     exact R4 c b151_147_144_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_145_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 142) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_145_c1 : Holds (levelK K4 (Nat.pow 2 142) (Nat.pow 2 145) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_147_145 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 145 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 145)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 142 with g | g
   ·
@@ -6379,17 +4973,13 @@ theorem b151_147_145 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 145 (fcommo
   ·
     exact R4 c b151_147_145_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_146_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_147_146_c1 : Holds (levelK K4 (Nat.pow 2 136) (Nat.pow 2 146) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_147_146 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 146 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) (Nat.pow 2 146)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 136 with g | g
   ·
@@ -6399,7 +4989,7 @@ theorem b151_147_146 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 146 (fcommo
 
 theorem b151_147 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 147 (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 147)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 107 ≤ a := h1
   rcases Nat.lt_or_ge a 133 with g | g
   ·
@@ -6409,53 +4999,53 @@ theorem b151_147 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 147 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 112 with g | g
         ·
-          exact R5 c b151_147_c0.out (by omega) (by omega) hf hst
+          exact R5 c b151_147_c0.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 116 with g | g
           ·
-            exact R5 c b151_147_c1.out (by omega) (by omega) hf hst
+            exact R5 c b151_147_c1.out (by omega) hf hst
           ·
-            exact R5 c b151_147_c2.out (by omega) (by omega) hf hst
+            exact R5 c b151_147_c2.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 123 with g | g
         ·
           rcases Nat.lt_or_ge a 121 with g | g
           ·
-            exact R5 c b151_147_c3.out (by omega) (by omega) hf hst
+            exact R5 c b151_147_c3.out (by omega) hf hst
           ·
-            exact R5 c b151_147_c4.out (by omega) (by omega) hf hst
+            exact R5 c b151_147_c4.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 125 with g | g
           ·
-            exact R5 c b151_147_c5.out (by omega) (by omega) hf hst
+            exact R5 c b151_147_c5.out (by omega) hf hst
           ·
-            exact R5 c b151_147_c6.out (by omega) (by omega) hf hst
+            exact R5 c b151_147_c6.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 129 with g | g
       ·
         rcases Nat.lt_or_ge a 127 with g | g
         ·
-          exact R5 c b151_147_c7.out (by omega) (by omega) hf hst
+          exact R5 c b151_147_c7.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 128 with g | g
           ·
-            exact R5 c b151_147_c8.out (by omega) (by omega) hf hst
+            exact R5 c b151_147_c8.out (by omega) hf hst
           ·
-            exact R5 c b151_147_c9.out (by omega) (by omega) hf hst
+            exact R5 c b151_147_c9.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 131 with g | g
         ·
           rcases Nat.lt_or_ge a 130 with g | g
           ·
-            exact R5 c b151_147_c10.out (by omega) (by omega) hf hst
+            exact R5 c b151_147_c10.out (by omega) hf hst
           ·
-            exact R5 c b151_147_c11.out (by omega) (by omega) hf hst
+            exact R5 c b151_147_c11.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 132 with g | g
           ·
-            exact R5 c b151_147_c12.out (by omega) (by omega) hf hst
+            exact R5 c b151_147_c12.out (by omega) hf hst
           ·
-            exact R5 c b151_147_c13.out (by omega) (by omega) hf hst
+            exact R5 c b151_147_c13.out (by omega) hf hst
   ·
     rcases Nat.lt_or_ge a 140 with g | g
     ·
@@ -6463,11 +5053,11 @@ theorem b151_147 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 147 (fcommon (f
       ·
         rcases Nat.lt_or_ge a 134 with g | g
         ·
-          exact R5 c b151_147_c14.out (by omega) (by omega) hf hst
+          exact R5 c b151_147_c14.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 135 with g | g
           ·
-            exact R5 c b151_147_c15.out (by omega) (by omega) hf hst
+            exact R5 c b151_147_c15.out (by omega) hf hst
           ·
             obtain rfl : a = 135 := by omega
             exact b151_147_135 c hst
@@ -6476,16 +5066,16 @@ theorem b151_147 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 147 (fcommon (f
         ·
           rcases Nat.lt_or_ge a 137 with g | g
           ·
-            exact R5 c b151_147_c17.out (by omega) (by omega) hf hst
+            exact R5 c b151_147_c17.out (by omega) hf hst
           ·
-            exact R5 c b151_147_c18.out (by omega) (by omega) hf hst
+            exact R5 c b151_147_c18.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 139 with g | g
           ·
             obtain rfl : a = 138 := by omega
             exact b151_147_138 c hst
           ·
-            exact R5 c b151_147_c20.out (by omega) (by omega) hf hst
+            exact R5 c b151_147_c20.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 143 with g | g
       ·
@@ -6496,7 +5086,7 @@ theorem b151_147 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 147 (fcommon (f
         ·
           rcases Nat.lt_or_ge a 142 with g | g
           ·
-            exact R5 c b151_147_c22.out (by omega) (by omega) hf hst
+            exact R5 c b151_147_c22.out (by omega) hf hst
           ·
             obtain rfl : a = 142 := by omega
             exact b151_147_142 c hst
@@ -6519,81 +5109,45 @@ theorem b151_147 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 147 (fcommon (f
             obtain rfl : a = 146 := by omega
             exact b151_147_146 c hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_c0 : Holds (levelK K5 (Nat.pow 2 107) (Nat.pow 2 111) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_c1 : Holds (levelK K5 (Nat.pow 2 111) (Nat.pow 2 114) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_c2 : Holds (levelK K5 (Nat.pow 2 114) (Nat.pow 2 116) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_c3 : Holds (levelK K5 (Nat.pow 2 116) (Nat.pow 2 118) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_c4 : Holds (levelK K5 (Nat.pow 2 118) (Nat.pow 2 120) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_c5 : Holds (levelK K5 (Nat.pow 2 120) (Nat.pow 2 122) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_c6 : Holds (levelK K5 (Nat.pow 2 122) (Nat.pow 2 123) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_c7 : Holds (levelK K5 (Nat.pow 2 123) (Nat.pow 2 124) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_c8 : Holds (levelK K5 (Nat.pow 2 124) (Nat.pow 2 125) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_c9 : Holds (levelK K5 (Nat.pow 2 125) (Nat.pow 2 126) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_c10 : Holds (levelK K5 (Nat.pow 2 126) (Nat.pow 2 127) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_c11 : Holds (levelK K5 (Nat.pow 2 127) (Nat.pow 2 128) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_c12 : Holds (levelK K5 (Nat.pow 2 128) (Nat.pow 2 129) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_c13 : Holds (levelK K5 (Nat.pow 2 129) (Nat.pow 2 130) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_c14 : Holds (levelK K5 (Nat.pow 2 130) (Nat.pow 2 131) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_c15 : Holds (levelK K5 (Nat.pow 2 131) (Nat.pow 2 132) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_132_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 131) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 132)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_132_c1 : Holds (levelK K4 (Nat.pow 2 131) (Nat.pow 2 132) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 132)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_148_132 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 132 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 132)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 131 with g | g
   ·
@@ -6601,29 +5155,19 @@ theorem b151_148_132 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 132 (fcommo
   ·
     exact R4 c b151_148_132_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_c17 : Holds (levelK K5 (Nat.pow 2 133) (Nat.pow 2 134) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_c18 : Holds (levelK K5 (Nat.pow 2 134) (Nat.pow 2 135) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_c19 : Holds (levelK K5 (Nat.pow 2 135) (Nat.pow 2 136) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_136_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 134) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_136_c1 : Holds (levelK K4 (Nat.pow 2 134) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_148_136 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 136 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 136)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 134 with g | g
   ·
@@ -6631,21 +5175,15 @@ theorem b151_148_136 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 136 (fcommo
   ·
     exact R4 c b151_148_136_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_137_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 118) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_137_c1 : Holds (levelK K4 (Nat.pow 2 118) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_137_c2 : Holds (levelK K4 (Nat.pow 2 133) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_148_137 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 137 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 137)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 118 with g | g
   ·
@@ -6657,17 +5195,13 @@ theorem b151_148_137 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 137 (fcommo
     ·
       exact R4 c b151_148_137_c2.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_138_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_138_c1 : Holds (levelK K4 (Nat.pow 2 133) (Nat.pow 2 138) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_148_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 138 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 138)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 133 with g | g
   ·
@@ -6675,17 +5209,13 @@ theorem b151_148_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 138 (fcommo
   ·
     exact R4 c b151_148_138_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_139_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 134) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_139_c1 : Holds (levelK K4 (Nat.pow 2 134) (Nat.pow 2 139) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_148_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 139 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 139)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 134 with g | g
   ·
@@ -6693,21 +5223,15 @@ theorem b151_148_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 139 (fcommo
   ·
     exact R4 c b151_148_139_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_c24 : Holds (levelK K5 (Nat.pow 2 140) (Nat.pow 2 141) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_141_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 135) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_141_c1 : Holds (levelK K4 (Nat.pow 2 135) (Nat.pow 2 141) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_148_141 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 141 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 141)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 135 with g | g
   ·
@@ -6715,17 +5239,13 @@ theorem b151_148_141 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 141 (fcommo
   ·
     exact R4 c b151_148_141_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_142_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_142_c1 : Holds (levelK K4 (Nat.pow 2 136) (Nat.pow 2 142) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_148_142 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 142 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 142)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 136 with g | g
   ·
@@ -6733,21 +5253,15 @@ theorem b151_148_142 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 142 (fcommo
   ·
     exact R4 c b151_148_142_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_143_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 122) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_143_c1 : Holds (levelK K4 (Nat.pow 2 122) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_143_c2 : Holds (levelK K4 (Nat.pow 2 136) (Nat.pow 2 143) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_148_143 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 143 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 143)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 122 with g | g
   ·
@@ -6759,17 +5273,13 @@ theorem b151_148_143 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 143 (fcommo
     ·
       exact R4 c b151_148_143_c2.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_144_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 129) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_144_c1 : Holds (levelK K4 (Nat.pow 2 129) (Nat.pow 2 144) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_148_144 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 144 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 144)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 129 with g | g
   ·
@@ -6777,25 +5287,17 @@ theorem b151_148_144 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 144 (fcommo
   ·
     exact R4 c b151_148_144_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_145_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 121) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_145_c1 : Holds (levelK K4 (Nat.pow 2 121) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_145_c2 : Holds (levelK K4 (Nat.pow 2 133) (Nat.pow 2 144) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_145_c3 : Holds (levelK K4 (Nat.pow 2 144) (Nat.pow 2 145) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_148_145 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 145 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 145)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 133 with g | g
   ·
@@ -6811,17 +5313,13 @@ theorem b151_148_145 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 145 (fcommo
     ·
       exact R4 c b151_148_145_c3.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_146_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_146_c1 : Holds (levelK K4 (Nat.pow 2 137) (Nat.pow 2 146) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_148_146 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 146 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 146)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 137 with g | g
   ·
@@ -6829,17 +5327,13 @@ theorem b151_148_146 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 146 (fcommo
   ·
     exact R4 c b151_148_146_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_147_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_148_147_c1 : Holds (levelK K4 (Nat.pow 2 137) (Nat.pow 2 147) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_148_147 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 147 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) (Nat.pow 2 147)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 137 with g | g
   ·
@@ -6849,7 +5343,7 @@ theorem b151_148_147 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 147 (fcommo
 
 theorem b151_148 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 148 (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 148)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 107 ≤ a := h1
   rcases Nat.lt_or_ge a 132 with g | g
   ·
@@ -6861,29 +5355,29 @@ theorem b151_148 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 148 (fcommon (f
         ·
           rcases Nat.lt_or_ge a 111 with g | g
           ·
-            exact R5 c b151_148_c0.out (by omega) (by omega) hf hst
+            exact R5 c b151_148_c0.out (by omega) hf hst
           ·
-            exact R5 c b151_148_c1.out (by omega) (by omega) hf hst
+            exact R5 c b151_148_c1.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 116 with g | g
           ·
-            exact R5 c b151_148_c2.out (by omega) (by omega) hf hst
+            exact R5 c b151_148_c2.out (by omega) hf hst
           ·
-            exact R5 c b151_148_c3.out (by omega) (by omega) hf hst
+            exact R5 c b151_148_c3.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 122 with g | g
         ·
           rcases Nat.lt_or_ge a 120 with g | g
           ·
-            exact R5 c b151_148_c4.out (by omega) (by omega) hf hst
+            exact R5 c b151_148_c4.out (by omega) hf hst
           ·
-            exact R5 c b151_148_c5.out (by omega) (by omega) hf hst
+            exact R5 c b151_148_c5.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 123 with g | g
           ·
-            exact R5 c b151_148_c6.out (by omega) (by omega) hf hst
+            exact R5 c b151_148_c6.out (by omega) hf hst
           ·
-            exact R5 c b151_148_c7.out (by omega) (by omega) hf hst
+            exact R5 c b151_148_c7.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 128 with g | g
       ·
@@ -6891,29 +5385,29 @@ theorem b151_148 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 148 (fcommon (f
         ·
           rcases Nat.lt_or_ge a 125 with g | g
           ·
-            exact R5 c b151_148_c8.out (by omega) (by omega) hf hst
+            exact R5 c b151_148_c8.out (by omega) hf hst
           ·
-            exact R5 c b151_148_c9.out (by omega) (by omega) hf hst
+            exact R5 c b151_148_c9.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 127 with g | g
           ·
-            exact R5 c b151_148_c10.out (by omega) (by omega) hf hst
+            exact R5 c b151_148_c10.out (by omega) hf hst
           ·
-            exact R5 c b151_148_c11.out (by omega) (by omega) hf hst
+            exact R5 c b151_148_c11.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 130 with g | g
         ·
           rcases Nat.lt_or_ge a 129 with g | g
           ·
-            exact R5 c b151_148_c12.out (by omega) (by omega) hf hst
+            exact R5 c b151_148_c12.out (by omega) hf hst
           ·
-            exact R5 c b151_148_c13.out (by omega) (by omega) hf hst
+            exact R5 c b151_148_c13.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 131 with g | g
           ·
-            exact R5 c b151_148_c14.out (by omega) (by omega) hf hst
+            exact R5 c b151_148_c14.out (by omega) hf hst
           ·
-            exact R5 c b151_148_c15.out (by omega) (by omega) hf hst
+            exact R5 c b151_148_c15.out (by omega) hf hst
   ·
     rcases Nat.lt_or_ge a 140 with g | g
     ·
@@ -6926,13 +5420,13 @@ theorem b151_148 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 148 (fcommon (f
             obtain rfl : a = 132 := by omega
             exact b151_148_132 c hst
           ·
-            exact R5 c b151_148_c17.out (by omega) (by omega) hf hst
+            exact R5 c b151_148_c17.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 135 with g | g
           ·
-            exact R5 c b151_148_c18.out (by omega) (by omega) hf hst
+            exact R5 c b151_148_c18.out (by omega) hf hst
           ·
-            exact R5 c b151_148_c19.out (by omega) (by omega) hf hst
+            exact R5 c b151_148_c19.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 138 with g | g
         ·
@@ -6958,7 +5452,7 @@ theorem b151_148 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 148 (fcommon (f
         ·
           rcases Nat.lt_or_ge a 141 with g | g
           ·
-            exact R5 c b151_148_c24.out (by omega) (by omega) hf hst
+            exact R5 c b151_148_c24.out (by omega) hf hst
           ·
             obtain rfl : a = 141 := by omega
             exact b151_148_141 c hst
@@ -6989,93 +5483,51 @@ theorem b151_148 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 148 (fcommon (f
             obtain rfl : a = 147 := by omega
             exact b151_148_147 c hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_c0 : Holds (levelK K5 (Nat.pow 2 107) (Nat.pow 2 111) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_c1 : Holds (levelK K5 (Nat.pow 2 111) (Nat.pow 2 114) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_c2 : Holds (levelK K5 (Nat.pow 2 114) (Nat.pow 2 117) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_c3 : Holds (levelK K5 (Nat.pow 2 117) (Nat.pow 2 119) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_c4 : Holds (levelK K5 (Nat.pow 2 119) (Nat.pow 2 121) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_c5 : Holds (levelK K5 (Nat.pow 2 121) (Nat.pow 2 123) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_c6 : Holds (levelK K5 (Nat.pow 2 123) (Nat.pow 2 124) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_c7 : Holds (levelK K5 (Nat.pow 2 124) (Nat.pow 2 125) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_c8 : Holds (levelK K5 (Nat.pow 2 125) (Nat.pow 2 126) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_c9 : Holds (levelK K5 (Nat.pow 2 126) (Nat.pow 2 127) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_c10 : Holds (levelK K5 (Nat.pow 2 127) (Nat.pow 2 128) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_c11 : Holds (levelK K5 (Nat.pow 2 128) (Nat.pow 2 129) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_c12 : Holds (levelK K5 (Nat.pow 2 129) (Nat.pow 2 130) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_c13 : Holds (levelK K5 (Nat.pow 2 130) (Nat.pow 2 131) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_c14 : Holds (levelK K5 (Nat.pow 2 131) (Nat.pow 2 132) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_c15 : Holds (levelK K5 (Nat.pow 2 132) (Nat.pow 2 133) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_c16 : Holds (levelK K5 (Nat.pow 2 133) (Nat.pow 2 134) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_c17 : Holds (levelK K5 (Nat.pow 2 134) (Nat.pow 2 135) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_c18 : Holds (levelK K5 (Nat.pow 2 135) (Nat.pow 2 136) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_136_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_136_c1 : Holds (levelK K4 (Nat.pow 2 133) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_149_136 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 136 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 136)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 133 with g | g
   ·
@@ -7083,21 +5535,15 @@ theorem b151_149_136 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 136 (fcommo
   ·
     exact R4 c b151_149_136_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_c20 : Holds (levelK K5 (Nat.pow 2 137) (Nat.pow 2 138) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_138_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_138_c1 : Holds (levelK K4 (Nat.pow 2 133) (Nat.pow 2 138) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_149_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 138 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 138)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 133 with g | g
   ·
@@ -7105,17 +5551,13 @@ theorem b151_149_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 138 (fcommo
   ·
     exact R4 c b151_149_138_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_139_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 126) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_139_c1 : Holds (levelK K4 (Nat.pow 2 126) (Nat.pow 2 139) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_149_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 139 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 139)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 126 with g | g
   ·
@@ -7123,17 +5565,13 @@ theorem b151_149_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 139 (fcommo
   ·
     exact R4 c b151_149_139_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_140_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 135) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_140_c1 : Holds (levelK K4 (Nat.pow 2 135) (Nat.pow 2 140) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_149_140 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 140 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 140)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 135 with g | g
   ·
@@ -7141,21 +5579,15 @@ theorem b151_149_140 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 140 (fcommo
   ·
     exact R4 c b151_149_140_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_c24 : Holds (levelK K5 (Nat.pow 2 141) (Nat.pow 2 142) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_142_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 135) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_142_c1 : Holds (levelK K4 (Nat.pow 2 135) (Nat.pow 2 142) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 142)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_149_142 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 142 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 142)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 135 with g | g
   ·
@@ -7163,21 +5595,15 @@ theorem b151_149_142 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 142 (fcommo
   ·
     exact R4 c b151_149_142_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_143_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 124) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_143_c1 : Holds (levelK K4 (Nat.pow 2 124) (Nat.pow 2 138) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_143_c2 : Holds (levelK K4 (Nat.pow 2 138) (Nat.pow 2 143) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_149_143 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 143 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 143)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 124 with g | g
   ·
@@ -7189,17 +5615,13 @@ theorem b151_149_143 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 143 (fcommo
     ·
       exact R4 c b151_149_143_c2.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_144_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 138) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_144_c1 : Holds (levelK K4 (Nat.pow 2 138) (Nat.pow 2 144) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_149_144 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 144 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 144)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 138 with g | g
   ·
@@ -7207,17 +5629,13 @@ theorem b151_149_144 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 144 (fcommo
   ·
     exact R4 c b151_149_144_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_145_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 140) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_145_c1 : Holds (levelK K4 (Nat.pow 2 140) (Nat.pow 2 145) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_149_145 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 145 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 145)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 140 with g | g
   ·
@@ -7225,21 +5643,15 @@ theorem b151_149_145 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 145 (fcommo
   ·
     exact R4 c b151_149_145_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_146_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 131) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_146_c1 : Holds (levelK K4 (Nat.pow 2 131) (Nat.pow 2 145) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_146_c2 : Holds (levelK K4 (Nat.pow 2 145) (Nat.pow 2 146) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_149_146 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 146 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 146)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 131 with g | g
   ·
@@ -7251,21 +5663,15 @@ theorem b151_149_146 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 146 (fcommo
     ·
       exact R4 c b151_149_146_c2.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_147_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 131) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_147_c1 : Holds (levelK K4 (Nat.pow 2 131) (Nat.pow 2 143) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_147_c2 : Holds (levelK K4 (Nat.pow 2 143) (Nat.pow 2 147) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_149_147 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 147 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 147)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 131 with g | g
   ·
@@ -7277,17 +5683,13 @@ theorem b151_149_147 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 147 (fcommo
     ·
       exact R4 c b151_149_147_c2.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_148_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_149_148_c1 : Holds (levelK K4 (Nat.pow 2 137) (Nat.pow 2 148) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_149_148 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 148 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) (Nat.pow 2 148)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 137 with g | g
   ·
@@ -7297,7 +5699,7 @@ theorem b151_149_148 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 148 (fcommo
 
 theorem b151_149 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 149 (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 149)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 107 ≤ a := h1
   rcases Nat.lt_or_ge a 133 with g | g
   ·
@@ -7309,29 +5711,29 @@ theorem b151_149 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 149 (fcommon (f
         ·
           rcases Nat.lt_or_ge a 111 with g | g
           ·
-            exact R5 c b151_149_c0.out (by omega) (by omega) hf hst
+            exact R5 c b151_149_c0.out (by omega) hf hst
           ·
-            exact R5 c b151_149_c1.out (by omega) (by omega) hf hst
+            exact R5 c b151_149_c1.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 117 with g | g
           ·
-            exact R5 c b151_149_c2.out (by omega) (by omega) hf hst
+            exact R5 c b151_149_c2.out (by omega) hf hst
           ·
-            exact R5 c b151_149_c3.out (by omega) (by omega) hf hst
+            exact R5 c b151_149_c3.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 123 with g | g
         ·
           rcases Nat.lt_or_ge a 121 with g | g
           ·
-            exact R5 c b151_149_c4.out (by omega) (by omega) hf hst
+            exact R5 c b151_149_c4.out (by omega) hf hst
           ·
-            exact R5 c b151_149_c5.out (by omega) (by omega) hf hst
+            exact R5 c b151_149_c5.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 124 with g | g
           ·
-            exact R5 c b151_149_c6.out (by omega) (by omega) hf hst
+            exact R5 c b151_149_c6.out (by omega) hf hst
           ·
-            exact R5 c b151_149_c7.out (by omega) (by omega) hf hst
+            exact R5 c b151_149_c7.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 129 with g | g
       ·
@@ -7339,29 +5741,29 @@ theorem b151_149 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 149 (fcommon (f
         ·
           rcases Nat.lt_or_ge a 126 with g | g
           ·
-            exact R5 c b151_149_c8.out (by omega) (by omega) hf hst
+            exact R5 c b151_149_c8.out (by omega) hf hst
           ·
-            exact R5 c b151_149_c9.out (by omega) (by omega) hf hst
+            exact R5 c b151_149_c9.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 128 with g | g
           ·
-            exact R5 c b151_149_c10.out (by omega) (by omega) hf hst
+            exact R5 c b151_149_c10.out (by omega) hf hst
           ·
-            exact R5 c b151_149_c11.out (by omega) (by omega) hf hst
+            exact R5 c b151_149_c11.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 131 with g | g
         ·
           rcases Nat.lt_or_ge a 130 with g | g
           ·
-            exact R5 c b151_149_c12.out (by omega) (by omega) hf hst
+            exact R5 c b151_149_c12.out (by omega) hf hst
           ·
-            exact R5 c b151_149_c13.out (by omega) (by omega) hf hst
+            exact R5 c b151_149_c13.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 132 with g | g
           ·
-            exact R5 c b151_149_c14.out (by omega) (by omega) hf hst
+            exact R5 c b151_149_c14.out (by omega) hf hst
           ·
-            exact R5 c b151_149_c15.out (by omega) (by omega) hf hst
+            exact R5 c b151_149_c15.out (by omega) hf hst
   ·
     rcases Nat.lt_or_ge a 141 with g | g
     ·
@@ -7371,13 +5773,13 @@ theorem b151_149 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 149 (fcommon (f
         ·
           rcases Nat.lt_or_ge a 134 with g | g
           ·
-            exact R5 c b151_149_c16.out (by omega) (by omega) hf hst
+            exact R5 c b151_149_c16.out (by omega) hf hst
           ·
-            exact R5 c b151_149_c17.out (by omega) (by omega) hf hst
+            exact R5 c b151_149_c17.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 136 with g | g
           ·
-            exact R5 c b151_149_c18.out (by omega) (by omega) hf hst
+            exact R5 c b151_149_c18.out (by omega) hf hst
           ·
             obtain rfl : a = 136 := by omega
             exact b151_149_136 c hst
@@ -7386,7 +5788,7 @@ theorem b151_149 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 149 (fcommon (f
         ·
           rcases Nat.lt_or_ge a 138 with g | g
           ·
-            exact R5 c b151_149_c20.out (by omega) (by omega) hf hst
+            exact R5 c b151_149_c20.out (by omega) hf hst
           ·
             obtain rfl : a = 138 := by omega
             exact b151_149_138 c hst
@@ -7405,7 +5807,7 @@ theorem b151_149 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 149 (fcommon (f
         ·
           rcases Nat.lt_or_ge a 142 with g | g
           ·
-            exact R5 c b151_149_c24.out (by omega) (by omega) hf hst
+            exact R5 c b151_149_c24.out (by omega) hf hst
           ·
             obtain rfl : a = 142 := by omega
             exact b151_149_142 c hst
@@ -7436,85 +5838,47 @@ theorem b151_149 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 149 (fcommon (f
             obtain rfl : a = 148 := by omega
             exact b151_149_148 c hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_c0 : Holds (levelK K5 (Nat.pow 2 107) (Nat.pow 2 111) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_c1 : Holds (levelK K5 (Nat.pow 2 111) (Nat.pow 2 114) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_c2 : Holds (levelK K5 (Nat.pow 2 114) (Nat.pow 2 116) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_c3 : Holds (levelK K5 (Nat.pow 2 116) (Nat.pow 2 118) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_c4 : Holds (levelK K5 (Nat.pow 2 118) (Nat.pow 2 120) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_c5 : Holds (levelK K5 (Nat.pow 2 120) (Nat.pow 2 122) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_c6 : Holds (levelK K5 (Nat.pow 2 122) (Nat.pow 2 123) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_c7 : Holds (levelK K5 (Nat.pow 2 123) (Nat.pow 2 124) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_c8 : Holds (levelK K5 (Nat.pow 2 124) (Nat.pow 2 125) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_c9 : Holds (levelK K5 (Nat.pow 2 125) (Nat.pow 2 126) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_c10 : Holds (levelK K5 (Nat.pow 2 126) (Nat.pow 2 127) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_c11 : Holds (levelK K5 (Nat.pow 2 127) (Nat.pow 2 128) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_c12 : Holds (levelK K5 (Nat.pow 2 128) (Nat.pow 2 129) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_c13 : Holds (levelK K5 (Nat.pow 2 129) (Nat.pow 2 130) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_c14 : Holds (levelK K5 (Nat.pow 2 130) (Nat.pow 2 131) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_c15 : Holds (levelK K5 (Nat.pow 2 131) (Nat.pow 2 132) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_c16 : Holds (levelK K5 (Nat.pow 2 132) (Nat.pow 2 133) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_133_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 130) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_133_c1 : Holds (levelK K4 (Nat.pow 2 130) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 133)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_150_133 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 133 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 133)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 130 with g | g
   ·
@@ -7522,17 +5886,13 @@ theorem b151_150_133 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 133 (fcommo
   ·
     exact R4 c b151_150_133_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_134_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 129) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_134_c1 : Holds (levelK K4 (Nat.pow 2 129) (Nat.pow 2 134) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 134)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_150_134 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 134 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 134)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 129 with g | g
   ·
@@ -7540,21 +5900,15 @@ theorem b151_150_134 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 134 (fcommo
   ·
     exact R4 c b151_150_134_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_c19 : Holds (levelK K5 (Nat.pow 2 135) (Nat.pow 2 136) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_136_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_136_c1 : Holds (levelK K4 (Nat.pow 2 133) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 136)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_150_136 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 136 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 136)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 133 with g | g
   ·
@@ -7562,17 +5916,13 @@ theorem b151_150_136 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 136 (fcommo
   ·
     exact R4 c b151_150_136_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_137_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 134) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_137_c1 : Holds (levelK K4 (Nat.pow 2 134) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 137)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_150_137 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 137 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 137)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 134 with g | g
   ·
@@ -7580,17 +5930,13 @@ theorem b151_150_137 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 137 (fcommo
   ·
     exact R4 c b151_150_137_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_138_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_138_c1 : Holds (levelK K4 (Nat.pow 2 133) (Nat.pow 2 138) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 138)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_150_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 138 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 138)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 133 with g | g
   ·
@@ -7598,17 +5944,13 @@ theorem b151_150_138 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 138 (fcommo
   ·
     exact R4 c b151_150_138_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_139_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 134) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_139_c1 : Holds (levelK K4 (Nat.pow 2 134) (Nat.pow 2 139) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 139)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_150_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 139 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 139)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 134 with g | g
   ·
@@ -7616,17 +5958,13 @@ theorem b151_150_139 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 139 (fcommo
   ·
     exact R4 c b151_150_139_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_140_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_140_c1 : Holds (levelK K4 (Nat.pow 2 137) (Nat.pow 2 140) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 140)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_150_140 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 140 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 140)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 137 with g | g
   ·
@@ -7634,21 +5972,15 @@ theorem b151_150_140 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 140 (fcommo
   ·
     exact R4 c b151_150_140_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_141_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 121) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_141_c1 : Holds (levelK K4 (Nat.pow 2 121) (Nat.pow 2 134) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_141_c2 : Holds (levelK K4 (Nat.pow 2 134) (Nat.pow 2 141) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 141)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_150_141 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 141 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 141)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 121 with g | g
   ·
@@ -7660,25 +5992,17 @@ theorem b151_150_141 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 141 (fcommo
     ·
       exact R4 c b151_150_141_c2.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_c26 : Holds (levelK K5 (Nat.pow 2 142) (Nat.pow 2 143) (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_143_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 122) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_143_c1 : Holds (levelK K4 (Nat.pow 2 122) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_143_c2 : Holds (levelK K4 (Nat.pow 2 136) (Nat.pow 2 143) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 143)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_150_143 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 143 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 143)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 122 with g | g
   ·
@@ -7690,17 +6014,13 @@ theorem b151_150_143 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 143 (fcommo
     ·
       exact R4 c b151_150_143_c2.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_144_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_144_c1 : Holds (levelK K4 (Nat.pow 2 137) (Nat.pow 2 144) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 144)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_150_144 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 144 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 144)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 137 with g | g
   ·
@@ -7708,17 +6028,13 @@ theorem b151_150_144 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 144 (fcommo
   ·
     exact R4 c b151_150_144_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_145_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_145_c1 : Holds (levelK K4 (Nat.pow 2 133) (Nat.pow 2 145) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 145)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_150_145 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 145 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 145)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 133 with g | g
   ·
@@ -7726,21 +6042,15 @@ theorem b151_150_145 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 145 (fcommo
   ·
     exact R4 c b151_150_145_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_146_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 130) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_146_c1 : Holds (levelK K4 (Nat.pow 2 130) (Nat.pow 2 144) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_146_c2 : Holds (levelK K4 (Nat.pow 2 144) (Nat.pow 2 146) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 146)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_150_146 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 146 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 146)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 130 with g | g
   ·
@@ -7752,17 +6062,13 @@ theorem b151_150_146 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 146 (fcommo
     ·
       exact R4 c b151_150_146_c2.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_147_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 136) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_147_c1 : Holds (levelK K4 (Nat.pow 2 136) (Nat.pow 2 147) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 147)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_150_147 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 147 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 147)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 136 with g | g
   ·
@@ -7770,17 +6076,13 @@ theorem b151_150_147 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 147 (fcommo
   ·
     exact R4 c b151_150_147_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_148_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 137) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_148_c1 : Holds (levelK K4 (Nat.pow 2 137) (Nat.pow 2 148) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 148)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_150_148 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 148 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 148)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 137 with g | g
   ·
@@ -7788,25 +6090,17 @@ theorem b151_150_148 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 148 (fcommo
   ·
     exact R4 c b151_150_148_c1.out (by omega) (by omega) hf hst
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_149_c0 : Holds (levelK K4 (Nat.pow 2 84) (Nat.pow 2 119) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_149_c1 : Holds (levelK K4 (Nat.pow 2 119) (Nat.pow 2 133) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_149_c2 : Holds (levelK K4 (Nat.pow 2 133) (Nat.pow 2 143) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def b151_150_149_c3 : Holds (levelK K4 (Nat.pow 2 143) (Nat.pow 2 149) (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 149)) false = false) := ⟨by decide +kernel⟩
 
 theorem b151_150_149 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 149 (fcommon (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) (Nat.pow 2 149)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 84 ≤ a := h1
   rcases Nat.lt_or_ge a 133 with g | g
   ·
@@ -7824,7 +6118,7 @@ theorem b151_150_149 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 5 149 (fcommo
 
 theorem b151_150 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 150 (fcommon (fcommon (fcommon F0 (Nat.pow 2 159)) (Nat.pow 2 151)) (Nat.pow 2 150)) := by
   intro h
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h
   have h1 : 107 ≤ a := h1
   rcases Nat.lt_or_ge a 133 with g | g
   ·
@@ -7836,29 +6130,29 @@ theorem b151_150 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 150 (fcommon (f
         ·
           rcases Nat.lt_or_ge a 111 with g | g
           ·
-            exact R5 c b151_150_c0.out (by omega) (by omega) hf hst
+            exact R5 c b151_150_c0.out (by omega) hf hst
           ·
-            exact R5 c b151_150_c1.out (by omega) (by omega) hf hst
+            exact R5 c b151_150_c1.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 116 with g | g
           ·
-            exact R5 c b151_150_c2.out (by omega) (by omega) hf hst
+            exact R5 c b151_150_c2.out (by omega) hf hst
           ·
-            exact R5 c b151_150_c3.out (by omega) (by omega) hf hst
+            exact R5 c b151_150_c3.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 122 with g | g
         ·
           rcases Nat.lt_or_ge a 120 with g | g
           ·
-            exact R5 c b151_150_c4.out (by omega) (by omega) hf hst
+            exact R5 c b151_150_c4.out (by omega) hf hst
           ·
-            exact R5 c b151_150_c5.out (by omega) (by omega) hf hst
+            exact R5 c b151_150_c5.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 123 with g | g
           ·
-            exact R5 c b151_150_c6.out (by omega) (by omega) hf hst
+            exact R5 c b151_150_c6.out (by omega) hf hst
           ·
-            exact R5 c b151_150_c7.out (by omega) (by omega) hf hst
+            exact R5 c b151_150_c7.out (by omega) hf hst
     ·
       rcases Nat.lt_or_ge a 128 with g | g
       ·
@@ -7866,33 +6160,33 @@ theorem b151_150 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 150 (fcommon (f
         ·
           rcases Nat.lt_or_ge a 125 with g | g
           ·
-            exact R5 c b151_150_c8.out (by omega) (by omega) hf hst
+            exact R5 c b151_150_c8.out (by omega) hf hst
           ·
-            exact R5 c b151_150_c9.out (by omega) (by omega) hf hst
+            exact R5 c b151_150_c9.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 127 with g | g
           ·
-            exact R5 c b151_150_c10.out (by omega) (by omega) hf hst
+            exact R5 c b151_150_c10.out (by omega) hf hst
           ·
-            exact R5 c b151_150_c11.out (by omega) (by omega) hf hst
+            exact R5 c b151_150_c11.out (by omega) hf hst
       ·
         rcases Nat.lt_or_ge a 130 with g | g
         ·
           rcases Nat.lt_or_ge a 129 with g | g
           ·
-            exact R5 c b151_150_c12.out (by omega) (by omega) hf hst
+            exact R5 c b151_150_c12.out (by omega) hf hst
           ·
-            exact R5 c b151_150_c13.out (by omega) (by omega) hf hst
+            exact R5 c b151_150_c13.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 131 with g | g
           ·
-            exact R5 c b151_150_c14.out (by omega) (by omega) hf hst
+            exact R5 c b151_150_c14.out (by omega) hf hst
           ·
             rcases Nat.lt_or_ge a 132 with g | g
             ·
-              exact R5 c b151_150_c15.out (by omega) (by omega) hf hst
+              exact R5 c b151_150_c15.out (by omega) hf hst
             ·
-              exact R5 c b151_150_c16.out (by omega) (by omega) hf hst
+              exact R5 c b151_150_c16.out (by omega) hf hst
   ·
     rcases Nat.lt_or_ge a 141 with g | g
     ·
@@ -7910,7 +6204,7 @@ theorem b151_150 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 150 (fcommon (f
         ·
           rcases Nat.lt_or_ge a 136 with g | g
           ·
-            exact R5 c b151_150_c19.out (by omega) (by omega) hf hst
+            exact R5 c b151_150_c19.out (by omega) hf hst
           ·
             obtain rfl : a = 136 := by omega
             exact b151_150_136 c hst
@@ -7942,7 +6236,7 @@ theorem b151_150 {A : Finset ℕ} (c : Ctx A 159 cb) : ¬ St A 6 150 (fcommon (f
             obtain rfl : a = 141 := by omega
             exact b151_150_141 c hst
           ·
-            exact R5 c b151_150_c26.out (by omega) (by omega) hf hst
+            exact R5 c b151_150_c26.out (by omega) hf hst
         ·
           rcases Nat.lt_or_ge a 144 with g | g
           ·
