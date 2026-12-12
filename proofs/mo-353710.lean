@@ -4,35 +4,36 @@ import Mathlib
 namespace OMA.S_mo_353710_Proof
 
 open MeasureTheory Matrix Finset
+open OMA.S_mo_353710
 
-private lemma norm_sq_eq_sum_sq {d : ℕ} (x : OMA.S_mo_353710.E d) :
+private lemma norm_sq_eq_sum_sq {d : ℕ} (x : E d) :
     ‖x‖ ^ 2 = ∑ i : Fin d, (x i) ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Real.norm_eq_abs, sq_abs]
 
-private lemma integrable_of_continuous {d : ℕ} {μ : Measure (OMA.S_mo_353710.E d)}
-    [IsProbabilityMeasure μ] (hμ : OMA.S_mo_353710.IsUniform μ)
-    {f : OMA.S_mo_353710.E d → ℝ} (hf : Continuous f) :
+private lemma integrable_of_continuous {d : ℕ} {μ : Measure (E d)}
+    [IsProbabilityMeasure μ] (hμ : IsUniform μ)
+    {f : E d → ℝ} (hf : Continuous f) :
     Integrable f μ := by
-  obtain ⟨M, hM⟩ := (isCompact_closedBall (0 : OMA.S_mo_353710.E d) 1).exists_bound_of_continuousOn
+  obtain ⟨M, hM⟩ := (isCompact_closedBall (0 : E d) 1).exists_bound_of_continuousOn
     hf.continuousOn
   refine Integrable.of_bound hf.aestronglyMeasurable M ?_
   filter_upwards [hμ.1] with x hx
   apply hM x
   simp [Metric.mem_closedBall, hx]
 
-private lemma integral_comp_iso {d : ℕ} {μ : Measure (OMA.S_mo_353710.E d)}
-    (hμ : OMA.S_mo_353710.IsUniform μ) (e : OMA.S_mo_353710.E d ≃ₗᵢ[ℝ] OMA.S_mo_353710.E d)
-    (f : OMA.S_mo_353710.E d → ℝ) :
+private lemma integral_comp_iso {d : ℕ} {μ : Measure (E d)}
+    (hμ : IsUniform μ) (e : E d ≃ₗᵢ[ℝ] E d)
+    (f : E d → ℝ) :
     ∫ x, f (e x) ∂μ = ∫ x, f x ∂μ :=
   (hμ.2 e).integral_comp e.toHomeomorph.measurableEmbedding f
 
-private noncomputable def mkIso {d : ℕ} (L : OMA.S_mo_353710.E d →ₗ[ℝ] OMA.S_mo_353710.E d)
-    (Linv : OMA.S_mo_353710.E d →ₗ[ℝ] OMA.S_mo_353710.E d)
+private noncomputable def mkIso {d : ℕ} (L : E d →ₗ[ℝ] E d)
+    (Linv : E d →ₗ[ℝ] E d)
     (hl : ∀ x, Linv (L x) = x) (hr : ∀ x, L (Linv x) = x)
     (hnorm : ∀ x, ∑ i : Fin d, (L x i) ^ 2 = ∑ i : Fin d, (x i) ^ 2) :
-    OMA.S_mo_353710.E d ≃ₗᵢ[ℝ] OMA.S_mo_353710.E d :=
+    E d ≃ₗᵢ[ℝ] E d :=
   { toLinearEquiv := LinearEquiv.ofLinearMap L Linv (LinearMap.ext hr) (LinearMap.ext hl)
     norm_map' := fun x => by
       change ‖L x‖ = ‖x‖
@@ -44,13 +45,13 @@ private noncomputable def mkIso {d : ℕ} (L : OMA.S_mo_353710.E d →ₗ[ℝ] O
       nlinarith }
 
 private noncomputable def permLinear {d : ℕ} (σ : Equiv.Perm (Fin d)) :
-    OMA.S_mo_353710.E d →ₗ[ℝ] OMA.S_mo_353710.E d where
+    E d →ₗ[ℝ] E d where
   toFun x := WithLp.toLp 2 (fun i => x (σ i))
   map_add' x y := by ext i; simp
   map_smul' c x := by ext i; simp
 
 private noncomputable def permIso {d : ℕ} (σ : Equiv.Perm (Fin d)) :
-    OMA.S_mo_353710.E d ≃ₗᵢ[ℝ] OMA.S_mo_353710.E d :=
+    E d ≃ₗᵢ[ℝ] E d :=
   mkIso (permLinear σ) (permLinear σ⁻¹)
     (fun x => by ext i; simp [permLinear])
     (fun x => by ext i; simp [permLinear])
@@ -59,7 +60,7 @@ private noncomputable def permIso {d : ℕ} (σ : Equiv.Perm (Fin d)) :
       exact Equiv.sum_comp σ (fun i => (x i) ^ 2))
 
 private noncomputable def flipLinear {d : ℕ} (r : Fin d) :
-    OMA.S_mo_353710.E d →ₗ[ℝ] OMA.S_mo_353710.E d where
+    E d →ₗ[ℝ] E d where
   toFun x := WithLp.toLp 2 (fun i => if i = r then -(x i) else x i)
   map_add' x y := by
     ext i
@@ -71,7 +72,7 @@ private noncomputable def flipLinear {d : ℕ} (r : Fin d) :
     split_ifs <;> ring
 
 private noncomputable def flipIso {d : ℕ} (r : Fin d) :
-    OMA.S_mo_353710.E d ≃ₗᵢ[ℝ] OMA.S_mo_353710.E d :=
+    E d ≃ₗᵢ[ℝ] E d :=
   mkIso (flipLinear r) (flipLinear r)
     (fun x => by
       ext i
@@ -87,7 +88,7 @@ private noncomputable def flipIso {d : ℕ} (r : Fin d) :
       split_ifs <;> ring)
 
 private noncomputable def rotLinear {d : ℕ} (a b : Fin d) (hab : a ≠ b) :
-    OMA.S_mo_353710.E d →ₗ[ℝ] OMA.S_mo_353710.E d where
+    E d →ₗ[ℝ] E d where
   toFun x := WithLp.toLp 2 fun i =>
     if i = a then (x a + x b) / Real.sqrt 2
     else if i = b then (x a - x b) / Real.sqrt 2
@@ -102,7 +103,7 @@ private noncomputable def rotLinear {d : ℕ} (a b : Fin d) (hab : a ≠ b) :
     split_ifs <;> ring
 
 private noncomputable def rotIso {d : ℕ} (a b : Fin d) (hab : a ≠ b) :
-    OMA.S_mo_353710.E d ≃ₗᵢ[ℝ] OMA.S_mo_353710.E d :=
+    E d ≃ₗᵢ[ℝ] E d :=
   mkIso (rotLinear a b hab) (rotLinear a b hab)
     (fun x => by
       ext i
@@ -151,16 +152,16 @@ private noncomputable def rotIso {d : ℕ} (a b : Fin d) (hab : a ≠ b) :
       linarith)
 
 private lemma continuous_coord {d : ℕ} (i : Fin d) :
-    Continuous (fun x : OMA.S_mo_353710.E d => x i) :=
+    Continuous (fun x : E d => x i) :=
   (PiLp.continuous_apply 2 (fun _ : Fin d => ℝ) i)
 
-private lemma integral_four_eq_zero_of_odd {d : ℕ} {μ : Measure (OMA.S_mo_353710.E d)}
-    (hμ : OMA.S_mo_353710.IsUniform μ) (i j k l r : Fin d)
+private lemma integral_four_eq_zero_of_odd {d : ℕ} {μ : Measure (E d)}
+    (hμ : IsUniform μ) (i j k l r : Fin d)
     (hodd : ((if i = r then 1 else 0) + (if j = r then 1 else 0) +
       (if k = r then 1 else 0) + (if l = r then 1 else 0)) % 2 = 1) :
     ∫ x, x i * x j * x k * x l ∂μ = 0 := by
   have hflip := integral_comp_iso hμ (flipIso r) (fun x => x i * x j * x k * x l)
-  have hneg : ∀ x : OMA.S_mo_353710.E d,
+  have hneg : ∀ x : E d,
       flipIso r x i * flipIso r x j * flipIso r x k * flipIso r x l =
         -(x i * x j * x k * x l) := by
     intro x
@@ -172,14 +173,14 @@ private lemma integral_four_eq_zero_of_odd {d : ℕ} {μ : Measure (OMA.S_mo_353
   rw [integral_neg] at hflip
   linarith
 
-private lemma integral_pow4_eq {d : ℕ} {μ : Measure (OMA.S_mo_353710.E d)}
-    (hμ : OMA.S_mo_353710.IsUniform μ) (i j : Fin d) :
+private lemma integral_pow4_eq {d : ℕ} {μ : Measure (E d)}
+    (hμ : IsUniform μ) (i j : Fin d) :
     ∫ x, (x i) ^ 4 ∂μ = ∫ x, (x j) ^ 4 ∂μ := by
   have h := integral_comp_iso hμ (permIso (Equiv.swap i j)) (fun x => (x j) ^ 4)
   simpa [permIso, mkIso, permLinear] using h
 
-private lemma integral_sq_sq_eq {d : ℕ} {μ : Measure (OMA.S_mo_353710.E d)}
-    (hμ : OMA.S_mo_353710.IsUniform μ) {i j a b : Fin d} (hij : i ≠ j) (hab : a ≠ b) :
+private lemma integral_sq_sq_eq {d : ℕ} {μ : Measure (E d)}
+    (hμ : IsUniform μ) {i j a b : Fin d} (hij : i ≠ j) (hab : a ≠ b) :
     ∫ x, (x i) ^ 2 * (x j) ^ 2 ∂μ = ∫ x, (x a) ^ 2 * (x b) ^ 2 ∂μ := by
   have h1 : ∃ σ : Equiv.Perm (Fin d), σ a = i ∧ σ b = j := by
     by_cases hbi : b = i
@@ -198,16 +199,16 @@ private lemma integral_sq_sq_eq {d : ℕ} {μ : Measure (OMA.S_mo_353710.E d)}
   simpa [permIso, mkIso, permLinear, hσa, hσb] using h
 
 private lemma integral_pow4_and_sq_sq {d : ℕ} (hd : 0 < d)
-    {μ : Measure (OMA.S_mo_353710.E d)} [IsProbabilityMeasure μ]
-    (hμ : OMA.S_mo_353710.IsUniform μ) :
+    {μ : Measure (E d)} [IsProbabilityMeasure μ]
+    (hμ : IsUniform μ) :
     (∀ i : Fin d, ∫ x, (x i) ^ 4 ∂μ = 3 / ((d : ℝ) * ((d : ℝ) + 2))) ∧
     (∀ i j : Fin d, i ≠ j → ∫ x, (x i) ^ 2 * (x j) ^ 2 ∂μ = 1 / ((d : ℝ) * ((d : ℝ) + 2))) := by
   let i0 : Fin d := ⟨0, hd⟩
   let α : ℝ := ∫ x, (x i0) ^ 4 ∂μ
   have hα : ∀ i : Fin d, ∫ x, (x i) ^ 4 ∂μ = α := fun i => integral_pow4_eq hμ i i0
-  have hint4 : ∀ i : Fin d, Integrable (fun x : OMA.S_mo_353710.E d => (x i) ^ 4) μ :=
+  have hint4 : ∀ i : Fin d, Integrable (fun x : E d => (x i) ^ 4) μ :=
     fun i => integrable_of_continuous hμ ((continuous_coord i).pow 4)
-  have hint22 : ∀ i j : Fin d, Integrable (fun x : OMA.S_mo_353710.E d => (x i) ^ 2 * (x j) ^ 2) μ :=
+  have hint22 : ∀ i j : Fin d, Integrable (fun x : E d => (x i) ^ 2 * (x j) ^ 2) μ :=
     fun i j => integrable_of_continuous hμ (((continuous_coord i).pow 2).mul ((continuous_coord j).pow 2))
   have hsum1 : ∑ i : Fin d, ∑ j : Fin d, ∫ x, (x i) ^ 2 * (x j) ^ 2 ∂μ = 1 := by
     have h1 : ∀ᵐ x ∂μ, (∑ i : Fin d, ∑ j : Fin d, (x i) ^ 2 * (x j) ^ 2) = 1 := by
@@ -221,14 +222,14 @@ private lemma integral_pow4_and_sq_sq {d : ℕ} (hd : 0 < d)
             rw [Finset.mul_sum]
         _ = 1 := by rw [hsq, one_mul]
     have hint_inner : ∀ i : Fin d,
-        Integrable (fun x : OMA.S_mo_353710.E d => ∑ j : Fin d, (x i) ^ 2 * (x j) ^ 2) μ :=
+        Integrable (fun x : E d => ∑ j : Fin d, (x i) ^ 2 * (x j) ^ 2) μ :=
       fun i => integrable_finsetSum _ fun j _ => hint22 i j
     calc ∑ i : Fin d, ∑ j : Fin d, ∫ x, (x i) ^ 2 * (x j) ^ 2 ∂μ
         = ∑ i : Fin d, ∫ x, (∑ j : Fin d, (x i) ^ 2 * (x j) ^ 2) ∂μ := by
           refine Finset.sum_congr rfl fun i _ => (integral_finsetSum _ fun j _ => hint22 i j).symm
       _ = ∫ x, (∑ i : Fin d, ∑ j : Fin d, (x i) ^ 2 * (x j) ^ 2) ∂μ :=
           (integral_finsetSum _ fun i _ => hint_inner i).symm
-      _ = ∫ _ : OMA.S_mo_353710.E d, (1 : ℝ) ∂μ := integral_congr_ae h1
+      _ = ∫ _ : E d, (1 : ℝ) ∂μ := integral_congr_ae h1
       _ = 1 := by simp
   by_cases hd1 : d = 1
   · subst hd1
@@ -251,7 +252,7 @@ private lemma integral_pow4_and_sq_sq {d : ℕ} (hd : 0 < d)
       fun i j hij => integral_sq_sq_eq hμ hij h01
     have hrot : α = 3 * β := by
       have h := integral_comp_iso hμ (rotIso i0 i1 h01) (fun x => (x i0) ^ 4)
-      have hexp : ∀ x : OMA.S_mo_353710.E d,
+      have hexp : ∀ x : E d,
           (rotIso i0 i1 h01 x i0) ^ 4 =
             (1 / 4 : ℝ) * (x i0) ^ 4 + (x i0) ^ 3 * x i1 +
             (3 / 2 : ℝ) * ((x i0) ^ 2 * (x i1) ^ 2) +
@@ -273,9 +274,9 @@ private lemma integral_pow4_and_sq_sq {d : ℕ} (hd : 0 < d)
       have h13 : ∫ x, x i0 * (x i1) ^ 3 ∂μ = 0 := by
         have hz := integral_four_eq_zero_of_odd hμ i0 i1 i1 i1 i0 (by simp [h01.symm])
         simpa [show ∀ a b : ℝ, a * b * b * b = a * b ^ 3 by intro a b; ring] using hz
-      have hi31 : Integrable (fun x : OMA.S_mo_353710.E d => (x i0) ^ 3 * x i1) μ :=
+      have hi31 : Integrable (fun x : E d => (x i0) ^ 3 * x i1) μ :=
         integrable_of_continuous hμ (((continuous_coord i0).pow 3).mul (continuous_coord i1))
-      have hi13 : Integrable (fun x : OMA.S_mo_353710.E d => x i0 * (x i1) ^ 3) μ :=
+      have hi13 : Integrable (fun x : E d => x i0 * (x i1) ^ 3) μ :=
         integrable_of_continuous hμ ((continuous_coord i0).mul ((continuous_coord i1).pow 3))
       have hcalc :
           ∫ x, ((1 / 4 : ℝ) * (x i0) ^ 4 + (x i0) ^ 3 * x i1 +
@@ -325,8 +326,8 @@ private lemma integral_pow4_and_sq_sq {d : ℕ} (hd : 0 < d)
     exact ⟨fun i => by rw [hα i, hαval], fun i j hij => by rw [hβ i j hij, hβval]⟩
 
 private lemma wick_fourth_moment {d : ℕ} (hd : 0 < d)
-    {μ : Measure (OMA.S_mo_353710.E d)} [IsProbabilityMeasure μ]
-    (hμ : OMA.S_mo_353710.IsUniform μ) (i j k l : Fin d) :
+    {μ : Measure (E d)} [IsProbabilityMeasure μ]
+    (hμ : IsUniform μ) (i j k l : Fin d) :
     ∫ x, x i * x j * x k * x l ∂μ =
       (1 / ((d : ℝ) * ((d : ℝ) + 2))) *
         ((if i = j ∧ k = l then (1 : ℝ) else 0) +
@@ -339,12 +340,12 @@ private lemma wick_fourth_moment {d : ℕ} (hd : 0 < d)
     · subst hkl
       by_cases hik : i = k
       · subst hik
-        have h4 : (fun x : OMA.S_mo_353710.E d => x i * x i * x i * x i) =
+        have h4 : (fun x : E d => x i * x i * x i * x i) =
             (fun x => (x i) ^ 4) := funext fun x => by ring
         rw [h4, hα i]
         simp only [and_self, ↓reduceIte]
         ring
-      · have h22 : (fun x : OMA.S_mo_353710.E d => x i * x i * x k * x k) =
+      · have h22 : (fun x : E d => x i * x i * x k * x k) =
             (fun x => (x i) ^ 2 * (x k) ^ 2) := funext fun x => by ring
         rw [h22, hβ i k hik]
         simp [hik]
@@ -358,7 +359,7 @@ private lemma wick_fourth_moment {d : ℕ} (hd : 0 < d)
     · subst hik
       by_cases hjl : j = l
       · subst hjl
-        have h22 : (fun x : OMA.S_mo_353710.E d => x i * x j * x i * x j) =
+        have h22 : (fun x : E d => x i * x j * x i * x j) =
             (fun x => (x i) ^ 2 * (x j) ^ 2) := funext fun x => by ring
         rw [h22, hβ i j hij]
         simp [hij]
@@ -368,7 +369,7 @@ private lemma wick_fourth_moment {d : ℕ} (hd : 0 < d)
       · subst hil
         by_cases hjk : j = k
         · subst hjk
-          have h22 : (fun x : OMA.S_mo_353710.E d => x i * x j * x j * x i) =
+          have h22 : (fun x : E d => x i * x j * x j * x i) =
               (fun x => (x i) ^ 2 * (x j) ^ 2) := funext fun x => by ring
           rw [h22, hβ i j hij]
           simp [hij]
@@ -377,9 +378,9 @@ private lemma wick_fourth_moment {d : ℕ} (hd : 0 < d)
       · rw [integral_four_eq_zero_of_odd hμ i j k l i (by simp [hij, Ne.symm hij, hik, Ne.symm hik, hil, Ne.symm hil])]
         simp [hij, hik, hil]
 
-private lemma q_eq_sum {d : ℕ} (C : OMA.S_mo_353710.Mat d) (x : OMA.S_mo_353710.E d) :
-    OMA.S_mo_353710.q C x = ∑ i : Fin d, ∑ j : Fin d, C i j * x i * x j := by
-  unfold OMA.S_mo_353710.q
+private lemma q_eq_sum {d : ℕ} (C : Mat d) (x : E d) :
+    q C x = ∑ i : Fin d, ∑ j : Fin d, C i j * x i * x j := by
+  unfold q
   rw [PiLp.inner_apply]
   refine Finset.sum_congr rfl fun i _ => ?_
   simp only [RCLike.inner_apply, conj_trivial, Matrix.toLpLin_apply, Matrix.mulVec,
@@ -387,17 +388,17 @@ private lemma q_eq_sum {d : ℕ} (C : OMA.S_mo_353710.Mat d) (x : OMA.S_mo_35371
   refine Finset.sum_congr rfl fun j _ => by ring
 
 private lemma integral_q_sq {d : ℕ} (hd : 0 < d)
-    {μ : Measure (OMA.S_mo_353710.E d)} [IsProbabilityMeasure μ]
-    (hμ : OMA.S_mo_353710.IsUniform μ)
-    (C : OMA.S_mo_353710.Mat d) (hC : C.IsHermitian) :
-    ∫ x, (OMA.S_mo_353710.q C x) ^ 2 ∂μ =
+    {μ : Measure (E d)} [IsProbabilityMeasure μ]
+    (hμ : IsUniform μ)
+    (C : Mat d) (hC : C.IsHermitian) :
+    ∫ x, (q C x) ^ 2 ∂μ =
       (1 / ((d : ℝ) * ((d : ℝ) + 2))) * (C.trace ^ 2 + 2 * (C * C).trace) := by
   have hsymm : ∀ i j : Fin d, C i j = C j i := by
     intro i j
     have h := congrFun (congrFun hC j) i
     simpa [Matrix.conjTranspose_apply] using h
-  have hexp : ∀ x : OMA.S_mo_353710.E d,
-      (OMA.S_mo_353710.q C x) ^ 2 =
+  have hexp : ∀ x : E d,
+      (q C x) ^ 2 =
         ∑ p : (Fin d × Fin d) × (Fin d × Fin d),
           (C p.1.1 p.1.2 * C p.2.1 p.2.2) * (x p.1.1 * x p.1.2 * x p.2.1 * x p.2.2) := by
     intro x
@@ -409,7 +410,7 @@ private lemma integral_q_sq {d : ℕ} (hd : 0 < d)
       Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => by ring
   simp_rw [hexp]
   have hint : ∀ p : (Fin d × Fin d) × (Fin d × Fin d),
-      Integrable (fun x : OMA.S_mo_353710.E d =>
+      Integrable (fun x : E d =>
         (C p.1.1 p.1.2 * C p.2.1 p.2.2) * (x p.1.1 * x p.1.2 * x p.2.1 * x p.2.2)) μ :=
     fun p => integrable_of_continuous hμ (continuous_const.mul
       ((((continuous_coord p.1.1).mul (continuous_coord p.1.2)).mul
@@ -504,11 +505,11 @@ private lemma integral_q_sq {d : ℕ} (hd : 0 < d)
   rw [hS1, hS2, hS3]
   ring
 
-private lemma q_nonneg_of_psd {d : ℕ} {A : OMA.S_mo_353710.Mat d} (hA : A.PosSemidef)
-    (x : OMA.S_mo_353710.E d) : 0 ≤ OMA.S_mo_353710.q A x := by
+private lemma q_nonneg_of_psd {d : ℕ} {A : Mat d} (hA : A.PosSemidef)
+    (x : E d) : 0 ≤ q A x := by
   have h := hA.dotProduct_mulVec_nonneg x.ofLp
-  have heq : OMA.S_mo_353710.q A x = star x.ofLp ⬝ᵥ A *ᵥ x.ofLp := by
-    unfold OMA.S_mo_353710.q
+  have heq : q A x = star x.ofLp ⬝ᵥ A *ᵥ x.ofLp := by
+    unfold q
     rw [PiLp.inner_apply]
     simp only [RCLike.inner_apply, conj_trivial, Matrix.toLpLin_apply, dotProduct,
       Pi.star_apply, star_trivial]
@@ -516,9 +517,9 @@ private lemma q_nonneg_of_psd {d : ℕ} {A : OMA.S_mo_353710.Mat d} (hA : A.PosS
   rw [heq]
   exact h
 
-private lemma q_le_op {d : ℕ} (A : OMA.S_mo_353710.Mat d) {x : OMA.S_mo_353710.E d}
-    (hx : ‖x‖ = 1) : OMA.S_mo_353710.q A x ≤ OMA.S_mo_353710.op A := by
-  unfold OMA.S_mo_353710.q OMA.S_mo_353710.op
+private lemma q_le_op {d : ℕ} (A : Mat d) {x : E d}
+    (hx : ‖x‖ = 1) : q A x ≤ op A := by
+  unfold q op
   calc inner ℝ x (A.toEuclideanLin x)
       ≤ ‖x‖ * ‖A.toEuclideanLin x‖ := real_inner_le_norm x _
     _ = ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin d) A x‖ := by
@@ -528,50 +529,50 @@ private lemma q_le_op {d : ℕ} (A : OMA.S_mo_353710.Mat d) {x : OMA.S_mo_353710
         ContinuousLinearMap.le_opNorm _ x
     _ = ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin d) A‖ := by rw [hx, mul_one]
 
-private lemma part1 {d : ℕ} (hd : 0 < d) {μ : Measure (OMA.S_mo_353710.E d)}
-    [IsProbabilityMeasure μ] (hμ : OMA.S_mo_353710.IsUniform μ)
-    (A B : OMA.S_mo_353710.Mat d) (hA : A.PosSemidef) (hB : B.PosSemidef) :
+private lemma part1 {d : ℕ} (hd : 0 < d) {μ : Measure (E d)}
+    [IsProbabilityMeasure μ] (hμ : IsUniform μ)
+    (A B : Mat d) (hA : A.PosSemidef) (hB : B.PosSemidef) :
     (A - B).trace ^ 2 + 2 * ((A - B) * (A - B)).trace ≤
-      (d : ℝ) * ((d : ℝ) + 2) * (Real.sqrt (OMA.S_mo_353710.op A) +
-        Real.sqrt (OMA.S_mo_353710.op B)) ^ 2 * OMA.S_mo_353710.squared μ A B := by
+      (d : ℝ) * ((d : ℝ) + 2) * (Real.sqrt (op A) +
+        Real.sqrt (op B)) ^ 2 * squared μ A B := by
   have hC : (A - B).IsHermitian := hA.1.sub hB.1
   have hmom := integral_q_sq hd hμ (A - B) hC
   have hae : ∀ᵐ x ∂μ,
-      (OMA.S_mo_353710.q (A - B) x) ^ 2 ≤
-        (Real.sqrt (OMA.S_mo_353710.op A) + Real.sqrt (OMA.S_mo_353710.op B)) ^ 2 *
-          (Real.sqrt (OMA.S_mo_353710.q A x) - Real.sqrt (OMA.S_mo_353710.q B x)) ^ 2 := by
+      (q (A - B) x) ^ 2 ≤
+        (Real.sqrt (op A) + Real.sqrt (op B)) ^ 2 *
+          (Real.sqrt (q A x) - Real.sqrt (q B x)) ^ 2 := by
     filter_upwards [hμ.1] with x hx
-    have hqA0 : 0 ≤ OMA.S_mo_353710.q A x := q_nonneg_of_psd hA x
-    have hqB0 : 0 ≤ OMA.S_mo_353710.q B x := q_nonneg_of_psd hB x
-    have hqAop : OMA.S_mo_353710.q A x ≤ OMA.S_mo_353710.op A := q_le_op A hx
-    have hqBop : OMA.S_mo_353710.q B x ≤ OMA.S_mo_353710.op B := q_le_op B hx
-    have hdiff : OMA.S_mo_353710.q (A - B) x = OMA.S_mo_353710.q A x - OMA.S_mo_353710.q B x := by
+    have hqA0 : 0 ≤ q A x := q_nonneg_of_psd hA x
+    have hqB0 : 0 ≤ q B x := q_nonneg_of_psd hB x
+    have hqAop : q A x ≤ op A := q_le_op A hx
+    have hqBop : q B x ≤ op B := q_le_op B hx
+    have hdiff : q (A - B) x = q A x - q B x := by
       simp only [q_eq_sum, Matrix.sub_apply, sub_mul, Finset.sum_sub_distrib]
-    have hfac : OMA.S_mo_353710.q A x - OMA.S_mo_353710.q B x =
-        (Real.sqrt (OMA.S_mo_353710.q A x) + Real.sqrt (OMA.S_mo_353710.q B x)) *
-          (Real.sqrt (OMA.S_mo_353710.q A x) - Real.sqrt (OMA.S_mo_353710.q B x)) := by
+    have hfac : q A x - q B x =
+        (Real.sqrt (q A x) + Real.sqrt (q B x)) *
+          (Real.sqrt (q A x) - Real.sqrt (q B x)) := by
       nlinarith [Real.sq_sqrt hqA0, Real.sq_sqrt hqB0]
     have hsum_le :
-        Real.sqrt (OMA.S_mo_353710.q A x) + Real.sqrt (OMA.S_mo_353710.q B x) ≤
-          Real.sqrt (OMA.S_mo_353710.op A) + Real.sqrt (OMA.S_mo_353710.op B) :=
+        Real.sqrt (q A x) + Real.sqrt (q B x) ≤
+          Real.sqrt (op A) + Real.sqrt (op B) :=
       add_le_add (Real.sqrt_le_sqrt hqAop) (Real.sqrt_le_sqrt hqBop)
-    have hsum_nonneg : 0 ≤ Real.sqrt (OMA.S_mo_353710.q A x) + Real.sqrt (OMA.S_mo_353710.q B x) :=
+    have hsum_nonneg : 0 ≤ Real.sqrt (q A x) + Real.sqrt (q B x) :=
       add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
     rw [hdiff, hfac, mul_pow]
     exact mul_le_mul_of_nonneg_right
       (sq_le_sq' (by linarith) hsum_le) (sq_nonneg _)
-  have hintL : Integrable (fun x : OMA.S_mo_353710.E d => (OMA.S_mo_353710.q (A - B) x) ^ 2) μ := by
+  have hintL : Integrable (fun x : E d => (q (A - B) x) ^ 2) μ := by
     refine integrable_of_continuous hμ ?_
-    have hqcont : Continuous (fun x : OMA.S_mo_353710.E d => OMA.S_mo_353710.q (A - B) x) := by
+    have hqcont : Continuous (fun x : E d => q (A - B) x) := by
       simp_rw [q_eq_sum]
       exact continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ =>
         (continuous_const.mul (continuous_coord i)).mul (continuous_coord j)
     exact hqcont.pow 2
-  have hintR : Integrable (fun x : OMA.S_mo_353710.E d =>
-      (Real.sqrt (OMA.S_mo_353710.q A x) - Real.sqrt (OMA.S_mo_353710.q B x)) ^ 2) μ := by
+  have hintR : Integrable (fun x : E d =>
+      (Real.sqrt (q A x) - Real.sqrt (q B x)) ^ 2) μ := by
     refine integrable_of_continuous hμ ?_
-    have hqcont : ∀ M : OMA.S_mo_353710.Mat d,
-        Continuous (fun x : OMA.S_mo_353710.E d => OMA.S_mo_353710.q M x) := fun M => by
+    have hqcont : ∀ M : Mat d,
+        Continuous (fun x : E d => q M x) := fun M => by
       simp_rw [q_eq_sum]
       exact continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ =>
         (continuous_const.mul (continuous_coord i)).mul (continuous_coord j)
@@ -586,16 +587,16 @@ private lemma part1 {d : ℕ} (hd : 0 < d) {μ : Measure (OMA.S_mo_353710.E d)}
           (1 / ((d : ℝ) * ((d : ℝ) + 2)) * ((A - B).trace ^ 2 + 2 * ((A - B) * (A - B)).trace)) := by
         field_simp [hne]
     _ ≤ (d : ℝ) * ((d : ℝ) + 2) *
-          ((Real.sqrt (OMA.S_mo_353710.op A) + Real.sqrt (OMA.S_mo_353710.op B)) ^ 2 *
-            OMA.S_mo_353710.squared μ A B) := hmul
+          ((Real.sqrt (op A) + Real.sqrt (op B)) ^ 2 *
+            squared μ A B) := hmul
     _ = (d : ℝ) * ((d : ℝ) + 2) *
-          (Real.sqrt (OMA.S_mo_353710.op A) + Real.sqrt (OMA.S_mo_353710.op B)) ^ 2 *
-          OMA.S_mo_353710.squared μ A B := by ring
+          (Real.sqrt (op A) + Real.sqrt (op B)) ^ 2 *
+          squared μ A B := by ring
 
-private lemma part2 {d : ℕ} (hd : 0 < d) {μ : Measure (OMA.S_mo_353710.E d)}
-    [IsProbabilityMeasure μ] (hμ : OMA.S_mo_353710.IsUniform μ)
-    (A B : OMA.S_mo_353710.Mat d) (hA : A.PosSemidef) (hB : B.PosSemidef) :
-    OMA.S_mo_353710.squared μ A B = 0 ↔ A = B := by
+private lemma part2 {d : ℕ} (hd : 0 < d) {μ : Measure (E d)}
+    [IsProbabilityMeasure μ] (hμ : IsUniform μ)
+    (A B : Mat d) (hA : A.PosSemidef) (hB : B.PosSemidef) :
+    squared μ A B = 0 ↔ A = B := by
   constructor
   · intro h0
     have hle := part1 hd hμ A B hA hB
@@ -623,23 +624,23 @@ private lemma part2 {d : ℕ} (hd : 0 < d) {μ : Measure (OMA.S_mo_353710.E d)}
     simp only [Matrix.sub_apply] at hsub
     linarith
   · rintro rfl
-    simp [OMA.S_mo_353710.squared]
+    simp [squared]
 
-private lemma part3 {d : ℕ} {μ : Measure (OMA.S_mo_353710.E d)}
-    [IsProbabilityMeasure μ] (hμ : OMA.S_mo_353710.IsUniform μ)
+private lemma part3 {d : ℕ} {μ : Measure (E d)}
+    [IsProbabilityMeasure μ] (hμ : IsUniform μ)
     (a b : ℝ) (_ha : 0 ≤ a) (_hb : 0 ≤ b) :
-    OMA.S_mo_353710.squared μ (a • (1 : OMA.S_mo_353710.Mat d)) (b • (1 : OMA.S_mo_353710.Mat d)) =
+    squared μ (a • (1 : Mat d)) (b • (1 : Mat d)) =
       (Real.sqrt a - Real.sqrt b) ^ 2 := by
-  unfold OMA.S_mo_353710.squared
+  unfold squared
   have hae : ∀ᵐ x ∂μ,
-      (Real.sqrt (OMA.S_mo_353710.q (a • (1 : OMA.S_mo_353710.Mat d)) x) -
-        Real.sqrt (OMA.S_mo_353710.q (b • (1 : OMA.S_mo_353710.Mat d)) x)) ^ 2 =
+      (Real.sqrt (q (a • (1 : Mat d)) x) -
+        Real.sqrt (q (b • (1 : Mat d)) x)) ^ 2 =
       (Real.sqrt a - Real.sqrt b) ^ 2 := by
     filter_upwards [hμ.1] with x hx
-    have hq_smul : ∀ c : ℝ, OMA.S_mo_353710.q (c • (1 : OMA.S_mo_353710.Mat d)) x = c := by
+    have hq_smul : ∀ c : ℝ, q (c • (1 : Mat d)) x = c := by
       intro c
       rw [q_eq_sum]
-      have h1 : ∑ i : Fin d, ∑ j : Fin d, (c • (1 : OMA.S_mo_353710.Mat d)) i j * x i * x j =
+      have h1 : ∑ i : Fin d, ∑ j : Fin d, (c • (1 : Mat d)) i j * x i * x j =
           c * ∑ i : Fin d, (x i) ^ 2 := by
         rw [Finset.mul_sum]
         refine Finset.sum_congr rfl fun i _ => ?_
