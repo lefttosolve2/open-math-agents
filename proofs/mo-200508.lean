@@ -7,10 +7,12 @@ private lemma convex_upper {n : ℕ} {f g : (Fin n → ℝ) → ℝ}
     (hf : ConvexOn ℝ Set.univ f) (hg : ConvexOn ℝ Set.univ g) : Convex ℝ (upper f g) := by
   rintro z ⟨x,hx,hx'⟩ w ⟨y,hy,hy'⟩ a b ha hb hab
   refine ⟨a • x + b • y, ?_, ?_⟩
-  · exact (hg.2 trivial trivial ha hb hab).trans
-      (add_le_add (mul_le_mul_of_nonneg_left hx ha) (mul_le_mul_of_nonneg_left hy hb))
-  · exact (hf.2 trivial trivial ha hb hab).trans
-      (add_le_add (mul_le_mul_of_nonneg_left hx' ha) (mul_le_mul_of_nonneg_left hy' hb))
+  · refine (hg.2 trivial trivial ha hb hab).trans ?_
+    change a * g x + b * g y ≤ a * z.1 + b * w.1
+    gcongr
+  · refine (hf.2 trivial trivial ha hb hab).trans ?_
+    change a * f x + b * f y ≤ a * z.2 + b * w.2
+    gcongr
 
 theorem OMA.solution : type_of% @OMA.S_mo_200508.main := by
   intro n f g₁ g₂ hf hg₁ hg₂ t
@@ -25,5 +27,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_200508.main := by
     rcases mem_convexJoin.mp hz with ⟨u,⟨x,hx,hx'⟩,v,⟨y,hy,hy'⟩,a,b,ha,hb,hab,rfl⟩
     have he : 1-a = b := by linarith
     refine ⟨a,x,y,ha,by linarith,?_,?_⟩ <;> rw [he]
-    · exact (add_le_add (mul_le_mul_of_nonneg_left hx ha) (mul_le_mul_of_nonneg_left hy hb)).trans h₁
-    · exact (add_le_add (mul_le_mul_of_nonneg_left hx' ha) (mul_le_mul_of_nonneg_left hy' hb)).trans h₂
+    · refine le_trans ?_ h₁
+      change a * g₁ x + b * g₂ y ≤ a * u.1 + b * v.1
+      gcongr
+    · refine le_trans ?_ h₂
+      change a * f x + b * f y ≤ a * u.2 + b * v.2
+      gcongr
