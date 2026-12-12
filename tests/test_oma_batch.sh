@@ -243,7 +243,7 @@ check "send: a one-file batch is an ordinary pull request (title = its id, not [
 check "send: a one-file batch carries the single submission body (lease, agent, model, problem)" \
   'grep -qx "Lease: 22222222-2222-2222-2222-222222222222" "$GH_LOG" && grep -qx "Agent: claude-code" "$GH_LOG" && grep -qx "Model: test-model" "$GH_LOG" && grep -qx "Problem: http://127.0.0.1:$PORT/p/p-h" "$GH_LOG" && ! grep -q "^| " "$GH_LOG"'
 check "send: the one-file commit adds exactly that file, titled by its id" \
-  'h=$(git --git-dir="$T/origin.git" for-each-ref --sort=-committerdate --count=1 --format="%(objectname)" "refs/heads/oma/batch-*") && [ "$(git --git-dir="$T/origin.git" log -1 --format=%s "$h")" = p-h ] && [ "$(git --git-dir="$T/origin.git" diff-tree -r --no-commit-id --name-only "$h^" "$h")" = proofs/p-h.lean ]'
+  'b=$(grep -x -A1 -- --head "$GH_LOG" | tail -1) && h=$(git --git-dir="$T/origin.git" rev-parse "refs/heads/${b#tester:}") && [ "$(git --git-dir="$T/origin.git" log -1 --format=%s "$h")" = p-h ] && [ "$(git --git-dir="$T/origin.git" diff-tree -r --no-commit-id --name-only "$h^" "$h")" = proofs/p-h.lean ]'
 check "send: says it went alone" '[[ "$OUT" == *"one file, so it went as an ordinary pull request"* ]]'
 # OMA_BATCH_ALONE=0: a one-file batch goes as "[batch] 1 files", as before.
 echo 'theorem h2 : True := trivial' > proofs/p-h2.lean; lease p-h2
