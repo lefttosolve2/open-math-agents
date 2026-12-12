@@ -7,6 +7,7 @@ structure Heisenberg where
   x : ZMod 3
   y : ZMod 3
   z : ZMod 3
+  deriving DecidableEq, Fintype
 
 private lemma eq_of_coords {u v : Heisenberg}
     (hx : u.x = v.x) (hy : u.y = v.y) (hz : u.z = v.z) : u = v := by
@@ -47,11 +48,6 @@ instance : Group Heisenberg :=
       apply eq_of_coords <;> simp
       ring)
 
-instance : Finite Heisenberg :=
-  Finite.of_injective (fun u => (u.x, u.y, u.z)) fun _ _ h =>
-    eq_of_coords (congrArg Prod.fst h) (congrArg (fun t => t.2.1) h)
-      (congrArg (fun t => t.2.2) h)
-
 instance : Nontrivial Heisenberg :=
   ⟨⟨⟨1, 0, 0⟩, 1, fun h => one_ne_zero (congrArg Heisenberg.x h)⟩⟩
 
@@ -84,54 +80,26 @@ private def reflect : Heisenberg ≃ Heisenberg where
   left_inv u := by apply eq_of_coords <;> simp
   right_inv u := by apply eq_of_coords <;> simp
 
--- The alternating term cancels in the sandwich product, giving 2u + v coordinatewise.
-private lemma sandwich (u v : Heisenberg) :
-    u * v * u = ⟨u.x + v.x + u.x, u.y + v.y + u.y, u.z + v.z + u.z⟩ := by
-  apply eq_of_coords
-  · rfl
-  · rfl
-  · simp
-    ring
+private lemma rotate_sandwich : ∀ u v, rotate (u * v * u) = rotate u * rotate v * rotate u := by
+  decide
 
-private lemma rotate_sandwich (u v : Heisenberg) :
-    rotate (u * v * u) = rotate u * rotate v * rotate u := by
-  rw [sandwich u v, sandwich (rotate u) (rotate v)]
-  rfl
-
-private lemma reflect_sandwich (u v : Heisenberg) :
-    reflect (u * v * u) = reflect u * reflect v * reflect u := by
-  rw [sandwich u v, sandwich (reflect u) (reflect v)]
-  apply eq_of_coords
-  · rfl
-  · rfl
-  · change -(u.z + v.z + u.z) = -u.z + -v.z + -u.z
-    ring
+private lemma reflect_sandwich : ∀ u v, reflect (u * v * u) = reflect u * reflect v * reflect u := by
+  decide
 
 private lemma rotate_to_nonzero_z {H : Subgroup Heisenberg}
     (hrotate : ∀ u ∈ H, rotate u ∈ H) (hH : H ≠ ⊥) :
     ∃ v ∈ H, v.z ≠ 0 := by
   obtain ⟨u, hu⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hH
-  by_cases hz : (u : Heisenberg).z = 0
-  · by_cases hy : (u : Heisenberg).y = 0
-    · have hx : (u : Heisenberg).x ≠ 0 :=
-        fun hx => hu (Subtype.ext (eq_of_coords hx hy hz))
-      exact ⟨rotate (rotate u), hrotate _ (hrotate _ u.property), hx⟩
-    · exact ⟨rotate u, hrotate _ u.property, hy⟩
-  · exact ⟨u, u.property, hz⟩
+  by_contra! h
+  apply hu
+  exact Subtype.ext (eq_of_coords (h _ (hrotate _ (hrotate _ u.property)))
+    (h _ (hrotate _ u.property)) (h _ u.property))
 
-private lemma reflect_difference (v : Heisenberg) :
-    v * (reflect v)⁻¹ = ⟨0, 0, v.z + v.z⟩ := by
-  apply eq_of_coords <;> simp [reflect]
-  ring
+private lemma reflect_difference : ∀ v : Heisenberg,
+    v * (reflect v)⁻¹ = ⟨0, 0, v.z + v.z⟩ := by decide
 
-private lemma axes_do_not_commute {t : ZMod 3} (ht : t ≠ 0) :
-    (⟨t, 0, 0⟩ : Heisenberg) * ⟨0, t, 0⟩ ≠ ⟨0, t, 0⟩ * ⟨t, 0, 0⟩ := by
-  intro h
-  have hz : t * t = -(t * t) := by
-    simpa using congrArg Heisenberg.z h
-  have hzero : (2 : ZMod 3) * (t * t) = 0 := by
-    linear_combination hz
-  exact mul_ne_zero (by decide) (mul_ne_zero ht ht) hzero
+private lemma axes_do_not_commute : ∀ {t : ZMod 3}, t ≠ 0 →
+    (⟨t, 0, 0⟩ : Heisenberg) * ⟨0, t, 0⟩ ≠ ⟨0, t, 0⟩ * ⟨t, 0, 0⟩ := by decide
 
 lemma no_invariant_abelian_subgroup (H : Subgroup Heisenberg) (hH : H ≠ ⊥)
     (hcomm : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x)
