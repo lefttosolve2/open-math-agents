@@ -2,30 +2,15 @@ import FormalConjectures.Paper.Homogenous
 import Mathlib
 
 /-!
-Credit: @shakayami (agent: claude-code / claude-opus-5-5)
-
-Arhangel'skii (2013), Problem 17: is there, in every nonempty monolithic compact Hausdorff space,
-a point with a countable neighbourhood base?  Answer: NO (in ZFC).
-
-Counterexample. Let `W` be a well-order of type `ω₁` and `T` the tree of all sequences
-`s : α+1 → W` (`α < ω₁`), ordered by extension. Let `X ⊆ 2^T` be the set of downward closed chains
-of `T` (a closed subspace of the Cantor cube, so compact Hausdorff).
-* No point of `X` has countable character: for every chain `C` and every countable set `F` of
-  nodes there is a chain `D ≠ C` agreeing with `C` on `F` (extend `C` by a new node outside `F`
-  if `C` has countable height; cut a branch `C` below the levels of `F` otherwise).
-* `X` is monolithic: if `A ⊆ X` is countable, choose a countable level `β` above a level where any
-  two members of `A` differ; restriction to the (countably many) nodes of level `≤ β` used by `A`
-  is injective on `cl A`, so `cl A` embeds in `2^ℕ`. If `A` is uncountable, `cl A` embeds in
-  `2^S` with `S = ⋃ A`, `|S| ≤ |A|·ℵ₁ = |A|`.
+Disproof of `Homogeneous.monolithicSpace_exists_nhds_generated_countable` via an inverse
+limit of one-point compactifications of discrete spaces of padded sequences in `ω₁`.
 -/
 
-
 open TopologicalSpace Topology Filter Set
-open scoped Cardinal
+open scoped Cardinal OnePoint
 
 namespace Arh
 
-/-- A well-order of type `ω₁`. -/
 abbrev W : Type := (Cardinal.aleph.{0} 1).ord.ToType
 
 theorem mk_W : #W = ℵ₁ := Cardinal.mk_ord_toType _
@@ -34,277 +19,141 @@ instance : Uncountable W := by
   rw [← Cardinal.aleph0_lt_mk_iff, mk_W]
   exact Cardinal.aleph0_lt_aleph_one
 
-instance : Nonempty W := inferInstance
-
-/-- A fixed padding element. -/
-noncomputable def w0 : W := Classical.arbitrary W
-
 theorem countable_Iic (a : W) : (Iic a).Countable := by
-  have h : #(Iio a) < ℵ₁ := by
-    have := Cardinal.mk_Iio_lt a (by simp)
-    rwa [mk_W] at this
-  have h2 : (Iio a).Countable := by
-    rw [← Cardinal.le_aleph0_iff_set_countable]
-    have h' : #(Iio a) < Order.succ ℵ₀ := by rw [Cardinal.succ_aleph0]; exact h
-    exact Order.lt_succ_iff.mp h'
-  have : Iic a = insert a (Iio a) := by
-    ext x; simp [le_iff_eq_or_lt]
-  rw [this]
+  have h : #(Iio a) < Order.succ ℵ₀ :=
+    (Cardinal.mk_Iio_lt a (by simp)).trans_eq (mk_W.trans Cardinal.succ_aleph0.symm)
+  have h2 := Cardinal.le_aleph0_iff_set_countable.mp (Order.lt_succ_iff.mp h)
+  rw [show Iic a = insert a (Iio a) by ext x; simp [le_iff_eq_or_lt]]
   exact h2.insert a
 
 theorem exists_gt_of_countable {S : Set W} (hS : S.Countable) : ∃ x, ∀ a ∈ S, a < x := by
   have hc : (⋃ a ∈ S, Iic a).Countable := hS.biUnion fun a _ => countable_Iic a
-  have hne : (⋃ a ∈ S, Iic a) ≠ univ := by
-    intro h
-    rw [h] at hc
-    exact not_countable_univ hc
+  have hne : (⋃ a ∈ S, Iic a) ≠ univ := fun h => not_countable_univ (h ▸ hc)
   obtain ⟨x, hx⟩ := (ne_univ_iff_exists_notMem _).mp hne
-  refine ⟨x, fun a ha => ?_⟩
-  by_contra hlt
-  exact hx (mem_biUnion ha (not_lt.mp hlt))
+  exact ⟨x, fun a ha => by_contra fun h => hx (mem_biUnion ha (not_lt.mp h))⟩
 
-/-- Nodes of the tree `W^{<ω₁}` restricted to successor levels: a node of level `α` is a
-sequence on `Iic α`, padded by `w0` above. -/
-structure Node where
-  lev : W
-  seq : W → W
-  pad : ∀ β, lev < β → seq β = w0
+def S : Type := W → W
 
-theorem Node.ext {a b : Node} (h1 : a.lev = b.lev) (h2 : a.seq = b.seq) : a = b := by
-  cases a; cases b; cases h1; cases h2; rfl
+instance : TopologicalSpace S := ⊥
+instance : DiscreteTopology S := ⟨rfl⟩
 
-namespace Node
+abbrev A : Type := OnePoint S
 
-/-- Tree order. -/
-def le (a b : Node) : Prop := a.lev ≤ b.lev ∧ ∀ β ≤ a.lev, a.seq β = b.seq β
+noncomputable def w0 : W := Classical.arbitrary W
 
-theorem le_refl (a : Node) : le a a := ⟨_root_.le_refl _, fun _ _ => rfl⟩
+open Classical in
+noncomputable def res (α : W) (t : S) : S := fun γ => if γ ≤ α then t γ else w0
 
-theorem eq_of_le_of_lev_le {a b : Node} (h : le a b) (h' : b.lev ≤ a.lev) : a = b := by
-  have hl : a.lev = b.lev := le_antisymm h.1 h'
-  refine Node.ext hl ?_
-  funext β
-  by_cases hβ : β ≤ a.lev
-  · exact h.2 β hβ
-  · rw [a.pad β (not_le.mp hβ), b.pad β (hl ▸ not_le.mp hβ)]
+def Xset : Set (W → A) :=
+  {f | ∀ (α β : W), α ≤ β → ∀ (t : S), f β = ↑t → f α = ↑(res α t)}
 
-/-- Predecessors of a node form a chain. -/
-theorem le_of_le_of_le {a b c : Node} (ha : le a c) (hb : le b c) (h : a.lev ≤ b.lev) :
-    le a b :=
-  ⟨h, fun β hβ => (ha.2 β hβ).trans (hb.2 β (hβ.trans h)).symm⟩
+theorem isOpen_eq_coe (t : S) : IsOpen {x : A | x = ↑t} := by
+  rw [show {x : A | x = ↑t} = ((↑) '' ({t} : Set S)) by ext; simp]
+  exact OnePoint.isOpen_image_coe.2 (isOpen_discrete _)
 
-/-- Restriction of a node to level `β`. -/
-noncomputable def restr (t : Node) (β : W) : Node where
-  lev := β
-  seq γ := if γ ≤ β then t.seq γ else w0
-  pad γ h := by simp [not_le.mpr h]
-
-@[simp] theorem restr_lev (t : Node) (β : W) : (t.restr β).lev = β := rfl
-
-theorem restr_le (t : Node) {β : W} (h : β ≤ t.lev) : le (t.restr β) t :=
-  ⟨h, fun γ hγ => by simp only [restr] at hγ ⊢; simp [hγ]⟩
-
-end Node
-
-instance : Nonempty Node := ⟨⟨w0, fun _ => w0, fun _ _ => rfl⟩⟩
-
-/-- Lower chains of the tree, as a subset of the Cantor cube. -/
-def Xset : Set (Node → Bool) :=
-  {f | (∀ a b, Node.le a b → f b = true → f a = true) ∧
-    (∀ a b, f a = true → f b = true → Node.le a b ∨ Node.le b a)}
-
-theorem Xset.le_of_lev_le {f : Node → Bool} (hf : f ∈ Xset) {u b : Node} (hu : f u = true)
-    (hb : f b = true) (h : u.lev ≤ b.lev) : Node.le u b := by
-  rcases hf.2 u b hu hb with h1 | h1
-  · exact h1
-  · rw [Node.eq_of_le_of_lev_le h1 h]; exact Node.le_refl _
-
-theorem Xset.eq_of_lev_eq {f : Node → Bool} (hf : f ∈ Xset) {u b : Node} (hu : f u = true)
-    (hb : f b = true) (h : u.lev = b.lev) : u = b :=
-  Node.eq_of_le_of_lev_le (Xset.le_of_lev_le hf hu hb h.le) h.ge
+theorem isOpen_eval (α : W) {P : A → Prop} (hP : IsOpen {x : A | P x}) :
+    IsOpen {f : W → A | P (f α)} :=
+  hP.preimage (continuous_apply α : Continuous fun f : W → A => f α)
 
 theorem isClosed_Xset : IsClosed Xset := by
-  have h1 : ∀ (a b : Node) (P : Bool → Bool → Prop),
-      IsClosed {f : Node → Bool | P (f a) (f b)} := fun a b P => by
-    have hc : Continuous fun f : Node → Bool => (f a, f b) :=
-      (continuous_apply a).prodMk (continuous_apply b)
-    exact (isClosed_discrete {p : Bool × Bool | P p.1 p.2}).preimage hc
-  have : Xset = (⋂ (a : Node) (b : Node), {f : Node → Bool | Node.le a b → f b = true → f a = true}) ∩
-      ⋂ (a : Node) (b : Node), {f : Node → Bool | f a = true → f b = true → Node.le a b ∨ Node.le b a} := by
-    ext f; simp [Xset]
-  rw [this]
-  exact (isClosed_iInter fun a => isClosed_iInter fun b =>
-      h1 a b (fun x y => Node.le a b → y = true → x = true)).inter
-    (isClosed_iInter fun a => isClosed_iInter fun b =>
-      h1 a b (fun x y => x = true → y = true → Node.le a b ∨ Node.le b a))
+  rw [← isOpen_compl_iff, show Xsetᶜ = ⋃ (α : W) (β : W) (_ : α ≤ β) (t : S),
+      {f : W → A | f β = ↑t} ∩ {f : W → A | f α ≠ ↑(res α t)} by ext f; simp [Xset]]
+  exact isOpen_iUnion fun α => isOpen_iUnion fun β => isOpen_iUnion fun _ => isOpen_iUnion fun t =>
+    (isOpen_eval β (isOpen_eq_coe t)).inter (isOpen_eval α isOpen_compl_singleton)
 
-/-- The space. -/
 abbrev X : Type := Xset
 
 instance : CompactSpace X := isCompact_iff_compactSpace.mp isClosed_Xset.isCompact
 
-theorem empty_mem : (fun _ => false) ∈ Xset := by simp [Xset]
+instance : Nonempty X := ⟨⟨fun _ => ∞, fun _ _ _ _ h => absurd h (OnePoint.infty_ne_coe _)⟩⟩
 
-instance : Nonempty X := ⟨⟨_, empty_mem⟩⟩
-
-
-instance : NoMaxOrder W :=
-  ⟨fun a => by
-    obtain ⟨x, hx⟩ := exists_gt_of_countable (countable_singleton a)
-    exact ⟨x, hx a rfl⟩⟩
-
-/-! ### No point of `X` has a countable neighbourhood base -/
-
-open Classical in
-/-- Indicator of a set of nodes. -/
-noncomputable def ofSet (S : Set Node) : Node → Bool := fun t => decide (t ∈ S)
-
-@[simp] theorem ofSet_eq_true {S : Set Node} {t : Node} : ofSet S t = true ↔ t ∈ S := by
-  simp [ofSet]
-
-theorem exists_ne_agree_branch {C : Node → Bool} (hC : C ∈ Xset)
-    (hL : ∀ α, ∃ t, C t = true ∧ t.lev = α) {F : Set Node} (hF : F.Countable) :
-    ∃ D ∈ Xset, D ≠ C ∧ ∀ t ∈ F, D t = C t := by
-  obtain ⟨γ, hγ⟩ := exists_gt_of_countable (hF.image Node.lev)
-  refine ⟨ofSet {t | C t = true ∧ t.lev ≤ γ}, ⟨?_, ?_⟩, ?_, ?_⟩
-  · intro a b hab hb
-    simp only [ofSet_eq_true, mem_ofPred_eq] at hb ⊢
-    exact ⟨hC.1 a b hab hb.1, hab.1.trans hb.2⟩
-  · intro a b ha hb
-    simp only [ofSet_eq_true, mem_ofPred_eq] at ha hb
-    exact hC.2 a b ha.1 hb.1
-  · obtain ⟨γ', hγ'⟩ := exists_gt γ
-    obtain ⟨t, ht, htl⟩ := hL γ'
-    intro h
-    have := congrFun h t
-    rw [ht, ofSet_eq_true] at this
-    exact absurd this.2 (by rw [htl]; exact not_le.mpr hγ')
-  · intro t ht
-    have : t.lev ≤ γ := (hγ _ (mem_image_of_mem _ ht)).le
-    rw [Bool.eq_iff_iff]
-    simp [this]
-
-theorem exists_ne_agree_short {C : Node → Bool} (hC : C ∈ Xset)
-    (hL : ∃ α, ∀ t, C t = true → t.lev ≠ α) {F : Set Node} (hF : F.Countable) :
-    ∃ D ∈ Xset, D ≠ C ∧ ∀ t ∈ F, D t = C t := by
+theorem not_countablyGenerated (f : X) : ¬(𝓝 f).IsCountablyGenerated := by
   classical
-  obtain ⟨lam, hlam, hmin⟩ :=
-    wellFounded_lt.has_min {α : W | ∀ t, C t = true → t.lev ≠ α} hL
-  have hex : ∀ β, β < lam → ∃ t, C t = true ∧ t.lev = β := by
-    intro β hβ
-    by_contra h
-    push Not at h
-    exact hmin β h hβ
-  have hlt : ∀ t, C t = true → t.lev < lam := by
-    intro t ht
-    by_contra h
-    have h := not_lt.mp h
-    exact hlam (t.restr lam) (hC.1 _ _ (t.restr_le h) ht) rfl
-  choose! nd hnd using hex
-  have hndle : ∀ γ β, γ ≤ β → β < lam → Node.le (nd γ) (nd β) := fun γ β hγ hβ =>
-    Xset.le_of_lev_le hC (hnd γ (hγ.trans_lt hβ)).1 (hnd β hβ).1
-      (by rw [(hnd γ (hγ.trans_lt hβ)).2, (hnd β hβ).2]; exact hγ)
-  let n : W → Node := fun ξ =>
-    ⟨lam, fun β => if β < lam then (nd β).seq β else if β = lam then ξ else w0,
-      fun β h => by simp [not_lt.mpr h.le, h.ne']⟩
-  have hninj : Function.Injective n := by
-    intro ξ ξ' h
-    have := congrFun (congrArg Node.seq h) lam
-    simpa [n] using this
-  obtain ⟨ξ, hξ⟩ : ∃ ξ, n ξ ∉ F := by
-    by_contra h
-    push Not at h
-    have : (univ : Set W).Countable :=
-      (hF.preimage_of_injOn hninj.injOn).mono (fun x _ => h x)
-    exact not_countable_univ this
-  have hnC : C (n ξ) ≠ true := fun h => (hlt _ h).ne rfl
-  have hndn : ∀ β, β < lam → Node.le (nd β) (n ξ) := by
-    intro β hβ
-    refine ⟨by rw [(hnd β hβ).2]; exact hβ.le, fun γ hγ => ?_⟩
-    rw [(hnd β hβ).2] at hγ
-    have hγl : γ < lam := hγ.trans_lt hβ
-    have := (hndle γ β hγ hβ).2 γ (by rw [(hnd γ hγl).2])
-    simp only [n, if_pos hγl]
-    exact this.symm
-  have hCle : ∀ t, C t = true → Node.le t (n ξ) := by
-    intro t ht
-    have h1 := hlt t ht
-    have : t = nd t.lev := Xset.eq_of_lev_eq hC ht (hnd _ h1).1 (hnd _ h1).2.symm
-    have h2 := hndn _ h1
-    rwa [← this] at h2
-  refine ⟨ofSet ({t | C t = true} ∪ {n ξ}), ⟨?_, ?_⟩, ?_, ?_⟩
-  · intro a b hab hb
-    simp only [ofSet_eq_true, mem_union, mem_ofPred_eq, mem_singleton_iff] at hb ⊢
-    rcases hb with hb | rfl
-    · exact Or.inl (hC.1 a b hab hb)
-    · rcases hab.1.eq_or_lt with h | h
-      · exact Or.inr (Node.eq_of_le_of_lev_le hab h.ge)
-      · left
-        have h' : a.lev < lam := h
-        have : a = nd a.lev :=
-          Node.eq_of_le_of_lev_le (Node.le_of_le_of_le hab (hndn _ h') (hnd _ h').2.ge)
-            (hnd _ h').2.le
-        rw [this]
-        exact (hnd _ h').1
-  · intro a b ha hb
-    simp only [ofSet_eq_true, mem_union, mem_ofPred_eq, mem_singleton_iff] at ha hb
-    rcases ha with ha | rfl
-    · rcases hb with hb | rfl
-      · exact hC.2 a b ha hb
-      · exact Or.inl (hCle a ha)
-    · rcases hb with hb | rfl
-      · exact Or.inr (hCle b hb)
-      · exact Or.inl (Node.le_refl _)
-  · intro h
-    have := congrFun h (n ξ)
-    rw [ofSet_eq_true.mpr (Or.inr rfl)] at this
-    exact hnC this.symm
-  · intro t ht
-    have : t ≠ n ξ := fun h => hξ (h ▸ ht)
-    rw [Bool.eq_iff_iff]
-    simp [this]
-
-theorem exists_ne_agree {C : Node → Bool} (hC : C ∈ Xset) {F : Set Node} (hF : F.Countable) :
-    ∃ D ∈ Xset, D ≠ C ∧ ∀ t ∈ F, D t = C t := by
-  by_cases h : ∀ α, ∃ t, C t = true ∧ t.lev = α
-  · exact exists_ne_agree_branch hC h hF
-  · push Not at h
-    exact exists_ne_agree_short hC h hF
-
-theorem not_countablyGenerated (C : X) : ¬ (𝓝 C).IsCountablyGenerated := by
   intro hcg
-  obtain ⟨U, hU⟩ := (𝓝 C).exists_antitone_basis
-  have hmem : ∀ n, U n ∈ 𝓝 C := fun n => hU.toHasBasis.mem_of_mem trivial
-  have key : ∀ n, ∃ I : Finset Node, ∀ D : X, (∀ t ∈ I, D.1 t = C.1 t) → D ∈ U n := by
+  obtain ⟨U, hU⟩ := (𝓝 f).exists_antitone_basis
+  have key : ∀ n, ∃ I : Finset W, ∃ u : W → Set A,
+      (∀ α ∈ I, IsOpen (u α) ∧ f.1 α ∈ u α) ∧ ∀ g : X, (∀ α ∈ I, g.1 α ∈ u α) → g ∈ U n := by
     intro n
-    obtain ⟨V, hV, hVU⟩ := (mem_nhds_subtype _ _ _).mp (hmem n)
+    obtain ⟨V, hV, hVU⟩ := (mem_nhds_subtype _ _ _).mp (hU.toHasBasis.mem_of_mem trivial)
     obtain ⟨O, hOV, hO, hCO⟩ := mem_nhds_iff.mp hV
-    obtain ⟨I, u, hu, hIu⟩ := isOpen_pi_iff.mp hO C.1 hCO
-    refine ⟨I, fun D hD => hVU (hOV (hIu ?_))⟩
-    intro t ht
-    rw [hD t ht]
-    exact (hu t ht).2
-  choose I hI using key
-  obtain ⟨D, hD, hne, hag⟩ := exists_ne_agree C.2 (F := ⋃ n, (I n : Set Node))
-    (countable_iUnion fun n => (I n).countable_toSet)
-  have hDC : (⟨D, hD⟩ : X) ≠ C := fun h => hne (congrArg Subtype.val h)
-  have : {(⟨D, hD⟩ : X)}ᶜ ∈ 𝓝 C := isOpen_compl_singleton.mem_nhds hDC.symm
-  obtain ⟨n, -, hn⟩ := hU.toHasBasis.mem_iff.mp this
-  exact hn (hI n ⟨D, hD⟩ fun t ht => hag t (mem_iUnion.mpr ⟨n, ht⟩)) rfl
-
-/-! ### `X` is monolithic -/
-
-theorem isOpen_pair (a b : Node) (P : Bool → Bool → Prop) :
-    IsOpen {g : X | P (g.1 a) (g.1 b)} := by
-  have hc : Continuous fun g : X => (g.1 a, g.1 b) :=
-    ((continuous_apply a).comp continuous_subtype_val).prodMk
-      ((continuous_apply b).comp continuous_subtype_val)
-  exact (isOpen_discrete {p : Bool × Bool | P p.1 p.2}).preimage hc
-
-theorem exists_mem_of_mem_closure {s : Set X} {E : X} (hE : E ∈ closure s) (a b : Node)
-    (P : Bool → Bool → Prop) (h : P (E.1 a) (E.1 b)) : ∃ C ∈ s, P (C.1 a) (C.1 b) := by
-  obtain ⟨C, hC, hCs⟩ := mem_closure_iff.mp hE _ (isOpen_pair a b P) h
-  exact ⟨C, hCs, hC⟩
+    obtain ⟨I, u, hu, hIu⟩ := isOpen_pi_iff.mp hO f.1 hCO
+    exact ⟨I, u, hu, fun g hg => hVU (hOV (hIu hg))⟩
+  choose I u hu_spec hU_spec using key
+  have finish (g : W → A) (hg : g ∈ Xset) (hne : g ≠ f.1)
+      (hm : ∀ n, ∀ α ∈ I n, g α ∈ u n α) : False := by
+    obtain ⟨n, -, hn⟩ := hU.toHasBasis.mem_iff.mp
+      (isOpen_compl_singleton.mem_nhds fun (e : f = ⟨g, hg⟩) => hne (congrArg Subtype.val e).symm)
+    exact hn (hU_spec n ⟨g, hg⟩ (hm n)) rfl
+  by_cases hfull : ∀ α, f.1 α ≠ ∞
+  · obtain ⟨γ, hγ⟩ := exists_gt_of_countable (countable_iUnion fun n => (I n).countable_toSet)
+    let g : W → A := fun α => if α ≤ γ then f.1 α else ∞
+    refine finish g (fun α β h t ht => ?_) (fun he => ?_) (fun n α hα => ?_)
+    · dsimp only [g] at ht ⊢
+      split_ifs at ht with hβ
+      · rw [if_pos (h.trans hβ)]; exact f.2 α β h t ht
+      · exact absurd ht (OnePoint.infty_ne_coe _)
+    · obtain ⟨γ', hγ'⟩ := exists_gt_of_countable (countable_singleton γ)
+      have h1 : g γ' = ∞ := if_neg (not_le.2 (hγ' γ rfl))
+      exact hfull γ' (he ▸ h1)
+    · dsimp only [g]
+      rw [if_pos (hγ α (mem_iUnion.2 ⟨n, hα⟩)).le]
+      exact (hu_spec n α hα).2
+  · push Not at hfull
+    obtain ⟨lam, hlam, hmin⟩ := wellFounded_lt.has_min {α : W | f.1 α = ∞} hfull
+    have hex (β : W) (hβ : β < lam) : ∃ t : S, f.1 β = ↑t := by
+      cases he : f.1 β with
+      | none => exact absurd he (hmin β · hβ)
+      | some s => exact ⟨s, rfl⟩
+    choose t ht using hex
+    let ext (ξ : W) : S := fun γ => if h : γ < lam then t γ h γ else if γ = lam then ξ else w0
+    have hext_inj : Function.Injective ext := fun _ _ h => by
+      have := congrFun h lam; simpa [ext] using this
+    have avoids : ∀ n, ∃ K : Set S, K.Countable ∧
+        (lam ∈ I n → ∀ x : S, x ∉ K → (↑x : A) ∈ u n lam) := fun n => by
+      by_cases hl : lam ∈ I n
+      · obtain ⟨s, ⟨_, hsC⟩, hsU⟩ := OnePoint.hasBasis_nhds_infty.mem_iff.mp
+          ((hu_spec n lam hl).1.mem_nhds (hlam ▸ (hu_spec n lam hl).2))
+        exact ⟨s, hsC.finite_of_discrete.countable, fun _ x hx => hsU (Or.inl ⟨x, hx, rfl⟩)⟩
+      · exact ⟨∅, countable_empty, fun h => absurd h hl⟩
+    choose K hKc hKu using avoids
+    have hpre : (ext ⁻¹' ⋃ n, K n) ≠ univ := fun h =>
+      not_countable_univ (h ▸ (countable_iUnion hKc).preimage_of_injOn hext_inj.injOn)
+    obtain ⟨ξ, hξ⟩ := (ne_univ_iff_exists_notMem _).mp hpre
+    let g : W → A := fun α => if α = lam then ↑(ext ξ) else f.1 α
+    refine finish g (fun α β h s hs => ?_) (fun he => ?_) (fun n α hα => ?_)
+    · dsimp only [g] at hs ⊢
+      by_cases hβ : β = lam
+      · rw [if_pos hβ] at hs
+        obtain rfl := OnePoint.coe_injective hs
+        rcases (hβ ▸ h).eq_or_lt with hα | hlt
+        · rw [if_pos hα, hα]
+          congr 1; funext γ
+          by_cases h1 : γ < lam
+          · simp [res, ext, h1, h1.le]
+          · by_cases h2 : γ = lam
+            · subst h2; simp [res, ext]
+            · have h3 : ¬γ ≤ lam := fun hl => h2 (le_antisymm hl (not_lt.1 h1))
+              simp [res, ext, h1, h2, h3]
+        · rw [if_neg hlt.ne, ht α hlt]
+          congr 1; funext γ
+          by_cases hγ : γ ≤ α
+          · have hγl : γ < lam := hγ.trans_lt hlt
+            have h0 := OnePoint.coe_injective ((f.2 γ α hγ (t α hlt) (ht α hlt)).symm.trans (ht γ hγl))
+            simpa [res, ext, hγ, hγl] using congrFun h0 γ
+          · have h0 := OnePoint.coe_injective ((ht α hlt).symm.trans (f.2 α α le_rfl (t α hlt) (ht α hlt)))
+            simpa [res, hγ] using congrFun h0 γ
+      · rw [if_neg hβ] at hs
+        have hα : α ≠ lam := fun e => OnePoint.infty_ne_coe _ (hlam ▸ f.2 lam β (e ▸ h) s hs)
+        rw [if_neg hα]
+        exact f.2 α β h s hs
+    · have := congrFun he lam
+      dsimp only [g] at this
+      rw [if_pos rfl, hlam] at this
+      exact OnePoint.coe_ne_infty _ this
+    · dsimp only [g]
+      split_ifs with hαl
+      · subst hαl; exact hKu n hα (ext ξ) fun hm => hξ (mem_iUnion.2 ⟨n, hm⟩)
+      · exact (hu_spec n α hα).2
 
 theorem networkWeight_cube_le (N : Type) : networkWeight (N → Bool) ≤ #N + ℵ₀ := by
   classical
@@ -314,148 +163,142 @@ theorem networkWeight_cube_le (N : Type) : networkWeight (N → Bool) ≤ #N + �
     intro U hU x hx
     obtain ⟨I, u, hu, hIu⟩ := isOpen_pi_iff.mp hU x hx
     refine ⟨B ((I.filter fun n => x n = true).toList, (I.filter fun n => x n = false).toList),
-      mem_range_self _, ?_, ?_⟩
-    · simp [B]
-    · intro g hg
-      apply hIu
-      intro n hn
-      have : g n = x n := by
-        cases hx : x n
-        · exact hg.2 n (by simpa [hx] using hn)
-        · exact hg.1 n (by simpa [hx] using hn)
-      rw [this]
-      exact (hu n hn).2
-  refine hB.networkWeight_le.trans ?_
-  have h1 : #(range B) ≤ #(List N × List N) := Cardinal.mk_range_le
+      mem_range_self _, by simp [B], fun g hg => hIu fun n hn => ?_⟩
+    have : g n = x n := by
+      cases hx : x n
+      · exact hg.2 n (by simpa [hx] using hn)
+      · exact hg.1 n (by simpa [hx] using hn)
+    exact this ▸ (hu n hn).2
   have h2 : #(List N × List N) ≤ #N + ℵ₀ := by
     rw [Cardinal.mk_prod, Cardinal.lift_id]
-    have h3 : #(List N) ≤ max ℵ₀ #N := Cardinal.mk_list_le_max N
+    have h3 := Cardinal.mk_list_le_max N
     calc #(List N) * #(List N) ≤ max ℵ₀ #N * max ℵ₀ #N := mul_le_mul' h3 h3
       _ = max ℵ₀ #N := Cardinal.mul_eq_self (le_max_left _ _)
       _ ≤ #N + ℵ₀ := max_le le_add_self le_self_add
-  calc #(range B) + ℵ₀ ≤ (#N + ℵ₀) + ℵ₀ := by gcongr; exact h1.trans h2
+  calc networkWeight (N → Bool) ≤ #(range B) + ℵ₀ := hB.networkWeight_le
+    _ ≤ (#N + ℵ₀) + ℵ₀ := by gcongr; exact Cardinal.mk_range_le.trans h2
     _ = #N + ℵ₀ := by rw [add_assoc, Cardinal.aleph0_add_aleph0]
 
-theorem networkWeight_closure_le_of_injective (s : Set X) (N : Set Node)
-    (hinj : ∀ E ∈ closure s, ∀ E' ∈ closure s, (∀ t ∈ N, E.1 t = E'.1 t) → E = E') :
+open Classical in
+theorem nw_closure_le_of_sep (s : Set X) (N : Set (W × S))
+    (hinj : ∀ E ∈ closure s, ∀ E' ∈ closure s,
+      (∀ p ∈ N, (E.1 p.1 = ↑p.2 ↔ E'.1 p.1 = ↑p.2)) → E = E') :
     networkWeight (closure s) ≤ #N + ℵ₀ := by
   have : CompactSpace (closure s) := isCompact_iff_compactSpace.mp isClosed_closure.isCompact
-  let r : closure s → (N → Bool) := fun E n => E.1.1 n.1
-  have hr : Continuous r := continuous_pi fun n =>
-    (continuous_apply n.1).comp (continuous_subtype_val.comp continuous_subtype_val)
-  have hri : Function.Injective r := by
-    intro E E' h
-    exact Subtype.ext (hinj E.1 E.2 E'.1 E'.2 fun t ht => congrFun h ⟨t, ht⟩)
+  let r : closure s → (N → Bool) := fun E p => decide (E.1.1 p.1.1 = ↑p.1.2)
+  have hr : Continuous r := continuous_pi fun p => by
+    have hc : Continuous fun E : closure s => E.1.1 p.1.1 :=
+      (continuous_apply p.1.1).comp (continuous_subtype_val.comp continuous_subtype_val)
+    have hd : Continuous fun x : A => decide (x = ↑p.1.2) := continuous_def.2 fun U _ => by
+      have : ((fun x : A => decide (x = ↑p.1.2)) ⁻¹' U) =
+          (if true ∈ U then {x : A | x = ↑p.1.2} else ∅) ∪
+          (if false ∈ U then {x : A | x ≠ ↑p.1.2} else ∅) := by
+        ext x; by_cases hx : x = ↑p.1.2 <;> simp [hx]
+      rw [this]
+      refine IsOpen.union ?_ ?_ <;> split_ifs
+      exacts [isOpen_eq_coe _, isOpen_empty, isOpen_compl_singleton, isOpen_empty]
+    exact hd.comp hc
+  have hri : Function.Injective r := fun E E' h =>
+    Subtype.ext (hinj E.1 E.2 E'.1 E'.2 fun p hp => by simpa [r] using congrFun h ⟨p, hp⟩)
   exact (hr.isClosedEmbedding hri).isInducing.networkWeight_le.trans (networkWeight_cube_le N)
 
-theorem nw_uncountable (s : Set X) (hs : ¬ s.Countable) :
+theorem isOpen_Xeval (α : W) {P : A → Prop} (hP : IsOpen {x : A | P x}) :
+    IsOpen {f : X | P (f.1 α)} :=
+  (isOpen_eval α hP).preimage continuous_subtype_val
+
+theorem mem_of_closure {s : Set X} {E : X} (hE : E ∈ closure s) {α : W} {t : S}
+    (h : E.1 α = ↑t) : ∃ f ∈ s, f.1 α = ↑t := by
+  obtain ⟨f, hfU, hfs⟩ := mem_closure_iff.mp hE _ (isOpen_Xeval α (isOpen_eq_coe t)) h
+  exact ⟨f, hfs, hfU⟩
+
+theorem agree_of_mem {s : Set X} {E E' : X} (hE : E ∈ closure s) (hE' : E' ∈ closure s) {α : W}
+    (h : ∀ t : S, (∃ f ∈ s, f.1 α = ↑t) → (E.1 α = ↑t ↔ E'.1 α = ↑t)) : E.1 α = E'.1 α := by
+  cases h1 : E.1 α with
+  | none =>
+    cases h2 : E'.1 α with
+    | none => rfl
+    | some t =>
+      obtain ⟨f, hf, hft⟩ := mem_of_closure hE' h2
+      exact absurd (((h t ⟨f, hf, hft⟩).mpr h2).symm.trans h1) (OnePoint.coe_ne_infty _)
+  | some t =>
+    obtain ⟨f, hf, hft⟩ := mem_of_closure hE h1
+    exact ((h t ⟨f, hf, hft⟩).mp h1).symm
+
+theorem nw_uncountable (s : Set X) (hs : ¬s.Countable) :
     networkWeight (closure s) ≤ #s + ℵ₀ := by
-  let S : Set Node := ⋃ C ∈ s, {t | (C : X).1 t = true}
-  have h1 : networkWeight (closure s) ≤ #S + ℵ₀ := by
-    apply networkWeight_closure_le_of_injective
-    intro E hE E' hE' h
-    apply Subtype.ext
-    funext t
-    by_cases ht : t ∈ S
-    · exact h t ht
-    · have hf : ∀ G ∈ closure s, G.1 t = false := by
-        intro G hG
-        by_contra hG'
-        rw [Bool.not_eq_false] at hG'
-        obtain ⟨C, hCs, hC⟩ := exists_mem_of_mem_closure hG t t (fun x _ => x = true) hG'
-        exact ht (mem_biUnion hCs hC)
-      rw [hf E hE, hf E' hE']
+  classical
+  let N : Set (W × S) := {p | ∃ f ∈ s, f.1 p.1 = ↑p.2}
+  have h1 := nw_closure_le_of_sep s N fun E hE E' hE' h =>
+    Subtype.ext <| funext fun α => agree_of_mem hE hE' fun t ht => h (α, t) ht
+  let φ : N → s × W := fun p => (⟨p.2.choose, p.2.choose_spec.1⟩, p.1.1)
+  have hφ : Function.Injective φ := fun ⟨⟨α, t⟩, hp⟩ ⟨⟨β, t'⟩, hq⟩ he => by
+    have hf : hp.choose = hq.choose := congrArg (·.1.1) he
+    have hα : α = β := congrArg Prod.snd he
+    subst hα
+    obtain rfl := OnePoint.coe_injective (hp.choose_spec.2.symm.trans (hf ▸ hq.choose_spec.2))
+    rfl
   have hs' : ℵ₁ ≤ #s := by
     rw [← Cardinal.succ_aleph0, Order.succ_le_iff, Cardinal.aleph0_lt_mk_iff]
     exact not_countable_iff.mp (mt countable_coe_iff.mp hs)
-  have h2 : #S ≤ #s := by
-    calc #S ≤ #s * ⨆ C : s, #{t | (C.1 : X).1 t = true} := Cardinal.mk_biUnion_le _ s
-      _ ≤ #s * ℵ₁ := by
-          gcongr
-          apply ciSup_le'
-          intro C
-          rw [← mk_W]
-          exact Cardinal.mk_le_of_injective
-            (f := fun t : {t | (C.1 : X).1 t = true} => t.1.lev)
-            (fun a b hab => Subtype.ext (Xset.eq_of_lev_eq C.1.2 a.2 b.2 hab))
-      _ = #s := Cardinal.mul_eq_left ((Cardinal.aleph0_le_aleph 1).trans hs') hs'
-          (Cardinal.aleph_pos 1).ne'
+  have h2 : #N ≤ #s := calc #N ≤ #(s × W) := Cardinal.mk_le_of_injective hφ
+    _ = #s * ℵ₁ := by rw [Cardinal.mk_prod, Cardinal.lift_id, Cardinal.lift_id, mk_W]
+    _ = #s := Cardinal.mul_eq_left ((Cardinal.aleph0_le_aleph 1).trans hs') hs'
+        (Cardinal.aleph_pos 1).ne'
   exact h1.trans (by gcongr)
 
 theorem nw_countable (s : Set X) (hs : s.Countable) :
     networkWeight (closure s) ≤ #s + ℵ₀ := by
   classical
-  let d : X → X → W := fun C C' => if h : ∃ t, C.1 t ≠ C'.1 t then h.choose.lev else w0
+  let d : X → X → W := fun f g => if h : ∃ α, f.1 α ≠ g.1 α then h.choose else w0
   obtain ⟨β, hβ⟩ := exists_gt_of_countable ((hs.prod hs).image fun p : X × X => d p.1 p.2)
-  have hd : ∀ C ∈ s, ∀ C' ∈ s, C ≠ C' → ∃ u, C.1 u ≠ C'.1 u ∧ u.lev ≤ β := by
-    intro C hC C' hC' hne
-    have h : ∃ t, C.1 t ≠ C'.1 t := by
-      by_contra h
-      push Not at h
-      exact hne (Subtype.ext (funext h))
-    refine ⟨h.choose, h.choose_spec, ?_⟩
-    have := hβ (d C C') ⟨(C, C'), ⟨hC, hC'⟩, rfl⟩
+  have hd : ∀ f ∈ s, ∀ g ∈ s, f ≠ g → ∃ α ≤ β, f.1 α ≠ g.1 α := fun f hf g hg hne => by
+    have h : ∃ α, f.1 α ≠ g.1 α := by_contra fun h' => hne (Subtype.ext (funext (by simpa using h')))
+    have := hβ (d f g) ⟨(f, g), ⟨hf, hg⟩, rfl⟩
     simp only [d, dif_pos h] at this
-    exact this.le
-  let N : Set Node := {t | (∃ C ∈ s, C.1 t = true) ∧ t.lev ≤ β}
-  have hN : N.Countable := by
-    have : N ⊆ ⋃ C ∈ s, {t | (C : X).1 t = true ∧ t.lev ≤ β} := by
-      rintro t ⟨⟨C, hC, hCt⟩, htl⟩
-      exact mem_biUnion hC ⟨hCt, htl⟩
-    refine (hs.biUnion fun C _ => ?_).mono this
-    refine countable_of_injective_of_countable_image (f := Node.lev) ?_
-      ((countable_Iic β).mono ?_)
-    · intro a ha b hb hab
-      exact Xset.eq_of_lev_eq C.2 ha.1 hb.1 hab
-    · rintro _ ⟨t, ht, rfl⟩
-      exact ht.2
-  have key : ∀ E ∈ closure s, ∀ E' ∈ closure s, (∀ t ∈ N, E.1 t = E'.1 t) →
-      ∀ t, E'.1 t = true → E.1 t = true := by
-    intro E hE E' hE' hag t ht'
-    by_contra ht
-    rw [Bool.not_eq_true] at ht
-    obtain ⟨C0, hC0, hC0t⟩ := exists_mem_of_mem_closure hE' t t (fun x _ => x = true) ht'
-    have hlt : β < t.lev := by
-      by_contra hle
-      have := hag t ⟨⟨C0, hC0, hC0t⟩, not_lt.mp hle⟩
-      rw [ht, ht'] at this
-      exact Bool.false_ne_true this
-    have hb' : E'.1 (t.restr β) = true := E'.2.1 _ _ (t.restr_le hlt.le) ht'
-    obtain ⟨C1, hC1, hC1b⟩ :=
-      exists_mem_of_mem_closure hE' (t.restr β) t (fun x _ => x = true) hb'
-    have hb : E.1 (t.restr β) = true := by
-      rw [hag _ ⟨⟨C1, hC1, hC1b⟩, le_refl _⟩]
-      exact hb'
-    obtain ⟨Cm, hCm, hCmb, hCmt⟩ := exists_mem_of_mem_closure hE' (t.restr β) t
-      (fun x y => x = true ∧ y = true) ⟨hb', ht'⟩
-    obtain ⟨Cn, hCn, hCnb, hCnt⟩ := exists_mem_of_mem_closure hE (t.restr β) t
-      (fun x y => x = true ∧ y = false) ⟨hb, ht⟩
-    have hne : Cn ≠ Cm := by
-      rintro rfl
-      rw [hCnt] at hCmt
-      exact Bool.false_ne_true hCmt
-    obtain ⟨u, hu, hul⟩ := hd Cn hCn Cm hCm hne
-    have hul' : u.lev ≤ (t.restr β).lev := hul
-    cases hun : Cn.1 u
-    · have hum : Cm.1 u = true := by
-        by_contra h
-        rw [Bool.not_eq_true] at h
-        exact hu (hun.trans h.symm)
-      have := Cn.2.1 u _ (Xset.le_of_lev_le Cm.2 hum hCmb hul') hCnb
-      rw [hun] at this
-      exact Bool.false_ne_true this
-    · have := Cm.2.1 u _ (Xset.le_of_lev_le Cn.2 hun hCnb hul') hCmb
-      exact hu (hun.trans this.symm)
-  have h1 : networkWeight (closure s) ≤ #N + ℵ₀ := by
-    apply networkWeight_closure_le_of_injective
-    intro E hE E' hE' h
-    apply Subtype.ext
-    funext t
-    rw [Bool.eq_iff_iff]
-    exact ⟨key E' hE' E hE (fun t ht => (h t ht).symm) t, key E hE E' hE' h t⟩
-  have h2 : #N ≤ ℵ₀ := Cardinal.mk_le_aleph0_iff.mpr hN.to_subtype
+    exact ⟨h.choose, this.le, h.choose_spec⟩
+  let N : Set (W × S) := {p | p.1 ≤ β ∧ ∃ f ∈ s, f.1 p.1 = ↑p.2}
+  let φ : N → s × Iic β := fun p => (⟨p.2.2.choose, p.2.2.choose_spec.1⟩, ⟨p.1.1, p.2.1⟩)
+  have hφ : Function.Injective φ := fun ⟨⟨α, t⟩, hp⟩ ⟨⟨γ, t'⟩, hq⟩ he => by
+    have hf : hp.2.choose = hq.2.choose := congrArg (·.1.1) he
+    have hα : α = γ := congrArg (fun z => z.2.1) he
+    subst hα
+    obtain rfl := OnePoint.coe_injective (hp.2.choose_spec.2.symm.trans (hf ▸ hq.2.choose_spec.2))
+    rfl
+  have := hs.to_subtype
+  have := (countable_Iic β).to_subtype
+  have : Countable N := hφ.countable
+  have step (E₁ E₂ : X) (hE₁ : E₁ ∈ closure s) (hE₂ : E₂ ∈ closure s)
+      (hag : ∀ α ≤ β, E₁.1 α = E₂.1 α) (α : W) (t : S) (h1 : E₁.1 α = ↑t) : E₂.1 α = ↑t := by
+    by_cases hα : α ≤ β
+    · exact (hag α hα).symm.trans h1
+    · have hle : β ≤ α := (not_le.1 hα).le
+      have hβ1 : E₁.1 β = ↑(res β t) := E₁.2 β α hle t h1
+      have hβ2 : E₂.1 β = ↑(res β t) := (hag β le_rfl).symm.trans hβ1
+      by_contra h2
+      have exPair {E : X} (hE : E ∈ closure s) {P : A → Prop} (hoP : IsOpen {x : A | P x})
+          (ha : E.1 β = ↑(res β t)) (hb : P (E.1 α)) : ∃ f ∈ s, f.1 β = ↑(res β t) ∧ P (f.1 α) := by
+        have ho : IsOpen {f : X | f.1 β = ↑(res β t) ∧ P (f.1 α)} :=
+          (isOpen_Xeval β (isOpen_eq_coe _)).inter (isOpen_Xeval α hoP)
+        obtain ⟨f, hfU, hfs⟩ := mem_closure_iff.mp hE _ ho ⟨ha, hb⟩
+        exact ⟨f, hfs, hfU⟩
+      obtain ⟨f₁, hf₁, hf₁β, hf₁α⟩ := exPair hE₁ (isOpen_eq_coe t) hβ1 h1
+      obtain ⟨f₂, hf₂, hf₂β, hf₂α⟩ := exPair hE₂ isOpen_compl_singleton hβ2 h2
+      obtain ⟨γ, hγ, hdiff⟩ := hd f₁ hf₁ f₂ hf₂ fun e => hf₂α (e ▸ hf₁α)
+      exact hdiff ((f₁.2 γ β hγ _ hf₁β).trans (f₂.2 γ β hγ _ hf₂β).symm)
+  have h1 := nw_closure_le_of_sep s N fun E hE E' hE' h => by
+    have hag : ∀ α ≤ β, E.1 α = E'.1 α :=
+      fun α hα => agree_of_mem hE hE' fun t ht => h (α, t) ⟨hα, ht⟩
+    refine Subtype.ext <| funext fun α => ?_
+    cases hEc : E.1 α with
+    | none =>
+      cases hE'c : E'.1 α with
+      | none => rfl
+      | some t =>
+        have h2 := step E' E hE' hE (fun γ hγ => (hag γ hγ).symm) α t hE'c
+        exact hEc.symm.trans h2
+    | some t => exact (step E E' hE hE' hag α t hEc).symm
   calc networkWeight (closure s) ≤ #N + ℵ₀ := h1
-    _ ≤ ℵ₀ + ℵ₀ := by gcongr
+    _ ≤ ℵ₀ + ℵ₀ := by gcongr; exact Cardinal.mk_le_aleph0_iff.mpr inferInstance
     _ = ℵ₀ := Cardinal.aleph0_add_aleph0
     _ ≤ #s + ℵ₀ := le_add_self
 
