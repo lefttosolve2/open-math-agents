@@ -12,25 +12,25 @@ local instance instIsProbStdGaussianPi (b d : ℕ) :
   unfold stdGaussianPi
   infer_instance
 
-private lemma iadd {α : Type*} [MeasurableSpace α] {μ : Measure α} {f g : α → ℝ}
+lemma q0 {α : Type*} [MeasurableSpace α] {μ : Measure α} {f g : α → ℝ}
     (hf : Integrable f μ) (hg : Integrable g μ) :
     Integrable (fun x => f x + g x) μ := hf.add hg
 
-private lemma isub {α : Type*} [MeasurableSpace α] {μ : Measure α} {f g : α → ℝ}
+lemma q1 {α : Type*} [MeasurableSpace α] {μ : Measure α} {f g : α → ℝ}
     (hf : Integrable f μ) (hg : Integrable g μ) :
     Integrable (fun x => f x - g x) μ := hf.sub hg
 
-private lemma int_add {α : Type*} [MeasurableSpace α] {μ : Measure α} {f g : α → ℝ}
+lemma q2 {α : Type*} [MeasurableSpace α] {μ : Measure α} {f g : α → ℝ}
     (hf : Integrable f μ) (hg : Integrable g μ) :
     ∫ x, (f x + g x) ∂μ = (∫ x, f x ∂μ) + (∫ x, g x ∂μ) := integral_add hf hg
 
-private lemma int_sub {α : Type*} [MeasurableSpace α] {μ : Measure α} {f g : α → ℝ}
+lemma q3 {α : Type*} [MeasurableSpace α] {μ : Measure α} {f g : α → ℝ}
     (hf : Integrable f μ) (hg : Integrable g μ) :
     ∫ x, (f x - g x) ∂μ = (∫ x, f x ∂μ) - (∫ x, g x ∂μ) := integral_sub hf hg
 
 /-! ### Part 1: Moments and integrability of the 1D standard Gaussian `gaussianReal 0 1` -/
 
-private lemma integrable_pow_gaussianReal (k : ℕ) :
+lemma q4 (k : ℕ) :
     Integrable (fun x : ℝ => x ^ k) (gaussianReal 0 1) := by
   cases k with
   | zero => simp
@@ -42,7 +42,7 @@ private lemma integrable_pow_gaussianReal (k : ℕ) :
     refine hnorm.mono' (by fun_prop) (Filter.Eventually.of_forall fun x => ?_)
     simp [norm_pow]
 
-private lemma integral_pow_gaussianReal_eq_iteratedDeriv (n : ℕ) :
+lemma q5 (n : ℕ) :
     ∫ x : ℝ, x ^ n ∂gaussianReal 0 1 = iteratedDeriv n (fun t : ℝ => Real.exp (t ^ 2 / 2)) 0 := by
   have hmem : (0 : ℝ) ∈ interior (integrableExpSet (id : ℝ → ℝ) (gaussianReal 0 1)) := by
     rw [integrableExpSet_id_gaussianReal, interior_univ]
@@ -55,84 +55,84 @@ private lemma integral_pow_gaussianReal_eq_iteratedDeriv (n : ℕ) :
   rw [hmgf] at h
   simpa using h.symm
 
-private lemma hasDerivAt_exp_half_sq (t : ℝ) :
+lemma q6 (t : ℝ) :
     HasDerivAt (fun x : ℝ => Real.exp (x ^ 2 / 2)) (t * Real.exp (t ^ 2 / 2)) t := by
   have h1 : HasDerivAt (fun x : ℝ => x ^ 2 / 2) t t :=
     ((hasDerivAt_pow 2 t).div_const 2).congr_deriv (by ring)
   exact (h1.exp).congr_deriv (by ring)
 
-private lemma deriv_poly_mul_exp_half_sq (p p' : ℝ → ℝ)
+lemma q7 (p p' : ℝ → ℝ)
     (hp : ∀ t, HasDerivAt p (p' t) t) :
     deriv (fun t : ℝ => p t * Real.exp (t ^ 2 / 2)) =
       fun t : ℝ => (p' t + t * p t) * Real.exp (t ^ 2 / 2) := by
   ext t
-  exact (((hp t).fun_mul (hasDerivAt_exp_half_sq t)).congr_deriv (by ring)).deriv
+  exact (((hp t).fun_mul (q6 t)).congr_deriv (by ring)).deriv
 
-private lemma integral_pow0_gaussianReal : ∫ x : ℝ, x ^ 0 ∂gaussianReal 0 1 = 1 := by
+lemma q8 : ∫ x : ℝ, x ^ 0 ∂gaussianReal 0 1 = 1 := by
   simp
 
-private lemma integral_pow1_gaussianReal : ∫ x : ℝ, x ^ 1 ∂gaussianReal 0 1 = 0 := by
+lemma q9 : ∫ x : ℝ, x ^ 1 ∂gaussianReal 0 1 = 0 := by
   simp [integral_id_gaussianReal]
 
-private lemma integral_pow2_gaussianReal : ∫ x : ℝ, x ^ 2 ∂gaussianReal 0 1 = 1 := by
-  rw [integral_pow_gaussianReal_eq_iteratedDeriv 2, iteratedDeriv_succ, iteratedDeriv_one]
+lemma q10 : ∫ x : ℝ, x ^ 2 ∂gaussianReal 0 1 = 1 := by
+  rw [q5 2, iteratedDeriv_succ, iteratedDeriv_one]
   have hd1 : deriv (fun t : ℝ => Real.exp (t ^ 2 / 2)) =
       fun t : ℝ => t * Real.exp (t ^ 2 / 2) := by
-    ext t; exact (hasDerivAt_exp_half_sq t).deriv
+    ext t; exact (q6 t).deriv
   have hd2 : deriv (fun t : ℝ => t * Real.exp (t ^ 2 / 2)) =
       fun t : ℝ => (1 + t ^ 2) * Real.exp (t ^ 2 / 2) := by
-    have h := deriv_poly_mul_exp_half_sq (fun t => t) (fun _ => 1) (fun t => hasDerivAt_id t)
+    have h := q7 (fun t => t) (fun _ => 1) (fun t => hasDerivAt_id t)
     simpa [sq] using h
   rw [hd1, hd2]
   norm_num
 
-private lemma integral_pow3_gaussianReal : ∫ x : ℝ, x ^ 3 ∂gaussianReal 0 1 = 0 := by
-  rw [integral_pow_gaussianReal_eq_iteratedDeriv 3, iteratedDeriv_succ, iteratedDeriv_succ,
+lemma q11 : ∫ x : ℝ, x ^ 3 ∂gaussianReal 0 1 = 0 := by
+  rw [q5 3, iteratedDeriv_succ, iteratedDeriv_succ,
     iteratedDeriv_one]
   have hd1 : deriv (fun t : ℝ => Real.exp (t ^ 2 / 2)) =
       fun t : ℝ => t * Real.exp (t ^ 2 / 2) := by
-    ext t; exact (hasDerivAt_exp_half_sq t).deriv
+    ext t; exact (q6 t).deriv
   have hd2 : deriv (fun t : ℝ => t * Real.exp (t ^ 2 / 2)) =
       fun t : ℝ => (1 + t ^ 2) * Real.exp (t ^ 2 / 2) := by
-    have h := deriv_poly_mul_exp_half_sq (fun t => t) (fun _ => 1) (fun t => hasDerivAt_id t)
+    have h := q7 (fun t => t) (fun _ => 1) (fun t => hasDerivAt_id t)
     simpa [sq] using h
   have hd3 : deriv (fun t : ℝ => (1 + t ^ 2) * Real.exp (t ^ 2 / 2)) =
       fun t : ℝ => (3 * t + t ^ 3) * Real.exp (t ^ 2 / 2) := by
     have hp : ∀ t : ℝ, HasDerivAt (fun x : ℝ => 1 + x ^ 2) (2 * t) t := fun t =>
       ((hasDerivAt_const t (1 : ℝ)).fun_add (hasDerivAt_pow 2 t)).congr_deriv (by ring)
-    have h := deriv_poly_mul_exp_half_sq (fun x => 1 + x ^ 2) (fun t => 2 * t) hp
+    have h := q7 (fun x => 1 + x ^ 2) (fun t => 2 * t) hp
     rw [h]; ext t; ring
   rw [hd1, hd2, hd3]
   norm_num
 
-private lemma integral_pow4_gaussianReal : ∫ x : ℝ, x ^ 4 ∂gaussianReal 0 1 = 3 := by
-  rw [integral_pow_gaussianReal_eq_iteratedDeriv 4, iteratedDeriv_succ, iteratedDeriv_succ,
+lemma q12 : ∫ x : ℝ, x ^ 4 ∂gaussianReal 0 1 = 3 := by
+  rw [q5 4, iteratedDeriv_succ, iteratedDeriv_succ,
     iteratedDeriv_succ, iteratedDeriv_one]
   have hd1 : deriv (fun t : ℝ => Real.exp (t ^ 2 / 2)) =
       fun t : ℝ => t * Real.exp (t ^ 2 / 2) := by
-    ext t; exact (hasDerivAt_exp_half_sq t).deriv
+    ext t; exact (q6 t).deriv
   have hd2 : deriv (fun t : ℝ => t * Real.exp (t ^ 2 / 2)) =
       fun t : ℝ => (1 + t ^ 2) * Real.exp (t ^ 2 / 2) := by
-    have h := deriv_poly_mul_exp_half_sq (fun t => t) (fun _ => 1) (fun t => hasDerivAt_id t)
+    have h := q7 (fun t => t) (fun _ => 1) (fun t => hasDerivAt_id t)
     simpa [sq] using h
   have hd3 : deriv (fun t : ℝ => (1 + t ^ 2) * Real.exp (t ^ 2 / 2)) =
       fun t : ℝ => (3 * t + t ^ 3) * Real.exp (t ^ 2 / 2) := by
     have hp : ∀ t : ℝ, HasDerivAt (fun x : ℝ => 1 + x ^ 2) (2 * t) t := fun t =>
       ((hasDerivAt_const t (1 : ℝ)).fun_add (hasDerivAt_pow 2 t)).congr_deriv (by ring)
-    have h := deriv_poly_mul_exp_half_sq (fun x => 1 + x ^ 2) (fun t => 2 * t) hp
+    have h := q7 (fun x => 1 + x ^ 2) (fun t => 2 * t) hp
     rw [h]; ext t; ring
   have hd4 : deriv (fun t : ℝ => (3 * t + t ^ 3) * Real.exp (t ^ 2 / 2)) =
       fun t : ℝ => (3 + 6 * t ^ 2 + t ^ 4) * Real.exp (t ^ 2 / 2) := by
     have hp : ∀ t : ℝ, HasDerivAt (fun x : ℝ => 3 * x + x ^ 3) (3 + 3 * t ^ 2) t := fun t =>
       (((hasDerivAt_id t).const_mul 3).fun_add (hasDerivAt_pow 3 t)).congr_deriv (by ring)
-    have h := deriv_poly_mul_exp_half_sq (fun x => 3 * x + x ^ 3) (fun t => 3 + 3 * t ^ 2) hp
+    have h := q7 (fun x => 3 * x + x ^ 3) (fun t => 3 + 3 * t ^ 2) hp
     rw [h]; ext t; ring
   rw [hd1, hd2, hd3, hd4]
   norm_num
 
 /-! ### Part 2: Product standard Gaussian monomials and Isserlis's theorem -/
 
-private lemma list_prod_eq_fintype_prod {ι : Type*} [Fintype ι] [DecidableEq ι]
+lemma q13 {ι : Type*} [Fintype ι] [DecidableEq ι]
     (ω : ι → ℝ) (l : List ι) :
     (l.map ω).prod = ∏ x : ι, ω x ^ l.count x := by
   induction l with
@@ -149,73 +149,73 @@ private lemma list_prod_eq_fintype_prod {ι : Type*} [Fintype ι] [DecidableEq �
     have hbeq : (a == x) = false := beq_false_of_ne hxa.symm
     simp [hbeq]
 
-private lemma integrable_list_prod {ι : Type*} [Fintype ι] [DecidableEq ι] (l : List ι) :
+lemma q14 {ι : Type*} [Fintype ι] [DecidableEq ι] (l : List ι) :
     Integrable (fun ω : ι → ℝ => (l.map ω).prod)
       (Measure.pi (fun _ : ι => gaussianReal 0 1)) := by
   have heq : (fun ω : ι → ℝ => (l.map ω).prod) =
       (fun ω : ι → ℝ => ∏ x : ι, ω x ^ l.count x) := by
-    ext ω; exact list_prod_eq_fintype_prod ω l
+    ext ω; exact q13 ω l
   rw [heq]
-  exact Integrable.fintype_prod (fun x => integrable_pow_gaussianReal (l.count x))
+  exact Integrable.fintype_prod (fun x => q4 (l.count x))
 
-private lemma integral_list_prod {ι : Type*} [Fintype ι] [DecidableEq ι] (l : List ι) :
+lemma q15 {ι : Type*} [Fintype ι] [DecidableEq ι] (l : List ι) :
     ∫ ω : ι → ℝ, (l.map ω).prod ∂(Measure.pi (fun _ : ι => gaussianReal 0 1)) =
       ∏ x : ι, ∫ t : ℝ, t ^ l.count x ∂gaussianReal 0 1 := by
   have heq : (fun ω : ι → ℝ => (l.map ω).prod) =
       (fun ω : ι → ℝ => ∏ x : ι, ω x ^ l.count x) := by
-    ext ω; exact list_prod_eq_fintype_prod ω l
+    ext ω; exact q13 ω l
   rw [heq]
   exact integral_fintype_prod_eq_prod (fun x t => t ^ l.count x)
 
-private lemma prod_gauss_zero_of_count {ι : Type*} [Fintype ι] [DecidableEq ι]
+lemma q16 {ι : Type*} [Fintype ι] [DecidableEq ι]
     (l : List ι) (x : ι) (hx : l.count x = 1 ∨ l.count x = 3) :
     (∏ y : ι, ∫ t : ℝ, t ^ l.count y ∂gaussianReal 0 1) = 0 := by
   refine Finset.prod_eq_zero (Finset.mem_univ x) ?_
   rcases hx with h1 | h3
-  · rw [h1, integral_pow1_gaussianReal]
-  · rw [h3, integral_pow3_gaussianReal]
+  · rw [h1, q9]
+  · rw [h3, q11]
 
-private lemma integrable_coord1 {b d : ℕ} (a : Fin b × Fin d) :
+lemma q17 {b d : ℕ} (a : Fin b × Fin d) :
     Integrable (fun ω => ω a) (stdGaussianPi b d) := by
   unfold stdGaussianPi
-  simpa using integrable_list_prod [a]
+  simpa using q14 [a]
 
-private lemma integrable_coord2 {b d : ℕ} (a c : Fin b × Fin d) :
+lemma q18 {b d : ℕ} (a c : Fin b × Fin d) :
     Integrable (fun ω => ω a * ω c) (stdGaussianPi b d) := by
   unfold stdGaussianPi
-  simpa [mul_assoc] using integrable_list_prod [a, c]
+  simpa [mul_assoc] using q14 [a, c]
 
-private lemma integrable_coord3 {b d : ℕ} (a c e : Fin b × Fin d) :
+lemma q19 {b d : ℕ} (a c e : Fin b × Fin d) :
     Integrable (fun ω => ω a * ω c * ω e) (stdGaussianPi b d) := by
   unfold stdGaussianPi
-  have h := integrable_list_prod [a, c, e]
+  have h := q14 [a, c, e]
   have heq : (fun ω : (Fin b × Fin d) → ℝ => ([a, c, e].map ω).prod) =
       (fun ω => ω a * ω c * ω e) := by
     ext ω; simp [mul_assoc]
   rwa [heq] at h
 
-private lemma integrable_coord4 {b d : ℕ} (a c e f : Fin b × Fin d) :
+lemma q20 {b d : ℕ} (a c e f : Fin b × Fin d) :
     Integrable (fun ω => ω a * ω c * ω e * ω f) (stdGaussianPi b d) := by
   unfold stdGaussianPi
-  have h := integrable_list_prod [a, c, e, f]
+  have h := q14 [a, c, e, f]
   have heq : (fun ω : (Fin b × Fin d) → ℝ => ([a, c, e, f].map ω).prod) =
       (fun ω => ω a * ω c * ω e * ω f) := by
     ext ω; simp [mul_assoc]
   rwa [heq] at h
 
-private lemma integral_coord1 {b d : ℕ} (a : Fin b × Fin d) :
+lemma q21 {b d : ℕ} (a : Fin b × Fin d) :
     ∫ ω, ω a ∂stdGaussianPi b d = 0 := by
   unfold stdGaussianPi
-  have h := integral_list_prod [a]
+  have h := q15 [a]
   have heq : (fun ω : (Fin b × Fin d) → ℝ => ([a].map ω).prod) = (fun ω => ω a) := by ext ω; simp
   rw [heq] at h
   rw [h]
-  exact prod_gauss_zero_of_count [a] a (Or.inl (by simp))
+  exact q16 [a] a (Or.inl (by simp))
 
-private lemma integral_coord2 {b d : ℕ} (a c : Fin b × Fin d) :
+lemma q22 {b d : ℕ} (a c : Fin b × Fin d) :
     ∫ ω, ω a * ω c ∂stdGaussianPi b d = if a = c then 1 else 0 := by
   unfold stdGaussianPi
-  have h := integral_list_prod [a, c]
+  have h := q15 [a, c]
   have heq : (fun ω : (Fin b × Fin d) → ℝ => ([a, c].map ω).prod) = (fun ω => ω a * ω c) := by
     ext ω; simp
   rw [heq] at h
@@ -224,18 +224,18 @@ private lemma integral_coord2 {b d : ℕ} (a c : Fin b × Fin d) :
   · subst hac
     simp only [↓reduceIte]
     rw [Finset.prod_eq_single a]
-    · simp [integral_pow2_gaussianReal]
+    · simp [q10]
     · intro x _ hxa
       simp [Ne.symm hxa]
     · intro ha; exact absurd (Finset.mem_univ a) ha
   · simp only [hac, ↓reduceIte]
-    refine prod_gauss_zero_of_count [a, c] a (Or.inl ?_)
+    refine q16 [a, c] a (Or.inl ?_)
     simp [Ne.symm hac]
 
-private lemma integral_coord3 {b d : ℕ} (a c e : Fin b × Fin d) :
+lemma q23 {b d : ℕ} (a c e : Fin b × Fin d) :
     ∫ ω, ω a * ω c * ω e ∂stdGaussianPi b d = 0 := by
   unfold stdGaussianPi
-  have h := integral_list_prod [a, c, e]
+  have h := q15 [a, c, e]
   have heq : (fun ω : (Fin b × Fin d) → ℝ => ([a, c, e].map ω).prod) =
       (fun ω => ω a * ω c * ω e) := by
     ext ω; simp [mul_assoc]
@@ -245,17 +245,17 @@ private lemma integral_coord3 {b d : ℕ} (a c e : Fin b × Fin d) :
   · subst hac
     by_cases hae : a = e
     · subst hae
-      exact prod_gauss_zero_of_count [a, a, a] a (Or.inr (by simp))
-    · refine prod_gauss_zero_of_count [a, a, e] e (Or.inl ?_)
+      exact q16 [a, a, a] a (Or.inr (by simp))
+    · refine q16 [a, a, e] e (Or.inl ?_)
       simp [hae]
   · by_cases hae : a = e
     · subst hae
-      refine prod_gauss_zero_of_count [a, c, a] c (Or.inl ?_)
+      refine q16 [a, c, a] c (Or.inl ?_)
       simp [hac]
-    · refine prod_gauss_zero_of_count [a, c, e] a (Or.inl ?_)
+    · refine q16 [a, c, e] a (Or.inl ?_)
       simp [Ne.symm hac, Ne.symm hae]
 
-private lemma prod_gauss_two_pairs {ι : Type*} [Fintype ι] [DecidableEq ι]
+lemma q24 {ι : Type*} [Fintype ι] [DecidableEq ι]
     (l : List ι) (a b : ι) (hab : a ≠ b)
     (ha : l.count a = 2) (hb : l.count b = 2)
     (hother : ∀ x, x ≠ a → x ≠ b → l.count x = 0) :
@@ -269,17 +269,17 @@ private lemma prod_gauss_two_pairs {ι : Type*} [Fintype ι] [DecidableEq ι]
     intro x hx
     have hxb : x ≠ b := (Finset.mem_erase.mp hx).1
     have hxa : x ≠ a := (Finset.mem_erase.mp (Finset.mem_erase.mp hx).2).1
-    rw [hother x hxa hxb, integral_pow0_gaussianReal]
-  rw [ha, hb, integral_pow2_gaussianReal, hrest]
+    rw [hother x hxa hxb, q8]
+  rw [ha, hb, q10, hrest]
   ring
 
-private lemma integral_coord4 {b d : ℕ} (a b' c d' : Fin b × Fin d) :
+lemma q25 {b d : ℕ} (a b' c d' : Fin b × Fin d) :
     ∫ ω, ω a * ω b' * ω c * ω d' ∂stdGaussianPi b d =
       (if a = b' ∧ c = d' then 1 else 0) +
       (if a = c ∧ b' = d' then 1 else 0) +
       (if a = d' ∧ b' = c then 1 else 0) := by
   unfold stdGaussianPi
-  have h := integral_list_prod [a, b', c, d']
+  have h := q15 [a, b', c, d']
   have heq : (fun ω : (Fin b × Fin d) → ℝ => ([a, b', c, d'].map ω).prod) =
       (fun ω => ω a * ω b' * ω c * ω d') := by
     ext ω; simp [mul_assoc]
@@ -293,12 +293,12 @@ private lemma integral_coord4 {b d : ℕ} (a b' c d' : Fin b × Fin d) :
       · subst hac
         simp only [and_self, ↓reduceIte]
         rw [Finset.prod_eq_single a]
-        · norm_num [integral_pow4_gaussianReal]
+        · norm_num [q12]
         · intro x _ hxa
           simp [Ne.symm hxa]
         · intro ha; exact absurd (Finset.mem_univ a) ha
       · simp only [hac, and_self, ↓reduceIte, add_zero]
-        refine prod_gauss_two_pairs [a, a, c, c] a c hac ?_ ?_ ?_
+        refine q24 [a, a, c, c] a c hac ?_ ?_ ?_
         · simp [Ne.symm hac]
         · simp [hac]
         · intro x hxa hxc
@@ -306,56 +306,56 @@ private lemma integral_coord4 {b d : ℕ} (a b' c d' : Fin b × Fin d) :
     · by_cases hac : a = c
       · subst hac
         simp only [hcd, and_false, false_and, ↓reduceIte, add_zero]
-        refine prod_gauss_zero_of_count [a, a, a, d'] d' (Or.inl ?_)
+        refine q16 [a, a, a, d'] d' (Or.inl ?_)
         simp [hcd]
       · simp only [hcd, hac, and_false, false_and, ↓reduceIte, add_zero]
-        refine prod_gauss_zero_of_count [a, a, c, d'] c (Or.inl ?_)
+        refine q16 [a, a, c, d'] c (Or.inl ?_)
         simp [hac, Ne.symm hcd]
   · by_cases hac : a = c
     · subst hac
       by_cases hbd : b' = d'
       · subst hbd
         simp only [hab, Ne.symm hab, and_self, ↓reduceIte, zero_add, add_zero]
-        refine prod_gauss_two_pairs [a, b', a, b'] a b' hab ?_ ?_ ?_
+        refine q24 [a, b', a, b'] a b' hab ?_ ?_ ?_
         · simp [Ne.symm hab]
         · simp [hab]
         · intro x hxa hxb
           simp [Ne.symm hxa, Ne.symm hxb]
       · simp only [hab, hbd, false_and, and_false, ↓reduceIte, zero_add]
         rw [if_neg (by intro ⟨_, h2⟩; exact hab h2.symm)]
-        refine prod_gauss_zero_of_count [a, b', a, d'] b' (Or.inl ?_)
+        refine q16 [a, b', a, d'] b' (Or.inl ?_)
         simp [hab, Ne.symm hbd]
     · by_cases had : a = d'
       · subst had
         by_cases hbc : b' = c
         · subst hbc
           simp only [hab, false_and, and_self, ↓reduceIte, zero_add]
-          refine prod_gauss_two_pairs [a, b', b', a] a b' hab ?_ ?_ ?_
+          refine q24 [a, b', b', a] a b' hab ?_ ?_ ?_
           · simp [Ne.symm hab]
           · simp [hab]
           · intro x hxa hxb
             simp [Ne.symm hxa, Ne.symm hxb]
         · simp only [hab, hac, hbc, false_and, and_false, ↓reduceIte, zero_add]
-          refine prod_gauss_zero_of_count [a, b', c, a] b' (Or.inl ?_)
+          refine q16 [a, b', c, a] b' (Or.inl ?_)
           simp [hab, Ne.symm hbc]
       · simp only [hab, hac, had, false_and, ↓reduceIte, zero_add]
-        refine prod_gauss_zero_of_count [a, b', c, d'] a (Or.inl ?_)
+        refine q16 [a, b', c, d'] a (Or.inl ?_)
         simp [Ne.symm hab, Ne.symm hac, Ne.symm had]
 
 /-! ### Part 3: Sample vector moments, integrability, and Wishart Frobenius calculations -/
 
-private lemma sampleVec_apply {b d : ℕ} (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ)
+lemma q26 {b d : ℕ} (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ)
     (ω : (Fin b × Fin d) → ℝ) (i : Fin b) (p : Fin d) :
     sampleVec μ A ω i p = μ p + ∑ k : Fin d, A p k * ω (i, k) := by
   simp [sampleVec, Matrix.mulVec, dotProduct]
 
-private lemma sampleVec_mul_expand {b d : ℕ} (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ)
+lemma q27 {b d : ℕ} (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ)
     (ω : (Fin b × Fin d) → ℝ) (i : Fin b) (p q : Fin d) :
     sampleVec μ A ω i p * sampleVec μ A ω i q =
       μ p * μ q +
       (∑ k : Fin d, (μ p * A q k + μ q * A p k) * ω (i, k)) +
       (∑ k : Fin d, ∑ l : Fin d, A p k * A q l * (ω (i, k) * ω (i, l))) := by
-  rw [sampleVec_apply, sampleVec_apply]
+  rw [q26, q26]
   have h1 : μ p * ∑ l : Fin d, A q l * ω (i, l) = ∑ k : Fin d, μ p * A q k * ω (i, k) := by
     rw [Finset.mul_sum]; congr 1; ext k; ring
   have h2 : (∑ k : Fin d, A p k * ω (i, k)) * μ q = ∑ k : Fin d, μ q * A p k * ω (i, k) := by
@@ -380,17 +380,17 @@ private lemma sampleVec_mul_expand {b d : ℕ} (μ : Fin d → ℝ) (A : Matrix 
           (∑ k : Fin d, A p k * ω (i, k)) * (∑ l : Fin d, A q l * ω (i, l)) := by ring
     _ = _ := by rw [h1, h2, h12, h3]
 
-private lemma integrable_linear {b d : ℕ} (c : Fin d → ℝ) (i : Fin b) :
+lemma q28 {b d : ℕ} (c : Fin d → ℝ) (i : Fin b) :
     Integrable (fun ω => ∑ k : Fin d, c k * ω (i, k)) (stdGaussianPi b d) :=
-  integrable_finsetSum _ fun k _ => (integrable_coord1 (i, k)).const_mul (c k)
+  integrable_finsetSum _ fun k _ => (q17 (i, k)).const_mul (c k)
 
-private lemma integrable_quad {b d : ℕ} (C : Fin d → Fin d → ℝ) (i j : Fin b) :
+lemma q29 {b d : ℕ} (C : Fin d → Fin d → ℝ) (i j : Fin b) :
     Integrable (fun ω => ∑ k : Fin d, ∑ l : Fin d, C k l * (ω (i, k) * ω (j, l)))
       (stdGaussianPi b d) :=
   integrable_finsetSum _ fun k _ => integrable_finsetSum _ fun l _ =>
-    (integrable_coord2 (i, k) (j, l)).const_mul (C k l)
+    (q18 (i, k) (j, l)).const_mul (C k l)
 
-private lemma integrable_lin_mul_lin {b d : ℕ} (c₁ c₂ : Fin d → ℝ) (i j : Fin b) :
+lemma q30 {b d : ℕ} (c₁ c₂ : Fin d → ℝ) (i j : Fin b) :
     Integrable (fun ω => (∑ k : Fin d, c₁ k * ω (i, k)) * (∑ l : Fin d, c₂ l * ω (j, l)))
       (stdGaussianPi b d) := by
   have heq : (fun ω : (Fin b × Fin d) → ℝ =>
@@ -402,9 +402,9 @@ private lemma integrable_lin_mul_lin {b d : ℕ} (c₁ c₂ : Fin d → ℝ) (i 
     rw [Finset.mul_sum]
     apply Finset.sum_congr rfl; intro l _; ring
   rw [heq]
-  exact integrable_quad (fun k l => c₁ k * c₂ l) i j
+  exact q29 (fun k l => c₁ k * c₂ l) i j
 
-private lemma integrable_lin_mul_quad {b d : ℕ} (c : Fin d → ℝ) (C : Fin d → Fin d → ℝ)
+lemma q31 {b d : ℕ} (c : Fin d → ℝ) (C : Fin d → Fin d → ℝ)
     (i j : Fin b) :
     Integrable (fun ω => (∑ k : Fin d, c k * ω (i, k)) *
       (∑ l : Fin d, ∑ m : Fin d, C l m * (ω (j, l) * ω (j, m)))) (stdGaussianPi b d) := by
@@ -423,9 +423,9 @@ private lemma integrable_lin_mul_quad {b d : ℕ} (c : Fin d → ℝ) (C : Fin d
   rw [heq]
   exact integrable_finsetSum _ fun k _ => integrable_finsetSum _ fun l _ =>
     integrable_finsetSum _ fun m _ =>
-      (integrable_coord3 (i, k) (j, l) (j, m)).const_mul (c k * C l m)
+      (q19 (i, k) (j, l) (j, m)).const_mul (c k * C l m)
 
-private lemma integrable_quad_mul_quad {b d : ℕ} (C₁ C₂ : Fin d → Fin d → ℝ) (i j : Fin b) :
+lemma q32 {b d : ℕ} (C₁ C₂ : Fin d → Fin d → ℝ) (i j : Fin b) :
     Integrable (fun ω =>
       (∑ k₁ : Fin d, ∑ k₂ : Fin d, C₁ k₁ k₂ * (ω (i, k₁) * ω (i, k₂))) *
       (∑ l₁ : Fin d, ∑ l₂ : Fin d, C₂ l₁ l₂ * (ω (j, l₁) * ω (j, l₂)))) (stdGaussianPi b d) := by
@@ -446,27 +446,27 @@ private lemma integrable_quad_mul_quad {b d : ℕ} (C₁ C₂ : Fin d → Fin d 
   rw [heq]
   exact integrable_finsetSum _ fun k₁ _ => integrable_finsetSum _ fun k₂ _ =>
     integrable_finsetSum _ fun l₁ _ => integrable_finsetSum _ fun l₂ _ =>
-      (integrable_coord4 (i, k₁) (i, k₂) (j, l₁) (j, l₂)).const_mul (C₁ k₁ k₂ * C₂ l₁ l₂)
+      (q20 (i, k₁) (i, k₂) (j, l₁) (j, l₂)).const_mul (C₁ k₁ k₂ * C₂ l₁ l₂)
 
-private lemma integral_linear {b d : ℕ} (c : Fin d → ℝ) (i : Fin b) :
+lemma q33 {b d : ℕ} (c : Fin d → ℝ) (i : Fin b) :
     ∫ ω, (∑ k : Fin d, c k * ω (i, k)) ∂stdGaussianPi b d = 0 := by
-  rw [integral_finsetSum _ fun k _ => (integrable_coord1 (i, k)).const_mul (c k)]
+  rw [integral_finsetSum _ fun k _ => (q17 (i, k)).const_mul (c k)]
   apply Finset.sum_eq_zero
   intro k _
-  rw [integral_const_mul, integral_coord1, mul_zero]
+  rw [integral_const_mul, q21, mul_zero]
 
-private lemma integral_quad_same {b d : ℕ} (C : Fin d → Fin d → ℝ) (i : Fin b) :
+lemma q34 {b d : ℕ} (C : Fin d → Fin d → ℝ) (i : Fin b) :
     ∫ ω, (∑ k : Fin d, ∑ l : Fin d, C k l * (ω (i, k) * ω (i, l))) ∂stdGaussianPi b d =
       ∑ k : Fin d, C k k := by
   rw [integral_finsetSum _ fun k _ => integrable_finsetSum _ fun l _ =>
-    (integrable_coord2 (i, k) (i, l)).const_mul (C k l)]
+    (q18 (i, k) (i, l)).const_mul (C k l)]
   apply Finset.sum_congr rfl
   intro k _
-  rw [integral_finsetSum _ fun l _ => (integrable_coord2 (i, k) (i, l)).const_mul (C k l)]
-  simp_rw [integral_const_mul, integral_coord2]
+  rw [integral_finsetSum _ fun l _ => (q18 (i, k) (i, l)).const_mul (C k l)]
+  simp_rw [integral_const_mul, q22]
   simp
 
-private lemma integral_lin_mul_lin {b d : ℕ} (c₁ c₂ : Fin d → ℝ) (i j : Fin b) :
+lemma q35 {b d : ℕ} (c₁ c₂ : Fin d → ℝ) (i j : Fin b) :
     ∫ ω, (∑ k : Fin d, c₁ k * ω (i, k)) * (∑ l : Fin d, c₂ l * ω (j, l)) ∂stdGaussianPi b d =
       if i = j then ∑ k : Fin d, c₁ k * c₂ k else 0 := by
   have heq : (fun ω : (Fin b × Fin d) → ℝ =>
@@ -478,23 +478,23 @@ private lemma integral_lin_mul_lin {b d : ℕ} (c₁ c₂ : Fin d → ℝ) (i j 
     rw [Finset.mul_sum]
     apply Finset.sum_congr rfl; intro l _; ring
   rw [heq, integral_finsetSum _ fun k _ => integrable_finsetSum _ fun l _ =>
-    (integrable_coord2 (i, k) (j, l)).const_mul (c₁ k * c₂ l)]
+    (q18 (i, k) (j, l)).const_mul (c₁ k * c₂ l)]
   by_cases hij : i = j
   · subst hij
     simp only [↓reduceIte]
     apply Finset.sum_congr rfl; intro k _
-    rw [integral_finsetSum _ fun l _ => (integrable_coord2 (i, k) (i, l)).const_mul (c₁ k * c₂ l)]
-    simp_rw [integral_const_mul, integral_coord2]
+    rw [integral_finsetSum _ fun l _ => (q18 (i, k) (i, l)).const_mul (c₁ k * c₂ l)]
+    simp_rw [integral_const_mul, q22]
     simp
   · simp only [hij, ↓reduceIte]
     apply Finset.sum_eq_zero; intro k _
-    rw [integral_finsetSum _ fun l _ => (integrable_coord2 (i, k) (j, l)).const_mul (c₁ k * c₂ l)]
+    rw [integral_finsetSum _ fun l _ => (q18 (i, k) (j, l)).const_mul (c₁ k * c₂ l)]
     apply Finset.sum_eq_zero; intro l _
-    rw [integral_const_mul, integral_coord2]
+    rw [integral_const_mul, q22]
     have hne : (i, k) ≠ (j, l) := fun h => hij (congrArg Prod.fst h)
     simp [hne]
 
-private lemma integral_lin_mul_quad {b d : ℕ} (c : Fin d → ℝ) (C : Fin d → Fin d → ℝ)
+lemma q36 {b d : ℕ} (c : Fin d → ℝ) (C : Fin d → Fin d → ℝ)
     (i j : Fin b) :
     ∫ ω, (∑ k : Fin d, c k * ω (i, k)) *
       (∑ l : Fin d, ∑ m : Fin d, C l m * (ω (j, l) * ω (j, m))) ∂stdGaussianPi b d = 0 := by
@@ -513,17 +513,17 @@ private lemma integral_lin_mul_quad {b d : ℕ} (c : Fin d → ℝ) (C : Fin d �
   rw [heq]
   rw [integral_finsetSum _ fun k _ => integrable_finsetSum _ fun l _ =>
     integrable_finsetSum _ fun m _ =>
-      (integrable_coord3 (i, k) (j, l) (j, m)).const_mul (c k * C l m)]
+      (q19 (i, k) (j, l) (j, m)).const_mul (c k * C l m)]
   apply Finset.sum_eq_zero; intro k _
   rw [integral_finsetSum _ fun l _ => integrable_finsetSum _ fun m _ =>
-    (integrable_coord3 (i, k) (j, l) (j, m)).const_mul (c k * C l m)]
+    (q19 (i, k) (j, l) (j, m)).const_mul (c k * C l m)]
   apply Finset.sum_eq_zero; intro l _
   rw [integral_finsetSum _ fun m _ =>
-    (integrable_coord3 (i, k) (j, l) (j, m)).const_mul (c k * C l m)]
+    (q19 (i, k) (j, l) (j, m)).const_mul (c k * C l m)]
   apply Finset.sum_eq_zero; intro m _
-  rw [integral_const_mul, integral_coord3, mul_zero]
+  rw [integral_const_mul, q23, mul_zero]
 
-private lemma integral_quad_mul_quad_ne {b d : ℕ} (C₁ C₂ : Fin d → Fin d → ℝ)
+lemma q37 {b d : ℕ} (C₁ C₂ : Fin d → Fin d → ℝ)
     {i j : Fin b} (hij : i ≠ j) :
     ∫ ω, (∑ k₁ : Fin d, ∑ k₂ : Fin d, C₁ k₁ k₂ * (ω (i, k₁) * ω (i, k₂))) *
       (∑ l₁ : Fin d, ∑ l₂ : Fin d, C₂ l₁ l₂ * (ω (j, l₁) * ω (j, l₂))) ∂stdGaussianPi b d =
@@ -545,7 +545,7 @@ private lemma integral_quad_mul_quad_ne {b d : ℕ} (C₁ C₂ : Fin d → Fin d
   rw [heq]
   rw [integral_finsetSum _ fun k₁ _ => integrable_finsetSum _ fun k₂ _ =>
     integrable_finsetSum _ fun l₁ _ => integrable_finsetSum _ fun l₂ _ =>
-      (integrable_coord4 (i, k₁) (i, k₂) (j, l₁) (j, l₂)).const_mul (C₁ k₁ k₂ * C₂ l₁ l₂)]
+      (q20 (i, k₁) (i, k₂) (j, l₁) (j, l₂)).const_mul (C₁ k₁ k₂ * C₂ l₁ l₂)]
   have hinner : ∀ k₁ : Fin d,
       (∫ ω, (∑ k₂ : Fin d, ∑ l₁ : Fin d, ∑ l₂ : Fin d,
         (C₁ k₁ k₂ * C₂ l₁ l₂) * (ω (i, k₁) * ω (i, k₂) * ω (j, l₁) * ω (j, l₂)))
@@ -553,22 +553,22 @@ private lemma integral_quad_mul_quad_ne {b d : ℕ} (C₁ C₂ : Fin d → Fin d
     intro k₁
     rw [integral_finsetSum _ fun k₂ _ => integrable_finsetSum _ fun l₁ _ =>
       integrable_finsetSum _ fun l₂ _ =>
-        (integrable_coord4 (i, k₁) (i, k₂) (j, l₁) (j, l₂)).const_mul (C₁ k₁ k₂ * C₂ l₁ l₂)]
+        (q20 (i, k₁) (i, k₂) (j, l₁) (j, l₂)).const_mul (C₁ k₁ k₂ * C₂ l₁ l₂)]
     have h2 : ∀ k₂ : Fin d,
         (∫ ω, (∑ l₁ : Fin d, ∑ l₂ : Fin d,
           (C₁ k₁ k₂ * C₂ l₁ l₂) * (ω (i, k₁) * ω (i, k₂) * ω (j, l₁) * ω (j, l₂)))
           ∂stdGaussianPi b d) = if k₁ = k₂ then C₁ k₁ k₂ * (∑ l : Fin d, C₂ l l) else 0 := by
       intro k₂
       rw [integral_finsetSum _ fun l₁ _ => integrable_finsetSum _ fun l₂ _ =>
-        (integrable_coord4 (i, k₁) (i, k₂) (j, l₁) (j, l₂)).const_mul (C₁ k₁ k₂ * C₂ l₁ l₂)]
+        (q20 (i, k₁) (i, k₂) (j, l₁) (j, l₂)).const_mul (C₁ k₁ k₂ * C₂ l₁ l₂)]
       have h3 : ∀ l₁ : Fin d,
           (∫ ω, (∑ l₂ : Fin d,
             (C₁ k₁ k₂ * C₂ l₁ l₂) * (ω (i, k₁) * ω (i, k₂) * ω (j, l₁) * ω (j, l₂)))
             ∂stdGaussianPi b d) = if k₁ = k₂ then C₁ k₁ k₂ * C₂ l₁ l₁ else 0 := by
         intro l₁
         rw [integral_finsetSum _ fun l₂ _ =>
-          (integrable_coord4 (i, k₁) (i, k₂) (j, l₁) (j, l₂)).const_mul (C₁ k₁ k₂ * C₂ l₁ l₂)]
-        simp_rw [integral_const_mul, integral_coord4]
+          (q20 (i, k₁) (i, k₂) (j, l₁) (j, l₂)).const_mul (C₁ k₁ k₂ * C₂ l₁ l₂)]
+        simp_rw [integral_const_mul, q25]
         have hne2 : ∀ l₂ : Fin d, ((i, k₁) = (j, l₂)) = False := fun _ =>
           eq_false (fun h => hij (congrArg Prod.fst h))
         simp [hne2]
@@ -582,7 +582,7 @@ private lemma integral_quad_mul_quad_ne {b d : ℕ} (C₁ C₂ : Fin d → Fin d
   simp_rw [hinner]
   rw [← Finset.sum_mul]
 
-private lemma integral_quad_sq_symm {b d : ℕ} (B : Fin d → Fin d → ℝ)
+lemma q38 {b d : ℕ} (B : Fin d → Fin d → ℝ)
     (hB : ∀ k l, B k l = B l k) (i : Fin b) :
     ∫ ω, (∑ k₁ : Fin d, ∑ k₂ : Fin d, B k₁ k₂ * (ω (i, k₁) * ω (i, k₂))) *
       (∑ l₁ : Fin d, ∑ l₂ : Fin d, B l₁ l₂ * (ω (i, l₁) * ω (i, l₂))) ∂stdGaussianPi b d =
@@ -604,7 +604,7 @@ private lemma integral_quad_sq_symm {b d : ℕ} (B : Fin d → Fin d → ℝ)
   rw [heq]
   rw [integral_finsetSum _ fun k₁ _ => integrable_finsetSum _ fun k₂ _ =>
     integrable_finsetSum _ fun l₁ _ => integrable_finsetSum _ fun l₂ _ =>
-      (integrable_coord4 (i, k₁) (i, k₂) (i, l₁) (i, l₂)).const_mul (B k₁ k₂ * B l₁ l₂)]
+      (q20 (i, k₁) (i, k₂) (i, l₁) (i, l₂)).const_mul (B k₁ k₂ * B l₁ l₂)]
   have hinner : ∀ k₁ : Fin d,
       (∫ ω, (∑ k₂ : Fin d, ∑ l₁ : Fin d, ∑ l₂ : Fin d,
         (B k₁ k₂ * B l₁ l₂) * (ω (i, k₁) * ω (i, k₂) * ω (i, l₁) * ω (i, l₂)))
@@ -613,7 +613,7 @@ private lemma integral_quad_sq_symm {b d : ℕ} (B : Fin d → Fin d → ℝ)
     intro k₁
     rw [integral_finsetSum _ fun k₂ _ => integrable_finsetSum _ fun l₁ _ =>
       integrable_finsetSum _ fun l₂ _ =>
-        (integrable_coord4 (i, k₁) (i, k₂) (i, l₁) (i, l₂)).const_mul (B k₁ k₂ * B l₁ l₂)]
+        (q20 (i, k₁) (i, k₂) (i, l₁) (i, l₂)).const_mul (B k₁ k₂ * B l₁ l₂)]
     have h2 : ∀ k₂ : Fin d,
         (∫ ω, (∑ l₁ : Fin d, ∑ l₂ : Fin d,
           (B k₁ k₂ * B l₁ l₂) * (ω (i, k₁) * ω (i, k₂) * ω (i, l₁) * ω (i, l₂)))
@@ -621,7 +621,7 @@ private lemma integral_quad_sq_symm {b d : ℕ} (B : Fin d → Fin d → ℝ)
         (if k₁ = k₂ then B k₁ k₂ * (∑ l : Fin d, B l l) else 0) + 2 * (B k₁ k₂) ^ 2 := by
       intro k₂
       rw [integral_finsetSum _ fun l₁ _ => integrable_finsetSum _ fun l₂ _ =>
-        (integrable_coord4 (i, k₁) (i, k₂) (i, l₁) (i, l₂)).const_mul (B k₁ k₂ * B l₁ l₂)]
+        (q20 (i, k₁) (i, k₂) (i, l₁) (i, l₂)).const_mul (B k₁ k₂ * B l₁ l₂)]
       have h3 : ∀ l₁ : Fin d,
           (∫ ω, (∑ l₂ : Fin d,
             (B k₁ k₂ * B l₁ l₂) * (ω (i, k₁) * ω (i, k₂) * ω (i, l₁) * ω (i, l₂)))
@@ -631,8 +631,8 @@ private lemma integral_quad_sq_symm {b d : ℕ} (B : Fin d → Fin d → ℝ)
           (if k₂ = l₁ then B k₁ k₂ * B l₁ k₁ else 0) := by
         intro l₁
         rw [integral_finsetSum _ fun l₂ _ =>
-          (integrable_coord4 (i, k₁) (i, k₂) (i, l₁) (i, l₂)).const_mul (B k₁ k₂ * B l₁ l₂)]
-        simp_rw [integral_const_mul, integral_coord4]
+          (q20 (i, k₁) (i, k₂) (i, l₁) (i, l₂)).const_mul (B k₁ k₂ * B l₁ l₂)]
+        simp_rw [integral_const_mul, q25]
         simp only [Prod.mk.injEq, true_and, mul_add, Finset.sum_add_distrib]
         congr 1
         · congr 1
@@ -665,37 +665,37 @@ private lemma integral_quad_sq_symm {b d : ℕ} (B : Fin d → Fin d → ℝ)
   rw [← Finset.sum_mul, ← Finset.mul_sum]
   ring
 
-private lemma integrable_sampleVec_mul {b d : ℕ} (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ)
+lemma q39 {b d : ℕ} (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ)
     (i : Fin b) (p q : Fin d) :
     Integrable (fun ω => sampleVec μ A ω i p * sampleVec μ A ω i q) (stdGaussianPi b d) := by
   have heq : (fun ω => sampleVec μ A ω i p * sampleVec μ A ω i q) =
       fun ω => μ p * μ q +
         (∑ k : Fin d, (μ p * A q k + μ q * A p k) * ω (i, k)) +
         (∑ k : Fin d, ∑ l : Fin d, A p k * A q l * (ω (i, k) * ω (i, l))) := by
-    ext ω; exact sampleVec_mul_expand μ A ω i p q
+    ext ω; exact q27 μ A ω i p q
   rw [heq]
-  exact ((integrable_const _).add (integrable_linear _ i)).add (integrable_quad _ i i)
+  exact ((integrable_const _).add (q28 _ i)).add (q29 _ i i)
 
-private lemma integral_sampleVec_mul {b d : ℕ} (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ)
+lemma q40 {b d : ℕ} (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ)
     (i : Fin b) (p q : Fin d) :
     ∫ ω, sampleVec μ A ω i p * sampleVec μ A ω i q ∂stdGaussianPi b d = secondMoment μ A p q := by
   have heq : (fun ω => sampleVec μ A ω i p * sampleVec μ A ω i q) =
       fun ω => μ p * μ q +
         (∑ k : Fin d, (μ p * A q k + μ q * A p k) * ω (i, k)) +
         (∑ k : Fin d, ∑ l : Fin d, A p k * A q l * (ω (i, k) * ω (i, l))) := by
-    ext ω; exact sampleVec_mul_expand μ A ω i p q
+    ext ω; exact q27 μ A ω i p q
   rw [heq]
   have h1 : Integrable (fun _ : (Fin b × Fin d) → ℝ => μ p * μ q) (stdGaussianPi b d) :=
     integrable_const _
-  have h2 := integrable_linear (b := b) (fun k => μ p * A q k + μ q * A p k) i
-  have h3 := integrable_quad (b := b) (fun k l => A p k * A q l) i i
-  rw [int_add (iadd h1 h2) h3, int_add h1 h2, integral_const, integral_linear,
-    integral_quad_same]
+  have h2 := q28 (b := b) (fun k => μ p * A q k + μ q * A p k) i
+  have h3 := q29 (b := b) (fun k l => A p k * A q l) i i
+  rw [q2 (q0 h1 h2) h3, q2 h1 h2, integral_const, q33,
+    q34]
   simp only [probReal_univ, one_smul, add_zero, secondMoment, Matrix.add_apply, Matrix.mul_apply,
     Matrix.transpose_apply, Matrix.vecMulVec_apply]
   ring
 
-private lemma integrable_sampleVec_quad {b d : ℕ} (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ)
+lemma q41 {b d : ℕ} (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ)
     (i j : Fin b) (p q : Fin d) :
     Integrable (fun ω => sampleVec μ A ω i p * sampleVec μ A ω i q *
       (sampleVec μ A ω j p * sampleVec μ A ω j q)) (stdGaussianPi b d) := by
@@ -711,22 +711,22 @@ private lemma integrable_sampleVec_quad {b d : ℕ} (μ : Fin d → ℝ) (A : Ma
       fun ω => c₀ * c₀ + c₀ * Lj ω + c₀ * Qj ω + c₀ * Li ω + Li ω * Lj ω +
         Li ω * Qj ω + c₀ * Qi ω + Lj ω * Qi ω + Qi ω * Qj ω := by
     ext ω
-    rw [sampleVec_mul_expand μ A ω i p q, sampleVec_mul_expand μ A ω j p q]
+    rw [q27 μ A ω i p q, q27 μ A ω j p q]
     change (c₀ + Li ω + Qi ω) * (c₀ + Lj ω + Qj ω) = _
     ring
   rw [heq]
   have i1 : Integrable (fun _ : (Fin b × Fin d) → ℝ => c₀ * c₀) (stdGaussianPi b d) := integrable_const _
-  have i2 : Integrable (fun ω => c₀ * Lj ω) (stdGaussianPi b d) := (integrable_linear c₁ j).const_mul c₀
-  have i3 : Integrable (fun ω => c₀ * Qj ω) (stdGaussianPi b d) := (integrable_quad C₂ j j).const_mul c₀
-  have i4 : Integrable (fun ω => c₀ * Li ω) (stdGaussianPi b d) := (integrable_linear c₁ i).const_mul c₀
-  have i5 : Integrable (fun ω => Li ω * Lj ω) (stdGaussianPi b d) := integrable_lin_mul_lin c₁ c₁ i j
-  have i6 : Integrable (fun ω => Li ω * Qj ω) (stdGaussianPi b d) := integrable_lin_mul_quad c₁ C₂ i j
-  have i7 : Integrable (fun ω => c₀ * Qi ω) (stdGaussianPi b d) := (integrable_quad C₂ i i).const_mul c₀
-  have i8 : Integrable (fun ω => Lj ω * Qi ω) (stdGaussianPi b d) := integrable_lin_mul_quad c₁ C₂ j i
-  have i9 : Integrable (fun ω => Qi ω * Qj ω) (stdGaussianPi b d) := integrable_quad_mul_quad C₂ C₂ i j
+  have i2 : Integrable (fun ω => c₀ * Lj ω) (stdGaussianPi b d) := (q28 c₁ j).const_mul c₀
+  have i3 : Integrable (fun ω => c₀ * Qj ω) (stdGaussianPi b d) := (q29 C₂ j j).const_mul c₀
+  have i4 : Integrable (fun ω => c₀ * Li ω) (stdGaussianPi b d) := (q28 c₁ i).const_mul c₀
+  have i5 : Integrable (fun ω => Li ω * Lj ω) (stdGaussianPi b d) := q30 c₁ c₁ i j
+  have i6 : Integrable (fun ω => Li ω * Qj ω) (stdGaussianPi b d) := q31 c₁ C₂ i j
+  have i7 : Integrable (fun ω => c₀ * Qi ω) (stdGaussianPi b d) := (q29 C₂ i i).const_mul c₀
+  have i8 : Integrable (fun ω => Lj ω * Qi ω) (stdGaussianPi b d) := q31 c₁ C₂ j i
+  have i9 : Integrable (fun ω => Qi ω * Qj ω) (stdGaussianPi b d) := q32 C₂ C₂ i j
   exact (((((((i1.add i2).add i3).add i4).add i5).add i6).add i7).add i8).add i9
 
-private lemma integral_sampleVec_quad_ne {b d : ℕ} (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ)
+lemma q42 {b d : ℕ} (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ)
     {i j : Fin b} (hij : i ≠ j) (p q : Fin d) :
     ∫ ω, sampleVec μ A ω i p * sampleVec μ A ω i q *
       (sampleVec μ A ω j p * sampleVec μ A ω j q) ∂stdGaussianPi b d =
@@ -743,54 +743,54 @@ private lemma integral_sampleVec_quad_ne {b d : ℕ} (μ : Fin d → ℝ) (A : M
       fun ω => c₀ * c₀ + c₀ * Lj ω + c₀ * Qj ω + c₀ * Li ω + Li ω * Lj ω +
         Li ω * Qj ω + c₀ * Qi ω + Lj ω * Qi ω + Qi ω * Qj ω := by
     ext ω
-    rw [sampleVec_mul_expand μ A ω i p q, sampleVec_mul_expand μ A ω j p q]
+    rw [q27 μ A ω i p q, q27 μ A ω j p q]
     change (c₀ + Li ω + Qi ω) * (c₀ + Lj ω + Qj ω) = _
     ring
   rw [heq]
   have i1 : Integrable (fun _ : (Fin b × Fin d) → ℝ => c₀ * c₀) (stdGaussianPi b d) := integrable_const _
-  have i2 : Integrable (fun ω => c₀ * Lj ω) (stdGaussianPi b d) := (integrable_linear c₁ j).const_mul c₀
-  have i3 : Integrable (fun ω => c₀ * Qj ω) (stdGaussianPi b d) := (integrable_quad C₂ j j).const_mul c₀
-  have i4 : Integrable (fun ω => c₀ * Li ω) (stdGaussianPi b d) := (integrable_linear c₁ i).const_mul c₀
-  have i5 : Integrable (fun ω => Li ω * Lj ω) (stdGaussianPi b d) := integrable_lin_mul_lin c₁ c₁ i j
-  have i6 : Integrable (fun ω => Li ω * Qj ω) (stdGaussianPi b d) := integrable_lin_mul_quad c₁ C₂ i j
-  have i7 : Integrable (fun ω => c₀ * Qi ω) (stdGaussianPi b d) := (integrable_quad C₂ i i).const_mul c₀
-  have i8 : Integrable (fun ω => Lj ω * Qi ω) (stdGaussianPi b d) := integrable_lin_mul_quad c₁ C₂ j i
-  have i9 : Integrable (fun ω => Qi ω * Qj ω) (stdGaussianPi b d) := integrable_quad_mul_quad C₂ C₂ i j
-  rw [int_add (iadd (iadd (iadd (iadd (iadd (iadd (iadd i1 i2) i3) i4) i5) i6) i7) i8) i9,
-      int_add (iadd (iadd (iadd (iadd (iadd (iadd i1 i2) i3) i4) i5) i6) i7) i8,
-      int_add (iadd (iadd (iadd (iadd (iadd i1 i2) i3) i4) i5) i6) i7,
-      int_add (iadd (iadd (iadd (iadd i1 i2) i3) i4) i5) i6,
-      int_add (iadd (iadd (iadd i1 i2) i3) i4) i5,
-      int_add (iadd (iadd i1 i2) i3) i4,
-      int_add (iadd i1 i2) i3,
-      int_add i1 i2]
+  have i2 : Integrable (fun ω => c₀ * Lj ω) (stdGaussianPi b d) := (q28 c₁ j).const_mul c₀
+  have i3 : Integrable (fun ω => c₀ * Qj ω) (stdGaussianPi b d) := (q29 C₂ j j).const_mul c₀
+  have i4 : Integrable (fun ω => c₀ * Li ω) (stdGaussianPi b d) := (q28 c₁ i).const_mul c₀
+  have i5 : Integrable (fun ω => Li ω * Lj ω) (stdGaussianPi b d) := q30 c₁ c₁ i j
+  have i6 : Integrable (fun ω => Li ω * Qj ω) (stdGaussianPi b d) := q31 c₁ C₂ i j
+  have i7 : Integrable (fun ω => c₀ * Qi ω) (stdGaussianPi b d) := (q29 C₂ i i).const_mul c₀
+  have i8 : Integrable (fun ω => Lj ω * Qi ω) (stdGaussianPi b d) := q31 c₁ C₂ j i
+  have i9 : Integrable (fun ω => Qi ω * Qj ω) (stdGaussianPi b d) := q32 C₂ C₂ i j
+  rw [q2 (q0 (q0 (q0 (q0 (q0 (q0 (q0 i1 i2) i3) i4) i5) i6) i7) i8) i9,
+      q2 (q0 (q0 (q0 (q0 (q0 (q0 i1 i2) i3) i4) i5) i6) i7) i8,
+      q2 (q0 (q0 (q0 (q0 (q0 i1 i2) i3) i4) i5) i6) i7,
+      q2 (q0 (q0 (q0 (q0 i1 i2) i3) i4) i5) i6,
+      q2 (q0 (q0 (q0 i1 i2) i3) i4) i5,
+      q2 (q0 (q0 i1 i2) i3) i4,
+      q2 (q0 i1 i2) i3,
+      q2 i1 i2]
   have e1 : ∫ _ : (Fin b × Fin d) → ℝ, c₀ * c₀ ∂stdGaussianPi b d = c₀ * c₀ := by
     simp [integral_const]
   have e2 : ∫ ω, c₀ * Lj ω ∂stdGaussianPi b d = 0 := by
-    rw [integral_const_mul, integral_linear, mul_zero]
+    rw [integral_const_mul, q33, mul_zero]
   have e3 : ∫ ω, c₀ * Qj ω ∂stdGaussianPi b d = c₀ * ∑ k : Fin d, C₂ k k := by
-    rw [integral_const_mul, integral_quad_same]
+    rw [integral_const_mul, q34]
   have e4 : ∫ ω, c₀ * Li ω ∂stdGaussianPi b d = 0 := by
-    rw [integral_const_mul, integral_linear, mul_zero]
+    rw [integral_const_mul, q33, mul_zero]
   have e5 : ∫ ω, Li ω * Lj ω ∂stdGaussianPi b d = 0 := by
-    rw [integral_lin_mul_lin, if_neg hij]
-  have e6 : ∫ ω, Li ω * Qj ω ∂stdGaussianPi b d = 0 := integral_lin_mul_quad c₁ C₂ i j
+    rw [q35, if_neg hij]
+  have e6 : ∫ ω, Li ω * Qj ω ∂stdGaussianPi b d = 0 := q36 c₁ C₂ i j
   have e7 : ∫ ω, c₀ * Qi ω ∂stdGaussianPi b d = c₀ * ∑ k : Fin d, C₂ k k := by
-    rw [integral_const_mul, integral_quad_same]
-  have e8 : ∫ ω, Lj ω * Qi ω ∂stdGaussianPi b d = 0 := integral_lin_mul_quad c₁ C₂ j i
+    rw [integral_const_mul, q34]
+  have e8 : ∫ ω, Lj ω * Qi ω ∂stdGaussianPi b d = 0 := q36 c₁ C₂ j i
   have e9 : ∫ ω, Qi ω * Qj ω ∂stdGaussianPi b d = (∑ k : Fin d, C₂ k k) * (∑ l : Fin d, C₂ l l) :=
-    integral_quad_mul_quad_ne C₂ C₂ hij
+    q37 C₂ C₂ hij
   rw [e1, e2, e3, e4, e5, e6, e7, e8, e9]
   simp only [secondMoment, Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply,
     Matrix.vecMulVec_apply, c₀, C₂]
   ring
 
-private lemma trace_cov_eq {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) :
+lemma q43 {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) :
     (A * Aᵀ).trace = ∑ k : Fin d, ∑ p : Fin d, A p k * A p k := by
   simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.transpose_apply]
   rw [Finset.sum_comm]
 
-private lemma trace_cov_sq_eq {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) :
+lemma q44 {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) :
     ((A * Aᵀ) * (A * Aᵀ)).trace =
       ∑ k : Fin d, ∑ l : Fin d, (∑ p : Fin d, A p k * A p l) ^ 2 := by
   simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.transpose_apply, sq]
@@ -824,7 +824,7 @@ private lemma trace_cov_sq_eq {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) :
         apply Finset.sum_congr rfl; intro p _
         rw [Finset.mul_sum]
 
-private lemma dotProduct_cov_mulVec_eq {d : ℕ} (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ) :
+lemma q45 {d : ℕ} (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ) :
     dotProduct μ ((A * Aᵀ).mulVec μ) = ∑ k : Fin d, (∑ p : Fin d, A p k * μ p) ^ 2 := by
   simp only [dotProduct, Matrix.mulVec, Matrix.mul_apply, Matrix.transpose_apply, sq]
   calc ∑ p : Fin d, μ p * ∑ q : Fin d, (∑ k : Fin d, A p k * A q k) * μ q
@@ -848,7 +848,7 @@ private lemma dotProduct_cov_mulVec_eq {d : ℕ} (μ : Fin d → ℝ) (A : Matri
         apply Finset.sum_congr rfl; intro p _
         rw [Finset.mul_sum]
 
-private lemma integral_sampleVec_diag {b d : ℕ} (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ)
+lemma q46 {b d : ℕ} (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ)
     (i : Fin b) :
     ∫ ω, (∑ p : Fin d, ∑ q : Fin d,
       sampleVec μ A ω i p * sampleVec μ A ω i q *
@@ -867,7 +867,7 @@ private lemma integral_sampleVec_diag {b d : ℕ} (μ : Fin d → ℝ) (A : Matr
         (μ p) ^ 2 + 2 * ∑ k : Fin d, (A p k * μ p) * ω (i, k) +
         ∑ k : Fin d, ∑ l : Fin d, (A p k * A p l) * (ω (i, k) * ω (i, l)) := by
       intro p
-      have h := sampleVec_mul_expand μ A ω i p p
+      have h := q27 μ A ω i p p
       rw [← sq] at h
       rw [h]
       have hlin : (∑ k : Fin d, (μ p * A p k + μ p * A p k) * ω (i, k)) =
@@ -906,39 +906,39 @@ private lemma integral_sampleVec_diag {b d : ℕ} (μ : Fin d → ℝ) (A : Matr
     ring
   rw [hfun]
   have i1 : Integrable (fun _ : (Fin b × Fin d) → ℝ => m ^ 2) (stdGaussianPi b d) := integrable_const _
-  have i2 : Integrable (fun ω => 4 * m * L ω) (stdGaussianPi b d) := (integrable_linear w i).const_mul (4 * m)
-  have i3 : Integrable (fun ω => 2 * m * Q ω) (stdGaussianPi b d) := (integrable_quad B i i).const_mul (2 * m)
-  have i4 : Integrable (fun ω => 4 * (L ω * L ω)) (stdGaussianPi b d) := (integrable_lin_mul_lin w w i i).const_mul 4
-  have i5 : Integrable (fun ω => 4 * (L ω * Q ω)) (stdGaussianPi b d) := (integrable_lin_mul_quad w B i i).const_mul 4
-  have i6 : Integrable (fun ω => Q ω * Q ω) (stdGaussianPi b d) := integrable_quad_mul_quad B B i i
-  rw [int_add (iadd (iadd (iadd (iadd i1 i2) i3) i4) i5) i6,
-      int_add (iadd (iadd (iadd i1 i2) i3) i4) i5,
-      int_add (iadd (iadd i1 i2) i3) i4,
-      int_add (iadd i1 i2) i3,
-      int_add i1 i2]
+  have i2 : Integrable (fun ω => 4 * m * L ω) (stdGaussianPi b d) := (q28 w i).const_mul (4 * m)
+  have i3 : Integrable (fun ω => 2 * m * Q ω) (stdGaussianPi b d) := (q29 B i i).const_mul (2 * m)
+  have i4 : Integrable (fun ω => 4 * (L ω * L ω)) (stdGaussianPi b d) := (q30 w w i i).const_mul 4
+  have i5 : Integrable (fun ω => 4 * (L ω * Q ω)) (stdGaussianPi b d) := (q31 w B i i).const_mul 4
+  have i6 : Integrable (fun ω => Q ω * Q ω) (stdGaussianPi b d) := q32 B B i i
+  rw [q2 (q0 (q0 (q0 (q0 i1 i2) i3) i4) i5) i6,
+      q2 (q0 (q0 (q0 i1 i2) i3) i4) i5,
+      q2 (q0 (q0 i1 i2) i3) i4,
+      q2 (q0 i1 i2) i3,
+      q2 i1 i2]
   have e1 : ∫ _ : (Fin b × Fin d) → ℝ, m ^ 2 ∂stdGaussianPi b d = m ^ 2 := by simp [integral_const]
   have e2 : ∫ ω, 4 * m * L ω ∂stdGaussianPi b d = 0 := by
-    rw [integral_const_mul, integral_linear, mul_zero]
+    rw [integral_const_mul, q33, mul_zero]
   have e3 : ∫ ω, 2 * m * Q ω ∂stdGaussianPi b d = 2 * m * ∑ k : Fin d, B k k := by
-    rw [integral_const_mul, integral_quad_same]
+    rw [integral_const_mul, q34]
   have e4 : ∫ ω, 4 * (L ω * L ω) ∂stdGaussianPi b d = 4 * ∑ k : Fin d, (w k) ^ 2 := by
-    rw [integral_const_mul, integral_lin_mul_lin]
+    rw [integral_const_mul, q35]
     simp [sq]
   have e5 : ∫ ω, 4 * (L ω * Q ω) ∂stdGaussianPi b d = 0 := by
-    rw [integral_const_mul, integral_lin_mul_quad, mul_zero]
+    rw [integral_const_mul, q36, mul_zero]
   have hB_symm : ∀ k l, B k l = B l k := fun k l => by
     simp only [B]; apply Finset.sum_congr rfl; intro p _; ring
   have e6 : ∫ ω, Q ω * Q ω ∂stdGaussianPi b d =
       (∑ k : Fin d, B k k) ^ 2 + 2 * ∑ k : Fin d, ∑ l : Fin d, (B k l) ^ 2 :=
-    integral_quad_sq_symm B hB_symm i
-  rw [e1, e2, e3, e4, e5, e6, trace_cov_eq, trace_cov_sq_eq, dotProduct_cov_mulVec_eq]
+    q38 B hB_symm i
+  rw [e1, e2, e3, e4, e5, e6, q43, q44, q45]
   change m ^ 2 + 0 + 2 * m * (∑ k : Fin d, B k k) + 4 * (∑ k : Fin d, (w k) ^ 2) + 0 +
       ((∑ k : Fin d, B k k) ^ 2 + 2 * ∑ k : Fin d, ∑ l : Fin d, (B k l) ^ 2) =
       ((∑ k : Fin d, B k k) + m) ^ 2 + 2 * (∑ k : Fin d, ∑ l : Fin d, (B k l) ^ 2) +
       4 * (∑ k : Fin d, (w k) ^ 2)
   ring
 
-private lemma fB_expand {b d : ℕ} (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ)
+lemma q47 {b d : ℕ} (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ)
     (ω : (Fin b × Fin d) → ℝ) :
     fB b μ A ω = (1 / (b : ℝ) ^ 2) *
       ∑ i : Fin b, ∑ j : Fin b, ∑ p : Fin d, ∑ q : Fin d,
@@ -985,21 +985,21 @@ private lemma fB_expand {b d : ℕ} (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fi
         sampleVec μ A ω i p * sampleVec μ A ω i q * (sampleVec μ A ω j p * sampleVec μ A ω j q) := by
           apply Finset.sum_congr rfl; intro i _; rw [Finset.sum_comm]
 
-private lemma integrable_fB {b d : ℕ} (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ) :
+lemma q48 {b d : ℕ} (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ) :
     Integrable (fB b μ A) (stdGaussianPi b d) := by
   have heq : fB b μ A = fun ω => (1 / (b : ℝ) ^ 2) *
       ∑ i : Fin b, ∑ j : Fin b, ∑ p : Fin d, ∑ q : Fin d,
         sampleVec μ A ω i p * sampleVec μ A ω i q *
         (sampleVec μ A ω j p * sampleVec μ A ω j q) := by
-    ext ω; exact fB_expand μ A ω
+    ext ω; exact q47 μ A ω
   rw [heq]
   exact (integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ =>
     integrable_finsetSum _ fun p _ => integrable_finsetSum _ fun q _ =>
-      integrable_sampleVec_quad μ A i j p q).const_mul _
+      q41 μ A i j p q).const_mul _
 
 /-! ### Part 4: Main Wishart Frobenius identities and Jensen bound -/
 
-private lemma claim1 (d : ℕ) (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ) :
+lemma q49 (d : ℕ) (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ) :
     ∫ ω, fB 1 μ A ω ∂stdGaussianPi 1 d =
       ((A * Aᵀ).trace + ∑ j : Fin d, (μ j) ^ 2) ^ 2 +
         2 * ((A * Aᵀ) * (A * Aᵀ)).trace + 4 * dotProduct μ ((A * Aᵀ).mulVec μ) := by
@@ -1007,12 +1007,12 @@ private lemma claim1 (d : ℕ) (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) 
       sampleVec μ A ω 0 p * sampleVec μ A ω 0 q *
       (sampleVec μ A ω 0 p * sampleVec μ A ω 0 q) := by
     ext ω
-    rw [fB_expand]
+    rw [q47]
     simp
   rw [heq]
-  exact integral_sampleVec_diag μ A 0
+  exact q46 μ A 0
 
-private lemma claim2 (b d : ℕ) (hb : 0 < b) (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ) :
+lemma q50 (b d : ℕ) (hb : 0 < b) (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ) :
     ∫ ω, fB b μ A ω ∂stdGaussianPi b d =
       (1 / (b : ℝ)) * (∫ ω, fB 1 μ A ω ∂stdGaussianPi 1 d) +
         (((b : ℝ) - 1) / (b : ℝ)) * frobSq (secondMoment μ A) := by
@@ -1021,11 +1021,11 @@ private lemma claim2 (b d : ℕ) (hb : 0 < b) (μ : Fin d → ℝ) (A : Matrix (
       ∑ i : Fin b, ∑ j : Fin b, ∑ p : Fin d, ∑ q : Fin d,
         sampleVec μ A ω i p * sampleVec μ A ω i q *
         (sampleVec μ A ω j p * sampleVec μ A ω j q) := by
-    ext ω; exact fB_expand μ A ω
+    ext ω; exact q47 μ A ω
   rw [heq, integral_const_mul]
   rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ =>
     integrable_finsetSum _ fun p _ => integrable_finsetSum _ fun q _ =>
-      integrable_sampleVec_quad μ A i j p q]
+      q41 μ A i j p q]
   have hrow : ∀ i : Fin b,
       (∫ ω, (∑ j : Fin b, ∑ p : Fin d, ∑ q : Fin d,
         sampleVec μ A ω i p * sampleVec μ A ω i q *
@@ -1034,7 +1034,7 @@ private lemma claim2 (b d : ℕ) (hb : 0 < b) (μ : Fin d → ℝ) (A : Matrix (
         ((b : ℝ) - 1) * frobSq (secondMoment μ A) := by
     intro i
     rw [integral_finsetSum _ fun j _ => integrable_finsetSum _ fun p _ =>
-      integrable_finsetSum _ fun q _ => integrable_sampleVec_quad μ A i j p q]
+      integrable_finsetSum _ fun q _ => q41 μ A i j p q]
     have hterm : ∀ j : Fin b,
         (∫ ω, (∑ p : Fin d, ∑ q : Fin d,
           sampleVec μ A ω i p * sampleVec μ A ω i q *
@@ -1043,16 +1043,16 @@ private lemma claim2 (b d : ℕ) (hb : 0 < b) (μ : Fin d → ℝ) (A : Matrix (
       intro j
       by_cases hij : i = j
       · subst hij
-        simp only [↓reduceIte, claim1]
-        exact integral_sampleVec_diag μ A i
+        simp only [↓reduceIte, q49]
+        exact q46 μ A i
       · simp only [hij, ↓reduceIte]
         rw [integral_finsetSum _ fun p _ => integrable_finsetSum _ fun q _ =>
-          integrable_sampleVec_quad μ A i j p q]
+          q41 μ A i j p q]
         unfold frobSq
         apply Finset.sum_congr rfl; intro p _
-        rw [integral_finsetSum _ fun q _ => integrable_sampleVec_quad μ A i j p q]
+        rw [integral_finsetSum _ fun q _ => q41 μ A i j p q]
         apply Finset.sum_congr rfl; intro q _
-        exact integral_sampleVec_quad_ne μ A hij p q
+        exact q42 μ A hij p q
     simp_rw [hterm]
     rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i)]
     simp only [↓reduceIte]
@@ -1071,7 +1071,7 @@ private lemma claim2 (b d : ℕ) (hb : 0 < b) (μ : Fin d → ℝ) (A : Matrix (
   simp_rw [hrow, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   field_simp [hb_ne]
 
-private lemma frobSq_cov {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) :
+lemma q51 {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) :
     frobSq (A * Aᵀ) = ((A * Aᵀ) * (A * Aᵀ)).trace := by
   unfold frobSq
   simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.transpose_apply, sq]
@@ -1081,21 +1081,21 @@ private lemma frobSq_cov {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) :
   apply Finset.sum_congr rfl; intro k _
   ring
 
-private lemma claim3 (b d : ℕ) (hb : 0 < b) (A : Matrix (Fin d) (Fin d) ℝ) :
+lemma q52 (b d : ℕ) (hb : 0 < b) (A : Matrix (Fin d) (Fin d) ℝ) :
     ∫ ω, fB b 0 A ω ∂stdGaussianPi b d =
       (((b : ℝ) + 1) / (b : ℝ)) * ((A * Aᵀ) * (A * Aᵀ)).trace +
         (1 / (b : ℝ)) * ((A * Aᵀ).trace) ^ 2 := by
   have hb_ne : (b : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hb)
-  rw [claim2 b d hb 0 A, claim1 d 0 A]
+  rw [q50 b d hb 0 A, q49 d 0 A]
   have hM0 : secondMoment (0 : Fin d → ℝ) A = A * Aᵀ := by
     ext p q; simp [secondMoment]
-  rw [hM0, frobSq_cov]
+  rw [hM0, q51]
   simp only [Pi.zero_apply, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
     Finset.sum_const_zero, add_zero, Matrix.mulVec_zero, dotProduct_zero, mul_zero]
   field_simp [hb_ne]
   ring
 
-private lemma claim4 (b d : ℕ) (hb : 0 < b) (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ) :
+lemma q53 (b d : ℕ) (hb : 0 < b) (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ) :
     ∫ ω, frobSq (empiricalSecondMoment b μ A ω - secondMoment μ A) ∂stdGaussianPi b d =
       (1 / (b : ℝ)) * ((∫ ω, fB 1 μ A ω ∂stdGaussianPi 1 d) - frobSq (secondMoment μ A)) := by
   have hb_ne : (b : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hb)
@@ -1122,7 +1122,7 @@ private lemma claim4 (b d : ℕ) (hb : 0 < b) (μ : Fin d → ℝ) (A : Matrix (
         Matrix.vecMulVec_apply, smul_eq_mul]
       ring
     rw [heq]
-    exact (integrable_finsetSum _ fun i _ => integrable_sampleVec_mul μ A i p q).const_mul _
+    exact (integrable_finsetSum _ fun i _ => q39 μ A i p q).const_mul _
   have hint_cross : Integrable
       (fun ω => 2 * ∑ p : Fin d, ∑ q : Fin d, empiricalSecondMoment b μ A ω p q * M p q)
       (stdGaussianPi b d) :=
@@ -1139,8 +1139,8 @@ private lemma claim4 (b d : ℕ) (hb : 0 < b) (μ : Fin d → ℝ) (A : Matrix (
         Matrix.vecMulVec_apply, smul_eq_mul]
       ring
     rw [heq, integral_const_mul,
-      integral_finsetSum _ fun i _ => integrable_sampleVec_mul μ A i p q]
-    simp_rw [integral_sampleVec_mul, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+      integral_finsetSum _ fun i _ => q39 μ A i p q]
+    simp_rw [q40, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul]
     change ((1 / (b : ℝ)) * M p q) * ((b : ℝ) * M p q) = (M p q) ^ 2
     field_simp [hb_ne]
@@ -1155,22 +1155,22 @@ private lemma claim4 (b d : ℕ) (hb : 0 < b) (μ : Fin d → ℝ) (A : Matrix (
     rw [integral_finsetSum _ fun q _ => hint_entry p q]
     apply Finset.sum_congr rfl; intro q _
     exact hval_entry p q
-  rw [hexpand, int_add (isub (integrable_fB μ A) hint_cross) (integrable_const _),
-    int_sub (integrable_fB μ A) hint_cross, hval_cross, integral_const]
+  rw [hexpand, q2 (q1 (q48 μ A) hint_cross) (integrable_const _),
+    q3 (q48 μ A) hint_cross, hval_cross, integral_const]
   simp only [probReal_univ, one_smul]
-  rw [claim2 b d hb μ A]
+  rw [q50 b d hb μ A]
   change (1 / (b : ℝ)) * (∫ ω, fB 1 μ A ω ∂stdGaussianPi 1 d) +
     (((b : ℝ) - 1) / (b : ℝ)) * frobSq M - 2 * frobSq M + frobSq M =
     (1 / (b : ℝ)) * ((∫ ω, fB 1 μ A ω ∂stdGaussianPi 1 d) - frobSq M)
   field_simp [hb_ne]
   ring
 
-private lemma claim5a (b d : ℕ) (hb : 0 < b) (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ) :
+lemma q54 (b d : ℕ) (hb : 0 < b) (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ) :
     (b : ℝ) / (∫ ω, fB b μ A ω ∂stdGaussianPi b d) =
       (b : ℝ) ^ 2 / ((∫ ω, fB 1 μ A ω ∂stdGaussianPi 1 d) +
         ((b : ℝ) - 1) * frobSq (secondMoment μ A)) := by
   have hb_ne : (b : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hb)
-  rw [claim2 b d hb μ A]
+  rw [q50 b d hb μ A]
   set E1 := ∫ ω, fB 1 μ A ω ∂stdGaussianPi 1 d
   set finf := frobSq (secondMoment μ A)
   have hrew : (1 / (b : ℝ)) * E1 + (((b : ℝ) - 1) / (b : ℝ)) * finf =
@@ -1178,18 +1178,18 @@ private lemma claim5a (b d : ℕ) (hb : 0 < b) (μ : Fin d → ℝ) (A : Matrix 
     field_simp [hb_ne]
   rw [hrew, div_div_eq_mul_div, sq]
 
-private lemma claim5b (b d : ℕ) (hb : 0 < b) (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ)
+lemma q55 (b d : ℕ) (hb : 0 < b) (μ : Fin d → ℝ) (A : Matrix (Fin d) (Fin d) ℝ)
     (hpos : ∀ᵐ ω ∂stdGaussianPi b d, 0 < fB b μ A ω)
     (hint_inv : Integrable (fun ω => (b : ℝ) / fB b μ A ω) (stdGaussianPi b d)) :
     (b : ℝ) ^ 2 / ((∫ ω, fB 1 μ A ω ∂stdGaussianPi 1 d) +
         ((b : ℝ) - 1) * frobSq (secondMoment μ A)) ≤
       ∫ ω, (b : ℝ) / fB b μ A ω ∂stdGaussianPi b d := by
-  rw [← claim5a b d hb μ A]
+  rw [← q54 b d hb μ A]
   have hb_pos : (0 : ℝ) < (b : ℝ) := Nat.cast_pos.mpr hb
   set c : ℝ := ∫ ω, fB b μ A ω ∂stdGaussianPi b d
   have hc_pos : 0 < c := by
     have hnn : 0 ≤ᵐ[stdGaussianPi b d] fB b μ A := hpos.mono fun _ h => le_of_lt h
-    rw [integral_pos_iff_support_of_nonneg_ae hnn (integrable_fB μ A)]
+    rw [integral_pos_iff_support_of_nonneg_ae hnn (q48 μ A)]
     have hsupp : Function.support (fB b μ A) =ᵐ[stdGaussianPi b d] (Set.univ : Set _) := by
       filter_upwards [hpos] with ω hω
       exact propext ⟨fun _ => trivial, fun _ => ne_of_gt hω⟩
@@ -1209,12 +1209,12 @@ private lemma claim5b (b d : ℕ) (hb : 0 < b) (μ : Fin d → ℝ) (A : Matrix 
     linarith [hdiff, hnonneg]
   have hint_lhs : Integrable (fun ω => (b : ℝ) * (2 / c - fB b μ A ω / c ^ 2))
       (stdGaussianPi b d) :=
-    ((integrable_const (2 / c)).sub ((integrable_fB μ A).div_const (c ^ 2))).const_mul (b : ℝ)
+    ((integrable_const (2 / c)).sub ((q48 μ A).div_const (c ^ 2))).const_mul (b : ℝ)
   have hmono := integral_mono_ae hint_lhs hint_inv hle_ae
   have hlhs_val : ∫ ω, (b : ℝ) * (2 / c - fB b μ A ω / c ^ 2) ∂stdGaussianPi b d =
       (b : ℝ) / c := by
     rw [integral_const_mul,
-      integral_sub (integrable_const (2 / c)) ((integrable_fB μ A).div_const (c ^ 2)),
+      integral_sub (integrable_const (2 / c)) ((q48 μ A).div_const (c ^ 2)),
       integral_const, integral_div]
     simp only [probReal_univ, one_smul]
     change (b : ℝ) * (2 / c - c / c ^ 2) = (b : ℝ) / c
@@ -1226,9 +1226,9 @@ private lemma claim5b (b d : ℕ) (hb : 0 < b) (μ : Fin d → ℝ) (A : Matrix 
 end OMA.P_mo_429728
 
 theorem OMA.solution : type_of% @OMA.S_mo_429728.main := fun b d hb μ A =>
-  ⟨OMA.P_mo_429728.claim1 d μ A,
-   OMA.P_mo_429728.claim2 b d hb μ A,
-   OMA.P_mo_429728.claim3 b d hb A,
-   OMA.P_mo_429728.claim4 b d hb μ A,
-   OMA.P_mo_429728.claim5a b d hb μ A,
-   OMA.P_mo_429728.claim5b b d hb μ A⟩
+  ⟨OMA.P_mo_429728.q49 d μ A,
+   OMA.P_mo_429728.q50 b d hb μ A,
+   OMA.P_mo_429728.q52 b d hb A,
+   OMA.P_mo_429728.q53 b d hb μ A,
+   OMA.P_mo_429728.q54 b d hb μ A,
+   OMA.P_mo_429728.q55 b d hb μ A⟩
