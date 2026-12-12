@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_220144
+import Mathlib
 
 open OMA.S_mo_220144 MeasureTheory Set
 
@@ -161,6 +162,29 @@ private theorem digamma_laplace {s : ℝ} (hs : 0 < s) :
   change dpsi s = Real.log s - binInt s
   unfold err at he
   linarith
+/-- Reflect the new endpoint convention to Mathlib's positive convolution. -/
+private theorem convolutionTerm_succ_eq_posConvolution (p : ℝ) (n : ℕ) :
+    convolutionTerm p (n + 1) =
+      posConvolution (convolutionTerm p n) digammaKernel (ContinuousLinearMap.mul ℝ ℝ) := by
+  funext t
+  by_cases ht : 0 < t
+  · rw [convolutionTerm, posConvolution, indicator_of_mem (show t ∈ Ioi (0 : ℝ) from ht)]
+    change (∫ u in Ioo 0 t, convolutionTerm p n (t - u) * digammaKernel u) =
+      ∫ u in 0..t, convolutionTerm p n u * digammaKernel (t - u)
+    rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le ht.le]
+    have h := intervalIntegral.integral_comp_sub_left (a := 0) (b := t)
+      (fun u : ℝ => convolutionTerm p n u * digammaKernel (t - u)) t
+    rw [sub_self, sub_zero] at h
+    refine Eq.trans ?_ h
+    apply intervalIntegral.integral_congr
+    intro u _
+    change convolutionTerm p n (t - u) * digammaKernel u =
+      convolutionTerm p n (t - u) * digammaKernel (t - (t - u))
+    rw [show t - (t - u) = u by ring]
+  · rw [convolutionTerm, posConvolution, indicator_of_notMem (show t ∉ Ioi (0 : ℝ) from ht)]
+    change (∫ u in Ioo 0 t, convolutionTerm p n (t - u) * digammaKernel u) = 0
+    rw [Ioo_eq_empty ht, setIntegral_empty]
+
 private theorem measurable_forward {f g : ℝ → ℝ} (hf : Measurable f) (hg : Measurable g) :
     Measurable (posConvolution f g (ContinuousLinearMap.mul ℝ ℝ)) := by
   rw [posConvolution_eq_convolution_indicator f g (ContinuousLinearMap.mul ℝ ℝ) volume]
@@ -175,10 +199,11 @@ private theorem measurable_term (p : ℝ) (n : ℕ) : Measurable (convolutionTer
   induction n with
   | zero => unfold convolutionTerm; fun_prop
   | succ n ih =>
-    exact measurable_forward ih (by unfold binetKernel; fun_prop)
+    rw [convolutionTerm_succ_eq_posConvolution]
+    exact measurable_forward ih (by unfold digammaKernel; fun_prop)
 
 private theorem term_bounds {p : ℝ} (hp : 0 < p)
-    (hk : ∀ t > 0, 0 ≤ binetKernel t ∧ binetKernel t ≤ 1) (n : ℕ) {t : ℝ} (ht : 0 < t) :
+    (hk : ∀ t > 0, 0 ≤ digammaKernel t ∧ digammaKernel t ≤ 1) (n : ℕ) {t : ℝ} (ht : 0 < t) :
     0 ≤ convolutionTerm p n t ∧
       convolutionTerm p n t ≤ t ^ (p + (n : ℝ) - 1) / Real.Gamma (p + n) := by
   induction n generalizing t with
@@ -187,26 +212,27 @@ private theorem term_bounds {p : ℝ} (hp : 0 < p)
     exact div_nonneg (Real.rpow_nonneg ht.le _) (Real.Gamma_pos_of_pos hp).le
   | succ n ih =>
     have hq : 0 < p + (n : ℝ) := by positivity
-    have hm : Measurable (fun u : ℝ => convolutionTerm p n u * binetKernel (t-u)) :=
-      (measurable_term p n).mul ((by unfold binetKernel; fun_prop : Measurable binetKernel).comp
+    have hm : Measurable (fun u : ℝ => convolutionTerm p n u * digammaKernel (t-u)) :=
+      (measurable_term p n).mul ((by unfold digammaKernel; fun_prop : Measurable digammaKernel).comp
         (measurable_const.sub measurable_id))
     have hb : IntegrableOn (fun u : ℝ =>
         u ^ (p + (n : ℝ) - 1) / Real.Gamma (p + n)) (Ioo 0 t) :=
       ((intervalIntegral.integrableOn_Ioo_rpow_iff ht).mpr (by linarith)).div_const _
     have hpt (u : ℝ) (hu : u ∈ Ioo 0 t) :
-        0 ≤ convolutionTerm p n u * binetKernel (t-u) ∧
-          convolutionTerm p n u * binetKernel (t-u) ≤
+        0 ≤ convolutionTerm p n u * digammaKernel (t-u) ∧
+          convolutionTerm p n u * digammaKernel (t-u) ≤
             u ^ (p + (n : ℝ) - 1) / Real.Gamma (p + n) := by
       have hk' := hk (t-u) (sub_pos.mpr hu.2)
       have hn := ih hu.1
       exact ⟨mul_nonneg hn.1 hk'.1, (mul_le_of_le_one_right hn.1 hk'.2).trans hn.2⟩
-    have hi : IntegrableOn (fun u : ℝ => convolutionTerm p n u * binetKernel (t-u)) (Ioo 0 t) :=
+    have hi : IntegrableOn (fun u : ℝ => convolutionTerm p n u * digammaKernel (t-u)) (Ioo 0 t) :=
       hb.mono' hm.aestronglyMeasurable ((ae_restrict_mem measurableSet_Ioo).mono fun u hu => by
         rw [Real.norm_of_nonneg (hpt u hu).1]
         exact (hpt u hu).2)
-    rw [convolutionTerm, posConvolution, indicator_of_mem (show t ∈ Ioi (0 : ℝ) from ht),
+    rw [convolutionTerm_succ_eq_posConvolution, posConvolution,
+      indicator_of_mem (show t ∈ Ioi (0 : ℝ) from ht),
       intervalIntegral.integral_of_le ht.le, integral_Ioc_eq_integral_Ioo]
-    change 0 ≤ (∫ u in Ioo 0 t, convolutionTerm p n u * binetKernel (t-u)) ∧ _
+    change 0 ≤ (∫ u in Ioo 0 t, convolutionTerm p n u * digammaKernel (t-u)) ∧ _
     refine ⟨setIntegral_nonneg measurableSet_Ioo (fun u hu => (hpt u hu).1), ?_⟩
     have hle := setIntegral_mono_on hi hb measurableSet_Ioo (fun u hu => (hpt u hu).2)
     refine hle.trans_eq ?_
@@ -217,7 +243,7 @@ private theorem term_bounds {p : ℝ} (hp : 0 < p)
     rw [div_div]
 
 private theorem term_summable {p : ℝ} (hp : 0 < p)
-    (hk : ∀ t > 0, 0 ≤ binetKernel t ∧ binetKernel t ≤ 1) {t : ℝ} (ht : 0 < t) :
+    (hk : ∀ t > 0, 0 ≤ digammaKernel t ∧ digammaKernel t ≤ 1) {t : ℝ} (ht : 0 < t) :
     Summable (fun n : ℕ => (p ^ n / (n.factorial : ℝ)) * convolutionTerm p n t) := by
   have hgam (n : ℕ) : p ^ n * Real.Gamma p ≤ Real.Gamma (p + n) := by
     induction n with
@@ -269,21 +295,22 @@ private theorem laplace_base {p s : ℝ} (hp : 0 < p) (hs : 0 < s) :
 private theorem laplace_terms {p s : ℝ} (hp : 0 < p) (hs : 0 < s) (n : ℕ) :
     IntegrableOn (fun t => weight s t * convolutionTerm p n t) (Ioi 0) ∧
       (∫ t in Ioi (0 : ℝ), weight s t * convolutionTerm p n t) =
-      s ^ (-p) * (∫ t in Ioi (0 : ℝ), weight s t * binetKernel t) ^ n := by
+      s ^ (-p) * (∫ t in Ioi (0 : ℝ), weight s t * digammaKernel t) ^ n := by
   induction n with
   | zero => simpa using laplace_base hp hs
   | succ n ih =>
     let f : ℝ → ℝ := fun t => weight s t * convolutionTerm p n t
-    let g : ℝ → ℝ := fun t => weight s t * binetKernel t
+    let g : ℝ → ℝ := fun t => weight s t * digammaKernel t
     let L := ContinuousLinearMap.mul ℝ ℝ
     have hgi : IntegrableOn g (Ioi 0) := binIntegrable hs
     have h' (t : ℝ) (ht : t ∈ Ioi (0 : ℝ)) :
         weight s t * convolutionTerm p (n+1) t =
           ∫ u in 0..t, f u * g (t-u) := by
-      rw [convolutionTerm, posConvolution, indicator_of_mem ht, ← intervalIntegral.integral_const_mul]
+      rw [convolutionTerm_succ_eq_posConvolution, posConvolution, indicator_of_mem ht,
+        ← intervalIntegral.integral_const_mul]
       apply intervalIntegral.integral_congr
       intro u _
-      change weight s t * (convolutionTerm p n u * binetKernel (t-u)) = _
+      change weight s t * (convolutionTerm p n u * digammaKernel (t-u)) = _
       dsimp [f,g]
       rw [weight_split s t u]
       ring
@@ -297,7 +324,7 @@ private theorem laplace_terms {p s : ℝ} (hp : 0 < p) (hs : 0 < s) (n : ℕ) :
       change (∫ x in Ioi (0 : ℝ), ∫ u in 0..x, L (f u) (g (x-u))) = _
       rw [integral_posConvolution ih.1 hgi L]
       change (∫ x in Ioi (0 : ℝ), weight s x * convolutionTerm p n x) *
-        (∫ x in Ioi (0 : ℝ), weight s x * binetKernel x) = _
+        (∫ x in Ioi (0 : ℝ), weight s x * digammaKernel x) = _
       rw [ih.2, pow_succ, mul_assoc]
 
 private noncomputable def laplaceDensity (p t : ℝ) : ℝ :=
@@ -307,11 +334,11 @@ private theorem measurable_laplaceDensity (p : ℝ) : Measurable (laplaceDensity
   Measurable.tsum fun n => measurable_const.mul (measurable_term p n)
 
 private theorem laplace_sum {p s : ℝ} (hp : 0 < p) (hs : 0 < s)
-    (hk : ∀ t > 0, 0 ≤ binetKernel t ∧ binetKernel t ≤ 1) :
+    (hk : ∀ t > 0, 0 ≤ digammaKernel t ∧ digammaKernel t ≤ 1) :
     IntegrableOn (fun t => weight s t * laplaceDensity p t) (Ioi 0) ∧
       (∫ t in Ioi (0 : ℝ), weight s t * laplaceDensity p t) =
-      s ^ (-p) * Real.exp (p * ∫ t in Ioi (0 : ℝ), weight s t * binetKernel t) := by
-  let L : ℝ := ∫ t in Ioi (0 : ℝ), weight s t * binetKernel t
+      s ^ (-p) * Real.exp (p * ∫ t in Ioi (0 : ℝ), weight s t * digammaKernel t) := by
+  let L : ℝ := ∫ t in Ioi (0 : ℝ), weight s t * digammaKernel t
   let μ : Measure ℝ := volume.restrict (Ioi 0)
   let F (n : ℕ) (t : ℝ) : ℝ := (p ^ n / (n.factorial : ℝ)) * (weight s t * convolutionTerm p n t)
   have hm (n : ℕ) : Measurable (F n) := by
@@ -379,12 +406,12 @@ private noncomputable def complexLaplace (p : ℝ) (s : ℂ) : ℂ :=
   ∫ t in Ioi (0 : ℝ), Complex.exp (-(s * t)) * (laplaceDensity p t : ℂ)
 
 private theorem density_nonneg {p : ℝ} (hp : 0 < p)
-    (hk : ∀ t > 0, 0 ≤ binetKernel t ∧ binetKernel t ≤ 1) {t : ℝ} (ht : 0 < t) :
+    (hk : ∀ t > 0, 0 ≤ digammaKernel t ∧ digammaKernel t ≤ 1) {t : ℝ} (ht : 0 < t) :
     0 ≤ laplaceDensity p t :=
   tsum_nonneg fun n => mul_nonneg (by positivity) (term_bounds hp hk n ht).1
 
 private theorem complex_integrable {p : ℝ} (hp : 0 < p)
-    (hk : ∀ t > 0, 0 ≤ binetKernel t ∧ binetKernel t ≤ 1) {s : ℂ} (hs : 0 < s.re) :
+    (hk : ∀ t > 0, 0 ≤ digammaKernel t ∧ digammaKernel t ≤ 1) {s : ℂ} (hs : 0 < s.re) :
     IntegrableOn (fun t : ℝ => Complex.exp (-(s * t)) * (laplaceDensity p t : ℂ)) (Ioi 0) := by
   have hM : Measurable (fun t : ℝ => Complex.exp (-(s * t)) * (laplaceDensity p t : ℂ)) :=
     (by fun_prop : Measurable (fun t : ℝ => Complex.exp (-(s * t)))).mul
@@ -395,7 +422,7 @@ private theorem complex_integrable {p : ℝ} (hp : 0 < p)
         (density_nonneg hp hk ht)]
 
 private theorem complex_differentiable {p : ℝ} (hp : 0 < p)
-    (hk : ∀ t > 0, 0 ≤ binetKernel t ∧ binetKernel t ≤ 1) {s : ℂ} (hs : 0 < s.re) :
+    (hk : ∀ t > 0, 0 ≤ digammaKernel t ∧ digammaKernel t ≤ 1) {s : ℂ} (hs : 0 < s.re) :
     DifferentiableAt ℂ (complexLaplace p) s := by
   let F (z : ℂ) (t : ℝ) := Complex.exp (-(z * t)) * (laplaceDensity p t : ℂ)
   let F' (z : ℂ) (t : ℝ) := Complex.exp (-(z * t)) * (-(t : ℂ)) * (laplaceDensity p t : ℂ)
@@ -454,9 +481,9 @@ private theorem complex_differentiable {p : ℝ} (hp : 0 < p)
     (complex_integrable hp hk hs) hM'.aestronglyMeasurable hbd hB hd).2.differentiableAt
 
 private theorem complexLaplace_real {p s : ℝ} (hp : 0 < p) (hs : 0 < s)
-    (hk : ∀ t > 0, 0 ≤ binetKernel t ∧ binetKernel t ≤ 1)
+    (hk : ∀ t > 0, 0 ≤ digammaKernel t ∧ digammaKernel t ≤ 1)
     (hbin : Complex.digamma (s : ℂ) =
-      (Real.log s - ∫ t in Ioi (0 : ℝ), weight s t * binetKernel t : ℝ)) :
+      (Real.log s - ∫ t in Ioi (0 : ℝ), weight s t * digammaKernel t : ℝ)) :
     complexLaplace p (s : ℂ) = Complex.exp (-(p : ℂ) * Complex.digamma (s : ℂ)) := by
   rw [complexLaplace, hbin]
   have hc : (fun t : ℝ => Complex.exp (-((s : ℂ) * t)) * (laplaceDensity p t : ℂ)) =
@@ -470,9 +497,9 @@ private theorem complexLaplace_real {p s : ℝ} (hp : 0 < p) (hs : 0 < s)
   ring
 
 private theorem complexLaplace_eval {p : ℝ} (hp : 0 < p)
-    (hk : ∀ t > 0, 0 ≤ binetKernel t ∧ binetKernel t ≤ 1)
+    (hk : ∀ t > 0, 0 ≤ digammaKernel t ∧ digammaKernel t ≤ 1)
     (hbin : ∀ (s : ℝ), 0 < s → Complex.digamma (s : ℂ) =
-      (Real.log s - ∫ t in Ioi (0 : ℝ), weight s t * binetKernel t : ℝ))
+      (Real.log s - ∫ t in Ioi (0 : ℝ), weight s t * digammaKernel t : ℝ))
     {s : ℂ} (hs : 0 < s.re) :
     complexLaplace p s = Complex.exp (-(p : ℂ) * Complex.digamma s) := by
   let U : Set ℂ := {z | 0 < z.re}
@@ -540,35 +567,35 @@ private theorem mellin_exp_weight (t : ℝ) (s : ℂ) (z : ℂ) :
       congr 2
       ring
 
-private theorem exp_inverseDensity (p t : ℝ) :
-    inverseDensity p (Real.exp (-t)) = (Ioi (0 : ℝ)).indicator (laplaceDensity p) t := by
+private theorem exp_inverseMellin (p t : ℝ) :
+    inverseMellin p (Real.exp (-t)) = (Ioi (0 : ℝ)).indicator (laplaceDensity p) t := by
   by_cases ht : t ∈ Ioi (0 : ℝ)
   · have he : 0 < Real.exp (-t) ∧ Real.exp (-t) < 1 :=
       ⟨Real.exp_pos _, Real.exp_lt_one_iff.mpr (neg_neg_of_pos ht)⟩
-    rw [inverseDensity, if_pos he, indicator_of_mem ht, Real.log_exp, neg_neg]
+    rw [inverseMellin, if_pos he, indicator_of_mem ht, Real.log_exp, neg_neg]
     rfl
   · have he : ¬(0 < Real.exp (-t) ∧ Real.exp (-t) < 1) := by
       rintro ⟨_, h⟩
       apply ht
       exact neg_lt_zero.mp (Real.exp_lt_one_iff.mp h)
-    rw [inverseDensity, if_neg he, indicator_of_notMem ht]
+    rw [inverseMellin, if_neg he, indicator_of_notMem ht]
 
 private theorem mellin_jac (p : ℝ) (s : ℂ) (t : ℝ) :
     |-(Real.exp (-t))| • ((Real.exp (-t) : ℂ) ^ (s-1) •
-        (inverseDensity p (Real.exp (-t)) : ℂ)) =
+        (inverseMellin p (Real.exp (-t)) : ℂ)) =
       (Ioi (0 : ℝ)).indicator
         (fun t : ℝ => Complex.exp (-(s * t)) * (laplaceDensity p t : ℂ)) t := by
-  rw [abs_neg, abs_of_pos (Real.exp_pos _), mellin_exp_weight, exp_inverseDensity]
+  rw [abs_neg, abs_of_pos (Real.exp_pos _), mellin_exp_weight, exp_inverseMellin]
   by_cases ht : t ∈ Ioi (0 : ℝ)
   · rw [indicator_of_mem ht, indicator_of_mem ht]
   · rw [indicator_of_notMem ht, indicator_of_notMem ht, Complex.ofReal_zero, mul_zero]
 
 private theorem density_hasMellin {p : ℝ} (hp : 0 < p)
-    (hk : ∀ t > 0, 0 ≤ binetKernel t ∧ binetKernel t ≤ 1)
+    (hk : ∀ t > 0, 0 ≤ digammaKernel t ∧ digammaKernel t ≤ 1)
     (hbin : ∀ (s : ℝ), 0 < s → Complex.digamma (s : ℂ) =
-      (Real.log s - ∫ t in Ioi (0 : ℝ), weight s t * binetKernel t : ℝ))
+      (Real.log s - ∫ t in Ioi (0 : ℝ), weight s t * digammaKernel t : ℝ))
     {s : ℂ} (hs : 0 < s.re) :
-    HasMellin (fun x : ℝ => (inverseDensity p x : ℂ)) s
+    HasMellin (fun x : ℝ => (inverseMellin p x : ℂ)) s
       (Complex.exp (-(p : ℂ) * Complex.digamma s)) := by
   constructor
   · unfold MellinConvergent
@@ -585,14 +612,12 @@ private theorem density_hasMellin {p : ℝ} (hp : 0 < p)
 
 theorem OMA.solution : type_of% @OMA.S_mo_220144.main := by
   intro p hp
-  have hk (t : ℝ) (ht : 0 < t) : 0 ≤ binetKernel t ∧ binetKernel t ≤ 1 :=
+  have hk (t : ℝ) (ht : 0 < t) : 0 ≤ digammaKernel t ∧ digammaKernel t ≤ 1 :=
     kernel_bounds ht
-  refine ⟨fun _ ht => term_summable hp hk ht, ?_, ?_, fun s hs => ?_⟩
+  refine ⟨fun _ ht => term_summable hp hk ht, ?_, fun s hs => ?_⟩
   · intro x
-    unfold inverseDensity
+    unfold inverseMellin
     split_ifs with hx
     · exact density_nonneg hp hk (neg_pos.mpr (Real.log_neg hx.1 hx.2))
     · exact le_rfl
-  · intro x hx
-    exact if_neg hx
   · exact density_hasMellin hp hk (fun _ h => digamma_laplace h) hs

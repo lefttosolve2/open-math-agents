@@ -24,6 +24,17 @@ import re
 import sys
 import tempfile
 from pathlib import Path
+import signal
+
+# Backstop (12 Dec): lint runs on the trusted merger, often with no timeout around it. Nothing a valid file needs takes
+# more than a few seconds, so a file that keeps lint busy for 120 s is refused instead of hanging the merger.
+def _lint_timeout(*_):
+    print(json.dumps({**globals().get("out", {}), "ok": False, "errors": ["lint took more than 120 seconds on this file"]}, ensure_ascii=False))
+    sys.stdout.flush()
+    os._exit(1)
+if hasattr(signal, "SIGALRM"):
+    signal.signal(signal.SIGALRM, _lint_timeout)
+    signal.alarm(120)
 
 path, catalog_path = sys.argv[1], sys.argv[2]
 rel = os.path.relpath(path).replace(os.sep, "/")
@@ -331,6 +342,9 @@ if ftype == "proof":
         pass
 if len(raw) > cap_kib * 1024:
     errors.append(f"file larger than {cap_kib} KiB")
+    out.update(ok=False, errors=errors)
+    print(json.dumps(out, ensure_ascii=False))
+    sys.exit(1)
 try:
     src = raw.decode("utf-8")
 except UnicodeDecodeError:
@@ -596,6 +610,9 @@ else:  # reduction
             if lhs and lhs == rhs: return "F" if op in ("≠", "<", ">") else "T"
             closed = r"[\d\s+*()]+"
             if lhs and rhs and re.fullmatch(closed, lhs) and re.fullmatch(closed, rhs):
+                # `**` (power) can make eval build a number with billions of digits (9**9**9**9) and hang the trusted
+                # lint on the merger; a closed numeral comparison says nothing either way, so it is trivial ("?").
+                if re.search(r"\*\s*\*", lhs) or re.search(r"\*\s*\*", rhs): return "?"
                 try:
                     x, y = eval(lhs, {"__builtins__": {}}), eval(rhs, {"__builtins__": {}})
                 except Exception:
@@ -623,7 +640,7 @@ else:  # reduction
             errors.append(f"H{i} may not mention the target, another hypothesis or main")
         if len(txt) > 2000:
             errors.append(f"H{i} is longer than 2000 characters")
-        if trivial_hypothesis(txt):
+        elif trivial_hypothesis(txt):
             errors.append(f"H{i} is trivially true or false (True, False, x = x, … → True): a reduction must split the target into real lemmas")
     if len(set(hs.values())) != len(hs):
         errors.append("two hypotheses are identical")
@@ -670,12 +687,28 @@ else:  # reduction
         if rm:
             for old, new in re.findall(r"([\w.']+)\s*(?:→|->)\s*([\w.']+)", rm.group(2)):
                 local[new] = f"{rm.group(1)}.{old}"
-    mentions = lambda txt, names: any(re.search(r"(?<![\w'])" + re.escape(n) + r"(?![\w'])", txt) for n in names)
+    # A name made of [\w'] only is mentioned exactly when it is one of the text's maximal [\w'] runs, so those are a set
+    # lookup; other names (dotted) keep the regex. 12 Dec: one regex per name per pass made a chain of 800 aliases
+    # (19 KB) run for minutes on the trusted merger.
+    plain = re.compile(r"[\w']+")
+    def mentions(txt, names, runs=None):
+        runs = set(plain.findall(txt)) if runs is None else runs
+        return any((n in runs) if plain.fullmatch(n) else
+                   re.search(r"(?<![\w'])" + re.escape(n) + r"(?![\w'])", txt) is not None for n in names)
+    if len(local) > 300:
+        errors.append("more than 300 local definitions in a reduction")
+        local = {}
+    # Which names each body mentions, computed once (bodies x names); the passes below are then set operations only.
+    cands = tgt_names | set(local)
+    deps = {}
+    for name, body in local.items():
+        runs = set(plain.findall(body))
+        deps[name] = {n for n in cands if mentions(body, {n}, runs)}
     tainted, grew = set(), True
     while grew:
         grew = False
-        for name, body in local.items():
-            if name not in tainted and mentions(body, tgt_names | tainted):
+        for name in local:
+            if name not in tainted and deps[name] & (tgt_names | tainted):
                 tainted.add(name)
                 grew = True
     for i in sorted(htext):
@@ -691,6 +724,8 @@ else:  # reduction
     out["hypotheses"] = [hs[i] for i in sorted(hs)]
     out["module"] = module_of(pid)
 
+if hasattr(signal, "SIGALRM"):
+    signal.alarm(0)   # (the result is printed below: the backstop no longer applies)
 ok = not errors
 out.update(ok=ok, kind=target["kind"], polarity=polarity, theorem=theorem, imports=target["import"], errors=errors)
 # The statement the submitted theorem must have, exactly as written in the file (tools/check.sh re-checks it from the

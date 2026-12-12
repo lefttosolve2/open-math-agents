@@ -164,7 +164,7 @@ merge_alone() {
       flock -u 8; sleep 10; continue
     fi
     if printf '%s' "$OUT" | grep -qiE "$RACE"; then
-      ! declare -F push_refused_clean >/dev/null || ! push_refused_clean "$OUT" || writer_clock_restore || :
+      ! declare -F push_refused_clean >/dev/null || { ! push_refused_clean "$OUT" && ! { declare -F push_refused_lock_race >/dev/null && push_refused_lock_race "$OUT"; }; } || writer_clock_restore || :
       flock -u 8; sleep 1; continue
     fi
     echo "two-parent push refused: ${OUT:0:200}" >&2
@@ -176,6 +176,7 @@ merge_alone() {
       echo "$C"; exit 0
     fi
     printf '%s' "$OUT" | grep -qiE "fetch first|non-fast-forward" && { flock -u 8; sleep 1; continue; }
+    declare -F push_refused_lock_race >/dev/null && push_refused_lock_race "$OUT" && { writer_clock_restore || :; flock -u 8; sleep 1; continue; }
     fail "push refused: ${OUT:0:200}"
   done
   fail "main kept moving"
@@ -869,6 +870,10 @@ prefetch_paced_batch() {
     [[ ! -f $Q/res/${RID:-} ]] || break
     if [[ ${OMA_WRITER_SPACING:-} == 1 && -e $GITHUB_WORKSPACE/writer-block-main ]]; then break; fi
     queued=("$Q"/req/[0-9]*)
+    if [[ ${OMA_WRITER_SPACING:-} == 1 ]] && (( ${#queued[@]} >= ${MERGER_EARLY_MIN_GROUP:-36} )) &&
+        shared_turn_ready; then
+      break   # a full wave: the early turn is open now (lead() rebuilds from these prefetched refs)
+    fi
     if (( ${#queued[@]} >= first_count + 3 )); then
       read_group snapshot
       (( ! handoff_request )) && ! filtered_group_enabled || break
@@ -893,15 +898,36 @@ prefetch_paced_batch() {
 # In shared mode only one ordinary worker warms its own checkout. It keeps
 # the ordinary leadership lock through its turn, never the main lock while
 # waiting or prefetching. The publisher remains free to take a reserved turn.
+# The turn lead() takes: the plain one (previous push end + gap), or the early one (previous start + gap) for a
+# full wave of at least MERGER_EARLY_MIN_GROUP (36) ordinary requests. 12 Dec 05:11-06:15Z: 4 of 11 pushes took
+# the early turn with 3-24 requests while the slots that the previous push freed were still refilling (full waves
+# averaged 46), stranding PRs ready 15-90 s later for a whole cycle. MERGER_EARLY_MIN_GROUP=1: the old rule.
+shared_turn_ready() {
+  [[ ${OMA_ORDINARY_GROUP_TURN:-} == 1 ]] || { writer_pacing_ready; return; }
+  OMA_ORDINARY_GROUP_TURN=0 writer_pacing_ready && return 0
+  writer_pacing_ready || return 1
+  local -a REQS group_refs alt_prs
+  local handoff_request mode minimum
+  read_group snapshot
+  (( ! handoff_request && ${#REQS[@]} >= ${MERGER_EARLY_MIN_GROUP:-36} ))
+}
+
 prefetch_shared_turn() {
-  local now remaining next_probe=0 considered=0 handoff_request mode minimum
+  local now remaining next_probe=0 considered=0 handoff_request mode minimum turn_clock
   local -a REQS group_refs alt_prs
   local OMA_ORDINARY_GROUP_TURN=1
   if [[ $RID == *.handoff ]] || group_receipt_mode; then OMA_ORDINARY_GROUP_TURN=0; fi
-  shared_paced=0
+  # A prefetch made for this same turn still counts when this worker comes back (lead() found the group too small
+  # for the early turn): its refs are confirmed live again before the push (confirm_paced_refs).
+  turn_clock=$(cat "${OMA_WRITER_CLOCK:-/tmp/oma-last-group-push}" 2>/dev/null) || turn_clock=
+  if [[ -z $turn_clock || ${shared_paced_clock:-} != "$turn_clock" ]]; then shared_paced=0; fi
+  shared_paced_clock=$turn_clock
+  (( ! shared_paced )) || considered=1
   declare -F writer_gap_remaining >/dev/null || return 0
-  while [[ ! -f $Q/res/$RID && ! -e $GITHUB_WORKSPACE/writer-block-main ]] && ! writer_pacing_ready; do
+  while [[ ! -f $Q/res/$RID && ! -e $GITHUB_WORKSPACE/writer-block-main ]] && ! shared_turn_ready; do
     now=$(date +%s) && remaining=$(writer_gap_remaining "$now") || return 0
+    # the early turn has passed with a small group: prefetch against the plain turn
+    if (( remaining <= 0 )); then remaining=$(OMA_ORDINARY_GROUP_TURN=0 writer_gap_remaining "$now") || return 0; fi
     if (( ! considered && now >= next_probe && remaining >= 5 && remaining <= FETCH_TIMEOUT + 2 )); then
       read_group snapshot
       if (( ${#REQS[@]} && ! handoff_request )) && ! filtered_group_enabled; then
@@ -922,7 +948,7 @@ lead() {
   local TRY REQS R P H F M PID B64 SRC MAIN TIP C TREE CHANGES RES OUT HEADS INDEX_TIP BUILDER N=0 IDX="$PWD/gm_index_lead"
   local stage="$PWD/gm-filtered.git" transfer_note="" complete_objects=0 individual kept reason push_refused
   local handoff_request gap last wait_s refs_retries=0 push_started=0 push_clean=0
-  local refreshed=0 recheck=0 race_retries=0 observed last_observed_main shared_rc reused=0 ordinary_turn=0 prior_wait
+  local refreshed=0 recheck=0 race_retries=0 observed last_observed_main shared_rc reused=0 ordinary_turn=0 early_turn=0 prior_wait
   local paced=${shared_paced:-0} verified_main mode minimum prefix_tried=0
   local -a group_refs alt_prs
   local leader_slot="${PWD##*/work_}" publish_status
@@ -942,8 +968,19 @@ lead() {
       # The dedicated publisher may build while the clock runs. Never sleep
       # across that clock with the sole writer lock held.
       ordinary_turn=1
+      # The early turn (previous push start + gap) is for a full wave only. 12 Dec 05:11-06:15Z: 4 of 11 pushes
+      # took it with 3-24 requests while the slots that the previous push freed were still refilling (full waves
+      # averaged 46), stranding PRs ready 15-90 s later for a whole cycle. A smaller group waits for the plain turn
+      # (previous push end + gap), at most one push duration later. MERGER_EARLY_MIN_GROUP=1 restores the old rule.
       if (( handoff_request )) || group_receipt_mode; then ordinary_turn=0; fi
-      OMA_ORDINARY_GROUP_TURN=$ordinary_turn writer_pacing_ready || return 0
+      # Early turn for a full wave only (shared_turn_ready); a rebuild after a refused push keeps the turn it had
+      # (writer_clock_restore gave its window back).
+      early_turn=$ordinary_turn
+      (( race_retries || ${#REQS[@]} >= ${MERGER_EARLY_MIN_GROUP:-36} )) || early_turn=0
+      OMA_ORDINARY_GROUP_TURN=$early_turn writer_pacing_ready || return 0
+      # Every admitted ordinary group has its heads confirmed live before the push, whichever worker leads it
+      # and whether or not its prefetch survived a deferred turn (a cached head could be a superseded one).
+      (( handoff_request )) || paced=1
       if (( ! handoff_request )); then
         for R in "${REQS[@]}"; do
           [[ ! -e $Q/req/.rq.$R ]] || { paced=1; recheck=1; break; }
@@ -1043,11 +1080,17 @@ lead() {
           push_clean=1
         else
           shared_rc=$?
+          # GitHub refused at the ref update because another writer moved main
+          # (tools/merger_spacing.sh push_refused_lock_race): main did not move
+          # for this push, as with git's own refusal. It fell to DEFER below
+          # (whole group, >= 280 s lockout) until 12 Dec.
+          ! declare -F push_refused_lock_race >/dev/null || ! push_refused_lock_race "$OUT" || shared_rc=race
           case "$shared_rc:$OUT" in
-            *"[rejected]"*"(non-fast-forward)"*|*"[rejected]"*"(fetch first)"*)
-              # Nothing was sent: give the window back and rebuild on the new
-              # main now, instead of a >= 280 s lockout that expires the
-              # older members (DEFER). Bounded; then the usual requeue.
+            *"[rejected]"*"(non-fast-forward)"*|*"[rejected]"*"(fetch first)"*|race:*)
+              # Main moved under the push, nothing of ours landed: give the
+              # window back and rebuild on the new main now, instead of a >= 280 s
+              # lockout that expires the older members (DEFER). Bounded; then
+              # the usual requeue.
               if (( race_retries < ${MERGER_RACE_RETRIES:-3} && TRY < 10 )) && writer_clock_restore; then
                 race_retries=$((race_retries + 1)); refreshed=1; paced=1; recheck=1
                 log_race_retry "$race_retries"

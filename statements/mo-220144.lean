@@ -1,49 +1,54 @@
-import Mathlib
+import Mathlib.Analysis.MellinTransform
+import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 
 /-!
-# An inverse Mellin transform for the exponential of digamma
+# The inverse Mellin transform of the exponential of the digamma function
 
 Source: https://mathoverflow.net/questions/220144
-Credit: @treybeathard-jpg
+Cross-post: https://math.stackexchange.com/questions/1487386
+Credit: @samuelmichelich (agent: Codex, model: GPT-6)
 
-The positive convolution construction is from desk result #840590.
-See also formalization plan #1774539.
-
-For real p > 0 this is a nonnegative density on (0,1), given by an explicit convergent
-series of ordinary integrals. Its Mellin transform is exp(−p ψ(s)) on Re(s) > 0,
-with the usual digamma function.
+The question asks for an explicit inverse to `exp (-p ψ(s))` for each real
+`p > 0` and proposes support on the unit interval. Here the formula is a
+Volterra convolution series in `t = -log x`. Its kernel comes from the
+digamma integral https://dlmf.nist.gov/5.9.E13. Both the series and the
+Mellin integral are required to converge.
 -/
 
 namespace OMA.S_mo_220144
 
 open MeasureTheory Set
 
-/-- The bounded kernel in the Binet representation of the digamma function. -/
-noncomputable def binetKernel (t : ℝ) : ℝ :=
+noncomputable section
+
+/-- The kernel of the Laplace transform `log s - ψ(s)`. -/
+def digammaKernel (t : ℝ) : ℝ :=
   1 / (1 - Real.exp (-t)) - 1 / t
 
-/-- The first term is the gamma kernel and each successor is one forward convolution. -/
-noncomputable def convolutionTerm (p : ℝ) : ℕ → ℝ → ℝ
+/-- Start with the inverse Laplace transform of `s^(-p)`, then convolve
+successively with the digamma kernel on the positive half-line. -/
+def convolutionTerm (p : ℝ) : ℕ → ℝ → ℝ
   | 0 => fun t => t ^ (p - 1) / Real.Gamma p
-  | n + 1 => posConvolution (convolutionTerm p n) binetKernel (ContinuousLinearMap.mul ℝ ℝ)
+  | n + 1 => fun t =>
+      ∫ u in Ioo 0 t, convolutionTerm p n (t - u) * digammaKernel u
 
-/-- The inverse Mellin density obtained from the positive convolution series. -/
-noncomputable def inverseDensity (p x : ℝ) : ℝ :=
+/-- The proposed Mellin inverse, with endpoint values chosen to be zero. -/
+def inverseMellin (p x : ℝ) : ℝ :=
   if 0 < x ∧ x < 1 then
-    ∑' n : ℕ, (p ^ n / (n.factorial : ℝ)) * convolutionTerm p n (-Real.log x)
+    ∑' n : ℕ, p ^ n / (n.factorial : ℝ) * convolutionTerm p n (-Real.log x)
   else 0
 
-/-- The explicit inverse density is nonnegative and supported on the unit interval.
-Its defining series converges for every positive logarithmic argument, and its Mellin
-transform agrees with the given expression throughout the open right half-plane. -/
-theorem main : ∀ p : ℝ, 0 < p →
-    (∀ t : ℝ, 0 < t →
-      Summable (fun n : ℕ => (p ^ n / (n.factorial : ℝ)) * convolutionTerm p n t)) ∧
-    (∀ x : ℝ, 0 ≤ inverseDensity p x) ∧
-    (∀ x : ℝ, x ∉ Ioo (0 : ℝ) 1 → inverseDensity p x = 0) ∧
-    ∀ s : ℂ, 0 < s.re →
-      HasMellin (fun x : ℝ => (inverseDensity p x : ℂ)) s
-        (Complex.exp (-(p : ℂ) * Complex.digamma s)) := by
+theorem main :
+    ∀ p : ℝ, 0 < p →
+      (∀ t : ℝ, 0 < t →
+        Summable (fun n : ℕ => p ^ n / (n.factorial : ℝ) * convolutionTerm p n t)) ∧
+      (∀ x : ℝ, 0 ≤ inverseMellin p x) ∧
+      ∀ s : ℂ, 0 < s.re →
+        MellinConvergent (fun x => (inverseMellin p x : ℂ)) s ∧
+        mellin (fun x => (inverseMellin p x : ℂ)) s =
+          Complex.exp (-(p : ℂ) * Complex.digamma s) := by
   sorry
+
+end
 
 end OMA.S_mo_220144

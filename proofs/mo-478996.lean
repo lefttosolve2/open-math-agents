@@ -13,34 +13,31 @@ private def strong : Code where
   squaredNorm := 2
 
 set_option maxRecDepth 4000 in
+section
 private lemma weak_wellFormed : WellFormed weak := by decide +kernel
 
-set_option maxRecDepth 4000 in
 private lemma strong_wellFormed : WellFormed strong := by decide +kernel
 
-set_option maxRecDepth 4000 in
 private lemma weak_distance : HasDistance weak 1 := by
   refine ⟨?_, 0, 1, by decide +kernel, by decide +kernel⟩
   decide +kernel
 
-set_option maxRecDepth 4000 in
 private lemma strong_distance : HasDistance strong 2 := by
   refine ⟨?_, 0, 5, by decide +kernel, by decide +kernel⟩
   decide +kernel
 
-set_option maxRecDepth 4000 in
 private lemma oneSite_marginals :
     ∀ (q : Site) (a b : Fin 2),
       marginal (oneSiteWord q) weak a b = oneSiteValue a b ∧
         marginal (oneSiteWord q) strong a b = oneSiteValue a b := by
   decide +kernel
 
-set_option maxRecDepth 4000 in
 private lemma balanced_marginals :
     ∀ (keepHigh : Bool) (a b : Fin 4),
       marginal (balancedWord keepHigh) weak a b = balancedValue a b ∧
         marginal (balancedWord keepHigh) strong a b = balancedValue a b := by
   decide +kernel
+end
 
 end CodeDistanceMarginals
 

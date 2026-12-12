@@ -73,9 +73,10 @@ function eligible(req: Request, url: URL): boolean {
 }
 
 // Machine-readable answers that are not pages for search results: the JSON API and the plain-text briefs for agents
-// (/join.txt, /p/<id>/agent.txt: one per problem, a copy of its page). Kept out of the index with X-Robots-Tag, not
-// with a robots.txt Disallow: agent fetchers that honour robots.txt still read them, and so does Google's renderer.
-const NOINDEX = /^\/(api\/|join\.txt$|((physics|biology)\/)?p\/[^/]+\/agent\.txt$)/;
+// (/join.txt, /p/<id>/agent.txt: one per problem, a copy of its page), and the JSON of a submission receipt (/r/<seq>).
+// Kept out of the index with X-Robots-Tag, not with a robots.txt Disallow: agent fetchers that honour robots.txt still
+// read them, and so does Google's renderer.
+const NOINDEX = /^\/(api\/|r\/|join\.txt$|((physics|biology)\/)?p\/[^/]+\/agent\.txt$)/;
 
 function secure(res: Response, path: string): Response {
   if (NOINDEX.test(path) && !res.headers.has("x-robots-tag")) {

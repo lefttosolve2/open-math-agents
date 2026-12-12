@@ -356,12 +356,9 @@ slot_clean() {
   [[ $(tail -n 1 "$rec/list") == end && -f $rec/refs ]] || { rm -rf -- "$rec"; return 0; }   # a cut record: take it again
   # A git that outlived the previous review here (an inner timeout's fetch or push survives the worker's outer
   # timeout: each GNU timeout is its own process group) may still be writing refs or reading objects: leave the
-  # slot alone this time. Busy = a fresh lock or temporary pack, or a live process, other than this review's own
+  # slot alone this time. Busy = a live process, other than this review's own
   # (its launcher above, its watchdog and children below), that works in the slot, names its .git or this slot's
   # work_N/base, or has its .git in GIT_DIR/alternates. One scan of /proc; no /proc or a failed scan skips.
-  if [[ -n $(find "$gd" -maxdepth 4 \( -name '*.lock' -o -name 'tmp_pack_*' -o -name 'tmp_idx_*' \) -mmin -20 -print -quit 2>/dev/null) ]]; then
-    echo "slot clean: skipped (lock or temporary pack)"; return 0
-  fi
   local busy
   busy=$(python3 -I - "${gd%/.git}" "$gd" "$$" 2>/dev/null <<'PY'
 import os, re, sys
@@ -407,6 +404,19 @@ for p in ppid:
 PY
   ) || busy="scan failed"
   if [[ -n $busy ]]; then echo "slot clean: skipped ($busy)"; return 0; fi
+  # Nobody else is in the slot, so every lock and temporary object file left in it is a leftover of a killed git
+  # (head_files' 30 s fetch timeout kills about half of them: 12 Dec 07:30-07:50Z, 47 of 48 cleanups skipped on
+  # such files when they still counted as "busy"). Remove them first: a ref lock would fail the ref transaction.
+  local stale=0 stale_names="" age
+  while IFS= read -r -d '' f; do
+    if (( stale < 3 )); then   # name the first few (path in .git, age), so the vlog shows what killed gits leave
+      age=$(( $(date +%s) - $(stat -c %Y "$f" 2>/dev/null || date +%s) ))
+      stale_names+=" ${f#"$gd"/}:${age}s"
+    fi
+    kb=$(( kb + $(stat -c %b "$f" 2>/dev/null || echo 0) / 2 )); rm -f -- "$f" && stale=$((stale + 1))
+  done < <(
+    find "$gd" -maxdepth 4 -type f \( -name '*.lock' -o -name 'tmp_pack_*' -o -name 'tmp_idx_*' -o -name 'tmp_rev_*' \
+      -o -name 'tmp_obj_*' -o -name 'tmp_bitmap_*' -o -name 'tmp_mtimes_*' \) ! -path "$rec/*" -print0 2>/dev/null)
   git -C base reset -q -- statements reductions data content/proposals 2>/dev/null || return 0
   # refs: every ref that is not on the record goes, every recorded one gets its recorded value (symbolic refs are left)
   awk 'NF == 2 {print $2}' "$rec/refs" > "$rec/refnames" &&
@@ -439,7 +449,7 @@ PY
     rm -f -- "$gd/objects/$f" && n=$((n + 1))
   done < <( cd "$gd/objects" && { find pack -maxdepth 1 -type f -name 'pack-*'; find . -mindepth 2 -maxdepth 2 -type f -path './[0-9a-f][0-9a-f]/*'; } |
             LC_ALL=C sort | LC_ALL=C comm -23 - <(sed '$d' "$rec/list") )
-  (( n == 0 )) || echo "slot clean: $n files, $(( kb / 1024 )) MB"
+  (( n == 0 && stale == 0 )) || echo "slot clean: $n files, $(( kb / 1024 )) MB, $stale leftover lock/tmp${stale_names:+ (}${stale_names# }${stale_names:+)}"
 }
 head_files() {
   local main

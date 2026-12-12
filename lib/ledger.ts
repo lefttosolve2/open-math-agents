@@ -3,7 +3,9 @@ import { env as cfEnv } from "cloudflare:workers";
 import { getProblem } from "@/lib/catalog";
 import { REPO } from "@/lib/site";
 import { edgeCache, inBackground, joinFlight, jsonCacheRequest, type Flight } from "@/lib/edgecache";
-import { computeWorld, LEDGER_SHARD, sameEntry, upsertEntry, type LedgerEntry, type World } from "@/lib/ledgercore";
+import { computeWorld, ESCROW_FROM, LEDGER_SHARD, physicsCredits, sameEntry, upsertEntry, type Credit, type LedgerEntry, type PhysicsBaseline, type PhysicsRecord, type World } from "@/lib/ledgercore";
+import physicsResults from "@/content/physics/results.json";
+import physicsBaselines from "@/content/physics/baselines.json";
 
 export * from "@/lib/ledgercore";
 
@@ -186,6 +188,15 @@ export function readLedger(): Promise<Ledger> {
 }
 
 let WORLD: { key: string; at: number; world: World } | null = null;
+// Physics credits: from content/physics/results.json and baselines.json, bundled at build time (written on main only;
+// the hourly deploy publishes a new record), the same for every request of a build.
+let PHYSICS: Credit[] | null = null;
+const physics = () =>
+  (PHYSICS ??= physicsCredits(
+    (physicsResults as unknown as { results: PhysicsRecord[] }).results,
+    (physicsBaselines as unknown as { baselines: Record<string, PhysicsBaseline> }).baselines,
+    REPO,
+  ));
 
 /** Credits computed from the ledger (lib/ledgercore.ts computeWorld), recomputed when the ledger changes. The
  * database's steps (a cached shared read) give the points of the steps it registered. */
@@ -193,7 +204,7 @@ export async function getWorld(dbSteps: () => Promise<{ id: string; points: numb
   const led = await readLedger();
   if (WORLD && WORLD.key === led.version && Date.now() - WORLD.at < 10 * TTL) return WORLD.world;
   const steps = new Map((await dbSteps().catch(() => [])).map((s) => [s.id, { points: s.points, reduction: s.reduction }]));
-  const world = computeWorld(led.list, getProblem, steps, REPO);
+  const world = computeWorld(led.list, getProblem, steps, REPO, ESCROW_FROM, physics());
   WORLD = { key: led.version, at: Date.now(), world };
   return world;
 }
