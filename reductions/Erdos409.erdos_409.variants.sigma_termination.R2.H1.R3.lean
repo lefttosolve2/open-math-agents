@@ -4,16 +4,18 @@ import OMAReductions.R_Erdos409_erdos_409_variants_sigma_termination_R2
 -- Credit: @SeokhunEom
 
 /-!
-Upper bounds for logarithmic growth from small prime visits and for
-wide splits by the least prime divisor imply the trapped orbit claim.
+Two conditional bounds imply the trapped orbit claim. One is on weighted
+prime visits. The other counts occupied time blocks at a given height.
 
 For each term x put p = minFac x and g = x/p - p with natural subtraction.
 Call an index wide if g^496 > x^149. The main unconditional estimate is
 
-  N ≤ 4800004 (1 + number of wide indices before N) ⌊x(N)^(1/991984)⌋^191990
+  N ≤ 9600008 (1 + number of occupied blocks before N) R^191990
 
-for all sufficiently large N along a strictly increasing composite orbit
-(see frequency). Here is the argument for the bound on runs.
+where R = ⌊x(N)^(1/991984)⌋. A block is occupied when at least one
+index in it is wide. The blocks are given by ⌊i/d⌋ for any integer d
+in [1, 2400002 R^191990]. This holds for all sufficiently large N along a strictly increasing composite orbit
+(see packed_frequency). Here is the argument for the bound on runs.
 
 * A sufficiently large run with no wide indices consists of balanced
   semiprimes. After two steps these products are 23 modulo 24. Put
@@ -34,17 +36,20 @@ for all sufficiently large N along a strictly increasing composite orbit
   too many large increments for a run of length 2400000 X^191990.
 
 For p^62 ≤ x^19 the integer ⌊124 x^(19/62)⌋ increases by at least one
-at the next step. Hypothesis H2 controls the remaining wide indices.
-Consequently x(N) grows at least like N^(61503008/30751076).
+at the next step. For the remaining wide splits with x ≤ Y^62, H2 bounds
+the number of occupied blocks of length Y^11 by B Y^19. This follows
+from the same bound on individual indices (count_to_packing). Take
+Y = 2⌊x(N)^(1/62)⌋. For large N this length fits within the window in
+packed_frequency, so x(N) grows at least like N^(61503008/30751076).
 
-The sum in H1 counts visits only at wide indices. Put a = ⌊x^(19/62)⌋.
-A wide visit in 2^k ≤ a < 2^(k+1) has rank at most D·2^(k+1) by H2
-and the preceding estimate for small p. The factors q > a·u(k) at each
-of these visits have total cost 1/(q-1) at most 18/(2^k u(k)).
-Thus the cost summed over all such visits is finite whenever the
-reciprocals of u(k) are summable. On a narrow row every prime divisor
-q satisfies x ≤ 100 q². The growth exponent exceeds 2, so the sum on
-all narrow rows converges too.
+The least prime divisors p satisfy ∑ 1/p ≤ 2 in every dyadic band
+2^k ≤ x < 2^(k+1), independently of H2. Except at the last index
+in the band we can charge 2^k/p to the next increment. On each wide
+row retain just prime divisors q ≤ p·ω(x)·u(k), where ω counts distinct
+prime factors. The omitted terms 1/(q-1) total at most 1/(p·u(k)).
+Summing over bands costs at most twice the sum of the reciprocals
+of u(k). On each narrow row all prime divisors q satisfy x ≤ 100 q²,
+so the growth exponent above 2 makes the entire narrow cost finite.
 
 The factors above N contribute at most log x(N)/log N in total over
 the first N steps. Consequently the logarithmic weights retained in
@@ -64,19 +69,18 @@ choice of reciprocal cutoffs. The choice u(k)=(k+1)^2 is an example. -/
 def H1 : Prop := ∀ n : ℕ, n%3=2 ∨ n%4=3 →
   let x := fun i : ℕ => (fun m : ℕ => σ 1 m - 1)^[i] n
   ∃ u : ℕ → ℕ, (∀ k, 0<u k) ∧ Summable (fun k => (u k:ℝ)⁻¹) ∧
-  let a := fun i => Nat.nthRoot 62 ((x i)^19)
   let b := fun i => if (x i)^149 < ((x i/(x i).minFac-(x i).minFac)^248)^2 then
-    a i*u (Nat.log 2 (a i)) else 0
+    (x i).minFac*(x i).primeFactors.card*u (Nat.log 2 (x i)) else 0
   ∀ T : ℕ, ∃ N ≥ T,
     (T:ℝ)+(∑ p ∈ Nat.primesLE N, (((range N).filter fun i => p ∣ x i ∧ p≤b i).card:ℝ) *
       Real.log (1+((p:ℝ)-1)⁻¹)) <
         (61503008/30751076)*Real.log N
 
-/-- Count wide gaps with a large least prime at each height scale. -/
+/-- Count blocks containing wide gaps with a large least prime at each height scale. -/
 def H2 : Prop := ∀ n : ℕ, n%3=2 ∨ n%4=3 →
   let x := fun i : ℕ => (fun m : ℕ => σ 1 m - 1)^[i] n
-  ∃ B : ℕ, ∀ Y N : ℕ, ((range N).filter fun i => x i≤Y^62 ∧ (x i)^19 < (x i).minFac^62 ∧
-    (x i)^149 < ((x i/(x i).minFac-(x i).minFac)^248)^2).card≤B*Y^19
+  ∃ B : ℕ, ∀ Y N : ℕ, (((range N).filter fun i => x i≤Y^62 ∧ (x i)^19 < (x i).minFac^62 ∧
+    (x i)^149 < ((x i/(x i).minFac-(x i).minFac)^248)^2).image (fun i => i/Y^11)).card≤B*Y^19
 
 section
 open Real Complex
@@ -3306,58 +3310,65 @@ lemma wide_split {x : ℕ → ℕ} {L : ℕ} (st : ∀ i, x (i+1)=σ 1 (x i)-1)
     exact st (i+2)
 
 /- An unconditional frequency bound for wide complementary factors. -/
-lemma count_windows {P : ℕ → Prop} [DecidablePred P] {K W N : ℕ}
-    (wk : 0<W) (k : 2*K≤N)
+
+lemma packed_windows {P : ℕ → Prop} [DecidablePred P] {K W N d : ℕ}
+    (dp : 0<d) (dw : d≤W) (k : 2*K≤N)
     (hit : ∀ b, K≤b → b+W≤N → ∃ i<W, P (b+i)) :
-    N ≤ 2*(((range N).filter P).card+1)*W := by
-  let L := (N-K)/W
-  have put := Nat.div_mul_le_self (N-K) W
-  change L*W≤N-K at put
-  have start (j) (hj : j<L) : K+j*W+W≤N := by
-    have t := Nat.mul_le_mul_right W (show j+1≤L from hj)
+    N ≤ 2*((((range N).filter P).image (fun i => i/d)).card+1)*(2*W) := by
+  let L := (N-K)/(2*W)
+  have put := Nat.div_mul_le_self (N-K) (2*W)
+  change L*(2*W)≤N-K at put
+  have start (j) (hj : j<L) : K+j*(2*W)+W≤N := by
+    have t := Nat.mul_le_mul_right (2*W) (show j+1≤L from hj)
     rw [add_mul,one_mul] at t
     omega
-  have choose (j) (hj : j<L) : ∃ i<W, P (K+j*W+i) :=
+  have get (j) (hj : j<L) : ∃ i<W, P (K+j*(2*W)+i) :=
     hit _ (by omega) (start j hj)
-  choose! a ha using choose
-  let f := fun j => K+j*W+a j
-  have inc : StrictMonoOn f (↑(range L)) := by
+  choose! a ha using get
+  let f := fun j => K+j*(2*W)+a j
+  let g := fun j => f j/d
+  have inc : StrictMonoOn g (↑(range L)) := by
     intro i hi j _ hij
     have q := (ha i (mem_range.mp hi)).1
-    have t := Nat.mul_le_mul_right W (show i+1≤j from hij)
+    have t := Nat.mul_le_mul_right (2*W) (show i+1≤j from hij)
     rw [add_mul,one_mul] at t
-    dsimp [f]
-    omega
-  have sub : (range L).image f ⊆ (range N).filter P := by
+    have h : f i+d ≤ f j := by dsimp [f]; omega
+    apply (Nat.le_div_iff_mul_le dp).mpr
+    change (f i/d+1)*d ≤ f j
+    rw [Nat.succ_mul]
+    exact (Nat.add_le_add_right (Nat.div_mul_le_self _ _) d).trans h
+  have sub : (range L).image g ⊆ ((range N).filter P).image (fun i => i/d) := by
     rintro _ hm
     obtain ⟨j,hj,rfl⟩ := mem_image.mp hm
     have u := mem_range.mp hj
     obtain ⟨v,y⟩ := ha j u
     have t := start j u
-    exact mem_filter.mpr ⟨mem_range.mpr (by dsimp [f]; omega),y⟩
+    exact mem_image.mpr ⟨f j,mem_filter.mpr ⟨mem_range.mpr (by dsimp [f]; omega),y⟩,rfl⟩
   have c := card_le_card sub
   rw [card_image_of_injOn inc.injOn,card_range] at c
-  have b := Nat.mul_le_mul_right W c
-  have ee := Nat.div_add_mod (N-K) W
+  have b := Nat.mul_le_mul_right (2*W) c
+  have ee := Nat.div_add_mod (N-K) (2*W)
   rw [mul_comm] at ee
-  have md := Nat.mod_lt (N-K) wk
-  change L*W+(N-K)%W=N-K at ee
+  have md := Nat.mod_lt (N-K) (by omega : 0<2*W)
+  change L*(2*W)+(N-K)%(2*W)=N-K at ee
   rw [mul_assoc,add_mul,one_mul]
   omega
 
-theorem frequency {x : ℕ → ℕ} (st : ∀ i, x (i+1)=σ 1 (x i)-1)
+theorem packed_frequency {x : ℕ → ℕ} (st : ∀ i, x (i+1)=σ 1 (x i)-1)
     (np : ∀ i, ¬(x i).Prime) (mono : StrictMono x) {L K N : ℕ} (l : 10^16≤L)
-    (large : 100+L^991984≤K) (en : 2*K≤N) :
-    N ≤ 2*(((range N).filter fun i =>
-      (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496).card+1)*
-      (2400002*(Nat.nthRoot 991984 (x N))^191990) := by
-  let R := Nat.nthRoot 991984 (x N)
+    (large : 100+L^991984≤K) (en : 2*K≤N)
+    {d R : ℕ} (result : Nat.nthRoot 991984 (x N) = R) (dp : 0<d) (cap : d≤2400002*R^191990) :
+    N ≤ 2*((((range N).filter fun i =>
+      (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496).image (fun i => i/d)).card+1)*(2*
+      (2400002*R^191990)) := by
   have pos : 1≤x N := (show 1≤N by omega).trans (mono.id_le _)
-  have non : 1≤R := (Nat.le_nthRoot_iff (by decide : 991984≠0)).mpr (by rw [one_pow]; exact pos)
-  have wp : 2≤2400002*R^191990 := by
-    have := Nat.one_le_pow 191990 R non
-    omega
-  apply count_windows (W:=2400002*R^191990) (by omega) en
+  have non : 1≤R := by
+    rw [←result]
+    exact (Nat.le_nthRoot_iff (by decide : 991984≠0)).mpr (by rw [one_pow]; exact pos)
+  have lower_width (v : ℕ) (p : 1≤v) : 2≤2400002*v := by omega
+  have below (y n : ℕ) (h : 1≤y) : 1≤y^n := Nat.one_le_pow n y h
+  have wp : 2≤2400002*R^191990 := lower_width _ (below R 191990 non)
+  apply packed_windows dp cap en
   intro b lower endb
   change b+2400002*R^191990≤N at endb
   have big : ∀ i, 100≤x (b+i) := fun i => le_trans (by omega : 100≤b+i) (mono.id_le _)
@@ -3367,9 +3378,11 @@ theorem frequency {x : ℕ → ℕ} (st : ∀ i, x (i+1)=σ 1 (x i)-1)
     exact le_trans (by omega : L^991984≤b+2) (mono.id_le _)
   obtain ⟨i,v,y⟩ := wide_split (x:=fun i => x (b+i)) (fun j => st (b+j))
     (fun j => np _) big l high
-  have rt : Nat.nthRoot 991984 (x (b+2))≤R := (Nat.le_nthRoot_iff (by decide : 991984≠0)).mpr
-    (((Nat.le_nthRoot_iff (by decide : 991984≠0)).mp le_rfl).trans (mono.monotone (by omega)))
-  exact ⟨i,v.trans_le (Nat.mul_le_mul_left _ (pow_left_nat rt _)),y⟩
+  have rt : Nat.nthRoot 991984 (x (b+2))≤R := by
+    rw [←result]
+    exact (Nat.le_nthRoot_iff (by decide : 991984≠0)).mpr
+      (((Nat.le_nthRoot_iff (by decide : 991984≠0)).mp le_rfl).trans (mono.monotone (by omega)))
+  exact ⟨i,v.trans_le (Nat.mul_le_mul_left _ (pow_left_nat rt 191990)),y⟩
 
 end
 
@@ -3468,13 +3481,30 @@ lemma small_count {x : ℕ → ℕ} (pos : ∀ i, 1<x i)
   have h := card_le_card sub
   rwa [card_image_of_injOn inc.injOn,card_range] at h
 
-/- The hypothesized count for the remaining splits controls all wide splits in a prefix. -/
-lemma prefix_bound {x : ℕ → ℕ} {C : ℕ} (pos : ∀ i, 1<x i) (st : ∀ i, x (i+1)=σ 1 (x i)-1)
-    (np : ∀ i, ¬(x i).Prime) (mono : StrictMono x)
+lemma rounded {n k : ℕ} (p : 0<n) (q : 0<k) :
+    1≤Nat.nthRoot k n ∧ (Nat.nthRoot k n)^k≤n ∧ n≤(2*Nat.nthRoot k n)^k := by
+  have h (t) : t≤Nat.nthRoot k n ↔ t^k≤n := Nat.le_nthRoot_iff q.ne'
+  have a := (h 1).mpr (by rwa [one_pow])
+  have b : n<(Nat.nthRoot k n+1)^k := lt_of_not_ge fun u =>
+    Nat.not_succ_le_self _ ((h _).mpr u)
+  exact ⟨a,(h _).mp le_rfl,b.le.trans (pow_left_nat (by omega) _)⟩
+
+theorem count_to_packing {x : ℕ → ℕ} {C : ℕ}
     (count : ∀ Y N : ℕ, ((range N).filter fun i => x i≤Y^62 ∧ (x i)^19 < (x i).minFac^62 ∧
-      (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496).card≤C*Y^19)
+      (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496).card≤C*Y^19) :
+    ∀ Y N : ℕ, (((range N).filter fun i => x i≤Y^62 ∧ (x i)^19 < (x i).minFac^62 ∧
+      (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496).image (fun i => i/Y^11)).card≤C*Y^19 := by
+  intro Y N
+  exact card_image_le.trans (count Y N)
+
+/- Pass from the packing hypothesis to bounds on all occupied blocks. -/
+
+lemma packed_prefix {x : ℕ → ℕ} {C : ℕ} (pos : ∀ i, 1<x i) (st : ∀ i, x (i+1)=σ 1 (x i)-1)
+    (np : ∀ i, ¬(x i).Prime) (mono : StrictMono x)
+    (count : ∀ Y N : ℕ, (((range N).filter fun i => x i≤Y^62 ∧ (x i)^19 < (x i).minFac^62 ∧
+      (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496).image (fun i => i/Y^11)).card≤C*Y^19)
     (N Y : ℕ) (b : x N≤Y^62) :
-    ((range N).filter fun i => (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496).card ≤
+    (((range N).filter fun i => (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496).image (fun i => i/Y^11)).card ≤
       (124+C)*Y^19+1 := by
   let P := fun i => (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496
   let A := (range N).filter fun i => x i≤Y^62 ∧ (x i).minFac^62≤(x i)^19
@@ -3487,32 +3517,54 @@ lemma prefix_bound {x : ℕ → ℕ} {C : ℕ} (pos : ∀ i, 1<x i) (st : ∀ i,
     · exact mem_union_left _ (mem_filter.mpr ⟨t,l,e⟩)
     exact mem_union_right _ (mem_filter.mpr ⟨t,l,e,h⟩)
   have a : A.card≤124*Y^19+1 := small_count pos st np mono Y N
-  have d : B.card≤C*Y^19 := count Y N
-  apply (card_le_card s).trans ((card_union_le _ _).trans ?_)
-  rw [add_mul]; omega
+  let f := fun i : ℕ => i/Y^11
+  have d : (B.image f).card≤C*Y^19 := count Y N
+  have s' : ((range N).filter P).image f ⊆ A.image f ∪ B.image f := by
+    rw [←Finset.image_union]
+    exact Finset.image_mono f s
+  have aa := (card_image_le (f:=f) (s:=A)).trans a
+  apply (card_le_card s').trans ((card_union_le _ _).trans ?_)
+  rw [add_mul]
+  omega
 
-lemma rounded {n k : ℕ} (p : 0<n) (q : 0<k) :
-    1≤Nat.nthRoot k n ∧ (Nat.nthRoot k n)^k≤n ∧ n≤(2*Nat.nthRoot k n)^k := by
-  have h (t) : t≤Nat.nthRoot k n ↔ t^k≤n := Nat.le_nthRoot_iff q.ne'
-  have a := (h 1).mpr (by rwa [one_pow])
-  have b : n<(Nat.nthRoot k n+1)^k := lt_of_not_ge fun u =>
-    Nat.not_succ_le_self _ ((h _).mpr u)
-  exact ⟨a,(h _).mp le_rfl,b.le.trans (pow_left_nat (by omega) _)⟩
-
-lemma wide_rank {x : ℕ → ℕ} {C : ℕ} (pos : ∀ i, 1<x i) (st : ∀ i, x (i+1)=σ 1 (x i)-1)
+lemma packed_rank {x : ℕ → ℕ} {C : ℕ} (pos : ∀ i, 1<x i) (st : ∀ i, x (i+1)=σ 1 (x i)-1)
     (np : ∀ i, ¬(x i).Prime) (mono : StrictMono x)
-    (count : ∀ Y N : ℕ, ((range N).filter fun i => x i≤Y^62 ∧ (x i)^19 < (x i).minFac^62 ∧
-      (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496).card≤C*Y^19) :
-    ∃ D : ℕ, 0<D ∧ ∀ N, ((range N).filter fun i =>
-      (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496).card+1 ≤ D*(Nat.nthRoot 62 (x N))^19 := by
+    (count : ∀ Y N : ℕ, (((range N).filter fun i => x i≤Y^62 ∧ (x i)^19 < (x i).minFac^62 ∧
+      (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496).image (fun i => i/Y^11)).card≤C*Y^19) :
+    ∃ D : ℕ, 0<D ∧ ∀ N, (((range N).filter fun i =>
+      (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496).image
+        (fun i => i/(2*Nat.nthRoot 62 (x N))^11)).card+1 ≤ D*(Nat.nthRoot 62 (x N))^19 := by
   refine ⟨(124+C)*2^19+2,by positivity,?_⟩
   intro N
   obtain ⟨p,_,b⟩ := rounded (show 0<x N by have := pos N; omega) (by decide : 0<62)
-  have m := prefix_bound pos st np mono count _ _ b
-  rw [mul_pow,←mul_assoc] at m
+  have m := packed_prefix pos st np mono count _ _ b
+  rw [mul_pow 2 _ 19,←mul_assoc] at m
   have h := Nat.one_le_pow 19 _ p
   rw [add_mul]
   omega
+
+lemma packed_scale {x A r : ℕ} (a : A^62≤x) (h : 2^16 ≤ r) (u : x≤(2*r)^991984) :
+    (2*A)^11 ≤ 2400002*r^191990 := by
+  have rp : 0<r := by omega
+  have wp : 0<2*r := by positivity
+  have ra : A ≤ (2*r)^16000 := by
+    apply (Nat.pow_le_pow_iff_left (by decide : 62≠0)).mp
+    rw [←pow_mul]
+    exact a.trans (u.trans (pow_mono_nat wp (by decide : 991984 ≤ 16000*62)))
+  have s : 2*A ≤ (2*r)^16001 := by
+    rw [show 16001=16000+1 by decide,pow_succ']
+    exact Nat.mul_le_mul (Nat.le_mul_of_pos_right _ rp) ra
+  have tr : (2*r)^16 ≤ r^17 := by
+    rw [mul_pow,show 17=16+1 by decide,pow_succ' r 16]
+    exact Nat.mul_le_mul_right _ h
+  calc
+    _ ≤ ((2*r)^16001)^11 := Nat.pow_le_pow_left s _
+    _ ≤ ((2*r)^16)^11001 := by
+      rw [←pow_mul,←pow_mul]; exact pow_mono_nat wp (by decide)
+    _ ≤ (r^17)^11001 := pow_left_nat tr 11001
+    _ ≤ r^191990 := by
+      rw [←pow_mul]; exact pow_mono_nat rp (by decide)
+    _ ≤ _ := Nat.le_mul_of_pos_left _ (by decide)
 
 /- Combine the count of wide splits and the length of the complementary runs. -/
 lemma combined_power {D a b x y r s : ℕ} (t u : ℕ)
@@ -3527,17 +3579,17 @@ lemma combined_power {D a b x y r s : ℕ} (t u : ℕ)
   rw [←pow_mul,show u*(r*s)=s*(u*r) by ring,pow_mul]
   exact pow_left_nat h _
 
-lemma superquadratic {x : ℕ → ℕ} {C : ℕ} (pos : ∀ i, 1<x i) (st : ∀ i, x (i+1)=σ 1 (x i)-1)
+lemma packed_growth {x : ℕ → ℕ} {C : ℕ} (pos : ∀ i, 1<x i) (st : ∀ i, x (i+1)=σ 1 (x i)-1)
     (np : ∀ i, ¬(x i).Prime) (mono : StrictMono x)
-    (count : ∀ Y N : ℕ, ((range N).filter fun i => x i≤Y^62 ∧ (x i)^19 < (x i).minFac^62 ∧
-      (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496).card≤C*Y^19) :
+    (count : ∀ Y N : ℕ, (((range N).filter fun i => x i≤Y^62 ∧ (x i)^19 < (x i).minFac^62 ∧
+      (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496).image (fun i => i/Y^11)).card≤C*Y^19) :
     ∃ A : ℕ, 0<A ∧ ∀ i, (i+1)^61503008 ≤ A*(x i)^30751076 := by
-  obtain ⟨D,d,b⟩ := wide_rank pos st np mono count
+  obtain ⟨D,d,b⟩ := packed_rank pos st np mono count
   suffices ∀ L K : ℕ, 10^16≤L → 100+L^991984≤K →
       ∃ A : ℕ, 0<A ∧ ∀ i, (i+1)^61503008 ≤ A*(x i)^30751076 by
     exact this (10^16) _ le_rfl le_rfl
   intro L K hl hk
-  let T := 2*K+9600008*D
+  let T := 2*K+19200016*D
   have tp : 0<T := by dsimp [T]; positivity
   refine ⟨T^61503008,by positivity,?_⟩
   intro i
@@ -3545,19 +3597,25 @@ lemma superquadratic {x : ℕ → ℕ} {C : ℕ} (pos : ∀ i, 1<x i) (st : ∀ 
   let c := Nat.nthRoot 991984 (x i)
   have p : 0<x i := by have := pos i; omega
   obtain ⟨la,aa,_⟩ := rounded p (by decide : 0<62)
-  obtain ⟨lc,cc,_⟩ := rounded p (by decide : 0<991984)
+  obtain ⟨lc,cc,rc⟩ := rounded p (by decide : 0<991984)
   have bnd : i+1≤T*(a^19*c^191990) := by
     by_cases large : 2*K ≤ i
-    · have f := frequency st np mono hl hk large
+    · have cr : 2^16 ≤ Nat.nthRoot 991984 (x i) := by
+        apply (Nat.le_nthRoot_iff (by decide : 991984≠0)).mpr
+        have g : 2^16 ≤ L := (by decide : (2:ℕ)^16≤10^16).trans hl
+        exact (pow_left_nat g _).trans (le_trans (by omega : L^991984 ≤ i) (mono.id_le _))
+      have f := packed_frequency st np mono hl hk large rfl
+        (by have : 0<Nat.nthRoot 62 (x i) := la; positivity) (packed_scale aa cr rc)
       have j := b i
-      let m := ((range i).filter fun t =>
-        (x t)^149 < (x t/(x t).minFac-(x t).minFac)^496).card+1
+      let m := (((range i).filter fun t =>
+        (x t)^149 < (x t/(x t).minFac-(x t).minFac)^496).image
+          (fun k => k/(2*Nat.nthRoot 62 (x i))^11)).card+1
       change m≤D*a^19 at j
       calc
         i+1 ≤ 2*i := by omega
-        _ ≤ 2*(2*m*(2400002*(Nat.nthRoot 991984 (x i))^191990)) := Nat.mul_le_mul_left 2 f
-        _ ≤ 2*(2*(D*a^19)*(2400002*(Nat.nthRoot 991984 (x i))^191990)) := by gcongr
-        _ = (9600008*D)*(a^19*c^191990) := by dsimp only [c]; ring
+        _ ≤ 2*(2*m*(2*(2400002*(Nat.nthRoot 991984 (x i))^191990))) := Nat.mul_le_mul_left 2 f
+        _ ≤ 2*(2*(D*a^19)*(2*(2400002*(Nat.nthRoot 991984 (x i))^191990))) := by gcongr
+        _ = (19200016*D)*(a^19*c^191990) := by dsimp only [c]; ring
         _ ≤ _ := Nat.mul_le_mul_right _ (by dsimp [T]; omega)
     have hc : 1≤c := lc
     have hpow (y n : ℕ) (h : 1≤y) : 1≤y^n := Nat.one_le_pow n y h
@@ -3688,77 +3746,98 @@ lemma row_bound {x b : ℕ} {z : ℝ} (xp : 1<x) (zp : 0≤z)
   have c : (S.card:ℝ)≤9 := by exact_mod_cast coarse_card xp high
   exact k.trans (by linarith)
 
-/- Sum inverse costs over dyadic ranges of the height scale using only ranks. -/
-lemma block_charge {v a w : ℕ → ℕ} {f : ℕ → ℝ} {S : Finset ℕ} {D k : ℕ}
-    (dp : 0<D) (wp : 0<w k) (ap : ∀ i∈S, 0<a i)
-    (inj : Set.InjOn v (↑S)) (rank : ∀ i∈S, v i≤D*a i)
-    (fv : ∀ i∈S, f i*((a i:ℝ)*w (Nat.log 2 (a i)))≤18) :
-    ∑ i∈S with Nat.log 2 (a i)=k, f i ≤ (36*D:ℝ)*(w k:ℝ)⁻¹ := by
-  let B := S.filter fun i => Nat.log 2 (a i)=k
-  have vbound (i) (hi : i∈B) : v i ∈ range (D*2^(k+1)) := by
-    obtain ⟨h,r⟩ := mem_filter.mp hi
-    apply mem_range.mpr
-    rw [←r]
-    exact (rank i h).trans_lt
-      (Nat.mul_lt_mul_of_pos_left (Nat.lt_pow_succ_log_self (by decide) (a i)) dp)
-  have cap : B.card ≤ D*2^(k+1) := by
-    have h := card_le_card_of_injOn v (s:=B) (t:=range (D*2^(k+1))) vbound
-      (inj.mono (filter_subset _ S))
-    rwa [card_range] at h
-  have c : (B.card:ℝ) ≤ D*2^(k+1) := by exact_mod_cast cap
-  have term (i) (hi : i∈B) : f i ≤ 18/((2:ℝ)^k*w k) := by
-    obtain ⟨h,r⟩ := mem_filter.mp hi
-    have low : (2:ℝ)^k ≤ a i := by
-      rw [←r]
-      exact_mod_cast Nat.pow_log_le_self 2 (ap i h).ne'
-    have z := fv i h
-    rw [r] at z
-    have pp : (0:ℝ)<a i := by exact_mod_cast ap i h
-    apply ((le_div_iff₀ (by positivity : (0:ℝ)<a i*w k)).mpr z).trans
-    gcongr
-  have h := sum_le_sum term
-  rw [sum_const,nsmul_eq_mul] at h
-  apply h.trans
-  apply (mul_le_mul_of_nonneg_right c (by positivity : (0:ℝ)≤18/(2^k*w k))).trans_eq
-  rw [pow_succ]
-  field_simp
-  ring
+/- Dyadic bounds using the least prime divisor. -/
 
-theorem summable_charge {P : ℕ → Prop} [DecidablePred P] {v a w : ℕ → ℕ} {f : ℕ → ℝ} {D : ℕ}
-    (dp : 0<D) (wp : ∀ k, 0<w k) (ws : Summable (fun k => (w k:ℝ)⁻¹))
-    (ap : ∀ i, 0<a i)
-    (inj : ∀ i j, P i → P j → v i=v j → i=j)
-    (rank : ∀ i, v i≤D*a i)
-    (fv : ∀ i, P i → f i*((a i:ℝ)*w (Nat.log 2 (a i)))≤18) :
-    ∃ C : ℝ, ∀ N, ∑ i∈(range N).filter P, f i ≤ C := by
-  have su := ws.mul_left (36*(D:ℝ))
-  refine ⟨∑' k, (36*(D:ℝ))*(w k:ℝ)⁻¹,fun N => ?_⟩
+lemma least_band {x : ℕ → ℕ} (pos : ∀ i, 1<x i) (st : ∀ i, x (i+1)=σ 1 (x i)-1)
+    (np : ∀ i, ¬(x i).Prime) (mono : StrictMono x) {S : Finset ℕ} {k : ℕ}
+    (h : ∀ i∈S, Nat.log 2 (x i)=k) :
+    ∑ i∈S, ((x i).minFac:ℝ)⁻¹ ≤ 2 := by
+  rcases S.eq_empty_or_nonempty with rfl|ne
+  · simp
+  let m := S.min' ne
+  let j := S.max' ne
+  have lm : m∈S := min'_mem S ne
+  have lj : j∈S := max'_mem S ne
+  have mj : m≤j := min'_le S _ lj
+  have lower (i) (hi : i∈S) : (2:ℝ)^k ≤ x i := by
+    rw [←h i hi]
+    exact_mod_cast Nat.pow_log_le_self 2 (show x i≠0 by have := pos i; omega)
+  have upper : (x j:ℝ)<2^k*2 := by
+    rw [←h j lj,←pow_succ]
+    exact_mod_cast Nat.lt_pow_succ_log_self (by decide : 1<2) (x j)
+  have pp (i) : (1:ℝ) ≤ (x i).minFac := by exact_mod_cast Nat.minFac_pos _
+  have step (i) (hi : i ∈ S.erase j) :
+      (2:ℝ)^k*((x i).minFac:ℝ)⁻¹ ≤ (x (i+1):ℝ)-x i := by
+    have gain : ((x i).minFac+1:ℝ)*x i ≤ ((x i).minFac:ℝ)*x (i+1) := by
+      rw [st]
+      exact_mod_cast from_small (pos i) (np i)
+    rw [←div_eq_mul_inv, div_le_iff₀ (by linarith [pp i] : (0:ℝ)<(x i).minFac)]
+    linarith only [gain,lower i (mem_of_mem_erase hi)]
+  have sub : S.erase j ⊆ Ico m j := by
+    intro i hi
+    obtain ⟨t,r⟩ := mem_erase.mp hi
+    exact mem_Ico.mpr ⟨min'_le _ _ r,lt_of_le_of_ne (le_max' _ _ r) t⟩
+  have natural (i) (_ : i ∈ Ico m j) (_ : i ∉ S.erase j) :
+      (0:ℝ)≤(x (i+1):ℝ)-x i :=
+    sub_nonneg.mpr (by exact_mod_cast (mono (Nat.lt_succ_self i)).le)
+  have a := (sum_le_sum step).trans (sum_le_sum_of_subset_of_nonneg sub natural)
+  rw [←mul_sum,sum_Ico_sub (fun i => (x i:ℝ)) mj] at a
+  have b : ∑ i∈S.erase j, ((x i).minFac:ℝ)⁻¹ ≤ 1 :=
+    le_of_mul_le_mul_left (by linarith only [a,lower m lm,upper]) (by positivity : 0<(2:ℝ)^k)
+  have c : ((x j).minFac:ℝ)⁻¹≤1 := inv_le_one_of_one_le₀ (pp j)
+  rw [←sum_erase_add _ _ lj]
+  linarith only [b,c]
+
+lemma relative_row {x b u : ℕ} (up : 0<u) (cut : x.minFac*x.primeFactors.card*u ≤ b) :
+    ∑ q∈x.primeFactors.filter (fun q => b < q), ((q:ℝ)-1)⁻¹ ≤
+      (x.minFac:ℝ)⁻¹*(u:ℝ)⁻¹ := by
+  have pp : (0:ℝ)<x.minFac := by exact_mod_cast Nat.minFac_pos _
+  let S := x.primeFactors.filter fun q => b < q
+  rcases x.primeFactors.eq_empty_or_nonempty with e|e
+  · simp only [e,filter_empty,sum_empty]
+    positivity
+  have cp : (0:ℝ) < x.primeFactors.card := by exact_mod_cast card_pos.mpr e
+  rw [←mul_inv,←one_div,le_div_iff₀ (by positivity)]
+  apply le_of_mul_le_mul_right _ cp
+  rw [one_mul, mul_assoc, sum_mul]
+  have v (q) (hq : q∈S) :
+      ((q:ℝ)-1)⁻¹*((x.minFac:ℝ)*u*x.primeFactors.card) ≤ 1 := by
+    obtain ⟨f,d⟩ := mem_filter.mp hq
+    have l : (1:ℝ)<q := by exact_mod_cast (Nat.prime_of_mem_primeFactors f).one_lt
+    rw [inv_mul_le_iff₀ (by linarith : (0:ℝ)<q-1),mul_one,mul_right_comm]
+    have t : (x.minFac:ℝ)*x.primeFactors.card*u+1 ≤ q := by exact_mod_cast cut.trans_lt d
+    linarith
+  have h := sum_le_sum v
+  rw [sum_const,nsmul_eq_mul,mul_one] at h
+  exact h.trans (by exact_mod_cast (card_le_card (show S ⊆ x.primeFactors from filter_subset ..)))
+
+theorem relative_cost {x b w : ℕ → ℕ} {P : ℕ → Prop} [DecidablePred P]
+    (pos : ∀ i, 1<x i) (st : ∀ i, x (i+1)=σ 1 (x i)-1)
+    (np : ∀ i, ¬(x i).Prime) (mono : StrictMono x)
+    (wp : ∀ k, 0<w k) (ws : Summable (fun k => (w k:ℝ)⁻¹))
+    (hb : ∀ i, P i → (x i).minFac*(x i).primeFactors.card*w (Nat.log 2 (x i))≤b i) :
+    ∃ U : ℝ, ∀ N, ∑ i∈(range N).filter P,
+        ∑ q∈(x i).primeFactors.filter (fun q => b i < q), ((q:ℝ)-1)⁻¹ ≤ U := by
+  have su := ws.mul_left 2
+  refine ⟨∑' k, 2*(w k:ℝ)⁻¹,fun N => ?_⟩
   let S := (range N).filter P
-  let b := fun i => Nat.log 2 (a i)
-  have h (i) (hi : i∈S) : b i∈S.image b := mem_image_of_mem _ hi
-  rw [← sum_fiberwise_of_maps_to h f]
-  apply le_trans _ (su.sum_le_tsum (S.image b) (fun _ _ => by positivity))
+  let a := fun i => Nat.log 2 (x i)
+  let f (i) := ∑ q∈(x i).primeFactors.filter (fun q => b i < q), ((q:ℝ)-1)⁻¹
+  have h (i) (hi : i∈S) : a i∈S.image a := mem_image_of_mem _ hi
+  rw [←sum_fiberwise_of_maps_to h f]
+  apply le_trans _ (su.sum_le_tsum (S.image a) (fun _ _ => by positivity))
   apply sum_le_sum
   intro k _
-  exact block_charge (v:=v) dp (wp k) (fun i _ => ap i)
-    (fun i hi j hj => inj i j (mem_filter.mp hi).2 (mem_filter.mp hj).2)
-    (fun i _ => rank i) (fun i hi => fv i (mem_filter.mp hi).2)
+  let R := S.filter fun i => a i=k
+  have z (i) (hi : i∈R) : a i=k := (mem_filter.mp hi).2
+  have v (i) (hi : i∈R) : f i ≤ ((x i).minFac:ℝ)⁻¹*(w k:ℝ)⁻¹ := by
+    rw [←z i hi]
+    exact relative_row (wp _) (hb i (mem_filter.mp (mem_filter.mp hi).1).2)
+  apply (sum_le_sum v).trans
+  rw [←sum_mul]
+  exact mul_le_mul_of_nonneg_right (least_band pos st np mono z) (by positivity)
 
 /- Bound the total cost of all prime divisors on narrow rows by a convergent power series. -/
-
-lemma index_injective {P : ℕ → Prop} [DecidablePred P] {i j : ℕ} (hi : P i) (hj : P j)
-    (eq : ((range i).filter P).card+1=((range j).filter P).card+1) : i=j := by
-  have lt (a b) (ha : P a) (ab : a<b) :
-      ((range a).filter P).card<((range b).filter P).card := by
-    apply card_lt_card
-    refine ⟨filter_subset_filter _ (range_mono ab.le),?_⟩
-    intro bad
-    have k := bad (mem_filter.mpr ⟨mem_range.mpr ab,ha⟩)
-    exact (lt_irrefl a) (mem_range.mp (mem_filter.mp k).1)
-  rcases lt_trichotomy i j with a|a|a
-  · have := lt _ _ hi a; omega
-  · exact a
-  have := lt _ _ hj a; omega
 
 lemma balanced_upper {x p : ℕ} (np : ¬x.Prime) (f : p∈x.primeFactors)
     (cl : (x/x.minFac-x.minFac)^496≤x^149) : x≤100*p^2 := by
@@ -3829,50 +3908,19 @@ lemma close_sum {b : ℕ → ℕ} {x : ℕ → ℕ} {P : ℕ → Prop} [Decidabl
   rwa [← mul_div_assoc,div_le_iff₀ (by positivity : (0:ℝ)<D)] at z
 
 /- The threshold may vanish on every narrow split. -/
-lemma scale_low {y : ℕ} :
-    (Nat.nthRoot 62 y)^19 ≤ Nat.nthRoot 62 (y^19) := by
-  apply (Nat.le_nthRoot_iff (by decide : 62≠0)).mpr
-  rw [←pow_mul,mul_comm,pow_mul]
-  exact pow_left_nat ((Nat.le_nthRoot_iff (by decide : 62≠0)).mp le_rfl) _
 
-lemma scale_high {x p : ℕ} (pr : p.Prime)
-    (h : Nat.nthRoot 62 (x^19) < p) : x ≤ p^9 := by
-  have q : x^19 < p^62 := lt_of_not_ge fun r =>
-    h.not_ge ((Nat.le_nthRoot_iff (by decide : 62≠0)).mpr r)
-  apply (Nat.pow_le_pow_iff_left (by decide : 19≠0)).mp
-  rw [←pow_mul]
-  exact q.le.trans (pow_mono_nat pr.pos (by decide))
-
-lemma skipped_cost {a b w : ℕ → ℕ} {x : ℕ → ℕ} {C : ℕ} (pos : ∀ i, 1<x i) (st : ∀ i, x (i+1)=σ 1 (x i)-1)
+lemma packed_skipped_cost {b w : ℕ → ℕ} {x : ℕ → ℕ} {C : ℕ} (pos : ∀ i, 1<x i) (st : ∀ i, x (i+1)=σ 1 (x i)-1)
     (np : ∀ i, ¬(x i).Prime) (mono : StrictMono x)
-    (count : ∀ Y N : ℕ, ((range N).filter fun i => x i≤Y^62 ∧ (x i)^19 < (x i).minFac^62 ∧
-      (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496).card≤C*Y^19)
+    (count : ∀ Y N : ℕ, (((range N).filter fun i => x i≤Y^62 ∧ (x i)^19 < (x i).minFac^62 ∧
+      (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496).image (fun i => i/Y^11)).card≤C*Y^19)
     (wp : ∀ k, 0<w k) (ws : Summable (fun k => (w k:ℝ)⁻¹))
-    (ha : ∀ i, a i=Nat.nthRoot 62 ((x i)^19))
     (hb : ∀ i, (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496 →
-      a i*w (Nat.log 2 (a i))≤b i) :
+      (x i).minFac*(x i).primeFactors.card*w (Nat.log 2 (x i))≤b i) :
     ∃ K : ℝ, ∀ N, ∑ i∈range N,
       ∑ p∈(x i).primeFactors.filter (fun p => b i < p), ((p:ℝ)-1)⁻¹ ≤ K := by
   let P := fun i => (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496
-  let v := fun i => ((range i).filter P).card+1
-  obtain ⟨D,dp,d⟩ := wide_rank pos st np mono count
-  have ap (i) : 0<a i := by
-    rw [ha]
-    change 1 ≤ Nat.nthRoot 62 ((x i)^19)
-    exact (Nat.le_nthRoot_iff (by decide : 62≠0)).mpr (by
-      rw [one_pow]; exact Nat.one_le_pow _ _ (pos i).le)
-  have rank (i) : v i≤D*a i := (d i).trans (Nat.mul_le_mul_left _ (by rw [ha]; exact scale_low))
-  let f (i) := ∑ p∈(x i).primeFactors.filter (fun p => b i < p), ((p:ℝ)-1)⁻¹
-  have fv (i) (h : P i) : f i*((a i:ℝ)*w (Nat.log 2 (a i)))≤18 := by
-    apply row_bound (pos i) (by positivity)
-    · intro p pr t
-      apply scale_high (Nat.prime_of_mem_primeFactors pr)
-      rw [←ha i]
-      exact (Nat.le_mul_of_pos_right _ (wp _)).trans_lt ((hb i h).trans_lt t)
-    · intro p _ t
-      exact_mod_cast (hb i h).trans t.le
-  obtain ⟨U,u⟩ := summable_charge (P:=P) dp wp ws ap (fun _ _ => index_injective) rank fv
-  obtain ⟨A,ap',low⟩ := superquadratic pos st np mono count
+  obtain ⟨U,u⟩ := relative_cost (P:=P) pos st np mono wp ws hb
+  obtain ⟨A,ap',low⟩ := packed_growth pos st np mono count
   have high (i) (h : ¬P i) (p) (pr : p∈(x i).primeFactors) (_ : b i < p) : x i ≤ p^9 :=
     large_enough (Nat.prime_of_mem_primeFactors pr) (balanced_upper (np i) pr (le_of_not_gt h))
   have t (i) (h : ¬P i) (p) (pr : p∈(x i).primeFactors) (_ : b i < p) :
@@ -3886,6 +3934,8 @@ lemma skipped_cost {a b w : ℕ → ℕ} {x : ℕ → ℕ} {C : ℕ} (pos : ∀ 
   exact add_le_add (u N) (l N)
 
 /- Bound log height by visits to the selected factors with logarithmic weights. -/
+open Real
+
 open Real
 
 lemma split_step (t : ℕ) {x N : ℕ} (xp : 1<x) (np : ¬x.Prime) (ng : 1<N) :
@@ -3919,17 +3969,16 @@ lemma split_step (t : ℕ) {x N : ℕ} (xp : 1<x) (np : ¬x.Prime) (ng : 1<N) :
   dsimp only [P,R,f] at a b c d e
   linarith only [a,b,c,d,e,g]
 
-theorem total_price {a b u : ℕ → ℕ} {x : ℕ → ℕ} {B : ℕ} (pos : ∀ i, 1<x i) (st : ∀ i, x (i+1)=σ 1 (x i)-1)
+theorem packed_total_price {b u : ℕ → ℕ} {x : ℕ → ℕ} {B : ℕ} (pos : ∀ i, 1<x i) (st : ∀ i, x (i+1)=σ 1 (x i)-1)
     (np : ∀ i, ¬(x i).Prime) (mono : StrictMono x)
-    (count : ∀ Y N : ℕ, ((range N).filter fun i => x i≤Y^62 ∧ (x i)^19 < (x i).minFac^62 ∧
-      (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496).card≤B*Y^19)
+    (count : ∀ Y N : ℕ, (((range N).filter fun i => x i≤Y^62 ∧ (x i)^19 < (x i).minFac^62 ∧
+      (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496).image (fun i => i/Y^11)).card≤B*Y^19)
     (wp : ∀ k, 0<u k) (ws : Summable (fun k => (u k:ℝ)⁻¹))
-    (ha : ∀ i, a i=Nat.nthRoot 62 ((x i)^19))
     (hb : ∀ i, (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496 →
-      a i*u (Nat.log 2 (a i))≤b i) :
+      (x i).minFac*(x i).primeFactors.card*u (Nat.log 2 (x i))≤b i) :
     ∃ C : ℝ, ∀ N : ℕ, 1<N → log (x N) ≤ C +
       (∑ p ∈ Nat.primesLE N, (((range N).filter fun i => p ∣ x i ∧ p≤b i).card:ℝ) * log (1+((p:ℝ)-1)⁻¹)) + log (x N)/log N := by
-  obtain ⟨C,cap⟩ := skipped_cost pos st np mono count wp ws ha hb
+  obtain ⟨C,cap⟩ := packed_skipped_cost pos st np mono count wp ws hb
   refine ⟨C+log (x 0),?_⟩
   intro N ng
   have nl : 0<log N := log_pos (by exact_mod_cast ng)
@@ -3980,18 +4029,17 @@ lemma log_scale {i x A r s : ℕ} (p : 0 < i) (q : 0<x) (a : 0<A) (le : (i+1)^r�
     (show (i:ℝ)^r≤A*(x:ℝ)^s by exact_mod_cast t)
   rwa [log_mul (by positivity) (by positivity),log_pow,log_pow] at h
 
-theorem barrier {a b u : ℕ → ℕ} {x : ℕ → ℕ} {B : ℕ} (pos : ∀ i, 1<x i) (st : ∀ i, x (i+1)=σ 1 (x i)-1)
+theorem packed_barrier {b u : ℕ → ℕ} {x : ℕ → ℕ} {B : ℕ} (pos : ∀ i, 1<x i) (st : ∀ i, x (i+1)=σ 1 (x i)-1)
     (np : ∀ i, ¬(x i).Prime) (mono : StrictMono x)
-    (count : ∀ Y N : ℕ, ((range N).filter fun i => x i≤Y^62 ∧ (x i)^19 < (x i).minFac^62 ∧
-      (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496).card≤B*Y^19)
+    (count : ∀ Y N : ℕ, (((range N).filter fun i => x i≤Y^62 ∧ (x i)^19 < (x i).minFac^62 ∧
+      (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496).image (fun i => i/Y^11)).card≤B*Y^19)
     (wp : ∀ k, 0<u k) (ws : Summable (fun k => (u k:ℝ)⁻¹))
-    (ha : ∀ i, a i=Nat.nthRoot 62 ((x i)^19))
     (hb : ∀ i, (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496 →
-      a i*u (Nat.log 2 (a i))≤b i) :
+      (x i).minFac*(x i).primeFactors.card*u (Nat.log 2 (x i))≤b i) :
     ∃ T : ℕ, ∀ N≥T, (61503008/30751076)*log N ≤ T+
       (∑ p ∈ Nat.primesLE N, (((range N).filter fun i => p ∣ x i ∧ p≤b i).card:ℝ) * log (1+((p:ℝ)-1)⁻¹)) := by
-  obtain ⟨A,ap,low⟩ := superquadratic pos st np mono count
-  obtain ⟨C,cap⟩ := total_price pos st np mono count wp ws ha hb
+  obtain ⟨A,ap,low⟩ := packed_growth pos st np mono count
+  obtain ⟨C,cap⟩ := packed_total_price pos st np mono count wp ws hb
   obtain ⟨J,hJ⟩ := Filter.eventually_atTop.mp
     ((tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_gt_atTop 1)
   obtain ⟨K,hK⟩ := exists_nat_gt (C+log A+3)
@@ -4042,21 +4090,20 @@ theorem main : H1 → H2 → OMA.R_Erdos409_erdos_409_variants_sigma_termination
     omega
   have pos (i) : 1<x i := by have := res i; omega
   obtain ⟨C,bd⟩ := h2 n hn
-  have count : ∀ Y N : ℕ, ((range N).filter fun i => x i≤Y^62 ∧ (x i)^19 < (x i).minFac^62 ∧
-    (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496).card≤C*Y^19 := by
+  have count : ∀ Y N : ℕ, (((range N).filter fun i => x i≤Y^62 ∧ (x i)^19 < (x i).minFac^62 ∧
+    (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496).image (fun i => i/Y^11)).card≤C*Y^19 := by
     intro Y N
     simp only [show (496:ℕ)=248*2 by decide,pow_mul]
     exact bd Y N
   obtain ⟨u,wp,ws,low⟩ := h1 n hn
-  let a := fun i => Nat.nthRoot 62 ((x i)^19)
   let b := fun i => if (x i)^149 < ((x i/(x i).minFac-(x i).minFac)^248)^2 then
-    a i*u (Nat.log 2 (a i)) else 0
+    (x i).minFac*(x i).primeFactors.card*u (Nat.log 2 (x i)) else 0
   have hb (i) (h : (x i)^149 < (x i/(x i).minFac-(x i).minFac)^496) :
-      a i*u (Nat.log 2 (a i))≤b i := by
+      (x i).minFac*(x i).primeFactors.card*u (Nat.log 2 (x i))≤b i := by
     simp only [show (496:ℕ)=248*2 by decide,pow_mul] at h
     dsimp only [b]
     rw [if_pos h]
-  obtain ⟨T,t⟩ := barrier pos st hit mon count wp ws (a:=a) (fun _ => rfl) hb
+  obtain ⟨T,t⟩ := packed_barrier pos st hit mon count wp ws hb
   obtain ⟨N,late,v⟩ := low T
   exact (v.not_ge (t N late)).elim
 
