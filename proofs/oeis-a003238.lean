@@ -115,12 +115,7 @@ private lemma replicate_one_head_ne_inj {a b : ℕ} {xs ys : List ℕ}
       simp only [List.replicate_zero, List.nil_append, List.replicate_succ, List.cons_append] at h
       rcases hx with rfl | hx
       · cases h
-      · cases xs with
-        | nil => simp at hx
-        | cons x xs' =>
-          simp only [List.head?_cons, Option.some.injEq] at hx
-          simp only [List.cons.injEq] at h
-          omega
+      · grind
   | succ a ih =>
     cases b with
     | zero =>
@@ -128,12 +123,7 @@ private lemma replicate_one_head_ne_inj {a b : ℕ} {xs ys : List ℕ}
       simp only [List.replicate_zero, List.nil_append, List.replicate_succ, List.cons_append] at h
       rcases hy with rfl | hy
       · cases h
-      · cases ys with
-        | nil => simp at hy
-        | cons y ys' =>
-          simp only [List.head?_cons, Option.some.injEq] at hy
-          simp only [List.cons.injEq] at h
-          omega
+      · grind
     | succ b =>
       simp only [List.replicate_succ, List.cons_append, List.cons.injEq] at h
       rcases ih h.2 with ⟨rfl, rfl⟩
@@ -176,11 +166,7 @@ private def listToSigma {n : ℕ} (ds : List ℕ) (hlen : ds.length < n)
     have h1 := (hbd ds[i.1] (List.getElem_mem i.isLt)).1
     have h2 := (hbd ds[i.1] (List.getElem_mem i.isLt)).2
     omega⟩, by
-    have hlist : (List.ofFn fun i : Fin ds.length => (ds[i.1]'i.isLt - 1 : ℕ) + 1) = ds := by
-      refine List.ext_getElem (by simp) fun j hj1 hj2 => ?_
-      simp only [List.getElem_ofFn]
-      have h1 := (hbd ds[j] (List.getElem_mem hj2)).1
-      omega
+    have hlist : (List.ofFn fun i : Fin ds.length => (ds[i.1]'i.isLt - 1 : ℕ) + 1) = ds := by simp_all
     simpa [hlist] using hsz⟩⟩
 
 private def sigmaToList {n : ℕ}
@@ -207,8 +193,7 @@ private lemma two_mul_lt_two_pow_L (m : ℕ) : 2 * m < 2 ^ (m / 5 + 4) := by
   have h1 : 2 * m < 10 * (m / 5 + 1) := by omega
   have h2 : m / 5 + 1 ≤ 2 ^ (m / 5) := add_one_le_two_pow (m / 5)
   have h3 : 10 * (m / 5 + 1) ≤ 16 * 2 ^ (m / 5) := by nlinarith
-  have h4 : 16 * 2 ^ (m / 5) = 2 ^ (m / 5 + 4) := by
-    rw [pow_add, show (2 ^ 4 : ℕ) = 16 by decide, mul_comm]
+  have h4 : 16 * 2 ^ (m / 5) = 2 ^ (m / 5 + 4) := by grind
   omega
 
 private lemma two_mul_sum_range_id (k : ℕ) :
@@ -240,7 +225,7 @@ private lemma a_pow_three_mul_ge (m : ℕ) (hm : 55 ≤ m) :
             have hci : (c i).1 < 2 ^ (3 * m - (i.1 + 1) - L) := (c i).isLt
             have hmul : 2 * 2 ^ i.1 * (c i).1 ≤ 2 ^ (i.1 + 1) * 2 ^ (3 * m - (i.1 + 1) - L) := by
               rw [pow_succ']
-              exact Nat.mul_le_mul_left _ (Nat.le_of_lt hci)
+              simp
             rwa [← pow_add, show i.1 + 1 + (3 * m - (i.1 + 1) - L) = 3 * m - L by omega] at hmul
         _ = (2 * m) * 2 ^ (3 * m - L) := by simp
     have hpow_L : (2 * m) * 2 ^ (3 * m - L) ≤ 2 ^ (3 * m - 1) := by
@@ -254,7 +239,7 @@ private lemma a_pow_three_mul_ge (m : ℕ) (hm : 55 ≤ m) :
       Nat.pow_le_pow_right (by omega) (by omega)
     have hn_eq : n = 2 ^ (3 * m - 1) + 2 ^ (3 * m - 1) := by
       calc
-        n = 2 ^ ((3 * m - 1) + 1) := by dsimp only [n]; congr 1; omega
+        n = 2 ^ ((3 * m - 1) + 1) := by grind
         _ = 2 ^ (3 * m - 1) * 2 := pow_succ _ _
         _ = 2 ^ (3 * m - 1) + 2 ^ (3 * m - 1) := by ring
     omega
@@ -267,7 +252,7 @@ private lemma a_pow_three_mul_ge (m : ℕ) (hm : 55 ≤ m) :
       have hsz : size ds = n := by
         dsimp only [ds, c₀]
         rw [mkList_size]
-        exact Nat.sub_add_cancel (htail_bound c)
+        aesop
       have hbd1 : ∀ d ∈ ds, 1 ≤ d := fun d hd => by
         rcases mkList_mem c₀ cs d hd with rfl | rfl <;> omega
       have hbd : ∀ d ∈ ds, 1 ≤ d ∧ d ≤ n := fun d hd =>
@@ -319,12 +304,7 @@ private lemma exp_sum_ge (m : ℕ) (hm : 55 ≤ m) :
     simp only [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
     push_cast
     linarith [hid]
-  have hL_bound : 5 * (L : ℤ) ≤ (m : ℤ) + 25 := by
-    have hdiv : 5 * (m / 5) ≤ m := by omega
-    zify at hdiv
-    dsimp only [L]
-    push_cast
-    linarith
+  have hL_bound : 5 * (L : ℤ) ≤ (m : ℤ) + 25 := by omega
   have hm_z : (55 : ℤ) ≤ (m : ℤ) := by exact_mod_cast hm
   have hm0 : (0 : ℤ) ≤ (m : ℤ) := by omega
   have h10 :
@@ -372,7 +352,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a003238.main) := by
   have hlog_a : (S : ℝ) * Real.log 2 ≤ Real.log (OMA.S_oeis_a003238.a n : ℝ) := by
     have hmono : Real.log ((2 ^ S : ℕ) : ℝ) ≤ Real.log (OMA.S_oeis_a003238.a n : ℝ) :=
       Real.log_le_log h2S_pos (by exact_mod_cast ha_ge)
-    rwa [Nat.cast_pow, Nat.cast_ofNat, Real.log_pow] at hmono
+    simp_all
   have hS_real : (17 / 5 : ℝ) * (m : ℝ) ^ 2 ≤ (S : ℝ) := by
     have hSi : 17 * m ^ 2 ≤ 5 * S := OMA.S_oeis_a003238_proof.exp_sum_ge m hm55
     have hSr : (17 : ℝ) * (m : ℝ) ^ 2 ≤ 5 * (S : ℝ) := by exact_mod_cast hSi

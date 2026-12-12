@@ -67,13 +67,13 @@ private lemma G_step_center (t : ℕ) :
   by_cases ht : t < 16
   · exact G_step_center_small t ht
   · let t' := if t % 12 < 4 then t % 12 + 12 else t % 12
-    have ht'_ge : 4 ≤ t' := by dsimp [t']; split_ifs <;> omega
-    have ht' : t' < 16 := by dsimp [t']; split_ifs <;> omega
-    have hmod4 : t % 4 = t' % 4 := by dsimp [t']; split_ifs <;> omega
-    have hmod4' : (t + 1) % 4 = (t' + 1) % 4 := by dsimp [t']; split_ifs <;> omega
-    have hmod12_0 : t % 12 = t' % 12 := by dsimp [t']; split_ifs <;> omega
-    have hmod12_1 : (t - 1) % 12 = (t' - 1) % 12 := by dsimp [t']; split_ifs <;> omega
-    have hmod12_2 : (t + 1) % 12 = (t' + 1) % 12 := by dsimp [t']; split_ifs <;> omega
+    have ht'_ge : 4 ≤ t' := by grind
+    have ht' : t' < 16 := by grind
+    have hmod4 : t % 4 = t' % 4 := by grind
+    have hmod4' : (t + 1) % 4 = (t' + 1) % 4 := by omega
+    have hmod12_0 : t % 12 = t' % 12 := by grind
+    have hmod12_1 : (t - 1) % 12 = (t' - 1) % 12 := by omega
+    have hmod12_2 : (t + 1) % 12 = (t' + 1) % 12 := by omega
     have hF0 : F t 0 = F t' 0 := by
       unfold F
       have h1 : ¬ t < 0 := by omega
@@ -112,10 +112,8 @@ private lemma G_step_generic (t m : ℕ) :
     simp only [F, htm, h1, h2, h3, ↓reduceIte, ruleOut_bg]
     have hmod : t % 2 = 0 ∨ t % 2 = 1 := by omega
     rcases hmod with h | h
-    · have h' : (t + 1) % 2 = 1 := by omega
-      simp [h, h']
-    · have h' : (t + 1) % 2 = 0 := by omega
-      simp [h, h']
+    · grind
+    · grind
   · let k := t - m
     let r := t % 4
     have hr : r < 4 := Nat.mod_lt t (by decide)
@@ -127,17 +125,13 @@ private lemma G_step_generic (t m : ℕ) :
       by_cases hk0 : k = 0
       · have hlt : t < m + 1 := by dsimp [k] at hk0; omega
         simp [hlt, hk0, hrmod2]
-      · have hlt : ¬ t < m + 1 := by dsimp [k] at hk0; omega
-        have hsub : t - (m + 1) = k - 1 := by dsimp [k]; omega
-        simp [hlt, hk0, hsub, r]
+      · grind
     have hF2 : F t (m + 2) = if k ≤ 1 then decide (r % 2 = 1) else G r (k - 2) := by
       unfold F
       by_cases hk1 : k ≤ 1
       · have hlt : t < m + 2 := by dsimp [k] at hk1; omega
         simp [hlt, hk1, hrmod2]
-      · have hlt : ¬ t < m + 2 := by dsimp [k] at hk1; omega
-        have hsub : t - (m + 2) = k - 2 := by dsimp [k]; omega
-        simp [hlt, hk1, hsub, r]
+      · grind
     have hF3 : F (t + 1) (m + 1) = G ((r + 1) % 4) k := by
       unfold F
       have hlt : ¬ t + 1 < m + 1 := by omega
@@ -148,16 +142,16 @@ private lemma G_step_generic (t m : ℕ) :
     by_cases hk16 : k < 16
     · exact G_step_generic_small r hr k hk16
     · let k' := if k % 12 < 4 then k % 12 + 12 else k % 12
-      have hk'_ge : 4 ≤ k' := by dsimp [k']; split_ifs <;> omega
-      have hk'16 : k' < 16 := by dsimp [k']; split_ifs <;> omega
+      have hk'_ge : 4 ≤ k' := by grind
+      have hk'16 : k' < 16 := by grind
       have h0 : ¬ k = 0 := by omega
       have h1 : ¬ k ≤ 1 := by omega
       have h0' : ¬ k' = 0 := by omega
       have h1' : ¬ k' ≤ 1 := by omega
       simp only [h0, h1, ↓reduceIte]
-      have hm0 : k % 12 = k' % 12 := by dsimp [k']; split_ifs <;> omega
-      have hm1 : (k - 1) % 12 = (k' - 1) % 12 := by dsimp [k']; split_ifs <;> omega
-      have hm2 : (k - 2) % 12 = (k' - 2) % 12 := by dsimp [k']; split_ifs <;> omega
+      have hm0 : k % 12 = k' % 12 := by grind
+      have hm1 : (k - 1) % 12 = (k' - 1) % 12 := by omega
+      have hm2 : (k - 2) % 12 = (k' - 2) % 12 := by omega
       have hG0 : G r k = G r k' := by
         rw [G_eq_mask r k (by omega), G_eq_mask r k' (by omega), hm0]
       have hG1 : G r (k - 1) = G r (k' - 1) := by
@@ -348,25 +342,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267212.main := by
   simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_C,
     PowerSeries.coeff_mk, A]
   by_cases hn8 : 8 ≤ n
-  · have h0 : 0 ≤ n := by omega
-    have h1 : 1 ≤ n := by omega
-    have h2 : 2 ≤ n := by omega
-    have h3 : 3 ≤ n := by omega
-    have h4 : 4 ≤ n := by omega
-    have h5 : 5 ≤ n := by omega
-    have h6 : 6 ≤ n := by omega
-    have h7 : 7 ≤ n := by omega
-    have hne0 : n - 0 ≠ 0 := by omega
-    have hne1 : n - 1 ≠ 0 := by omega
-    have hne2 : n - 2 ≠ 0 := by omega
-    have hne3 : n - 3 ≠ 0 := by omega
-    have hne4 : n - 4 ≠ 0 := by omega
-    have hne5 : n - 5 ≠ 0 := by omega
-    have hne6 : n - 6 ≠ 0 := by omega
-    have hne7 : n - 7 ≠ 0 := by omega
-    simp only [h0, h1, h2, h3, h4, h5, h6, h7, hn8,
-      hne0, hne1, hne2, hne3, hne4, hne5, hne6, hne7, ↓reduceIte]
-    linarith [hrec n hn8]
+  · grind
   · obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩ := OEISA267212Proof.a_init
     have hlt : n < 8 := by omega
     interval_cases n <;> simp [h0, h1, h2, h3, h4, h5, h6, h7] <;> norm_num
