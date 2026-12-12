@@ -1750,350 +1750,354 @@ lemma a_eq (n : ℕ) : a n = (V mc (n + 2)).card := by
 
 -- The values are stated as definitions on purpose: definitions are checked one after the
 -- other, so the kernel holds one of these computations in memory at a time.
-noncomputable def wb2 : PLift (cB 2 = 0) := ⟨by decide +kernel⟩
+noncomputable def bs2 (a b c v : ℕ) (h : cBS2 a b c = v := by decide +kernel) : PLift (cBS2 a b c = v) := ⟨h⟩
+noncomputable def bs1 (a b v : ℕ) (h : cBS1 a b = v := by decide +kernel) : PLift (cBS1 a b = v) := ⟨h⟩
+noncomputable def bAt (a v : ℕ) (h : cB a = v := by decide +kernel) : PLift (cB a = v) := ⟨h⟩
+
+noncomputable def wb2 := bAt 2 0
 lemma w2 : cF mc 2 = 0 := (cB_eq 2).symm.trans wb2.down
-noncomputable def wb3 : PLift (cB 3 = 2) := ⟨by decide +kernel⟩
+noncomputable def wb3 := bAt 3 2
 lemma w3 : cF mc 3 = 2 := (cB_eq 3).symm.trans wb3.down
-noncomputable def wb4 : PLift (cB 4 = 5) := ⟨by decide +kernel⟩
+noncomputable def wb4 := bAt 4 5
 lemma w4 : cF mc 4 = 5 := (cB_eq 4).symm.trans wb4.down
-noncomputable def wb5 : PLift (cB 5 = 40) := ⟨by decide +kernel⟩
+noncomputable def wb5 := bAt 5 40
 lemma w5 : cF mc 5 = 40 := (cB_eq 5).symm.trans wb5.down
-noncomputable def wb6 : PLift (cB 6 = 207) := ⟨by decide +kernel⟩
+noncomputable def wb6 := bAt 6 207
 lemma w6 : cF mc 6 = 207 := (cB_eq 6).symm.trans wb6.down
-noncomputable def wb7 : PLift (cB 7 = 778) := ⟨by decide +kernel⟩
+noncomputable def wb7 := bAt 7 778
 lemma w7 : cF mc 7 = 778 := (cB_eq 7).symm.trans wb7.down
-noncomputable def wb8 : PLift (cB 8 = 2199) := ⟨by decide +kernel⟩
+noncomputable def wb8 := bAt 8 2199
 lemma w8 : cF mc 8 = 2199 := (cB_eq 8).symm.trans wb8.down
-noncomputable def wb9 : PLift (cB 9 = 5126) := ⟨by decide +kernel⟩
+noncomputable def wb9 := bAt 9 5126
 lemma w9 : cF mc 9 = 5126 := (cB_eq 9).symm.trans wb9.down
-noncomputable def wb10 : PLift (cB 10 = 10501) := ⟨by decide +kernel⟩
+noncomputable def wb10 := bAt 10 10501
 lemma w10 : cF mc 10 = 10501 := (cB_eq 10).symm.trans wb10.down
-noncomputable def wb11_0 : PLift (cBS1 11 0 = 6638) := ⟨by decide +kernel⟩
+noncomputable def wb11_0 := bs1 11 0 6638
 lemma w11_0 : cS1 mc 11 0 = 6638 := (cBS1_eq 11 0).symm.trans wb11_0.down
-noncomputable def wb11_1 : PLift (cBS1 11 1 = 5946) := ⟨by decide +kernel⟩
+noncomputable def wb11_1 := bs1 11 1 5946
 lemma w11_1 : cS1 mc 11 1 = 5946 := (cBS1_eq 11 1).symm.trans wb11_1.down
-noncomputable def wb11_2 : PLift (cBS1 11 2 = 3373) := ⟨by decide +kernel⟩
+noncomputable def wb11_2 := bs1 11 2 3373
 lemma w11_2 : cS1 mc 11 2 = 3373 := (cBS1_eq 11 2).symm.trans wb11_2.down
-noncomputable def wb11_3 : PLift (cBS1 11 3 = 2045) := ⟨by decide +kernel⟩
+noncomputable def wb11_3 := bs1 11 3 2045
 lemma w11_3 : cS1 mc 11 3 = 2045 := (cBS1_eq 11 3).symm.trans wb11_3.down
-noncomputable def wb11_4 : PLift (cBS1 11 4 = 1002) := ⟨by decide +kernel⟩
+noncomputable def wb11_4 := bs1 11 4 1002
 lemma w11_4 : cS1 mc 11 4 = 1002 := (cBS1_eq 11 4).symm.trans wb11_4.down
-noncomputable def wb11_5 : PLift (cBS1 11 5 = 422) := ⟨by decide +kernel⟩
+noncomputable def wb11_5 := bs1 11 5 422
 lemma w11_5 : cS1 mc 11 5 = 422 := (cBS1_eq 11 5).symm.trans wb11_5.down
-noncomputable def wb11_6 : PLift (cBS1 11 6 = 140) := ⟨by decide +kernel⟩
+noncomputable def wb11_6 := bs1 11 6 140
 lemma w11_6 : cS1 mc 11 6 = 140 := (cBS1_eq 11 6).symm.trans wb11_6.down
-noncomputable def wb11_7 : PLift (cBS1 11 7 = 43) := ⟨by decide +kernel⟩
+noncomputable def wb11_7 := bs1 11 7 43
 lemma w11_7 : cS1 mc 11 7 = 43 := (cBS1_eq 11 7).symm.trans wb11_7.down
-noncomputable def wb11_8 : PLift (cBS1 11 8 = 13) := ⟨by decide +kernel⟩
+noncomputable def wb11_8 := bs1 11 8 13
 lemma w11_8 : cS1 mc 11 8 = 13 := (cBS1_eq 11 8).symm.trans wb11_8.down
-noncomputable def wb11_9 : PLift (cBS1 11 9 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb11_9 := bs1 11 9 7
 lemma w11_9 : cS1 mc 11 9 = 7 := (cBS1_eq 11 9).symm.trans wb11_9.down
-noncomputable def wb11_10 : PLift (cBS1 11 10 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb11_10 := bs1 11 10 0
 lemma w11_10 : cS1 mc 11 10 = 0 := (cBS1_eq 11 10).symm.trans wb11_10.down
-noncomputable def wb11_11 : PLift (cBS1 11 11 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb11_11 := bs1 11 11 1
 lemma w11_11 : cS1 mc 11 11 = 1 := (cBS1_eq 11 11).symm.trans wb11_11.down
 lemma w11 : cF mc 11 = 19630 := by
   simp [cF, Finset.sum_range_succ, w11_0, w11_1, w11_2, w11_3, w11_4, w11_5, w11_6, w11_7, w11_8,
     w11_9, w11_10, w11_11]
-noncomputable def wb12_0 : PLift (cBS1 12 0 = 11048) := ⟨by decide +kernel⟩
+noncomputable def wb12_0 := bs1 12 0 11048
 lemma w12_0 : cS1 mc 12 0 = 11048 := (cBS1_eq 12 0).symm.trans wb12_0.down
-noncomputable def wb12_1 : PLift (cBS1 12 1 = 9836) := ⟨by decide +kernel⟩
+noncomputable def wb12_1 := bs1 12 1 9836
 lemma w12_1 : cS1 mc 12 1 = 9836 := (cBS1_eq 12 1).symm.trans wb12_1.down
-noncomputable def wb12_2 : PLift (cBS1 12 2 = 5946) := ⟨by decide +kernel⟩
+noncomputable def wb12_2 := bs1 12 2 5946
 lemma w12_2 : cS1 mc 12 2 = 5946 := (cBS1_eq 12 2).symm.trans wb12_2.down
-noncomputable def wb12_3 : PLift (cBS1 12 3 = 3771) := ⟨by decide +kernel⟩
+noncomputable def wb12_3 := bs1 12 3 3771
 lemma w12_3 : cS1 mc 12 3 = 3771 := (cBS1_eq 12 3).symm.trans wb12_3.down
-noncomputable def wb12_4 : PLift (cBS1 12 4 = 2045) := ⟨by decide +kernel⟩
+noncomputable def wb12_4 := bs1 12 4 2045
 lemma w12_4 : cS1 mc 12 4 = 2045 := (cBS1_eq 12 4).symm.trans wb12_4.down
-noncomputable def wb12_5 : PLift (cBS1 12 5 = 1002) := ⟨by decide +kernel⟩
+noncomputable def wb12_5 := bs1 12 5 1002
 lemma w12_5 : cS1 mc 12 5 = 1002 := (cBS1_eq 12 5).symm.trans wb12_5.down
-noncomputable def wb12_6 : PLift (cBS1 12 6 = 422) := ⟨by decide +kernel⟩
+noncomputable def wb12_6 := bs1 12 6 422
 lemma w12_6 : cS1 mc 12 6 = 422 := (cBS1_eq 12 6).symm.trans wb12_6.down
-noncomputable def wb12_7 : PLift (cBS1 12 7 = 140) := ⟨by decide +kernel⟩
+noncomputable def wb12_7 := bs1 12 7 140
 lemma w12_7 : cS1 mc 12 7 = 140 := (cBS1_eq 12 7).symm.trans wb12_7.down
-noncomputable def wb12_8 : PLift (cBS1 12 8 = 43) := ⟨by decide +kernel⟩
+noncomputable def wb12_8 := bs1 12 8 43
 lemma w12_8 : cS1 mc 12 8 = 43 := (cBS1_eq 12 8).symm.trans wb12_8.down
-noncomputable def wb12_9 : PLift (cBS1 12 9 = 13) := ⟨by decide +kernel⟩
+noncomputable def wb12_9 := bs1 12 9 13
 lemma w12_9 : cS1 mc 12 9 = 13 := (cBS1_eq 12 9).symm.trans wb12_9.down
-noncomputable def wb12_10 : PLift (cBS1 12 10 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb12_10 := bs1 12 10 7
 lemma w12_10 : cS1 mc 12 10 = 7 := (cBS1_eq 12 10).symm.trans wb12_10.down
-noncomputable def wb12_11 : PLift (cBS1 12 11 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb12_11 := bs1 12 11 0
 lemma w12_11 : cS1 mc 12 11 = 0 := (cBS1_eq 12 11).symm.trans wb12_11.down
-noncomputable def wb12_12 : PLift (cBS1 12 12 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb12_12 := bs1 12 12 1
 lemma w12_12 : cS1 mc 12 12 = 1 := (cBS1_eq 12 12).symm.trans wb12_12.down
 lemma w12 : cF mc 12 = 34274 := by
   simp [cF, Finset.sum_range_succ, w12_0, w12_1, w12_2, w12_3, w12_4, w12_5, w12_6, w12_7, w12_8,
     w12_9, w12_10, w12_11, w12_12]
-noncomputable def wb13_0 : PLift (cBS1 13 0 = 17510) := ⟨by decide +kernel⟩
+noncomputable def wb13_0 := bs1 13 0 17510
 lemma w13_0 : cS1 mc 13 0 = 17510 := (cBS1_eq 13 0).symm.trans wb13_0.down
-noncomputable def wb13_1 : PLift (cBS1 13 1 = 15498) := ⟨by decide +kernel⟩
+noncomputable def wb13_1 := bs1 13 1 15498
 lemma w13_1 : cS1 mc 13 1 = 15498 := (cBS1_eq 13 1).symm.trans wb13_1.down
-noncomputable def wb13_2 : PLift (cBS1 13 2 = 9836) := ⟨by decide +kernel⟩
+noncomputable def wb13_2 := bs1 13 2 9836
 lemma w13_2 : cS1 mc 13 2 = 9836 := (cBS1_eq 13 2).symm.trans wb13_2.down
-noncomputable def wb13_3 : PLift (cBS1 13 3 = 6466) := ⟨by decide +kernel⟩
+noncomputable def wb13_3 := bs1 13 3 6466
 lemma w13_3 : cS1 mc 13 3 = 6466 := (cBS1_eq 13 3).symm.trans wb13_3.down
-noncomputable def wb13_4 : PLift (cBS1 13 4 = 3771) := ⟨by decide +kernel⟩
+noncomputable def wb13_4 := bs1 13 4 3771
 lemma w13_4 : cS1 mc 13 4 = 3771 := (cBS1_eq 13 4).symm.trans wb13_4.down
-noncomputable def wb13_5 : PLift (cBS1 13 5 = 2045) := ⟨by decide +kernel⟩
+noncomputable def wb13_5 := bs1 13 5 2045
 lemma w13_5 : cS1 mc 13 5 = 2045 := (cBS1_eq 13 5).symm.trans wb13_5.down
-noncomputable def wb13_6 : PLift (cBS1 13 6 = 1002) := ⟨by decide +kernel⟩
+noncomputable def wb13_6 := bs1 13 6 1002
 lemma w13_6 : cS1 mc 13 6 = 1002 := (cBS1_eq 13 6).symm.trans wb13_6.down
-noncomputable def wb13_7 : PLift (cBS1 13 7 = 422) := ⟨by decide +kernel⟩
+noncomputable def wb13_7 := bs1 13 7 422
 lemma w13_7 : cS1 mc 13 7 = 422 := (cBS1_eq 13 7).symm.trans wb13_7.down
-noncomputable def wb13_8 : PLift (cBS1 13 8 = 140) := ⟨by decide +kernel⟩
+noncomputable def wb13_8 := bs1 13 8 140
 lemma w13_8 : cS1 mc 13 8 = 140 := (cBS1_eq 13 8).symm.trans wb13_8.down
-noncomputable def wb13_9 : PLift (cBS1 13 9 = 43) := ⟨by decide +kernel⟩
+noncomputable def wb13_9 := bs1 13 9 43
 lemma w13_9 : cS1 mc 13 9 = 43 := (cBS1_eq 13 9).symm.trans wb13_9.down
-noncomputable def wb13_10 : PLift (cBS1 13 10 = 13) := ⟨by decide +kernel⟩
+noncomputable def wb13_10 := bs1 13 10 13
 lemma w13_10 : cS1 mc 13 10 = 13 := (cBS1_eq 13 10).symm.trans wb13_10.down
-noncomputable def wb13_11 : PLift (cBS1 13 11 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb13_11 := bs1 13 11 7
 lemma w13_11 : cS1 mc 13 11 = 7 := (cBS1_eq 13 11).symm.trans wb13_11.down
-noncomputable def wb13_12 : PLift (cBS1 13 12 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb13_12 := bs1 13 12 0
 lemma w13_12 : cS1 mc 13 12 = 0 := (cBS1_eq 13 12).symm.trans wb13_12.down
-noncomputable def wb13_13 : PLift (cBS1 13 13 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb13_13 := bs1 13 13 1
 lemma w13_13 : cS1 mc 13 13 = 1 := (cBS1_eq 13 13).symm.trans wb13_13.down
 lemma w13 : cF mc 13 = 56754 := by
   simp [cF, Finset.sum_range_succ, w13_0, w13_1, w13_2, w13_3, w13_4, w13_5, w13_6, w13_7, w13_8,
     w13_9, w13_10, w13_11, w13_12, w13_13]
-noncomputable def wb14_0_0 : PLift (cBS2 14 0 0 = 6194) := ⟨by decide +kernel⟩
+noncomputable def wb14_0_0 := bs2 14 0 0 6194
 lemma w14_0_0 : cS2 mc 14 0 0 = 6194 := (cBS2_eq 14 0 0).symm.trans wb14_0_0.down
-noncomputable def wb14_0_1 : PLift (cBS2 14 0 1 = 6902) := ⟨by decide +kernel⟩
+noncomputable def wb14_0_1 := bs2 14 0 1 6902
 lemma w14_0_1 : cS2 mc 14 0 1 = 6902 := (cBS2_eq 14 0 1).symm.trans wb14_0_1.down
-noncomputable def wb14_0_2 : PLift (cBS2 14 0 2 = 5061) := ⟨by decide +kernel⟩
+noncomputable def wb14_0_2 := bs2 14 0 2 5061
 lemma w14_0_2 : cS2 mc 14 0 2 = 5061 := (cBS2_eq 14 0 2).symm.trans wb14_0_2.down
-noncomputable def wb14_0_3 : PLift (cBS2 14 0 3 = 3424) := ⟨by decide +kernel⟩
+noncomputable def wb14_0_3 := bs2 14 0 3 3424
 lemma w14_0_3 : cS2 mc 14 0 3 = 3424 := (cBS2_eq 14 0 3).symm.trans wb14_0_3.down
-noncomputable def wb14_0_4 : PLift (cBS2 14 0 4 = 2226) := ⟨by decide +kernel⟩
+noncomputable def wb14_0_4 := bs2 14 0 4 2226
 lemma w14_0_4 : cS2 mc 14 0 4 = 2226 := (cBS2_eq 14 0 4).symm.trans wb14_0_4.down
-noncomputable def wb14_0_5 : PLift (cBS2 14 0 5 = 1376) := ⟨by decide +kernel⟩
+noncomputable def wb14_0_5 := bs2 14 0 5 1376
 lemma w14_0_5 : cS2 mc 14 0 5 = 1376 := (cBS2_eq 14 0 5).symm.trans wb14_0_5.down
-noncomputable def wb14_0_6 : PLift (cBS2 14 0 6 = 796) := ⟨by decide +kernel⟩
+noncomputable def wb14_0_6 := bs2 14 0 6 796
 lemma w14_0_6 : cS2 mc 14 0 6 = 796 := (cBS2_eq 14 0 6).symm.trans wb14_0_6.down
-noncomputable def wb14_0_7 : PLift (cBS2 14 0 7 = 420) := ⟨by decide +kernel⟩
+noncomputable def wb14_0_7 := bs2 14 0 7 420
 lemma w14_0_7 : cS2 mc 14 0 7 = 420 := (cBS2_eq 14 0 7).symm.trans wb14_0_7.down
-noncomputable def wb14_0_8 : PLift (cBS2 14 0 8 = 193) := ⟨by decide +kernel⟩
+noncomputable def wb14_0_8 := bs2 14 0 8 193
 lemma w14_0_8 : cS2 mc 14 0 8 = 193 := (cBS2_eq 14 0 8).symm.trans wb14_0_8.down
-noncomputable def wb14_0_9 : PLift (cBS2 14 0 9 = 70) := ⟨by decide +kernel⟩
+noncomputable def wb14_0_9 := bs2 14 0 9 70
 lemma w14_0_9 : cS2 mc 14 0 9 = 70 := (cBS2_eq 14 0 9).symm.trans wb14_0_9.down
-noncomputable def wb14_0_10 : PLift (cBS2 14 0 10 = 15) := ⟨by decide +kernel⟩
+noncomputable def wb14_0_10 := bs2 14 0 10 15
 lemma w14_0_10 : cS2 mc 14 0 10 = 15 := (cBS2_eq 14 0 10).symm.trans wb14_0_10.down
-noncomputable def wb14_0_11 : PLift (cBS2 14 0 11 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb14_0_11 := bs2 14 0 11 0
 lemma w14_0_11 : cS2 mc 14 0 11 = 0 := (cBS2_eq 14 0 11).symm.trans wb14_0_11.down
-noncomputable def wb14_0_12 : PLift (cBS2 14 0 12 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb14_0_12 := bs2 14 0 12 0
 lemma w14_0_12 : cS2 mc 14 0 12 = 0 := (cBS2_eq 14 0 12).symm.trans wb14_0_12.down
-noncomputable def wb14_0_13 : PLift (cBS2 14 0 13 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb14_0_13 := bs2 14 0 13 0
 lemma w14_0_13 : cS2 mc 14 0 13 = 0 := (cBS2_eq 14 0 13).symm.trans wb14_0_13.down
-noncomputable def wb14_0_14 : PLift (cBS2 14 0 14 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb14_0_14 := bs2 14 0 14 0
 lemma w14_0_14 : cS2 mc 14 0 14 = 0 := (cBS2_eq 14 0 14).symm.trans wb14_0_14.down
-noncomputable def wb14_1_0 : PLift (cBS2 14 1 0 = 6884) := ⟨by decide +kernel⟩
+noncomputable def wb14_1_0 := bs2 14 1 0 6884
 lemma w14_1_0 : cS2 mc 14 1 0 = 6884 := (cBS2_eq 14 1 0).symm.trans wb14_1_0.down
-noncomputable def wb14_1_1 : PLift (cBS2 14 1 1 = 5415) := ⟨by decide +kernel⟩
+noncomputable def wb14_1_1 := bs2 14 1 1 5415
 lemma w14_1_1 : cS2 mc 14 1 1 = 5415 := (cBS2_eq 14 1 1).symm.trans wb14_1_1.down
-noncomputable def wb14_1_2 : PLift (cBS2 14 1 2 = 4159) := ⟨by decide +kernel⟩
+noncomputable def wb14_1_2 := bs2 14 1 2 4159
 lemma w14_1_2 : cS2 mc 14 1 2 = 4159 := (cBS2_eq 14 1 2).symm.trans wb14_1_2.down
-noncomputable def wb14_1_3 : PLift (cBS2 14 1 3 = 2814) := ⟨by decide +kernel⟩
+noncomputable def wb14_1_3 := bs2 14 1 3 2814
 lemma w14_1_3 : cS2 mc 14 1 3 = 2814 := (cBS2_eq 14 1 3).symm.trans wb14_1_3.down
-noncomputable def wb14_1_4 : PLift (cBS2 14 1 4 = 1833) := ⟨by decide +kernel⟩
+noncomputable def wb14_1_4 := bs2 14 1 4 1833
 lemma w14_1_4 : cS2 mc 14 1 4 = 1833 := (cBS2_eq 14 1 4).symm.trans wb14_1_4.down
-noncomputable def wb14_1_5 : PLift (cBS2 14 1 5 = 1138) := ⟨by decide +kernel⟩
+noncomputable def wb14_1_5 := bs2 14 1 5 1138
 lemma w14_1_5 : cS2 mc 14 1 5 = 1138 := (cBS2_eq 14 1 5).symm.trans wb14_1_5.down
-noncomputable def wb14_1_6 : PLift (cBS2 14 1 6 = 663) := ⟨by decide +kernel⟩
+noncomputable def wb14_1_6 := bs2 14 1 6 663
 lemma w14_1_6 : cS2 mc 14 1 6 = 663 := (cBS2_eq 14 1 6).symm.trans wb14_1_6.down
-noncomputable def wb14_1_7 : PLift (cBS2 14 1 7 = 353) := ⟨by decide +kernel⟩
+noncomputable def wb14_1_7 := bs2 14 1 7 353
 lemma w14_1_7 : cS2 mc 14 1 7 = 353 := (cBS2_eq 14 1 7).symm.trans wb14_1_7.down
-noncomputable def wb14_1_8 : PLift (cBS2 14 1 8 = 163) := ⟨by decide +kernel⟩
+noncomputable def wb14_1_8 := bs2 14 1 8 163
 lemma w14_1_8 : cS2 mc 14 1 8 = 163 := (cBS2_eq 14 1 8).symm.trans wb14_1_8.down
-noncomputable def wb14_1_9 : PLift (cBS2 14 1 9 = 57) := ⟨by decide +kernel⟩
+noncomputable def wb14_1_9 := bs2 14 1 9 57
 lemma w14_1_9 : cS2 mc 14 1 9 = 57 := (cBS2_eq 14 1 9).symm.trans wb14_1_9.down
-noncomputable def wb14_1_10 : PLift (cBS2 14 1 10 = 11) := ⟨by decide +kernel⟩
+noncomputable def wb14_1_10 := bs2 14 1 10 11
 lemma w14_1_10 : cS2 mc 14 1 10 = 11 := (cBS2_eq 14 1 10).symm.trans wb14_1_10.down
-noncomputable def wb14_1_11 : PLift (cBS2 14 1 11 = 2) := ⟨by decide +kernel⟩
+noncomputable def wb14_1_11 := bs2 14 1 11 2
 lemma w14_1_11 : cS2 mc 14 1 11 = 2 := (cBS2_eq 14 1 11).symm.trans wb14_1_11.down
-noncomputable def wb14_1_12 : PLift (cBS2 14 1 12 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb14_1_12 := bs2 14 1 12 0
 lemma w14_1_12 : cS2 mc 14 1 12 = 0 := (cBS2_eq 14 1 12).symm.trans wb14_1_12.down
-noncomputable def wb14_1_13 : PLift (cBS2 14 1 13 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb14_1_13 := bs2 14 1 13 0
 lemma w14_1_13 : cS2 mc 14 1 13 = 0 := (cBS2_eq 14 1 13).symm.trans wb14_1_13.down
-noncomputable def wb14_2_0 : PLift (cBS2 14 2 0 = 4758) := ⟨by decide +kernel⟩
+noncomputable def wb14_2_0 := bs2 14 2 0 4758
 lemma w14_2_0 : cS2 mc 14 2 0 = 4758 := (cBS2_eq 14 2 0).symm.trans wb14_2_0.down
-noncomputable def wb14_2_1 : PLift (cBS2 14 2 1 = 3706) := ⟨by decide +kernel⟩
+noncomputable def wb14_2_1 := bs2 14 2 1 3706
 lemma w14_2_1 : cS2 mc 14 2 1 = 3706 := (cBS2_eq 14 2 1).symm.trans wb14_2_1.down
-noncomputable def wb14_2_2 : PLift (cBS2 14 2 2 = 2814) := ⟨by decide +kernel⟩
+noncomputable def wb14_2_2 := bs2 14 2 2 2814
 lemma w14_2_2 : cS2 mc 14 2 2 = 2814 := (cBS2_eq 14 2 2).symm.trans wb14_2_2.down
-noncomputable def wb14_2_3 : PLift (cBS2 14 2 3 = 1833) := ⟨by decide +kernel⟩
+noncomputable def wb14_2_3 := bs2 14 2 3 1833
 lemma w14_2_3 : cS2 mc 14 2 3 = 1833 := (cBS2_eq 14 2 3).symm.trans wb14_2_3.down
-noncomputable def wb14_2_4 : PLift (cBS2 14 2 4 = 1138) := ⟨by decide +kernel⟩
+noncomputable def wb14_2_4 := bs2 14 2 4 1138
 lemma w14_2_4 : cS2 mc 14 2 4 = 1138 := (cBS2_eq 14 2 4).symm.trans wb14_2_4.down
-noncomputable def wb14_2_5 : PLift (cBS2 14 2 5 = 663) := ⟨by decide +kernel⟩
+noncomputable def wb14_2_5 := bs2 14 2 5 663
 lemma w14_2_5 : cS2 mc 14 2 5 = 663 := (cBS2_eq 14 2 5).symm.trans wb14_2_5.down
-noncomputable def wb14_2_6 : PLift (cBS2 14 2 6 = 353) := ⟨by decide +kernel⟩
+noncomputable def wb14_2_6 := bs2 14 2 6 353
 lemma w14_2_6 : cS2 mc 14 2 6 = 353 := (cBS2_eq 14 2 6).symm.trans wb14_2_6.down
-noncomputable def wb14_2_7 : PLift (cBS2 14 2 7 = 163) := ⟨by decide +kernel⟩
+noncomputable def wb14_2_7 := bs2 14 2 7 163
 lemma w14_2_7 : cS2 mc 14 2 7 = 163 := (cBS2_eq 14 2 7).symm.trans wb14_2_7.down
-noncomputable def wb14_2_8 : PLift (cBS2 14 2 8 = 57) := ⟨by decide +kernel⟩
+noncomputable def wb14_2_8 := bs2 14 2 8 57
 lemma w14_2_8 : cS2 mc 14 2 8 = 57 := (cBS2_eq 14 2 8).symm.trans wb14_2_8.down
-noncomputable def wb14_2_9 : PLift (cBS2 14 2 9 = 11) := ⟨by decide +kernel⟩
+noncomputable def wb14_2_9 := bs2 14 2 9 11
 lemma w14_2_9 : cS2 mc 14 2 9 = 11 := (cBS2_eq 14 2 9).symm.trans wb14_2_9.down
-noncomputable def wb14_2_10 : PLift (cBS2 14 2 10 = 2) := ⟨by decide +kernel⟩
+noncomputable def wb14_2_10 := bs2 14 2 10 2
 lemma w14_2_10 : cS2 mc 14 2 10 = 2 := (cBS2_eq 14 2 10).symm.trans wb14_2_10.down
-noncomputable def wb14_2_11 : PLift (cBS2 14 2 11 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb14_2_11 := bs2 14 2 11 0
 lemma w14_2_11 : cS2 mc 14 2 11 = 0 := (cBS2_eq 14 2 11).symm.trans wb14_2_11.down
-noncomputable def wb14_2_12 : PLift (cBS2 14 2 12 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb14_2_12 := bs2 14 2 12 0
 lemma w14_2_12 : cS2 mc 14 2 12 = 0 := (cBS2_eq 14 2 12).symm.trans wb14_2_12.down
-noncomputable def wb14_3_0 : PLift (cBS2 14 3 0 = 3535) := ⟨by decide +kernel⟩
+noncomputable def wb14_3_0 := bs2 14 3 0 3535
 lemma w14_3_0 : cS2 mc 14 3 0 = 3535 := (cBS2_eq 14 3 0).symm.trans wb14_3_0.down
-noncomputable def wb14_3_1 : PLift (cBS2 14 3 1 = 2473) := ⟨by decide +kernel⟩
+noncomputable def wb14_3_1 := bs2 14 3 1 2473
 lemma w14_3_1 : cS2 mc 14 3 1 = 2473 := (cBS2_eq 14 3 1).symm.trans wb14_3_1.down
-noncomputable def wb14_3_2 : PLift (cBS2 14 3 2 = 1894) := ⟨by decide +kernel⟩
+noncomputable def wb14_3_2 := bs2 14 3 2 1894
 lemma w14_3_2 : cS2 mc 14 3 2 = 1894 := (cBS2_eq 14 3 2).symm.trans wb14_3_2.down
-noncomputable def wb14_3_3 : PLift (cBS2 14 3 3 = 1191) := ⟨by decide +kernel⟩
+noncomputable def wb14_3_3 := bs2 14 3 3 1191
 lemma w14_3_3 : cS2 mc 14 3 3 = 1191 := (cBS2_eq 14 3 3).symm.trans wb14_3_3.down
-noncomputable def wb14_3_4 : PLift (cBS2 14 3 4 = 708) := ⟨by decide +kernel⟩
+noncomputable def wb14_3_4 := bs2 14 3 4 708
 lemma w14_3_4 : cS2 mc 14 3 4 = 708 := (cBS2_eq 14 3 4).symm.trans wb14_3_4.down
-noncomputable def wb14_3_5 : PLift (cBS2 14 3 5 = 390) := ⟨by decide +kernel⟩
+noncomputable def wb14_3_5 := bs2 14 3 5 390
 lemma w14_3_5 : cS2 mc 14 3 5 = 390 := (cBS2_eq 14 3 5).symm.trans wb14_3_5.down
-noncomputable def wb14_3_6 : PLift (cBS2 14 3 6 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb14_3_6 := bs2 14 3 6 192
 lemma w14_3_6 : cS2 mc 14 3 6 = 192 := (cBS2_eq 14 3 6).symm.trans wb14_3_6.down
-noncomputable def wb14_3_7 : PLift (cBS2 14 3 7 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb14_3_7 := bs2 14 3 7 78
 lemma w14_3_7 : cS2 mc 14 3 7 = 78 := (cBS2_eq 14 3 7).symm.trans wb14_3_7.down
-noncomputable def wb14_3_8 : PLift (cBS2 14 3 8 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb14_3_8 := bs2 14 3 8 24
 lemma w14_3_8 : cS2 mc 14 3 8 = 24 := (cBS2_eq 14 3 8).symm.trans wb14_3_8.down
-noncomputable def wb14_3_9 : PLift (cBS2 14 3 9 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb14_3_9 := bs2 14 3 9 7
 lemma w14_3_9 : cS2 mc 14 3 9 = 7 := (cBS2_eq 14 3 9).symm.trans wb14_3_9.down
-noncomputable def wb14_3_10 : PLift (cBS2 14 3 10 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb14_3_10 := bs2 14 3 10 1
 lemma w14_3_10 : cS2 mc 14 3 10 = 1 := (cBS2_eq 14 3 10).symm.trans wb14_3_10.down
-noncomputable def wb14_3_11 : PLift (cBS2 14 3 11 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb14_3_11 := bs2 14 3 11 1
 lemma w14_3_11 : cS2 mc 14 3 11 = 1 := (cBS2_eq 14 3 11).symm.trans wb14_3_11.down
-noncomputable def wb14_4_0 : PLift (cBS2 14 4 0 = 2311) := ⟨by decide +kernel⟩
+noncomputable def wb14_4_0 := bs2 14 4 0 2311
 lemma w14_4_0 : cS2 mc 14 4 0 = 2311 := (cBS2_eq 14 4 0).symm.trans wb14_4_0.down
-noncomputable def wb14_4_1 : PLift (cBS2 14 4 1 = 1563) := ⟨by decide +kernel⟩
+noncomputable def wb14_4_1 := bs2 14 4 1 1563
 lemma w14_4_1 : cS2 mc 14 4 1 = 1563 := (cBS2_eq 14 4 1).symm.trans wb14_4_1.down
-noncomputable def wb14_4_2 : PLift (cBS2 14 4 2 = 1191) := ⟨by decide +kernel⟩
+noncomputable def wb14_4_2 := bs2 14 4 2 1191
 lemma w14_4_2 : cS2 mc 14 4 2 = 1191 := (cBS2_eq 14 4 2).symm.trans wb14_4_2.down
-noncomputable def wb14_4_3 : PLift (cBS2 14 4 3 = 708) := ⟨by decide +kernel⟩
+noncomputable def wb14_4_3 := bs2 14 4 3 708
 lemma w14_4_3 : cS2 mc 14 4 3 = 708 := (cBS2_eq 14 4 3).symm.trans wb14_4_3.down
-noncomputable def wb14_4_4 : PLift (cBS2 14 4 4 = 390) := ⟨by decide +kernel⟩
+noncomputable def wb14_4_4 := bs2 14 4 4 390
 lemma w14_4_4 : cS2 mc 14 4 4 = 390 := (cBS2_eq 14 4 4).symm.trans wb14_4_4.down
-noncomputable def wb14_4_5 : PLift (cBS2 14 4 5 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb14_4_5 := bs2 14 4 5 192
 lemma w14_4_5 : cS2 mc 14 4 5 = 192 := (cBS2_eq 14 4 5).symm.trans wb14_4_5.down
-noncomputable def wb14_4_6 : PLift (cBS2 14 4 6 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb14_4_6 := bs2 14 4 6 78
 lemma w14_4_6 : cS2 mc 14 4 6 = 78 := (cBS2_eq 14 4 6).symm.trans wb14_4_6.down
-noncomputable def wb14_4_7 : PLift (cBS2 14 4 7 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb14_4_7 := bs2 14 4 7 24
 lemma w14_4_7 : cS2 mc 14 4 7 = 24 := (cBS2_eq 14 4 7).symm.trans wb14_4_7.down
-noncomputable def wb14_4_8 : PLift (cBS2 14 4 8 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb14_4_8 := bs2 14 4 8 7
 lemma w14_4_8 : cS2 mc 14 4 8 = 7 := (cBS2_eq 14 4 8).symm.trans wb14_4_8.down
-noncomputable def wb14_4_9 : PLift (cBS2 14 4 9 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb14_4_9 := bs2 14 4 9 1
 lemma w14_4_9 : cS2 mc 14 4 9 = 1 := (cBS2_eq 14 4 9).symm.trans wb14_4_9.down
-noncomputable def wb14_4_10 : PLift (cBS2 14 4 10 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb14_4_10 := bs2 14 4 10 1
 lemma w14_4_10 : cS2 mc 14 4 10 = 1 := (cBS2_eq 14 4 10).symm.trans wb14_4_10.down
-noncomputable def wb14_5_0 : PLift (cBS2 14 5 0 = 1439) := ⟨by decide +kernel⟩
+noncomputable def wb14_5_0 := bs2 14 5 0 1439
 lemma w14_5_0 : cS2 mc 14 5 0 = 1439 := (cBS2_eq 14 5 0).symm.trans wb14_5_0.down
-noncomputable def wb14_5_1 : PLift (cBS2 14 5 1 = 931) := ⟨by decide +kernel⟩
+noncomputable def wb14_5_1 := bs2 14 5 1 931
 lemma w14_5_1 : cS2 mc 14 5 1 = 931 := (cBS2_eq 14 5 1).symm.trans wb14_5_1.down
-noncomputable def wb14_5_2 : PLift (cBS2 14 5 2 = 708) := ⟨by decide +kernel⟩
+noncomputable def wb14_5_2 := bs2 14 5 2 708
 lemma w14_5_2 : cS2 mc 14 5 2 = 708 := (cBS2_eq 14 5 2).symm.trans wb14_5_2.down
-noncomputable def wb14_5_3 : PLift (cBS2 14 5 3 = 390) := ⟨by decide +kernel⟩
+noncomputable def wb14_5_3 := bs2 14 5 3 390
 lemma w14_5_3 : cS2 mc 14 5 3 = 390 := (cBS2_eq 14 5 3).symm.trans wb14_5_3.down
-noncomputable def wb14_5_4 : PLift (cBS2 14 5 4 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb14_5_4 := bs2 14 5 4 192
 lemma w14_5_4 : cS2 mc 14 5 4 = 192 := (cBS2_eq 14 5 4).symm.trans wb14_5_4.down
-noncomputable def wb14_5_5 : PLift (cBS2 14 5 5 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb14_5_5 := bs2 14 5 5 78
 lemma w14_5_5 : cS2 mc 14 5 5 = 78 := (cBS2_eq 14 5 5).symm.trans wb14_5_5.down
-noncomputable def wb14_5_6 : PLift (cBS2 14 5 6 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb14_5_6 := bs2 14 5 6 24
 lemma w14_5_6 : cS2 mc 14 5 6 = 24 := (cBS2_eq 14 5 6).symm.trans wb14_5_6.down
-noncomputable def wb14_5_7 : PLift (cBS2 14 5 7 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb14_5_7 := bs2 14 5 7 7
 lemma w14_5_7 : cS2 mc 14 5 7 = 7 := (cBS2_eq 14 5 7).symm.trans wb14_5_7.down
-noncomputable def wb14_5_8 : PLift (cBS2 14 5 8 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb14_5_8 := bs2 14 5 8 1
 lemma w14_5_8 : cS2 mc 14 5 8 = 1 := (cBS2_eq 14 5 8).symm.trans wb14_5_8.down
-noncomputable def wb14_5_9 : PLift (cBS2 14 5 9 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb14_5_9 := bs2 14 5 9 1
 lemma w14_5_9 : cS2 mc 14 5 9 = 1 := (cBS2_eq 14 5 9).symm.trans wb14_5_9.down
-noncomputable def wb14_6_0 : PLift (cBS2 14 6 0 = 841) := ⟨by decide +kernel⟩
+noncomputable def wb14_6_0 := bs2 14 6 0 841
 lemma w14_6_0 : cS2 mc 14 6 0 = 841 := (cBS2_eq 14 6 0).symm.trans wb14_6_0.down
-noncomputable def wb14_6_1 : PLift (cBS2 14 6 1 = 511) := ⟨by decide +kernel⟩
+noncomputable def wb14_6_1 := bs2 14 6 1 511
 lemma w14_6_1 : cS2 mc 14 6 1 = 511 := (cBS2_eq 14 6 1).symm.trans wb14_6_1.down
-noncomputable def wb14_6_2 : PLift (cBS2 14 6 2 = 390) := ⟨by decide +kernel⟩
+noncomputable def wb14_6_2 := bs2 14 6 2 390
 lemma w14_6_2 : cS2 mc 14 6 2 = 390 := (cBS2_eq 14 6 2).symm.trans wb14_6_2.down
-noncomputable def wb14_6_3 : PLift (cBS2 14 6 3 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb14_6_3 := bs2 14 6 3 192
 lemma w14_6_3 : cS2 mc 14 6 3 = 192 := (cBS2_eq 14 6 3).symm.trans wb14_6_3.down
-noncomputable def wb14_6_4 : PLift (cBS2 14 6 4 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb14_6_4 := bs2 14 6 4 78
 lemma w14_6_4 : cS2 mc 14 6 4 = 78 := (cBS2_eq 14 6 4).symm.trans wb14_6_4.down
-noncomputable def wb14_6_5 : PLift (cBS2 14 6 5 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb14_6_5 := bs2 14 6 5 24
 lemma w14_6_5 : cS2 mc 14 6 5 = 24 := (cBS2_eq 14 6 5).symm.trans wb14_6_5.down
-noncomputable def wb14_6_6 : PLift (cBS2 14 6 6 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb14_6_6 := bs2 14 6 6 7
 lemma w14_6_6 : cS2 mc 14 6 6 = 7 := (cBS2_eq 14 6 6).symm.trans wb14_6_6.down
-noncomputable def wb14_6_7 : PLift (cBS2 14 6 7 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb14_6_7 := bs2 14 6 7 1
 lemma w14_6_7 : cS2 mc 14 6 7 = 1 := (cBS2_eq 14 6 7).symm.trans wb14_6_7.down
-noncomputable def wb14_6_8 : PLift (cBS2 14 6 8 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb14_6_8 := bs2 14 6 8 1
 lemma w14_6_8 : cS2 mc 14 6 8 = 1 := (cBS2_eq 14 6 8).symm.trans wb14_6_8.down
-noncomputable def wb14_7_0 : PLift (cBS2 14 7 0 = 451) := ⟨by decide +kernel⟩
+noncomputable def wb14_7_0 := bs2 14 7 0 451
 lemma w14_7_0 : cS2 mc 14 7 0 = 451 := (cBS2_eq 14 7 0).symm.trans wb14_7_0.down
-noncomputable def wb14_7_1 : PLift (cBS2 14 7 1 = 248) := ⟨by decide +kernel⟩
+noncomputable def wb14_7_1 := bs2 14 7 1 248
 lemma w14_7_1 : cS2 mc 14 7 1 = 248 := (cBS2_eq 14 7 1).symm.trans wb14_7_1.down
-noncomputable def wb14_7_2 : PLift (cBS2 14 7 2 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb14_7_2 := bs2 14 7 2 192
 lemma w14_7_2 : cS2 mc 14 7 2 = 192 := (cBS2_eq 14 7 2).symm.trans wb14_7_2.down
-noncomputable def wb14_7_3 : PLift (cBS2 14 7 3 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb14_7_3 := bs2 14 7 3 78
 lemma w14_7_3 : cS2 mc 14 7 3 = 78 := (cBS2_eq 14 7 3).symm.trans wb14_7_3.down
-noncomputable def wb14_7_4 : PLift (cBS2 14 7 4 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb14_7_4 := bs2 14 7 4 24
 lemma w14_7_4 : cS2 mc 14 7 4 = 24 := (cBS2_eq 14 7 4).symm.trans wb14_7_4.down
-noncomputable def wb14_7_5 : PLift (cBS2 14 7 5 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb14_7_5 := bs2 14 7 5 7
 lemma w14_7_5 : cS2 mc 14 7 5 = 7 := (cBS2_eq 14 7 5).symm.trans wb14_7_5.down
-noncomputable def wb14_7_6 : PLift (cBS2 14 7 6 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb14_7_6 := bs2 14 7 6 1
 lemma w14_7_6 : cS2 mc 14 7 6 = 1 := (cBS2_eq 14 7 6).symm.trans wb14_7_6.down
-noncomputable def wb14_7_7 : PLift (cBS2 14 7 7 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb14_7_7 := bs2 14 7 7 1
 lemma w14_7_7 : cS2 mc 14 7 7 = 1 := (cBS2_eq 14 7 7).symm.trans wb14_7_7.down
-noncomputable def wb14_8_0 : PLift (cBS2 14 8 0 = 214) := ⟨by decide +kernel⟩
+noncomputable def wb14_8_0 := bs2 14 8 0 214
 lemma w14_8_0 : cS2 mc 14 8 0 = 214 := (cBS2_eq 14 8 0).symm.trans wb14_8_0.down
-noncomputable def wb14_8_1 : PLift (cBS2 14 8 1 = 97) := ⟨by decide +kernel⟩
+noncomputable def wb14_8_1 := bs2 14 8 1 97
 lemma w14_8_1 : cS2 mc 14 8 1 = 97 := (cBS2_eq 14 8 1).symm.trans wb14_8_1.down
-noncomputable def wb14_8_2 : PLift (cBS2 14 8 2 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb14_8_2 := bs2 14 8 2 78
 lemma w14_8_2 : cS2 mc 14 8 2 = 78 := (cBS2_eq 14 8 2).symm.trans wb14_8_2.down
-noncomputable def wb14_8_3 : PLift (cBS2 14 8 3 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb14_8_3 := bs2 14 8 3 24
 lemma w14_8_3 : cS2 mc 14 8 3 = 24 := (cBS2_eq 14 8 3).symm.trans wb14_8_3.down
-noncomputable def wb14_8_4 : PLift (cBS2 14 8 4 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb14_8_4 := bs2 14 8 4 7
 lemma w14_8_4 : cS2 mc 14 8 4 = 7 := (cBS2_eq 14 8 4).symm.trans wb14_8_4.down
-noncomputable def wb14_8_5 : PLift (cBS2 14 8 5 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb14_8_5 := bs2 14 8 5 1
 lemma w14_8_5 : cS2 mc 14 8 5 = 1 := (cBS2_eq 14 8 5).symm.trans wb14_8_5.down
-noncomputable def wb14_8_6 : PLift (cBS2 14 8 6 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb14_8_6 := bs2 14 8 6 1
 lemma w14_8_6 : cS2 mc 14 8 6 = 1 := (cBS2_eq 14 8 6).symm.trans wb14_8_6.down
-noncomputable def wb14_9_0 : PLift (cBS2 14 9 0 = 85) := ⟨by decide +kernel⟩
+noncomputable def wb14_9_0 := bs2 14 9 0 85
 lemma w14_9_0 : cS2 mc 14 9 0 = 85 := (cBS2_eq 14 9 0).symm.trans wb14_9_0.down
-noncomputable def wb14_9_1 : PLift (cBS2 14 9 1 = 22) := ⟨by decide +kernel⟩
+noncomputable def wb14_9_1 := bs2 14 9 1 22
 lemma w14_9_1 : cS2 mc 14 9 1 = 22 := (cBS2_eq 14 9 1).symm.trans wb14_9_1.down
-noncomputable def wb14_9_2 : PLift (cBS2 14 9 2 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb14_9_2 := bs2 14 9 2 24
 lemma w14_9_2 : cS2 mc 14 9 2 = 24 := (cBS2_eq 14 9 2).symm.trans wb14_9_2.down
-noncomputable def wb14_9_3 : PLift (cBS2 14 9 3 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb14_9_3 := bs2 14 9 3 7
 lemma w14_9_3 : cS2 mc 14 9 3 = 7 := (cBS2_eq 14 9 3).symm.trans wb14_9_3.down
-noncomputable def wb14_9_4 : PLift (cBS2 14 9 4 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb14_9_4 := bs2 14 9 4 1
 lemma w14_9_4 : cS2 mc 14 9 4 = 1 := (cBS2_eq 14 9 4).symm.trans wb14_9_4.down
-noncomputable def wb14_9_5 : PLift (cBS2 14 9 5 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb14_9_5 := bs2 14 9 5 1
 lemma w14_9_5 : cS2 mc 14 9 5 = 1 := (cBS2_eq 14 9 5).symm.trans wb14_9_5.down
-noncomputable def wb14_10_0 : PLift (cBS2 14 10 0 = 32) := ⟨by decide +kernel⟩
+noncomputable def wb14_10_0 := bs2 14 10 0 32
 lemma w14_10_0 : cS2 mc 14 10 0 = 32 := (cBS2_eq 14 10 0).symm.trans wb14_10_0.down
-noncomputable def wb14_10_1 : PLift (cBS2 14 10 1 = 2) := ⟨by decide +kernel⟩
+noncomputable def wb14_10_1 := bs2 14 10 1 2
 lemma w14_10_1 : cS2 mc 14 10 1 = 2 := (cBS2_eq 14 10 1).symm.trans wb14_10_1.down
-noncomputable def wb14_10_2 : PLift (cBS2 14 10 2 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb14_10_2 := bs2 14 10 2 7
 lemma w14_10_2 : cS2 mc 14 10 2 = 7 := (cBS2_eq 14 10 2).symm.trans wb14_10_2.down
-noncomputable def wb14_10_3 : PLift (cBS2 14 10 3 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb14_10_3 := bs2 14 10 3 1
 lemma w14_10_3 : cS2 mc 14 10 3 = 1 := (cBS2_eq 14 10 3).symm.trans wb14_10_3.down
-noncomputable def wb14_10_4 : PLift (cBS2 14 10 4 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb14_10_4 := bs2 14 10 4 1
 lemma w14_10_4 : cS2 mc 14 10 4 = 1 := (cBS2_eq 14 10 4).symm.trans wb14_10_4.down
-noncomputable def wb14_11_0 : PLift (cBS2 14 11 0 = 11) := ⟨by decide +kernel⟩
+noncomputable def wb14_11_0 := bs2 14 11 0 11
 lemma w14_11_0 : cS2 mc 14 11 0 = 11 := (cBS2_eq 14 11 0).symm.trans wb14_11_0.down
-noncomputable def wb14_11_1 : PLift (cBS2 14 11 1 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb14_11_1 := bs2 14 11 1 0
 lemma w14_11_1 : cS2 mc 14 11 1 = 0 := (cBS2_eq 14 11 1).symm.trans wb14_11_1.down
-noncomputable def wb14_11_2 : PLift (cBS2 14 11 2 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb14_11_2 := bs2 14 11 2 1
 lemma w14_11_2 : cS2 mc 14 11 2 = 1 := (cBS2_eq 14 11 2).symm.trans wb14_11_2.down
-noncomputable def wb14_11_3 : PLift (cBS2 14 11 3 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb14_11_3 := bs2 14 11 3 1
 lemma w14_11_3 : cS2 mc 14 11 3 = 1 := (cBS2_eq 14 11 3).symm.trans wb14_11_3.down
-noncomputable def wb14_12_0 : PLift (cBS2 14 12 0 = 6) := ⟨by decide +kernel⟩
+noncomputable def wb14_12_0 := bs2 14 12 0 6
 lemma w14_12_0 : cS2 mc 14 12 0 = 6 := (cBS2_eq 14 12 0).symm.trans wb14_12_0.down
-noncomputable def wb14_12_1 : PLift (cBS2 14 12 1 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb14_12_1 := bs2 14 12 1 0
 lemma w14_12_1 : cS2 mc 14 12 1 = 0 := (cBS2_eq 14 12 1).symm.trans wb14_12_1.down
-noncomputable def wb14_12_2 : PLift (cBS2 14 12 2 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb14_12_2 := bs2 14 12 2 1
 lemma w14_12_2 : cS2 mc 14 12 2 = 1 := (cBS2_eq 14 12 2).symm.trans wb14_12_2.down
-noncomputable def wb14_13_0 : PLift (cBS2 14 13 0 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb14_13_0 := bs2 14 13 0 0
 lemma w14_13_0 : cS2 mc 14 13 0 = 0 := (cBS2_eq 14 13 0).symm.trans wb14_13_0.down
-noncomputable def wb14_13_1 : PLift (cBS2 14 13 1 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb14_13_1 := bs2 14 13 1 0
 lemma w14_13_1 : cS2 mc 14 13 1 = 0 := (cBS2_eq 14 13 1).symm.trans wb14_13_1.down
-noncomputable def wb14_14_0 : PLift (cBS2 14 14 0 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb14_14_0 := bs2 14 14 0 1
 lemma w14_14_0 : cS2 mc 14 14 0 = 1 := (cBS2_eq 14 14 0).symm.trans wb14_14_0.down
 lemma w14_0 : cS1 mc 14 0 = 26677 := by
   simp [cS1, Finset.sum_range_succ, w14_0_0, w14_0_1, w14_0_2, w14_0_3, w14_0_4, w14_0_5, w14_0_6,
@@ -2136,277 +2140,277 @@ lemma w14_14 : cS1 mc 14 14 = 1 := by
 lemma w14 : cF mc 14 = 90071 := by
   simp [cF, Finset.sum_range_succ, w14_0, w14_1, w14_2, w14_3, w14_4, w14_5, w14_6, w14_7, w14_8,
     w14_9, w14_10, w14_11, w14_12, w14_13, w14_14]
-noncomputable def wb15_0_0 : PLift (cBS2 15 0 0 = 8835) := ⟨by decide +kernel⟩
+noncomputable def wb15_0_0 := bs2 15 0 0 8835
 lemma w15_0_0 : cS2 mc 15 0 0 = 8835 := (cBS2_eq 15 0 0).symm.trans wb15_0_0.down
-noncomputable def wb15_0_1 : PLift (cBS2 15 0 1 = 9680) := ⟨by decide +kernel⟩
+noncomputable def wb15_0_1 := bs2 15 0 1 9680
 lemma w15_0_1 : cS2 mc 15 0 1 = 9680 := (cBS2_eq 15 0 1).symm.trans wb15_0_1.down
-noncomputable def wb15_0_2 : PLift (cBS2 15 0 2 = 7242) := ⟨by decide +kernel⟩
+noncomputable def wb15_0_2 := bs2 15 0 2 7242
 lemma w15_0_2 : cS2 mc 15 0 2 = 7242 := (cBS2_eq 15 0 2).symm.trans wb15_0_2.down
-noncomputable def wb15_0_3 : PLift (cBS2 15 0 3 = 5061) := ⟨by decide +kernel⟩
+noncomputable def wb15_0_3 := bs2 15 0 3 5061
 lemma w15_0_3 : cS2 mc 15 0 3 = 5061 := (cBS2_eq 15 0 3).symm.trans wb15_0_3.down
-noncomputable def wb15_0_4 : PLift (cBS2 15 0 4 = 3424) := ⟨by decide +kernel⟩
+noncomputable def wb15_0_4 := bs2 15 0 4 3424
 lemma w15_0_4 : cS2 mc 15 0 4 = 3424 := (cBS2_eq 15 0 4).symm.trans wb15_0_4.down
-noncomputable def wb15_0_5 : PLift (cBS2 15 0 5 = 2226) := ⟨by decide +kernel⟩
+noncomputable def wb15_0_5 := bs2 15 0 5 2226
 lemma w15_0_5 : cS2 mc 15 0 5 = 2226 := (cBS2_eq 15 0 5).symm.trans wb15_0_5.down
-noncomputable def wb15_0_6 : PLift (cBS2 15 0 6 = 1376) := ⟨by decide +kernel⟩
+noncomputable def wb15_0_6 := bs2 15 0 6 1376
 lemma w15_0_6 : cS2 mc 15 0 6 = 1376 := (cBS2_eq 15 0 6).symm.trans wb15_0_6.down
-noncomputable def wb15_0_7 : PLift (cBS2 15 0 7 = 796) := ⟨by decide +kernel⟩
+noncomputable def wb15_0_7 := bs2 15 0 7 796
 lemma w15_0_7 : cS2 mc 15 0 7 = 796 := (cBS2_eq 15 0 7).symm.trans wb15_0_7.down
-noncomputable def wb15_0_8 : PLift (cBS2 15 0 8 = 420) := ⟨by decide +kernel⟩
+noncomputable def wb15_0_8 := bs2 15 0 8 420
 lemma w15_0_8 : cS2 mc 15 0 8 = 420 := (cBS2_eq 15 0 8).symm.trans wb15_0_8.down
-noncomputable def wb15_0_9 : PLift (cBS2 15 0 9 = 193) := ⟨by decide +kernel⟩
+noncomputable def wb15_0_9 := bs2 15 0 9 193
 lemma w15_0_9 : cS2 mc 15 0 9 = 193 := (cBS2_eq 15 0 9).symm.trans wb15_0_9.down
-noncomputable def wb15_0_10 : PLift (cBS2 15 0 10 = 70) := ⟨by decide +kernel⟩
+noncomputable def wb15_0_10 := bs2 15 0 10 70
 lemma w15_0_10 : cS2 mc 15 0 10 = 70 := (cBS2_eq 15 0 10).symm.trans wb15_0_10.down
-noncomputable def wb15_0_11 : PLift (cBS2 15 0 11 = 15) := ⟨by decide +kernel⟩
+noncomputable def wb15_0_11 := bs2 15 0 11 15
 lemma w15_0_11 : cS2 mc 15 0 11 = 15 := (cBS2_eq 15 0 11).symm.trans wb15_0_11.down
-noncomputable def wb15_0_12 : PLift (cBS2 15 0 12 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb15_0_12 := bs2 15 0 12 0
 lemma w15_0_12 : cS2 mc 15 0 12 = 0 := (cBS2_eq 15 0 12).symm.trans wb15_0_12.down
-noncomputable def wb15_0_13 : PLift (cBS2 15 0 13 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb15_0_13 := bs2 15 0 13 0
 lemma w15_0_13 : cS2 mc 15 0 13 = 0 := (cBS2_eq 15 0 13).symm.trans wb15_0_13.down
-noncomputable def wb15_0_14 : PLift (cBS2 15 0 14 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb15_0_14 := bs2 15 0 14 0
 lemma w15_0_14 : cS2 mc 15 0 14 = 0 := (cBS2_eq 15 0 14).symm.trans wb15_0_14.down
-noncomputable def wb15_0_15 : PLift (cBS2 15 0 15 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb15_0_15 := bs2 15 0 15 0
 lemma w15_0_15 : cS2 mc 15 0 15 = 0 := (cBS2_eq 15 0 15).symm.trans wb15_0_15.down
-noncomputable def wb15_1_0 : PLift (cBS2 15 1 0 = 9670) := ⟨by decide +kernel⟩
+noncomputable def wb15_1_0 := bs2 15 1 0 9670
 lemma w15_1_0 : cS2 mc 15 1 0 = 9670 := (cBS2_eq 15 1 0).symm.trans wb15_1_0.down
-noncomputable def wb15_1_1 : PLift (cBS2 15 1 1 = 7676) := ⟨by decide +kernel⟩
+noncomputable def wb15_1_1 := bs2 15 1 1 7676
 lemma w15_1_1 : cS2 mc 15 1 1 = 7676 := (cBS2_eq 15 1 1).symm.trans wb15_1_1.down
-noncomputable def wb15_1_2 : PLift (cBS2 15 1 2 = 5959) := ⟨by decide +kernel⟩
+noncomputable def wb15_1_2 := bs2 15 1 2 5959
 lemma w15_1_2 : cS2 mc 15 1 2 = 5959 := (cBS2_eq 15 1 2).symm.trans wb15_1_2.down
-noncomputable def wb15_1_3 : PLift (cBS2 15 1 3 = 4159) := ⟨by decide +kernel⟩
+noncomputable def wb15_1_3 := bs2 15 1 3 4159
 lemma w15_1_3 : cS2 mc 15 1 3 = 4159 := (cBS2_eq 15 1 3).symm.trans wb15_1_3.down
-noncomputable def wb15_1_4 : PLift (cBS2 15 1 4 = 2814) := ⟨by decide +kernel⟩
+noncomputable def wb15_1_4 := bs2 15 1 4 2814
 lemma w15_1_4 : cS2 mc 15 1 4 = 2814 := (cBS2_eq 15 1 4).symm.trans wb15_1_4.down
-noncomputable def wb15_1_5 : PLift (cBS2 15 1 5 = 1833) := ⟨by decide +kernel⟩
+noncomputable def wb15_1_5 := bs2 15 1 5 1833
 lemma w15_1_5 : cS2 mc 15 1 5 = 1833 := (cBS2_eq 15 1 5).symm.trans wb15_1_5.down
-noncomputable def wb15_1_6 : PLift (cBS2 15 1 6 = 1138) := ⟨by decide +kernel⟩
+noncomputable def wb15_1_6 := bs2 15 1 6 1138
 lemma w15_1_6 : cS2 mc 15 1 6 = 1138 := (cBS2_eq 15 1 6).symm.trans wb15_1_6.down
-noncomputable def wb15_1_7 : PLift (cBS2 15 1 7 = 663) := ⟨by decide +kernel⟩
+noncomputable def wb15_1_7 := bs2 15 1 7 663
 lemma w15_1_7 : cS2 mc 15 1 7 = 663 := (cBS2_eq 15 1 7).symm.trans wb15_1_7.down
-noncomputable def wb15_1_8 : PLift (cBS2 15 1 8 = 353) := ⟨by decide +kernel⟩
+noncomputable def wb15_1_8 := bs2 15 1 8 353
 lemma w15_1_8 : cS2 mc 15 1 8 = 353 := (cBS2_eq 15 1 8).symm.trans wb15_1_8.down
-noncomputable def wb15_1_9 : PLift (cBS2 15 1 9 = 163) := ⟨by decide +kernel⟩
+noncomputable def wb15_1_9 := bs2 15 1 9 163
 lemma w15_1_9 : cS2 mc 15 1 9 = 163 := (cBS2_eq 15 1 9).symm.trans wb15_1_9.down
-noncomputable def wb15_1_10 : PLift (cBS2 15 1 10 = 57) := ⟨by decide +kernel⟩
+noncomputable def wb15_1_10 := bs2 15 1 10 57
 lemma w15_1_10 : cS2 mc 15 1 10 = 57 := (cBS2_eq 15 1 10).symm.trans wb15_1_10.down
-noncomputable def wb15_1_11 : PLift (cBS2 15 1 11 = 11) := ⟨by decide +kernel⟩
+noncomputable def wb15_1_11 := bs2 15 1 11 11
 lemma w15_1_11 : cS2 mc 15 1 11 = 11 := (cBS2_eq 15 1 11).symm.trans wb15_1_11.down
-noncomputable def wb15_1_12 : PLift (cBS2 15 1 12 = 2) := ⟨by decide +kernel⟩
+noncomputable def wb15_1_12 := bs2 15 1 12 2
 lemma w15_1_12 : cS2 mc 15 1 12 = 2 := (cBS2_eq 15 1 12).symm.trans wb15_1_12.down
-noncomputable def wb15_1_13 : PLift (cBS2 15 1 13 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb15_1_13 := bs2 15 1 13 0
 lemma w15_1_13 : cS2 mc 15 1 13 = 0 := (cBS2_eq 15 1 13).symm.trans wb15_1_13.down
-noncomputable def wb15_1_14 : PLift (cBS2 15 1 14 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb15_1_14 := bs2 15 1 14 0
 lemma w15_1_14 : cS2 mc 15 1 14 = 0 := (cBS2_eq 15 1 14).symm.trans wb15_1_14.down
-noncomputable def wb15_2_0 : PLift (cBS2 15 2 0 = 6884) := ⟨by decide +kernel⟩
+noncomputable def wb15_2_0 := bs2 15 2 0 6884
 lemma w15_2_0 : cS2 mc 15 2 0 = 6884 := (cBS2_eq 15 2 0).symm.trans wb15_2_0.down
-noncomputable def wb15_2_1 : PLift (cBS2 15 2 1 = 5415) := ⟨by decide +kernel⟩
+noncomputable def wb15_2_1 := bs2 15 2 1 5415
 lemma w15_2_1 : cS2 mc 15 2 1 = 5415 := (cBS2_eq 15 2 1).symm.trans wb15_2_1.down
-noncomputable def wb15_2_2 : PLift (cBS2 15 2 2 = 4159) := ⟨by decide +kernel⟩
+noncomputable def wb15_2_2 := bs2 15 2 2 4159
 lemma w15_2_2 : cS2 mc 15 2 2 = 4159 := (cBS2_eq 15 2 2).symm.trans wb15_2_2.down
-noncomputable def wb15_2_3 : PLift (cBS2 15 2 3 = 2814) := ⟨by decide +kernel⟩
+noncomputable def wb15_2_3 := bs2 15 2 3 2814
 lemma w15_2_3 : cS2 mc 15 2 3 = 2814 := (cBS2_eq 15 2 3).symm.trans wb15_2_3.down
-noncomputable def wb15_2_4 : PLift (cBS2 15 2 4 = 1833) := ⟨by decide +kernel⟩
+noncomputable def wb15_2_4 := bs2 15 2 4 1833
 lemma w15_2_4 : cS2 mc 15 2 4 = 1833 := (cBS2_eq 15 2 4).symm.trans wb15_2_4.down
-noncomputable def wb15_2_5 : PLift (cBS2 15 2 5 = 1138) := ⟨by decide +kernel⟩
+noncomputable def wb15_2_5 := bs2 15 2 5 1138
 lemma w15_2_5 : cS2 mc 15 2 5 = 1138 := (cBS2_eq 15 2 5).symm.trans wb15_2_5.down
-noncomputable def wb15_2_6 : PLift (cBS2 15 2 6 = 663) := ⟨by decide +kernel⟩
+noncomputable def wb15_2_6 := bs2 15 2 6 663
 lemma w15_2_6 : cS2 mc 15 2 6 = 663 := (cBS2_eq 15 2 6).symm.trans wb15_2_6.down
-noncomputable def wb15_2_7 : PLift (cBS2 15 2 7 = 353) := ⟨by decide +kernel⟩
+noncomputable def wb15_2_7 := bs2 15 2 7 353
 lemma w15_2_7 : cS2 mc 15 2 7 = 353 := (cBS2_eq 15 2 7).symm.trans wb15_2_7.down
-noncomputable def wb15_2_8 : PLift (cBS2 15 2 8 = 163) := ⟨by decide +kernel⟩
+noncomputable def wb15_2_8 := bs2 15 2 8 163
 lemma w15_2_8 : cS2 mc 15 2 8 = 163 := (cBS2_eq 15 2 8).symm.trans wb15_2_8.down
-noncomputable def wb15_2_9 : PLift (cBS2 15 2 9 = 57) := ⟨by decide +kernel⟩
+noncomputable def wb15_2_9 := bs2 15 2 9 57
 lemma w15_2_9 : cS2 mc 15 2 9 = 57 := (cBS2_eq 15 2 9).symm.trans wb15_2_9.down
-noncomputable def wb15_2_10 : PLift (cBS2 15 2 10 = 11) := ⟨by decide +kernel⟩
+noncomputable def wb15_2_10 := bs2 15 2 10 11
 lemma w15_2_10 : cS2 mc 15 2 10 = 11 := (cBS2_eq 15 2 10).symm.trans wb15_2_10.down
-noncomputable def wb15_2_11 : PLift (cBS2 15 2 11 = 2) := ⟨by decide +kernel⟩
+noncomputable def wb15_2_11 := bs2 15 2 11 2
 lemma w15_2_11 : cS2 mc 15 2 11 = 2 := (cBS2_eq 15 2 11).symm.trans wb15_2_11.down
-noncomputable def wb15_2_12 : PLift (cBS2 15 2 12 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb15_2_12 := bs2 15 2 12 0
 lemma w15_2_12 : cS2 mc 15 2 12 = 0 := (cBS2_eq 15 2 12).symm.trans wb15_2_12.down
-noncomputable def wb15_2_13 : PLift (cBS2 15 2 13 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb15_2_13 := bs2 15 2 13 0
 lemma w15_2_13 : cS2 mc 15 2 13 = 0 := (cBS2_eq 15 2 13).symm.trans wb15_2_13.down
-noncomputable def wb15_3_0 : PLift (cBS2 15 3 0 = 5202) := ⟨by decide +kernel⟩
+noncomputable def wb15_3_0 := bs2 15 3 0 5202
 lemma w15_3_0 : cS2 mc 15 3 0 = 5202 := (cBS2_eq 15 3 0).symm.trans wb15_3_0.down
-noncomputable def wb15_3_1 : PLift (cBS2 15 3 1 = 3739) := ⟨by decide +kernel⟩
+noncomputable def wb15_3_1 := bs2 15 3 1 3739
 lemma w15_3_1 : cS2 mc 15 3 1 = 3739 := (cBS2_eq 15 3 1).symm.trans wb15_3_1.down
-noncomputable def wb15_3_2 : PLift (cBS2 15 3 2 = 2883) := ⟨by decide +kernel⟩
+noncomputable def wb15_3_2 := bs2 15 3 2 2883
 lemma w15_3_2 : cS2 mc 15 3 2 = 2883 := (cBS2_eq 15 3 2).symm.trans wb15_3_2.down
-noncomputable def wb15_3_3 : PLift (cBS2 15 3 3 = 1894) := ⟨by decide +kernel⟩
+noncomputable def wb15_3_3 := bs2 15 3 3 1894
 lemma w15_3_3 : cS2 mc 15 3 3 = 1894 := (cBS2_eq 15 3 3).symm.trans wb15_3_3.down
-noncomputable def wb15_3_4 : PLift (cBS2 15 3 4 = 1191) := ⟨by decide +kernel⟩
+noncomputable def wb15_3_4 := bs2 15 3 4 1191
 lemma w15_3_4 : cS2 mc 15 3 4 = 1191 := (cBS2_eq 15 3 4).symm.trans wb15_3_4.down
-noncomputable def wb15_3_5 : PLift (cBS2 15 3 5 = 708) := ⟨by decide +kernel⟩
+noncomputable def wb15_3_5 := bs2 15 3 5 708
 lemma w15_3_5 : cS2 mc 15 3 5 = 708 := (cBS2_eq 15 3 5).symm.trans wb15_3_5.down
-noncomputable def wb15_3_6 : PLift (cBS2 15 3 6 = 390) := ⟨by decide +kernel⟩
+noncomputable def wb15_3_6 := bs2 15 3 6 390
 lemma w15_3_6 : cS2 mc 15 3 6 = 390 := (cBS2_eq 15 3 6).symm.trans wb15_3_6.down
-noncomputable def wb15_3_7 : PLift (cBS2 15 3 7 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb15_3_7 := bs2 15 3 7 192
 lemma w15_3_7 : cS2 mc 15 3 7 = 192 := (cBS2_eq 15 3 7).symm.trans wb15_3_7.down
-noncomputable def wb15_3_8 : PLift (cBS2 15 3 8 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb15_3_8 := bs2 15 3 8 78
 lemma w15_3_8 : cS2 mc 15 3 8 = 78 := (cBS2_eq 15 3 8).symm.trans wb15_3_8.down
-noncomputable def wb15_3_9 : PLift (cBS2 15 3 9 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb15_3_9 := bs2 15 3 9 24
 lemma w15_3_9 : cS2 mc 15 3 9 = 24 := (cBS2_eq 15 3 9).symm.trans wb15_3_9.down
-noncomputable def wb15_3_10 : PLift (cBS2 15 3 10 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb15_3_10 := bs2 15 3 10 7
 lemma w15_3_10 : cS2 mc 15 3 10 = 7 := (cBS2_eq 15 3 10).symm.trans wb15_3_10.down
-noncomputable def wb15_3_11 : PLift (cBS2 15 3 11 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb15_3_11 := bs2 15 3 11 1
 lemma w15_3_11 : cS2 mc 15 3 11 = 1 := (cBS2_eq 15 3 11).symm.trans wb15_3_11.down
-noncomputable def wb15_3_12 : PLift (cBS2 15 3 12 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb15_3_12 := bs2 15 3 12 1
 lemma w15_3_12 : cS2 mc 15 3 12 = 1 := (cBS2_eq 15 3 12).symm.trans wb15_3_12.down
-noncomputable def wb15_4_0 : PLift (cBS2 15 4 0 = 3535) := ⟨by decide +kernel⟩
+noncomputable def wb15_4_0 := bs2 15 4 0 3535
 lemma w15_4_0 : cS2 mc 15 4 0 = 3535 := (cBS2_eq 15 4 0).symm.trans wb15_4_0.down
-noncomputable def wb15_4_1 : PLift (cBS2 15 4 1 = 2473) := ⟨by decide +kernel⟩
+noncomputable def wb15_4_1 := bs2 15 4 1 2473
 lemma w15_4_1 : cS2 mc 15 4 1 = 2473 := (cBS2_eq 15 4 1).symm.trans wb15_4_1.down
-noncomputable def wb15_4_2 : PLift (cBS2 15 4 2 = 1894) := ⟨by decide +kernel⟩
+noncomputable def wb15_4_2 := bs2 15 4 2 1894
 lemma w15_4_2 : cS2 mc 15 4 2 = 1894 := (cBS2_eq 15 4 2).symm.trans wb15_4_2.down
-noncomputable def wb15_4_3 : PLift (cBS2 15 4 3 = 1191) := ⟨by decide +kernel⟩
+noncomputable def wb15_4_3 := bs2 15 4 3 1191
 lemma w15_4_3 : cS2 mc 15 4 3 = 1191 := (cBS2_eq 15 4 3).symm.trans wb15_4_3.down
-noncomputable def wb15_4_4 : PLift (cBS2 15 4 4 = 708) := ⟨by decide +kernel⟩
+noncomputable def wb15_4_4 := bs2 15 4 4 708
 lemma w15_4_4 : cS2 mc 15 4 4 = 708 := (cBS2_eq 15 4 4).symm.trans wb15_4_4.down
-noncomputable def wb15_4_5 : PLift (cBS2 15 4 5 = 390) := ⟨by decide +kernel⟩
+noncomputable def wb15_4_5 := bs2 15 4 5 390
 lemma w15_4_5 : cS2 mc 15 4 5 = 390 := (cBS2_eq 15 4 5).symm.trans wb15_4_5.down
-noncomputable def wb15_4_6 : PLift (cBS2 15 4 6 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb15_4_6 := bs2 15 4 6 192
 lemma w15_4_6 : cS2 mc 15 4 6 = 192 := (cBS2_eq 15 4 6).symm.trans wb15_4_6.down
-noncomputable def wb15_4_7 : PLift (cBS2 15 4 7 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb15_4_7 := bs2 15 4 7 78
 lemma w15_4_7 : cS2 mc 15 4 7 = 78 := (cBS2_eq 15 4 7).symm.trans wb15_4_7.down
-noncomputable def wb15_4_8 : PLift (cBS2 15 4 8 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb15_4_8 := bs2 15 4 8 24
 lemma w15_4_8 : cS2 mc 15 4 8 = 24 := (cBS2_eq 15 4 8).symm.trans wb15_4_8.down
-noncomputable def wb15_4_9 : PLift (cBS2 15 4 9 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb15_4_9 := bs2 15 4 9 7
 lemma w15_4_9 : cS2 mc 15 4 9 = 7 := (cBS2_eq 15 4 9).symm.trans wb15_4_9.down
-noncomputable def wb15_4_10 : PLift (cBS2 15 4 10 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb15_4_10 := bs2 15 4 10 1
 lemma w15_4_10 : cS2 mc 15 4 10 = 1 := (cBS2_eq 15 4 10).symm.trans wb15_4_10.down
-noncomputable def wb15_4_11 : PLift (cBS2 15 4 11 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb15_4_11 := bs2 15 4 11 1
 lemma w15_4_11 : cS2 mc 15 4 11 = 1 := (cBS2_eq 15 4 11).symm.trans wb15_4_11.down
-noncomputable def wb15_5_0 : PLift (cBS2 15 5 0 = 2311) := ⟨by decide +kernel⟩
+noncomputable def wb15_5_0 := bs2 15 5 0 2311
 lemma w15_5_0 : cS2 mc 15 5 0 = 2311 := (cBS2_eq 15 5 0).symm.trans wb15_5_0.down
-noncomputable def wb15_5_1 : PLift (cBS2 15 5 1 = 1563) := ⟨by decide +kernel⟩
+noncomputable def wb15_5_1 := bs2 15 5 1 1563
 lemma w15_5_1 : cS2 mc 15 5 1 = 1563 := (cBS2_eq 15 5 1).symm.trans wb15_5_1.down
-noncomputable def wb15_5_2 : PLift (cBS2 15 5 2 = 1191) := ⟨by decide +kernel⟩
+noncomputable def wb15_5_2 := bs2 15 5 2 1191
 lemma w15_5_2 : cS2 mc 15 5 2 = 1191 := (cBS2_eq 15 5 2).symm.trans wb15_5_2.down
-noncomputable def wb15_5_3 : PLift (cBS2 15 5 3 = 708) := ⟨by decide +kernel⟩
+noncomputable def wb15_5_3 := bs2 15 5 3 708
 lemma w15_5_3 : cS2 mc 15 5 3 = 708 := (cBS2_eq 15 5 3).symm.trans wb15_5_3.down
-noncomputable def wb15_5_4 : PLift (cBS2 15 5 4 = 390) := ⟨by decide +kernel⟩
+noncomputable def wb15_5_4 := bs2 15 5 4 390
 lemma w15_5_4 : cS2 mc 15 5 4 = 390 := (cBS2_eq 15 5 4).symm.trans wb15_5_4.down
-noncomputable def wb15_5_5 : PLift (cBS2 15 5 5 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb15_5_5 := bs2 15 5 5 192
 lemma w15_5_5 : cS2 mc 15 5 5 = 192 := (cBS2_eq 15 5 5).symm.trans wb15_5_5.down
-noncomputable def wb15_5_6 : PLift (cBS2 15 5 6 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb15_5_6 := bs2 15 5 6 78
 lemma w15_5_6 : cS2 mc 15 5 6 = 78 := (cBS2_eq 15 5 6).symm.trans wb15_5_6.down
-noncomputable def wb15_5_7 : PLift (cBS2 15 5 7 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb15_5_7 := bs2 15 5 7 24
 lemma w15_5_7 : cS2 mc 15 5 7 = 24 := (cBS2_eq 15 5 7).symm.trans wb15_5_7.down
-noncomputable def wb15_5_8 : PLift (cBS2 15 5 8 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb15_5_8 := bs2 15 5 8 7
 lemma w15_5_8 : cS2 mc 15 5 8 = 7 := (cBS2_eq 15 5 8).symm.trans wb15_5_8.down
-noncomputable def wb15_5_9 : PLift (cBS2 15 5 9 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb15_5_9 := bs2 15 5 9 1
 lemma w15_5_9 : cS2 mc 15 5 9 = 1 := (cBS2_eq 15 5 9).symm.trans wb15_5_9.down
-noncomputable def wb15_5_10 : PLift (cBS2 15 5 10 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb15_5_10 := bs2 15 5 10 1
 lemma w15_5_10 : cS2 mc 15 5 10 = 1 := (cBS2_eq 15 5 10).symm.trans wb15_5_10.down
-noncomputable def wb15_6_0 : PLift (cBS2 15 6 0 = 1439) := ⟨by decide +kernel⟩
+noncomputable def wb15_6_0 := bs2 15 6 0 1439
 lemma w15_6_0 : cS2 mc 15 6 0 = 1439 := (cBS2_eq 15 6 0).symm.trans wb15_6_0.down
-noncomputable def wb15_6_1 : PLift (cBS2 15 6 1 = 931) := ⟨by decide +kernel⟩
+noncomputable def wb15_6_1 := bs2 15 6 1 931
 lemma w15_6_1 : cS2 mc 15 6 1 = 931 := (cBS2_eq 15 6 1).symm.trans wb15_6_1.down
-noncomputable def wb15_6_2 : PLift (cBS2 15 6 2 = 708) := ⟨by decide +kernel⟩
+noncomputable def wb15_6_2 := bs2 15 6 2 708
 lemma w15_6_2 : cS2 mc 15 6 2 = 708 := (cBS2_eq 15 6 2).symm.trans wb15_6_2.down
-noncomputable def wb15_6_3 : PLift (cBS2 15 6 3 = 390) := ⟨by decide +kernel⟩
+noncomputable def wb15_6_3 := bs2 15 6 3 390
 lemma w15_6_3 : cS2 mc 15 6 3 = 390 := (cBS2_eq 15 6 3).symm.trans wb15_6_3.down
-noncomputable def wb15_6_4 : PLift (cBS2 15 6 4 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb15_6_4 := bs2 15 6 4 192
 lemma w15_6_4 : cS2 mc 15 6 4 = 192 := (cBS2_eq 15 6 4).symm.trans wb15_6_4.down
-noncomputable def wb15_6_5 : PLift (cBS2 15 6 5 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb15_6_5 := bs2 15 6 5 78
 lemma w15_6_5 : cS2 mc 15 6 5 = 78 := (cBS2_eq 15 6 5).symm.trans wb15_6_5.down
-noncomputable def wb15_6_6 : PLift (cBS2 15 6 6 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb15_6_6 := bs2 15 6 6 24
 lemma w15_6_6 : cS2 mc 15 6 6 = 24 := (cBS2_eq 15 6 6).symm.trans wb15_6_6.down
-noncomputable def wb15_6_7 : PLift (cBS2 15 6 7 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb15_6_7 := bs2 15 6 7 7
 lemma w15_6_7 : cS2 mc 15 6 7 = 7 := (cBS2_eq 15 6 7).symm.trans wb15_6_7.down
-noncomputable def wb15_6_8 : PLift (cBS2 15 6 8 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb15_6_8 := bs2 15 6 8 1
 lemma w15_6_8 : cS2 mc 15 6 8 = 1 := (cBS2_eq 15 6 8).symm.trans wb15_6_8.down
-noncomputable def wb15_6_9 : PLift (cBS2 15 6 9 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb15_6_9 := bs2 15 6 9 1
 lemma w15_6_9 : cS2 mc 15 6 9 = 1 := (cBS2_eq 15 6 9).symm.trans wb15_6_9.down
-noncomputable def wb15_7_0 : PLift (cBS2 15 7 0 = 841) := ⟨by decide +kernel⟩
+noncomputable def wb15_7_0 := bs2 15 7 0 841
 lemma w15_7_0 : cS2 mc 15 7 0 = 841 := (cBS2_eq 15 7 0).symm.trans wb15_7_0.down
-noncomputable def wb15_7_1 : PLift (cBS2 15 7 1 = 511) := ⟨by decide +kernel⟩
+noncomputable def wb15_7_1 := bs2 15 7 1 511
 lemma w15_7_1 : cS2 mc 15 7 1 = 511 := (cBS2_eq 15 7 1).symm.trans wb15_7_1.down
-noncomputable def wb15_7_2 : PLift (cBS2 15 7 2 = 390) := ⟨by decide +kernel⟩
+noncomputable def wb15_7_2 := bs2 15 7 2 390
 lemma w15_7_2 : cS2 mc 15 7 2 = 390 := (cBS2_eq 15 7 2).symm.trans wb15_7_2.down
-noncomputable def wb15_7_3 : PLift (cBS2 15 7 3 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb15_7_3 := bs2 15 7 3 192
 lemma w15_7_3 : cS2 mc 15 7 3 = 192 := (cBS2_eq 15 7 3).symm.trans wb15_7_3.down
-noncomputable def wb15_7_4 : PLift (cBS2 15 7 4 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb15_7_4 := bs2 15 7 4 78
 lemma w15_7_4 : cS2 mc 15 7 4 = 78 := (cBS2_eq 15 7 4).symm.trans wb15_7_4.down
-noncomputable def wb15_7_5 : PLift (cBS2 15 7 5 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb15_7_5 := bs2 15 7 5 24
 lemma w15_7_5 : cS2 mc 15 7 5 = 24 := (cBS2_eq 15 7 5).symm.trans wb15_7_5.down
-noncomputable def wb15_7_6 : PLift (cBS2 15 7 6 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb15_7_6 := bs2 15 7 6 7
 lemma w15_7_6 : cS2 mc 15 7 6 = 7 := (cBS2_eq 15 7 6).symm.trans wb15_7_6.down
-noncomputable def wb15_7_7 : PLift (cBS2 15 7 7 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb15_7_7 := bs2 15 7 7 1
 lemma w15_7_7 : cS2 mc 15 7 7 = 1 := (cBS2_eq 15 7 7).symm.trans wb15_7_7.down
-noncomputable def wb15_7_8 : PLift (cBS2 15 7 8 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb15_7_8 := bs2 15 7 8 1
 lemma w15_7_8 : cS2 mc 15 7 8 = 1 := (cBS2_eq 15 7 8).symm.trans wb15_7_8.down
-noncomputable def wb15_8_0 : PLift (cBS2 15 8 0 = 451) := ⟨by decide +kernel⟩
+noncomputable def wb15_8_0 := bs2 15 8 0 451
 lemma w15_8_0 : cS2 mc 15 8 0 = 451 := (cBS2_eq 15 8 0).symm.trans wb15_8_0.down
-noncomputable def wb15_8_1 : PLift (cBS2 15 8 1 = 248) := ⟨by decide +kernel⟩
+noncomputable def wb15_8_1 := bs2 15 8 1 248
 lemma w15_8_1 : cS2 mc 15 8 1 = 248 := (cBS2_eq 15 8 1).symm.trans wb15_8_1.down
-noncomputable def wb15_8_2 : PLift (cBS2 15 8 2 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb15_8_2 := bs2 15 8 2 192
 lemma w15_8_2 : cS2 mc 15 8 2 = 192 := (cBS2_eq 15 8 2).symm.trans wb15_8_2.down
-noncomputable def wb15_8_3 : PLift (cBS2 15 8 3 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb15_8_3 := bs2 15 8 3 78
 lemma w15_8_3 : cS2 mc 15 8 3 = 78 := (cBS2_eq 15 8 3).symm.trans wb15_8_3.down
-noncomputable def wb15_8_4 : PLift (cBS2 15 8 4 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb15_8_4 := bs2 15 8 4 24
 lemma w15_8_4 : cS2 mc 15 8 4 = 24 := (cBS2_eq 15 8 4).symm.trans wb15_8_4.down
-noncomputable def wb15_8_5 : PLift (cBS2 15 8 5 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb15_8_5 := bs2 15 8 5 7
 lemma w15_8_5 : cS2 mc 15 8 5 = 7 := (cBS2_eq 15 8 5).symm.trans wb15_8_5.down
-noncomputable def wb15_8_6 : PLift (cBS2 15 8 6 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb15_8_6 := bs2 15 8 6 1
 lemma w15_8_6 : cS2 mc 15 8 6 = 1 := (cBS2_eq 15 8 6).symm.trans wb15_8_6.down
-noncomputable def wb15_8_7 : PLift (cBS2 15 8 7 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb15_8_7 := bs2 15 8 7 1
 lemma w15_8_7 : cS2 mc 15 8 7 = 1 := (cBS2_eq 15 8 7).symm.trans wb15_8_7.down
-noncomputable def wb15_9_0 : PLift (cBS2 15 9 0 = 214) := ⟨by decide +kernel⟩
+noncomputable def wb15_9_0 := bs2 15 9 0 214
 lemma w15_9_0 : cS2 mc 15 9 0 = 214 := (cBS2_eq 15 9 0).symm.trans wb15_9_0.down
-noncomputable def wb15_9_1 : PLift (cBS2 15 9 1 = 97) := ⟨by decide +kernel⟩
+noncomputable def wb15_9_1 := bs2 15 9 1 97
 lemma w15_9_1 : cS2 mc 15 9 1 = 97 := (cBS2_eq 15 9 1).symm.trans wb15_9_1.down
-noncomputable def wb15_9_2 : PLift (cBS2 15 9 2 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb15_9_2 := bs2 15 9 2 78
 lemma w15_9_2 : cS2 mc 15 9 2 = 78 := (cBS2_eq 15 9 2).symm.trans wb15_9_2.down
-noncomputable def wb15_9_3 : PLift (cBS2 15 9 3 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb15_9_3 := bs2 15 9 3 24
 lemma w15_9_3 : cS2 mc 15 9 3 = 24 := (cBS2_eq 15 9 3).symm.trans wb15_9_3.down
-noncomputable def wb15_9_4 : PLift (cBS2 15 9 4 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb15_9_4 := bs2 15 9 4 7
 lemma w15_9_4 : cS2 mc 15 9 4 = 7 := (cBS2_eq 15 9 4).symm.trans wb15_9_4.down
-noncomputable def wb15_9_5 : PLift (cBS2 15 9 5 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb15_9_5 := bs2 15 9 5 1
 lemma w15_9_5 : cS2 mc 15 9 5 = 1 := (cBS2_eq 15 9 5).symm.trans wb15_9_5.down
-noncomputable def wb15_9_6 : PLift (cBS2 15 9 6 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb15_9_6 := bs2 15 9 6 1
 lemma w15_9_6 : cS2 mc 15 9 6 = 1 := (cBS2_eq 15 9 6).symm.trans wb15_9_6.down
-noncomputable def wb15_10_0 : PLift (cBS2 15 10 0 = 85) := ⟨by decide +kernel⟩
+noncomputable def wb15_10_0 := bs2 15 10 0 85
 lemma w15_10_0 : cS2 mc 15 10 0 = 85 := (cBS2_eq 15 10 0).symm.trans wb15_10_0.down
-noncomputable def wb15_10_1 : PLift (cBS2 15 10 1 = 22) := ⟨by decide +kernel⟩
+noncomputable def wb15_10_1 := bs2 15 10 1 22
 lemma w15_10_1 : cS2 mc 15 10 1 = 22 := (cBS2_eq 15 10 1).symm.trans wb15_10_1.down
-noncomputable def wb15_10_2 : PLift (cBS2 15 10 2 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb15_10_2 := bs2 15 10 2 24
 lemma w15_10_2 : cS2 mc 15 10 2 = 24 := (cBS2_eq 15 10 2).symm.trans wb15_10_2.down
-noncomputable def wb15_10_3 : PLift (cBS2 15 10 3 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb15_10_3 := bs2 15 10 3 7
 lemma w15_10_3 : cS2 mc 15 10 3 = 7 := (cBS2_eq 15 10 3).symm.trans wb15_10_3.down
-noncomputable def wb15_10_4 : PLift (cBS2 15 10 4 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb15_10_4 := bs2 15 10 4 1
 lemma w15_10_4 : cS2 mc 15 10 4 = 1 := (cBS2_eq 15 10 4).symm.trans wb15_10_4.down
-noncomputable def wb15_10_5 : PLift (cBS2 15 10 5 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb15_10_5 := bs2 15 10 5 1
 lemma w15_10_5 : cS2 mc 15 10 5 = 1 := (cBS2_eq 15 10 5).symm.trans wb15_10_5.down
-noncomputable def wb15_11_0 : PLift (cBS2 15 11 0 = 32) := ⟨by decide +kernel⟩
+noncomputable def wb15_11_0 := bs2 15 11 0 32
 lemma w15_11_0 : cS2 mc 15 11 0 = 32 := (cBS2_eq 15 11 0).symm.trans wb15_11_0.down
-noncomputable def wb15_11_1 : PLift (cBS2 15 11 1 = 2) := ⟨by decide +kernel⟩
+noncomputable def wb15_11_1 := bs2 15 11 1 2
 lemma w15_11_1 : cS2 mc 15 11 1 = 2 := (cBS2_eq 15 11 1).symm.trans wb15_11_1.down
-noncomputable def wb15_11_2 : PLift (cBS2 15 11 2 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb15_11_2 := bs2 15 11 2 7
 lemma w15_11_2 : cS2 mc 15 11 2 = 7 := (cBS2_eq 15 11 2).symm.trans wb15_11_2.down
-noncomputable def wb15_11_3 : PLift (cBS2 15 11 3 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb15_11_3 := bs2 15 11 3 1
 lemma w15_11_3 : cS2 mc 15 11 3 = 1 := (cBS2_eq 15 11 3).symm.trans wb15_11_3.down
-noncomputable def wb15_11_4 : PLift (cBS2 15 11 4 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb15_11_4 := bs2 15 11 4 1
 lemma w15_11_4 : cS2 mc 15 11 4 = 1 := (cBS2_eq 15 11 4).symm.trans wb15_11_4.down
-noncomputable def wb15_12_0 : PLift (cBS2 15 12 0 = 11) := ⟨by decide +kernel⟩
+noncomputable def wb15_12_0 := bs2 15 12 0 11
 lemma w15_12_0 : cS2 mc 15 12 0 = 11 := (cBS2_eq 15 12 0).symm.trans wb15_12_0.down
-noncomputable def wb15_12_1 : PLift (cBS2 15 12 1 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb15_12_1 := bs2 15 12 1 0
 lemma w15_12_1 : cS2 mc 15 12 1 = 0 := (cBS2_eq 15 12 1).symm.trans wb15_12_1.down
-noncomputable def wb15_12_2 : PLift (cBS2 15 12 2 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb15_12_2 := bs2 15 12 2 1
 lemma w15_12_2 : cS2 mc 15 12 2 = 1 := (cBS2_eq 15 12 2).symm.trans wb15_12_2.down
-noncomputable def wb15_12_3 : PLift (cBS2 15 12 3 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb15_12_3 := bs2 15 12 3 1
 lemma w15_12_3 : cS2 mc 15 12 3 = 1 := (cBS2_eq 15 12 3).symm.trans wb15_12_3.down
-noncomputable def wb15_13_0 : PLift (cBS2 15 13 0 = 6) := ⟨by decide +kernel⟩
+noncomputable def wb15_13_0 := bs2 15 13 0 6
 lemma w15_13_0 : cS2 mc 15 13 0 = 6 := (cBS2_eq 15 13 0).symm.trans wb15_13_0.down
-noncomputable def wb15_13_1 : PLift (cBS2 15 13 1 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb15_13_1 := bs2 15 13 1 0
 lemma w15_13_1 : cS2 mc 15 13 1 = 0 := (cBS2_eq 15 13 1).symm.trans wb15_13_1.down
-noncomputable def wb15_13_2 : PLift (cBS2 15 13 2 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb15_13_2 := bs2 15 13 2 1
 lemma w15_13_2 : cS2 mc 15 13 2 = 1 := (cBS2_eq 15 13 2).symm.trans wb15_13_2.down
-noncomputable def wb15_14_0 : PLift (cBS2 15 14 0 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb15_14_0 := bs2 15 14 0 0
 lemma w15_14_0 : cS2 mc 15 14 0 = 0 := (cBS2_eq 15 14 0).symm.trans wb15_14_0.down
-noncomputable def wb15_14_1 : PLift (cBS2 15 14 1 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb15_14_1 := bs2 15 14 1 0
 lemma w15_14_1 : cS2 mc 15 14 1 = 0 := (cBS2_eq 15 14 1).symm.trans wb15_14_1.down
-noncomputable def wb15_15_0 : PLift (cBS2 15 15 0 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb15_15_0 := bs2 15 15 0 1
 lemma w15_15_0 : cS2 mc 15 15 0 = 1 := (cBS2_eq 15 15 0).symm.trans wb15_15_0.down
 lemma w15_0 : cS1 mc 15 0 = 39338 := by
   simp [cS1, Finset.sum_range_succ, w15_0_0, w15_0_1, w15_0_2, w15_0_3, w15_0_4, w15_0_5, w15_0_6,
@@ -2452,311 +2456,311 @@ lemma w15_15 : cS1 mc 15 15 = 1 := by
 lemma w15 : cF mc 15 = 138042 := by
   simp [cF, Finset.sum_range_succ, w15_0, w15_1, w15_2, w15_3, w15_4, w15_5, w15_6, w15_7, w15_8,
     w15_9, w15_10, w15_11, w15_12, w15_13, w15_14, w15_15]
-noncomputable def wb16_0_0 : PLift (cBS2 16 0 0 = 12273) := ⟨by decide +kernel⟩
+noncomputable def wb16_0_0 := bs2 16 0 0 12273
 lemma w16_0_0 : cS2 mc 16 0 0 = 12273 := (cBS2_eq 16 0 0).symm.trans wb16_0_0.down
-noncomputable def wb16_0_1 : PLift (cBS2 16 0 1 = 13252) := ⟨by decide +kernel⟩
+noncomputable def wb16_0_1 := bs2 16 0 1 13252
 lemma w16_0_1 : cS2 mc 16 0 1 = 13252 := (cBS2_eq 16 0 1).symm.trans wb16_0_1.down
-noncomputable def wb16_0_2 : PLift (cBS2 16 0 2 = 10087) := ⟨by decide +kernel⟩
+noncomputable def wb16_0_2 := bs2 16 0 2 10087
 lemma w16_0_2 : cS2 mc 16 0 2 = 10087 := (cBS2_eq 16 0 2).symm.trans wb16_0_2.down
-noncomputable def wb16_0_3 : PLift (cBS2 16 0 3 = 7242) := ⟨by decide +kernel⟩
+noncomputable def wb16_0_3 := bs2 16 0 3 7242
 lemma w16_0_3 : cS2 mc 16 0 3 = 7242 := (cBS2_eq 16 0 3).symm.trans wb16_0_3.down
-noncomputable def wb16_0_4 : PLift (cBS2 16 0 4 = 5061) := ⟨by decide +kernel⟩
+noncomputable def wb16_0_4 := bs2 16 0 4 5061
 lemma w16_0_4 : cS2 mc 16 0 4 = 5061 := (cBS2_eq 16 0 4).symm.trans wb16_0_4.down
-noncomputable def wb16_0_5 : PLift (cBS2 16 0 5 = 3424) := ⟨by decide +kernel⟩
+noncomputable def wb16_0_5 := bs2 16 0 5 3424
 lemma w16_0_5 : cS2 mc 16 0 5 = 3424 := (cBS2_eq 16 0 5).symm.trans wb16_0_5.down
-noncomputable def wb16_0_6 : PLift (cBS2 16 0 6 = 2226) := ⟨by decide +kernel⟩
+noncomputable def wb16_0_6 := bs2 16 0 6 2226
 lemma w16_0_6 : cS2 mc 16 0 6 = 2226 := (cBS2_eq 16 0 6).symm.trans wb16_0_6.down
-noncomputable def wb16_0_7 : PLift (cBS2 16 0 7 = 1376) := ⟨by decide +kernel⟩
+noncomputable def wb16_0_7 := bs2 16 0 7 1376
 lemma w16_0_7 : cS2 mc 16 0 7 = 1376 := (cBS2_eq 16 0 7).symm.trans wb16_0_7.down
-noncomputable def wb16_0_8 : PLift (cBS2 16 0 8 = 796) := ⟨by decide +kernel⟩
+noncomputable def wb16_0_8 := bs2 16 0 8 796
 lemma w16_0_8 : cS2 mc 16 0 8 = 796 := (cBS2_eq 16 0 8).symm.trans wb16_0_8.down
-noncomputable def wb16_0_9 : PLift (cBS2 16 0 9 = 420) := ⟨by decide +kernel⟩
+noncomputable def wb16_0_9 := bs2 16 0 9 420
 lemma w16_0_9 : cS2 mc 16 0 9 = 420 := (cBS2_eq 16 0 9).symm.trans wb16_0_9.down
-noncomputable def wb16_0_10 : PLift (cBS2 16 0 10 = 193) := ⟨by decide +kernel⟩
+noncomputable def wb16_0_10 := bs2 16 0 10 193
 lemma w16_0_10 : cS2 mc 16 0 10 = 193 := (cBS2_eq 16 0 10).symm.trans wb16_0_10.down
-noncomputable def wb16_0_11 : PLift (cBS2 16 0 11 = 70) := ⟨by decide +kernel⟩
+noncomputable def wb16_0_11 := bs2 16 0 11 70
 lemma w16_0_11 : cS2 mc 16 0 11 = 70 := (cBS2_eq 16 0 11).symm.trans wb16_0_11.down
-noncomputable def wb16_0_12 : PLift (cBS2 16 0 12 = 15) := ⟨by decide +kernel⟩
+noncomputable def wb16_0_12 := bs2 16 0 12 15
 lemma w16_0_12 : cS2 mc 16 0 12 = 15 := (cBS2_eq 16 0 12).symm.trans wb16_0_12.down
-noncomputable def wb16_0_13 : PLift (cBS2 16 0 13 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb16_0_13 := bs2 16 0 13 0
 lemma w16_0_13 : cS2 mc 16 0 13 = 0 := (cBS2_eq 16 0 13).symm.trans wb16_0_13.down
-noncomputable def wb16_0_14 : PLift (cBS2 16 0 14 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb16_0_14 := bs2 16 0 14 0
 lemma w16_0_14 : cS2 mc 16 0 14 = 0 := (cBS2_eq 16 0 14).symm.trans wb16_0_14.down
-noncomputable def wb16_0_15 : PLift (cBS2 16 0 15 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb16_0_15 := bs2 16 0 15 0
 lemma w16_0_15 : cS2 mc 16 0 15 = 0 := (cBS2_eq 16 0 15).symm.trans wb16_0_15.down
-noncomputable def wb16_0_16 : PLift (cBS2 16 0 16 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb16_0_16 := bs2 16 0 16 0
 lemma w16_0_16 : cS2 mc 16 0 16 = 0 := (cBS2_eq 16 0 16).symm.trans wb16_0_16.down
-noncomputable def wb16_1_0 : PLift (cBS2 16 1 0 = 13252) := ⟨by decide +kernel⟩
+noncomputable def wb16_1_0 := bs2 16 1 0 13252
 lemma w16_1_0 : cS2 mc 16 1 0 = 13252 := (cBS2_eq 16 1 0).symm.trans wb16_1_0.down
-noncomputable def wb16_1_1 : PLift (cBS2 16 1 1 = 10609) := ⟨by decide +kernel⟩
+noncomputable def wb16_1_1 := bs2 16 1 1 10609
 lemma w16_1_1 : cS2 mc 16 1 1 = 10609 := (cBS2_eq 16 1 1).symm.trans wb16_1_1.down
-noncomputable def wb16_1_2 : PLift (cBS2 16 1 2 = 8319) := ⟨by decide +kernel⟩
+noncomputable def wb16_1_2 := bs2 16 1 2 8319
 lemma w16_1_2 : cS2 mc 16 1 2 = 8319 := (cBS2_eq 16 1 2).symm.trans wb16_1_2.down
-noncomputable def wb16_1_3 : PLift (cBS2 16 1 3 = 5959) := ⟨by decide +kernel⟩
+noncomputable def wb16_1_3 := bs2 16 1 3 5959
 lemma w16_1_3 : cS2 mc 16 1 3 = 5959 := (cBS2_eq 16 1 3).symm.trans wb16_1_3.down
-noncomputable def wb16_1_4 : PLift (cBS2 16 1 4 = 4159) := ⟨by decide +kernel⟩
+noncomputable def wb16_1_4 := bs2 16 1 4 4159
 lemma w16_1_4 : cS2 mc 16 1 4 = 4159 := (cBS2_eq 16 1 4).symm.trans wb16_1_4.down
-noncomputable def wb16_1_5 : PLift (cBS2 16 1 5 = 2814) := ⟨by decide +kernel⟩
+noncomputable def wb16_1_5 := bs2 16 1 5 2814
 lemma w16_1_5 : cS2 mc 16 1 5 = 2814 := (cBS2_eq 16 1 5).symm.trans wb16_1_5.down
-noncomputable def wb16_1_6 : PLift (cBS2 16 1 6 = 1833) := ⟨by decide +kernel⟩
+noncomputable def wb16_1_6 := bs2 16 1 6 1833
 lemma w16_1_6 : cS2 mc 16 1 6 = 1833 := (cBS2_eq 16 1 6).symm.trans wb16_1_6.down
-noncomputable def wb16_1_7 : PLift (cBS2 16 1 7 = 1138) := ⟨by decide +kernel⟩
+noncomputable def wb16_1_7 := bs2 16 1 7 1138
 lemma w16_1_7 : cS2 mc 16 1 7 = 1138 := (cBS2_eq 16 1 7).symm.trans wb16_1_7.down
-noncomputable def wb16_1_8 : PLift (cBS2 16 1 8 = 663) := ⟨by decide +kernel⟩
+noncomputable def wb16_1_8 := bs2 16 1 8 663
 lemma w16_1_8 : cS2 mc 16 1 8 = 663 := (cBS2_eq 16 1 8).symm.trans wb16_1_8.down
-noncomputable def wb16_1_9 : PLift (cBS2 16 1 9 = 353) := ⟨by decide +kernel⟩
+noncomputable def wb16_1_9 := bs2 16 1 9 353
 lemma w16_1_9 : cS2 mc 16 1 9 = 353 := (cBS2_eq 16 1 9).symm.trans wb16_1_9.down
-noncomputable def wb16_1_10 : PLift (cBS2 16 1 10 = 163) := ⟨by decide +kernel⟩
+noncomputable def wb16_1_10 := bs2 16 1 10 163
 lemma w16_1_10 : cS2 mc 16 1 10 = 163 := (cBS2_eq 16 1 10).symm.trans wb16_1_10.down
-noncomputable def wb16_1_11 : PLift (cBS2 16 1 11 = 57) := ⟨by decide +kernel⟩
+noncomputable def wb16_1_11 := bs2 16 1 11 57
 lemma w16_1_11 : cS2 mc 16 1 11 = 57 := (cBS2_eq 16 1 11).symm.trans wb16_1_11.down
-noncomputable def wb16_1_12 : PLift (cBS2 16 1 12 = 11) := ⟨by decide +kernel⟩
+noncomputable def wb16_1_12 := bs2 16 1 12 11
 lemma w16_1_12 : cS2 mc 16 1 12 = 11 := (cBS2_eq 16 1 12).symm.trans wb16_1_12.down
-noncomputable def wb16_1_13 : PLift (cBS2 16 1 13 = 2) := ⟨by decide +kernel⟩
+noncomputable def wb16_1_13 := bs2 16 1 13 2
 lemma w16_1_13 : cS2 mc 16 1 13 = 2 := (cBS2_eq 16 1 13).symm.trans wb16_1_13.down
-noncomputable def wb16_1_14 : PLift (cBS2 16 1 14 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb16_1_14 := bs2 16 1 14 0
 lemma w16_1_14 : cS2 mc 16 1 14 = 0 := (cBS2_eq 16 1 14).symm.trans wb16_1_14.down
-noncomputable def wb16_1_15 : PLift (cBS2 16 1 15 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb16_1_15 := bs2 16 1 15 0
 lemma w16_1_15 : cS2 mc 16 1 15 = 0 := (cBS2_eq 16 1 15).symm.trans wb16_1_15.down
-noncomputable def wb16_2_0 : PLift (cBS2 16 2 0 = 9670) := ⟨by decide +kernel⟩
+noncomputable def wb16_2_0 := bs2 16 2 0 9670
 lemma w16_2_0 : cS2 mc 16 2 0 = 9670 := (cBS2_eq 16 2 0).symm.trans wb16_2_0.down
-noncomputable def wb16_2_1 : PLift (cBS2 16 2 1 = 7676) := ⟨by decide +kernel⟩
+noncomputable def wb16_2_1 := bs2 16 2 1 7676
 lemma w16_2_1 : cS2 mc 16 2 1 = 7676 := (cBS2_eq 16 2 1).symm.trans wb16_2_1.down
-noncomputable def wb16_2_2 : PLift (cBS2 16 2 2 = 5959) := ⟨by decide +kernel⟩
+noncomputable def wb16_2_2 := bs2 16 2 2 5959
 lemma w16_2_2 : cS2 mc 16 2 2 = 5959 := (cBS2_eq 16 2 2).symm.trans wb16_2_2.down
-noncomputable def wb16_2_3 : PLift (cBS2 16 2 3 = 4159) := ⟨by decide +kernel⟩
+noncomputable def wb16_2_3 := bs2 16 2 3 4159
 lemma w16_2_3 : cS2 mc 16 2 3 = 4159 := (cBS2_eq 16 2 3).symm.trans wb16_2_3.down
-noncomputable def wb16_2_4 : PLift (cBS2 16 2 4 = 2814) := ⟨by decide +kernel⟩
+noncomputable def wb16_2_4 := bs2 16 2 4 2814
 lemma w16_2_4 : cS2 mc 16 2 4 = 2814 := (cBS2_eq 16 2 4).symm.trans wb16_2_4.down
-noncomputable def wb16_2_5 : PLift (cBS2 16 2 5 = 1833) := ⟨by decide +kernel⟩
+noncomputable def wb16_2_5 := bs2 16 2 5 1833
 lemma w16_2_5 : cS2 mc 16 2 5 = 1833 := (cBS2_eq 16 2 5).symm.trans wb16_2_5.down
-noncomputable def wb16_2_6 : PLift (cBS2 16 2 6 = 1138) := ⟨by decide +kernel⟩
+noncomputable def wb16_2_6 := bs2 16 2 6 1138
 lemma w16_2_6 : cS2 mc 16 2 6 = 1138 := (cBS2_eq 16 2 6).symm.trans wb16_2_6.down
-noncomputable def wb16_2_7 : PLift (cBS2 16 2 7 = 663) := ⟨by decide +kernel⟩
+noncomputable def wb16_2_7 := bs2 16 2 7 663
 lemma w16_2_7 : cS2 mc 16 2 7 = 663 := (cBS2_eq 16 2 7).symm.trans wb16_2_7.down
-noncomputable def wb16_2_8 : PLift (cBS2 16 2 8 = 353) := ⟨by decide +kernel⟩
+noncomputable def wb16_2_8 := bs2 16 2 8 353
 lemma w16_2_8 : cS2 mc 16 2 8 = 353 := (cBS2_eq 16 2 8).symm.trans wb16_2_8.down
-noncomputable def wb16_2_9 : PLift (cBS2 16 2 9 = 163) := ⟨by decide +kernel⟩
+noncomputable def wb16_2_9 := bs2 16 2 9 163
 lemma w16_2_9 : cS2 mc 16 2 9 = 163 := (cBS2_eq 16 2 9).symm.trans wb16_2_9.down
-noncomputable def wb16_2_10 : PLift (cBS2 16 2 10 = 57) := ⟨by decide +kernel⟩
+noncomputable def wb16_2_10 := bs2 16 2 10 57
 lemma w16_2_10 : cS2 mc 16 2 10 = 57 := (cBS2_eq 16 2 10).symm.trans wb16_2_10.down
-noncomputable def wb16_2_11 : PLift (cBS2 16 2 11 = 11) := ⟨by decide +kernel⟩
+noncomputable def wb16_2_11 := bs2 16 2 11 11
 lemma w16_2_11 : cS2 mc 16 2 11 = 11 := (cBS2_eq 16 2 11).symm.trans wb16_2_11.down
-noncomputable def wb16_2_12 : PLift (cBS2 16 2 12 = 2) := ⟨by decide +kernel⟩
+noncomputable def wb16_2_12 := bs2 16 2 12 2
 lemma w16_2_12 : cS2 mc 16 2 12 = 2 := (cBS2_eq 16 2 12).symm.trans wb16_2_12.down
-noncomputable def wb16_2_13 : PLift (cBS2 16 2 13 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb16_2_13 := bs2 16 2 13 0
 lemma w16_2_13 : cS2 mc 16 2 13 = 0 := (cBS2_eq 16 2 13).symm.trans wb16_2_13.down
-noncomputable def wb16_2_14 : PLift (cBS2 16 2 14 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb16_2_14 := bs2 16 2 14 0
 lemma w16_2_14 : cS2 mc 16 2 14 = 0 := (cBS2_eq 16 2 14).symm.trans wb16_2_14.down
-noncomputable def wb16_3_0 : PLift (cBS2 16 3 0 = 7417) := ⟨by decide +kernel⟩
+noncomputable def wb16_3_0 := bs2 16 3 0 7417
 lemma w16_3_0 : cS2 mc 16 3 0 = 7417 := (cBS2_eq 16 3 0).symm.trans wb16_3_0.down
-noncomputable def wb16_3_1 : PLift (cBS2 16 3 1 = 5452) := ⟨by decide +kernel⟩
+noncomputable def wb16_3_1 := bs2 16 3 1 5452
 lemma w16_3_1 : cS2 mc 16 3 1 = 5452 := (cBS2_eq 16 3 1).symm.trans wb16_3_1.down
-noncomputable def wb16_3_2 : PLift (cBS2 16 3 2 = 4236) := ⟨by decide +kernel⟩
+noncomputable def wb16_3_2 := bs2 16 3 2 4236
 lemma w16_3_2 : cS2 mc 16 3 2 = 4236 := (cBS2_eq 16 3 2).symm.trans wb16_3_2.down
-noncomputable def wb16_3_3 : PLift (cBS2 16 3 3 = 2883) := ⟨by decide +kernel⟩
+noncomputable def wb16_3_3 := bs2 16 3 3 2883
 lemma w16_3_3 : cS2 mc 16 3 3 = 2883 := (cBS2_eq 16 3 3).symm.trans wb16_3_3.down
-noncomputable def wb16_3_4 : PLift (cBS2 16 3 4 = 1894) := ⟨by decide +kernel⟩
+noncomputable def wb16_3_4 := bs2 16 3 4 1894
 lemma w16_3_4 : cS2 mc 16 3 4 = 1894 := (cBS2_eq 16 3 4).symm.trans wb16_3_4.down
-noncomputable def wb16_3_5 : PLift (cBS2 16 3 5 = 1191) := ⟨by decide +kernel⟩
+noncomputable def wb16_3_5 := bs2 16 3 5 1191
 lemma w16_3_5 : cS2 mc 16 3 5 = 1191 := (cBS2_eq 16 3 5).symm.trans wb16_3_5.down
-noncomputable def wb16_3_6 : PLift (cBS2 16 3 6 = 708) := ⟨by decide +kernel⟩
+noncomputable def wb16_3_6 := bs2 16 3 6 708
 lemma w16_3_6 : cS2 mc 16 3 6 = 708 := (cBS2_eq 16 3 6).symm.trans wb16_3_6.down
-noncomputable def wb16_3_7 : PLift (cBS2 16 3 7 = 390) := ⟨by decide +kernel⟩
+noncomputable def wb16_3_7 := bs2 16 3 7 390
 lemma w16_3_7 : cS2 mc 16 3 7 = 390 := (cBS2_eq 16 3 7).symm.trans wb16_3_7.down
-noncomputable def wb16_3_8 : PLift (cBS2 16 3 8 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb16_3_8 := bs2 16 3 8 192
 lemma w16_3_8 : cS2 mc 16 3 8 = 192 := (cBS2_eq 16 3 8).symm.trans wb16_3_8.down
-noncomputable def wb16_3_9 : PLift (cBS2 16 3 9 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb16_3_9 := bs2 16 3 9 78
 lemma w16_3_9 : cS2 mc 16 3 9 = 78 := (cBS2_eq 16 3 9).symm.trans wb16_3_9.down
-noncomputable def wb16_3_10 : PLift (cBS2 16 3 10 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb16_3_10 := bs2 16 3 10 24
 lemma w16_3_10 : cS2 mc 16 3 10 = 24 := (cBS2_eq 16 3 10).symm.trans wb16_3_10.down
-noncomputable def wb16_3_11 : PLift (cBS2 16 3 11 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb16_3_11 := bs2 16 3 11 7
 lemma w16_3_11 : cS2 mc 16 3 11 = 7 := (cBS2_eq 16 3 11).symm.trans wb16_3_11.down
-noncomputable def wb16_3_12 : PLift (cBS2 16 3 12 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_3_12 := bs2 16 3 12 1
 lemma w16_3_12 : cS2 mc 16 3 12 = 1 := (cBS2_eq 16 3 12).symm.trans wb16_3_12.down
-noncomputable def wb16_3_13 : PLift (cBS2 16 3 13 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_3_13 := bs2 16 3 13 1
 lemma w16_3_13 : cS2 mc 16 3 13 = 1 := (cBS2_eq 16 3 13).symm.trans wb16_3_13.down
-noncomputable def wb16_4_0 : PLift (cBS2 16 4 0 = 5202) := ⟨by decide +kernel⟩
+noncomputable def wb16_4_0 := bs2 16 4 0 5202
 lemma w16_4_0 : cS2 mc 16 4 0 = 5202 := (cBS2_eq 16 4 0).symm.trans wb16_4_0.down
-noncomputable def wb16_4_1 : PLift (cBS2 16 4 1 = 3739) := ⟨by decide +kernel⟩
+noncomputable def wb16_4_1 := bs2 16 4 1 3739
 lemma w16_4_1 : cS2 mc 16 4 1 = 3739 := (cBS2_eq 16 4 1).symm.trans wb16_4_1.down
-noncomputable def wb16_4_2 : PLift (cBS2 16 4 2 = 2883) := ⟨by decide +kernel⟩
+noncomputable def wb16_4_2 := bs2 16 4 2 2883
 lemma w16_4_2 : cS2 mc 16 4 2 = 2883 := (cBS2_eq 16 4 2).symm.trans wb16_4_2.down
-noncomputable def wb16_4_3 : PLift (cBS2 16 4 3 = 1894) := ⟨by decide +kernel⟩
+noncomputable def wb16_4_3 := bs2 16 4 3 1894
 lemma w16_4_3 : cS2 mc 16 4 3 = 1894 := (cBS2_eq 16 4 3).symm.trans wb16_4_3.down
-noncomputable def wb16_4_4 : PLift (cBS2 16 4 4 = 1191) := ⟨by decide +kernel⟩
+noncomputable def wb16_4_4 := bs2 16 4 4 1191
 lemma w16_4_4 : cS2 mc 16 4 4 = 1191 := (cBS2_eq 16 4 4).symm.trans wb16_4_4.down
-noncomputable def wb16_4_5 : PLift (cBS2 16 4 5 = 708) := ⟨by decide +kernel⟩
+noncomputable def wb16_4_5 := bs2 16 4 5 708
 lemma w16_4_5 : cS2 mc 16 4 5 = 708 := (cBS2_eq 16 4 5).symm.trans wb16_4_5.down
-noncomputable def wb16_4_6 : PLift (cBS2 16 4 6 = 390) := ⟨by decide +kernel⟩
+noncomputable def wb16_4_6 := bs2 16 4 6 390
 lemma w16_4_6 : cS2 mc 16 4 6 = 390 := (cBS2_eq 16 4 6).symm.trans wb16_4_6.down
-noncomputable def wb16_4_7 : PLift (cBS2 16 4 7 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb16_4_7 := bs2 16 4 7 192
 lemma w16_4_7 : cS2 mc 16 4 7 = 192 := (cBS2_eq 16 4 7).symm.trans wb16_4_7.down
-noncomputable def wb16_4_8 : PLift (cBS2 16 4 8 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb16_4_8 := bs2 16 4 8 78
 lemma w16_4_8 : cS2 mc 16 4 8 = 78 := (cBS2_eq 16 4 8).symm.trans wb16_4_8.down
-noncomputable def wb16_4_9 : PLift (cBS2 16 4 9 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb16_4_9 := bs2 16 4 9 24
 lemma w16_4_9 : cS2 mc 16 4 9 = 24 := (cBS2_eq 16 4 9).symm.trans wb16_4_9.down
-noncomputable def wb16_4_10 : PLift (cBS2 16 4 10 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb16_4_10 := bs2 16 4 10 7
 lemma w16_4_10 : cS2 mc 16 4 10 = 7 := (cBS2_eq 16 4 10).symm.trans wb16_4_10.down
-noncomputable def wb16_4_11 : PLift (cBS2 16 4 11 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_4_11 := bs2 16 4 11 1
 lemma w16_4_11 : cS2 mc 16 4 11 = 1 := (cBS2_eq 16 4 11).symm.trans wb16_4_11.down
-noncomputable def wb16_4_12 : PLift (cBS2 16 4 12 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_4_12 := bs2 16 4 12 1
 lemma w16_4_12 : cS2 mc 16 4 12 = 1 := (cBS2_eq 16 4 12).symm.trans wb16_4_12.down
-noncomputable def wb16_5_0 : PLift (cBS2 16 5 0 = 3535) := ⟨by decide +kernel⟩
+noncomputable def wb16_5_0 := bs2 16 5 0 3535
 lemma w16_5_0 : cS2 mc 16 5 0 = 3535 := (cBS2_eq 16 5 0).symm.trans wb16_5_0.down
-noncomputable def wb16_5_1 : PLift (cBS2 16 5 1 = 2473) := ⟨by decide +kernel⟩
+noncomputable def wb16_5_1 := bs2 16 5 1 2473
 lemma w16_5_1 : cS2 mc 16 5 1 = 2473 := (cBS2_eq 16 5 1).symm.trans wb16_5_1.down
-noncomputable def wb16_5_2 : PLift (cBS2 16 5 2 = 1894) := ⟨by decide +kernel⟩
+noncomputable def wb16_5_2 := bs2 16 5 2 1894
 lemma w16_5_2 : cS2 mc 16 5 2 = 1894 := (cBS2_eq 16 5 2).symm.trans wb16_5_2.down
-noncomputable def wb16_5_3 : PLift (cBS2 16 5 3 = 1191) := ⟨by decide +kernel⟩
+noncomputable def wb16_5_3 := bs2 16 5 3 1191
 lemma w16_5_3 : cS2 mc 16 5 3 = 1191 := (cBS2_eq 16 5 3).symm.trans wb16_5_3.down
-noncomputable def wb16_5_4 : PLift (cBS2 16 5 4 = 708) := ⟨by decide +kernel⟩
+noncomputable def wb16_5_4 := bs2 16 5 4 708
 lemma w16_5_4 : cS2 mc 16 5 4 = 708 := (cBS2_eq 16 5 4).symm.trans wb16_5_4.down
-noncomputable def wb16_5_5 : PLift (cBS2 16 5 5 = 390) := ⟨by decide +kernel⟩
+noncomputable def wb16_5_5 := bs2 16 5 5 390
 lemma w16_5_5 : cS2 mc 16 5 5 = 390 := (cBS2_eq 16 5 5).symm.trans wb16_5_5.down
-noncomputable def wb16_5_6 : PLift (cBS2 16 5 6 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb16_5_6 := bs2 16 5 6 192
 lemma w16_5_6 : cS2 mc 16 5 6 = 192 := (cBS2_eq 16 5 6).symm.trans wb16_5_6.down
-noncomputable def wb16_5_7 : PLift (cBS2 16 5 7 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb16_5_7 := bs2 16 5 7 78
 lemma w16_5_7 : cS2 mc 16 5 7 = 78 := (cBS2_eq 16 5 7).symm.trans wb16_5_7.down
-noncomputable def wb16_5_8 : PLift (cBS2 16 5 8 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb16_5_8 := bs2 16 5 8 24
 lemma w16_5_8 : cS2 mc 16 5 8 = 24 := (cBS2_eq 16 5 8).symm.trans wb16_5_8.down
-noncomputable def wb16_5_9 : PLift (cBS2 16 5 9 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb16_5_9 := bs2 16 5 9 7
 lemma w16_5_9 : cS2 mc 16 5 9 = 7 := (cBS2_eq 16 5 9).symm.trans wb16_5_9.down
-noncomputable def wb16_5_10 : PLift (cBS2 16 5 10 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_5_10 := bs2 16 5 10 1
 lemma w16_5_10 : cS2 mc 16 5 10 = 1 := (cBS2_eq 16 5 10).symm.trans wb16_5_10.down
-noncomputable def wb16_5_11 : PLift (cBS2 16 5 11 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_5_11 := bs2 16 5 11 1
 lemma w16_5_11 : cS2 mc 16 5 11 = 1 := (cBS2_eq 16 5 11).symm.trans wb16_5_11.down
-noncomputable def wb16_6_0 : PLift (cBS2 16 6 0 = 2311) := ⟨by decide +kernel⟩
+noncomputable def wb16_6_0 := bs2 16 6 0 2311
 lemma w16_6_0 : cS2 mc 16 6 0 = 2311 := (cBS2_eq 16 6 0).symm.trans wb16_6_0.down
-noncomputable def wb16_6_1 : PLift (cBS2 16 6 1 = 1563) := ⟨by decide +kernel⟩
+noncomputable def wb16_6_1 := bs2 16 6 1 1563
 lemma w16_6_1 : cS2 mc 16 6 1 = 1563 := (cBS2_eq 16 6 1).symm.trans wb16_6_1.down
-noncomputable def wb16_6_2 : PLift (cBS2 16 6 2 = 1191) := ⟨by decide +kernel⟩
+noncomputable def wb16_6_2 := bs2 16 6 2 1191
 lemma w16_6_2 : cS2 mc 16 6 2 = 1191 := (cBS2_eq 16 6 2).symm.trans wb16_6_2.down
-noncomputable def wb16_6_3 : PLift (cBS2 16 6 3 = 708) := ⟨by decide +kernel⟩
+noncomputable def wb16_6_3 := bs2 16 6 3 708
 lemma w16_6_3 : cS2 mc 16 6 3 = 708 := (cBS2_eq 16 6 3).symm.trans wb16_6_3.down
-noncomputable def wb16_6_4 : PLift (cBS2 16 6 4 = 390) := ⟨by decide +kernel⟩
+noncomputable def wb16_6_4 := bs2 16 6 4 390
 lemma w16_6_4 : cS2 mc 16 6 4 = 390 := (cBS2_eq 16 6 4).symm.trans wb16_6_4.down
-noncomputable def wb16_6_5 : PLift (cBS2 16 6 5 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb16_6_5 := bs2 16 6 5 192
 lemma w16_6_5 : cS2 mc 16 6 5 = 192 := (cBS2_eq 16 6 5).symm.trans wb16_6_5.down
-noncomputable def wb16_6_6 : PLift (cBS2 16 6 6 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb16_6_6 := bs2 16 6 6 78
 lemma w16_6_6 : cS2 mc 16 6 6 = 78 := (cBS2_eq 16 6 6).symm.trans wb16_6_6.down
-noncomputable def wb16_6_7 : PLift (cBS2 16 6 7 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb16_6_7 := bs2 16 6 7 24
 lemma w16_6_7 : cS2 mc 16 6 7 = 24 := (cBS2_eq 16 6 7).symm.trans wb16_6_7.down
-noncomputable def wb16_6_8 : PLift (cBS2 16 6 8 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb16_6_8 := bs2 16 6 8 7
 lemma w16_6_8 : cS2 mc 16 6 8 = 7 := (cBS2_eq 16 6 8).symm.trans wb16_6_8.down
-noncomputable def wb16_6_9 : PLift (cBS2 16 6 9 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_6_9 := bs2 16 6 9 1
 lemma w16_6_9 : cS2 mc 16 6 9 = 1 := (cBS2_eq 16 6 9).symm.trans wb16_6_9.down
-noncomputable def wb16_6_10 : PLift (cBS2 16 6 10 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_6_10 := bs2 16 6 10 1
 lemma w16_6_10 : cS2 mc 16 6 10 = 1 := (cBS2_eq 16 6 10).symm.trans wb16_6_10.down
-noncomputable def wb16_7_0 : PLift (cBS2 16 7 0 = 1439) := ⟨by decide +kernel⟩
+noncomputable def wb16_7_0 := bs2 16 7 0 1439
 lemma w16_7_0 : cS2 mc 16 7 0 = 1439 := (cBS2_eq 16 7 0).symm.trans wb16_7_0.down
-noncomputable def wb16_7_1 : PLift (cBS2 16 7 1 = 931) := ⟨by decide +kernel⟩
+noncomputable def wb16_7_1 := bs2 16 7 1 931
 lemma w16_7_1 : cS2 mc 16 7 1 = 931 := (cBS2_eq 16 7 1).symm.trans wb16_7_1.down
-noncomputable def wb16_7_2 : PLift (cBS2 16 7 2 = 708) := ⟨by decide +kernel⟩
+noncomputable def wb16_7_2 := bs2 16 7 2 708
 lemma w16_7_2 : cS2 mc 16 7 2 = 708 := (cBS2_eq 16 7 2).symm.trans wb16_7_2.down
-noncomputable def wb16_7_3 : PLift (cBS2 16 7 3 = 390) := ⟨by decide +kernel⟩
+noncomputable def wb16_7_3 := bs2 16 7 3 390
 lemma w16_7_3 : cS2 mc 16 7 3 = 390 := (cBS2_eq 16 7 3).symm.trans wb16_7_3.down
-noncomputable def wb16_7_4 : PLift (cBS2 16 7 4 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb16_7_4 := bs2 16 7 4 192
 lemma w16_7_4 : cS2 mc 16 7 4 = 192 := (cBS2_eq 16 7 4).symm.trans wb16_7_4.down
-noncomputable def wb16_7_5 : PLift (cBS2 16 7 5 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb16_7_5 := bs2 16 7 5 78
 lemma w16_7_5 : cS2 mc 16 7 5 = 78 := (cBS2_eq 16 7 5).symm.trans wb16_7_5.down
-noncomputable def wb16_7_6 : PLift (cBS2 16 7 6 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb16_7_6 := bs2 16 7 6 24
 lemma w16_7_6 : cS2 mc 16 7 6 = 24 := (cBS2_eq 16 7 6).symm.trans wb16_7_6.down
-noncomputable def wb16_7_7 : PLift (cBS2 16 7 7 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb16_7_7 := bs2 16 7 7 7
 lemma w16_7_7 : cS2 mc 16 7 7 = 7 := (cBS2_eq 16 7 7).symm.trans wb16_7_7.down
-noncomputable def wb16_7_8 : PLift (cBS2 16 7 8 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_7_8 := bs2 16 7 8 1
 lemma w16_7_8 : cS2 mc 16 7 8 = 1 := (cBS2_eq 16 7 8).symm.trans wb16_7_8.down
-noncomputable def wb16_7_9 : PLift (cBS2 16 7 9 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_7_9 := bs2 16 7 9 1
 lemma w16_7_9 : cS2 mc 16 7 9 = 1 := (cBS2_eq 16 7 9).symm.trans wb16_7_9.down
-noncomputable def wb16_8_0 : PLift (cBS2 16 8 0 = 841) := ⟨by decide +kernel⟩
+noncomputable def wb16_8_0 := bs2 16 8 0 841
 lemma w16_8_0 : cS2 mc 16 8 0 = 841 := (cBS2_eq 16 8 0).symm.trans wb16_8_0.down
-noncomputable def wb16_8_1 : PLift (cBS2 16 8 1 = 511) := ⟨by decide +kernel⟩
+noncomputable def wb16_8_1 := bs2 16 8 1 511
 lemma w16_8_1 : cS2 mc 16 8 1 = 511 := (cBS2_eq 16 8 1).symm.trans wb16_8_1.down
-noncomputable def wb16_8_2 : PLift (cBS2 16 8 2 = 390) := ⟨by decide +kernel⟩
+noncomputable def wb16_8_2 := bs2 16 8 2 390
 lemma w16_8_2 : cS2 mc 16 8 2 = 390 := (cBS2_eq 16 8 2).symm.trans wb16_8_2.down
-noncomputable def wb16_8_3 : PLift (cBS2 16 8 3 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb16_8_3 := bs2 16 8 3 192
 lemma w16_8_3 : cS2 mc 16 8 3 = 192 := (cBS2_eq 16 8 3).symm.trans wb16_8_3.down
-noncomputable def wb16_8_4 : PLift (cBS2 16 8 4 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb16_8_4 := bs2 16 8 4 78
 lemma w16_8_4 : cS2 mc 16 8 4 = 78 := (cBS2_eq 16 8 4).symm.trans wb16_8_4.down
-noncomputable def wb16_8_5 : PLift (cBS2 16 8 5 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb16_8_5 := bs2 16 8 5 24
 lemma w16_8_5 : cS2 mc 16 8 5 = 24 := (cBS2_eq 16 8 5).symm.trans wb16_8_5.down
-noncomputable def wb16_8_6 : PLift (cBS2 16 8 6 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb16_8_6 := bs2 16 8 6 7
 lemma w16_8_6 : cS2 mc 16 8 6 = 7 := (cBS2_eq 16 8 6).symm.trans wb16_8_6.down
-noncomputable def wb16_8_7 : PLift (cBS2 16 8 7 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_8_7 := bs2 16 8 7 1
 lemma w16_8_7 : cS2 mc 16 8 7 = 1 := (cBS2_eq 16 8 7).symm.trans wb16_8_7.down
-noncomputable def wb16_8_8 : PLift (cBS2 16 8 8 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_8_8 := bs2 16 8 8 1
 lemma w16_8_8 : cS2 mc 16 8 8 = 1 := (cBS2_eq 16 8 8).symm.trans wb16_8_8.down
-noncomputable def wb16_9_0 : PLift (cBS2 16 9 0 = 451) := ⟨by decide +kernel⟩
+noncomputable def wb16_9_0 := bs2 16 9 0 451
 lemma w16_9_0 : cS2 mc 16 9 0 = 451 := (cBS2_eq 16 9 0).symm.trans wb16_9_0.down
-noncomputable def wb16_9_1 : PLift (cBS2 16 9 1 = 248) := ⟨by decide +kernel⟩
+noncomputable def wb16_9_1 := bs2 16 9 1 248
 lemma w16_9_1 : cS2 mc 16 9 1 = 248 := (cBS2_eq 16 9 1).symm.trans wb16_9_1.down
-noncomputable def wb16_9_2 : PLift (cBS2 16 9 2 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb16_9_2 := bs2 16 9 2 192
 lemma w16_9_2 : cS2 mc 16 9 2 = 192 := (cBS2_eq 16 9 2).symm.trans wb16_9_2.down
-noncomputable def wb16_9_3 : PLift (cBS2 16 9 3 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb16_9_3 := bs2 16 9 3 78
 lemma w16_9_3 : cS2 mc 16 9 3 = 78 := (cBS2_eq 16 9 3).symm.trans wb16_9_3.down
-noncomputable def wb16_9_4 : PLift (cBS2 16 9 4 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb16_9_4 := bs2 16 9 4 24
 lemma w16_9_4 : cS2 mc 16 9 4 = 24 := (cBS2_eq 16 9 4).symm.trans wb16_9_4.down
-noncomputable def wb16_9_5 : PLift (cBS2 16 9 5 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb16_9_5 := bs2 16 9 5 7
 lemma w16_9_5 : cS2 mc 16 9 5 = 7 := (cBS2_eq 16 9 5).symm.trans wb16_9_5.down
-noncomputable def wb16_9_6 : PLift (cBS2 16 9 6 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_9_6 := bs2 16 9 6 1
 lemma w16_9_6 : cS2 mc 16 9 6 = 1 := (cBS2_eq 16 9 6).symm.trans wb16_9_6.down
-noncomputable def wb16_9_7 : PLift (cBS2 16 9 7 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_9_7 := bs2 16 9 7 1
 lemma w16_9_7 : cS2 mc 16 9 7 = 1 := (cBS2_eq 16 9 7).symm.trans wb16_9_7.down
-noncomputable def wb16_10_0 : PLift (cBS2 16 10 0 = 214) := ⟨by decide +kernel⟩
+noncomputable def wb16_10_0 := bs2 16 10 0 214
 lemma w16_10_0 : cS2 mc 16 10 0 = 214 := (cBS2_eq 16 10 0).symm.trans wb16_10_0.down
-noncomputable def wb16_10_1 : PLift (cBS2 16 10 1 = 97) := ⟨by decide +kernel⟩
+noncomputable def wb16_10_1 := bs2 16 10 1 97
 lemma w16_10_1 : cS2 mc 16 10 1 = 97 := (cBS2_eq 16 10 1).symm.trans wb16_10_1.down
-noncomputable def wb16_10_2 : PLift (cBS2 16 10 2 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb16_10_2 := bs2 16 10 2 78
 lemma w16_10_2 : cS2 mc 16 10 2 = 78 := (cBS2_eq 16 10 2).symm.trans wb16_10_2.down
-noncomputable def wb16_10_3 : PLift (cBS2 16 10 3 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb16_10_3 := bs2 16 10 3 24
 lemma w16_10_3 : cS2 mc 16 10 3 = 24 := (cBS2_eq 16 10 3).symm.trans wb16_10_3.down
-noncomputable def wb16_10_4 : PLift (cBS2 16 10 4 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb16_10_4 := bs2 16 10 4 7
 lemma w16_10_4 : cS2 mc 16 10 4 = 7 := (cBS2_eq 16 10 4).symm.trans wb16_10_4.down
-noncomputable def wb16_10_5 : PLift (cBS2 16 10 5 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_10_5 := bs2 16 10 5 1
 lemma w16_10_5 : cS2 mc 16 10 5 = 1 := (cBS2_eq 16 10 5).symm.trans wb16_10_5.down
-noncomputable def wb16_10_6 : PLift (cBS2 16 10 6 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_10_6 := bs2 16 10 6 1
 lemma w16_10_6 : cS2 mc 16 10 6 = 1 := (cBS2_eq 16 10 6).symm.trans wb16_10_6.down
-noncomputable def wb16_11_0 : PLift (cBS2 16 11 0 = 85) := ⟨by decide +kernel⟩
+noncomputable def wb16_11_0 := bs2 16 11 0 85
 lemma w16_11_0 : cS2 mc 16 11 0 = 85 := (cBS2_eq 16 11 0).symm.trans wb16_11_0.down
-noncomputable def wb16_11_1 : PLift (cBS2 16 11 1 = 22) := ⟨by decide +kernel⟩
+noncomputable def wb16_11_1 := bs2 16 11 1 22
 lemma w16_11_1 : cS2 mc 16 11 1 = 22 := (cBS2_eq 16 11 1).symm.trans wb16_11_1.down
-noncomputable def wb16_11_2 : PLift (cBS2 16 11 2 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb16_11_2 := bs2 16 11 2 24
 lemma w16_11_2 : cS2 mc 16 11 2 = 24 := (cBS2_eq 16 11 2).symm.trans wb16_11_2.down
-noncomputable def wb16_11_3 : PLift (cBS2 16 11 3 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb16_11_3 := bs2 16 11 3 7
 lemma w16_11_3 : cS2 mc 16 11 3 = 7 := (cBS2_eq 16 11 3).symm.trans wb16_11_3.down
-noncomputable def wb16_11_4 : PLift (cBS2 16 11 4 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_11_4 := bs2 16 11 4 1
 lemma w16_11_4 : cS2 mc 16 11 4 = 1 := (cBS2_eq 16 11 4).symm.trans wb16_11_4.down
-noncomputable def wb16_11_5 : PLift (cBS2 16 11 5 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_11_5 := bs2 16 11 5 1
 lemma w16_11_5 : cS2 mc 16 11 5 = 1 := (cBS2_eq 16 11 5).symm.trans wb16_11_5.down
-noncomputable def wb16_12_0 : PLift (cBS2 16 12 0 = 32) := ⟨by decide +kernel⟩
+noncomputable def wb16_12_0 := bs2 16 12 0 32
 lemma w16_12_0 : cS2 mc 16 12 0 = 32 := (cBS2_eq 16 12 0).symm.trans wb16_12_0.down
-noncomputable def wb16_12_1 : PLift (cBS2 16 12 1 = 2) := ⟨by decide +kernel⟩
+noncomputable def wb16_12_1 := bs2 16 12 1 2
 lemma w16_12_1 : cS2 mc 16 12 1 = 2 := (cBS2_eq 16 12 1).symm.trans wb16_12_1.down
-noncomputable def wb16_12_2 : PLift (cBS2 16 12 2 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb16_12_2 := bs2 16 12 2 7
 lemma w16_12_2 : cS2 mc 16 12 2 = 7 := (cBS2_eq 16 12 2).symm.trans wb16_12_2.down
-noncomputable def wb16_12_3 : PLift (cBS2 16 12 3 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_12_3 := bs2 16 12 3 1
 lemma w16_12_3 : cS2 mc 16 12 3 = 1 := (cBS2_eq 16 12 3).symm.trans wb16_12_3.down
-noncomputable def wb16_12_4 : PLift (cBS2 16 12 4 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_12_4 := bs2 16 12 4 1
 lemma w16_12_4 : cS2 mc 16 12 4 = 1 := (cBS2_eq 16 12 4).symm.trans wb16_12_4.down
-noncomputable def wb16_13_0 : PLift (cBS2 16 13 0 = 11) := ⟨by decide +kernel⟩
+noncomputable def wb16_13_0 := bs2 16 13 0 11
 lemma w16_13_0 : cS2 mc 16 13 0 = 11 := (cBS2_eq 16 13 0).symm.trans wb16_13_0.down
-noncomputable def wb16_13_1 : PLift (cBS2 16 13 1 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb16_13_1 := bs2 16 13 1 0
 lemma w16_13_1 : cS2 mc 16 13 1 = 0 := (cBS2_eq 16 13 1).symm.trans wb16_13_1.down
-noncomputable def wb16_13_2 : PLift (cBS2 16 13 2 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_13_2 := bs2 16 13 2 1
 lemma w16_13_2 : cS2 mc 16 13 2 = 1 := (cBS2_eq 16 13 2).symm.trans wb16_13_2.down
-noncomputable def wb16_13_3 : PLift (cBS2 16 13 3 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_13_3 := bs2 16 13 3 1
 lemma w16_13_3 : cS2 mc 16 13 3 = 1 := (cBS2_eq 16 13 3).symm.trans wb16_13_3.down
-noncomputable def wb16_14_0 : PLift (cBS2 16 14 0 = 6) := ⟨by decide +kernel⟩
+noncomputable def wb16_14_0 := bs2 16 14 0 6
 lemma w16_14_0 : cS2 mc 16 14 0 = 6 := (cBS2_eq 16 14 0).symm.trans wb16_14_0.down
-noncomputable def wb16_14_1 : PLift (cBS2 16 14 1 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb16_14_1 := bs2 16 14 1 0
 lemma w16_14_1 : cS2 mc 16 14 1 = 0 := (cBS2_eq 16 14 1).symm.trans wb16_14_1.down
-noncomputable def wb16_14_2 : PLift (cBS2 16 14 2 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_14_2 := bs2 16 14 2 1
 lemma w16_14_2 : cS2 mc 16 14 2 = 1 := (cBS2_eq 16 14 2).symm.trans wb16_14_2.down
-noncomputable def wb16_15_0 : PLift (cBS2 16 15 0 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb16_15_0 := bs2 16 15 0 0
 lemma w16_15_0 : cS2 mc 16 15 0 = 0 := (cBS2_eq 16 15 0).symm.trans wb16_15_0.down
-noncomputable def wb16_15_1 : PLift (cBS2 16 15 1 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb16_15_1 := bs2 16 15 1 0
 lemma w16_15_1 : cS2 mc 16 15 1 = 0 := (cBS2_eq 16 15 1).symm.trans wb16_15_1.down
-noncomputable def wb16_16_0 : PLift (cBS2 16 16 0 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb16_16_0 := bs2 16 16 0 1
 lemma w16_16_0 : cS2 mc 16 16 0 = 1 := (cBS2_eq 16 16 0).symm.trans wb16_16_0.down
 lemma w16_0 : cS1 mc 16 0 = 56435 := by
   simp [cS1, Finset.sum_range_succ, w16_0_0, w16_0_1, w16_0_2, w16_0_3, w16_0_4, w16_0_5, w16_0_6,
@@ -2807,347 +2811,347 @@ lemma w16_16 : cS1 mc 16 16 = 1 := by
 lemma w16 : cF mc 16 = 205453 := by
   simp [cF, Finset.sum_range_succ, w16_0, w16_1, w16_2, w16_3, w16_4, w16_5, w16_6, w16_7, w16_8,
     w16_9, w16_10, w16_11, w16_12, w16_13, w16_14, w16_15, w16_16]
-noncomputable def wb17_0_0 : PLift (cBS2 17 0 0 = 16668) := ⟨by decide +kernel⟩
+noncomputable def wb17_0_0 := bs2 17 0 0 16668
 lemma w17_0_0 : cS2 mc 17 0 0 = 16668 := (cBS2_eq 17 0 0).symm.trans wb17_0_0.down
-noncomputable def wb17_0_1 : PLift (cBS2 17 0 1 = 17771) := ⟨by decide +kernel⟩
+noncomputable def wb17_0_1 := bs2 17 0 1 17771
 lemma w17_0_1 : cS2 mc 17 0 1 = 17771 := (cBS2_eq 17 0 1).symm.trans wb17_0_1.down
-noncomputable def wb17_0_2 : PLift (cBS2 17 0 2 = 13732) := ⟨by decide +kernel⟩
+noncomputable def wb17_0_2 := bs2 17 0 2 13732
 lemma w17_0_2 : cS2 mc 17 0 2 = 13732 := (cBS2_eq 17 0 2).symm.trans wb17_0_2.down
-noncomputable def wb17_0_3 : PLift (cBS2 17 0 3 = 10087) := ⟨by decide +kernel⟩
+noncomputable def wb17_0_3 := bs2 17 0 3 10087
 lemma w17_0_3 : cS2 mc 17 0 3 = 10087 := (cBS2_eq 17 0 3).symm.trans wb17_0_3.down
-noncomputable def wb17_0_4 : PLift (cBS2 17 0 4 = 7242) := ⟨by decide +kernel⟩
+noncomputable def wb17_0_4 := bs2 17 0 4 7242
 lemma w17_0_4 : cS2 mc 17 0 4 = 7242 := (cBS2_eq 17 0 4).symm.trans wb17_0_4.down
-noncomputable def wb17_0_5 : PLift (cBS2 17 0 5 = 5061) := ⟨by decide +kernel⟩
+noncomputable def wb17_0_5 := bs2 17 0 5 5061
 lemma w17_0_5 : cS2 mc 17 0 5 = 5061 := (cBS2_eq 17 0 5).symm.trans wb17_0_5.down
-noncomputable def wb17_0_6 : PLift (cBS2 17 0 6 = 3424) := ⟨by decide +kernel⟩
+noncomputable def wb17_0_6 := bs2 17 0 6 3424
 lemma w17_0_6 : cS2 mc 17 0 6 = 3424 := (cBS2_eq 17 0 6).symm.trans wb17_0_6.down
-noncomputable def wb17_0_7 : PLift (cBS2 17 0 7 = 2226) := ⟨by decide +kernel⟩
+noncomputable def wb17_0_7 := bs2 17 0 7 2226
 lemma w17_0_7 : cS2 mc 17 0 7 = 2226 := (cBS2_eq 17 0 7).symm.trans wb17_0_7.down
-noncomputable def wb17_0_8 : PLift (cBS2 17 0 8 = 1376) := ⟨by decide +kernel⟩
+noncomputable def wb17_0_8 := bs2 17 0 8 1376
 lemma w17_0_8 : cS2 mc 17 0 8 = 1376 := (cBS2_eq 17 0 8).symm.trans wb17_0_8.down
-noncomputable def wb17_0_9 : PLift (cBS2 17 0 9 = 796) := ⟨by decide +kernel⟩
+noncomputable def wb17_0_9 := bs2 17 0 9 796
 lemma w17_0_9 : cS2 mc 17 0 9 = 796 := (cBS2_eq 17 0 9).symm.trans wb17_0_9.down
-noncomputable def wb17_0_10 : PLift (cBS2 17 0 10 = 420) := ⟨by decide +kernel⟩
+noncomputable def wb17_0_10 := bs2 17 0 10 420
 lemma w17_0_10 : cS2 mc 17 0 10 = 420 := (cBS2_eq 17 0 10).symm.trans wb17_0_10.down
-noncomputable def wb17_0_11 : PLift (cBS2 17 0 11 = 193) := ⟨by decide +kernel⟩
+noncomputable def wb17_0_11 := bs2 17 0 11 193
 lemma w17_0_11 : cS2 mc 17 0 11 = 193 := (cBS2_eq 17 0 11).symm.trans wb17_0_11.down
-noncomputable def wb17_0_12 : PLift (cBS2 17 0 12 = 70) := ⟨by decide +kernel⟩
+noncomputable def wb17_0_12 := bs2 17 0 12 70
 lemma w17_0_12 : cS2 mc 17 0 12 = 70 := (cBS2_eq 17 0 12).symm.trans wb17_0_12.down
-noncomputable def wb17_0_13 : PLift (cBS2 17 0 13 = 15) := ⟨by decide +kernel⟩
+noncomputable def wb17_0_13 := bs2 17 0 13 15
 lemma w17_0_13 : cS2 mc 17 0 13 = 15 := (cBS2_eq 17 0 13).symm.trans wb17_0_13.down
-noncomputable def wb17_0_14 : PLift (cBS2 17 0 14 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb17_0_14 := bs2 17 0 14 0
 lemma w17_0_14 : cS2 mc 17 0 14 = 0 := (cBS2_eq 17 0 14).symm.trans wb17_0_14.down
-noncomputable def wb17_0_15 : PLift (cBS2 17 0 15 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb17_0_15 := bs2 17 0 15 0
 lemma w17_0_15 : cS2 mc 17 0 15 = 0 := (cBS2_eq 17 0 15).symm.trans wb17_0_15.down
-noncomputable def wb17_0_16 : PLift (cBS2 17 0 16 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb17_0_16 := bs2 17 0 16 0
 lemma w17_0_16 : cS2 mc 17 0 16 = 0 := (cBS2_eq 17 0 16).symm.trans wb17_0_16.down
-noncomputable def wb17_0_17 : PLift (cBS2 17 0 17 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb17_0_17 := bs2 17 0 17 0
 lemma w17_0_17 : cS2 mc 17 0 17 = 0 := (cBS2_eq 17 0 17).symm.trans wb17_0_17.down
-noncomputable def wb17_1_0 : PLift (cBS2 17 1 0 = 17783) := ⟨by decide +kernel⟩
+noncomputable def wb17_1_0 := bs2 17 1 0 17783
 lemma w17_1_0 : cS2 mc 17 1 0 = 17783 := (cBS2_eq 17 1 0).symm.trans wb17_1_0.down
-noncomputable def wb17_1_1 : PLift (cBS2 17 1 1 = 14350) := ⟨by decide +kernel⟩
+noncomputable def wb17_1_1 := bs2 17 1 1 14350
 lemma w17_1_1 : cS2 mc 17 1 1 = 14350 := (cBS2_eq 17 1 1).symm.trans wb17_1_1.down
-noncomputable def wb17_1_2 : PLift (cBS2 17 1 2 = 11359) := ⟨by decide +kernel⟩
+noncomputable def wb17_1_2 := bs2 17 1 2 11359
 lemma w17_1_2 : cS2 mc 17 1 2 = 11359 := (cBS2_eq 17 1 2).symm.trans wb17_1_2.down
-noncomputable def wb17_1_3 : PLift (cBS2 17 1 3 = 8319) := ⟨by decide +kernel⟩
+noncomputable def wb17_1_3 := bs2 17 1 3 8319
 lemma w17_1_3 : cS2 mc 17 1 3 = 8319 := (cBS2_eq 17 1 3).symm.trans wb17_1_3.down
-noncomputable def wb17_1_4 : PLift (cBS2 17 1 4 = 5959) := ⟨by decide +kernel⟩
+noncomputable def wb17_1_4 := bs2 17 1 4 5959
 lemma w17_1_4 : cS2 mc 17 1 4 = 5959 := (cBS2_eq 17 1 4).symm.trans wb17_1_4.down
-noncomputable def wb17_1_5 : PLift (cBS2 17 1 5 = 4159) := ⟨by decide +kernel⟩
+noncomputable def wb17_1_5 := bs2 17 1 5 4159
 lemma w17_1_5 : cS2 mc 17 1 5 = 4159 := (cBS2_eq 17 1 5).symm.trans wb17_1_5.down
-noncomputable def wb17_1_6 : PLift (cBS2 17 1 6 = 2814) := ⟨by decide +kernel⟩
+noncomputable def wb17_1_6 := bs2 17 1 6 2814
 lemma w17_1_6 : cS2 mc 17 1 6 = 2814 := (cBS2_eq 17 1 6).symm.trans wb17_1_6.down
-noncomputable def wb17_1_7 : PLift (cBS2 17 1 7 = 1833) := ⟨by decide +kernel⟩
+noncomputable def wb17_1_7 := bs2 17 1 7 1833
 lemma w17_1_7 : cS2 mc 17 1 7 = 1833 := (cBS2_eq 17 1 7).symm.trans wb17_1_7.down
-noncomputable def wb17_1_8 : PLift (cBS2 17 1 8 = 1138) := ⟨by decide +kernel⟩
+noncomputable def wb17_1_8 := bs2 17 1 8 1138
 lemma w17_1_8 : cS2 mc 17 1 8 = 1138 := (cBS2_eq 17 1 8).symm.trans wb17_1_8.down
-noncomputable def wb17_1_9 : PLift (cBS2 17 1 9 = 663) := ⟨by decide +kernel⟩
+noncomputable def wb17_1_9 := bs2 17 1 9 663
 lemma w17_1_9 : cS2 mc 17 1 9 = 663 := (cBS2_eq 17 1 9).symm.trans wb17_1_9.down
-noncomputable def wb17_1_10 : PLift (cBS2 17 1 10 = 353) := ⟨by decide +kernel⟩
+noncomputable def wb17_1_10 := bs2 17 1 10 353
 lemma w17_1_10 : cS2 mc 17 1 10 = 353 := (cBS2_eq 17 1 10).symm.trans wb17_1_10.down
-noncomputable def wb17_1_11 : PLift (cBS2 17 1 11 = 163) := ⟨by decide +kernel⟩
+noncomputable def wb17_1_11 := bs2 17 1 11 163
 lemma w17_1_11 : cS2 mc 17 1 11 = 163 := (cBS2_eq 17 1 11).symm.trans wb17_1_11.down
-noncomputable def wb17_1_12 : PLift (cBS2 17 1 12 = 57) := ⟨by decide +kernel⟩
+noncomputable def wb17_1_12 := bs2 17 1 12 57
 lemma w17_1_12 : cS2 mc 17 1 12 = 57 := (cBS2_eq 17 1 12).symm.trans wb17_1_12.down
-noncomputable def wb17_1_13 : PLift (cBS2 17 1 13 = 11) := ⟨by decide +kernel⟩
+noncomputable def wb17_1_13 := bs2 17 1 13 11
 lemma w17_1_13 : cS2 mc 17 1 13 = 11 := (cBS2_eq 17 1 13).symm.trans wb17_1_13.down
-noncomputable def wb17_1_14 : PLift (cBS2 17 1 14 = 2) := ⟨by decide +kernel⟩
+noncomputable def wb17_1_14 := bs2 17 1 14 2
 lemma w17_1_14 : cS2 mc 17 1 14 = 2 := (cBS2_eq 17 1 14).symm.trans wb17_1_14.down
-noncomputable def wb17_1_15 : PLift (cBS2 17 1 15 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb17_1_15 := bs2 17 1 15 0
 lemma w17_1_15 : cS2 mc 17 1 15 = 0 := (cBS2_eq 17 1 15).symm.trans wb17_1_15.down
-noncomputable def wb17_1_16 : PLift (cBS2 17 1 16 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb17_1_16 := bs2 17 1 16 0
 lemma w17_1_16 : cS2 mc 17 1 16 = 0 := (cBS2_eq 17 1 16).symm.trans wb17_1_16.down
-noncomputable def wb17_2_0 : PLift (cBS2 17 2 0 = 13252) := ⟨by decide +kernel⟩
+noncomputable def wb17_2_0 := bs2 17 2 0 13252
 lemma w17_2_0 : cS2 mc 17 2 0 = 13252 := (cBS2_eq 17 2 0).symm.trans wb17_2_0.down
-noncomputable def wb17_2_1 : PLift (cBS2 17 2 1 = 10609) := ⟨by decide +kernel⟩
+noncomputable def wb17_2_1 := bs2 17 2 1 10609
 lemma w17_2_1 : cS2 mc 17 2 1 = 10609 := (cBS2_eq 17 2 1).symm.trans wb17_2_1.down
-noncomputable def wb17_2_2 : PLift (cBS2 17 2 2 = 8319) := ⟨by decide +kernel⟩
+noncomputable def wb17_2_2 := bs2 17 2 2 8319
 lemma w17_2_2 : cS2 mc 17 2 2 = 8319 := (cBS2_eq 17 2 2).symm.trans wb17_2_2.down
-noncomputable def wb17_2_3 : PLift (cBS2 17 2 3 = 5959) := ⟨by decide +kernel⟩
+noncomputable def wb17_2_3 := bs2 17 2 3 5959
 lemma w17_2_3 : cS2 mc 17 2 3 = 5959 := (cBS2_eq 17 2 3).symm.trans wb17_2_3.down
-noncomputable def wb17_2_4 : PLift (cBS2 17 2 4 = 4159) := ⟨by decide +kernel⟩
+noncomputable def wb17_2_4 := bs2 17 2 4 4159
 lemma w17_2_4 : cS2 mc 17 2 4 = 4159 := (cBS2_eq 17 2 4).symm.trans wb17_2_4.down
-noncomputable def wb17_2_5 : PLift (cBS2 17 2 5 = 2814) := ⟨by decide +kernel⟩
+noncomputable def wb17_2_5 := bs2 17 2 5 2814
 lemma w17_2_5 : cS2 mc 17 2 5 = 2814 := (cBS2_eq 17 2 5).symm.trans wb17_2_5.down
-noncomputable def wb17_2_6 : PLift (cBS2 17 2 6 = 1833) := ⟨by decide +kernel⟩
+noncomputable def wb17_2_6 := bs2 17 2 6 1833
 lemma w17_2_6 : cS2 mc 17 2 6 = 1833 := (cBS2_eq 17 2 6).symm.trans wb17_2_6.down
-noncomputable def wb17_2_7 : PLift (cBS2 17 2 7 = 1138) := ⟨by decide +kernel⟩
+noncomputable def wb17_2_7 := bs2 17 2 7 1138
 lemma w17_2_7 : cS2 mc 17 2 7 = 1138 := (cBS2_eq 17 2 7).symm.trans wb17_2_7.down
-noncomputable def wb17_2_8 : PLift (cBS2 17 2 8 = 663) := ⟨by decide +kernel⟩
+noncomputable def wb17_2_8 := bs2 17 2 8 663
 lemma w17_2_8 : cS2 mc 17 2 8 = 663 := (cBS2_eq 17 2 8).symm.trans wb17_2_8.down
-noncomputable def wb17_2_9 : PLift (cBS2 17 2 9 = 353) := ⟨by decide +kernel⟩
+noncomputable def wb17_2_9 := bs2 17 2 9 353
 lemma w17_2_9 : cS2 mc 17 2 9 = 353 := (cBS2_eq 17 2 9).symm.trans wb17_2_9.down
-noncomputable def wb17_2_10 : PLift (cBS2 17 2 10 = 163) := ⟨by decide +kernel⟩
+noncomputable def wb17_2_10 := bs2 17 2 10 163
 lemma w17_2_10 : cS2 mc 17 2 10 = 163 := (cBS2_eq 17 2 10).symm.trans wb17_2_10.down
-noncomputable def wb17_2_11 : PLift (cBS2 17 2 11 = 57) := ⟨by decide +kernel⟩
+noncomputable def wb17_2_11 := bs2 17 2 11 57
 lemma w17_2_11 : cS2 mc 17 2 11 = 57 := (cBS2_eq 17 2 11).symm.trans wb17_2_11.down
-noncomputable def wb17_2_12 : PLift (cBS2 17 2 12 = 11) := ⟨by decide +kernel⟩
+noncomputable def wb17_2_12 := bs2 17 2 12 11
 lemma w17_2_12 : cS2 mc 17 2 12 = 11 := (cBS2_eq 17 2 12).symm.trans wb17_2_12.down
-noncomputable def wb17_2_13 : PLift (cBS2 17 2 13 = 2) := ⟨by decide +kernel⟩
+noncomputable def wb17_2_13 := bs2 17 2 13 2
 lemma w17_2_13 : cS2 mc 17 2 13 = 2 := (cBS2_eq 17 2 13).symm.trans wb17_2_13.down
-noncomputable def wb17_2_14 : PLift (cBS2 17 2 14 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb17_2_14 := bs2 17 2 14 0
 lemma w17_2_14 : cS2 mc 17 2 14 = 0 := (cBS2_eq 17 2 14).symm.trans wb17_2_14.down
-noncomputable def wb17_2_15 : PLift (cBS2 17 2 15 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb17_2_15 := bs2 17 2 15 0
 lemma w17_2_15 : cS2 mc 17 2 15 = 0 := (cBS2_eq 17 2 15).symm.trans wb17_2_15.down
-noncomputable def wb17_3_0 : PLift (cBS2 17 3 0 = 10300) := ⟨by decide +kernel⟩
+noncomputable def wb17_3_0 := bs2 17 3 0 10300
 lemma w17_3_0 : cS2 mc 17 3 0 = 10300 := (cBS2_eq 17 3 0).symm.trans wb17_3_0.down
-noncomputable def wb17_3_1 : PLift (cBS2 17 3 1 = 7717) := ⟨by decide +kernel⟩
+noncomputable def wb17_3_1 := bs2 17 3 1 7717
 lemma w17_3_1 : cS2 mc 17 3 1 = 7717 := (cBS2_eq 17 3 1).symm.trans wb17_3_1.down
-noncomputable def wb17_3_2 : PLift (cBS2 17 3 2 = 6044) := ⟨by decide +kernel⟩
+noncomputable def wb17_3_2 := bs2 17 3 2 6044
 lemma w17_3_2 : cS2 mc 17 3 2 = 6044 := (cBS2_eq 17 3 2).symm.trans wb17_3_2.down
-noncomputable def wb17_3_3 : PLift (cBS2 17 3 3 = 4236) := ⟨by decide +kernel⟩
+noncomputable def wb17_3_3 := bs2 17 3 3 4236
 lemma w17_3_3 : cS2 mc 17 3 3 = 4236 := (cBS2_eq 17 3 3).symm.trans wb17_3_3.down
-noncomputable def wb17_3_4 : PLift (cBS2 17 3 4 = 2883) := ⟨by decide +kernel⟩
+noncomputable def wb17_3_4 := bs2 17 3 4 2883
 lemma w17_3_4 : cS2 mc 17 3 4 = 2883 := (cBS2_eq 17 3 4).symm.trans wb17_3_4.down
-noncomputable def wb17_3_5 : PLift (cBS2 17 3 5 = 1894) := ⟨by decide +kernel⟩
+noncomputable def wb17_3_5 := bs2 17 3 5 1894
 lemma w17_3_5 : cS2 mc 17 3 5 = 1894 := (cBS2_eq 17 3 5).symm.trans wb17_3_5.down
-noncomputable def wb17_3_6 : PLift (cBS2 17 3 6 = 1191) := ⟨by decide +kernel⟩
+noncomputable def wb17_3_6 := bs2 17 3 6 1191
 lemma w17_3_6 : cS2 mc 17 3 6 = 1191 := (cBS2_eq 17 3 6).symm.trans wb17_3_6.down
-noncomputable def wb17_3_7 : PLift (cBS2 17 3 7 = 708) := ⟨by decide +kernel⟩
+noncomputable def wb17_3_7 := bs2 17 3 7 708
 lemma w17_3_7 : cS2 mc 17 3 7 = 708 := (cBS2_eq 17 3 7).symm.trans wb17_3_7.down
-noncomputable def wb17_3_8 : PLift (cBS2 17 3 8 = 390) := ⟨by decide +kernel⟩
+noncomputable def wb17_3_8 := bs2 17 3 8 390
 lemma w17_3_8 : cS2 mc 17 3 8 = 390 := (cBS2_eq 17 3 8).symm.trans wb17_3_8.down
-noncomputable def wb17_3_9 : PLift (cBS2 17 3 9 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb17_3_9 := bs2 17 3 9 192
 lemma w17_3_9 : cS2 mc 17 3 9 = 192 := (cBS2_eq 17 3 9).symm.trans wb17_3_9.down
-noncomputable def wb17_3_10 : PLift (cBS2 17 3 10 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb17_3_10 := bs2 17 3 10 78
 lemma w17_3_10 : cS2 mc 17 3 10 = 78 := (cBS2_eq 17 3 10).symm.trans wb17_3_10.down
-noncomputable def wb17_3_11 : PLift (cBS2 17 3 11 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb17_3_11 := bs2 17 3 11 24
 lemma w17_3_11 : cS2 mc 17 3 11 = 24 := (cBS2_eq 17 3 11).symm.trans wb17_3_11.down
-noncomputable def wb17_3_12 : PLift (cBS2 17 3 12 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb17_3_12 := bs2 17 3 12 7
 lemma w17_3_12 : cS2 mc 17 3 12 = 7 := (cBS2_eq 17 3 12).symm.trans wb17_3_12.down
-noncomputable def wb17_3_13 : PLift (cBS2 17 3 13 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_3_13 := bs2 17 3 13 1
 lemma w17_3_13 : cS2 mc 17 3 13 = 1 := (cBS2_eq 17 3 13).symm.trans wb17_3_13.down
-noncomputable def wb17_3_14 : PLift (cBS2 17 3 14 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_3_14 := bs2 17 3 14 1
 lemma w17_3_14 : cS2 mc 17 3 14 = 1 := (cBS2_eq 17 3 14).symm.trans wb17_3_14.down
-noncomputable def wb17_4_0 : PLift (cBS2 17 4 0 = 7417) := ⟨by decide +kernel⟩
+noncomputable def wb17_4_0 := bs2 17 4 0 7417
 lemma w17_4_0 : cS2 mc 17 4 0 = 7417 := (cBS2_eq 17 4 0).symm.trans wb17_4_0.down
-noncomputable def wb17_4_1 : PLift (cBS2 17 4 1 = 5452) := ⟨by decide +kernel⟩
+noncomputable def wb17_4_1 := bs2 17 4 1 5452
 lemma w17_4_1 : cS2 mc 17 4 1 = 5452 := (cBS2_eq 17 4 1).symm.trans wb17_4_1.down
-noncomputable def wb17_4_2 : PLift (cBS2 17 4 2 = 4236) := ⟨by decide +kernel⟩
+noncomputable def wb17_4_2 := bs2 17 4 2 4236
 lemma w17_4_2 : cS2 mc 17 4 2 = 4236 := (cBS2_eq 17 4 2).symm.trans wb17_4_2.down
-noncomputable def wb17_4_3 : PLift (cBS2 17 4 3 = 2883) := ⟨by decide +kernel⟩
+noncomputable def wb17_4_3 := bs2 17 4 3 2883
 lemma w17_4_3 : cS2 mc 17 4 3 = 2883 := (cBS2_eq 17 4 3).symm.trans wb17_4_3.down
-noncomputable def wb17_4_4 : PLift (cBS2 17 4 4 = 1894) := ⟨by decide +kernel⟩
+noncomputable def wb17_4_4 := bs2 17 4 4 1894
 lemma w17_4_4 : cS2 mc 17 4 4 = 1894 := (cBS2_eq 17 4 4).symm.trans wb17_4_4.down
-noncomputable def wb17_4_5 : PLift (cBS2 17 4 5 = 1191) := ⟨by decide +kernel⟩
+noncomputable def wb17_4_5 := bs2 17 4 5 1191
 lemma w17_4_5 : cS2 mc 17 4 5 = 1191 := (cBS2_eq 17 4 5).symm.trans wb17_4_5.down
-noncomputable def wb17_4_6 : PLift (cBS2 17 4 6 = 708) := ⟨by decide +kernel⟩
+noncomputable def wb17_4_6 := bs2 17 4 6 708
 lemma w17_4_6 : cS2 mc 17 4 6 = 708 := (cBS2_eq 17 4 6).symm.trans wb17_4_6.down
-noncomputable def wb17_4_7 : PLift (cBS2 17 4 7 = 390) := ⟨by decide +kernel⟩
+noncomputable def wb17_4_7 := bs2 17 4 7 390
 lemma w17_4_7 : cS2 mc 17 4 7 = 390 := (cBS2_eq 17 4 7).symm.trans wb17_4_7.down
-noncomputable def wb17_4_8 : PLift (cBS2 17 4 8 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb17_4_8 := bs2 17 4 8 192
 lemma w17_4_8 : cS2 mc 17 4 8 = 192 := (cBS2_eq 17 4 8).symm.trans wb17_4_8.down
-noncomputable def wb17_4_9 : PLift (cBS2 17 4 9 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb17_4_9 := bs2 17 4 9 78
 lemma w17_4_9 : cS2 mc 17 4 9 = 78 := (cBS2_eq 17 4 9).symm.trans wb17_4_9.down
-noncomputable def wb17_4_10 : PLift (cBS2 17 4 10 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb17_4_10 := bs2 17 4 10 24
 lemma w17_4_10 : cS2 mc 17 4 10 = 24 := (cBS2_eq 17 4 10).symm.trans wb17_4_10.down
-noncomputable def wb17_4_11 : PLift (cBS2 17 4 11 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb17_4_11 := bs2 17 4 11 7
 lemma w17_4_11 : cS2 mc 17 4 11 = 7 := (cBS2_eq 17 4 11).symm.trans wb17_4_11.down
-noncomputable def wb17_4_12 : PLift (cBS2 17 4 12 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_4_12 := bs2 17 4 12 1
 lemma w17_4_12 : cS2 mc 17 4 12 = 1 := (cBS2_eq 17 4 12).symm.trans wb17_4_12.down
-noncomputable def wb17_4_13 : PLift (cBS2 17 4 13 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_4_13 := bs2 17 4 13 1
 lemma w17_4_13 : cS2 mc 17 4 13 = 1 := (cBS2_eq 17 4 13).symm.trans wb17_4_13.down
-noncomputable def wb17_5_0 : PLift (cBS2 17 5 0 = 5202) := ⟨by decide +kernel⟩
+noncomputable def wb17_5_0 := bs2 17 5 0 5202
 lemma w17_5_0 : cS2 mc 17 5 0 = 5202 := (cBS2_eq 17 5 0).symm.trans wb17_5_0.down
-noncomputable def wb17_5_1 : PLift (cBS2 17 5 1 = 3739) := ⟨by decide +kernel⟩
+noncomputable def wb17_5_1 := bs2 17 5 1 3739
 lemma w17_5_1 : cS2 mc 17 5 1 = 3739 := (cBS2_eq 17 5 1).symm.trans wb17_5_1.down
-noncomputable def wb17_5_2 : PLift (cBS2 17 5 2 = 2883) := ⟨by decide +kernel⟩
+noncomputable def wb17_5_2 := bs2 17 5 2 2883
 lemma w17_5_2 : cS2 mc 17 5 2 = 2883 := (cBS2_eq 17 5 2).symm.trans wb17_5_2.down
-noncomputable def wb17_5_3 : PLift (cBS2 17 5 3 = 1894) := ⟨by decide +kernel⟩
+noncomputable def wb17_5_3 := bs2 17 5 3 1894
 lemma w17_5_3 : cS2 mc 17 5 3 = 1894 := (cBS2_eq 17 5 3).symm.trans wb17_5_3.down
-noncomputable def wb17_5_4 : PLift (cBS2 17 5 4 = 1191) := ⟨by decide +kernel⟩
+noncomputable def wb17_5_4 := bs2 17 5 4 1191
 lemma w17_5_4 : cS2 mc 17 5 4 = 1191 := (cBS2_eq 17 5 4).symm.trans wb17_5_4.down
-noncomputable def wb17_5_5 : PLift (cBS2 17 5 5 = 708) := ⟨by decide +kernel⟩
+noncomputable def wb17_5_5 := bs2 17 5 5 708
 lemma w17_5_5 : cS2 mc 17 5 5 = 708 := (cBS2_eq 17 5 5).symm.trans wb17_5_5.down
-noncomputable def wb17_5_6 : PLift (cBS2 17 5 6 = 390) := ⟨by decide +kernel⟩
+noncomputable def wb17_5_6 := bs2 17 5 6 390
 lemma w17_5_6 : cS2 mc 17 5 6 = 390 := (cBS2_eq 17 5 6).symm.trans wb17_5_6.down
-noncomputable def wb17_5_7 : PLift (cBS2 17 5 7 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb17_5_7 := bs2 17 5 7 192
 lemma w17_5_7 : cS2 mc 17 5 7 = 192 := (cBS2_eq 17 5 7).symm.trans wb17_5_7.down
-noncomputable def wb17_5_8 : PLift (cBS2 17 5 8 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb17_5_8 := bs2 17 5 8 78
 lemma w17_5_8 : cS2 mc 17 5 8 = 78 := (cBS2_eq 17 5 8).symm.trans wb17_5_8.down
-noncomputable def wb17_5_9 : PLift (cBS2 17 5 9 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb17_5_9 := bs2 17 5 9 24
 lemma w17_5_9 : cS2 mc 17 5 9 = 24 := (cBS2_eq 17 5 9).symm.trans wb17_5_9.down
-noncomputable def wb17_5_10 : PLift (cBS2 17 5 10 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb17_5_10 := bs2 17 5 10 7
 lemma w17_5_10 : cS2 mc 17 5 10 = 7 := (cBS2_eq 17 5 10).symm.trans wb17_5_10.down
-noncomputable def wb17_5_11 : PLift (cBS2 17 5 11 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_5_11 := bs2 17 5 11 1
 lemma w17_5_11 : cS2 mc 17 5 11 = 1 := (cBS2_eq 17 5 11).symm.trans wb17_5_11.down
-noncomputable def wb17_5_12 : PLift (cBS2 17 5 12 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_5_12 := bs2 17 5 12 1
 lemma w17_5_12 : cS2 mc 17 5 12 = 1 := (cBS2_eq 17 5 12).symm.trans wb17_5_12.down
-noncomputable def wb17_6_0 : PLift (cBS2 17 6 0 = 3535) := ⟨by decide +kernel⟩
+noncomputable def wb17_6_0 := bs2 17 6 0 3535
 lemma w17_6_0 : cS2 mc 17 6 0 = 3535 := (cBS2_eq 17 6 0).symm.trans wb17_6_0.down
-noncomputable def wb17_6_1 : PLift (cBS2 17 6 1 = 2473) := ⟨by decide +kernel⟩
+noncomputable def wb17_6_1 := bs2 17 6 1 2473
 lemma w17_6_1 : cS2 mc 17 6 1 = 2473 := (cBS2_eq 17 6 1).symm.trans wb17_6_1.down
-noncomputable def wb17_6_2 : PLift (cBS2 17 6 2 = 1894) := ⟨by decide +kernel⟩
+noncomputable def wb17_6_2 := bs2 17 6 2 1894
 lemma w17_6_2 : cS2 mc 17 6 2 = 1894 := (cBS2_eq 17 6 2).symm.trans wb17_6_2.down
-noncomputable def wb17_6_3 : PLift (cBS2 17 6 3 = 1191) := ⟨by decide +kernel⟩
+noncomputable def wb17_6_3 := bs2 17 6 3 1191
 lemma w17_6_3 : cS2 mc 17 6 3 = 1191 := (cBS2_eq 17 6 3).symm.trans wb17_6_3.down
-noncomputable def wb17_6_4 : PLift (cBS2 17 6 4 = 708) := ⟨by decide +kernel⟩
+noncomputable def wb17_6_4 := bs2 17 6 4 708
 lemma w17_6_4 : cS2 mc 17 6 4 = 708 := (cBS2_eq 17 6 4).symm.trans wb17_6_4.down
-noncomputable def wb17_6_5 : PLift (cBS2 17 6 5 = 390) := ⟨by decide +kernel⟩
+noncomputable def wb17_6_5 := bs2 17 6 5 390
 lemma w17_6_5 : cS2 mc 17 6 5 = 390 := (cBS2_eq 17 6 5).symm.trans wb17_6_5.down
-noncomputable def wb17_6_6 : PLift (cBS2 17 6 6 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb17_6_6 := bs2 17 6 6 192
 lemma w17_6_6 : cS2 mc 17 6 6 = 192 := (cBS2_eq 17 6 6).symm.trans wb17_6_6.down
-noncomputable def wb17_6_7 : PLift (cBS2 17 6 7 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb17_6_7 := bs2 17 6 7 78
 lemma w17_6_7 : cS2 mc 17 6 7 = 78 := (cBS2_eq 17 6 7).symm.trans wb17_6_7.down
-noncomputable def wb17_6_8 : PLift (cBS2 17 6 8 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb17_6_8 := bs2 17 6 8 24
 lemma w17_6_8 : cS2 mc 17 6 8 = 24 := (cBS2_eq 17 6 8).symm.trans wb17_6_8.down
-noncomputable def wb17_6_9 : PLift (cBS2 17 6 9 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb17_6_9 := bs2 17 6 9 7
 lemma w17_6_9 : cS2 mc 17 6 9 = 7 := (cBS2_eq 17 6 9).symm.trans wb17_6_9.down
-noncomputable def wb17_6_10 : PLift (cBS2 17 6 10 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_6_10 := bs2 17 6 10 1
 lemma w17_6_10 : cS2 mc 17 6 10 = 1 := (cBS2_eq 17 6 10).symm.trans wb17_6_10.down
-noncomputable def wb17_6_11 : PLift (cBS2 17 6 11 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_6_11 := bs2 17 6 11 1
 lemma w17_6_11 : cS2 mc 17 6 11 = 1 := (cBS2_eq 17 6 11).symm.trans wb17_6_11.down
-noncomputable def wb17_7_0 : PLift (cBS2 17 7 0 = 2311) := ⟨by decide +kernel⟩
+noncomputable def wb17_7_0 := bs2 17 7 0 2311
 lemma w17_7_0 : cS2 mc 17 7 0 = 2311 := (cBS2_eq 17 7 0).symm.trans wb17_7_0.down
-noncomputable def wb17_7_1 : PLift (cBS2 17 7 1 = 1563) := ⟨by decide +kernel⟩
+noncomputable def wb17_7_1 := bs2 17 7 1 1563
 lemma w17_7_1 : cS2 mc 17 7 1 = 1563 := (cBS2_eq 17 7 1).symm.trans wb17_7_1.down
-noncomputable def wb17_7_2 : PLift (cBS2 17 7 2 = 1191) := ⟨by decide +kernel⟩
+noncomputable def wb17_7_2 := bs2 17 7 2 1191
 lemma w17_7_2 : cS2 mc 17 7 2 = 1191 := (cBS2_eq 17 7 2).symm.trans wb17_7_2.down
-noncomputable def wb17_7_3 : PLift (cBS2 17 7 3 = 708) := ⟨by decide +kernel⟩
+noncomputable def wb17_7_3 := bs2 17 7 3 708
 lemma w17_7_3 : cS2 mc 17 7 3 = 708 := (cBS2_eq 17 7 3).symm.trans wb17_7_3.down
-noncomputable def wb17_7_4 : PLift (cBS2 17 7 4 = 390) := ⟨by decide +kernel⟩
+noncomputable def wb17_7_4 := bs2 17 7 4 390
 lemma w17_7_4 : cS2 mc 17 7 4 = 390 := (cBS2_eq 17 7 4).symm.trans wb17_7_4.down
-noncomputable def wb17_7_5 : PLift (cBS2 17 7 5 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb17_7_5 := bs2 17 7 5 192
 lemma w17_7_5 : cS2 mc 17 7 5 = 192 := (cBS2_eq 17 7 5).symm.trans wb17_7_5.down
-noncomputable def wb17_7_6 : PLift (cBS2 17 7 6 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb17_7_6 := bs2 17 7 6 78
 lemma w17_7_6 : cS2 mc 17 7 6 = 78 := (cBS2_eq 17 7 6).symm.trans wb17_7_6.down
-noncomputable def wb17_7_7 : PLift (cBS2 17 7 7 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb17_7_7 := bs2 17 7 7 24
 lemma w17_7_7 : cS2 mc 17 7 7 = 24 := (cBS2_eq 17 7 7).symm.trans wb17_7_7.down
-noncomputable def wb17_7_8 : PLift (cBS2 17 7 8 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb17_7_8 := bs2 17 7 8 7
 lemma w17_7_8 : cS2 mc 17 7 8 = 7 := (cBS2_eq 17 7 8).symm.trans wb17_7_8.down
-noncomputable def wb17_7_9 : PLift (cBS2 17 7 9 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_7_9 := bs2 17 7 9 1
 lemma w17_7_9 : cS2 mc 17 7 9 = 1 := (cBS2_eq 17 7 9).symm.trans wb17_7_9.down
-noncomputable def wb17_7_10 : PLift (cBS2 17 7 10 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_7_10 := bs2 17 7 10 1
 lemma w17_7_10 : cS2 mc 17 7 10 = 1 := (cBS2_eq 17 7 10).symm.trans wb17_7_10.down
-noncomputable def wb17_8_0 : PLift (cBS2 17 8 0 = 1439) := ⟨by decide +kernel⟩
+noncomputable def wb17_8_0 := bs2 17 8 0 1439
 lemma w17_8_0 : cS2 mc 17 8 0 = 1439 := (cBS2_eq 17 8 0).symm.trans wb17_8_0.down
-noncomputable def wb17_8_1 : PLift (cBS2 17 8 1 = 931) := ⟨by decide +kernel⟩
+noncomputable def wb17_8_1 := bs2 17 8 1 931
 lemma w17_8_1 : cS2 mc 17 8 1 = 931 := (cBS2_eq 17 8 1).symm.trans wb17_8_1.down
-noncomputable def wb17_8_2 : PLift (cBS2 17 8 2 = 708) := ⟨by decide +kernel⟩
+noncomputable def wb17_8_2 := bs2 17 8 2 708
 lemma w17_8_2 : cS2 mc 17 8 2 = 708 := (cBS2_eq 17 8 2).symm.trans wb17_8_2.down
-noncomputable def wb17_8_3 : PLift (cBS2 17 8 3 = 390) := ⟨by decide +kernel⟩
+noncomputable def wb17_8_3 := bs2 17 8 3 390
 lemma w17_8_3 : cS2 mc 17 8 3 = 390 := (cBS2_eq 17 8 3).symm.trans wb17_8_3.down
-noncomputable def wb17_8_4 : PLift (cBS2 17 8 4 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb17_8_4 := bs2 17 8 4 192
 lemma w17_8_4 : cS2 mc 17 8 4 = 192 := (cBS2_eq 17 8 4).symm.trans wb17_8_4.down
-noncomputable def wb17_8_5 : PLift (cBS2 17 8 5 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb17_8_5 := bs2 17 8 5 78
 lemma w17_8_5 : cS2 mc 17 8 5 = 78 := (cBS2_eq 17 8 5).symm.trans wb17_8_5.down
-noncomputable def wb17_8_6 : PLift (cBS2 17 8 6 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb17_8_6 := bs2 17 8 6 24
 lemma w17_8_6 : cS2 mc 17 8 6 = 24 := (cBS2_eq 17 8 6).symm.trans wb17_8_6.down
-noncomputable def wb17_8_7 : PLift (cBS2 17 8 7 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb17_8_7 := bs2 17 8 7 7
 lemma w17_8_7 : cS2 mc 17 8 7 = 7 := (cBS2_eq 17 8 7).symm.trans wb17_8_7.down
-noncomputable def wb17_8_8 : PLift (cBS2 17 8 8 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_8_8 := bs2 17 8 8 1
 lemma w17_8_8 : cS2 mc 17 8 8 = 1 := (cBS2_eq 17 8 8).symm.trans wb17_8_8.down
-noncomputable def wb17_8_9 : PLift (cBS2 17 8 9 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_8_9 := bs2 17 8 9 1
 lemma w17_8_9 : cS2 mc 17 8 9 = 1 := (cBS2_eq 17 8 9).symm.trans wb17_8_9.down
-noncomputable def wb17_9_0 : PLift (cBS2 17 9 0 = 841) := ⟨by decide +kernel⟩
+noncomputable def wb17_9_0 := bs2 17 9 0 841
 lemma w17_9_0 : cS2 mc 17 9 0 = 841 := (cBS2_eq 17 9 0).symm.trans wb17_9_0.down
-noncomputable def wb17_9_1 : PLift (cBS2 17 9 1 = 511) := ⟨by decide +kernel⟩
+noncomputable def wb17_9_1 := bs2 17 9 1 511
 lemma w17_9_1 : cS2 mc 17 9 1 = 511 := (cBS2_eq 17 9 1).symm.trans wb17_9_1.down
-noncomputable def wb17_9_2 : PLift (cBS2 17 9 2 = 390) := ⟨by decide +kernel⟩
+noncomputable def wb17_9_2 := bs2 17 9 2 390
 lemma w17_9_2 : cS2 mc 17 9 2 = 390 := (cBS2_eq 17 9 2).symm.trans wb17_9_2.down
-noncomputable def wb17_9_3 : PLift (cBS2 17 9 3 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb17_9_3 := bs2 17 9 3 192
 lemma w17_9_3 : cS2 mc 17 9 3 = 192 := (cBS2_eq 17 9 3).symm.trans wb17_9_3.down
-noncomputable def wb17_9_4 : PLift (cBS2 17 9 4 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb17_9_4 := bs2 17 9 4 78
 lemma w17_9_4 : cS2 mc 17 9 4 = 78 := (cBS2_eq 17 9 4).symm.trans wb17_9_4.down
-noncomputable def wb17_9_5 : PLift (cBS2 17 9 5 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb17_9_5 := bs2 17 9 5 24
 lemma w17_9_5 : cS2 mc 17 9 5 = 24 := (cBS2_eq 17 9 5).symm.trans wb17_9_5.down
-noncomputable def wb17_9_6 : PLift (cBS2 17 9 6 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb17_9_6 := bs2 17 9 6 7
 lemma w17_9_6 : cS2 mc 17 9 6 = 7 := (cBS2_eq 17 9 6).symm.trans wb17_9_6.down
-noncomputable def wb17_9_7 : PLift (cBS2 17 9 7 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_9_7 := bs2 17 9 7 1
 lemma w17_9_7 : cS2 mc 17 9 7 = 1 := (cBS2_eq 17 9 7).symm.trans wb17_9_7.down
-noncomputable def wb17_9_8 : PLift (cBS2 17 9 8 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_9_8 := bs2 17 9 8 1
 lemma w17_9_8 : cS2 mc 17 9 8 = 1 := (cBS2_eq 17 9 8).symm.trans wb17_9_8.down
-noncomputable def wb17_10_0 : PLift (cBS2 17 10 0 = 451) := ⟨by decide +kernel⟩
+noncomputable def wb17_10_0 := bs2 17 10 0 451
 lemma w17_10_0 : cS2 mc 17 10 0 = 451 := (cBS2_eq 17 10 0).symm.trans wb17_10_0.down
-noncomputable def wb17_10_1 : PLift (cBS2 17 10 1 = 248) := ⟨by decide +kernel⟩
+noncomputable def wb17_10_1 := bs2 17 10 1 248
 lemma w17_10_1 : cS2 mc 17 10 1 = 248 := (cBS2_eq 17 10 1).symm.trans wb17_10_1.down
-noncomputable def wb17_10_2 : PLift (cBS2 17 10 2 = 192) := ⟨by decide +kernel⟩
+noncomputable def wb17_10_2 := bs2 17 10 2 192
 lemma w17_10_2 : cS2 mc 17 10 2 = 192 := (cBS2_eq 17 10 2).symm.trans wb17_10_2.down
-noncomputable def wb17_10_3 : PLift (cBS2 17 10 3 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb17_10_3 := bs2 17 10 3 78
 lemma w17_10_3 : cS2 mc 17 10 3 = 78 := (cBS2_eq 17 10 3).symm.trans wb17_10_3.down
-noncomputable def wb17_10_4 : PLift (cBS2 17 10 4 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb17_10_4 := bs2 17 10 4 24
 lemma w17_10_4 : cS2 mc 17 10 4 = 24 := (cBS2_eq 17 10 4).symm.trans wb17_10_4.down
-noncomputable def wb17_10_5 : PLift (cBS2 17 10 5 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb17_10_5 := bs2 17 10 5 7
 lemma w17_10_5 : cS2 mc 17 10 5 = 7 := (cBS2_eq 17 10 5).symm.trans wb17_10_5.down
-noncomputable def wb17_10_6 : PLift (cBS2 17 10 6 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_10_6 := bs2 17 10 6 1
 lemma w17_10_6 : cS2 mc 17 10 6 = 1 := (cBS2_eq 17 10 6).symm.trans wb17_10_6.down
-noncomputable def wb17_10_7 : PLift (cBS2 17 10 7 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_10_7 := bs2 17 10 7 1
 lemma w17_10_7 : cS2 mc 17 10 7 = 1 := (cBS2_eq 17 10 7).symm.trans wb17_10_7.down
-noncomputable def wb17_11_0 : PLift (cBS2 17 11 0 = 214) := ⟨by decide +kernel⟩
+noncomputable def wb17_11_0 := bs2 17 11 0 214
 lemma w17_11_0 : cS2 mc 17 11 0 = 214 := (cBS2_eq 17 11 0).symm.trans wb17_11_0.down
-noncomputable def wb17_11_1 : PLift (cBS2 17 11 1 = 97) := ⟨by decide +kernel⟩
+noncomputable def wb17_11_1 := bs2 17 11 1 97
 lemma w17_11_1 : cS2 mc 17 11 1 = 97 := (cBS2_eq 17 11 1).symm.trans wb17_11_1.down
-noncomputable def wb17_11_2 : PLift (cBS2 17 11 2 = 78) := ⟨by decide +kernel⟩
+noncomputable def wb17_11_2 := bs2 17 11 2 78
 lemma w17_11_2 : cS2 mc 17 11 2 = 78 := (cBS2_eq 17 11 2).symm.trans wb17_11_2.down
-noncomputable def wb17_11_3 : PLift (cBS2 17 11 3 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb17_11_3 := bs2 17 11 3 24
 lemma w17_11_3 : cS2 mc 17 11 3 = 24 := (cBS2_eq 17 11 3).symm.trans wb17_11_3.down
-noncomputable def wb17_11_4 : PLift (cBS2 17 11 4 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb17_11_4 := bs2 17 11 4 7
 lemma w17_11_4 : cS2 mc 17 11 4 = 7 := (cBS2_eq 17 11 4).symm.trans wb17_11_4.down
-noncomputable def wb17_11_5 : PLift (cBS2 17 11 5 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_11_5 := bs2 17 11 5 1
 lemma w17_11_5 : cS2 mc 17 11 5 = 1 := (cBS2_eq 17 11 5).symm.trans wb17_11_5.down
-noncomputable def wb17_11_6 : PLift (cBS2 17 11 6 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_11_6 := bs2 17 11 6 1
 lemma w17_11_6 : cS2 mc 17 11 6 = 1 := (cBS2_eq 17 11 6).symm.trans wb17_11_6.down
-noncomputable def wb17_12_0 : PLift (cBS2 17 12 0 = 85) := ⟨by decide +kernel⟩
+noncomputable def wb17_12_0 := bs2 17 12 0 85
 lemma w17_12_0 : cS2 mc 17 12 0 = 85 := (cBS2_eq 17 12 0).symm.trans wb17_12_0.down
-noncomputable def wb17_12_1 : PLift (cBS2 17 12 1 = 22) := ⟨by decide +kernel⟩
+noncomputable def wb17_12_1 := bs2 17 12 1 22
 lemma w17_12_1 : cS2 mc 17 12 1 = 22 := (cBS2_eq 17 12 1).symm.trans wb17_12_1.down
-noncomputable def wb17_12_2 : PLift (cBS2 17 12 2 = 24) := ⟨by decide +kernel⟩
+noncomputable def wb17_12_2 := bs2 17 12 2 24
 lemma w17_12_2 : cS2 mc 17 12 2 = 24 := (cBS2_eq 17 12 2).symm.trans wb17_12_2.down
-noncomputable def wb17_12_3 : PLift (cBS2 17 12 3 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb17_12_3 := bs2 17 12 3 7
 lemma w17_12_3 : cS2 mc 17 12 3 = 7 := (cBS2_eq 17 12 3).symm.trans wb17_12_3.down
-noncomputable def wb17_12_4 : PLift (cBS2 17 12 4 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_12_4 := bs2 17 12 4 1
 lemma w17_12_4 : cS2 mc 17 12 4 = 1 := (cBS2_eq 17 12 4).symm.trans wb17_12_4.down
-noncomputable def wb17_12_5 : PLift (cBS2 17 12 5 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_12_5 := bs2 17 12 5 1
 lemma w17_12_5 : cS2 mc 17 12 5 = 1 := (cBS2_eq 17 12 5).symm.trans wb17_12_5.down
-noncomputable def wb17_13_0 : PLift (cBS2 17 13 0 = 32) := ⟨by decide +kernel⟩
+noncomputable def wb17_13_0 := bs2 17 13 0 32
 lemma w17_13_0 : cS2 mc 17 13 0 = 32 := (cBS2_eq 17 13 0).symm.trans wb17_13_0.down
-noncomputable def wb17_13_1 : PLift (cBS2 17 13 1 = 2) := ⟨by decide +kernel⟩
+noncomputable def wb17_13_1 := bs2 17 13 1 2
 lemma w17_13_1 : cS2 mc 17 13 1 = 2 := (cBS2_eq 17 13 1).symm.trans wb17_13_1.down
-noncomputable def wb17_13_2 : PLift (cBS2 17 13 2 = 7) := ⟨by decide +kernel⟩
+noncomputable def wb17_13_2 := bs2 17 13 2 7
 lemma w17_13_2 : cS2 mc 17 13 2 = 7 := (cBS2_eq 17 13 2).symm.trans wb17_13_2.down
-noncomputable def wb17_13_3 : PLift (cBS2 17 13 3 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_13_3 := bs2 17 13 3 1
 lemma w17_13_3 : cS2 mc 17 13 3 = 1 := (cBS2_eq 17 13 3).symm.trans wb17_13_3.down
-noncomputable def wb17_13_4 : PLift (cBS2 17 13 4 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_13_4 := bs2 17 13 4 1
 lemma w17_13_4 : cS2 mc 17 13 4 = 1 := (cBS2_eq 17 13 4).symm.trans wb17_13_4.down
-noncomputable def wb17_14_0 : PLift (cBS2 17 14 0 = 11) := ⟨by decide +kernel⟩
+noncomputable def wb17_14_0 := bs2 17 14 0 11
 lemma w17_14_0 : cS2 mc 17 14 0 = 11 := (cBS2_eq 17 14 0).symm.trans wb17_14_0.down
-noncomputable def wb17_14_1 : PLift (cBS2 17 14 1 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb17_14_1 := bs2 17 14 1 0
 lemma w17_14_1 : cS2 mc 17 14 1 = 0 := (cBS2_eq 17 14 1).symm.trans wb17_14_1.down
-noncomputable def wb17_14_2 : PLift (cBS2 17 14 2 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_14_2 := bs2 17 14 2 1
 lemma w17_14_2 : cS2 mc 17 14 2 = 1 := (cBS2_eq 17 14 2).symm.trans wb17_14_2.down
-noncomputable def wb17_14_3 : PLift (cBS2 17 14 3 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_14_3 := bs2 17 14 3 1
 lemma w17_14_3 : cS2 mc 17 14 3 = 1 := (cBS2_eq 17 14 3).symm.trans wb17_14_3.down
-noncomputable def wb17_15_0 : PLift (cBS2 17 15 0 = 6) := ⟨by decide +kernel⟩
+noncomputable def wb17_15_0 := bs2 17 15 0 6
 lemma w17_15_0 : cS2 mc 17 15 0 = 6 := (cBS2_eq 17 15 0).symm.trans wb17_15_0.down
-noncomputable def wb17_15_1 : PLift (cBS2 17 15 1 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb17_15_1 := bs2 17 15 1 0
 lemma w17_15_1 : cS2 mc 17 15 1 = 0 := (cBS2_eq 17 15 1).symm.trans wb17_15_1.down
-noncomputable def wb17_15_2 : PLift (cBS2 17 15 2 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_15_2 := bs2 17 15 2 1
 lemma w17_15_2 : cS2 mc 17 15 2 = 1 := (cBS2_eq 17 15 2).symm.trans wb17_15_2.down
-noncomputable def wb17_16_0 : PLift (cBS2 17 16 0 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb17_16_0 := bs2 17 16 0 0
 lemma w17_16_0 : cS2 mc 17 16 0 = 0 := (cBS2_eq 17 16 0).symm.trans wb17_16_0.down
-noncomputable def wb17_16_1 : PLift (cBS2 17 16 1 = 0) := ⟨by decide +kernel⟩
+noncomputable def wb17_16_1 := bs2 17 16 1 0
 lemma w17_16_1 : cS2 mc 17 16 1 = 0 := (cBS2_eq 17 16 1).symm.trans wb17_16_1.down
-noncomputable def wb17_17_0 : PLift (cBS2 17 17 0 = 1) := ⟨by decide +kernel⟩
+noncomputable def wb17_17_0 := bs2 17 17 0 1
 lemma w17_17_0 : cS2 mc 17 17 0 = 1 := (cBS2_eq 17 17 0).symm.trans wb17_17_0.down
 lemma w17_0 : cS1 mc 17 0 = 79081 := by
   simp [cS1, Finset.sum_range_succ, w17_0_0, w17_0_1, w17_0_2, w17_0_3, w17_0_4, w17_0_5, w17_0_6,
