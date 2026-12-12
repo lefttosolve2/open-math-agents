@@ -9,6 +9,8 @@ occur together in few blocks. The comparison forces one edge to carry
 most of the squared weight.
 -/
 
+-- Brendan McKay's pair-weight problem. Reduction by @Jianxiang21. The incidence, moment and centering argument is adapted from @xor2k's accepted proof in #177631. LocalSymmetry combines the sparsity and residual estimates directly and simplifies centering. OpenAI Codex gpt-6.2-astra.
+
 open scoped BigOperators
 
 namespace McKayConcentration
@@ -31,8 +33,7 @@ private lemma sum_overlap {ι ι' : Type*} [DecidableEq ι'] (B : Finset ι) (E 
       ∑ e ∈ E, ∑ f ∈ E, overlap B I e f * g e f := by
   calc
     _ = ∑ t ∈ B, ∑ e ∈ E, ∑ f ∈ E, if e ∈ I t ∧ f ∈ I t then g e f else 0 := by
-      apply sum_congr rfl
-      intro t ht
+      refine sum_congr rfl fun t ht => ?_
       rw [← sum_subset (hI t ht) (f := fun e => ∑ f ∈ E,
         if e ∈ I t ∧ f ∈ I t then g e f else 0) (by intro e _ he; simp [he])]
       apply sum_congr rfl
@@ -67,11 +68,9 @@ private lemma overlap_union {v k : ℕ} {e f : Finset (Fin v)}
     overlap (blocks v k) edges e f = ((blocks v k).filter (e ∪ f ⊆ ·)).card := by
   classical
   unfold overlap
-  have h : ((blocks v k).filter fun t => e ∈ edges t ∧ f ∈ edges t) =
-      (blocks v k).filter (e ∪ f ⊆ ·) := by
-    ext t
-    simp [edges, mem_powersetCard, he, hf, union_subset_iff]
-  rw [h]
+  apply congrArg (fun T : Finset (Finset (Fin v)) => (T.card : ℝ))
+  ext t
+  simp [edges, mem_powersetCard, he, hf, union_subset_iff]
 
 private lemma inter_card_lt_two {α : Type*} [DecidableEq α] {e f : Finset α}
     (he : e.card = 2) (hf : f.card = 2) (hne : e ≠ f) : (e ∩ f).card < 2 := by
@@ -103,16 +102,6 @@ private lemma overlap_eq {v k : ℕ} (hk : 3 ≤ k)
     simp [h]
   · have hcard : (e ∪ f).card = 3 := by omega
     simp [hcard, hi, h, hk]
-
-private lemma overlap_bound {v k : ℕ} (hk : 3 ≤ k)
-    {e f : Finset (Fin v)} (he : e.card = 2) (hf : f.card = 2) (hne : e ≠ f)
-    (h₄ : (if 4 ≤ k then ((v-4).choose (k-4) : ℝ) else 0) ≤ ((v-3).choose (k-3) : ℝ)) :
-    overlap (blocks v k) edges e f ≤ ((v-3).choose (k-3) : ℝ) := by
-  have hi := inter_card_lt_two he hf hne
-  rw [overlap_eq hk he hf, if_neg hne]
-  rcases (show (e ∩ f).card = 0 ∨ (e ∩ f).card = 1 by omega) with hh | hh
-  · simpa [hh] using h₄
-  · simp [hh]
 
 private lemma intersection_form {α : Type*} [Fintype α] [DecidableEq α]
     (E : Finset (Finset α)) (w : Finset α → ℝ) :
@@ -157,13 +146,10 @@ private lemma second_bound {v k : ℕ} (hk : 3 ≤ k) (w : Finset (Fin v) → �
   let N : ℝ := (v-2).choose (k-2)
   let c₃ : ℝ := (v-3).choose (k-3)
   let c₄ : ℝ := if 4 ≤ k then ((v-4).choose (k-4) : ℝ) else 0
-  have hI (t : Finset (Fin v)) (_ : t ∈ blocks v k) : edges t ⊆ E :=
-    powersetCard_mono (subset_univ _)
-  have hc (e : Finset (Fin v)) (he : e ∈ E) : e.card = 2 :=
-    (mem_powersetCard.mp he).2
+  have hc (e : Finset (Fin v)) (he : e ∈ E) : e.card = 2 := (mem_powersetCard.mp he).2
   change (N - 2*c₃) * (∑ e ∈ E, w e ^ 2) ≤ ∑ t ∈ blocks v k, (∑ e ∈ edges t, w e)^2
   simp only [pow_two, sum_mul_sum] at ⊢
-  rw [sum_overlap _ E _ hI]
+  rw [sum_overlap (blocks v k) E edges (fun t _ => powersetCard_mono (subset_univ t))]
   have hform :
       (∑ e ∈ E, ∑ f ∈ E, overlap (blocks v k) edges e f * (w e * w f)) =
         (N - 2*c₃ + c₄) * (∑ e ∈ E, w e * w e) +
@@ -246,16 +232,15 @@ private lemma fourth_bound {ι α : Type*} [DecidableEq α]
   have hD : (∑ t ∈ B, D t ^ 2) ≤ N*S^2 := by
     dsimp only [D, S]
     simp only [sq, sum_mul_sum]
-    rw [sum_overlap B E I hI, mul_sum]
+    rw [sum_overlap B E I hI]
+    simp only [mul_sum]
     apply sum_le_sum
     intro e he
-    rw [mul_sum]
     apply sum_le_sum
     intro f hf
-    apply mul_le_mul_of_nonneg_right _ (mul_nonneg (mul_self_nonneg (w e)) (mul_self_nonneg (w f)))
+    apply mul_le_mul_of_nonneg_right _ (mul_nonneg (mul_self_nonneg _) (mul_self_nonneg _))
     by_cases h : e = f
-    · subst f
-      exact (hdiag e he).le
+    · subst f; exact (hdiag e he).le
     · exact (hoff e he f hf h).trans hcN
   have hD' : (∑ t ∈ B, D t ^ 2) ≤ N*T + η^2*(N*S^2) := by
     have hsplit : (∑ t ∈ B, D t ^ 2) = (∑ t ∈ B, P t) + N*T := by
@@ -336,23 +321,21 @@ private lemma center_on_edge {v k : ℕ} (hk : 3 ≤ k) (hv : k ≤ v)
   let u (t : Finset (Fin v)) := ∑ e ∈ (edges t).erase A, w e
   let μ := (∑ t ∈ F, u t) / N
   let m := a + μ
-  have hAc : A.card = 2 := (mem_powersetCard.mp hA).2
+  have hAc := (mem_powersetCard.mp hA).2
   have hN : 0 < N := by
     dsimp [N]
     exact_mod_cast Nat.choose_pos (show k-2 ≤ v-2 by omega)
   have hNcard : (F.card : ℝ) = N := by
-    rw [show F.card = (v-2).choose (k-2) from cardinal_star A hAc (by omega)]
+    dsimp only [N, F, B, blocks]
+    exact_mod_cast (cardinal_star (k := k) A hAc (by omega))
   have hsum : (∑ e ∈ E.erase A, w e^2) = (∑ e ∈ E, w e^2) - a^2 :=
     eq_sub_of_add_eq (sum_erase_add E (fun e => w e^2) hA)
   have hu (t : Finset (Fin v)) (ht : t ∈ B) : |u t| ≤ |a| / 3 := by
     have hc : (((edges t).erase A).card : ℝ) ≤ q := by
-      have htc := (mem_powersetCard.mp ht).2
-      have h := card_le_card (erase_subset A (edges t))
-      rw [show (edges t).card = k.choose 2 by simp [edges, htc]] at h
-      change _ ≤ (k.choose 2 : ℝ)
-      exact_mod_cast h
-    have hsub : (edges t).erase A ⊆ E.erase A :=
-      erase_subset_erase A (powersetCard_mono (subset_univ t))
+      dsimp only [q]
+      exact_mod_cast (card_le_card (erase_subset A (edges t))).trans_eq
+        (show (edges t).card = k.choose 2 by simp [edges, (mem_powersetCard.mp ht).2])
+    have hsub : (edges t).erase A ⊆ E.erase A := erase_subset_erase A (powersetCard_mono (subset_univ t))
     have hsq : u t ^ 2 ≤ a^2 / 9 := calc
       _ ≤ (((edges t).erase A).card : ℝ) * (∑ e ∈ (edges t).erase A, w e^2) :=
         sq_sum_le_card_mul_sum_sq
@@ -361,18 +344,14 @@ private lemma center_on_edge {v k : ℕ} (hk : 3 ≤ k) (hv : k ≤ v)
           (sum_nonneg fun e _ => sq_nonneg (w e)) (by positivity)
       _ ≤ _ := by rw [hsum]; exact hres
     apply nonneg_le_nonneg_of_sq_le_sq (by positivity)
-    calc
-      |u t| * |u t| = u t^2 := by rw [← sq, sq_abs]
-      _ ≤ a^2/9 := hsq
-      _ = (|a|/3) * (|a|/3) := by rw [← sq, div_pow, sq_abs]; norm_num
+    nlinarith only [hsq, sq_abs (u t), sq_abs a]
   have hscore (t : Finset (Fin v)) :
       (∑ e ∈ edges t, w e) = u t + (if A ⊆ t then a else 0) := by
     by_cases h : A ⊆ t
     · rw [if_pos h]
       exact (sum_erase_add (edges t) w (mem_powersetCard.mpr ⟨h, hAc⟩)).symm
     · rw [if_neg h, add_zero]
-      have hnot : A ∉ edges t := fun ht => h (mem_powersetCard.mp ht).1
-      simp [u, hnot]
+      simp [u, show A ∉ edges t from fun ht => h (mem_powersetCard.mp ht).1]
   have hμ : |μ| ≤ |a|/3 := by
     dsimp only [μ]
     rw [abs_div, abs_of_pos hN]
@@ -400,30 +379,25 @@ private lemma center_on_edge {v k : ℕ} (hk : 3 ≤ k) (hv : k ≤ v)
   refine ⟨m⁻¹, inv_ne_zero hmne, ?_, ?_⟩
   · change (∑ t ∈ F, (m⁻¹ * (∑ e ∈ edges t, w e) - (if A ⊆ t then 1 else 0))) = 0
     rw [sum_sub_distrib, ← mul_sum, hsumF]
-    have hone : (∑ t ∈ F, (if A ⊆ t then (1:ℝ) else 0)) = N := by
-      calc
-        _ = ∑ _t ∈ F, (1:ℝ) := sum_congr rfl fun t ht => if_pos (mem_filter.mp ht).2
-        _ = _ := by simp [hNcard]
-    rw [hone]
-    field_simp; ring
+    have hone (t) (ht : t ∈ F) : (if A ⊆ t then (1:ℝ) else 0) = 1 :=
+      if_pos (mem_filter.mp ht).2
+    rw [sum_congr rfl hone, sum_const, nsmul_eq_mul, hNcard]
+    field_simp <;> ring
   · intro t ht
     let s := ∑ e ∈ edges t, w e
     change |m⁻¹ * s - (if A ⊆ t then 1 else 0)| ≤ 1
     have hdiff : |s - (if A ⊆ t then m else 0)| ≤ |m| := by
-      change |(∑ e ∈ edges t, w e) - (if A ⊆ t then m else 0)| ≤ |m|
+      dsimp only [s]
       rw [hscore]
-      split_ifs with h
-      · rw [show u t + a - m = u t + -μ by dsimp [m]; ring]
-        apply (abs_add_le _ _).trans
-        rw [abs_neg]
-        linarith only [hu t ht, hμ, hm]
+      split_ifs
+      · rw [show u t + a - m = u t - μ by dsimp [m]; ring]
+        have hb : |u t-μ| ≤ |u t|+|μ| := by simpa using abs_sub_le (u t) 0 μ
+        linarith only [hb, hu t ht, hμ, hm]
       · simp only [add_zero, sub_zero]
         linarith only [hu t ht, hm, abs_nonneg a]
     have hdiv : m⁻¹ * s - (if A ⊆ t then 1 else 0) =
         (s - (if A ⊆ t then m else 0)) / m := by
-      by_cases h : A ⊆ t
-      · rw [if_pos h, if_pos h, sub_div, div_self hmne, div_eq_mul_inv, mul_comm s]
-      · simp [h, div_eq_mul_inv, mul_comm]
+      split_ifs <;> field_simp <;> ring
     rw [hdiv, abs_div]
     exact (div_le_one (abs_pos.mpr hmne)).mpr hdiff
 
@@ -452,13 +426,9 @@ private theorem concentrate : H2 := by
   have hd : 0 < d := by dsimp [d]; positivity
   have hη : 0 < η := inv_pos.mpr hd
   have hηd : η*d = 1 := inv_mul_cancel₀ hd.ne'
-  have hηtiny : η ≤ 1/64 := by
-    have h := mul_nonneg hη.le (show 0 ≤ q by linarith)
-    change η * (64*(q+1)) = 1 at hηd
-    linarith only [hηd, h]
-  have hηq : q*(4*η) ≤ 1/16 := by
-    change η * (64*(q+1)) = 1 at hηd
-    nlinarith only [hηd, hη.le]
+  change η*(64*(q+1)) = 1 at hηd
+  have hηtiny : η ≤ 1/64 := by nlinarith only [hηd, mul_nonneg hη.le (show 0 ≤ q by positivity)]
+  have hηq : q*(4*η) ≤ 1/16 := by nlinarith only [hηd, hη.le]
   have h₄ : c₄ ≤ c := by
     dsimp only [c₄, c]
     split_ifs with h
@@ -474,29 +444,24 @@ private theorem concentrate : H2 := by
       rw [show v-3+1 = v-2 by omega, show k-3+1 = k-2 by omega] at hn
       dsimp only [c, N]
       exact_mod_cast hn
-    have hlarge : d^2 * (q^2*c) ≤ N := by
-      have hr : d^2*((k-2 : ℕ) : ℝ)*q^2 ≤ ((v-2 : ℕ) : ℝ) := by
-        have hreal : (4096 : ℝ) * ((k-2 : ℕ) : ℝ) * q^2 * (q+1)^2 ≤ ((v-2 : ℕ) : ℝ) := by
-          dsimp only [q]
-          exact_mod_cast hrange
-        dsimp only [d]
-        nlinarith only [hreal]
-      apply (mul_le_mul_iff_left₀ hV).mp
-      calc
-        _ = d^2*q^2*(((v-2 : ℕ) : ℝ)*c) := by ring
-        _ = (d^2*((k-2 : ℕ) : ℝ)*q^2) * N := by rw [hcount]; ring
-        _ ≤ ((v-2 : ℕ) : ℝ) * N := mul_le_mul_of_nonneg_right hr hN.le
-        _ = _ := mul_comm _ _
-    calc
-      _ = η^2 * (d^2 * (q^2*c)) := by rw [← mul_assoc, ← mul_pow, hηd, one_pow, one_mul]
-      _ ≤ _ := mul_le_mul_of_nonneg_left hlarge (sq_nonneg η)
+    have hr : d^2*((k-2 : ℕ) : ℝ)*q^2 ≤ ((v-2 : ℕ) : ℝ) := by
+      have hr' : 4096*((k-2 : ℕ) : ℝ)*q^2*(q+1)^2 ≤ ((v-2 : ℕ) : ℝ) := by
+        dsimp only [q]
+        exact_mod_cast hrange
+      dsimp only [d]
+      nlinarith only [hr']
+    have hb : d^2*(q^2*c) ≤ N := by
+      apply (mul_le_mul_iff_right₀ hV).mp
+      nlinarith only [mul_le_mul_of_nonneg_right hr hN.le,
+        congrArg (fun z : ℝ => d^2*q^2*z) hcount]
+    have hz := mul_le_mul_of_nonneg_left hb (sq_nonneg η)
+    rwa [← mul_assoc, ← mul_pow, show η*d=1 from hηd, one_pow, one_mul] at hz
   have hS : 0 < S := by
     by_contra! hnonpos
     have hzero (e : Finset (Fin v)) (he : e ∈ E) : w e = 0 := by
       have h := single_le_sum (f := fun f => w f ^ 2) (fun f _ => sq_nonneg (w f)) he
       change w e^2 ≤ S at h
-      have hsquare := le_antisymm (h.trans hnonpos) (sq_nonneg (w e))
-      exact mul_self_eq_zero.mp (by simpa [pow_two] using hsquare)
+      nlinarith only [h, hnonpos, sq_nonneg (w e)]
     have hz : moment k 4 w = 0 := by
       unfold moment
       apply sum_eq_zero
@@ -511,14 +476,11 @@ private theorem concentrate : H2 := by
         simpa using mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by norm_num) hq 2)
           (show 0 ≤ c by positivity)
       _ ≤ _ := hsmall
-    have hη₄ : η ≤ 1/4 := by linarith only [hηtiny]
     have hdiff : 2*c ≤ (η/2)*N := by
-      nlinarith only [hc', mul_nonneg (sub_nonneg.mpr hη₄) (mul_nonneg hη.le hN.le)]
-    calc
-      _ ≤ (N - 2*c)*S := by
-        have := mul_le_mul_of_nonneg_right hdiff hS.le
-        nlinarith only [this]
-      _ ≤ _ := second_bound hk w h₄
+      nlinarith only [hc', mul_nonneg (show 0 ≤ 1/4-η by linarith only [hηtiny])
+        (mul_nonneg hη.le hN.le)]
+    have hb : (N-2*c)*S ≤ moment k 2 w := second_bound hk w h₄
+    nlinarith only [hb, mul_le_mul_of_nonneg_right hdiff hS.le]
   have hfourth_lower : (1-η)*(N*S^2) ≤ moment k 4 w := by
     apply (mul_le_mul_iff_right₀ hN).mp
     calc
@@ -532,48 +494,40 @@ private theorem concentrate : H2 := by
       simp [edges, (mem_powersetCard.mp ht).2, q]
     · intro e he
       rw [overlap_union (hc e he) (hc e he), union_idempotent]
-      rw [show ((blocks v k).filter (e ⊆ ·)).card = (v-2).choose (k-2) from
-        cardinal_star e (hc e he) (by omega)]
+      dsimp only [blocks, N]
+      rw [cardinal_star (k := k) e (hc e he) (by omega)]
     · intro e he f hf hne
-      exact overlap_bound hk (hc e he) (hc f hf) hne h₄
-    · exact hq
-    · exact hN.le
-    · positivity
-    · exact hη
-    · linarith only [hηtiny]
-    · exact hsmall
+      rw [overlap_eq hk (hc e he) (hc f hf), if_neg hne]
+      have hi := inter_card_lt_two (hc e he) (hc f hf) hne
+      rcases (show (e ∩ f).card = 0 ∨ (e ∩ f).card = 1 by omega) with h | h
+      · simpa [h] using h₄
+      · simp [h, c]
+    all_goals first | assumption | positivity | linarith only [hηtiny]
   have hT : (1-4*η)*S^2 ≤ T := by
     apply (mul_le_mul_iff_right₀ hN).mp
     nlinarith only [hfourth_lower, hfourth_upper]
-  have hE : E.Nonempty := by
+  obtain ⟨A, hA, hmax⟩ := exists_max_image E (fun e => w e^2) (show E.Nonempty by
     by_contra hn
-    simp [S, not_nonempty_iff_eq_empty.mp hn] at hS
-  obtain ⟨A, hA, hmax⟩ := exists_max_image E (fun e => w e^2) hE
+    simp [S, not_nonempty_iff_eq_empty.mp hn] at hS)
   have hbound : T ≤ w A^2*S := by
     dsimp only [T, S]
     rw [mul_sum]
-    apply sum_le_sum
-    intro e he
-    rw [show w e^4 = w e^2 * w e^2 by ring]
-    exact mul_le_mul_of_nonneg_right (hmax e he) (sq_nonneg (w e))
+    exact sum_le_sum fun e he => by
+      convert mul_le_mul_of_nonneg_right (hmax e he) (sq_nonneg (w e)) using 1 <;> ring
   have hmaxS : (1-4*η)*S ≤ w A^2 := by
     apply (mul_le_mul_iff_left₀ hS).mp
     simpa only [pow_two, mul_assoc] using hT.trans hbound
   have h15 : (15/16)*S ≤ w A^2 := by
     nlinarith only [hmaxS, mul_nonneg (sub_nonneg.mpr hηtiny) hS.le]
   have ha : w A ≠ 0 := by
-    intro h
+    rintro h
     rw [h] at h15
-    norm_num at h15
-    linarith only [hS, h15]
-  have hres : q*(S-w A^2) ≤ w A^2/9 := calc
-    _ ≤ q*(4*η*S) := mul_le_mul_of_nonneg_left (by linarith only [hmaxS]) (by positivity)
-    _ ≤ S/16 := by
-      have := mul_le_mul_of_nonneg_right hηq hS.le
-      nlinarith only [this]
-    _ ≤ _ := by linarith only [h15, hS]
-  obtain ⟨r, hr, hcenter, huniform⟩ := center_on_edge hk hv w A hA ha hres
-  exact ⟨A, r, hc A hA, hr, hcenter, huniform⟩
+    nlinarith only [h15, hS]
+  have hres : q*(S-w A^2) ≤ w A^2/9 := by
+    nlinarith only [h15, hS, mul_le_mul_of_nonneg_right hηq hS.le,
+      mul_le_mul_of_nonneg_left hmaxS (show 0 ≤ q by positivity)]
+  obtain ⟨r,hr,hs⟩ := center_on_edge hk hv w A hA ha hres
+  exact ⟨A,r,hc A hA,hr,hs⟩
 
 end McKayConcentration
 
