@@ -38,7 +38,7 @@ theorem Gs_mul : Gs * (exp ℚ + 1) = 2 * X := by
   rw [h3] at h2
   apply mul_right_cancel₀ exp_sub_one_ne
   unfold Gs
-  linear_combination (2 * (exp ℚ + 1)) * h1 - 2 * h2
+  grind
 
 theorem dvd_two_mul (k q : ℕ) (hq : q.Prime) (hd : (q - 1) ∣ 2 * k) :
     (q : ℤ) ∣ 2 * (1 - 4 ^ k) := by
@@ -180,53 +180,6 @@ private theorem prime_shift {p t : ℕ} (hp : p.Prime) (ho : Odd p)
 
 
 open ArithmeticFunction in
-private theorem divisor_product (m : ℕ) (hm : m ≠ 0) :
-    ∑ d ∈ m.divisors, (d : ℚ) * moebius d = ∏ p ∈ m.primeFactors, (1-(p : ℚ)) := by
-  classical
-  rw [← sum_filter_of_ne (p := Squarefree) (fun d _ hn => by
-    contrapose! hn; simp [moebius_eq_zero_of_not_squarefree hn]),
-    Nat.sum_divisors_filter_squarefree hm, Nat.factors_eq]
-  conv_rhs => enter [2,p]; rw [sub_eq_neg_add]
-  rw [prod_add]
-  apply sum_congr rfl
-  intro s hs
-  simp only [s.prod_val, id_eq] at *
-  change ((∏ p ∈ s, p : ℕ) : ℚ) * (moebius (∏ p ∈ s, p) : ℚ) = _
-  rw [isMultiplicative_moebius.map_prod_of_subset_primeFactors m s (mem_powerset.mp hs)]
-  push_cast
-  simp only [prod_const_one, mul_one, ← prod_mul_distrib]
-  apply prod_congr rfl
-  intro p hp
-  simp [moebius_apply_prime (Nat.prime_of_mem_primeFactors (mem_powerset.mp hs hp))]
-
-/-- The divisor-sum half of Cloitre's conjecture holds for every index. -/
-theorem divisor_formula (n : ℕ) :
-    (formula n : ℚ) = (2*n+1)/(-2)^ArithmeticFunction.cardDistinctFactors (2*n+1) *
-      ∑ d ∈ (2*n+1).divisors, (d : ℚ)*ArithmeticFunction.moebius d := by
-  let m := 2*n+1
-  rw [divisor_product _ (by omega)]
-  have card : ArithmeticFunction.cardDistinctFactors m = m.primeFactors.card := by
-    rw [ArithmeticFunction.cardDistinctFactors_apply, ← List.card_toFinset, Nat.toFinset_factors]
-  have prodEq : ∏ p ∈ m.primeFactors, (1-(p:ℚ)) =
-      (-2 : ℚ)^m.primeFactors.card * ∏ p ∈ m.primeFactors, (((p-1)/2 : ℕ) : ℚ) := by
-    rw [← prod_const, ← prod_mul_distrib]
-    apply prod_congr rfl
-    intro p hp
-    have hv := Nat.dvd_of_mem_primeFactors hp
-    have pr := Nat.prime_of_mem_primeFactors hp
-    have odd := pr.eq_two_or_odd
-    obtain ⟨k,hk⟩ : Odd p := Nat.odd_iff.mpr <| odd.resolve_left (by rintro rfl; dsimp [m] at hv; omega)
-    rw [show (p-1)/2=k by omega,hk]
-    push_cast
-    ring
-  change ((m * ∏ p ∈ m.primeFactors, (p-1)/2 : ℕ) : ℚ) =
-    (2*(n:ℚ)+1)/(-2)^ArithmeticFunction.cardDistinctFactors m * _
-  rw [prodEq,card]
-  push_cast
-  dsimp [m]
-  push_cast
-  field_simp
-
 /-- Choose q ≡ 1 modulo twice a period modulo p. Then the prime period for q
 works at pq as well, whereas the conjectured value multiplies both periods. -/
 theorem unbounded_factor (B : ℕ) : ∃ n, B < n ∧ B * a n < formula n := by
@@ -269,7 +222,7 @@ theorem unbounded_factor (B : ℕ) : ∃ n, B < n ∧ B * a n < formula n := by
       show (q-1)/2=t*c by omega, T, t]
     ring
   have bt : B < t := lt_of_lt_of_le (by omega : B<p) (Nat.le_mul_of_pos_right p hpos)
-  have bn : B < n := by nlinarith [show 3 ≤ p by omega, show p < q from hqp]
+  have bn : B < n := by nlinarith
   exact ⟨n,bn,value ▸ (Nat.mul_le_mul_left B bound).trans_lt (Nat.mul_lt_mul_of_pos_right bt hT)⟩
 
 end GenocchiResidues

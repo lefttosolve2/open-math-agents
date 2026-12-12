@@ -20,9 +20,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a101602.main := by
     have h3 := Nat.succ_mul_centralBinom_succ k
     qify at h1 h2 h3
     rw [eq_div_iff (by positivity)]
-    exact (mul_left_cancel₀ (by positivity : (k : ℚ) + 1 ≠ 0)
-      (by linear_combination (k + 1 : ℚ) * h1 + h3 - 2 * (2 * k + 1) * h2 :
-        ((k : ℚ) + 1) * (catalan (k + 1) * (k + 2)) = (k + 1) * (2 * (2 * k + 1) * catalan k)))
+    nlinarith
   intro n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
   refine Int.cast_injective (α := ℚ) ?_

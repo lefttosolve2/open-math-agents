@@ -26,10 +26,8 @@ theorem val_succ (m : ℕ) (k : Fin (m + 1)) :
     ((k + 1 : Fin (m + 1)) : ℕ) = if (k : ℕ) = m then 0 else (k : ℕ) + 1 := by
   rw [Fin.val_add_one]
   by_cases h : (k : ℕ) = m
-  · have : k = Fin.last m := Fin.ext (by simp [h])
-    simp [this]
-  · have : k ≠ Fin.last m := fun e => h (by simp [e])
-    simp [this, h]
+  · grind
+  · grind
 
 theorem build (m : ℕ) (x g : ℕ → ℕ)
     (hx : ∀ p, p ≤ m → 1 ≤ x p ∧ x p ≤ m + 1)
@@ -48,13 +46,10 @@ theorem build (m : ℕ) (x g : ℕ → ℕ)
     simp only [f] at h1
     have ha := hx a (by omega)
     have hb := hx b (by omega)
-    exact Fin.ext (hinj a b (by omega) (by omega) (by omega))
+    grind
   set s := Equiv.ofBijective f (Finite.injective_iff_bijective.mp hf) with hs
   refine ⟨s, ?_⟩
-  have hval : ∀ k : Fin (m + 1), (s k).val + 1 = x k := by
-    intro k
-    show x k - 1 + 1 = x k
-    have := hx k (by omega); omega
+  have hval : ∀ k : Fin (m + 1), (s k).val + 1 = x k := by grind
   have hk : ∀ k : Fin (m + 1), ((s k).val + 1 + ((s (k + 1)).val + 1)) % (m + 2) = g k := by
     intro k
     rw [hval, hval, val_succ]
@@ -103,13 +98,7 @@ theorem xo_cases (q p : ℕ) :
   unfold xo
   by_cases h1 : p < q / 2
   · left; exact ⟨h1, if_pos h1⟩
-  · rw [if_neg h1]
-    by_cases h2 : p < q
-    · right; left; exact ⟨by omega, h2, if_pos h2⟩
-    · rw [if_neg h2]
-      by_cases h3 : p < q + q / 2
-      · right; right; left; exact ⟨by omega, h3, if_pos h3⟩
-      · rw [if_neg h3]; right; right; right; exact ⟨by omega, rfl⟩
+  · grind
 
 theorem go_cases (q p : ℕ) :
     (p + 1 < q / 2 ∧ go q p = 2 * p + 3) ∨ (p + 1 = q / 2 ∧ go q p = 2 * q) ∨
@@ -126,19 +115,19 @@ theorem go_cases (q p : ℕ) :
   · right; left; exact ⟨h2, if_pos h2⟩
   rw [if_neg h2]
   by_cases h3 : p + 1 < q
-  · right; right; left; exact ⟨by omega, h3, if_pos h3⟩
+  · grind
   rw [if_neg h3]
   by_cases h4 : p + 1 = q
-  · right; right; right; left; exact ⟨h4, if_pos h4⟩
+  · grind
   rw [if_neg h4]
   by_cases h5 : p + 1 < q + q / 2
-  · right; right; right; right; left; exact ⟨by omega, h5, if_pos h5⟩
+  · grind
   rw [if_neg h5]
   by_cases h6 : p + 1 = q + q / 2
-  · right; right; right; right; right; left; exact ⟨h6, if_pos h6⟩
+  · grind
   rw [if_neg h6]
   by_cases h7 : p + 1 < 2 * q
-  · right; right; right; right; right; right; left; exact ⟨by omega, h7, if_pos h7⟩
+  · grind
   rw [if_neg h7]
   right; right; right; right; right; right; right; exact ⟨by omega, rfl⟩
 

@@ -32,8 +32,7 @@ private lemma listPrimeFactor {q : ℕ} (prime : q.Prime) (fs : List (ℕ × ℕ
     rcases prime.dvd_mul.mp divides with left | right
     · exact ⟨z, by simp, (Nat.prime_dvd_prime_iff_eq prime
         (known z (by simp))).mp (prime.dvd_of_dvd_pow left)⟩
-    · obtain ⟨w, hw, he⟩ := ih (fun x hx => known x (List.mem_cons_of_mem _ hx)) right
-      exact ⟨w, List.mem_cons_of_mem _ hw, he⟩
+    · grind
 
 /-- Each certificate in this finite list has prime factors drawn from smaller
 certificates or from primes below 2000, which are tested by trial division. -/
@@ -61,10 +60,7 @@ private lemma table_sound (cs : List (ℕ × ℕ × List (ℕ × ℕ)))
     apply lucas_primality p (a : ZMod p)
     · simpa only [binpow] using one
     · intro q hq hdiv
-      have known (x) (hx : x ∈ fs) : x.1.Prime := by
-        rcases (fac x hx).2.1 with small | earlier
-        · exact small.2
-        · exact ih _ (fac x hx).1 (List.contains_iff_mem.mp earlier)
+      have known (x) (hx : x ∈ fs) : x.1.Prime := by grind
       obtain ⟨x,hx,rfl⟩ := listPrimeFactor hq fs known (prod.symm ▸ hdiv)
       simpa only [binpow] using (fac x hx).2.2
 
@@ -161,10 +157,10 @@ private lemma entry {s : ℕ → ℕ} (hs : Follows s (M-15)) : s (M+3) ∈ outc
     intro j p hp
     have test := List.all_eq_true.mp (check j) p hp
     simp only [Bool.or_eq_true, decide_eq_true_eq, List.contains_iff_mem] at test
-    exact test.elim And.right (certificates p)
+    grind
   have mem : s t ∈ choices (factors i) := by
     rw [←choices_eq _ (hprime i), hfac]
-    exact Nat.mem_divisors.mpr ⟨hd, by dsimp [t,M]; omega⟩
+    grind
   have check : ∀ j : Fin 3, ∀ d ∈ choices (factors j),
       advance (M-15+1+j.val) d (17-j.val) ∈ outcomes := by decide +kernel
   have endpt : t + (17-i.val) = M+3 := by dsimp [t,M]; omega
@@ -195,22 +191,12 @@ theorem repeated32 : ∃ n, (n=M+4 ∨ n=M+5) ∧ Repeated n 1 32 := by
   intro j hj
   have atIndex (i : ℕ) (hi : i < 65) : gcdAt (b+i) = 1 ↔ i%2 = 1 := pattern ⟨i,hi⟩
   refine ⟨by decide, Or.inr ?_, ?_, ?_⟩
-  · rw [show b+1+j*(1+1)-1 = b+(2*j) by omega]
-    exact fun h => by have := (atIndex (2*j) (by omega)).mp h; omega
+  · grind
   · intro k hk
     rw [show b+1+j*(1+1)+k = b+(2*j+1) by omega]
     exact (atIndex _ (by omega)).mpr (by omega)
   · rw [show b+1+j*(1+1)+1 = b+(2*j+2) by omega]
     exact fun h => by have := (atIndex (2*j+2) (by omega)).mp h; omega
-
-private lemma reset_dvd {u l : ℕ} (h : IsRun u l) : state u ∣ u := by
-  cases u with
-  | zero => exact dvd_zero _
-  | succ u =>
-    have hg : gcdAt u ≠ 1 := by simpa using h.2.1
-    unfold gcdAt at hg
-    rw [state, if_neg hg]
-    exact Nat.div_dvd_of_dvd (Nat.gcd_dvd_right ..)
 
 private lemma addition {u l : ℕ} (h : IsRun u l) (j : ℕ) (hj : j < l) :
     state (u+j+1) = state (u+j)+(u+j+1) := by
@@ -224,66 +210,6 @@ private lemma division {u l : ℕ} (h : IsRun u l) :
   unfold gcdAt at e
   rw [state, if_neg e]
   exact Nat.div_mul_cancel (Nat.gcd_dvd_right ..)
-
-private lemma cop {u l : ℕ} (h : IsRun u l) (j p : ℕ) (hj : j<l) (hp : 1<p)
-    (hdiv : p ∣ u+j+1) : ¬ p ∣ state (u+j) := by
-  intro hd
-  have hbad := Nat.dvd_gcd hd hdiv
-  change p ∣ gcdAt (u+j) at hbad
-  rw [h.2.2.1 j hj, Nat.dvd_one] at hbad
-  omega
-
-/-- Two doubletons cannot meet at an index congruent to two modulo four. -/
-private lemma double_boundary {u : ℕ} (hu : u%4=3) (h : IsRun u 2) (k : IsRun (u+3) 2) : False := by
-  have ho : ¬ 2 ∣ state u := fun e => (show ¬ 2 ∣ u by omega) (e.trans (reset_dvd h))
-  have a := addition h 0 (by decide)
-  have b := addition h 1 (by decide)
-  change state (u+2) = state (u+1)+(u+2) at b
-  simp only [Nat.add_zero] at a
-  have hd : 2 ∣ gcdAt (u+2) := Nat.dvd_gcd (by omega) (by omega)
-  have eqn := division h
-  have odd : ¬ 2 ∣ state (u+3) := by
-    intro he
-    have four := Nat.mul_dvd_mul he hd
-    rw [eqn] at four
-    omega
-  have c := addition k 0 (by decide)
-  simp only [Nat.add_zero] at c
-  exact cop k 1 2 (by decide) (by decide) (by omega) (by omega)
-
-/-- Two tripletons cannot meet at a multiple of three. -/
-private lemma triple_boundary {u : ℕ} (hu : u%3=2) (h : IsRun u 3) (k : IsRun (u+4) 3) : False := by
-  have ho : ¬ 3 ∣ state u := fun e => (show ¬ 3 ∣ u by omega) (e.trans (reset_dvd h))
-  have a := addition h 0 (by decide)
-  have b := addition h 1 (by decide)
-  change state (u+2) = state (u+1)+(u+2) at b
-  have c := addition h 2 (by decide)
-  change state (u+3) = state (u+2)+(u+3) at c
-  simp only [Nat.add_zero] at a
-  have hd : ¬ 3 ∣ gcdAt (u+3) := fun e => (show ¬ 3 ∣ state (u+3) by omega) (e.trans (Nat.gcd_dvd_left ..))
-  have eqn := division h
-  have prod : 3 ∣ state (u+4) * gcdAt (u+3) := by rw [eqn]; omega
-  have three := ((by decide : Nat.Prime 3).dvd_mul.mp prod).resolve_right hd
-  have d := addition k 0 (by decide)
-  have e := addition k 1 (by decide)
-  change state (u+4+2) = state (u+4+1)+(u+4+2) at e
-  change state (u+4+1) = state (u+4)+(u+4+1) at d
-  exact cop k 2 3 (by decide) (by decide) (by omega) (by omega)
-
-theorem other_bounds (n : ℕ) : ¬ Repeated n 2 5 ∧ ¬ Repeated n 3 4 := by
-  constructor
-  · intro h
-    let j := (n+1)%4
-    have h1 := h j (by dsimp [j]; omega)
-    have h2 := h (j+1) (by dsimp [j]; omega)
-    apply double_boundary (u := n+j*3) (by dsimp [j]; omega) h1
-    simpa only [Nat.add_mul, one_mul, Nat.add_assoc] using h2
-  · intro h
-    let j := 2-n%3
-    have h1 := h j (by dsimp [j]; omega)
-    have h2 := h (j+1) (by dsimp [j]; omega)
-    apply triple_boundary (u := n+j*4) (by dsimp [j]; omega) h1
-    simpa only [Nat.add_mul, one_mul, Nat.add_assoc] using h2
 
 private lemma state_follow : Follows state 0 := fun n _ => by rw [state]; rfl
 

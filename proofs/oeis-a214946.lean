@@ -76,7 +76,7 @@ lemma ext_swap (hP : EqInv P) (M : ℕ) (u : List ℕ) (r : ℕ) (a b : Fin M) (
   · intro w hw
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw ⊢
     have := swap_good P hP M u r b a hb ha w hw
-    simpa [Equiv.swap_comm] using this
+    grind
   · intro v _
     funext i
     simp
@@ -119,8 +119,7 @@ lemma ext_eq (hP : EqInv P) (M N : ℕ) : ∀ (r k : ℕ) (ρ : List ℕ), k ≤
     · by_cases h : P ρ <;> simp [S, h]
     · intro K _ hK
       simp [S, Ne.symm hK]
-    · intro h
-      exact absurd (Finset.mem_range.2 (by omega)) h
+    · grind
   | r + 1, k, ρ, hk, hρ, hN => by
     rw [ext_succ_new P hP M ρ k r hk hρ]
     have hold : ∀ j ∈ range k, Ext P M (ρ ++ [j]) r =
@@ -140,7 +139,7 @@ lemma ext_eq (hP : EqInv P) (M N : ℕ) : ∀ (r k : ℕ) (ρ : List ℕ), k ≤
         apply Finset.sum_eq_zero
         intro K _
         rcases Nat.lt_or_ge k K with hK | hK
-        · rw [show K - k = (K - k - 1) + 1 by omega, Nat.zero_descFactorial_succ, mul_zero]
+        · simp_all
         · rw [S_lt P K r (k + 1) _ (by omega), zero_mul]
       · rw [ext_eq hP M N r (k + 1) _ hMk (fun x hx => ?_) (by omega), Finset.mul_sum]
         · apply Finset.sum_congr rfl
@@ -151,10 +150,7 @@ lemma ext_eq (hP : EqInv P) (M N : ℕ) : ∀ (r k : ℕ) (ρ : List ℕ), k ≤
             ring
           · rw [S_lt P K r (k + 1) _ (by omega)]
             simp
-        · rw [List.mem_append, List.mem_singleton] at hx
-          rcases hx with hx | hx
-          · exact Nat.lt_succ_of_lt (hρ x hx)
-          · omega
+        · grind
     rw [Finset.sum_congr rfl hold, hnew, Finset.sum_comm, ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro K _
@@ -187,7 +183,7 @@ lemma sq_map {α β : Type*} (f : α → β) (hf : Function.Injective f) (l : Li
     obtain ⟨C1, C2, hC, hC1, hC2⟩ := List.map_eq_append_iff.1 hA2
     have h12 : C1 = C2 := (List.map_injective_iff.2 hf) (hC1.trans hC2.symm)
     have hin : C1 ++ C1 <:+: l := ⟨A1, B, by rw [hl, hA12, hC, h12]⟩
-    rw [← hC1, H C1 hin, List.map_nil]
+    aesop
 
 /-- The check that the kernel runs: no factor at position i of length m repeats at i + m. -/
 def sfB (l : List ℕ) : Bool :=
@@ -201,25 +197,18 @@ lemma sfB_iff (l : List ℕ) : sfB l = true ↔ SquarefreeWord l := by
   · intro H u hu
     obtain ⟨s, t, hst⟩ := hu
     by_contra hne
-    have hlen : l.length = s.length + 2 * u.length + t.length := by
-      rw [← hst]
-      simp only [List.length_append]
-      ring
+    have hlen : l.length = s.length + 2 * u.length + t.length := by grind
     have hpos : 0 < u.length := List.length_pos_iff.2 hne
     apply H s.length (by omega) u.length (by omega)
     refine ⟨hpos, by omega, ?_⟩
     rw [← hst]
-    have e1 : List.drop s.length (s ++ (u ++ u) ++ t) = u ++ (u ++ t) := by
-      rw [List.append_assoc, List.drop_left, List.append_assoc]
-    have e2 : List.drop (s.length + u.length) (s ++ (u ++ u) ++ t) = u ++ t := by
-      rw [← List.drop_drop, e1, List.drop_left]
-    rw [e1, e2, List.take_left, List.take_left]
+    have e1 : List.drop s.length (s ++ (u ++ u) ++ t) = u ++ (u ++ t) := by simp
+    have e2 : List.drop (s.length + u.length) (s ++ (u ++ u) ++ t) = u ++ t := by simp
+    simp
   · intro H i _ m _ hc
     obtain ⟨hm, hle, heq⟩ := hc
     set u := (l.drop i).take m with hu
-    have hlen : u.length = m := by
-      rw [hu, List.length_take, List.length_drop]
-      omega
+    have hlen : u.length = m := by grind
     have hinf : u ++ u <:+: l := by
       refine ⟨l.take i, (l.drop i).drop (m + m), ?_⟩
       have h1 : (l.drop i).take (m + m) = u ++ u := by
@@ -248,8 +237,7 @@ lemma card_sq (M L : ℕ) :
       rw [List.map_ofFn]; rfl]
     exact (sq_map Fin.val Fin.val_injective _).symm
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  · congr 1
-    exact Finset.filter_congr (fun v _ => e v)
+  · simp_all
 
 /-- The cast of a falling factorial. -/
 lemma desc_cast (m : ℕ) : ∀ K, ((m.descFactorial K : ℕ) : ℚ) = ∏ i ∈ range K, ((m : ℚ) - i)
@@ -335,11 +323,6 @@ theorem gf : mk (fun n => (a n : ℤ)) * (1 - X) ^ 8 = 12 * X ^ 2 * (5 + 114 * X
   · have hq := recurrence n (by omega)
     simp only [show 1 ≤ n by omega, show 2 ≤ n by omega, show 3 ≤ n by omega, show 4 ≤ n by omega, show 5 ≤ n by omega, show 6 ≤ n by omega, show 7 ≤ n by omega, show 8 ≤ n by omega, show n ≠ 2 by omega, show n - 2 ≠ 0 by omega, show n ≠ 3 by omega, show n - 3 ≠ 0 by omega, show n ≠ 4 by omega, show n - 4 ≠ 0 by omega, show n ≠ 5 by omega, show n - 5 ≠ 0 by omega, show n ≠ 6 by omega, show n - 6 ≠ 0 by omega, coeff_C, if_true, if_false, ite_self]
     linear_combination hq
-
-/-- Controls: the entry's terms a(1..12). -/
-theorem controls : a 1 = 0 ∧ a 2 = 60 ∧ a 3 = 1848 ∧ a 4 = 15960 ∧ a 5 = 80040 ∧ a 6 = 292740 ∧ a 7 = 868560 ∧ a 8 = 2218608 ∧ a 9 = 5062320 ∧ a 10 = 10575180 ∧ a 11 = 20577480 ∧ a 12 = 37769160 := by
-  obtain ⟨v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12⟩ := small
-  exact ⟨v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12⟩
 
 /-- The problem as the site states it. -/
 theorem conjecture :
