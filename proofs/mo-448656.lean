@@ -1,102 +1,128 @@
 import OMAStatements.S_mo_448656
-import Mathlib
-open OMA.S_mo_448656 MvPolynomial TensorProduct
-universe u
-variable {K ι : Type u} [Field K]
-private lemma slice_t (a : ι →₀ ℕ) (x y : P ι K) : slice (K := K) a (x ⊗ₜ[K] y) = coeff a x • y := by simp [slice]
-private lemma slice_mem (S : Submodule K (P ι K)) (a : ι →₀ ℕ) (z : S ⊗[K] S) : slice (K := K) a (TensorProduct.map S.subtype S.subtype z) ∈ S := by
-  induction z using TensorProduct.induction_on with
-  | zero => simp
-  | tmul x y => simpa [slice_t] using S.smul_mem (coeff a (x : P ι K)) y.property
-  | add x y hx hy => simpa using S.add_mem hx hy
-private lemma expandT (z : P ι K ⊗[K] P ι K) : ∃ s : Finset (ι →₀ ℕ), ∀ t ⊇ s,
-    ∑ a ∈ t, (monomial a (1 : K)) ⊗ₜ[K] (slice (K := K) a z) = z := by
-  classical
-  induction z using TensorProduct.induction_on with
-  | zero => exact ⟨∅, by simp⟩
-  | tmul x y =>
-    refine ⟨x.support, fun t ht => ?_⟩
-    simp only [slice_t, ← TensorProduct.smul_tmul, ← TensorProduct.sum_tmul]
-    congr 1
-    ext b
-    by_cases hb : b ∈ t
-    · simp [coeff_sum, coeff_smul, coeff_monomial, hb]
-    · have h0 : coeff b x = 0 := by simpa using (show b ∉ x.support from fun h => hb (ht h))
-      simp [coeff_sum, coeff_smul, coeff_monomial, hb, h0]
-  | add x y hx hy =>
-    obtain ⟨s,hs⟩ := hx
-    obtain ⟨r,hr⟩ := hy
-    refine ⟨s ∪ r, fun t ht => ?_⟩
-    simp only [map_add, TensorProduct.tmul_add, Finset.sum_add_distrib]
-    rw [hs t (Finset.Subset.trans Finset.subset_union_left ht), hr t (Finset.Subset.trans Finset.subset_union_right ht)]
-private lemma symmDelta (f : P ι K) : (TensorProduct.comm K _ _) ((delta (K := K) (ι := ι)) f) = (delta (K := K) (ι := ι)) f := by
-  let d := delta (K := K) (ι := ι)
-  let c := Algebra.TensorProduct.comm K (P ι K) (P ι K)
-  have H : c.toAlgHom.comp d = d := by
-    ext i : 1
-    simp [c,d,delta,add_comm]
-  exact DFunLike.congr_fun H f
-private lemma stable (S : Submodule K (P ι K)) :
-    (∀ f ∈ S, (delta (K := K) (ι := ι)) f ∈ LinearMap.range (TensorProduct.map S.subtype S.subtype)) ↔
-    (∀ f ∈ S, ∀ a, slice (K := K) (ι := ι) a ((delta (K := K) (ι := ι)) f) ∈ S) := by
-  constructor
-  · intro h f hf a
-    obtain ⟨z,hz⟩ := h f hf
-    rw [← hz]
-    exact slice_mem S a z
-  · intro h f hf
-    classical
-    obtain ⟨Q,hQ⟩ := S.exists_isCompl
-    let p := S.projectionOnto Q hQ
-    let q := S.subtype.comp p
-    let z := delta (K := K) (ι := ι) f
-    have hs (a : ι →₀ ℕ) : q (slice (K := K) a z) = slice (K := K) a z := by
-      exact congrArg Subtype.val (Submodule.projectionOnto_apply_left hQ (⟨_, h f hf a⟩ : S))
-    obtain ⟨s,H⟩ := expandT z
-    have E := H s (by rfl)
-    have R : TensorProduct.map (LinearMap.id (R := K) (M := P ι K)) q z = z := by
-      conv_lhs => rw [← E]
-      simpa [hs] using E
-    have Es : ∑ a ∈ s, (slice (K := K) a z) ⊗ₜ[K] (monomial a (1 : K)) = z := by
-      have Hs := congrArg (TensorProduct.comm K (P ι K) (P ι K)) E
-      simpa [z,symmDelta] using Hs
-    have L : TensorProduct.map q (LinearMap.id (R := K) (M := P ι K)) z = z := by
-      conv_lhs => rw [← Es]
-      simpa [hs] using Es
-    refine ⟨TensorProduct.map p p z, ?_⟩
-    change ((TensorProduct.map S.subtype S.subtype).comp (TensorProduct.map p p)) z = z
-    rw [← TensorProduct.map_comp]
-    change TensorProduct.map q q z = z
-    calc
-      _ = TensorProduct.map q LinearMap.id (TensorProduct.map LinearMap.id q z) := by
-        change _ = ((TensorProduct.map q (LinearMap.id (R := K) (M := P ι K))).comp (TensorProduct.map LinearMap.id q)) z
-        rw [← TensorProduct.map_comp]; simp
-      _ = z := by rw [R,L]
 
+open MvPolynomial TensorProduct OMA.S_mo_448656
+
+namespace OMA.SliceProof
+
+universe u
+
+variable {K ι : Type u} [Field K]
+
+private lemma slice_tmul (a : ι →₀ ℕ) (p q : P ι K) :
+    slice a (p ⊗ₜ[K] q) = coeff a p • q := by
+  simp [slice, MvPolynomial.lcoeff]
+
+private lemma slice_ext {t w : P ι K ⊗[K] P ι K}
+    (h : ∀ a, slice a t = slice a w) : t = w := by
+  let B := MvPolynomial.basisMonomials ι K
+  have coord (z : P ι K ⊗[K] P ι K) (a b : ι →₀ ℕ) :
+      (B.tensorProduct B).repr z (a, b) = coeff b (slice a z) := by
+    induction z using TensorProduct.induction_on with
+    | zero => simp
+    | tmul p q =>
+      rw [Module.Basis.tensorProduct_repr_tmul_apply, slice_tmul]
+      change coeff b q * coeff a p = coeff b (coeff a p • q)
+      rw [MvPolynomial.coeff_smul, smul_eq_mul, mul_comm]
+    | add z v hz hv => simp [coeff_add, hz, hv]
+  apply (B.tensorProduct B).repr.injective
+  ext ⟨a, b⟩
+  rw [coord, coord, h]
+
+private lemma delta_comm (f : P ι K) :
+    TensorProduct.comm K (P ι K) (P ι K) ((delta (K := K) (ι := ι)) f) =
+      (delta (K := K) (ι := ι)) f := by
+  let e := Algebra.TensorProduct.comm K (P ι K) (P ι K)
+  have he : e.toAlgHom.comp delta = delta := by
+    apply MvPolynomial.algHom_ext
+    intro i
+    change e ((delta (K := K) (ι := ι)) (X i)) = (delta (K := K) (ι := ι)) (X i)
+    simp [e, delta, add_comm]
+  exact DFunLike.congr_fun he f
+
+private lemma slice_mem {S : Submodule K (P ι K)}
+    {t : P ι K ⊗[K] P ι K}
+    (ht : t ∈ LinearMap.range (TensorProduct.map S.subtype S.subtype)) (a : ι →₀ ℕ) :
+    slice a t ∈ S := by
+  obtain ⟨v, rfl⟩ := ht
+  induction v using TensorProduct.induction_on with
+  | zero => simp
+  | tmul p q =>
+    rw [TensorProduct.map_tmul, slice_tmul]
+    exact S.smul_mem (coeff a (p : P ι K)) q.property
+  | add v w hv hw => simpa only [map_add] using S.add_mem hv hw
+
+private lemma mem_range_of_slices {S : Submodule K (P ι K)}
+    {t : P ι K ⊗[K] P ι K}
+    (hc : TensorProduct.comm K (P ι K) (P ι K) t = t)
+    (ht : ∀ a, slice a t ∈ S) :
+    t ∈ LinearMap.range (TensorProduct.map S.subtype S.subtype) := by
+  obtain ⟨r, hr⟩ := S.subtype.exists_leftInverse_of_injective S.ker_subtype
+  let p := S.subtype.comp r
+  have hp (x : P ι K) (hx : x ∈ S) : p x = x := by
+    exact congrArg Subtype.val (DFunLike.congr_fun hr (⟨x, hx⟩ : S))
+  have hs (a : ι →₀ ℕ) :
+      (slice a).comp (TensorProduct.map LinearMap.id p) = p.comp (slice a) := by
+    apply TensorProduct.ext'
+    intro x y
+    simp [slice_tmul]
+  have hright : TensorProduct.map LinearMap.id p t = t := by
+    apply slice_ext
+    intro a
+    exact (DFunLike.congr_fun (hs a) t).trans (hp _ (ht a))
+  have hswap :
+      (TensorProduct.comm K (P ι K) (P ι K)).toLinearMap.comp
+        (TensorProduct.map LinearMap.id p) =
+      (TensorProduct.map p LinearMap.id).comp
+        (TensorProduct.comm K (P ι K) (P ι K)).toLinearMap := by
+    apply TensorProduct.ext'
+    intro x y
+    simp
+  have hleft : TensorProduct.map p LinearMap.id t = t := by
+    have hh := DFunLike.congr_fun hswap t
+    change TensorProduct.comm K (P ι K) (P ι K) (TensorProduct.map LinearMap.id p t) =
+      TensorProduct.map p LinearMap.id (TensorProduct.comm K (P ι K) (P ι K) t) at hh
+    rw [hright, hc] at hh
+    exact hh.symm
+  refine ⟨TensorProduct.map r r t, ?_⟩
+  change ((TensorProduct.map S.subtype S.subtype).comp (TensorProduct.map r r)) t = t
+  rw [← TensorProduct.map_comp]
+  change TensorProduct.map p p t = t
+  have he :
+      (TensorProduct.map p LinearMap.id).comp (TensorProduct.map LinearMap.id p) =
+        TensorProduct.map p p := by
+    rw [← TensorProduct.map_comp, LinearMap.comp_id, LinearMap.id_comp]
+  rw [← he, LinearMap.comp_apply, hright, hleft]
+
+private noncomputable def step (a : ι →₀ ℕ) : P ι K →ₗ[K] P ι K :=
+  (slice a).comp delta.toLinearMap
+
+private lemma block_stable (f : P ι K) (a : ι →₀ ℕ) :
+    block f ≤ (block f).comap (step a) := by
+  apply Submodule.span_le.mpr
+  rintro _ ⟨l, rfl⟩
+  exact Submodule.subset_span ⟨a :: l, rfl⟩
+
+end OMA.SliceProof
+
+open OMA.SliceProof in
 theorem OMA.solution : type_of% @OMA.S_mo_448656.main := by
-  intro K ι inst S
-  rw [stable]
+  intro K ι _ S
   constructor
   · intro h
-    refine ⟨S, le_antisymm ?_ ?_⟩
+    refine ⟨(S : Set (P ι K)), le_antisymm ?_ ?_⟩
     · intro f hf
-      have hb : block f ≤ ⨆ g, ⨆ _ : g ∈ S, block g := le_iSup_of_le f (le_iSup_of_le hf (le_refl _))
-      apply hb
-      exact Submodule.subset_span ⟨[], rfl⟩
+      have hle : block f ≤ ⨆ p ∈ (S : Set (P ι K)), block p := le_iSup₂_of_le f hf le_rfl
+      exact hle (Submodule.subset_span ⟨[], rfl⟩)
     · refine iSup_le fun f => iSup_le fun hf => Submodule.span_le.mpr ?_
-      rintro _ ⟨l,rfl⟩
+      rintro _ ⟨l, rfl⟩
       induction l with
       | nil => exact hf
-      | cons a l ih => exact h _ ih a
-  · rintro ⟨F,rfl⟩ x hx a
-    let D := (slice (K := K) (ι := ι) a).comp (delta (K := K) (ι := ι)).toLinearMap
-    let S := ⨆ f ∈ F, block f
-    suffices hh : S ≤ S.comap D from hh hx
-    refine iSup_le fun f => iSup_le fun hf => Submodule.span_le.mpr ?_
-    rintro _ ⟨l,rfl⟩
-    change descend f (a :: l) ∈ S
-    have hb : block f ≤ S := by
-      show block f ≤ ⨆ g, ⨆ _ : g ∈ F, block g
-      exact le_iSup_of_le f (le_iSup_of_le hf (le_refl _))
-    apply hb
-    exact Submodule.subset_span ⟨_, rfl⟩
+      | cons a l ih => exact slice_mem (h _ ih) a
+  · rintro ⟨F, rfl⟩ f hf
+    apply mem_range_of_slices (delta_comm f)
+    intro a
+    let T : Submodule K (P ι K) := ⨆ p ∈ F, block p
+    have hT : T ≤ T.comap (step a) := by
+      refine iSup_le fun p => iSup_le fun hp => (block_stable p a).trans ?_
+      exact Submodule.comap_mono (le_iSup₂_of_le p hp le_rfl)
+    exact hT hf
