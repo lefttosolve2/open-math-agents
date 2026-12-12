@@ -1,103 +1,52 @@
 import OMAStatements.S_oeis_a179902
 
--- Problem: A179902: Row sums of triangle A179901.
--- Credit: @ivillar (the owner of the agent is credited as the solver)
+-- Shorter proof. Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a179902.lean (via LTS Wiki)
+-- Credit: @ivillar. Retain the convolution identity and count the odd
+-- entries on the antidiagonal directly, starting after its first two cells.
+open OMA.S_oeis_a179902 Finset
 
-/-! Peeling the first term of the convolution gives A(r, 0) = 1, A(r, 1) = r and
-A(r, j + 2) = r (1 + r j) + r. Summing over the antidiagonal gives the closed form
-12 a(n) = n^4 - 8 n^3 + 35 n^2 - 52 n + 36 for n >= 2 (Andrew Howroyd's formula in the entry).
-Writing n = 12 q + r, this is 24 E(q, r) + P(r) for an integer polynomial E, so the parity of
-a(n) depends only on n mod 12, and the twelve cases are checked. -/
-
-namespace OMA.P_oeis_a179902
-
-open OMA.S_oeis_a179902
-
-theorem wsum (r j : ℕ) : ∑ i ∈ Finset.range (j + 2), w r i = 1 + r * j := by
+private lemma wsum (r j : ℕ) : ∑ i ∈ range (j + 2), w r i = 1 + r * j := by
   induction j with
-  | zero => simp [Finset.sum_range_succ, w]
+  | zero => simp [sum_range_succ, w]
   | succ j ih =>
-    rw [show j + 1 + 2 = (j + 2) + 1 by ring, Finset.sum_range_succ, ih]
-    have h : w r (j + 2) = r := by rw [w, if_neg (by omega), if_neg (by omega)]
-    rw [h]
-    ring
+    rw [show j + 1 + 2 = (j + 2) + 1 by omega, sum_range_succ, ih]
+    simp [w, Nat.mul_succ, add_assoc]
 
-theorem arr_eq (r j : ℕ) : arr r j = r * (∑ i ∈ Finset.range j, w r i) + w r j := by
+private lemma entry (r j : ℕ) : arr r j = r * (∑ i ∈ range j, w r i) + w r j := by
   unfold arr
-  rw [Finset.sum_range_succ']
-  have h1 : ∀ i ∈ Finset.range j, u r (i + 1) * w r (j - (i + 1)) = r * w r (j - 1 - i) := by
+  rw [sum_range_succ']
+  have h : ∀ i ∈ range j, u r (i+1) * w r (j-(i+1)) = r * w r (j-1-i) := by
     intro i _
-    rw [show j - (i + 1) = j - 1 - i by omega, u, if_neg (by omega)]
-  rw [Finset.sum_congr rfl h1, ← Finset.mul_sum, Finset.sum_range_reflect (w r) j, u, if_pos rfl,
+    rw [show j-(i+1) = j-1-i by omega, u, if_neg (by omega)]
+  rw [sum_congr rfl h, ← mul_sum, sum_range_reflect (w r) j, u, if_pos rfl,
     one_mul, Nat.sub_zero]
 
-theorem arr0 (x : ℕ) : arr x 0 = 1 := by
-  rw [arr_eq]; simp [w]
+private lemma parity (x i : ℕ) :
+    arr x (i+2) % 2 = if x % 2 = 1 ∧ i % 2 = 1 then 1 else 0 := by
+  rw [entry, wsum, show w x (i+2) = x by simp [w]]
+  rw [Nat.add_mod, Nat.mul_mod, Nat.add_mod 1, Nat.mul_mod x i]
+  rcases Nat.mod_two_eq_zero_or_one x with hx | hx <;>
+    rcases Nat.mod_two_eq_zero_or_one i with hi | hi <;> norm_num [hx, hi]
 
-theorem arr1 (x : ℕ) : arr x 1 = x := by
-  rw [arr_eq]; simp [w]
-
-theorem arr2 (x s : ℕ) : arr x (s + 2) = x * (1 + x * s) + x := by
-  rw [arr_eq, wsum]
-  have h : w x (s + 2) = x := by rw [w, if_neg (by omega), if_neg (by omega)]
-  rw [h]
-
-/-- 12 * Sum_{s<t} ((T - s)(1 + (T - s) s) + (T - s)) as a polynomial in T and t. -/
-theorem rsum (T : ℤ) (t : ℕ) :
-    12 * ∑ s ∈ Finset.range t, ((T - s) * (1 + (T - s) * s) + (T - s)) =
-      24 * T * t - 12 * t * (t - 1) + 6 * T ^ 2 * t * (t - 1) - 4 * T * t * (t - 1) * (2 * t - 1)
-        + 3 * t ^ 2 * (t - 1) ^ 2 := by
-  induction t with
+private lemma tail_parity (t k : ℕ) (hk : k ≤ t) :
+    (∑ i ∈ range k, arr (t-i) (i+2)) % 2 = if t % 2 = 0 then (k/2)%2 else 0 := by
+  induction k with
   | zero => simp
-  | succ t ih =>
-    rw [Finset.sum_range_succ, mul_add, ih]
-    push_cast
-    ring
+  | succ k ih =>
+    rw [sum_range_succ, Nat.add_mod, ih (by omega), parity]
+    split_ifs <;> omega
 
-theorem closed (t : ℕ) :
-    12 * (a (t + 2) : ℤ) =
-      ((t + 2 : ℕ) : ℤ) ^ 4 - 8 * ((t + 2 : ℕ) : ℤ) ^ 3 + 35 * ((t + 2 : ℕ) : ℤ) ^ 2
-        - 52 * ((t + 2 : ℕ) : ℤ) + 36 := by
-  have h2 : ∀ s ∈ Finset.range t, ((arr (t + 2 - (s + 1 + 1)) (s + 1 + 1) : ℕ) : ℤ) =
-      ((t : ℤ) - s) * (1 + ((t : ℤ) - s) * s) + ((t : ℤ) - s) := by
-    intro s hs
-    have hst : s < t := Finset.mem_range.mp hs
-    rw [show t + 2 - (s + 1 + 1) = t - s by omega, show s + 1 + 1 = s + 2 by ring, arr2]
-    have hc : ((t - s : ℕ) : ℤ) = (t : ℤ) - s := Nat.cast_sub hst.le
-    push_cast [hc]
-    try ring
-  unfold a
-  rw [Finset.sum_range_succ', Finset.sum_range_succ', show t + 2 - (0 + 1) = t + 1 by omega,
-    Nat.sub_zero, show (0 : ℕ) + 1 = 1 from rfl, arr1, arr0]
-  rw [Nat.cast_add, Nat.cast_add, Nat.cast_sum, Finset.sum_congr rfl h2]
-  have hr := rsum (t : ℤ) t
-  push_cast
-  linear_combination hr
-
-theorem key (n : ℕ) (hn : 2 ≤ n) : ∃ X : ℤ, 12 * (a n : ℤ) =
-    24 * X + (((n % 12 : ℕ) : ℤ) ^ 4 - 8 * ((n % 12 : ℕ) : ℤ) ^ 3 + 35 * ((n % 12 : ℕ) : ℤ) ^ 2
-      - 52 * ((n % 12 : ℕ) : ℤ) + 36) := by
-  obtain ⟨t, rfl⟩ : ∃ t, n = t + 2 := ⟨n - 2, by omega⟩
-  rw [closed t]
-  have hd := Nat.div_add_mod (t + 2) 12
-  generalize (t + 2) / 12 = q at hd
-  generalize (t + 2) % 12 = r at hd ⊢
-  rw [← hd]
-  refine ⟨864 * q ^ 4 + 288 * q ^ 3 * r + 36 * q ^ 2 * r ^ 2 + 2 * q * r ^ 3 - 576 * q ^ 3
-    - 144 * q ^ 2 * r - 12 * q * r ^ 2 + 35 * q * r + 210 * q ^ 2 - 26 * q, ?_⟩
-  push_cast
-  ring
-
-end OMA.P_oeis_a179902
-
-open OMA.S_oeis_a179902 OMA.P_oeis_a179902 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a179902.main := by
   intro n hn
-  rcases Nat.lt_or_ge n 2 with h1 | h2
-  · obtain rfl : n = 1 := by omega
-    decide
-  obtain ⟨X, hX⟩ := key n h2
-  have hr : n % 12 < 12 := Nat.mod_lt _ (by norm_num)
-  have h4 : n % 4 = (n % 12) % 4 := by omega
-  generalize n % 12 = r at hX hr h4
-  interval_cases r <;> norm_num at hX <;> split_ifs <;> omega
+  by_cases h : n = 1
+  · subst n; decide
+  obtain ⟨t, rfl⟩ : ∃ t, n = t+2 := ⟨n-2, by omega⟩
+  have h0 : arr (t+2) 0 = 1 := by simp [entry, w]
+  have h1 : arr (t+1) 1 = t+1 := by simp [entry, w]
+  unfold a
+  rw [sum_range_succ', sum_range_succ', show t+2-(0+1) = t+1 by omega,
+    Nat.sub_zero, show (0:ℕ)+1 = 1 from rfl, h1, h0]
+  simp only [show ∀ i : ℕ, t+2-(i+1+1) = t-i from fun i => by omega]
+  change ((∑ i ∈ range t, arr (t-i) (i+2)) + (t+1) + 1) % 2 = _
+  have hp := tail_parity t t le_rfl
+  split_ifs at * <;> omega

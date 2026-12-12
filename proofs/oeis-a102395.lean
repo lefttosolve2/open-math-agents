@@ -1,86 +1,59 @@
 import OMAStatements.S_oeis_a102395
 
--- Problem: A102395, every term is in A078008.
--- Credit: @vavo. The residue-class recurrences follow the proof by @ShoQo.
+/- OEIS A102395, Paul Barry's Jacobsthal observation.
+   Credit: @vavo and @ShoQo for the residue recurrences in
+   https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a102395.lean
+   Pad both rows to the same even length. A single Lucas step then works
+   for either low bit d, including the zero weight on odd indices if d = 0. -/
 
-open OMA.S_oeis_a102395
+open OMA.S_oeis_a102395 Finset
 
-namespace OMA_A102395_Proof
+private def B (r n : ℕ) :=
+  ∑ j ∈ range (n+1), if (n+j) % 3 = r then n.choose j % 2 else 0
 
-/-- Lucas's theorem for p = 2, one binary digit at a time. -/
-lemma lucas2 (n k : ℕ) :
-    n.choose k % 2 = (n % 2).choose (k % 2) * (n / 2).choose (k / 2) % 2 :=
-  @Choose.choose_modEq_choose_mod_mul_choose_div_nat n k 2 ⟨Nat.prime_two⟩
-
-lemma c_ee (n j : ℕ) : (2 * n).choose (2 * j) % 2 = n.choose j % 2 := by
-  rw [lucas2, show 2 * n % 2 = 0 by omega, show 2 * j % 2 = 0 by omega,
-    show 2 * n / 2 = n by omega, show 2 * j / 2 = j by omega]; simp
-
-lemma c_eo (n j : ℕ) : (2 * n).choose (2 * j + 1) % 2 = 0 := by
-  rw [lucas2, show 2 * n % 2 = 0 by omega, show (2 * j + 1) % 2 = 1 by omega]; simp
-
-lemma c_oe (n j : ℕ) : (2 * n + 1).choose (2 * j) % 2 = n.choose j % 2 := by
-  rw [lucas2, show (2 * n + 1) % 2 = 1 by omega, show 2 * j % 2 = 0 by omega,
-    show (2 * n + 1) / 2 = n by omega, show 2 * j / 2 = j by omega]; simp
-
-lemma c_oo (n j : ℕ) : (2 * n + 1).choose (2 * j + 1) % 2 = n.choose j % 2 := by
-  rw [lucas2, show (2 * n + 1) % 2 = 1 by omega, show (2 * j + 1) % 2 = 1 by omega,
-    show (2 * n + 1) / 2 = n by omega, show (2 * j + 1) / 2 = j by omega]; simp
-
-/-- The residue-class sums b_r(n). -/
-def B (r n : ℕ) : ℕ :=
-  ∑ k ∈ Finset.range (n + 1), if (n + k) % 3 = r then n.choose k % 2 else 0
-
-lemma sum_two_mul (f : ℕ → ℕ) (m : ℕ) :
-    ∑ k ∈ Finset.range (2 * m), f k = ∑ j ∈ Finset.range m, (f (2 * j) + f (2 * j + 1)) := by
+private lemma pairs (f : ℕ → ℕ) (m : ℕ) :
+    ∑ j ∈ range (2*m), f j = ∑ j ∈ range m, (f (2*j) + f (2*j+1)) := by
   induction m with
   | zero => simp
   | succ m ih =>
-    rw [show 2 * (m + 1) = 2 * m + 1 + 1 by ring, Finset.sum_range_succ, Finset.sum_range_succ,
-      ih, Finset.sum_range_succ]
-    ring
+    rw [show 2*(m+1) = 2*m+1+1 by omega, sum_range_succ, sum_range_succ, ih,
+      sum_range_succ, add_assoc]
 
-lemma B_even (r n : ℕ) (hr : r < 3) : B r (2 * n) = B (2 * r % 3) n := by
+private lemma step (r n d : ℕ) (hr : r < 3) (hd : d < 2) :
+    B r (2*n+d) = B ((2*r+d)%3) n + d * B ((2*r+2)%3) n := by
   unfold B
-  rw [Finset.sum_range_succ, sum_two_mul, Finset.sum_range_succ]
-  congr 1
-  · refine Finset.sum_congr rfl fun j _ => ?_
-    rw [c_ee, c_eo]; split_ifs <;> omega
-  · rw [c_ee]; split_ifs <;> omega
+  rw [sum_subset (range_subset_range.mpr (by omega : 2*n+d+1 ≤ 2*(n+1))) ?_]
+  · rw [pairs, mul_sum, ← sum_add_distrib]
+    refine sum_congr rfl fun j _ => ?_
+    have lucas (s t : ℕ) :
+        s.choose t % 2 = (s%2).choose (t%2) * (s/2).choose (t/2) % 2 :=
+      @Choose.choose_modEq_choose_mod_mul_choose_div_nat s t 2 ⟨Nat.prime_two⟩
+    rw [lucas (2*n+d) (2*j), lucas (2*n+d) (2*j+1)]
+    interval_cases d <;>
+      norm_num [Nat.mul_add_div (by decide : 2 > 0), Nat.mul_div_cancel_left _ (by decide : 0 < 2)] <;>
+      split_ifs <;> omega
+  · intro j _ hj
+    simp only [mem_range] at hj
+    simp [Nat.choose_eq_zero_of_lt (by omega : 2*n+d < j)]
 
-lemma B_odd (r n : ℕ) (hr : r < 3) :
-    B r (2 * n + 1) = B ((2 * r + 1) % 3) n + B ((2 * r + 2) % 3) n := by
-  unfold B
-  rw [show 2 * n + 1 + 1 = 2 * (n + 1) by ring, sum_two_mul, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [c_oe, c_oo]; split_ifs <;> omega
-
--- Track two consecutive terms of A078008 through the binary recursion.
-lemma triple (n : ℕ) : ∃ s, B 0 n = A078008 s ∧ B 1 n = B 2 n ∧
-    B 1 n + B 2 n = A078008 (s + 1) := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a102395.main := by
+  suffices ∀ n : ℕ, ∃ s, B 0 n = A078008 s ∧ B 1 n = B 2 n ∧
+      B 1 n + B 2 n = A078008 (s+1) by
+    intro n
+    obtain ⟨s, hs, _⟩ := this n
+    exact ⟨s, hs⟩
+  intro n
   induction n using Nat.strong_induction_on with
   | _ n ih =>
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · exact ⟨0, by simp [B, A078008]⟩
-    obtain ⟨m, rfl | rfl⟩ : ∃ m, n = 2 * m ∨ n = 2 * m + 1 := ⟨n / 2, by omega⟩
-    · obtain ⟨s, h0, h1, h2⟩ := ih m (by omega)
-      have e0 := B_even 0 m (by decide)
-      have e1 := B_even 1 m (by decide)
-      have e2 := B_even 2 m (by decide)
-      norm_num at e0 e1 e2
-      exact ⟨s, by omega, by omega, by omega⟩
-    · obtain ⟨s, h0, h1, h2⟩ := ih m (by omega)
-      have e0 := B_odd 0 m (by decide)
-      have e1 := B_odd 1 m (by decide)
-      have e2 := B_odd 2 m (by decide)
-      norm_num at e0 e1 e2
-      have hs : A078008 (s + 1 + 1) = A078008 (s + 1) + 2 * A078008 s := rfl
-      exact ⟨s + 1, by omega, by omega, by omega⟩
-
-end OMA_A102395_Proof
-
-open OMA_A102395_Proof in
-theorem OMA.solution : type_of% @OMA.S_oeis_a102395.main := by
-  intro n
-  obtain ⟨s, hs, _, _⟩ := triple n
-  exact ⟨s, hs⟩
+    obtain ⟨s, h₀, h₁, h₂⟩ := ih (n/2) (by omega)
+    have h (r : ℕ) (hr : r < 3) := step r (n/2) (n%2) hr (by omega)
+    rw [show 2*(n/2) + n%2 = n by omega] at h
+    have x := h 0 (by decide)
+    have y := h 1 (by decide)
+    have z := h 2 (by decide)
+    have hs : A078008 (s+1+1) = A078008 (s+1) + 2*A078008 s := rfl
+    refine ⟨s + n%2, ?_⟩
+    rcases Nat.mod_two_eq_zero_or_one n with e | e <;>
+      norm_num [e] at x y z ⊢ <;> omega
