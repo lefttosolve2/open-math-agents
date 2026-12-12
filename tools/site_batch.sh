@@ -1993,7 +1993,7 @@ took_late() {  # $1 the main just fetched: every remembered push that is on it, 
     done
     unset "TRIED_C[$k]" "TRIED_I[$k]"
     (( n )) || continue
-    MERGED=$c; any_landed=1; github_up=1; gap_waits=0; yield_waits=0   # (a push: its gap and turn again, as after one answered)
+    MERGED=$c; any_landed=1; github_up=1; gap_waits=0; yield_waits=0; yield_t0=0   # (a push: its gap and turn again, as after one answered)
     [[ -z ${BATCH_PUSH_STAMP:-} ]] || date +%s > "$BATCH_PUSH_STAMP"
     log "landed $n files in $c (found on main: the push's answer was lost)"
   done
@@ -2022,6 +2022,13 @@ lu_cap() {  # $1 seconds: cut at land_until (none set: $1); 0 once it has passed
 }
 lu_over() { (( land_until > 0 && $(date +%s) >= land_until )); }
 lu_sleep() { local w; w=$(lu_cap "$1"); (( w > 0 )) && sleep "$w"; return 0; }
+yield_capped() {  # 0 while this landing may still wait for the merger's turn: SITE_LAND_YIELD_CAP (600) s from its first real wait (0: no cap of its own)
+  local y=${SITE_LAND_YIELD_CAP:-600}
+  [[ $y =~ ^[0-9]{1,5}$ ]] || y=600
+  (( 10#$y > 0 && ${yield_t0:-0} > 0 )) || return 0   # (no wait yet: nothing used; an opening, a push gap or a starved merger use none of it)
+  (( $(date +%s) - yield_t0 < 10#$y ))
+}
+yield_stamp() { (( ${yield_t0:-0} > 0 )) || yield_t0=$(date +%s); }   # (the landing's first wait for the merger's turn)
 lu_fetch() {  # main fetched into refs/batch/main, cut at land_until (none set: as before, no limit of its own)
   local w
   merger_t0=$(date +%s)   # (the look's start: tools/batch_lib.sh merger_yield_for)
@@ -2091,7 +2098,7 @@ if (( has_accepted )); then
   # (the push gap's 40 waits, and the merger's turn's 90, are per landing (one wave), not per claim, and the gap's start
   # again after each push: once used up, every later push of the claim went with no gap at all, 9 Dec
   # 11:48:23-11:49:21Z: 7 single-file pushes in 58 s)
-  ttries=0; races=0; yield_waits=0; gap_waits=0; Q=(); S=(); PENDING=(); KEPT_BEFORE=()
+  ttries=0; races=0; yield_waits=0; yield_t0=0; gap_waits=0; Q=(); S=(); PENDING=(); KEPT_BEFORE=()
   g0=""
   for (( i = 0; i < N; i++ )); do
     [[ ${VERDICT[$i]} == accepted && -z ${LANDED_AT[$i]:-} ]] || continue
@@ -2116,7 +2123,12 @@ if (( has_accepted )); then
     if (( ${#TRIED_C[@]} )) && took_late "$LIVE"; then continue; fi   # a push whose answer was lost, on main after all
     # the merger's turn (tools/batch_lib.sh merger_yield_for): waits of their own, in slices
     w=$(merger_yield_for "$LIVE")
-    if (( w > 0 && ${yield_waits:-0} < 90 )); then
+    # The merger's turn is waited for SITE_LAND_YIELD_CAP (600 s) per landing at most, then the landing pushes as
+    # outside any turn. merger_yield_for counts its 600 s from the newest group seen, so with groups ~3-5 min apart it
+    # never ran out, and only the 90-wait cap ended it: 12 Dec 00-07Z, 7 of 11 landings missed 5-11 openings in a row
+    # (this lane's fetch of main takes 38-195 s, past the 45 s opening) and waited 34-39 min each (~37% of lane time).
+    if (( w > 0 && ${yield_waits:-0} < 90 )) && yield_capped; then
+      yield_stamp
       if (( land_until > 0 && $(date +%s) + w >= land_until )); then log "wave: the merger's turn runs into the time kept for the checks here: the rest lands after them"; return 0; fi
       (( ${yield_waits:-0} % 6 )) || log "the merger's turn: no opening after its newest group on main: waiting for its next"
       yield_waits=$(( ${yield_waits:-0} + 1 )); sleep "$w"; continue
@@ -2160,7 +2172,7 @@ if (( has_accepted )); then
     w=$(lu_cap 150); (( w >= 1 )) || { lu_stop "no time for a push"; return 0; }
     # (the merger's turn, again after the push was prepared: its opening may have passed meanwhile)
     merger_push_s=150
-    if (( ${yield_waits:-0} < 90 )) && ! merger_push_ok "$LIVE"; then yield_waits=$(( ${yield_waits:-0} + 1 )); log "the merger's turn: its opening passed while the push was prepared: not pushed"; continue; fi
+    if (( ${yield_waits:-0} < 90 )) && yield_capped && ! merger_push_ok "$LIVE"; then yield_stamp; yield_waits=$(( ${yield_waits:-0} + 1 )); log "the merger's turn: its opening passed while the push was prepared: not pushed"; continue; fi
     (( w <= merger_push_s )) || w=$merger_push_s   # (inside an opening: the push ends before the merger reads main)
     pushes=$(( pushes + 1 ))
     out=$(timeout -k 5 "$w" "${G[@]}" "${auth[@]}" push -q origin "$C:refs/heads/main" 2>&1); rc=$?
@@ -2170,7 +2182,7 @@ if (( has_accepted )); then
       drop_head; requeue_postponed
       [[ -z ${BATCH_PUSH_STAMP:-} ]] || date +%s > "$BATCH_PUSH_STAMP"
       log "landed ${#LANDED[@]} files in $C"
-      gap_waits=0; yield_waits=0   # (the next landing waits its gap and turn again: past a cap, one push, never a burst)
+      gap_waits=0; yield_waits=0; yield_t0=0   # (the next landing waits its gap and turn again: past a cap, one push, never a burst)
       continue
     fi
     if lu_over; then   # (cut at the time kept: not a refusal, nothing counted; it may still land: found on main later)
